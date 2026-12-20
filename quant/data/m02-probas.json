@@ -32,13 +32,13 @@
    "title": "Variables aléatoires et moments : décrire un rendement incertain",
    "intuition": "Le rendement de l'an prochain est inconnu, mais on peut décrire ses valeurs possibles et leurs probabilités : c'est une **variable aléatoire**.\n\nQuatre nombres en résument l'essentiel. L'**espérance** donne le centre, la **variance** la dispersion, l'**asymétrie** (*skewness*) dit de quel côté sont les surprises, et la **kurtosis** mesure le poids des valeurs extrêmes.",
    "example": "Scénarios **fictifs** pour le rendement annuel d'un fonds : récession (probabilité 0,2, rendement $-15\\,\\%$), croissance normale (0,5 ; $+8\\,\\%$), expansion (0,3 ; $+20\\,\\%$).\n\n- Espérance : $0{,}2 \\times (-15) + 0{,}5 \\times 8 + 0{,}3 \\times 20 = 7\\,\\%$.\n- Variance : $0{,}2 \\times 0{,}22^2 + 0{,}5 \\times 0{,}01^2 + 0{,}3 \\times 0{,}13^2 = 0{,}0148$, soit un écart-type de $12{,}2\\,\\%$.\n- Asymétrie : $-0{,}82$. Le scénario de baisse est loin de la moyenne : les mauvaises surprises sont plus grosses que les bonnes.\n\nRendements simples et logarithmiques : $+10\\,\\%$ puis $-10\\,\\%$ donnent au total $1{,}1 \\times 0{,}9 - 1 = -1\\,\\%$, pas 0. En logarithmes, $\\ln 1{,}1 + \\ln 0{,}9 = 0{,}0953 - 0{,}1054 = -0{,}0101$, et $e^{-0{,}0101} - 1 = -1\\,\\%$ : les rendements logarithmiques s'additionnent.",
-   "statement": "Pour une variable $X$ d'espérance $\\mu$ et d'écart-type $\\sigma > 0$ :\n$$\\mu = \\mathbb E[X], \\qquad \\sigma^2 = \\operatorname{Var}(X) = \\mathbb E[(X-\\mu)^2] = \\mathbb E[X^2] - \\mu^2$$\n$$\\text{asymétrie} = \\frac{\\mathbb E[(X-\\mu)^3]}{\\sigma^3}, \\qquad \\text{kurtosis} = \\frac{\\mathbb E[(X-\\mu)^4]}{\\sigma^4}$$\n\nLa kurtosis d'une loi normale vaut 3. On parle souvent de **kurtosis en excès**, kurtosis moins 3, nulle pour la normale.\n\nTransformations affines : $\\mathbb E[aX + b] = a\\mathbb E[X] + b$ et $\\operatorname{Var}(aX + b) = a^2 \\operatorname{Var}(X)$. L'asymétrie et la kurtosis ne changent pas si $a > 0$.\n\nRendement simple $R_t = P_t / P_{t-1} - 1$ ; rendement logarithmique $r_t = \\ln(1 + R_t)$. Les rendements logarithmiques s'additionnent dans le temps ; les rendements simples se combinent entre actifs (moyenne pondérée, module 1).",
+   "statement": "Pour une variable $X$ d'espérance $\\mu$ et d'écart-type $\\sigma > 0$ :\n$$\\mu = \\mathbb E[X], \\qquad \\sigma^2 = \\operatorname{Var}(X) = \\mathbb E[(X-\\mu)^2] = \\mathbb E[X^2] - \\mu^2$$\n$$\\text{asymétrie} = \\frac{\\mathbb E[(X-\\mu)^3]}{\\sigma^3}, \\qquad \\text{kurtosis} = \\frac{\\mathbb E[(X-\\mu)^4]}{\\sigma^4}$$\n\nLa kurtosis d'une loi normale vaut 3. On parle souvent de **kurtosis en excès**, kurtosis moins 3, nulle pour la normale.\n\nTransformations affines : $\\mathbb E[aX + b] = a\\mathbb E[X] + b$ et $\\operatorname{Var}(aX + b) = a^2 \\operatorname{Var}(X)$. Pour tout $a \\neq 0$, la kurtosis est invariante ; l'asymétrie est inchangée si $a > 0$ et change de signe si $a < 0$.\n\nRendement simple $R_t = P_t / P_{t-1} - 1$ ; rendement logarithmique $r_t = \\ln(1 + R_t)$. Les rendements logarithmiques s'additionnent dans le temps ; les rendements simples se combinent entre actifs (moyenne pondérée, module 1).",
    "assumptions": [
     "Les moments utilisés existent, c'est-à-dire sont finis : ce n'est pas automatique (étape 3).",
     "Probabilités des scénarios connues ; en pratique elles sont subjectives ou estimées."
    ],
-   "proof": "$\\mathbb E[(X-\\mu)^2] = \\mathbb E[X^2] - 2\\mu\\,\\mathbb E[X] + \\mu^2 = \\mathbb E[X^2] - \\mu^2$.\n\nPour $Y = aX + b$ : $Y - \\mathbb E[Y] = a(X - \\mu)$, donc $\\operatorname{Var}(Y) = a^2 \\sigma^2$. Le moment centré d'ordre 3 est multiplié par $a^3$ et $\\sigma^3$ par $|a|^3$ : l'asymétrie est inchangée si $a > 0$ et change de signe si $a < 0$.",
-   "limits": "Les moments d'ordre élevé sont très mal estimés sur des données réelles : une seule journée extrême peut changer la kurtosis estimée du simple au double.\n\nUne asymétrie nulle n'implique pas que la loi soit symétrique : seule l'implication inverse est vraie.\n\nLes moments ne décrivent pas tout : deux lois peuvent avoir les mêmes quatre premiers moments et des queues très différentes. Pour le risque extrême, on regarde directement les quantiles (VaR) ou la moyenne des pertes au-delà (*expected shortfall*).",
+   "proof": "$\\mathbb E[(X-\\mu)^2] = \\mathbb E[X^2] - 2\\mu\\,\\mathbb E[X] + \\mu^2 = \\mathbb E[X^2] - \\mu^2$.\n\nPour $Y = aX + b$ avec $a \\neq 0$ : $Y - \\mathbb E[Y] = a(X - \\mu)$, donc $\\operatorname{Var}(Y) = a^2 \\sigma^2$ et $\\sigma_Y = |a|\\sigma$. Le moment centré d'ordre 3 est multiplié par $a^3$ et $\\sigma^3$ par $|a|^3$ : l'asymétrie est inchangée si $a > 0$ et change de signe si $a < 0$. Pour la kurtosis, le numérateur et le dénominateur sont tous deux multipliés par $a^4 = |a|^4$ : elle est invariante pour tout $a \\neq 0$.",
+   "limits": "Les moments d'ordre élevé sont très mal estimés sur des données réelles : une seule journée extrême peut changer la kurtosis estimée du simple au double.\n\nUne asymétrie nulle n'implique pas que la loi soit symétrique : seule l'implication inverse est vraie, à condition que le moment d'ordre 3 existe.\n\nLes moments ne décrivent pas tout : deux lois peuvent avoir les mêmes quatre premiers moments et des queues très différentes. Pour le risque extrême, on regarde directement les quantiles (VaR) ou la moyenne des pertes au-delà (*expected shortfall*).",
    "check": {
     "q": "On pose $Y = 2X$, où $X$ est un rendement d'écart-type 5 %. Quel est l'écart-type de $Y$ ?",
     "o": [
@@ -62,7 +62,7 @@
    "title": "Lois usuelles : normale, lognormale, binomiale, Student",
    "intuition": "Quelques lois suffisent pour la plupart des usages. La **normale** sert de première approximation aux rendements logarithmiques. La **lognormale** décrit un prix qui reste positif et dont les hausses ne sont pas plafonnées. La **binomiale** compte des événements (défauts, dépassements de VaR). La **Student** ajoute des queues plus épaisses que la normale.",
    "example": "Prix **fictif** d'une action : $S_0 = 100$, rendement logarithmique annuel de loi normale, de moyenne 6 % et d'écart-type 20 %.\n\n- Prix **médian** dans un an : $100\\, e^{0{,}06} = 106{,}18$.\n- Prix **moyen** : $100\\, e^{0{,}06 + 0{,}2^2/2} = 108{,}33$, plus haut que la médiane.\n- Probabilité de perte : $P(\\text{rendement log} < 0) = \\Phi(-0{,}06/0{,}20) = \\Phi(-0{,}3) = 38{,}2\\,\\%$.\n\nDépassements de VaR : une VaR à 99 % bien calibrée est dépassée en moyenne $250 \\times 0{,}01 = 2{,}5$ fois sur 250 jours. Si les jours sont indépendants, la probabilité d'observer 6 dépassements ou plus vaut 4,1 %.",
-   "statement": "**Normale** $\\mathcal N(\\mu, \\sigma^2)$ : $X = \\mu + \\sigma Z$ avec $Z \\sim \\mathcal N(0,1)$, de fonction de répartition $\\Phi$. Quantiles usuels : $\\Phi^{-1}(0{,}95) = 1{,}645$, $\\Phi^{-1}(0{,}975) = 1{,}960$, $\\Phi^{-1}(0{,}99) = 2{,}326$.\n\n**Lognormale** : si $\\ln(S_T/S_0) \\sim \\mathcal N(m, s^2)$, alors la médiane de $S_T$ vaut $S_0 e^{m}$ et\n$$\\mathbb E[S_T] = S_0\\, e^{m + s^2/2}$$\n\nDans le modèle de prix usuel des dérivés (mouvement brownien géométrique de paramètres $\\mu$ et $\\sigma$), $m = (\\mu - \\sigma^2/2)T$ et $s = \\sigma\\sqrt T$ : le prix moyen croît au taux $\\mu$, le prix médian au taux $\\mu - \\sigma^2/2$.\n\n**Binomiale** $\\mathcal B(n, p)$ : nombre de succès en $n$ essais indépendants de probabilité $p$. $P(K = k) = \\binom{n}{k} p^k (1-p)^{n-k}$, d'espérance $np$ et de variance $np(1-p)$.\n\n**Student** à $\\nu$ degrés de liberté : symétrique, de variance $\\nu/(\\nu - 2)$ pour $\\nu > 2$ ; elle tend vers la normale quand $\\nu \\to \\infty$.\n\n**VaR paramétrique normale** au niveau 99 %, pour un rendement de moyenne $\\mu$ et d'écart-type $\\sigma$ sur l'horizon : $\\text{VaR} = (2{,}326\\,\\sigma - \\mu) \\times$ valeur de la position.",
+   "statement": "**Normale** $\\mathcal N(\\mu, \\sigma^2)$ : $X = \\mu + \\sigma Z$ avec $Z \\sim \\mathcal N(0,1)$, de fonction de répartition $\\Phi$. Quantiles usuels : $\\Phi^{-1}(0{,}95) = 1{,}645$, $\\Phi^{-1}(0{,}975) = 1{,}960$, $\\Phi^{-1}(0{,}99) = 2{,}326$.\n\n**Lognormale** : si $\\ln(S_T/S_0) \\sim \\mathcal N(m, s^2)$, alors la médiane de $S_T$ vaut $S_0 e^{m}$ et\n$$\\mathbb E[S_T] = S_0\\, e^{m + s^2/2}$$\n\nDans le modèle de prix usuel des dérivés (mouvement brownien géométrique de paramètres $\\mu$ et $\\sigma$), $m = (\\mu - \\sigma^2/2)T$ et $s = \\sigma\\sqrt T$ : le prix moyen croît au taux $\\mu$, le prix médian au taux $\\mu - \\sigma^2/2$.\n\n**Binomiale** $\\mathcal B(n, p)$ : nombre de succès en $n$ essais indépendants de probabilité $p$. $P(K = k) = \\binom{n}{k} p^k (1-p)^{n-k}$, d'espérance $np$ et de variance $np(1-p)$.\n\n**Student** à $\\nu$ degrés de liberté : symétrique, de variance $\\nu/(\\nu - 2)$ pour $\\nu > 2$ (variance infinie pour $1 < \\nu \\leq 2$, et même la moyenne n'existe plus pour $\\nu \\leq 1$) ; elle tend vers la normale quand $\\nu \\to \\infty$.\n\n**VaR paramétrique normale** au niveau 99 %, pour un rendement de moyenne $\\mu$ et d'écart-type $\\sigma$ sur l'horizon : $\\text{VaR} = (2{,}326\\,\\sigma - \\mu) \\times$ valeur de la position.",
    "assumptions": [
     "Lognormale : rendement logarithmique normal sur l'horizon.",
     "Binomiale : essais **indépendants** et de même probabilité.",
@@ -92,13 +92,13 @@
    "id": "s3-queues",
    "title": "Queues épaisses : quand l'extrême n'est pas rare",
    "intuition": "Sur des rendements quotidiens, les variations de plus de 4 écarts-types sont bien plus fréquentes que ne le prévoit la loi normale. On dit que la loi a des **queues épaisses** (*fat tails*).\n\nLa kurtosis en excès mesure ce phénomène. La loi de Student, réduite pour avoir une variance de 1, en est un modèle simple : moins elle a de degrés de liberté, plus ses queues sont épaisses.",
-   "example": "Comparons une loi normale et une Student à 5 degrés de liberté, **toutes deux de variance 1** (calcul exact sur les deux lois théoriques).\n\n- $P(|X| > 4)$ : $0{,}0063\\,\\%$ pour la normale, $0{,}36\\,\\%$ pour la Student, soit 56 fois plus. En jours de bourse : une fois tous les 15 800 jours (environ 63 ans) contre une fois tous les 280 jours.\n- Quantile à 99 % : 2,33 contre 2,61. À 99,9 % : 3,09 contre 4,57.\n- Mais à 95 % : 1,64 contre **1,56**. La Student met plus de masse au centre et dans les queues, et moins entre les deux.",
+   "example": "Comparons une loi normale et une Student à 5 degrés de liberté, **toutes deux de variance 1** (calcul exact sur les deux lois théoriques).\n\n- $P(|X| > 4)$ : $0{,}0063\\,\\%$ pour la normale, $0{,}36\\,\\%$ pour la Student, soit 56 fois plus. En jours de bourse : une fois tous les 15 800 jours (environ 63 ans) contre une fois tous les 280 jours.\n- Quantile à 99 % : 2,33 contre 2,61. À 99,9 % : 3,09 contre 4,57.\n- Mais à 95 % : 1,64 contre **1,56** (pour $\\nu = 5$, la VaR de la Student réduite et celle de la normale se croisent vers 97,1 %). La Student met plus de masse au centre et dans les queues, et moins entre les deux.",
    "statement": "**Kurtosis en excès** : $\\kappa = \\mathbb E[(X-\\mu)^4]/\\sigma^4 - 3$, nulle pour la normale.\n\n**Student réduite** : si $T$ suit une Student à $\\nu > 2$ degrés de liberté, $X = T\\sqrt{(\\nu-2)/\\nu}$ est de variance 1. Ses moments d'ordre $k$ n'existent que pour $k < \\nu$, et\n$$\\kappa = \\frac{6}{\\nu - 4} \\quad (\\nu > 4), \\qquad \\kappa = +\\infty \\quad (2 < \\nu \\leq 4)$$\n\n**Décroissance des queues** : $P(|T| > x)$ décroît comme une puissance de $x$, environ $x^{-\\nu}$, alors que la queue normale décroît comme $e^{-x^2/2}$, infiniment plus vite.\n\n**Diagramme quantile-quantile** (*QQ-plot*) : on place les quantiles empiriques des rendements réduits face à ceux de la normale. Si les données sont normales, les points suivent la diagonale. Des queues épaisses donnent une courbe en S : les points extrêmes s'écartent de la diagonale aux deux bouts.",
    "assumptions": [
     "Comparaison à variance égale : sinon, on compare surtout des échelles.",
     "Lecture en « une fois tous les N jours » : rendements indépendants et de même loi."
    ],
-   "limits": "Une partie des queues épaisses vient des **regroupements de volatilité** : des rendements normaux dont la volatilité varie dans le temps ont, une fois mélangés, des queues épaisses (modèles GARCH, module Séries temporelles).\n\nLa Student est symétrique : elle ne rend pas l'asymétrie négative fréquente des actions. Enfin, la kurtosis estimée est instable : avec $\\nu \\leq 4$, elle ne converge même pas quand l'échantillon grandit.",
+   "limits": "Une partie des queues épaisses vient des **regroupements de volatilité** : des rendements normaux dont la volatilité varie dans le temps ont, une fois mélangés, des queues épaisses (modèles GARCH, module Séries temporelles).\n\nLa Student est symétrique : elle ne rend pas l'asymétrie négative fréquente des **indices** d'actions. Enfin, la kurtosis estimée est instable : avec $\\nu \\leq 4$, la kurtosis estimée croît sans limite avec la taille de l'échantillon.",
    "check": {
     "q": "À variance égale, comparée à la loi normale, la VaR à 95 % d'une Student à 5 degrés de liberté est :",
     "o": [
@@ -127,8 +127,8 @@
     "Variances finies et non nulles pour définir $\\rho$.",
     "Équivalence entre covariance nulle et indépendance : le couple $(X, Y)$ doit être **conjointement** gaussien, pas seulement chaque variable."
    ],
-   "proof": "Pour tout réel $t$, $\\operatorname{Var}(Y - tX) = \\sigma_Y^2 - 2t\\operatorname{Cov}(X,Y) + t^2\\sigma_X^2 \\geq 0$. Un trinôme en $t$ toujours positif a un discriminant négatif ou nul : $4\\operatorname{Cov}^2 - 4\\sigma_X^2\\sigma_Y^2 \\leq 0$, d'où $|\\rho| \\leq 1$. L'égalité correspond à $\\operatorname{Var}(Y - tX) = 0$ pour un $t$, c'est-à-dire $Y - tX$ constant.",
-   "limits": "Les corrélations estimées sont instables et montent souvent pendant les crises, justement quand la diversification serait utile. Elles sont aussi sensibles à quelques points extrêmes ; la corrélation de rang (Spearman) est plus robuste.\n\nUne corrélation ne dit rien de la **dépendance dans les queues** (krachs simultanés). Pour la modéliser, on utilise des copules, hors du programme de ce module.",
+   "proof": "Pour tout réel $t$, $\\operatorname{Var}(Y - tX) = \\sigma_Y^2 - 2t\\operatorname{Cov}(X,Y) + t^2\\sigma_X^2 \\geq 0$. Un trinôme en $t$ toujours positif a un discriminant négatif ou nul : $4\\operatorname{Cov}^2 - 4\\sigma_X^2\\sigma_Y^2 \\leq 0$, d'où $|\\rho| \\leq 1$. L'égalité correspond à $\\operatorname{Var}(Y - tX) = 0$ pour un $t$, c'est-à-dire $Y - tX$ constant presque sûrement.",
+   "limits": "Les corrélations estimées sont instables et montent souvent pendant les crises, justement quand la diversification serait utile. Elles sont aussi sensibles à quelques points extrêmes ; la corrélation de rang (Spearman) est plus robuste.\n\nUne corrélation ne suffit pas à décrire la **dépendance dans les queues** (krachs simultanés). Pour la modéliser, on utilise des copules, hors du programme de ce module.",
    "check": {
     "q": "Deux rendements ont une corrélation nulle. On peut en conclure que :",
     "o": [
@@ -159,7 +159,7 @@
     "Erreur-type de l'écart-type en $\\sigma/\\sqrt{2n}$ : approximation valable pour des données normales ; elle est plus grande avec des queues épaisses."
    ],
    "proof": "Écrivons $\\sum_i (X_i - \\bar X)^2 = \\sum_i (X_i - \\mu)^2 - n(\\bar X - \\mu)^2$. En espérance : $n\\sigma^2 - n \\cdot \\sigma^2/n = (n-1)\\sigma^2$. Diviser par $n - 1$ donne donc un estimateur sans biais.\n\nIntuition : les écarts sont mesurés à $\\bar X$, qui est par construction plus proche des données que $\\mu$ ; diviser par $n$ sous-estimerait la dispersion.",
-   "limits": "Avec des rendements autocorrélés, l'erreur-type $s/\\sqrt n$ est fausse (correction de Newey-West, module 3). Avec des queues épaisses, la convergence du théorème central limite est lente.\n\nPiège classique : passer à des données quotidiennes n'améliore presque pas l'estimation du rendement moyen. Pour des rendements logarithmiques, la moyenne vaut $(\\ln P_T - \\ln P_0)/T$ : elle ne dépend que des prix de début et de fin. Seule la **durée** de l'historique compte. La fréquence améliore en revanche l'estimation de la volatilité.",
+   "limits": "Avec des rendements autocorrélés, l'erreur-type $s/\\sqrt n$ est fausse (correction de Newey-West, module 3). C'est surtout l'asymétrie (et, dans une moindre mesure, des queues épaisses) qui ralentit la convergence du théorème central limite.\n\nPiège classique : passer à des données quotidiennes n'améliore presque pas l'estimation du rendement moyen. Pour des rendements logarithmiques, la moyenne **annualisée** vaut $(\\ln P_T - \\ln P_0)/T$ (avec $T$ en années) : elle ne dépend que des prix de début et de fin. Seule la **durée** de l'historique compte. La fréquence améliore en revanche l'estimation de la volatilité.",
    "check": {
     "q": "Pour diviser par 2 l'erreur-type d'une moyenne empirique (observations indépendantes), il faut multiplier la taille de l'échantillon par :",
     "o": [
@@ -190,7 +190,7 @@
     "Régularité : support indépendant de $\\theta$, $\\theta$ à l'intérieur de l'ensemble des valeurs possibles, log-vraisemblance deux fois dérivable.",
     "Échantillon assez grand pour l'approximation normale."
    ],
-   "proof": "Bernoulli : $\\ell(p) = k \\ln p + (n - k)\\ln(1-p)$ avec $k$ succès. $\\ell'(p) = k/p - (n-k)/(1-p) = 0$ donne $\\hat p = k/n$.\n\n$\\ell''(p) = -k/p^2 - (n-k)/(1-p)^2$. Avec $\\mathbb E[k] = np$ : $\\mathcal I_n(p) = n/p + n/(1-p) = n/(p(1-p))$, d'où la variance asymptotique $p(1-p)/n$, estimée en remplaçant $p$ par $\\hat p$.",
+   "proof": "Bernoulli : pour $0 < k < n$ succès, $\\ell(p) = k \\ln p + (n - k)\\ln(1-p)$ sur $]0, 1[$. La condition du premier ordre $\\ell'(p) = k/p - (n-k)/(1-p) = 0$ donne $\\hat p = k/n$.\n\nDe plus, $\\ell''(p) = -k/p^2 - (n-k)/(1-p)^2 < 0$ sur $]0, 1[$ : il s'agit bien d'un maximum (aux bords $k = 0$ ou $k = n$, le maximum est atteint en $\\hat p = 0$ ou $\\hat p = 1$). Avec $\\mathbb E[k] = np$ : $\\mathcal I_n(p) = -\\mathbb E[\\ell''(p)] = n/p + n/(1-p) = n/(p(1-p))$, d'où la variance asymptotique $p(1-p)/n$, estimée en remplaçant $p$ par $\\hat p$.",
    "limits": "Si le modèle est faux (par exemple une normale pour des rendements à queues épaisses), l'estimateur converge vers le « meilleur » modèle faux, et les erreurs-types usuelles sont fausses : on utilise alors des erreurs-types robustes, dites « sandwich ».\n\nSur petit échantillon, l'approximation normale peut être mauvaise. Avec des événements rares, elle peut même devenir absurde : zéro défaut sur 400 donne $\\hat p = 0$, avec une erreur-type nulle.\n\nPour les modèles complexes, la maximisation est numérique, et un optimiseur peut s'arrêter sur un maximum local.",
    "check": {
     "q": "Pour un échantillon gaussien, l'estimateur du maximum de vraisemblance de la variance divise la somme des carrés des écarts par :",
@@ -214,14 +214,14 @@
    "id": "s7-tests",
    "title": "Intervalles de confiance et tests : talent ou chance ?",
    "intuition": "Un test part d'une hypothèse sceptique, l'**hypothèse nulle** $H_0$ : par exemple, « la stratégie n'a aucun rendement moyen ». On mesure ensuite à combien d'erreurs-types le résultat observé se trouve de $H_0$.\n\nLa **valeur p** est la probabilité d'obtenir un résultat au moins aussi extrême **si $H_0$ était vraie**. Petite, elle rend $H_0$ peu crédible. Elle n'est pas la probabilité que $H_0$ soit vraie.",
-   "example": "Reprenons les 60 mois **fictifs** : moyenne 0,8 %, erreur-type 0,52 %. Statistique $t = 0{,}8 / 0{,}516 = 1{,}55$, valeur p bilatérale de 0,127 : on ne rejette pas $H_0$ au seuil de 5 %.\n\nCombien d'années faut-il ? Avec $t \\approx \\text{Sharpe annuel} \\times \\sqrt{\\text{années}}$, un ratio de Sharpe de 0,5 demande $(2/0{,}5)^2 = 16$ ans de données pour atteindre $t = 2$.\n\nTests multiples : avec 20 stratégies sans aucun talent, testées indépendamment au seuil de 5 %, la probabilité qu'au moins une paraisse significative vaut $1 - 0{,}95^{20} = 64\\,\\%$.",
-   "statement": "Test de $H_0 : \\mu = \\mu_0$ contre $H_1 : \\mu \\neq \\mu_0$ :\n$$t = \\frac{\\bar x - \\mu_0}{s / \\sqrt n}$$\nSous $H_0$, si les données sont normales, indépendantes et de même loi, $t$ suit **exactement** une Student à $n - 1$ degrés de liberté ; sans normalité, $t$ suit **approximativement** une $\\mathcal N(0,1)$ pour $n$ grand. On rejette au niveau $\\alpha$ si $|t|$ dépasse le quantile $1 - \\alpha/2$.\n\n- **Erreur de première espèce** : rejeter $H_0$ alors qu'elle est vraie ; sa probabilité est $\\alpha$.\n- **Erreur de seconde espèce** : ne pas rejeter $H_0$ alors qu'elle est fausse ; probabilité $\\beta$. La **puissance** vaut $1 - \\beta$ : elle croît avec $n$ et avec l'écart à $H_0$, et décroît avec $\\sigma$.\n- **Intervalle de confiance** à 95 % : $\\bar x \\pm t_{0{,}975}\\, s/\\sqrt n$. On rejette $H_0$ à 5 % si et seulement si $\\mu_0$ est hors de l'intervalle.\n\nAvec des rendements mensuels en excès du taux sans risque, $t = \\widehat{SR}_{\\text{mensuel}}\\sqrt n = \\widehat{SR}_{\\text{annuel}} \\sqrt{T}$, où $T$ est la durée en années.\n\n**Tests multiples** : avec $m$ tests au niveau $\\alpha$, la probabilité d'au moins un faux rejet peut atteindre $m\\alpha$. La correction de **Bonferroni** teste chacun au niveau $\\alpha/m$ et garantit que cette probabilité reste inférieure à $\\alpha$.",
+   "example": "Reprenons les 60 mois **fictifs** : moyenne 0,8 %, erreur-type 0,52 %. Statistique $t = 0{,}8 / 0{,}516 = 1{,}55$, valeur p bilatérale de 0,127 : on ne rejette pas $H_0$ au seuil de 5 %.\n\nCombien d'années faut-il ? Avec $t \\approx \\text{Sharpe annuel} \\times \\sqrt{\\text{années}}$, un vrai ratio de Sharpe de 0,5 donne un $t$ **attendu** de 2 au bout de $(2/0{,}5)^2 = 16$ ans. Mais la puissance au seuil de 5 % bilatéral n'est alors que d'environ 52 % : presque une fois sur deux, on échoue encore à rejeter $H_0$. Pour atteindre une puissance de 80 %, il faut environ $((1{,}96 + 0{,}84)/0{,}5)^2 \\approx 31{,}4$, soit 31 ans.\n\nTests multiples : avec 20 stratégies sans aucun talent, testées indépendamment au seuil de 5 %, la probabilité qu'au moins une paraisse significative vaut $1 - 0{,}95^{20} = 64\\,\\%$.",
+   "statement": "Test de $H_0 : \\mu = \\mu_0$ contre $H_1 : \\mu \\neq \\mu_0$ :\n$$t = \\frac{\\bar x - \\mu_0}{s / \\sqrt n}$$\nSous $H_0$, si les données sont normales, indépendantes et de même loi, $t$ suit **exactement** une Student à $n - 1$ degrés de liberté ; sans normalité, $t$ suit **approximativement** une $\\mathcal N(0,1)$ pour $n$ grand. On rejette au niveau $\\alpha$ si $|t|$ dépasse le quantile $1 - \\alpha/2$.\n\n- **Erreur de première espèce** : rejeter $H_0$ alors qu'elle est vraie ; sa probabilité vaut $\\alpha$ exactement pour un test exact, et approximativement $\\alpha$ pour un test asymptotique.\n- **Erreur de seconde espèce** : ne pas rejeter $H_0$ alors qu'elle est fausse ; probabilité $\\beta$. La **puissance** vaut $1 - \\beta$ : elle croît avec $n$ et avec l'écart à $H_0$, et décroît avec $\\sigma$.\n- **Intervalle de confiance** à 95 % : $\\bar x \\pm t_{0{,}975}\\, s/\\sqrt n$. On rejette $H_0$ à 5 % si et seulement si $\\mu_0$ est hors de l'intervalle.\n\nAvec des rendements mensuels en excès du taux sans risque, $t = \\widehat{SR}_{\\text{mensuel}}\\sqrt n = \\widehat{SR}_{\\text{annuel}} \\sqrt{T}$, où $T$ est la durée en années.\n\n**Tests multiples** : avec $m$ tests au niveau $\\alpha$, la probabilité d'au moins un faux rejet vaut exactement $1 - (1 - \\alpha)^m$ si les tests sont indépendants, et reste toujours inférieure ou égale à $m\\alpha$. La correction de **Bonferroni** teste chacun au niveau $\\alpha/m$ et garantit que cette probabilité reste inférieure ou égale à $\\alpha$.",
    "assumptions": [
     "Observations indépendantes et de même loi.",
     "Normalité pour la loi exacte de Student ; sinon, grand échantillon.",
     "Relation entre $t$ et ratio de Sharpe : rendements en excès du taux sans risque, ratio annualisé par $\\sqrt{12}$."
    ],
-   "limits": "« Non significatif » ne veut pas dire « nul » : avec peu de données, la puissance est faible et un vrai talent passe inaperçu. À l'inverse, « significatif » ne veut pas dire « important » : avec beaucoup de données, un effet minuscule devient significatif.\n\nLe plus grand danger en finance quantitative est la **recherche de motifs dans les données** (*data snooping*) : tester des centaines de variantes d'une stratégie et ne retenir que la meilleure. Les valeurs p affichées sont alors sans valeur. Il faut corriger pour le nombre d'essais, exiger un seuil plus élevé, ou valider sur des données jamais utilisées.\n\nBonferroni est conservateur quand les tests sont corrélés : il perd de la puissance.\n\nEnfin, un intervalle de confiance à 95 % est un intervalle **aléatoire** qui, sur de nombreux échantillons, couvrirait la vraie valeur dans 95 % des cas. Une fois calculé, il la contient ou non : dire « la vraie valeur a 95 % de chances d'y être » est un abus de langage.",
+   "limits": "« Non significatif » ne veut pas dire « nul » : avec peu de données, la puissance est faible et un vrai talent passe inaperçu. À l'inverse, « significatif » ne veut pas dire « important » : avec beaucoup de données, un effet minuscule devient significatif.\n\nLe plus grand danger en finance quantitative est la **recherche de motifs dans les données** (*data snooping*) : tester des centaines de variantes d'une stratégie et ne retenir que la meilleure. Les valeurs p affichées sont alors sans valeur. Il faut corriger pour le nombre d'essais, exiger un seuil plus élevé, ou valider sur des données jamais utilisées.\n\nBonferroni est toujours conservateur, et d'autant plus que les tests sont positivement corrélés : il perd alors de la puissance.\n\nEnfin, un intervalle de confiance à 95 % est un intervalle **aléatoire** qui, sur de nombreux échantillons, couvrirait la vraie valeur dans 95 % des cas. Une fois calculé, il la contient ou non : dire « la vraie valeur a 95 % de chances d'y être » est un abus de langage.",
    "check": {
     "q": "Un test donne une valeur p de 0,03. Quelle interprétation est correcte ?",
     "o": [
@@ -243,30 +243,31 @@
   {
    "id": "s8-bootstrap",
    "title": "Bootstrap : rééchantillonner quand les formules manquent",
-   "intuition": "Pour connaître la précision d'un estimateur, il faudrait l'observer sur de nombreux échantillons. On n'en a qu'un. L'idée du **bootstrap** : faire comme si l'échantillon était la population, et en tirer de nouveaux échantillons **avec remise**.\n\nC'est précieux pour des statistiques dont l'erreur-type n'a pas de formule simple : ratio de Sharpe, quantile, ratio d'information, perte maximale.",
-   "example": "Huit rendements mensuels **fictifs** (en %) : $3{,}1$ ; $-2{,}4$ ; $0{,}8$ ; $5{,}2$ ; $-1{,}1$ ; $2{,}0$ ; $-4{,}3$ ; $1{,}7$. Moyenne : $0{,}625\\,\\%$.\n\nUn échantillon bootstrap, tiré avec remise : $5{,}2$ ; $-2{,}4$ ; $5{,}2$ ; $0{,}8$ ; $-4{,}3$ ; $1{,}7$ ; $2{,}0$ ; $2{,}0$. Sa moyenne vaut $1{,}275\\,\\%$ : certaines valeurs apparaissent deux fois, d'autres pas du tout. Pour $n$ grand, chaque observation figure dans un échantillon bootstrap avec une probabilité $1 - (1 - 1/n)^n \\approx 1 - e^{-1} = 63{,}2\\,\\%$.\n\nEn répétant 100 000 fois (simulation), l'écart-type des moyennes bootstrap vaut environ $1{,}02\\,\\%$, proche de la formule $\\hat\\sigma/\\sqrt n$ (avec $\\hat\\sigma$ calculé en divisant par $n$). L'intervalle percentile à 95 % vaut environ $[-1{,}44\\,\\% \\,;\\, 2{,}56\\,\\%]$.",
+   "intuition": "Pour connaître la précision d'un estimateur, il faudrait l'observer sur de nombreux échantillons. On n'en a qu'un. L'idée du **bootstrap** : faire comme si l'échantillon était la population, et en tirer de nouveaux échantillons **avec remise**.\n\nC'est précieux pour des statistiques dont l'erreur-type n'a pas de formule simple : ratio de Sharpe, quantiles modérés, ratio d'information.",
+   "example": "Huit rendements mensuels **fictifs** (en %) : $3{,}1$ ; $-2{,}4$ ; $0{,}8$ ; $5{,}2$ ; $-1{,}1$ ; $2{,}0$ ; $-4{,}3$ ; $1{,}7$. Moyenne : $0{,}625\\,\\%$.\n\nUn échantillon bootstrap, tiré avec remise : $5{,}2$ ; $-2{,}4$ ; $5{,}2$ ; $0{,}8$ ; $-4{,}3$ ; $1{,}7$ ; $2{,}0$ ; $2{,}0$. Sa moyenne vaut $1{,}275\\,\\%$, et il contient 6 valeurs distinctes sur 8. Pour $n = 8$, chaque observation figure dans un échantillon avec une probabilité $1 - (7/8)^8 \\approx 65{,}6\\,\\%$, soit environ $5{,}25$ valeurs distinctes en moyenne.\n\nL'écart-type bootstrap idéal de la moyenne vaut exactement $\\hat\\sigma/\\sqrt n = 1{,}02\\,\\%$ (avec $\\hat\\sigma$ calculé en divisant par $n$). En répétant 100 000 fois (simulation), on retrouve cet écart-type et un intervalle percentile à 95 % d'environ $[-1{,}4\\,\\% \\,;\\, 2{,}6\\,\\%]$ (l'énumération complète des $8^8$ tirages donne $[-1{,}40\\,\\% \\,;\\, 2{,}59\\,\\%]$).",
    "statement": "À partir de l'échantillon $x_1, \\dots, x_n$ et d'une statistique $\\hat\\theta$ :\n\n1. tirer $B$ échantillons $x^{*b}$ de taille $n$ **avec remise** parmi les $x_i$ ;\n2. calculer $\\hat\\theta^{*b}$ sur chacun ;\n3. erreur-type bootstrap : écart-type des $\\hat\\theta^{*b}$ ;\n4. intervalle **percentile** à 95 % : quantiles à 2,5 % et 97,5 % des $\\hat\\theta^{*b}$.\n\nJustification : la loi empirique des données approche la vraie loi quand $n$ grandit. Le bootstrap est asymptotiquement valide pour les statistiques « régulières » (moyenne, variance, ratio de Sharpe) calculées sur des données indépendantes et de même loi.",
    "assumptions": [
     "Observations indépendantes et de même loi.",
+    "Moments finis nécessaires à la statistique : variance finie pour la moyenne, moment d'ordre 4 fini pour la variance ou le ratio de Sharpe.",
     "Statistique régulière (fonction lisse de moyennes).",
     "$B$ grand : plusieurs milliers pour un intervalle de confiance (10 000 est une valeur courante)."
    ],
-   "limits": "Avec des données **dépendantes** (autocorrélation, regroupements de volatilité), tirer les observations une par une détruit la dépendance. On utilise alors le **bootstrap par blocs** : on tire des blocs d'observations consécutives.\n\nLe bootstrap ne crée aucune information : il ne peut pas produire un krach absent de l'échantillon. Il échoue pour les statistiques extrêmes (maximum, quantiles très élevés), et sur très petit échantillon ses intervalles sont souvent trop étroits. Des variantes corrigent une partie de ces défauts (intervalles corrigés du biais).",
+   "limits": "Avec des données **dépendantes** (autocorrélation, regroupements de volatilité), ou pour une mesure qui dépend de la chronologie des rendements comme la perte maximale (*drawdown*), tirer les observations une par une détruit la dépendance. On utilise alors le **bootstrap par blocs** : on tire des blocs d'observations consécutives.\n\nLe bootstrap ne crée aucune information : il ne peut pas produire un krach absent de l'échantillon. Il échoue pour les statistiques extrêmes (maximum, quantiles très élevés), et sur très petit échantillon ses intervalles sont souvent trop étroits. Des variantes corrigent une partie de ces défauts (intervalles corrigés du biais).",
    "check": {
-    "q": "Pourquoi le bootstrap tire-t-il les observations avec remise ?",
+    "q": "Sur nos huit rendements mensuels (moyenne 0,625 %), que donneraient des tirages de huit valeurs sans remise ?",
     "o": [
-     "Sans remise, chaque échantillon de taille n serait une permutation des données, de même moyenne",
-     "Pour réduire le temps de calcul",
-     "Pour éliminer les valeurs extrêmes",
-     "Pour rendre les observations indépendantes"
+     "Toujours une moyenne de 0,625 %, donc un écart-type bootstrap nul",
+     "Un écart-type bootstrap plus grand qu'avec remise",
+     "Un échantillon débarrassé des valeurs extrêmes",
+     "Des rendements devenus indépendants"
     ],
     "a": 0,
-    "e": "Tirer n observations sans remise parmi n redonne toujours les mêmes données dans un autre ordre : aucune variabilité à mesurer.",
+    "e": "Huit tirages sans remise parmi les huit rendements reprennent exactement les mêmes valeurs : la moyenne vaut toujours $0{,}625\\,\\%$, donc l'écart-type serait nul.",
     "oe": [
      "",
-     "Le coût de calcul est le même.",
-     "Le tirage avec remise garde les valeurs extrêmes, parfois en plusieurs exemplaires.",
-     "Le bootstrap suppose l'indépendance ; il ne la crée pas."
+     "Il serait nul, et non plus grand : la moyenne ne varierait jamais d'un tirage à l'autre.",
+     "Tirer huit valeurs sans remise parmi huit les garde toutes, extrêmes compris.",
+     "Le rééchantillonnage ne crée pas l'indépendance des données."
     ]
    }
   }
@@ -345,7 +346,7 @@
     "`rng.integers(0, n, size=(B, n))` tire B lignes de n indices avec remise ; `r[idx]` construit alors les B échantillons.",
     "Compte les valeurs p sous le seuil avec `np.sum(p_all < seuil)` ; Bonferroni divise le seuil par le nombre de tests."
    ],
-   "explain": "La stratégie a un t de 2,15 (valeur p 0,034), cohérent avec t ≈ Sharpe × √années = 0,68 × √10. Mais l'intervalle bootstrap du ratio de Sharpe va d'environ 0,06 à 1,35 : dix ans ne suffisent pas à distinguer une bonne stratégie d'une stratégie quelconque. Parmi 200 stratégies sans talent, 14 paraissent significatives à 5 % ; après Bonferroni, aucune."
+   "explain": "La stratégie a un t de 2,15 (valeur p 0,034), cohérent avec t ≈ Sharpe × √années = 0,68 × √10. Le vrai ratio de Sharpe simulé vaut 0,52 (contre une estimation de 0,68), et l'intervalle bootstrap à 95 % va d'environ 0,06 à 1,35 : il exclut 0 de peu, mais reste très large, ce qui montre l'imprécision de l'estimation sur dix ans. Parmi 200 stratégies sans talent, 14 paraissent significatives à 5 % ; après Bonferroni, aucune."
   }
  ],
  "calculations": [
@@ -568,7 +569,7 @@
    "id": "quant-m02-calc6",
    "category": "Tests",
    "title": "Tests multiples et durée d'historique",
-   "prompt": "Un analyste teste 20 stratégies fictives sans aucun talent, indépendantes, au seuil de 5 %. Calcule la probabilité qu'au moins une paraisse significative, le seuil de Bonferroni, puis le nombre d'années nécessaires pour qu'un ratio de Sharpe de 0,5 donne t = 2.",
+   "prompt": "Un analyste teste 20 stratégies fictives sans aucun talent, indépendantes, au seuil de 5 %. Calcule la probabilité qu'au moins une paraisse significative, le seuil de Bonferroni, puis le nombre d'années nécessaires pour qu'un vrai ratio de Sharpe de 0,5 donne un t attendu de 2 (et pour atteindre 80 % de puissance).",
    "inputs": [
     {
      "label": "Nombre de tests",
@@ -601,11 +602,11 @@
     },
     {
      "title": "Durée nécessaire",
-     "detail": "t ≈ Sharpe × √années.",
-     "latex": "T = (2 / 0{,}5)^2 = 16\\ \\text{ans}"
+     "detail": "Pour un t attendu de 2 : t ≈ Sharpe × √T (puissance d'environ 52 % à 5 % bilatéral). Pour une puissance de 80 % : √T ≈ (1,96 + 0,84) / Sharpe.",
+     "latex": "T_{t=2} = (2 / 0{,}5)^2 = 16\\ \\text{ans};\\quad T_{80\\,\\%} = \\big((1{,}96 + 0{,}84) / 0{,}5\\big)^2 \\approx 31{,}4\\ \\text{ans}"
     }
    ],
-   "answer": "64,2 % de chances d'au moins un faux positif ; seuil de Bonferroni 0,25 % ; 16 ans d'historique",
+   "answer": "64,2 % de chances d'au moins un faux positif ; seuil de Bonferroni 0,25 % ; 16 ans pour un t attendu de 2 (puissance ≈ 52 %), environ 31 ans pour 80 % de puissance",
    "trap": "Croire qu'une stratégie retenue parmi 20 avec p = 0,04 a « 96 % de chances » d'être bonne."
   }
  ],
@@ -642,7 +643,7 @@
   },
   {
    "id": "quant-fm-asym-kurt",
-   "name": "Asymétrie et kurtosis",
+   "name": "Asymétrie et kurtosis en excès",
    "tag": "Moments",
    "summary": "Moments réduits d'ordre 3 et 4.",
    "latex": "\\gamma_1 = \\frac{\\mathbb E[(X-\\mu)^3]}{\\sigma^3},\\qquad \\kappa = \\frac{\\mathbb E[(X-\\mu)^4]}{\\sigma^4} - 3",
@@ -979,9 +980,9 @@
     "Rendements en excès indépendants et de même loi."
    ],
    "example": {
-    "given": "Sharpe 0,5, objectif t = 2.",
-    "calcLatex": "T = (2/0{,}5)^2 = 16",
-    "result": "16 ans"
+    "given": "Vrai Sharpe 0,5 ; t attendu de 2 (puissance ≈ 52 %), ou puissance de 80 %.",
+    "calcLatex": "T_{t=2} = (2/0{,}5)^2 = 16;\\quad T_{80\\,\\%} = \\big((1{,}96+0{,}84)/0{,}5\\big)^2 \\approx 31{,}4",
+    "result": "16 ans (t attendu de 2, puissance ≈ 52 %) ; environ 31 ans pour 80 % de puissance"
    },
    "pitfall": "Croire qu'utiliser des données quotidiennes plutôt que mensuelles raccourcit la durée nécessaire.",
    "qcmIds": [
@@ -1030,12 +1031,12 @@
     }
    ],
    "assumptions": [
-    "Données indépendantes et de même loi ; statistique régulière ; B grand."
+    "Données indépendantes et de même loi ; moments finis ; statistique régulière ; B grand."
    ],
    "example": {
-    "given": "8 rendements mensuels fictifs, 100 000 rééchantillonnages de la moyenne.",
-    "calcLatex": "[-1{,}44\\,\\%\\ ;\\ 2{,}56\\,\\%]",
-    "result": "Intervalle d'environ [−1,44 % ; 2,56 %]"
+    "given": "8 rendements mensuels fictifs, rééchantillonnage de la moyenne (énumération complète des 8⁸ tirages).",
+    "calcLatex": "[-1{,}40\\,\\%\\ ;\\ 2{,}59\\,\\%]",
+    "result": "Intervalle d'environ [−1,4 % ; 2,6 %] (exact : [−1,40 % ; 2,59 %])"
    },
    "pitfall": "Rééchantillonner une par une des observations autocorrélées : il faut tirer des blocs.",
    "qcmIds": [
@@ -1707,7 +1708,7 @@
    ],
    "bullets": [
     {
-     "text": "Les écarts à x̄ sont plus petits que les écarts à μ",
+     "text": "La somme des carrés des écarts à x̄ est plus petite que celle des écarts à μ",
      "depth": 0
     },
     {
@@ -1806,7 +1807,7 @@
      "depth": 0
     },
     {
-     "text": "Sharpe 0,5 : 16 ans pour t = 2",
+     "text": "Sharpe 0,5 : 16 ans pour un t attendu de 2 (puissance ≈ 52 %), environ 31 ans pour 80 % de puissance",
      "depth": 0
     }
    ],
@@ -1885,7 +1886,7 @@
    "author": "B. E. Hansen",
    "title": "Econometrics",
    "edition": "version PDF de l'auteur (non datée)",
-   "chapter": "2.4 (logarithmes et pourcentages) ; 2.28 (corrélation nulle sans indépendance) ; 4.3 et 4.11 (estimateur sans biais, variance en n − 1) ; 5.2-5.3, 5.5 et 5.9-5.14 (loi normale, vraisemblance, statistique t, intervalles, valeur p, information) ; ch. 6 (convergence, loi des grands nombres, théorème central limite) ; 9.1-9.8 et 9.19-9.21 (tests, puissance, tests multiples) ; 10.6-10.10, 10.14-10.16 et 10.25 (bootstrap) ; 14.46 (bootstrap pour séries temporelles)",
+   "chapter": "2.4 (logarithmes et pourcentages) ; 2.28 (limites de la meilleure projection linéaire, exemple de corrélation nulle sans dépendance linéaire) ; 4.3 et 4.11 (estimateur sans biais ; correction en n − k, dont n − 1 est le cas sans régresseur) ; 5.2-5.3, 5.5 et 5.9-5.14 (modèle de régression normale : loi normale, maximum de vraisemblance, statistique t, intervalles, valeur p, information) ; ch. 6 (convergence, loi des grands nombres, théorème central limite) ; 9.1-9.8 et 9.19-9.21 (tests, puissance, tests multiples) ; 10.6-10.10, 10.14-10.16 et 10.25 (bootstrap) ; 14.46 (bootstrap pour séries temporelles)",
    "note": "La kurtosis y est brute (3 pour la normale). Le chapitre 6 est présenté par l'auteur comme un aide-mémoire ; les rappels de probabilités sont renvoyés à son autre livre, Probability and Statistics for Economists."
   },
   {

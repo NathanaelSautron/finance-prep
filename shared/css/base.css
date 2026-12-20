@@ -437,6 +437,7 @@ button:disabled { cursor: default; }
 
 /* Inputs & Selects */
 .fp-input, .fp-select, .fp-textarea {
+  max-width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--btn-radius, 9px);
