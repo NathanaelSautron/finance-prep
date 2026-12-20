@@ -99,7 +99,7 @@ export function mountAppShell({
             <span><strong>finance-prep</strong> · Plateforme gratuite et open-source de révision financière (<a href="../">Accueil</a>)</span>
             <span>Données enregistrées localement dans votre navigateur · Aucun compte requis</span>
           </div>
-          <div>${disclaimerHtml || "Outil pédagogique indépendant. Cette plateforme n'est ni affiliée, ni sponsorisée, ni approuvée par l'AMF, par CFA Institute ou par GARP."}</div>
+          <div>${disclaimerHtml || "Outil pédagogique indépendant. Cette plateforme n'est ni affiliée, ni sponsorisée, ni approuvée par l'AMF ou par CFA Institute."}</div>
         </footer>
       </div>
     </div>

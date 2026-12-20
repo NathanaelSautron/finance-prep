@@ -70,7 +70,7 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 1. Schéma, et cohérence avec `programme.json`.
 2. Identifiants uniques ; une explication par option fausse ; `qcmIds` des formules existants (avertissement pour un QCM orphelin) ; types de labos connus.
 3. KaTeX strict sur tout le LaTeX ; `$` non appariés ; LaTeX interdit dans les champs simples.
-4. Aucune trace FRM / GARP (périmètre `quant` pendant le pilote, `all` après la bascule : `scripts/check.config.json`).
+4. Aucune trace de l'ancienne section retirée (motifs et périmètre dans `scripts/check.mjs` et `scripts/check.config.json`).
 5. Aucun PDF, EPUB ou autre livre, ni fichier de `finance-sources`, sur le disque ou dans Git.
 6. Exécution réelle des exercices Python.
 7. Chargement des pages dans Chromium à 1280 et 390 px.

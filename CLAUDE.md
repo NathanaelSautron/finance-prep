@@ -1,6 +1,6 @@
 # finance-prep : consignes pour Claude Code
 
-Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `cfa/`, `quant/` (finance quantitative). `frm/` est en cours de remplacement par `quant/` (voir `PROGRESS.md`). Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
+Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `cfa/`, `quant/` (finance quantitative). L'ancienne section `frm/` est retirée : il n'en reste qu'une redirection `frm/index.html` vers `quant/` (sauvegarde : branche `archive-frm`). Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
 
 **Au début de chaque session : lis `PROGRESS.md`. À la fin : mets-le à jour et termine par un bilan de cinq lignes maximum.**
 

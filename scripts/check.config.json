@@ -1,5 +1,11 @@
 {
-  "frmTraces": "quant",
-  "frmTracesNote": "Phase 1 (pilote) : FRM reste en ligne, la recherche de traces FRM ne porte que sur la section quant. Passer à \"all\" lors de la phase 2 (bascule).",
-  "pages": ["", "amf/", "cfa/", "frm/", "quant/"]
+  "frmTraces": "all",
+  "frmTracesNote": "Phase 2 (bascule) : la section frm/ est retirée ; aucune trace n'est tolérée hors frm/index.html (redirection), scripts/, .claude/ et des fichiers de suivi (PROGRESS.md, CLAUDE.md, TODO-review.md).",
+  "pages": [
+    "",
+    "amf/",
+    "cfa/",
+    "frm/",
+    "quant/"
+  ]
 }

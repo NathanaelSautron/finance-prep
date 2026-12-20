@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · shared/js/mindmap-engine.js
    Moteur interactif de cartes mentales SVG (pan/zoom, pliage,
-   Active Recall flouté, vue arbre mobile) — partagé AMF / CFA® / FRM®
+   Active Recall flouté, vue arbre mobile) — partagé AMF / CFA®
    ============================================================ */
 
 import { $, $$, esc } from "./utils.js";

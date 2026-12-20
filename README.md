@@ -1,9 +1,12 @@
 # finance-prep
 
-Plateforme web gratuite, open-source et sans compte pour réviser les certifications financières :
+Plateforme web gratuite et sans compte pour réviser la Certification AMF et le CFA® Level I, et pour approfondir la finance quantitative.
+
+> **⚠️ Contenu non original.** Une partie importante du contenu des sections **AMF** et **CFA®** n'est **pas une création originale** : elle provient de supports existants dont les droits appartiennent à leurs titulaires. Voir [Origine du contenu](#origine-du-contenu) ci-dessous.
+
 - **Certification AMF** — 12 modules, 38 cartes mentales interactives (SVG + Active Recall), **Banque Excel complète (1 830 QCM & réponses par module)** + 1 336 QCM vérifiés, examen blanc officiel 120 QCM (2 h), 8 fiches formules KaTeX et simulateur double seuil (`≥ 27/33` A & `≥ 70/87` C).
 - **CFA® Level I** *(programme officiel 2027)* — 10 topics en grille épurée avec onglets adaptés par matière (**108 fiches Synthèse FR**, cartes mentales, études de cas d'éthique, comparatif IFRS vs US GAAP, 21 exercices de calcul pas à pas), 72 flashcards, **11 353 QCM** (9 220 Easy/Medium/Hard + **2 133 QCM 2027 avec 341 annexes et 380 visuels HD**, support choix multiples & auto-évaluation) + Examen blanc 180 QCM (4 h 30), 32 fiches formules KaTeX imprimables en PDF et simulateur pondéré `/180`.
-- **FRM® Part I & II** *(programme 2026 GARP)* — 9 domaines (4 Part I + 5 Part II), **48 fiches formules KaTeX 2026** imprimables en PDF, 18 synthèses FR, 45 flashcards, 45 QCM à 4 choix et simulateur pondéré Part I (`/100`) & Part II (`/80`).
+- **Finance quantitative** *(en construction)* — guide académique en 13 modules et 3 parcours (gestion d'actifs, dérivés, data et ML). Premier module publié : **économétrie** (cours par étapes, labos interactifs, exercices Python exécutés dans le navigateur, formules, QCM corrigés, questions d'entretien). Contenu rédigé pour ce projet, données simulées.
 - **Expérience interactive unifiée** — Curseur pixel-art personnalisé, effet score façon casino (rouleaux mécaniques + étincelles) en fin de QCM, effets légers au clic (désactivables via `✦`), QCM universel (pilules `1–4`, rayure `X`, doute `⚐`, 1-clic/2-clics) et mode clair/sombre synchronisé.
 
 Site publié sur GitHub Pages : `https://nathanaelsautron.github.io/finance-prep/`
@@ -16,7 +19,7 @@ Le code applicatif (`shared/`) est totalement séparé des données pédagogique
 
 ```text
 finance-prep/
-├── index.html                  # Hub d'accueil épuré : AMF, CFA® Level I, FRM® Part I & II
+├── index.html                  # Hub d'accueil : AMF, CFA® Level I, Finance quantitative
 ├── README.md                   # Documentation du projet
 ├── TODO-review.md              # Points de programme / formules / QCM à relire
 ├── shared/
@@ -25,17 +28,21 @@ finance-prep/
 │   │   ├── theme-hub.css       # Identité éditoriale du Hub d'accueil
 │   │   ├── theme-amf.css       # Identité AMF (Bleu cobalt institutionnel, pilules arrondies)
 │   │   ├── theme-cfa.css       # Identité CFA® (Institutional Forest & Gold, géométrie nette)
-│   │   └── theme-frm.css       # Identité FRM® (Risk Desk Crimson & Slate, Space Grotesk)
+│   │   ├── theme-quant.css     # Identité Finance quantitative (encre indigo, signal orange)
+│   │   └── course.css          # Composants des cours quant (étapes, labos, Python)
 │   └── js/
 │       ├── app-shell.js        # Sidebar, nav mobile, recherche globale (/ ou Ctrl+K), footer, toggle FX
+│       ├── course-engine.js    # Cours quant par étapes (texte riche, KaTeX, questions de contrôle)
+│       ├── lab-engine.js       # Labos interactifs SVG (données simulées à graine)
+│       ├── python-engine.js    # Exercices Python via Pyodide (chargé au premier clic)
 │       ├── calc-engine.js      # Exercices de calcul pas à pas, cas d'éthique, tableaux comparatifs
 │       ├── flashcard-engine.js # Moteur flashcards (indices H, flip Espace, notation 1/2/3)
 │       ├── formula-engine.js   # Rendu KaTeX, variables, exemples, QCM associés, récap PDF
 │       ├── fx.js               # Curseur pixel-art personnalisé, ondes de clic, étincelles de réussite, halo cartes
 │       ├── mindmap-engine.js   # Cartes mentales SVG (pan/zoom, pliage, Active Recall, arbre mobile)
 │       ├── quiz-engine.js      # Moteur QCM universel + score casino animé + compartiments personnalisés
-│       ├── simulator-engine.js # Simulateurs pondérés (AMF 33A/87C, CFA® 180 Q, FRM® P1/P2) + JSON
-│       ├── storage.js          # localStorage isolé par certification (fp_amf_v2, fp_cfa_v1, fp_frm_v1)
+│       ├── simulator-engine.js # Simulateurs pondérés (AMF 33A/87C, CFA® 180 Q) + JSON
+│       ├── storage.js          # localStorage isolé par section (fp_amf_v2, fp_cfa_v1, fp_quant_v1)
 │       ├── theme.js            # Mode clair/sombre synchronisé entre plateformes
 │       └── utils.js            # Utilitaires communs, sanitization, chargement JSON
 ├── amf/
@@ -51,10 +58,14 @@ finance-prep/
 │       ├── curriculum-qcm.json       # 2 133 QCM CFA® 2027 (unique, multiple, auto-éval)
 │       ├── curriculum-annexes.json   # 341 annexes & contextes reliés
 │       └── media/v001.webp … v380.webp  # 380 visuels HD (tableaux, graphiques, schémas)
-└── frm/
-    ├── index.html, config.js, app.js
-    └── data/
-        └── p1_frm.json … p2_im.json  # 9 domaines FRM® Part I & II (48 formules 2026)
+├── quant/
+│   ├── index.html, config.js, app.js
+│   └── data/
+│       ├── programme.json      # 13 modules, 3 parcours
+│       └── m03-econometrie.json  # Module publié (schéma : schemas/quant-module.schema.json)
+├── frm/index.html              # Redirection vers quant/ (ancienne section retirée)
+├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation
+└── scripts/                    # serve.mjs, check.mjs (npm run check)
 ```
 
 ---
@@ -64,14 +75,16 @@ finance-prep/
 Les données étant chargées via `fetch()` depuis des fichiers `.json`, ouvrez le dépôt via un serveur HTTP local (et non en double-cliquant sur `index.html` en `file://`) :
 
 ```bash
-python3 -m http.server 8000
+npm run serve
 ```
+
+(ou `python3 -m http.server 8000`). Pour développer : `npm install`, puis `npm run check` (schéma, KaTeX, Python, chargement des pages).
 
 Puis ouvrez :
 - Accueil : `http://localhost:8000/`
 - AMF : `http://localhost:8000/amf/`
 - CFA® Level I : `http://localhost:8000/cfa/`
-- FRM® Part I : `http://localhost:8000/frm/`
+- Finance quantitative : `http://localhost:8000/quant/`
 
 ---
 
@@ -146,12 +159,9 @@ Pour ajouter un **nouveau module** :
 
 ---
 
-## Comment ajouter une nouvelle plateforme (ex. activer FRM® Part I)
+## Comment ajouter un module de finance quantitative
 
-1. Personnalisez les variables CSS (palette clair/sombre, polices, rayons) dans `shared/css/theme-frm.css` sous `html[data-platform="frm"]`.
-2. Créez `frm/config.js` (liste des 4 fichiers JSON dans `frm/data/`, poids officiels, onglets par domaine) et `frm/app.js` en réutilisant les moteurs de `shared/js/` (`mountAppShell`, `createQuizEngine`, `createFlashcardEngine`, `createFormulaEngine`, `createCalcEngine`, `createSimulatorEngine`).
-3. Branchez `frm/index.html` sur `../shared/css/base.css`, `../shared/css/theme-frm.css` et `./app.js` avec `data-platform="frm"`.
-4. Mettez à jour la carte FRM® dans `index.html` (badge « Disponible » + lecture de `localStorage.getItem("fp_frm_v1")`).
+Le format est décrit dans [`docs/schema-quant.md`](./docs/schema-quant.md) et validé par `npm run check`. Ajoutez le fichier `quant/data/mNN-<slug>.json`, renseignez `file` et `status` dans `quant/data/programme.json`, puis lancez `npm run check`.
 
 ---
 
@@ -167,9 +177,19 @@ Pour ajouter un **nouveau module** :
 
 ---
 
+## Origine du contenu
+
+Ce projet est d'abord un outil de révision personnel. Contrairement à ce qu'indiquait une version précédente de ce README, **tout n'y est pas original** :
+
+- **CFA®** — les banques de QCM (`cfa/data/qcm/`, `cfa/data/curriculum-qcm.json`), les annexes (`cfa/data/curriculum-annexes.json`) et les visuels (`cfa/data/media/`) proviennent, au moins en partie, de supports existants, dont le curriculum officiel de CFA Institute (questions de pratique, études de cas, tableaux, figures). Ils ne sont pas une création originale.
+- **AMF** — la banque `amf/data/excel-bank.json` (1 830 QCM) et les QCM du module 1 qui en sont issus viennent d'un fichier Excel tiers dont l'origine n'est pas documentée.
+- **Reste des sections AMF et CFA®** (synthèses, cartes mentales, fiches, flashcards) : pas audité en détail ; il ne faut pas le présumer original.
+- **Finance quantitative** (`quant/`) — contenu rédigé pour ce projet, sans copie de livres, avec des données fictives ou simulées. Les ouvrages de référence sont cités en fin de module.
+
+Les droits sur les contenus repris appartiennent à leurs titulaires. Tout ayant droit peut demander leur retrait. Un fichier retiré du site reste présent dans l'historique Git du dépôt.
+
 ## Mentions légales & indépendance
 
-- Tout le contenu pédagogique CFA® (objectifs reformulés, flashcards, QCM, cas d'éthique, calculs pas à pas et fiches formules) est rédigé en formulations originales sans copie du curriculum officiel ni de prestataires tiers.
-- **CFA®** et **Chartered Financial Analyst®** sont des marques déposées de **CFA Institute**. **FRM®** est une marque déposée de la **Global Association of Risk Professionals (GARP)**.
-- **finance-prep** est un projet pédagogique indépendant : il n'est ni affilié, ni sponsorisé, ni approuvé par l'AMF, par CFA Institute ou par GARP.
+- **CFA®** et **Chartered Financial Analyst®** sont des marques déposées de **CFA Institute**.
+- **finance-prep** est un projet pédagogique indépendant : il n'est ni affilié, ni sponsorisé, ni approuvé par l'AMF ou par CFA Institute.
 - Consultez [`TODO-review.md`](./TODO-review.md) pour la liste des points de programme et formules à relire.

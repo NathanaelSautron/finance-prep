@@ -1,6 +1,6 @@
 /* ============================================================
    finance-prep · shared/js/quiz-engine.js
-   Moteur QCM universel et intuitif (AMF · CFA® · FRM®) :
+   Moteur QCM universel et intuitif (AMF · CFA® · Finance quantitative) :
    - Pastilles numérotées 1–4 + icônes ✓/✗
    - Élimination de distracteurs (bouton ✕ ou clic droit)
    - Mode Direct (1 clic) ou Confirmation (2 clics anti-erreur)

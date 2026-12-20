@@ -41,7 +41,7 @@ Le sous-agent `controleur-originalite` n'a pas pu comparer le module aux livres 
 - **Chapeaux Unicode combinants** (β̂, û) dans les champs simples : rendu correct mais parfois décalé selon la police. À regarder sur mobile.
 - **`.mcp.json`** : la configuration Playwright (`npx -y @playwright/mcp@0.0.88`) n'est pas donnée telle quelle par la documentation officielle de Claude Code. À tester au premier lancement ; sous Windows, voir la note de `CLAUDE.md`.
 
-### 4.4 Contenu FRM à recycler (à revérifier avant réutilisation)
+### 4.4 Contenu FRM à recycler (section retirée, conservée dans la branche `archive-frm` ; à revérifier avant réutilisation)
 - Exemple de test de Kupiec : la statistique annoncée (14,1) est fausse ; le recalcul donne **12,96**.
 - Exemple CAPM : l'énoncé « données » est tronqué.
 - Tout contenu FRM recyclé (GARCH, VaR, Merton, Black-Scholes) repasse par `verificateur-quant`.

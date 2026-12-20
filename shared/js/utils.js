@@ -1,6 +1,6 @@
 /* ============================================================
    finance-prep · shared/js/utils.js
-   Utilitaires partagés entre AMF, CFA® et FRM®
+   Utilitaires partagés entre AMF, CFA® et Finance quantitative
    ============================================================ */
 
 export const $ = (sel, root = document) => root.querySelector(sel);

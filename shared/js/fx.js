@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · shared/js/fx.js
    Curseur original "Quant Reticle" + Effets spéciaux légers :
-   - Anneau orbital magnétique adapté à chaque plateforme (AMF / CFA® / FRM® / Hub)
+   - Anneau orbital magnétique adapté à chaque plateforme (AMF / CFA® / Finance quantitative / Hub)
    - Ripple doux au clic sur boutons & options
    - Micro-étincelles discrètes sur bonnes réponses / cartes maîtrisées
    - Halo subtil au survol des cartes

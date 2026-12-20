@@ -6,7 +6,8 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
-- **Prochaine étape** : l'utilisateur teste le pilote. **Ne pas commencer la phase 2 sans son accord.**
+- **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
+- **Prochaine étape** : l'utilisateur teste le pilote et la bascule ; avec les livres reçus (sauf celui de Princeton UP, écarté), contrôle d'originalité et des références du module M3.
 
 ## État des modules
 
@@ -17,10 +18,26 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié (voir ci-dessous), originalité non contrôlable |
 | M4 à M13 | voir `quant/data/programme.json` | | à venir |
 
+## Livres reçus (20/12/2026)
+
+Sept PDF ont été transmis dans la conversation. Ils sont hors dépôt et n'existent que dans le conteneur de la session : il faudra les renvoyer dans une nouvelle session. Aucun n'est chiffré, et tous ont une couche texte (pas de scan). Les tailles vont de 3 à 27 Mo : aucune réduction n'est nécessaire, car la lecture se fait par plages de pages, sans copie de travail.
+
+| Livre | Pages | Usage |
+|---|---|---|
+| B. E. Hansen, *Econometrics* (version PDF de l'auteur, pdfTeX) | 1 043 | M3 : vérifier notations, hypothèses et références |
+| I. Florescu et M. C. Mariani, *Quantitative Finance*, Wiley, 2020 | 476 | modules quant |
+| *Derivatives: Mathematical Foundations for Finance Students*, Routledge, 2026 | 442 | M6 à M8 |
+| *Financial Modeling in Practice* (Excel et VBA), Wiley, 2018 | 514 | M10 |
+| P. H. Beaumont, *Financial Engineering Principles*, Wiley | 318 | dérivés et produits |
+| A. Kakkar, A. Sahni et R. Shanmugamani, *Trading Decoded*, 2020 | 244 | M11 à M13 |
+| *Quantitative Finance: An Introduction to Investments, Asset Pricing, and Derivatives*, Princeton UP, 2026 | 481 | **écarté** : sa page de copyright interdit toute ingestion par une IA (« Ingestion of any PUP IP for any AI purposes is strictly prohibited »). Il n'est ni lu ni cité comme lu. |
+
+Éditions, auteurs manquants et chapitres sont à confirmer avant toute citation dans « Pour aller plus loin ».
+
 ## Décisions prises
 
 1. **Livres inaccessibles** : aucun fichier de `../finance-sources/` n'a pu être lu dans l'environnement cloud. Le module M3 est rédigé à partir de connaissances établies ; c'est écrit dans `sourcesNote`, et les références citées de mémoire sont listées dans `TODO-review.md`.
-2. **FRM reste en ligne** pendant le pilote. La carte Finance quantitative est ajoutée sur le hub à côté d'AMF, de CFA et de FRM. Le contrôle des traces FRM couvre seulement `quant/` (`scripts/check.config.json`, `frmTraces: "quant"`) ; il passera à `all` en phase 2.
+2. **FRM retiré** (phase 2) : dossier `frm/`, thème, mode du simulateur, carte et textes du hub, mentions GARP. `frm/index.html` redirige vers `quant/`. Le contrôle des traces porte sur tout le site (`frmTraces: "all"`). La clé `fp_frm_v1` des visiteurs n'est ni lue ni effacée.
 3. **Architecture inchangée** : modules ES natifs, aucun build. Ajouts : `course-engine`, `lab-engine`, `python-engine` ; champs optionnels `oe` (quiz) et `assumptions` / `pitfall` (formules), sans effet sur AMF et CFA.
 4. **Branche `archive-frm`** créée et poussée avant toute suppression. Rappel : l'historique Git conserve les fichiers supprimés ; il ne sera jamais réécrit sans accord explicite.
 5. Le générateur du module (script Python) reste hors dépôt : le JSON est la source de vérité.
@@ -55,7 +72,7 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 - `cfa/data/curriculum-qcm.json` (2 133 items) et `curriculum-annexes.json` (341) : intitulés « Practice Problems », « Pre-test », études de cas nommées.
 - `cfa/data/qcm/` (9 220 items) : titres officiels des Learning Modules, 506 artefacts de copier-coller.
 - `amf/data/excel-bank.json` (1 830 items) : origine inconnue (« banque Excel fournie »).
-- Le README affirme une originalité inexacte ; il n'y a pas de fichier LICENSE.
+- Le README affirmait une originalité inexacte : **corrigé en phase 2** (section « Origine du contenu »). Il n'y a pas de fichier LICENSE.
 - **Ne pas étendre ce contenu.** Les questions à l'utilisateur sont listées plus bas.
 
 ## Questions ouvertes pour l'utilisateur
@@ -68,6 +85,8 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 6. Le choix de la licence.
 
 ## Journal
+
+- **20/12/2026, phase 2** : FRM retiré entièrement (redirection conservée), hub à trois cartes, README honnête sur l'origine du contenu, contrôle des traces étendu à tout le site ; `npm run check` vert.
 
 - **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
 - **Phase 0** : audit et rapport de cadrage ; branche `archive-frm`.
