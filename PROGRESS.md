@@ -1,19 +1,20 @@
 # PROGRESS : section Finance quantitative
 
-Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
+Dernière mise à jour : 20 décembre 2026, phase 3 (module M1).
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
 - **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
-- **Prochaine étape** : l'utilisateur teste le pilote et la bascule ; avec les livres reçus (sauf celui de Princeton UP, écarté), contrôle d'originalité et des références du module M3.
+- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique rédigé, vérifié et publié sur la branche `quant-m01-outils` (PR empilée sur `quant-m03-sources`).
+- **Prochaine étape** : M2 Probabilités et statistiques, dans une nouvelle session (renvoyer les livres, qui ne survivent pas au conteneur). Les PR #2 à #4 et celle de M1 attendent la relecture de l'utilisateur ; elles sont empilées et se fusionnent dans l'ordre.
 
 ## État des modules
 
 | # | Module | Niveau | État |
 |---|---|---|---|
-| M1 | Boîte à outils mathématique | Socle | à venir |
+| M1 | Boîte à outils mathématique | Socle | **publié** : vérifié 32/32, originalité contrôlée (voir ci-dessous) |
 | M2 | Probabilités et statistiques | Socle | à venir |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
 | M4 à M13 | voir `quant/data/programme.json` | | à venir |
@@ -25,14 +26,14 @@ Sept PDF ont été transmis dans la conversation. Ils sont hors dépôt et n'exi
 | Livre | Pages | Usage |
 |---|---|---|
 | B. E. Hansen, *Econometrics* (version PDF de l'auteur, pdfTeX) | 1 043 | M3 : vérifier notations, hypothèses et références |
-| I. Florescu et M. C. Mariani, *Quantitative Finance*, Wiley, 2020 | 476 | modules quant |
-| *Derivatives: Mathematical Foundations for Finance Students*, Routledge, 2026 | 442 | M6 à M8 |
-| *Financial Modeling in Practice* (Excel et VBA), Wiley, 2018 | 514 | M10 |
-| P. H. Beaumont, *Financial Engineering Principles*, Wiley | 318 | dérivés et produits |
+| M. C. Mariani et I. Florescu, *Quantitative Finance*, Wiley, 2020 (Statistics in Practice) | 476 | M1, modules quant |
+| D. French, *Derivatives: Mathematical Foundations for Finance Students*, Routledge, 2026 | 442 | M1, M6 à M8 |
+| M. Rees, *Principles of Financial Modelling: Model Design and Best Practices using Excel and VBA*, Wiley, 2018. **Attention** : le fichier s'appelle `financial-modeling-in-practice`, mais ce n'est pas *Financial Modelling in Practice* (Rees, 2008). | 514 | M1, M10 |
+| P. H. Beaumont, *Financial Engineering Principles*, Wiley, 2004 | 318 | M1 (duration), dérivés et produits |
 | A. Kakkar, A. Sahni et R. Shanmugamani, *Trading Decoded*, 2020 | 244 | M11 à M13 |
 | *Quantitative Finance: An Introduction to Investments, Asset Pricing, and Derivatives*, Princeton UP, 2026 | 481 | **écarté** : sa page de copyright interdit toute ingestion par une IA (« Ingestion of any PUP IP for any AI purposes is strictly prohibited »). Il n'est ni lu ni cité comme lu. |
 
-Éditions, auteurs manquants et chapitres sont à confirmer avant toute citation dans « Pour aller plus loin ».
+Auteurs, éditeurs et années ont été relevés sur les pages de titre et de copyright le 20/12/2026. Hansen n'a ni éditeur ni année dans le PDF de l'auteur. *Trading Decoded* n'a pas de page de titre en texte : ses auteurs viennent des métadonnées.
 
 ## Décisions prises
 
@@ -76,6 +77,29 @@ Sept PDF ont été transmis dans la conversation. Ils sont hors dépôt et n'exi
 - **Interface** : Chromium à 1280 et 390 px. 13 cartes, filtres de parcours, formules KaTeX sans erreur, labo, questions de contrôle, QCM avec « Pourquoi … est faux ». Pas de débordement, console vide.
 - `npm run check` : vert, AMF et CFA compris.
 
+## Vérification du module M1
+
+- **Contenu** : 8 étapes (vecteurs et matrices, systèmes linéaires, valeurs propres, gradient, Taylor, optimisation, lagrangien, marche aléatoire), 2 labos SVG nouveaux (`taylor-bond`, `random-walk`), 3 exercices Python (NumPy, SciPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources** : `lecteur-sources` a relevé les sections utiles de French, Hansen (annexe A), Mariani-Florescu, Rees et Beaumont. L'allocation moyenne-variance, le portefeuille de variance minimale et les conditions KKT ne figurent dans aucun livre disponible : ces passages reposent sur des connaissances établies, et c'est écrit dans `sourcesNote`.
+- **verificateur-quant** (feuille sans réponses, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle). Il a aussi retrouvé les 6 calculs et les 15 exemples de formules, à une erreur près.
+- **Erreur corrigée** : l'approximation d'ordre 2 de l'obligation valait −7,84 %, pas −7,85 %. Elle apparaissait dans 4 endroits : l'exemple de l'étape 5, q13, le calcul 4 et la fiche de formule.
+- **Autres corrections** (relecture de rigueur) :
+  - s2 : marché incomplet (pas de réplication hors de l'espace engendré, prix seulement encadré) ; conditionnement plutôt que déterminant ; facteurs bruts dans la condition d'absence d'arbitrage ;
+  - s3 : « si et seulement si » ; correction d'une corrélation invalide (plancher positif ou Higham, pas zéro) ;
+  - s4 : somme des contributions « aux arrondis près » ; σ_p > 0 ; le bêta retiré de la liste des dérivées ;
+  - s5 : erreur en h³ si f est trois fois dérivable ; duration et convexité effectives ; ln(1 + r) ≤ r ;
+  - s6 : conditions nécessaires et condition suffisante séparées ;
+  - s7 : théorème de l'enveloppe ; le facteur 2 de λ* dépend de la forme de l'objectif ; confusion entre variance et volatilité ;
+  - s8 : Donsker, dérive non nulle ;
+  - labo : σ√n vient de l'additivité des variances, le TCL ne justifie que la bande ;
+  - exercice 3 : valeur théorique de l'AR(1), 21,6 %.
+  **Re-vérification indépendante des 28 passages modifiés** : aucun nombre faux (ordre 2 −7,8445 %, erreur 0,0152 point, AR(1) 21,60 %, plancher des valeurs propres testé). Six retouches de formulation appliquées : portefeuille de réplication, κ(A) comme borne, γ > 0 à l'étape 6, « presque sûrement » à l'étape 8, volatilité stationnaire dans l'exercice 3, « avant arrondi ».
+- **Non vérifié par le vérificateur** : les chiffres des explications des exercices Python 1 et 2 (11,1 %, −24 %, 10,4 → 10,9 %), dont les données n'étaient pas dans sa feuille. Ils viennent de l'exécution réelle des solutions, et les tests en contrôlent une partie.
+- **controleur-originalite** (six livres, sections relevées et recherche de tous les chiffres) : aucune copie. Trois libellés de références corrigés : Hansen A.15 et 8.15, et la remarque sur la duration de Macaulay, qui est de nous et non de French. Cinq rapprochements jugés anodins, avec des données différentes.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython). **Pyodide non testé** : le CDN est bloqué ici.
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets du module, curseurs des deux labos poussés aux bornes, aucun NaN, console vide. Les bords de la bande du labo marche aléatoire sont tracés en tirets, sinon elle disparaît sous 200 trajectoires.
+- `npm run check` : vert, AMF et CFA compris.
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -96,6 +120,7 @@ Sept PDF ont été transmis dans la conversation. Ils sont hors dépôt et n'exi
 
 ## Journal
 
+- **20/12/2026, phase 3** : module M1 ; deux labos (`taylor-bond`, `random-walk`) et le traceur `curveSvg` ; vérification 32/32, une erreur et une vingtaine de précisions corrigées ; originalité contrôlée ; données bibliographiques des livres relevées (le fichier « Financial Modeling in Practice » est en fait *Principles of Financial Modelling* de Rees).
 - **20/12/2026, phase 2** : FRM retiré entièrement (redirection conservée), hub à trois cartes, README honnête sur l'origine du contenu, contrôle des traces étendu à tout le site ; `npm run check` vert.
 
 - **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
