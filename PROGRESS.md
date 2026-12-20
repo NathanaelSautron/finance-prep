@@ -7,7 +7,7 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
 - **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
-- **Prochaine étape** : l'utilisateur teste le pilote et la bascule ; vérification des 7 livres reçus, puis contrôle d'originalité et des références du module M3.
+- **Prochaine étape** : l'utilisateur teste le pilote et la bascule ; avec les livres reçus (sauf celui de Princeton UP, écarté), contrôle d'originalité et des références du module M3.
 
 ## État des modules
 
@@ -17,6 +17,22 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 | M2 | Probabilités et statistiques | Socle | à venir |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié (voir ci-dessous), originalité non contrôlable |
 | M4 à M13 | voir `quant/data/programme.json` | | à venir |
+
+## Livres reçus (20/12/2026)
+
+Sept PDF ont été transmis dans la conversation. Ils sont hors dépôt et n'existent que dans le conteneur de la session : il faudra les renvoyer dans une nouvelle session. Aucun n'est chiffré, et tous ont une couche texte (pas de scan). Les tailles vont de 3 à 27 Mo : aucune réduction n'est nécessaire, car la lecture se fait par plages de pages, sans copie de travail.
+
+| Livre | Pages | Usage |
+|---|---|---|
+| B. E. Hansen, *Econometrics* (version PDF de l'auteur, pdfTeX) | 1 043 | M3 : vérifier notations, hypothèses et références |
+| I. Florescu et M. C. Mariani, *Quantitative Finance*, Wiley, 2020 | 476 | modules quant |
+| *Derivatives: Mathematical Foundations for Finance Students*, Routledge, 2026 | 442 | M6 à M8 |
+| *Financial Modeling in Practice* (Excel et VBA), Wiley, 2018 | 514 | M10 |
+| P. H. Beaumont, *Financial Engineering Principles*, Wiley | 318 | dérivés et produits |
+| A. Kakkar, A. Sahni et R. Shanmugamani, *Trading Decoded*, 2020 | 244 | M11 à M13 |
+| *Quantitative Finance: An Introduction to Investments, Asset Pricing, and Derivatives*, Princeton UP, 2026 | 481 | **écarté** : sa page de copyright interdit toute ingestion par une IA (« Ingestion of any PUP IP for any AI purposes is strictly prohibited »). Il n'est ni lu ni cité comme lu. |
+
+Éditions, auteurs manquants et chapitres sont à confirmer avant toute citation dans « Pour aller plus loin ».
 
 ## Décisions prises
 
