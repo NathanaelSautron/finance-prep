@@ -37,6 +37,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Gauss-Markov « BUE »** (Hansen, théorème 4.4) : le module mentionne cette version plus forte. De mémoire, sa portée a été discutée (Pötscher et Preinerstorfer) ; à relire avant d'en dire plus.
 - Notions du module absentes de Hansen, donc non recoupées avec une source : Breusch-Pagan et sa version de Koenker, Durbin-Watson, Breusch-Godfrey, Fama-MacBeth, correction de Shanken, biais de Stambaugh, double clustering, règle 0,75 T^{1/3}.
 
+### 4.5 Module M1 Boîte à outils mathématique (20/12/2026)
+- **Références citées de mémoire, non relues** : H. Markowitz, « Portfolio Selection », *Journal of Finance*, 7(1), 1952 ; S. Boyd et L. Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004, ch. 5 (dualité, KKT).
+- **Notions absentes des livres disponibles**, donc non recoupées avec une source : allocation moyenne-variance w* = Σ⁻¹(μ − r_f 1)/γ, portefeuille de variance minimale, conditions KKT, contributions au risque (Euler), correction de Higham, approximation ln(1 + r) ≈ r − r²/2.
+- **Anomalies relevées dans les livres** (à ne pas suivre) : Mariani-Florescu 1.5.2 (récurrence et échelle incohérentes, renvois erronés) et 9.11 (Cholesky n'utilise pas les valeurs propres) ; French 1.10 (coefficient a₃ au lieu de a₄, probablement une coquille).
+- **Rees** : le fichier `financial-modeling-in-practice` contient *Principles of Financial Modelling* (Wiley, 2018), pas *Financial Modelling in Practice* (2008). À garder en tête pour le module M10.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

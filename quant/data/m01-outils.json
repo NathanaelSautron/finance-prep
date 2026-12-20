@@ -1,0 +1,1949 @@
+{
+ "id": "m01-outils",
+ "number": 1,
+ "shortCode": "M1",
+ "name": "Boîte à outils mathématique",
+ "level": "Socle",
+ "duration": "6 à 8 h",
+ "prerequisites": [],
+ "tracks": [
+  "gestion-actifs",
+  "derives",
+  "data-ml"
+ ],
+ "status": "publie",
+ "summary": "Le langage mathématique de la finance quantitative : matrices pour les portefeuilles, dérivées et Taylor pour les sensibilités, optimisation pour l'allocation, et une première intuition de l'aléa qui s'accumule dans le temps.",
+ "objective": "À la fin du module, tu sais écrire un portefeuille en notation matricielle, vérifier qu'une matrice de covariance est valide, approximer une variation de prix par un développement de Taylor, résoudre une allocation par le lagrangien et expliquer pourquoi le risque croît comme la racine du temps.",
+ "sourcesNote": "Module rédigé à partir de connaissances établies, puis croisé avec cinq livres pour le périmètre, les hypothèses et les notations : D. French (dérivées, Taylor, brownien), B. E. Hansen (annexe d'algèbre linéaire, moindres carrés sous contrainte), M. C. Mariani et I. Florescu (marche aléatoire, brownien, vecteurs aléatoires), M. Rees (matrices et Solver dans Excel) et P. H. Beaumont (duration et convexité). L'allocation moyenne-variance, le portefeuille de variance minimale et les conditions KKT ne sont traités analytiquement dans aucun de ces livres : ces passages reposent sur des connaissances établies. Exemples, données et exercices sont originaux et fictifs. Un contrôle d'originalité indépendant contre six livres n'a relevé aucune copie.",
+ "why": {
+  "question": "Pourquoi un gérant a-t-il besoin d'algèbre linéaire et de dérivées ?",
+  "text": "Un portefeuille de 50 lignes a 50 volatilités mais 1 225 covariances. Sans écriture matricielle, impossible de calculer son risque, de savoir quelle ligne y contribue le plus ou de chercher l'allocation la moins risquée.\n\nDe même, une table de marché parle de *duration*, de *convexité*, de *delta* et de *gamma* : ce sont des dérivées, et l'approximation qu'on en tire est un développement de Taylor. Enfin, dire qu'une volatilité quotidienne de 1 % correspond à environ 16 % par an suppose un modèle d'aléa précis, qui peut être faux.\n\nCe module rassemble ces outils une fois pour toutes. Tous les modules suivants s'en servent."
+ },
+ "cfaLink": {
+  "text": "Le CFA Level I calcule déjà la variance d'un portefeuille à deux actifs (Portfolio Management) et l'approximation duration-convexité (Fixed Income). Ce module en donne le cadre général : matrices de taille quelconque, dérivées, optimisation sous contrainte et aléa.",
+  "href": "../cfa/",
+  "label": "Revoir les topics Portfolio Management et Fixed Income (CFA)"
+ },
+ "steps": [
+  {
+   "id": "s1-vecteurs",
+   "title": "Vecteurs et matrices : le portefeuille en une ligne",
+   "intuition": "Un portefeuille, c'est une liste de poids. Ses rendements espérés, une autre liste. Son rendement espéré est la somme des produits terme à terme : c'est un **produit scalaire**.\n\nPour le risque, chaque paire d'actifs compte, via sa covariance. On range toutes les covariances dans un tableau carré, la **matrice de covariance** $\\Sigma$. Le risque du portefeuille s'écrit alors d'un seul coup, quel que soit le nombre d'actifs.",
+   "example": "Portefeuille **fictif** : 60 % d'actions ($\\mu = 8\\,\\%$, $\\sigma = 20\\,\\%$) et 40 % d'obligations ($\\mu = 4\\,\\%$, $\\sigma = 10\\,\\%$), de corrélation $-0{,}2$, donc de covariance $-0{,}2 \\times 0{,}20 \\times 0{,}10 = -0{,}004$.\n\nRendement espéré : $0{,}6 \\times 8\\,\\% + 0{,}4 \\times 4\\,\\% = 6{,}4\\,\\%$.\n\nVariance : $0{,}36 \\times 0{,}04 + 0{,}16 \\times 0{,}01 + 2 \\times 0{,}6 \\times 0{,}4 \\times (-0{,}004) = 0{,}01408$, soit une volatilité de $11{,}87\\,\\%$, moins que la moyenne pondérée des volatilités (16 %).",
+   "statement": "Avec $N$ actifs, un vecteur colonne de poids $w$ ($N \\times 1$), le vecteur des rendements espérés $\\mu$ et la matrice de covariance $\\Sigma$ ($N \\times N$, de terme général $\\Sigma_{ij} = \\operatorname{Cov}(R_i, R_j)$) :\n$$\\mu_p = w^\\top \\mu = \\sum_{i=1}^N w_i \\mu_i, \\qquad \\sigma_p^2 = w^\\top \\Sigma\\, w = \\sum_{i=1}^N \\sum_{j=1}^N w_i w_j \\Sigma_{ij}$$\n\n$w^\\top \\Sigma w$ est un **scalaire** : $(1 \\times N)(N \\times N)(N \\times 1)$. Pour deux actifs, on retrouve $\\sigma_p^2 = w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2 w_1 w_2 \\rho\\,\\sigma_1\\sigma_2$.",
+   "assumptions": [
+    "Les poids somment à 1 : tout le capital est investi dans les $N$ actifs. (À l'étape 6, le reste est placé au taux sans risque.)",
+    "Les poids sont fixes sur la période (pas de rééquilibrage en cours de route).",
+    "Rendements **simples** : le rendement d'un portefeuille est la moyenne pondérée des rendements simples, pas des rendements logarithmiques.",
+    "$\\mu$ et $\\Sigma$ portent sur le même horizon (quotidien, mensuel ou annuel).",
+    "$\\mu$ et $\\Sigma$ sont supposés connus ; en pratique ils sont estimés, avec erreur.",
+    "$\\Sigma$ est symétrique, puisque $\\operatorname{Cov}(R_i, R_j) = \\operatorname{Cov}(R_j, R_i)$."
+   ],
+   "proof": "Le rendement du portefeuille est $R_p = w^\\top R$. Par linéarité de l'espérance, $\\mathbb E[R_p] = w^\\top \\mathbb E[R] = w^\\top \\mu$. Pour la variance :\n$$\\operatorname{Var}(R_p) = \\mathbb E\\big[(w^\\top (R-\\mu))^2\\big] = \\mathbb E\\big[w^\\top (R-\\mu)(R-\\mu)^\\top w\\big] = w^\\top \\Sigma\\, w$$\ncar un scalaire est égal à sa transposée, ce qui permet d'écrire le carré comme un produit $a^\\top a$.",
+   "limits": "Le calcul est exact, mais il ne vaut que ce que valent $\\mu$ et $\\Sigma$. Avec $N = 500$ actifs, il faut estimer 125 250 variances et covariances : l'erreur d'estimation devient le vrai problème, d'où les modèles à facteurs et les estimateurs « rétrécis » (*shrinkage*), vus dans les modules suivants.\n\nLa volatilité résume mal le risque quand les rendements ont des queues épaisses.",
+   "check": {
+    "q": "Avec 3 actifs, de quelle dimension est le produit $w^\\top \\Sigma$ ?",
+    "o": [
+     "$1 \\times 3$ : un vecteur ligne",
+     "$3 \\times 3$ : une matrice",
+     "$1 \\times 1$ : un scalaire",
+     "$3 \\times 1$ : un vecteur colonne"
+    ],
+    "a": 0,
+    "e": "$(1 \\times 3)(3 \\times 3) = 1 \\times 3$. C'est seulement après multiplication par $w$ ($3 \\times 1$) qu'on obtient le scalaire $\\sigma_p^2$.",
+    "oe": [
+     "",
+     "Une matrice $3 \\times 3$ s'obtiendrait par $w w^\\top$, pas par $w^\\top \\Sigma$.",
+     "Il manque la dernière multiplication par $w$ pour obtenir un scalaire.",
+     "Ce serait $\\Sigma w$, pas $w^\\top \\Sigma$."
+    ]
+   }
+  },
+  {
+   "id": "s2-systemes",
+   "title": "Systèmes linéaires et inverse : répliquer un flux",
+   "intuition": "Résoudre un système linéaire, c'est trouver la combinaison d'ingrédients qui produit un résultat voulu. En finance, les ingrédients sont des actifs, et le résultat voulu est un flux futur.\n\nSi l'on peut fabriquer n'importe quel flux avec les actifs disponibles, le marché est dit **complet**, et le prix du flux est celui de sa recette.",
+   "example": "Marché **fictif** à une période et deux états. Un titre sans risque coûte 1 et rapporte 1,02 dans les deux états. Une action coûte 100 et vaut 130 en hausse, 80 en baisse. On veut répliquer un flux qui paie 30 en hausse et 0 en baisse (une option d'achat de prix d'exercice 100).\n\nOn cherche $(b, a)$, quantités de titre sans risque et d'action :\n$$\\begin{pmatrix} 1{,}02 & 130 \\\\ 1{,}02 & 80 \\end{pmatrix} \\begin{pmatrix} b \\\\ a \\end{pmatrix} = \\begin{pmatrix} 30 \\\\ 0 \\end{pmatrix}$$\n\nEn soustrayant les lignes : $50a = 30$, donc $a = 0{,}6$. Puis $1{,}02\\, b = -48$, donc $b = -47{,}06$. Prix de la recette : $-47{,}06 + 0{,}6 \\times 100 = 12{,}94$.",
+   "statement": "Le système $A x = b$, avec $A$ carrée $N \\times N$, a une solution unique pour tout $b$ si et seulement si $A$ est **inversible**, c'est-à-dire $\\det A \\neq 0$, ou encore $A$ de rang $N$ : ses colonnes sont linéairement indépendantes. Alors $x = A^{-1} b$.\n\nPour une matrice $2 \\times 2$ :\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc} \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$\n\nDans l'exemple, $\\det = 1{,}02 \\times 80 - 130 \\times 1{,}02 = -51 \\neq 0$ : le marché à deux états et deux actifs non redondants est complet.",
+   "assumptions": [
+    "$A$ carrée : autant d'actifs que d'états.",
+    "Colonnes linéairement indépendantes : aucun actif n'est une combinaison des autres.",
+    "Pas de frictions : on peut acheter ou vendre à découvert n'importe quelle quantité, sans coût.",
+    "Absence d'arbitrage : le facteur de capitalisation sans risque est compris entre les facteurs de l'action en baisse et en hausse (ici $0{,}80 < 1{,}02 < 1{,}30$). C'est elle qui impose que le prix du flux soit le coût de son portefeuille de réplication."
+   ],
+   "limits": "Numériquement, on ne calcule presque jamais $A^{-1}$ : on **résout** le système (`np.linalg.solve`), ce qui est plus rapide et plus précis. Une matrice « presque » singulière amplifie les erreurs : c'est le cas d'actifs très corrélés. La bonne mesure n'est pas la petitesse du déterminant, qui dépend de l'échelle des données, mais le **conditionnement** $\\kappa(A)$ (`np.linalg.cond`) : l'erreur relative sur $x$ peut atteindre $\\kappa(A)$ fois l'erreur relative sur $b$.\n\nQuand le rang de la matrice des flux est inférieur au nombre d'états (par exemple, plus d'états que d'actifs), le marché est **incomplet** : un flux hors de l'espace engendré par les actifs n'a aucun portefeuille de réplication, et l'absence d'arbitrage n'impose plus un prix unique, seulement un intervalle de prix.",
+   "check": {
+    "q": "Deux actifs ont des flux proportionnels dans tous les états (l'un est le double de l'autre). Que vaut le déterminant de la matrice des flux, et qu'en conclure ?",
+    "o": [
+     "Il est nul : la matrice n'est pas inversible et certains flux ne sont pas réplicables",
+     "Il vaut 2 : la matrice est inversible",
+     "Il est négatif : il existe un arbitrage",
+     "On ne peut rien conclure sans les prix"
+    ],
+    "a": 0,
+    "e": "Des colonnes proportionnelles sont linéairement dépendantes, donc $\\det = 0$. Les deux actifs n'apportent qu'une seule « direction » : on ne peut pas répliquer tous les flux.",
+    "oe": [
+     "",
+     "Le facteur 2 entre les colonnes ne se reporte pas sur le déterminant : des colonnes proportionnelles donnent toujours 0.",
+     "Le signe du déterminant ne dit rien sur l'arbitrage ; ici il est nul.",
+     "La réplicabilité dépend des flux, pas des prix : le déterminant suffit à conclure."
+    ]
+   }
+  },
+  {
+   "id": "s3-valeurs-propres",
+   "title": "Valeurs propres : la forme du risque",
+   "intuition": "Une matrice de covariance décrit un nuage de rendements. Ses **vecteurs propres** donnent les directions principales du nuage, et ses **valeurs propres** la variance dans chacune de ces directions.\n\nSi une valeur propre était négative, un portefeuille aurait une variance négative : c'est impossible. Une matrice de covariance valide a donc toutes ses valeurs propres positives ou nulles.",
+   "example": "Deux actifs **fictifs** de variance 1 et de corrélation $\\rho = 0{,}6$. La matrice $\\begin{pmatrix} 1 & 0{,}6 \\\\ 0{,}6 & 1 \\end{pmatrix}$ a pour valeurs propres $1{,}6$ et $0{,}4$, de vecteurs propres $(1, 1)/\\sqrt 2$ et $(1, -1)/\\sqrt 2$.\n\nLa direction « les deux montent ensemble » porte $1{,}6 / 2 = 80\\,\\%$ de la variance totale : c'est un facteur commun. La direction « l'un contre l'autre » n'en porte que 20 %.",
+   "statement": "Une matrice symétrique $\\Sigma$ se diagonalise dans une base orthonormée :\n$$\\Sigma = Q \\Lambda Q^\\top, \\qquad Q^\\top Q = I, \\qquad \\Lambda = \\operatorname{diag}(\\lambda_1, \\dots, \\lambda_N)$$\n\n$\\Sigma$ est **semi-définie positive** si $w^\\top \\Sigma w \\geq 0$ pour tout $w$, ce qui équivaut à $\\lambda_i \\geq 0$ pour tout $i$. Elle est **définie positive** (et alors inversible) si et seulement si tous les $\\lambda_i > 0$.\n\nToute matrice définie positive admet une **décomposition de Cholesky** $\\Sigma = L L^\\top$, avec $L$ triangulaire inférieure. Si $Z$ est un vecteur de tirages indépendants $\\mathcal N(0, 1)$, alors $L Z$ a pour covariance $\\Sigma$.\n\nL'**analyse en composantes principales** (ACP) retient les vecteurs propres associés aux plus grandes valeurs propres : ils résument l'essentiel de la variance avec peu de facteurs.",
+   "assumptions": [
+    "$\\Sigma$ symétrique (toujours vrai pour une covariance).",
+    "Cholesky : $\\Sigma$ définie positive (aucune combinaison d'actifs sans risque).",
+    "ACP : les variances des actifs sont comparables, ou l'on travaille sur les corrélations."
+   ],
+   "proof": "Si $\\Sigma = Q\\Lambda Q^\\top$, posons $v = Q^\\top w$. Alors $w^\\top \\Sigma w = v^\\top \\Lambda v = \\sum_i \\lambda_i v_i^2$. Cette somme est positive pour tout $v$ si et seulement si tous les $\\lambda_i \\geq 0$ ; comme $Q$ est inversible, $v$ parcourt toutes les valeurs quand $w$ les parcourt.\n\nPour Cholesky : $\\operatorname{Cov}(LZ) = L\\, \\operatorname{Cov}(Z)\\, L^\\top = L I L^\\top = \\Sigma$.",
+   "limits": "Une matrice de corrélation « bricolée » à la main ou estimée sur des historiques de longueurs différentes peut avoir une valeur propre négative. Il faut alors la corriger avant toute optimisation : remplacer les valeurs propres négatives par un petit plancher positif puis renormaliser la diagonale à 1, ou chercher la matrice de corrélation valide la plus proche (méthode de Higham). Les ramener exactement à zéro donnerait une matrice valide mais non inversible.\n\nUne covariance estimée sur $T$ dates pour $N$ actifs n'est pas inversible si $T \\leq N$ : il faut plus d'observations que d'actifs.\n\nL'ACP est une méthode statistique : elle dépend de l'échelle des variables (d'où l'usage des corrélations), ses vecteurs propres ne sont définis qu'au signe près, ses facteurs n'ont pas forcément de sens économique, et ils changent avec la période d'estimation.",
+   "check": {
+    "q": "Pour $\\begin{pmatrix} 1 & \\rho \\\\ \\rho & 1 \\end{pmatrix}$, quelles sont les valeurs propres ?",
+    "o": [
+     "$1 + \\rho$ et $1 - \\rho$",
+     "$1$ et $\\rho$",
+     "$1 + \\rho^2$ et $1 - \\rho^2$",
+     "$\\rho$ et $-\\rho$"
+    ],
+    "a": 0,
+    "e": "Le polynôme caractéristique est $(1-\\lambda)^2 - \\rho^2 = 0$, donc $\\lambda = 1 \\pm \\rho$. La somme vaut 2, la trace de la matrice, comme il se doit.",
+    "oe": [
+     "",
+     "Ce sont les coefficients de la matrice, pas ses valeurs propres. Leur somme $1 + \\rho$ ne vaut d'ailleurs pas la trace 2.",
+     "On a élevé $\\rho$ au carré par erreur : $(1-\\lambda)^2 = \\rho^2$ donne $1 - \\lambda = \\pm\\rho$.",
+     "Leur somme vaut 0, alors qu'elle doit égaler la trace, 2."
+    ]
+   }
+  },
+  {
+   "id": "s4-derivees",
+   "title": "Dérivées partielles et gradient : mesurer une sensibilité",
+   "intuition": "Une dérivée répond à la question : si je bouge un peu cette entrée, de combien bouge la sortie ? En finance, presque tous les indicateurs de risque sont des dérivées : la duration (prix contre taux), le delta (option contre sous-jacent), le gamma (delta contre sous-jacent).\n\nQuand la sortie dépend de plusieurs entrées, on dérive par rapport à chacune en gardant les autres fixes : ce sont les **dérivées partielles**, rangées dans le **gradient**.",
+   "example": "Reprenons le portefeuille **fictif** 60/40 de l'étape 1, de volatilité $11{,}87\\,\\%$. On a $\\Sigma w = (0{,}0224\\ ;\\ 0{,}0016)$.\n\nLa sensibilité de la volatilité au poids des actions est $0{,}0224 / 0{,}1187 = 0{,}1888$, et au poids des obligations $0{,}0016 / 0{,}1187 = 0{,}0135$.\n\nEn multipliant chaque sensibilité par le poids correspondant : $0{,}6 \\times 0{,}1888 = 0{,}1133$ et $0{,}4 \\times 0{,}0135 = 0{,}0054$. La somme redonne $0{,}1187$, soit $\\sigma_p$ aux arrondis près (l'identité est exacte) : les actions portent $95{,}5\\,\\%$ du risque pour 60 % du capital.",
+   "statement": "Pour $f : \\mathbb R^N \\to \\mathbb R$, le gradient est le vecteur des dérivées partielles $\\nabla f(x) = \\big(\\partial f / \\partial x_1, \\dots, \\partial f / \\partial x_N\\big)^\\top$. À l'ordre 1, $f(x + h) - f(x) \\approx \\nabla f(x)^\\top h$, et $\\nabla f$ pointe dans la direction de plus forte hausse.\n\nDeux gradients à connaître : $\\nabla_w (w^\\top \\mu) = \\mu$ et $\\nabla_w (w^\\top \\Sigma w) = 2\\Sigma w$ pour $\\Sigma$ symétrique.\n\nPour la volatilité $\\sigma_p(w) = \\sqrt{w^\\top \\Sigma w}$ :\n$$\\frac{\\partial \\sigma_p}{\\partial w_i} = \\frac{(\\Sigma w)_i}{\\sigma_p}, \\qquad \\sum_{i=1}^N w_i \\frac{\\partial \\sigma_p}{\\partial w_i} = \\sigma_p$$\n\nLa seconde égalité (théorème d'Euler, car $\\sigma_p$ est homogène de degré 1) décompose le risque en **contributions** $RC_i = w_i (\\Sigma w)_i / \\sigma_p$ qui s'additionnent.",
+   "assumptions": [
+    "$f$ différentiable au point considéré ; parler de « direction de plus forte hausse » suppose $\\nabla f \\neq 0$.",
+    "Volatilité du portefeuille non nulle, $\\sigma_p > 0$, pour pouvoir diviser par elle.",
+    "Contributions au risque : la mesure de risque est homogène de degré 1 en $w$ (doubler les positions double le risque)."
+   ],
+   "proof": "$w^\\top \\Sigma w = \\sum_{j,k} w_j w_k \\Sigma_{jk}$. Sa dérivée par rapport à $w_i$ vaut $\\sum_k w_k \\Sigma_{ik} + \\sum_j w_j \\Sigma_{ji} = 2(\\Sigma w)_i$ par symétrie. Puis $\\partial \\sqrt{v} / \\partial w_i = \\frac{1}{2\\sqrt v} \\partial v / \\partial w_i = (\\Sigma w)_i / \\sigma_p$. Enfin $\\sum_i w_i (\\Sigma w)_i = w^\\top \\Sigma w = \\sigma_p^2$, d'où la somme $\\sigma_p^2 / \\sigma_p = \\sigma_p$.",
+   "limits": "Une dérivée est une information **locale** : elle décrit l'effet d'un petit mouvement. Pour un grand choc, il faut l'ordre 2 (étape suivante) ou un recalcul complet.\n\nLes contributions au risque dépendent de $\\Sigma$ estimée ; elles peuvent être négatives pour un actif de couverture.",
+   "check": {
+    "q": "Que vaut le gradient de $w^\\top \\Sigma w$ par rapport à $w$, pour $\\Sigma$ symétrique ?",
+    "o": [
+     "$2\\Sigma w$",
+     "$\\Sigma w$",
+     "$w^\\top \\Sigma$",
+     "$2 w^\\top w$"
+    ],
+    "a": 0,
+    "e": "Chaque $w_i$ apparaît deux fois dans la double somme (ligne et colonne), d'où le facteur 2.",
+    "oe": [
+     "",
+     "On a oublié que $w$ apparaît deux fois : le facteur 2 manque.",
+     "C'est un vecteur ligne, et il manque aussi le facteur 2.",
+     "Ce serait le gradient de $w^\\top w$ si $\\Sigma = I$ ; ici $\\Sigma$ compte."
+    ]
+   }
+  },
+  {
+   "id": "s5-taylor",
+   "title": "Développements de Taylor : duration, convexité, delta-gamma",
+   "intuition": "Une fonction lisse ressemble, de près, à une droite (ordre 1), puis à une parabole (ordre 2). Le développement de Taylor dit précisément laquelle, et de combien on se trompe.\n\nLe prix d'une obligation en fonction du taux est une courbe convexe. La **duration** donne la pente, la **convexité** la courbure. Pour une option, le **delta** et le **gamma** jouent les mêmes rôles face au prix du sous-jacent.",
+   "example": "Obligation **fictive** : 10 ans, coupon annuel de 4 %, taux actuariel de 3 %. Prix : 108,53 ; duration modifiée : 8,26 ; convexité : 83,3.\n\nChoc de $+100$ points de base ($\\Delta y = 0{,}01$) :\n\n- ordre 1 : $-8{,}26 \\times 0{,}01 = -8{,}26\\,\\%$ ;\n- ordre 2 : $-8{,}26\\,\\% + \\tfrac12 \\times 83{,}3 \\times 0{,}0001 = -7{,}84\\,\\%$ ;\n- exact (recalcul du prix) : $-7{,}86\\,\\%$.\n\nL'ordre 1 se trompe de 0,40 point, l'ordre 2 d'environ 0,015 point (avant arrondi).",
+   "statement": "Si $f$ est deux fois dérivable au voisinage de $x_0$ :\n$$f(x_0 + h) = f(x_0) + f'(x_0)\\, h + \\tfrac12 f''(x_0)\\, h^2 + o(h^2)$$\n\nObligation de prix $P(y)$, avec $D_{mod} = -P'(y)/P(y)$ et $C = P''(y)/P(y)$ :\n$$\\frac{\\Delta P}{P} \\approx -D_{mod}\\, \\Delta y + \\tfrac12\\, C\\, (\\Delta y)^2$$\n\nOption de valeur $V(S)$, avec $\\Delta = \\partial V / \\partial S$ et $\\Gamma = \\partial^2 V / \\partial S^2$ : $\\Delta V \\approx \\Delta \\cdot \\Delta S + \\tfrac12 \\Gamma\\, (\\Delta S)^2$, à temps et volatilité fixés.\n\nCas utile : $\\ln(1 + r) = r - r^2/2 + o(r^2)$. Le rendement logarithmique est proche du rendement simple pour de petits $r$, et toujours plus petit ou égal : $\\ln(1+r) \\leq r$ pour tout $r > -1$, avec égalité seulement en $r = 0$.",
+   "assumptions": [
+    "$f$ deux fois dérivable, de dérivée seconde continue autour de $x_0$.",
+    "Choc $h$ petit devant l'échelle de courbure de $f$.",
+    "Obligation : déplacement **parallèle** de la courbe des taux et flux fixes (pas d'option de remboursement anticipé)."
+   ],
+   "proof": "Pour l'obligation, $P(y + \\Delta y) \\approx P + P'\\Delta y + \\tfrac12 P''(\\Delta y)^2$. On divise par $P$ et on remplace $P'/P$ par $-D_{mod}$ et $P''/P$ par $C$.\n\nPour le logarithme : $f(r) = \\ln(1+r)$, $f(0) = 0$, $f'(0) = 1$, $f''(0) = -1$, d'où $r - r^2/2$.",
+   "limits": "L'erreur d'ordre 1 croît comme $h^2$ ; si $f$ est trois fois dérivable, celle d'ordre 2 croît comme $h^3$ : doubler le choc multiplie l'erreur d'ordre 2 par environ 8. Pour des chocs extrêmes, on recalcule le prix complet (*full revaluation*).\n\nPour une obligation remboursable par anticipation ou un titre adossé à des prêts immobiliers, les flux dépendent des taux : l'hypothèse de flux fixes tombe. On calcule alors une duration et une convexité **effectives**, par recalcul du prix pour des taux un peu plus hauts et un peu plus bas, et cette convexité peut être **négative**.\n\nLe delta-gamma ignore l'effet du temps (thêta) et de la volatilité (véga).",
+   "check": {
+    "q": "Duration modifiée 6, convexité 50. Quelle est la variation approximée d'ordre 2 pour une **baisse** de taux de 100 points de base ?",
+    "o": [
+     "$+6{,}25\\,\\%$",
+     "$+5{,}75\\,\\%$",
+     "$+6{,}00\\,\\%$",
+     "$-5{,}75\\,\\%$"
+    ],
+    "a": 0,
+    "e": "$-6 \\times (-0{,}01) + \\tfrac12 \\times 50 \\times 0{,}0001 = 6\\,\\% + 0{,}25\\,\\% = 6{,}25\\,\\%$. Le terme de convexité est toujours positif ici, que le taux monte ou baisse.",
+    "oe": [
+     "",
+     "Le terme de convexité a été soustrait : $(\\Delta y)^2$ est positif quel que soit le signe de $\\Delta y$.",
+     "C'est l'ordre 1 seul : le terme de convexité manque.",
+     "Le signe est inversé : une baisse de taux fait **monter** le prix."
+    ]
+   }
+  },
+  {
+   "id": "s6-optimisation",
+   "title": "Optimisation sans contrainte : l'allocation moyenne-variance",
+   "intuition": "Un investisseur aime le rendement et n'aime pas la variance. Il cherche le dosage qui maximise un compromis entre les deux.\n\nAu sommet d'une colline, le sol est plat : la dérivée s'annule (condition du premier ordre). Mais un fond de vallée est aussi plat : il faut vérifier la courbure pour savoir si c'est un maximum (condition du second ordre).",
+   "example": "Un actif risqué **fictif** a un excès de rendement espéré de 5 % sur le taux sans risque et une volatilité de 20 %. Un investisseur d'aversion au risque $\\gamma = 3$ maximise $U(w) = w \\times 0{,}05 - \\tfrac{3}{2} w^2 \\times 0{,}04$.\n\n$U'(w) = 0{,}05 - 0{,}12\\, w = 0$ donne $w^* = 0{,}05 / 0{,}12 = 41{,}7\\,\\%$ d'actif risqué, le reste au taux sans risque. $U''(w) = -0{,}12 < 0$ : c'est bien un maximum.",
+   "statement": "Soit $f : \\mathbb R^N \\to \\mathbb R$ deux fois dérivable, de **hessienne** $H(x) = \\big(\\partial^2 f / \\partial x_i \\partial x_j\\big)$.\n\n- Conditions **nécessaires** : si $x^*$ est un maximum local intérieur, alors $\\nabla f(x^*) = 0$ et $H(x^*)$ est semi-définie négative.\n- Condition **suffisante** : si $\\nabla f(x^*) = 0$ et $H(x^*)$ est définie négative, alors $x^*$ est un maximum local strict. Si $f$ est **concave** partout, tout point critique est un maximum global.\n\nAllocation moyenne-variance, avec $m = \\mu - r_f \\mathbf 1$ le vecteur des excès de rendement :\n$$\\max_w\\ w^\\top m - \\frac{\\gamma}{2}\\, w^\\top \\Sigma w \\quad\\Longrightarrow\\quad w^* = \\frac{1}{\\gamma}\\, \\Sigma^{-1} m$$\n\nLa hessienne vaut $-\\gamma \\Sigma$, définie négative si $\\gamma > 0$ et $\\Sigma$ est définie positive : l'objectif est concave et $w^*$ est l'unique maximum.",
+   "assumptions": [
+    "$\\gamma > 0$ (aversion au risque).",
+    "$\\Sigma$ définie positive, donc inversible.",
+    "Le reste du capital, $1 - \\mathbf 1^\\top w^*$, est placé au taux sans risque, sans limite d'emprunt ni de prêt."
+   ],
+   "proof": "Gradient : $m - \\gamma \\Sigma w$ (voir l'étape 4). Il s'annule pour $\\Sigma w = m / \\gamma$, soit $w^* = \\Sigma^{-1} m / \\gamma$. Hessienne : $-\\gamma \\Sigma$. Pour tout $h \\neq 0$, $h^\\top(-\\gamma\\Sigma)h = -\\gamma\\, h^\\top \\Sigma h < 0$.",
+   "limits": "La formule est exacte mais **fragile** : une petite erreur sur $m$ change beaucoup $w^*$, surtout si $\\Sigma$ a de petites valeurs propres. C'est la principale critique pratique de Markowitz, et la raison d'être de Black-Litterman ou des contraintes de poids (module Portefeuille et évaluation des actifs).\n\nL'utilité moyenne-variance ne voit que les deux premiers moments : elle ignore l'asymétrie et les queues épaisses.",
+   "check": {
+    "q": "En un point, le gradient est nul et la hessienne a une valeur propre positive et une négative. Ce point est :",
+    "o": [
+     "un point selle",
+     "un maximum local",
+     "un minimum local",
+     "un maximum global"
+    ],
+    "a": 0,
+    "e": "La fonction monte dans une direction et descend dans une autre : ni maximum ni minimum.",
+    "oe": [
+     "",
+     "Un maximum exige une hessienne définie négative, donc toutes les valeurs propres négatives.",
+     "Un minimum exige toutes les valeurs propres positives.",
+     "Ce n'est même pas un maximum local, a fortiori pas global."
+    ]
+   }
+  },
+  {
+   "id": "s7-lagrange",
+   "title": "Optimisation sous contrainte : lagrangien et variance minimale",
+   "intuition": "Souvent, on ne cherche pas le meilleur point partout, mais le meilleur point qui respecte une règle : des poids qui somment à 100 %, un budget de risque, une interdiction de vendre à découvert.\n\nLe **lagrangien** transforme la contrainte en un prix. À l'optimum, le gain marginal à bouger dans une direction est exactement compensé par le coût de violer la contrainte. Ce prix, le **multiplicateur**, dit combien rapporterait un relâchement de la contrainte.",
+   "example": "Portefeuille de variance minimale entre les actions et les obligations **fictives** de l'étape 1 ($\\sigma_A^2 = 0{,}04$, $\\sigma_B^2 = 0{,}01$, covariance $-0{,}004$) :\n$$w_A = \\frac{\\sigma_B^2 - \\sigma_{AB}}{\\sigma_A^2 + \\sigma_B^2 - 2\\sigma_{AB}} = \\frac{0{,}014}{0{,}058} = 24{,}1\\,\\%$$\n\nLa variance minimale vaut $0{,}00662$, soit une volatilité de $8{,}14\\,\\%$ : moins que la volatilité des obligations seules (10 %), grâce à la corrélation négative.",
+   "statement": "Problème : $\\min_x f(x)$ sous $g(x) = c$. On forme $\\mathcal L(x, \\lambda) = f(x) - \\lambda\\,(g(x) - c)$. Si $x^*$ est un optimum et $\\nabla g(x^*) \\neq 0$, il existe $\\lambda^*$ tel que\n$$\\nabla f(x^*) = \\lambda^* \\nabla g(x^*), \\qquad g(x^*) = c$$\n\nInterprétation (théorème de l'enveloppe) : si $F(c)$ est la valeur optimale et que la solution $x^*(c)$ varie de façon dérivable avec $c$, alors $F'(c) = \\lambda^*$. Le multiplicateur est le prix marginal de la contrainte.\n\nVariance minimale, $\\min_w w^\\top \\Sigma w$ sous $\\mathbf 1^\\top w = 1$ :\n$$w_{mv} = \\frac{\\Sigma^{-1}\\mathbf 1}{\\mathbf 1^\\top \\Sigma^{-1} \\mathbf 1}, \\qquad \\sigma^2_{mv} = \\frac{1}{\\mathbf 1^\\top \\Sigma^{-1}\\mathbf 1}, \\qquad \\lambda^* = 2\\,\\sigma^2_{mv}$$\n\nLe facteur 2 vient de l'objectif $w^\\top\\Sigma w$ ; avec l'objectif $\\tfrac12 w^\\top \\Sigma w$, fréquent dans les manuels, on trouverait $\\lambda^* = \\sigma^2_{mv}$.\n\nContraintes d'inégalité (conditions de Karush-Kuhn-Tucker, KKT) : chaque multiplicateur est de signe imposé, et il est **nul** si sa contrainte n'est pas saturée à l'optimum (complémentarité).",
+   "assumptions": [
+    "$f$ et $g$ dérivables ; contrainte qualifiée : $\\nabla g(x^*) \\neq 0$.",
+    "Les conditions de Lagrange sont **nécessaires**. Elles deviennent suffisantes si l'objectif est convexe (pour un minimum) et les contraintes linéaires, comme ici avec $\\Sigma$ définie positive.",
+    "Variance minimale : ventes à découvert autorisées, sinon il faut KKT et une résolution numérique."
+   ],
+   "proof": "$\\mathcal L = w^\\top \\Sigma w - \\lambda(\\mathbf 1^\\top w - 1)$. Ordre 1 : $2\\Sigma w = \\lambda \\mathbf 1$, donc $w = \\tfrac{\\lambda}{2}\\Sigma^{-1}\\mathbf 1$. La contrainte donne $\\tfrac{\\lambda}{2}\\, \\mathbf 1^\\top \\Sigma^{-1}\\mathbf 1 = 1$, d'où $\\lambda^* = 2 / (\\mathbf 1^\\top \\Sigma^{-1}\\mathbf 1)$ et la formule de $w_{mv}$. Enfin $\\sigma^2_{mv} = w_{mv}^\\top \\Sigma w_{mv} = \\tfrac{\\lambda^*}{2} w_{mv}^\\top \\mathbf 1 = \\lambda^* / 2$.\n\nAvec un budget $c$ au lieu de 1, la variance minimale vaut $c^2 \\sigma^2_{mv}$, dont la dérivée en $c = 1$ est $2\\sigma^2_{mv} = \\lambda^*$ : on retrouve l'interprétation du multiplicateur.",
+   "limits": "La solution sans contrainte de signe peut contenir des positions courtes importantes, souvent inacceptables. On ajoute alors $w_i \\geq 0$ et on résout numériquement : la variance obtenue est forcément **plus grande ou égale**, puisqu'on optimise sur un ensemble plus petit.\n\nLes conditions de Lagrange repèrent aussi des maxima et des points selles : sans convexité, il faut vérifier la nature du point trouvé.",
+   "check": {
+    "q": "On ajoute une contrainte à un problème de minimisation déjà résolu. La valeur optimale de l'objectif :",
+    "o": [
+     "ne peut que rester égale ou augmenter",
+     "ne peut que baisser",
+     "reste toujours identique",
+     "peut varier dans les deux sens"
+    ],
+    "a": 0,
+    "e": "On minimise sur un ensemble plus petit : le meilleur point de cet ensemble ne peut pas être meilleur que celui de l'ensemble initial. Elle reste égale si l'ancien optimum respecte déjà la nouvelle contrainte.",
+    "oe": [
+     "",
+     "Moins de choix ne permet pas de faire mieux.",
+     "Elle change dès que l'ancien optimum viole la nouvelle contrainte.",
+     "Elle ne peut pas baisser : l'ensemble admissible est inclus dans l'ancien."
+    ]
+   }
+  },
+  {
+   "id": "s8-aleatoire",
+   "title": "Processus aléatoires : la marche aléatoire et la racine du temps",
+   "intuition": "Si chaque jour apporte un choc indépendant des précédents, les chocs s'additionnent, mais ils se compensent en partie. La dispersion croît donc moins vite que le temps : comme sa **racine carrée**.\n\nEn rapprochant les dates et en réduisant chaque choc, la marche aléatoire devient à la limite le **mouvement brownien**, brique de base des modèles de prix en temps continu.",
+   "example": "Rendements quotidiens **fictifs** indépendants, de volatilité 1,2 %. Sur 252 jours de bourse, la volatilité annuelle est $1{,}2\\,\\% \\times \\sqrt{252} = 19{,}0\\,\\%$, et non $1{,}2\\,\\% \\times 252$.\n\nDe même, une volatilité mensuelle de 5 % correspond à $5\\,\\% \\times \\sqrt{12} = 17{,}3\\,\\%$ par an.",
+   "statement": "Marche aléatoire : $S_n = \\sum_{t=1}^n \\varepsilon_t$, avec des $\\varepsilon_t$ indépendants, de moyenne $\\mu$ et de variance $\\sigma^2$. Alors\n$$\\mathbb E[S_n] = n\\mu, \\qquad \\operatorname{Var}(S_n) = n\\sigma^2, \\qquad \\operatorname{sd}(S_n) = \\sigma\\sqrt n$$\n\nLa moyenne croît comme $n$ et l'écart-type comme $\\sqrt n$ : à long terme, une dérive non nulle domine le bruit.\n\nLes **rendements logarithmiques** s'additionnent dans le temps : $\\ln(P_T/P_0) = \\sum_t \\ln(P_t/P_{t-1})$. Ce n'est pas le cas des rendements simples, qui se composent.\n\n**Mouvement brownien standard** $W$ : $W_0 = 0$, trajectoires continues, accroissements indépendants, et $W_t - W_s \\sim \\mathcal N(0, t - s)$ pour $s < t$. Presque sûrement, ses trajectoires ne sont dérivables nulle part, et sa variation quadratique sur $[0, t]$ vaut $t$ (limite en moyenne quadratique quand le pas de la subdivision tend vers 0).",
+   "assumptions": [
+    "Chocs **indépendants** (ou au moins non corrélés) et de même variance.",
+    "Brownien : limite d'une marche aléatoire à pas indépendants, de même loi, centrés et de variance finie, remise à l'échelle (pas de temps $\\Delta t \\to 0$, pas d'espace proportionnel à $\\sqrt{\\Delta t}$) : c'est le théorème de Donsker."
+   ],
+   "proof": "Par linéarité, $\\mathbb E[S_n] = \\sum_t \\mathbb E[\\varepsilon_t] = n\\mu$. Par indépendance, les covariances croisées sont nulles, donc $\\operatorname{Var}(S_n) = \\sum_t \\operatorname{Var}(\\varepsilon_t) = n\\sigma^2$.\n\nSi au contraire les chocs ont une autocorrélation $\\rho_k$ au retard $k$, il faut ajouter $2\\sigma^2 \\sum_{k=1}^{n-1} (n - k)\\rho_k$ : la règle de la racine du temps ne tient plus.",
+   "limits": "Avec des rendements autocorrélés, la racine du temps se trompe : elle **sous-estime** le risque de long terme si l'autocorrélation est positive (tendance), et le surestime si elle est négative (retour à la moyenne).\n\nElle ignore aussi les regroupements de volatilité et les queues épaisses. Mettre une VaR à 1 jour à l'échelle de 10 jours par $\\sqrt{10}$ est une convention commode, pas un résultat exact.\n\nEnfin, le brownien peut devenir négatif : ce n'est pas, à lui seul, un modèle de prix. Les modèles de prix l'utilisent pour les rendements logarithmiques (module Dérivés).",
+   "check": {
+    "q": "Une volatilité quotidienne de 1 % (rendements indépendants) : quelle volatilité sur 100 jours ?",
+    "o": [
+     "10 %",
+     "100 %",
+     "1 %",
+     "50 %"
+    ],
+    "a": 0,
+    "e": "$1\\,\\% \\times \\sqrt{100} = 10\\,\\%$ : la variance est multipliée par 100, l'écart-type par 10.",
+    "oe": [
+     "",
+     "On a multiplié l'écart-type par 100 : c'est la variance qui croît linéairement, pas l'écart-type.",
+     "La volatilité augmente avec l'horizon : les chocs s'accumulent.",
+     "On a pris la moitié de l'horizon au lieu de sa racine."
+    ]
+   }
+  }
+ ],
+ "labs": [
+  {
+   "id": "lab-taylor",
+   "type": "taylor-bond",
+   "title": "Taylor appliqué à une obligation : duration et convexité",
+   "description": "Le prix exact d'une obligation fictive à coupons annuels est comparé à ses approximations de Taylor d'ordre 1 (duration modifiée) et d'ordre 2 (avec convexité). Fais varier le coupon, la maturité, le taux et le choc.",
+   "dataNote": "Obligation fictive : flux certains, coupons annuels, nominal 100, courbe des taux plate.",
+   "takeaway": "Pour un petit choc, la duration suffit. Pour 200 ou 300 points de base, l'ordre 1 se trompe nettement ; l'ordre 2 reste proche, et son erreur croît comme le cube du choc."
+  },
+  {
+   "id": "lab-marche",
+   "type": "random-walk",
+   "title": "Marche aléatoire : le risque croît comme la racine du temps",
+   "description": "Des trajectoires de marche aléatoire sont simulées avec des pas gaussiens ou de pile ou face. La bande μt ± 1,96 σ√t contient environ 95 % des positions finales.",
+   "dataNote": "Trajectoires entièrement simulées (générateur pseudo-aléatoire à graine), pas de variance 1.",
+   "takeaway": "Que les pas soient gaussiens ou ±1, la dispersion finale vaut σ√n, car les variances de pas indépendants s'additionnent. Le théorème central limite ajoute que la position finale est presque gaussienne, d'où la bande à 95 %. Une dérive, même petite, finit par dominer, car elle croît comme n."
+  }
+ ],
+ "python": [
+  {
+   "id": "py1-portefeuille-matrices",
+   "title": "Un portefeuille en matrices avec NumPy",
+   "context": "Calcule le rendement espéré et la volatilité d'un portefeuille de trois classes d'actifs, vérifie que sa matrice de covariance est valide, puis simule des rendements corrélés grâce à la décomposition de Cholesky.",
+   "dataNote": "Rendements, volatilités et corrélations fictifs ; tirages simulés avec la graine 42.",
+   "packages": [
+    "numpy"
+   ],
+   "starter": "import numpy as np\n\n# Trois classes d'actifs FICTIVES : actions, obligations, matières premières\nmu = np.array([0.07, 0.03, 0.05])            # rendements espérés annuels\nvol = np.array([0.18, 0.06, 0.22])           # volatilités annuelles\ncorr = np.array([[1.0, -0.1, 0.3],\n                 [-0.1, 1.0, 0.0],\n                 [0.3, 0.0, 1.0]])\nSigma = np.diag(vol) @ corr @ np.diag(vol)   # matrice de covariance\nw = np.array([0.5, 0.3, 0.2])                # poids du portefeuille\n\nmu_p = ___                                   # 1) rendement espéré du portefeuille\nsigma_p = ___                                # 2) volatilité du portefeuille\neig = ___                                    # 3) valeurs propres de Sigma (matrice symétrique)\nL = ___                                      # 4) facteur de Cholesky : Sigma = L @ L.T\n\n# 5) Simulation de rendements corrélés à partir de tirages indépendants N(0, 1)\nrng = np.random.default_rng(42)\nZ = rng.standard_normal((200_000, 3))\nR = mu + ___                                 # chaque ligne doit avoir la covariance Sigma\n\nprint(f\"Rendement espéré : {mu_p:.4f}   Volatilité : {sigma_p:.4f}\")\nprint(\"Valeurs propres :\", np.round(eig, 5))\nprint(\"Covariance simulée - théorique (écart max) :\", np.abs(np.cov(R.T) - Sigma).max())\n",
+   "solution": "import numpy as np\n\n# Trois classes d'actifs FICTIVES : actions, obligations, matières premières\nmu = np.array([0.07, 0.03, 0.05])            # rendements espérés annuels\nvol = np.array([0.18, 0.06, 0.22])           # volatilités annuelles\ncorr = np.array([[1.0, -0.1, 0.3],\n                 [-0.1, 1.0, 0.0],\n                 [0.3, 0.0, 1.0]])\nSigma = np.diag(vol) @ corr @ np.diag(vol)   # matrice de covariance\nw = np.array([0.5, 0.3, 0.2])                # poids du portefeuille\n\nmu_p = w @ mu                                 # 1) rendement espéré du portefeuille\nsigma_p = np.sqrt(w @ Sigma @ w)                              # 2) volatilité du portefeuille\neig = np.linalg.eigvalsh(Sigma)                                  # 3) valeurs propres de Sigma (matrice symétrique)\nL = np.linalg.cholesky(Sigma)                                    # 4) facteur de Cholesky : Sigma = L @ L.T\n\n# 5) Simulation de rendements corrélés à partir de tirages indépendants N(0, 1)\nrng = np.random.default_rng(42)\nZ = rng.standard_normal((200_000, 3))\nR = mu + Z @ L.T                               # chaque ligne doit avoir la covariance Sigma\n\nprint(f\"Rendement espéré : {mu_p:.4f}   Volatilité : {sigma_p:.4f}\")\nprint(\"Valeurs propres :\", np.round(eig, 5))\nprint(\"Covariance simulée - théorique (écart max) :\", np.abs(np.cov(R.T) - Sigma).max())\n",
+   "tests": "assert abs(mu_p - 0.054) < 1e-9, \"Trou 1 : le rendement espéré est la somme des poids × rendements (w @ mu).\"\nassert abs(sigma_p**2 - w @ Sigma @ w) < 1e-12 and abs(sigma_p - 0.11141) < 1e-4, \"Trou 2 : la volatilité est la racine de w' Σ w.\"\nassert len(eig) == 3 and np.all(eig > 0), \"Trou 3 : une covariance valide a des valeurs propres positives (np.linalg.eigvalsh).\"\nassert np.allclose(L @ L.T, Sigma) and np.allclose(L, np.tril(L)), \"Trou 4 : L doit être triangulaire inférieure avec L @ L.T = Sigma.\"\nassert R.shape == (200_000, 3) and np.abs(np.cov(R.T) - Sigma).max() < 5e-4, \"Trou 5 : multiplie les tirages Z par L transposée (Z @ L.T).\"\n",
+   "hints": [
+    "En NumPy, `@` est le produit matriciel : `w @ mu` est le produit scalaire $w^\\top \\mu$.",
+    "Pour une matrice symétrique, `np.linalg.eigvalsh` renvoie les valeurs propres, et `np.linalg.cholesky` le facteur $L$.",
+    "Chaque ligne de `Z` est un tirage. Pour appliquer $L$ à chaque ligne, multiplie à droite par $L^\\top$ : `Z @ L.T`."
+   ],
+   "explain": "La volatilité du portefeuille (11,1 %) est inférieure à la moyenne pondérée des volatilités (15,2 %) : c'est l'effet de diversification. Les trois valeurs propres sont positives, la matrice est donc valide. Enfin, la covariance des rendements simulés retrouve $\\Sigma$ à l'erreur d'échantillonnage près."
+  },
+  {
+   "id": "py2-variance-minimale",
+   "title": "Variance minimale : formule du lagrangien contre solveur numérique",
+   "context": "Calcule le portefeuille de variance minimale de trois fonds par la formule fermée, vérifie-la avec `scipy.optimize.minimize`, puis interdis les ventes à découvert.",
+   "dataNote": "Volatilités et corrélations fictives.",
+   "packages": [
+    "numpy",
+    "scipy"
+   ],
+   "starter": "import numpy as np\nfrom scipy.optimize import minimize\n\n# Trois fonds FICTIFS ; le premier et le troisième sont très corrélés\nvol = np.array([0.16, 0.12, 0.24])\ncorr = np.array([[1.0, 0.3, 0.85],\n                 [0.3, 1.0, 0.3],\n                 [0.85, 0.3, 1.0]])\nSigma = np.diag(vol) @ corr @ np.diag(vol)\nones = np.ones(3)\n\n# 1) Solution fermée du lagrangien : w proportionnel à Sigma^{-1} 1 (sans inverser explicitement)\na = ___\nw_mv = ___                                   # 2) normalise pour que la somme des poids fasse 1\nvol_mv = np.sqrt(w_mv @ Sigma @ w_mv)\n\n# 3) Même problème résolu numériquement, ventes à découvert autorisées\nbudget = {\"type\": \"eq\", \"fun\": lambda x: ___}\nres = minimize(lambda x: x @ Sigma @ x, ones / 3, constraints=[budget], method=\"SLSQP\")\n\n# 4) Ajoute l'interdiction des ventes à découvert : chaque poids entre 0 et +∞\nres_lo = minimize(lambda x: x @ Sigma @ x, ones / 3, constraints=[budget],\n                  bounds=___, method=\"SLSQP\")\nvol_lo = np.sqrt(res_lo.fun)\n\nprint(\"Variance minimale (formule) :\", np.round(w_mv, 4), f\"vol = {vol_mv:.4f}\")\nprint(\"Variance minimale (numérique) :\", np.round(res.x, 4))\nprint(\"Sans vente à découvert :\", np.round(res_lo.x, 4), f\"vol = {vol_lo:.4f}\")\n",
+   "solution": "import numpy as np\nfrom scipy.optimize import minimize\n\n# Trois fonds FICTIFS ; le premier et le troisième sont très corrélés\nvol = np.array([0.16, 0.12, 0.24])\ncorr = np.array([[1.0, 0.3, 0.85],\n                 [0.3, 1.0, 0.3],\n                 [0.85, 0.3, 1.0]])\nSigma = np.diag(vol) @ corr @ np.diag(vol)\nones = np.ones(3)\n\n# 1) Solution fermée du lagrangien : w proportionnel à Sigma^{-1} 1 (sans inverser explicitement)\na = np.linalg.solve(Sigma, ones)\nw_mv = a / a.sum()                                 # 2) normalise pour que la somme des poids fasse 1\nvol_mv = np.sqrt(w_mv @ Sigma @ w_mv)\n\n# 3) Même problème résolu numériquement, ventes à découvert autorisées\nbudget = {\"type\": \"eq\", \"fun\": lambda x: x.sum() - 1}\nres = minimize(lambda x: x @ Sigma @ x, ones / 3, constraints=[budget], method=\"SLSQP\")\n\n# 4) Ajoute l'interdiction des ventes à découvert : chaque poids entre 0 et +∞\nres_lo = minimize(lambda x: x @ Sigma @ x, ones / 3, constraints=[budget],\n                  bounds=[(0, None)] * 3, method=\"SLSQP\")\nvol_lo = np.sqrt(res_lo.fun)\n\nprint(\"Variance minimale (formule) :\", np.round(w_mv, 4), f\"vol = {vol_mv:.4f}\")\nprint(\"Variance minimale (numérique) :\", np.round(res.x, 4))\nprint(\"Sans vente à découvert :\", np.round(res_lo.x, 4), f\"vol = {vol_lo:.4f}\")\n",
+   "tests": "assert np.allclose(Sigma @ a, ones), \"Trou 1 : a doit résoudre Sigma a = 1 (np.linalg.solve(Sigma, ones)).\"\nassert abs(w_mv.sum() - 1) < 1e-12, \"Trou 2 : divise a par la somme de ses composantes.\"\nassert np.allclose(w_mv, [0.5776, 0.6617, -0.2393], atol=1e-4), \"Trou 2 : poids de variance minimale inattendus.\"\nassert res.success and np.allclose(res.x, w_mv, atol=1e-3), \"Trou 3 : la contrainte d'égalité doit valoir 0 quand la somme des poids vaut 1.\"\nassert res_lo.success and res_lo.x.min() > -1e-6, \"Trou 4 : les bornes doivent interdire les poids négatifs, par exemple [(0, None)] * 3.\"\nassert vol_lo >= vol_mv - 1e-9, \"Une contrainte de plus ne peut pas réduire la variance minimale.\"\n",
+   "hints": [
+    "$\\Sigma^{-1}\\mathbf 1$ est la solution $a$ du système $\\Sigma a = \\mathbf 1$ : `np.linalg.solve(Sigma, ones)`.",
+    "Une contrainte d'égalité pour SciPy est une fonction qui doit valoir 0 : ici, somme des poids moins 1.",
+    "Les bornes s'écrivent comme une liste de couples (min, max), un par poids ; `None` signifie sans limite."
+   ],
+   "explain": "Sans contrainte de signe, le troisième fonds est vendu à découvert (−24 %) : très corrélé au premier mais plus volatil, il sert de couverture. Avec l'interdiction, son poids tombe à 0 et la volatilité minimale passe de 10,4 % à 10,9 %. Ajouter une contrainte ne peut jamais faire baisser la variance minimale."
+  },
+  {
+   "id": "py3-racine-du-temps",
+   "title": "La racine du temps, et quand elle se trompe",
+   "context": "Simule 10 000 années de rendements quotidiens. Vérifie que la volatilité annuelle vaut $\\sigma\\sqrt{252}$ quand les rendements sont indépendants, puis montre ce qui se passe quand ils sont autocorrélés.",
+   "dataNote": "Rendements logarithmiques quotidiens entièrement simulés (graine 2026), volatilité quotidienne 1 %.",
+   "packages": [
+    "numpy"
+   ],
+   "starter": "import numpy as np\n\nrng = np.random.default_rng(2026)\nn_paths, n_days, sigma = 10_000, 252, 0.01   # rendements log quotidiens SIMULÉS, volatilité 1 %\n\n# Cas 1 : rendements indépendants (marche aléatoire)\nr = sigma * rng.standard_normal((n_paths, n_days))\nS = ___                                      # 1) rendement cumulé jour après jour, trajectoire par trajectoire\nvol_an_sim = S[:, -1].std(ddof=1)\nvol_an_theo = ___                            # 2) règle de la racine du temps\nratio_var = S[:, -1].var() / S[:, 62].var()  # variance à 252 jours / variance à 63 jours\n\n# Cas 2 : rendements autocorrélés, AR(1) de coefficient phi, même volatilité quotidienne\nphi = 0.3\ne = sigma * np.sqrt(1 - phi**2) * rng.standard_normal((n_paths, n_days))\nr2 = np.empty_like(e)\nr2[:, 0] = sigma * rng.standard_normal(n_paths)\nfor t in range(1, n_days):\n    r2[:, t] = ___                           # 3) récurrence AR(1)\nvol_an_ar = r2.sum(axis=1).std(ddof=1)\n\nprint(f\"Indépendants : simulé {vol_an_sim:.4f}  racine du temps {vol_an_theo:.4f}  ratio de variances {ratio_var:.2f}\")\nprint(f\"AR(1), phi = {phi} : simulé {vol_an_ar:.4f}  (la racine du temps annonce {vol_an_theo:.4f})\")\n",
+   "solution": "import numpy as np\n\nrng = np.random.default_rng(2026)\nn_paths, n_days, sigma = 10_000, 252, 0.01   # rendements log quotidiens SIMULÉS, volatilité 1 %\n\n# Cas 1 : rendements indépendants (marche aléatoire)\nr = sigma * rng.standard_normal((n_paths, n_days))\nS = np.cumsum(r, axis=1)                                    # 1) rendement cumulé jour après jour, trajectoire par trajectoire\nvol_an_sim = S[:, -1].std(ddof=1)\nvol_an_theo = np.sqrt(n_days) * sigma                          # 2) règle de la racine du temps\nratio_var = S[:, -1].var() / S[:, 62].var()  # variance à 252 jours / variance à 63 jours\n\n# Cas 2 : rendements autocorrélés, AR(1) de coefficient phi, même volatilité quotidienne\nphi = 0.3\ne = sigma * np.sqrt(1 - phi**2) * rng.standard_normal((n_paths, n_days))\nr2 = np.empty_like(e)\nr2[:, 0] = sigma * rng.standard_normal(n_paths)\nfor t in range(1, n_days):\n    r2[:, t] = phi * r2[:, t - 1] + e[:, t]                         # 3) récurrence AR(1)\nvol_an_ar = r2.sum(axis=1).std(ddof=1)\n\nprint(f\"Indépendants : simulé {vol_an_sim:.4f}  racine du temps {vol_an_theo:.4f}  ratio de variances {ratio_var:.2f}\")\nprint(f\"AR(1), phi = {phi} : simulé {vol_an_ar:.4f}  (la racine du temps annonce {vol_an_theo:.4f})\")\n",
+   "tests": "assert S.shape == (n_paths, n_days) and np.allclose(S[:, -1], r.sum(axis=1)), \"Trou 1 : cumule les rendements le long de l'axe du temps (np.cumsum(r, axis=1)).\"\nassert abs(vol_an_theo - 0.01 * np.sqrt(252)) < 1e-12, \"Trou 2 : la volatilité sur n jours vaut σ√n.\"\nassert abs(vol_an_sim / vol_an_theo - 1) < 0.03, \"Avec des rendements indépendants, la racine du temps doit tenir.\"\nassert 3.7 < ratio_var < 4.3, \"La variance doit croître proportionnellement au temps : 252/63 = 4.\"\nassert abs(r2[:, 1:].std() - sigma) < 2e-4, \"Trou 3 : r2[:, t] = phi * r2[:, t - 1] + e[:, t].\"\nassert abs(np.corrcoef(r2[:, 1:].ravel(), r2[:, :-1].ravel())[0, 1] - phi) < 0.01, \"Trou 3 : l'autocorrélation d'ordre 1 doit valoir phi.\"\nassert vol_an_ar > 1.25 * vol_an_theo, \"Avec une autocorrélation positive, la racine du temps sous-estime le risque annuel.\"\n",
+   "hints": [
+    "`np.cumsum(r, axis=1)` cumule le long des colonnes, c'est-à-dire du temps.",
+    "La volatilité sur $n$ jours de rendements indépendants vaut $\\sigma\\sqrt n$.",
+    "Un AR(1) s'écrit $r_t = \\phi\\, r_{t-1} + e_t$."
+   ],
+   "explain": "Avec des rendements indépendants, la simulation donne 15,9 % par an, comme $1\\,\\% \\times \\sqrt{252}$, et la variance à 252 jours est environ 4 fois celle à 63 jours. Avec un AR(1) de coefficient 0,3 (autocorrélation $0{,}3^k$ au retard $k$), la volatilité annuelle simulée monte à environ 21,4 % pour la même volatilité quotidienne de 1 % (celle de $r_t$ elle-même, pas celle du choc $e_t$), contre 21,6 % en théorie : la racine du temps sous-estime le risque d'environ un quart."
+  }
+ ],
+ "calculations": [
+  {
+   "id": "quant-m01-calc1",
+   "category": "Matrices",
+   "title": "Rendement et risque d'un portefeuille à deux actifs",
+   "prompt": "Portefeuille fictif : 60 % d'actions, 40 % d'obligations. Calcule son rendement espéré et sa volatilité.",
+   "inputs": [
+    {
+     "label": "Actions",
+     "value": "μ = 8 %, σ = 20 %"
+    },
+    {
+     "label": "Obligations",
+     "value": "μ = 4 %, σ = 10 %"
+    },
+    {
+     "label": "Corrélation",
+     "value": "−0,2"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Covariance",
+     "detail": "σ_AB = ρ σ_A σ_B = −0,2 × 0,20 × 0,10.",
+     "latex": "\\sigma_{AB} = -0{,}004"
+    },
+    {
+     "title": "Rendement espéré",
+     "detail": "Produit scalaire des poids et des rendements.",
+     "latex": "\\mu_p = 0{,}6 \\times 0{,}08 + 0{,}4 \\times 0{,}04 = 0{,}064"
+    },
+    {
+     "title": "Variance",
+     "detail": "w'Σw développé pour deux actifs.",
+     "latex": "\\sigma_p^2 = 0{,}36 \\times 0{,}04 + 0{,}16 \\times 0{,}01 + 2 \\times 0{,}24 \\times (-0{,}004) = 0{,}01408"
+    },
+    {
+     "title": "Volatilité",
+     "detail": "Racine carrée de la variance.",
+     "latex": "\\sigma_p = \\sqrt{0{,}01408} = 0{,}1187"
+    }
+   ],
+   "answer": "μ_p = 6,4 % et σ_p = 11,87 %",
+   "trap": "Oublier le facteur 2 devant la covariance, ou élever la corrélation au carré."
+  },
+  {
+   "id": "quant-m01-calc2",
+   "category": "Systèmes linéaires",
+   "title": "Répliquer une option dans un marché à deux états",
+   "prompt": "Marché fictif à une période. Trouve le portefeuille de titre sans risque et d'action qui paie 30 en hausse et 0 en baisse, puis son prix.",
+   "inputs": [
+    {
+     "label": "Titre sans risque",
+     "value": "prix 1, flux 1,02 dans les deux états"
+    },
+    {
+     "label": "Action",
+     "value": "prix 100, flux 130 en hausse et 80 en baisse"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Système",
+     "detail": "b titres sans risque et a actions : 1,02 b + 130 a = 30 et 1,02 b + 80 a = 0.",
+     "latex": "\\begin{pmatrix} 1{,}02 & 130 \\\\ 1{,}02 & 80 \\end{pmatrix}\\begin{pmatrix} b \\\\ a\\end{pmatrix} = \\begin{pmatrix} 30 \\\\ 0 \\end{pmatrix}"
+    },
+    {
+     "title": "Déterminant",
+     "detail": "1,02 × 80 − 130 × 1,02 : non nul, donc une solution unique.",
+     "latex": "\\det = -51"
+    },
+    {
+     "title": "Quantité d'actions",
+     "detail": "Différence des deux équations : 50 a = 30.",
+     "latex": "a = 0{,}6"
+    },
+    {
+     "title": "Quantité de titre sans risque",
+     "detail": "1,02 b = −80 × 0,6 = −48.",
+     "latex": "b = -47{,}06"
+    },
+    {
+     "title": "Prix",
+     "detail": "Coût du portefeuille répliquant.",
+     "latex": "-47{,}06 \\times 1 + 0{,}6 \\times 100 = 12{,}94"
+    }
+   ],
+   "answer": "a = 0,6 action, b = −47,06 (emprunt), prix 12,94",
+   "trap": "Prendre l'espérance des flux avec des probabilités 50/50 (15) : le prix de réplication ne dépend pas des probabilités."
+  },
+  {
+   "id": "quant-m01-calc3",
+   "category": "Valeurs propres",
+   "title": "Valeurs propres d'une matrice de corrélation",
+   "prompt": "Deux actifs fictifs de corrélation 0,6. Trouve les valeurs propres de leur matrice de corrélation et la part de variance du premier facteur.",
+   "inputs": [
+    {
+     "label": "Matrice",
+     "value": "[[1 ; 0,6] ; [0,6 ; 1]]"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Polynôme caractéristique",
+     "detail": "det(C − λI) = (1 − λ)² − 0,6² = 0.",
+     "latex": "(1-\\lambda)^2 = 0{,}36"
+    },
+    {
+     "title": "Valeurs propres",
+     "detail": "1 − λ = ±0,6.",
+     "latex": "\\lambda_1 = 1{,}6,\\quad \\lambda_2 = 0{,}4"
+    },
+    {
+     "title": "Contrôle",
+     "detail": "La somme égale la trace (2), le produit égale le déterminant (1 − 0,36 = 0,64).",
+     "latex": "1{,}6 + 0{,}4 = 2,\\quad 1{,}6 \\times 0{,}4 = 0{,}64"
+    },
+    {
+     "title": "Part du premier facteur",
+     "detail": "λ₁ divisé par la trace.",
+     "latex": "1{,}6 / 2 = 80\\,\\%"
+    }
+   ],
+   "answer": "λ = 1,6 et 0,4 ; le premier facteur porte 80 % de la variance",
+   "trap": "Oublier le contrôle par la trace et le déterminant, qui détecte presque toute erreur de calcul."
+  },
+  {
+   "id": "quant-m01-calc4",
+   "category": "Taylor",
+   "title": "Choc de taux sur une obligation",
+   "prompt": "Obligation fictive : prix 108,53, duration modifiée 8,26, convexité 83,3. Approxime la variation de prix pour une hausse de taux de 100 points de base.",
+   "inputs": [
+    {
+     "label": "Duration modifiée",
+     "value": "8,26"
+    },
+    {
+     "label": "Convexité",
+     "value": "83,3"
+    },
+    {
+     "label": "Choc",
+     "value": "Δy = +0,01"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Ordre 1",
+     "detail": "−D_mod × Δy.",
+     "latex": "-8{,}26 \\times 0{,}01 = -8{,}26\\,\\%"
+    },
+    {
+     "title": "Terme de convexité",
+     "detail": "½ × C × Δy².",
+     "latex": "\\tfrac12 \\times 83{,}3 \\times 0{,}0001 = +0{,}42\\,\\%"
+    },
+    {
+     "title": "Ordre 2",
+     "detail": "Somme des deux termes.",
+     "latex": "-8{,}26\\,\\% + 0{,}42\\,\\% = -7{,}84\\,\\%"
+    },
+    {
+     "title": "En euros",
+     "detail": "Appliqué au prix de 108,53.",
+     "latex": "108{,}53 \\times (-0{,}0784) = -8{,}51"
+    }
+   ],
+   "answer": "≈ −7,84 % (le recalcul exact donne −7,86 %), soit environ −8,51 pour 100 de nominal",
+   "trap": "Oublier le ½ devant la convexité, ou exprimer Δy en points de pourcentage (1 au lieu de 0,01)."
+  },
+  {
+   "id": "quant-m01-calc5",
+   "category": "Lagrangien",
+   "title": "Portefeuille de variance minimale à deux actifs",
+   "prompt": "Avec les actions et obligations fictives du calcul 1, trouve les poids et la volatilité du portefeuille de variance minimale.",
+   "inputs": [
+    {
+     "label": "Variances",
+     "value": "σ_A² = 0,04 ; σ_B² = 0,01"
+    },
+    {
+     "label": "Covariance",
+     "value": "σ_AB = −0,004"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Poids des actions",
+     "detail": "Formule issue du lagrangien pour deux actifs.",
+     "latex": "w_A = \\frac{0{,}01 + 0{,}004}{0{,}04 + 0{,}01 + 0{,}008} = \\frac{0{,}014}{0{,}058} = 0{,}2414"
+    },
+    {
+     "title": "Poids des obligations",
+     "detail": "Le budget fait 100 %.",
+     "latex": "w_B = 1 - 0{,}2414 = 0{,}7586"
+    },
+    {
+     "title": "Variance minimale",
+     "detail": "w'Σw avec ces poids.",
+     "latex": "\\sigma^2_{mv} = 0{,}00662"
+    },
+    {
+     "title": "Volatilité",
+     "detail": "Racine carrée.",
+     "latex": "\\sigma_{mv} = 8{,}14\\,\\%"
+    }
+   ],
+   "answer": "w_A = 24,1 %, w_B = 75,9 %, volatilité minimale 8,14 %",
+   "trap": "Se tromper de signe sur la covariance : avec −0,004, le dénominateur vaut 0,04 + 0,01 + 0,008."
+  },
+  {
+   "id": "quant-m01-calc6",
+   "category": "Aléa",
+   "title": "Mettre une volatilité et une VaR à l'échelle du temps",
+   "prompt": "Rendements quotidiens fictifs, supposés indépendants et gaussiens, de volatilité 1,2 %. Calcule la volatilité annuelle (252 jours) et la VaR à 99 % sur 1 et 10 jours pour une position de 1 000 000 €.",
+   "inputs": [
+    {
+     "label": "Volatilité quotidienne",
+     "value": "1,2 %"
+    },
+    {
+     "label": "Quantile normal à 99 %",
+     "value": "2,326"
+    },
+    {
+     "label": "Position",
+     "value": "1 000 000 €"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Volatilité annuelle",
+     "detail": "Racine du nombre de jours.",
+     "latex": "0{,}012 \\times \\sqrt{252} = 19{,}05\\,\\%"
+    },
+    {
+     "title": "VaR à 1 jour",
+     "detail": "Quantile × volatilité × position (moyenne supposée nulle).",
+     "latex": "2{,}326 \\times 0{,}012 \\times 10^6 = 27\\,912"
+    },
+    {
+     "title": "VaR à 10 jours",
+     "detail": "Multiplier par √10.",
+     "latex": "27\\,912 \\times \\sqrt{10} = 88\\,265"
+    }
+   ],
+   "answer": "Volatilité annuelle 19,05 % ; VaR 99 % : 27 912 € à 1 jour, 88 265 € à 10 jours",
+   "trap": "Multiplier par 10 au lieu de √10, ou oublier que la règle suppose des rendements indépendants."
+  }
+ ],
+ "formulas": [
+  {
+   "id": "quant-fm-port-moments",
+   "name": "Rendement et variance d'un portefeuille",
+   "tag": "Matrices",
+   "summary": "Les deux premiers moments d'un portefeuille en notation matricielle.",
+   "latex": "\\mu_p = w^\\top \\mu, \\qquad \\sigma_p^2 = w^\\top \\Sigma\\, w",
+   "vars": [
+    {
+     "sym": "w",
+     "desc": "Vecteur colonne des N poids"
+    },
+    {
+     "sym": "\\mu",
+     "desc": "Vecteur des rendements espérés"
+    },
+    {
+     "sym": "\\Sigma",
+     "desc": "Matrice de covariance N × N"
+    }
+   ],
+   "assumptions": [
+    "Poids fixes sur la période.",
+    "μ et Σ connus (en pratique estimés)."
+   ],
+   "example": {
+    "given": "w = (0,6 ; 0,4), μ = (8 % ; 4 %).",
+    "calcLatex": "\\mu_p = 0{,}6 \\times 0{,}08 + 0{,}4 \\times 0{,}04 = 0{,}064",
+    "result": "μ_p = 6,4 %"
+   },
+   "pitfall": "Écrire w Σ w' avec w en ligne et en colonne mélangés : vérifie toujours les dimensions.",
+   "qcmIds": [
+    "quant-m01-q01",
+    "quant-m01-q02"
+   ]
+  },
+  {
+   "id": "quant-fm-port-2actifs",
+   "name": "Variance à deux actifs",
+   "tag": "Matrices",
+   "summary": "Forme développée de w'Σw pour deux actifs.",
+   "latex": "\\sigma_p^2 = w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2\\,w_1 w_2\\, \\rho\\, \\sigma_1 \\sigma_2",
+   "vars": [
+    {
+     "sym": "\\rho",
+     "desc": "Corrélation entre les deux actifs"
+    },
+    {
+     "sym": "\\sigma_1, \\sigma_2",
+     "desc": "Volatilités"
+    }
+   ],
+   "assumptions": [
+    "Mêmes hypothèses que la forme matricielle."
+   ],
+   "example": {
+    "given": "w = (0,6 ; 0,4), σ = (20 % ; 10 %), ρ = −0,2.",
+    "calcLatex": "0{,}0144 + 0{,}0016 - 0{,}00192 = 0{,}01408",
+    "result": "σ_p = 11,87 %"
+   },
+   "pitfall": "Oublier le facteur 2 devant le terme croisé.",
+   "qcmIds": [
+    "quant-m01-q01"
+   ]
+  },
+  {
+   "id": "quant-fm-contrib-risque",
+   "name": "Contributions au risque",
+   "tag": "Dérivées",
+   "summary": "Part de la volatilité attribuable à chaque ligne ; les contributions s'additionnent.",
+   "latex": "\\frac{\\partial \\sigma_p}{\\partial w_i} = \\frac{(\\Sigma w)_i}{\\sigma_p}, \\qquad RC_i = w_i\\,\\frac{(\\Sigma w)_i}{\\sigma_p}, \\qquad \\sum_i RC_i = \\sigma_p",
+   "vars": [
+    {
+     "sym": "(\\Sigma w)_i",
+     "desc": "i-ème composante du vecteur Σw"
+    },
+    {
+     "sym": "RC_i",
+     "desc": "Contribution de la ligne i au risque"
+    }
+   ],
+   "assumptions": [
+    "Volatilité, mesure homogène de degré 1 en w (théorème d'Euler)."
+   ],
+   "example": {
+    "given": "Σw = (0,0224 ; 0,0016), σ_p = 0,1187, w = (0,6 ; 0,4).",
+    "calcLatex": "RC_A = 0{,}6 \\times 0{,}0224 / 0{,}1187 = 0{,}113",
+    "result": "Les actions portent 95,5 % du risque"
+   },
+   "pitfall": "Confondre poids en capital et poids en risque : 60 % du capital peut faire plus de 95 % du risque.",
+   "qcmIds": [
+    "quant-m01-q03",
+    "quant-m01-q11"
+   ]
+  },
+  {
+   "id": "quant-fm-gradient",
+   "name": "Gradient et gradients usuels",
+   "tag": "Dérivées",
+   "summary": "Approximation d'ordre 1 d'une fonction de plusieurs variables, et deux gradients à connaître.",
+   "latex": "f(x+h) - f(x) \\approx \\nabla f(x)^\\top h,\\qquad \\nabla_w (w^\\top\\mu) = \\mu,\\qquad \\nabla_w (w^\\top\\Sigma w) = 2\\Sigma w",
+   "vars": [
+    {
+     "sym": "\\nabla f(x)",
+     "desc": "Vecteur colonne des dérivées partielles"
+    },
+    {
+     "sym": "h",
+     "desc": "Petit déplacement"
+    }
+   ],
+   "assumptions": [
+    "f différentiable ; Σ symétrique pour le second gradient."
+   ],
+   "example": {
+    "given": "Σw = (0,0224 ; 0,0016) pour le portefeuille 60/40.",
+    "calcLatex": "\\nabla_w\\,\\sigma_p^2 = 2\\Sigma w = (0{,}0448\\ ;\\ 0{,}0032)",
+    "result": "Gradient de la variance : (0,0448 ; 0,0032)"
+   },
+   "pitfall": "Oublier le facteur 2, ou rendre un vecteur ligne là où l'on attend une colonne.",
+   "qcmIds": [
+    "quant-m01-q12"
+   ]
+  },
+  {
+   "id": "quant-fm-inverse-2x2",
+   "name": "Inverse d'une matrice 2 × 2",
+   "tag": "Systèmes linéaires",
+   "summary": "Solution d'un système à deux inconnues.",
+   "latex": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}",
+   "vars": [
+    {
+     "sym": "ad - bc",
+     "desc": "Déterminant, non nul pour que l'inverse existe"
+    }
+   ],
+   "assumptions": [
+    "Matrice carrée de déterminant non nul (colonnes indépendantes)."
+   ],
+   "example": {
+    "given": "Flux : [[1,02 ; 130] ; [1,02 ; 80]], cible (30 ; 0).",
+    "calcLatex": "\\det = -51,\\quad a = 0{,}6,\\quad b = -47{,}06",
+    "result": "Prix de réplication 12,94"
+   },
+   "pitfall": "Inverser les termes de la diagonale principale sans changer le signe des autres, ou l'inverse.",
+   "qcmIds": [
+    "quant-m01-q04",
+    "quant-m01-q05",
+    "quant-m01-q06"
+   ]
+  },
+  {
+   "id": "quant-fm-spectral",
+   "name": "Décomposition spectrale et positivité",
+   "tag": "Valeurs propres",
+   "summary": "Une covariance valide a des valeurs propres positives ou nulles.",
+   "latex": "\\Sigma = Q\\Lambda Q^\\top,\\qquad w^\\top \\Sigma w = \\sum_i \\lambda_i\\,(Q^\\top w)_i^2,\\qquad \\big(\\forall w,\\ w^\\top\\Sigma w \\ge 0\\big) \\iff \\big(\\forall i,\\ \\lambda_i \\ge 0\\big)",
+   "vars": [
+    {
+     "sym": "Q",
+     "desc": "Matrice orthogonale des vecteurs propres"
+    },
+    {
+     "sym": "\\Lambda",
+     "desc": "Matrice diagonale des valeurs propres"
+    }
+   ],
+   "assumptions": [
+    "Σ symétrique.",
+    "Pour une matrice de corrélation 2 × 2, les valeurs propres valent 1 ± ρ."
+   ],
+   "example": {
+    "given": "Corrélation ρ = 0,6.",
+    "calcLatex": "\\lambda = 1 \\pm 0{,}6 = 1{,}6\\ \\text{et}\\ 0{,}4",
+    "result": "Premier facteur : 80 % de la variance"
+   },
+   "pitfall": "Croire qu'une matrice est valide parce que ses coefficients sont entre −1 et 1 : il faut contrôler les valeurs propres.",
+   "qcmIds": [
+    "quant-m01-q07",
+    "quant-m01-q08",
+    "quant-m01-q10"
+   ]
+  },
+  {
+   "id": "quant-fm-cholesky",
+   "name": "Décomposition de Cholesky (2 × 2)",
+   "tag": "Valeurs propres",
+   "summary": "Fabriquer des tirages corrélés à partir de tirages indépendants.",
+   "latex": "\\Sigma = LL^\\top,\\quad L = \\begin{pmatrix} \\sigma_1 & 0 \\\\ \\rho\\,\\sigma_2 & \\sigma_2\\sqrt{1-\\rho^2} \\end{pmatrix},\\quad X = LZ",
+   "vars": [
+    {
+     "sym": "Z",
+     "desc": "Vecteur de tirages indépendants N(0, 1)"
+    },
+    {
+     "sym": "L",
+     "desc": "Matrice triangulaire inférieure"
+    }
+   ],
+   "assumptions": [
+    "Σ définie positive (|ρ| < 1)."
+   ],
+   "example": {
+    "given": "σ₁ = 20 %, σ₂ = 10 %, ρ = −0,2.",
+    "calcLatex": "L = \\begin{pmatrix} 0{,}20 & 0 \\\\ -0{,}02 & 0{,}098 \\end{pmatrix}",
+    "result": "X₂ = −0,02 Z₁ + 0,098 Z₂"
+   },
+   "pitfall": "Multiplier les tirages par L à gauche quand ils sont rangés en lignes : il faut alors Z L'.",
+   "qcmIds": [
+    "quant-m01-q09"
+   ]
+  },
+  {
+   "id": "quant-fm-taylor",
+   "name": "Développement de Taylor à l'ordre 2",
+   "tag": "Taylor",
+   "summary": "Approximation locale d'une fonction lisse par une parabole.",
+   "latex": "f(x_0+h) = f(x_0) + f'(x_0)\\,h + \\tfrac12 f''(x_0)\\,h^2 + o(h^2)",
+   "vars": [
+    {
+     "sym": "h",
+     "desc": "Écart au point de développement"
+    },
+    {
+     "sym": "o(h^2)",
+     "desc": "Reste négligeable devant h²"
+    }
+   ],
+   "assumptions": [
+    "f deux fois dérivable autour de x₀ ; h petit."
+   ],
+   "example": {
+    "given": "ln(1 + r) en r = 0, appliqué à r = 10 %.",
+    "calcLatex": "\\ln(1{,}1) \\approx 0{,}1 - 0{,}005 = 0{,}095",
+    "result": "0,0950 (valeur exacte 0,0953)"
+   },
+   "pitfall": "Appliquer l'approximation loin du point de développement, où le reste n'est plus négligeable.",
+   "qcmIds": [
+    "quant-m01-q14"
+   ]
+  },
+  {
+   "id": "quant-fm-duration-convexite",
+   "name": "Duration et convexité",
+   "tag": "Taylor",
+   "summary": "Variation relative du prix d'une obligation pour un choc de taux.",
+   "latex": "\\frac{\\Delta P}{P} \\approx -D_{mod}\\,\\Delta y + \\tfrac12\\, C\\,(\\Delta y)^2,\\qquad D_{mod} = -\\frac{P'}{P},\\ C = \\frac{P''}{P}",
+   "vars": [
+    {
+     "sym": "D_{mod}",
+     "desc": "Duration modifiée"
+    },
+    {
+     "sym": "C",
+     "desc": "Convexité"
+    },
+    {
+     "sym": "\\Delta y",
+     "desc": "Choc de taux, en décimal (0,01 pour 100 pb)"
+    }
+   ],
+   "assumptions": [
+    "Déplacement parallèle d'une courbe plate ; flux fixes, sans option."
+   ],
+   "example": {
+    "given": "D_mod = 8,26 ; C = 83,3 ; Δy = +0,01.",
+    "calcLatex": "-0{,}0826 + 0{,}5 \\times 83{,}3 \\times 0{,}0001 = -0{,}0784",
+    "result": "−7,84 % (exact : −7,86 %)"
+   },
+   "pitfall": "Exprimer Δy en points de pourcentage (1) au lieu de décimal (0,01).",
+   "qcmIds": [
+    "quant-m01-q13"
+   ]
+  },
+  {
+   "id": "quant-fm-delta-gamma",
+   "name": "Approximation delta-gamma",
+   "tag": "Taylor",
+   "summary": "Variation de valeur d'une option pour un mouvement du sous-jacent.",
+   "latex": "\\Delta V \\approx \\Delta\\cdot \\Delta S + \\tfrac12\\,\\Gamma\\,(\\Delta S)^2",
+   "vars": [
+    {
+     "sym": "\\Delta",
+     "desc": "Sensibilité de l'option au sous-jacent"
+    },
+    {
+     "sym": "\\Gamma",
+     "desc": "Dérivée seconde par rapport au sous-jacent"
+    }
+   ],
+   "assumptions": [
+    "Temps et volatilité fixés ; mouvement modéré du sous-jacent."
+   ],
+   "example": {
+    "given": "Δ = 0,55 ; Γ = 0,02 ; ΔS = +5.",
+    "calcLatex": "0{,}55 \\times 5 + 0{,}5 \\times 0{,}02 \\times 25 = 3{,}00",
+    "result": "ΔV ≈ 3,00"
+   },
+   "pitfall": "Oublier le ½ devant le gamma.",
+   "qcmIds": [
+    "quant-m01-q15"
+   ]
+  },
+  {
+   "id": "quant-fm-moyenne-variance",
+   "name": "Allocation moyenne-variance",
+   "tag": "Optimisation",
+   "summary": "Poids optimaux d'un investisseur qui arbitre rendement et variance.",
+   "latex": "w^* = \\frac{1}{\\gamma}\\,\\Sigma^{-1}(\\mu - r_f\\mathbf 1)",
+   "vars": [
+    {
+     "sym": "\\gamma",
+     "desc": "Aversion au risque"
+    },
+    {
+     "sym": "\\mu - r_f\\mathbf 1",
+     "desc": "Excès de rendements espérés"
+    }
+   ],
+   "assumptions": [
+    "γ > 0 (aversion au risque) ; Σ définie positive ; prêt et emprunt illimités au taux sans risque."
+   ],
+   "example": {
+    "given": "Un actif : excès 5 %, σ = 20 %, γ = 3.",
+    "calcLatex": "w^* = 0{,}05 / (3 \\times 0{,}04) = 0{,}417",
+    "result": "41,7 % en actif risqué"
+   },
+   "pitfall": "Diviser par la volatilité au lieu de la variance.",
+   "qcmIds": [
+    "quant-m01-q16",
+    "quant-m01-q17"
+   ]
+  },
+  {
+   "id": "quant-fm-variance-minimale",
+   "name": "Portefeuille de variance minimale",
+   "tag": "Optimisation",
+   "summary": "Solution fermée du lagrangien sous la contrainte de budget.",
+   "latex": "w_{mv} = \\frac{\\Sigma^{-1}\\mathbf 1}{\\mathbf 1^\\top\\Sigma^{-1}\\mathbf 1},\\qquad \\sigma^2_{mv} = \\frac{1}{\\mathbf 1^\\top\\Sigma^{-1}\\mathbf 1}",
+   "vars": [
+    {
+     "sym": "\\mathbf 1",
+     "desc": "Vecteur de 1"
+    },
+    {
+     "sym": "\\sigma^2_{mv}",
+     "desc": "Variance minimale"
+    }
+   ],
+   "assumptions": [
+    "Σ définie positive ; ventes à découvert autorisées."
+   ],
+   "example": {
+    "given": "Deux actifs : σ_A² = 0,04, σ_B² = 0,01, σ_AB = −0,004.",
+    "calcLatex": "w_A = \\frac{0{,}014}{0{,}058} = 0{,}241",
+    "result": "24,1 % d'actions, volatilité 8,14 %"
+   },
+   "pitfall": "Pondérer par l'inverse des variances en oubliant la covariance (on obtiendrait 20 %).",
+   "qcmIds": [
+    "quant-m01-q18"
+   ]
+  },
+  {
+   "id": "quant-fm-lagrangien",
+   "name": "Lagrangien et multiplicateur",
+   "tag": "Optimisation",
+   "summary": "Optimiser sous contrainte ; le multiplicateur est le prix marginal de la contrainte.",
+   "latex": "\\mathcal L = f(x) - \\lambda\\,(g(x) - c),\\qquad \\nabla f(x^*) = \\lambda^*\\nabla g(x^*),\\qquad F'(c) = \\lambda^*",
+   "vars": [
+    {
+     "sym": "\\lambda^*",
+     "desc": "Multiplicateur à l'optimum"
+    },
+    {
+     "sym": "F(c)",
+     "desc": "Valeur optimale en fonction du niveau de la contrainte"
+    }
+   ],
+   "assumptions": [
+    "Contrainte qualifiée (gradient de g non nul).",
+    "Inégalités : multiplicateur nul si la contrainte n'est pas saturée (KKT)."
+   ],
+   "example": {
+    "given": "Variance minimale à deux actifs : σ²_mv = 0,00662.",
+    "calcLatex": "\\lambda^* = 2\\sigma^2_{mv} = 0{,}01324",
+    "result": "Relâcher le budget de 1 % augmente la variance d'environ 0,000132"
+   },
+   "pitfall": "Oublier que ces conditions sont seulement nécessaires : sans convexité, le point trouvé peut être un maximum ou un point selle.",
+   "qcmIds": [
+    "quant-m01-q19",
+    "quant-m01-q20"
+   ]
+  },
+  {
+   "id": "quant-fm-racine-temps",
+   "name": "Règle de la racine du temps",
+   "tag": "Aléa",
+   "summary": "Volatilité d'une somme de chocs indépendants.",
+   "latex": "\\operatorname{Var}(S_n) = n\\sigma^2,\\qquad \\sigma_{n} = \\sigma\\sqrt n",
+   "vars": [
+    {
+     "sym": "n",
+     "desc": "Nombre de périodes"
+    },
+    {
+     "sym": "\\sigma",
+     "desc": "Volatilité d'une période"
+    }
+   ],
+   "assumptions": [
+    "Chocs indépendants (au moins non corrélés) et de même variance."
+   ],
+   "example": {
+    "given": "σ quotidienne 1,2 %, 252 jours.",
+    "calcLatex": "0{,}012 \\times \\sqrt{252} = 0{,}1905",
+    "result": "19,05 % par an"
+   },
+   "pitfall": "L'appliquer à des rendements autocorrélés : le risque de long terme est alors mal estimé.",
+   "qcmIds": [
+    "quant-m01-q21",
+    "quant-m01-q23",
+    "quant-m01-q24"
+   ]
+  },
+  {
+   "id": "quant-fm-brownien",
+   "name": "Mouvement brownien standard",
+   "tag": "Aléa",
+   "summary": "Limite continue de la marche aléatoire.",
+   "latex": "W_0 = 0,\\qquad W_t - W_s \\sim \\mathcal N(0,\\, t-s)\\ \\text{indépendant du passé},\\qquad [W]_t = t",
+   "vars": [
+    {
+     "sym": "W_t",
+     "desc": "Position à la date t"
+    },
+    {
+     "sym": "[W]_t",
+     "desc": "Variation quadratique sur [0, t]"
+    }
+   ],
+   "assumptions": [
+    "Trajectoires continues (c'est dans la définition).",
+    "Conséquence, presque sûrement : trajectoires nulle part dérivables."
+   ],
+   "example": {
+    "given": "Accroissement sur 3 mois (t − s = 0,25).",
+    "calcLatex": "W_{t} - W_{s} \\sim \\mathcal N(0;\\ 0{,}25),\\ \\text{écart-type}\\ 0{,}5",
+    "result": "Écart-type 0,5"
+   },
+   "pitfall": "Prendre t − s comme écart-type au lieu de variance.",
+   "qcmIds": [
+    "quant-m01-q22"
+   ]
+  }
+ ],
+ "qcm": [
+  {
+   "id": "quant-m01-q01",
+   "num": true,
+   "topicSub": "Matrices",
+   "q": "Portefeuille fictif : 60 % d'actions (σ = 20 %) et 40 % d'obligations (σ = 10 %), covariance −0,004. Sa variance vaut :",
+   "o": [
+    "0,01408",
+    "0,01504",
+    "0,02800",
+    "0,02560"
+   ],
+   "a": 0,
+   "e": "0,36 × 0,04 + 0,16 × 0,01 + 2 × 0,6 × 0,4 × (−0,004) = 0,01408.",
+   "oe": [
+    "",
+    "Le terme croisé a été compté une seule fois : il faut le facteur 2.",
+    "On a pondéré les variances par les poids au lieu des poids au carré, et oublié la covariance.",
+    "C'est le carré de la volatilité moyenne pondérée : cela suppose une corrélation de 1."
+   ]
+  },
+  {
+   "id": "quant-m01-q02",
+   "num": false,
+   "topicSub": "Matrices",
+   "q": "Avec N actifs, w de dimension N × 1 et Σ de dimension N × N, l'expression w'Σw est :",
+   "o": [
+    "un scalaire",
+    "un vecteur N × 1",
+    "une matrice N × N",
+    "non définie, car les dimensions sont incompatibles"
+   ],
+   "a": 0,
+   "e": "(1 × N)(N × N)(N × 1) = 1 × 1.",
+   "oe": [
+    "",
+    "Ce serait Σw.",
+    "Ce serait par exemple Σ ww'Σ ; ici la dernière multiplication réduit tout à un nombre.",
+    "Les dimensions internes concordent : N avec N, à chaque produit."
+   ]
+  },
+  {
+   "id": "quant-m01-q03",
+   "num": true,
+   "topicSub": "Dérivées",
+   "q": "Dans ce portefeuille 60/40, les actions représentent 60 % du capital. Quelle part du risque (volatilité) portent-elles ?",
+   "o": [
+    "95,5 %",
+    "60,0 %",
+    "75,0 %",
+    "100 %"
+   ],
+   "a": 0,
+   "e": "RC_A = 0,6 × 0,0224 / 0,1187 = 0,113, soit 95,5 % de 0,1187.",
+   "oe": [
+    "",
+    "C'est la part en capital, pas en risque.",
+    "C'est la part de la volatilité pondérée (0,12 / 0,16) : elle ignore la corrélation.",
+    "Les obligations ont une contribution positive, même petite."
+   ]
+  },
+  {
+   "id": "quant-m01-q04",
+   "num": false,
+   "topicSub": "Systèmes linéaires",
+   "q": "La matrice des flux d'un marché à deux états et deux actifs a un déterminant non nul. On en déduit que :",
+   "o": [
+    "tout flux est réplicable, et de façon unique",
+    "les deux actifs sont sans risque",
+    "il existe forcément un arbitrage",
+    "les prix des actifs sont uniques, mais les flux ne sont pas réplicables"
+   ],
+   "a": 0,
+   "e": "Déterminant non nul : matrice inversible, donc le système a une solution unique pour tout flux cible. Le marché est complet.",
+   "oe": [
+    "",
+    "Le déterminant ne dit rien sur le risque des actifs.",
+    "L'inversibilité ne crée pas d'arbitrage ; elle permet au contraire de fixer un prix unique.",
+    "C'est l'inverse : l'inversibilité garantit la réplication."
+   ]
+  },
+  {
+   "id": "quant-m01-q05",
+   "num": true,
+   "topicSub": "Systèmes linéaires",
+   "q": "Marché fictif : titre sans risque (prix 1, flux 1,02) et action (prix 100, flux 130 ou 80). Le prix du flux (30 ; 0) vaut :",
+   "o": [
+    "12,94",
+    "15,00",
+    "14,71",
+    "18,00"
+   ],
+   "a": 0,
+   "e": "Réplication : 0,6 action et −47,06 de titre sans risque, soit −47,06 + 60 = 12,94.",
+   "oe": [
+    "",
+    "C'est l'espérance des flux avec des probabilités de 1/2 : le prix de réplication ne dépend pas de ces probabilités.",
+    "C'est 15 actualisé à 1,02 : les probabilités de 1/2 restent arbitraires.",
+    "C'est 0,6 × 30 : on a confondu la quantité d'action et le prix."
+   ]
+  },
+  {
+   "id": "quant-m01-q06",
+   "num": false,
+   "topicSub": "Systèmes linéaires",
+   "q": "Une matrice carrée n'est pas inversible si et seulement si :",
+   "o": [
+    "son déterminant est nul",
+    "toutes ses valeurs propres sont négatives",
+    "sa trace est nulle",
+    "elle est symétrique"
+   ],
+   "a": 0,
+   "e": "Le déterminant est le produit des valeurs propres : il est nul si et seulement si 0 est valeur propre, c'est-à-dire si les colonnes sont dépendantes.",
+   "oe": [
+    "",
+    "Des valeurs propres toutes négatives et non nulles donnent une matrice inversible.",
+    "La trace peut être nulle pour une matrice inversible, par exemple diag(1 ; −1).",
+    "Une matrice symétrique peut être inversible, comme l'identité."
+   ]
+  },
+  {
+   "id": "quant-m01-q07",
+   "num": true,
+   "topicSub": "Valeurs propres",
+   "q": "Matrice de corrélation de deux actifs, ρ = 0,6. Ses valeurs propres sont :",
+   "o": [
+    "1,6 et 0,4",
+    "1 et 0,6",
+    "0,6 et −0,6",
+    "1,36 et 0,64"
+   ],
+   "a": 0,
+   "e": "(1 − λ)² = 0,36, donc λ = 1 ± 0,6.",
+   "oe": [
+    "",
+    "Ce sont des coefficients de la matrice ; leur somme (1,6) ne vaut pas la trace (2).",
+    "Leur somme vaut 0, au lieu de la trace 2.",
+    "On a utilisé 1 ± ρ² au lieu de 1 ± ρ."
+   ]
+  },
+  {
+   "id": "quant-m01-q08",
+   "num": false,
+   "topicSub": "Valeurs propres",
+   "q": "Un analyste saisit les corrélations ρ₁₂ = 0,9, ρ₁₃ = 0,9 et ρ₂₃ = −0,5. Cette matrice :",
+   "o": [
+    "n'est pas une matrice de corrélation valide : elle a une valeur propre négative",
+    "est valide, car tous les coefficients sont entre −1 et 1",
+    "est valide, car elle est symétrique avec des 1 sur la diagonale",
+    "n'est pas valide, parce qu'une corrélation est négative"
+   ],
+   "a": 0,
+   "e": "Ses valeurs propres sont environ 2,05 ; 1,5 et −0,55. Les actifs 1 et 2 sont très liés, 1 et 3 aussi : 2 et 3 ne peuvent pas être de corrélation négative.",
+   "oe": [
+    "",
+    "C'est une condition nécessaire, pas suffisante : il faut aussi la semi-définie positivité.",
+    "Symétrie et diagonale unitaire ne suffisent pas.",
+    "Des corrélations négatives sont parfaitement possibles ; le problème est l'incohérence de l'ensemble."
+   ]
+  },
+  {
+   "id": "quant-m01-q09",
+   "num": false,
+   "topicSub": "Valeurs propres",
+   "q": "En simulation, à quoi sert la décomposition de Cholesky Σ = LL' ?",
+   "o": [
+    "à transformer des tirages indépendants N(0, 1) en tirages de covariance Σ",
+    "à estimer Σ à partir de données historiques",
+    "à rendre Σ définie positive quand elle ne l'est pas",
+    "à calculer les valeurs propres de Σ"
+   ],
+   "a": 0,
+   "e": "Si Z a pour covariance I, alors LZ a pour covariance LIL' = Σ.",
+   "oe": [
+    "",
+    "L'estimation de Σ est une étape préalable ; Cholesky la suppose connue.",
+    "Cholesky échoue justement si Σ n'est pas définie positive.",
+    "Cholesky ne donne pas les valeurs propres ; c'est le rôle de la décomposition spectrale."
+   ]
+  },
+  {
+   "id": "quant-m01-q10",
+   "num": false,
+   "topicSub": "Valeurs propres",
+   "q": "Pour une courbe des taux, la première composante principale des variations de taux correspond le plus souvent à :",
+   "o": [
+    "un déplacement de toute la courbe dans le même sens (niveau)",
+    "une rotation de la courbe (pente)",
+    "une déformation en bosse (courbure)",
+    "le seul taux à 3 mois"
+   ],
+   "a": 0,
+   "e": "Les taux de différentes maturités sont très corrélés : la direction qui porte le plus de variance est le mouvement d'ensemble.",
+   "oe": [
+    "",
+    "La pente est en général le deuxième facteur.",
+    "La courbure est en général le troisième facteur, de faible variance.",
+    "Une composante principale combine toutes les maturités."
+   ]
+  },
+  {
+   "id": "quant-m01-q11",
+   "num": true,
+   "topicSub": "Dérivées",
+   "q": "Portefeuille 60/40 de l'exemple : σ_p = 0,1187 et (Σw)_A = 0,0224. La sensibilité ∂σ_p/∂w_A vaut :",
+   "o": [
+    "0,189",
+    "0,200",
+    "0,113",
+    "0,022"
+   ],
+   "a": 0,
+   "e": "∂σ_p/∂w_A = (Σw)_A / σ_p = 0,0224 / 0,1187 = 0,189.",
+   "oe": [
+    "",
+    "C'est la volatilité propre des actions : elle ignore la diversification.",
+    "C'est la contribution au risque (sensibilité × poids), pas la sensibilité.",
+    "On a oublié de diviser par σ_p : c'est la dérivée de la variance divisée par 2."
+   ]
+  },
+  {
+   "id": "quant-m01-q12",
+   "num": false,
+   "topicSub": "Dérivées",
+   "q": "En un point, le gradient d'une fonction de plusieurs variables indique :",
+   "o": [
+    "la direction de plus forte hausse",
+    "la direction de plus forte baisse",
+    "la position du minimum",
+    "la courbure de la fonction"
+   ],
+   "a": 0,
+   "e": "À l'ordre 1, f(x + h) − f(x) ≈ ∇f'h, maximal quand h est aligné sur ∇f.",
+   "oe": [
+    "",
+    "C'est la direction opposée, −∇f.",
+    "Le gradient est local ; il s'annule au minimum mais ne le localise pas.",
+    "La courbure est donnée par la hessienne."
+   ]
+  },
+  {
+   "id": "quant-m01-q13",
+   "num": true,
+   "topicSub": "Taylor",
+   "q": "Obligation fictive : duration modifiée 8,26, convexité 83,3. Approximation d'ordre 2 pour un choc de +1 % :",
+   "o": [
+    "−7,84 %",
+    "−8,26 %",
+    "−8,68 %",
+    "−7,43 %"
+   ],
+   "a": 0,
+   "e": "−8,26 × 0,01 + ½ × 83,3 × 0,0001 = −8,26 % + 0,42 % = −7,84 %.",
+   "oe": [
+    "",
+    "C'est l'ordre 1 : la convexité manque.",
+    "Le terme de convexité a été soustrait au lieu d'être ajouté.",
+    "On a oublié le ½ devant la convexité."
+   ]
+  },
+  {
+   "id": "quant-m01-q14",
+   "num": true,
+   "topicSub": "Taylor",
+   "q": "Le développement de Taylor à l'ordre 2 de ln(1 + r) en r = 0, appliqué à r = 10 %, donne :",
+   "o": [
+    "0,0950",
+    "0,1000",
+    "0,1050",
+    "0,0900"
+   ],
+   "a": 0,
+   "e": "ln(1 + r) ≈ r − r²/2 = 0,10 − 0,005 = 0,095 ; la valeur exacte est 0,0953.",
+   "oe": [
+    "",
+    "C'est l'ordre 1 seul.",
+    "Le terme d'ordre 2 est négatif : −r²/2, pas +r²/2.",
+    "On a soustrait r² au lieu de r²/2."
+   ]
+  },
+  {
+   "id": "quant-m01-q15",
+   "num": true,
+   "topicSub": "Taylor",
+   "q": "Option fictive : Δ = 0,55, Γ = 0,02. Le sous-jacent monte de 5. Variation approximée de l'option :",
+   "o": [
+    "3,00",
+    "2,75",
+    "3,25",
+    "2,50"
+   ],
+   "a": 0,
+   "e": "0,55 × 5 + ½ × 0,02 × 25 = 2,75 + 0,25 = 3,00.",
+   "oe": [
+    "",
+    "C'est l'ordre 1 seul : le gamma manque.",
+    "Le ½ devant le gamma a été oublié.",
+    "Le terme de gamma a été soustrait."
+   ]
+  },
+  {
+   "id": "quant-m01-q16",
+   "num": true,
+   "topicSub": "Optimisation",
+   "q": "Actif risqué fictif : excès de rendement 5 %, volatilité 20 %. Investisseur d'aversion γ = 3. Part optimale en actif risqué :",
+   "o": [
+    "41,7 %",
+    "8,3 %",
+    "125 %",
+    "375 %"
+   ],
+   "a": 0,
+   "e": "w* = 0,05 / (3 × 0,04) = 41,7 %.",
+   "oe": [
+    "",
+    "On a divisé par γσ (0,6) au lieu de γσ² (0,12).",
+    "On a oublié l'aversion au risque γ.",
+    "On a multiplié par γ au lieu de diviser."
+   ]
+  },
+  {
+   "id": "quant-m01-q17",
+   "num": false,
+   "topicSub": "Optimisation",
+   "q": "Pour qu'un point critique d'une fonction de plusieurs variables soit un maximum local strict, il suffit que :",
+   "o": [
+    "la hessienne y soit définie négative",
+    "le gradient y soit nul",
+    "la hessienne y soit définie positive",
+    "le déterminant de la hessienne y soit positif"
+   ],
+   "a": 0,
+   "e": "Avec un gradient nul, une hessienne définie négative garantit que la fonction baisse dans toutes les directions.",
+   "oe": [
+    "",
+    "C'est la condition d'ordre 1, nécessaire mais pas suffisante.",
+    "C'est la condition d'un minimum.",
+    "En dimension 2, un déterminant positif est compatible avec un minimum comme avec un maximum."
+   ]
+  },
+  {
+   "id": "quant-m01-q18",
+   "num": true,
+   "topicSub": "Optimisation",
+   "q": "Actions (σ² = 0,04) et obligations (σ² = 0,01), covariance −0,004. Poids des actions dans le portefeuille de variance minimale :",
+   "o": [
+    "24,1 %",
+    "20,0 %",
+    "33,3 %",
+    "14,3 %"
+   ],
+   "a": 0,
+   "e": "w_A = (0,01 + 0,004) / (0,04 + 0,01 + 0,008) = 0,014 / 0,058 = 24,1 %.",
+   "oe": [
+    "",
+    "Pondération par l'inverse des variances : elle ignore la covariance.",
+    "Pondération σ_B / (σ_A + σ_B) : ce n'est pas une solution d'optimisation.",
+    "Le signe de la covariance a été inversé."
+   ]
+  },
+  {
+   "id": "quant-m01-q19",
+   "num": false,
+   "topicSub": "Optimisation",
+   "q": "Dans un problème d'optimisation sous contrainte, le multiplicateur de Lagrange à l'optimum mesure :",
+   "o": [
+    "la variation de la valeur optimale quand on relâche la contrainte d'une unité, à la marge",
+    "le poids optimal du premier actif",
+    "la probabilité que la contrainte soit saturée",
+    "l'erreur d'approximation de Taylor"
+   ],
+   "a": 0,
+   "e": "F'(c) = λ* : c'est le prix marginal de la contrainte.",
+   "oe": [
+    "",
+    "Les poids sont les variables, pas le multiplicateur.",
+    "Le multiplicateur n'est pas une probabilité.",
+    "Aucun rapport avec Taylor."
+   ]
+  },
+  {
+   "id": "quant-m01-q20",
+   "num": false,
+   "topicSub": "Optimisation",
+   "q": "Une contrainte d'inégalité n'est pas saturée à l'optimum. Son multiplicateur (conditions KKT) est :",
+   "o": [
+    "nul",
+    "strictement positif",
+    "égal à 1",
+    "indéterminé"
+   ],
+   "a": 0,
+   "e": "Complémentarité : si la contrainte ne mord pas, la relâcher ne change rien à l'optimum, donc son prix marginal est nul.",
+   "oe": [
+    "",
+    "Un multiplicateur strictement positif signale une contrainte saturée.",
+    "Aucune raison qu'il vaille 1.",
+    "KKT le fixe justement à 0 dans ce cas."
+   ]
+  },
+  {
+   "id": "quant-m01-q21",
+   "num": true,
+   "topicSub": "Aléa",
+   "q": "Rendements quotidiens indépendants de volatilité 1,2 %. Volatilité annuelle sur 252 jours de bourse :",
+   "o": [
+    "19,0 %",
+    "302,4 %",
+    "4,2 %",
+    "22,9 %"
+   ],
+   "a": 0,
+   "e": "1,2 % × √252 = 19,0 %.",
+   "oe": [
+    "",
+    "On a multiplié par 252 : c'est la variance qui croît comme le temps.",
+    "On a utilisé √12, comme pour des données mensuelles.",
+    "On a utilisé √365 jours calendaires alors que l'énoncé compte 252 jours de bourse."
+   ]
+  },
+  {
+   "id": "quant-m01-q22",
+   "num": false,
+   "topicSub": "Aléa",
+   "q": "Quelle propriété le mouvement brownien standard W ne possède-t-il PAS ?",
+   "o": [
+    "des trajectoires dérivables",
+    "des accroissements indépendants",
+    "W_t − W_s de loi N(0, t − s)",
+    "des trajectoires continues"
+   ],
+   "a": 0,
+   "e": "Les trajectoires du brownien sont continues mais dérivables nulle part.",
+   "oe": [
+    "",
+    "C'est une propriété de définition.",
+    "C'est une propriété de définition.",
+    "C'est une propriété de définition."
+   ]
+  },
+  {
+   "id": "quant-m01-q23",
+   "num": false,
+   "topicSub": "Aléa",
+   "q": "Les rendements quotidiens d'une stratégie ont une autocorrélation positive. La règle de la racine du temps :",
+   "o": [
+    "sous-estime la volatilité annuelle",
+    "surestime la volatilité annuelle",
+    "reste exacte",
+    "devient exacte à condition d'utiliser des rendements logarithmiques"
+   ],
+   "a": 0,
+   "e": "Une autocorrélation positive ajoute des covariances positives à la variance de la somme.",
+   "oe": [
+    "",
+    "C'est le cas d'une autocorrélation négative (retour à la moyenne).",
+    "Elle n'est exacte que pour des rendements non corrélés.",
+    "Le passage au logarithme ne supprime pas l'autocorrélation."
+   ]
+  },
+  {
+   "id": "quant-m01-q24",
+   "num": false,
+   "topicSub": "Aléa",
+   "q": "Quelle affirmation sur les rendements logarithmiques est exacte ?",
+   "o": [
+    "ils s'additionnent dans le temps",
+    "ils s'additionnent entre les actifs d'un portefeuille",
+    "ils sont toujours plus grands que les rendements simples",
+    "ils sont égaux aux rendements simples"
+   ],
+   "a": 0,
+   "e": "ln(P_T/P_0) = Σ ln(P_t/P_{t−1}).",
+   "oe": [
+    "",
+    "C'est le rendement simple qui est la moyenne pondérée des rendements des actifs.",
+    "ln(1 + r) ≤ r : ils sont toujours plus petits ou égaux.",
+    "Ils sont proches seulement pour de petits rendements."
+   ]
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "quant-m01-fc01",
+   "question": "Variance d'un portefeuille en notation matricielle ?",
+   "expectation": "Formule et dimensions",
+   "clues": [
+    "Forme quadratique"
+   ],
+   "bullets": [
+    {
+     "text": "σ_p² = w'Σw",
+     "depth": 0
+    },
+    {
+     "text": "(1 × N)(N × N)(N × 1) = scalaire",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc02",
+   "question": "Variance de deux actifs ?",
+   "expectation": "Forme développée",
+   "clues": [
+    "Terme croisé"
+   ],
+   "bullets": [
+    {
+     "text": "w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂",
+     "depth": 0
+    },
+    {
+     "text": "Le facteur 2 vient des deux termes croisés symétriques",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc03",
+   "question": "Quand une matrice carrée est-elle inversible ?",
+   "expectation": "Trois critères équivalents",
+   "clues": [
+    "Déterminant"
+   ],
+   "bullets": [
+    {
+     "text": "Déterminant non nul",
+     "depth": 0
+    },
+    {
+     "text": "Colonnes linéairement indépendantes (rang plein)",
+     "depth": 0
+    },
+    {
+     "text": "0 n'est pas valeur propre",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc04",
+   "question": "Qu'est-ce qu'un marché complet ?",
+   "expectation": "Définition",
+   "clues": [
+    "Réplication"
+   ],
+   "bullets": [
+    {
+     "text": "Tout flux futur est réplicable avec les actifs existants",
+     "depth": 0
+    },
+    {
+     "text": "Avec autant d'actifs que d'états : matrice des flux inversible",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc05",
+   "question": "Pourquoi une matrice de covariance a-t-elle des valeurs propres positives ou nulles ?",
+   "expectation": "Argument",
+   "clues": [
+    "Variance d'un portefeuille"
+   ],
+   "bullets": [
+    {
+     "text": "w'Σw est une variance, donc ≥ 0 pour tout w",
+     "depth": 0
+    },
+    {
+     "text": "w'Σw = Σ λᵢ vᵢ² avec v = Q'w",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc06",
+   "question": "À quoi sert la décomposition de Cholesky ?",
+   "expectation": "Usage",
+   "clues": [
+    "Simulation"
+   ],
+   "bullets": [
+    {
+     "text": "Σ = LL', L triangulaire inférieure",
+     "depth": 0
+    },
+    {
+     "text": "LZ a pour covariance Σ si Z est N(0, I)",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc07",
+   "question": "Que mesure le gradient ?",
+   "expectation": "Définition et usage",
+   "clues": [
+    "Dérivées partielles"
+   ],
+   "bullets": [
+    {
+     "text": "Vecteur des dérivées partielles",
+     "depth": 0
+    },
+    {
+     "text": "Direction de plus forte hausse ; nul en un point critique",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc08",
+   "question": "Contribution d'une ligne au risque ?",
+   "expectation": "Formule",
+   "clues": [
+    "Euler"
+   ],
+   "bullets": [
+    {
+     "text": "RCᵢ = wᵢ(Σw)ᵢ/σ_p",
+     "depth": 0
+    },
+    {
+     "text": "Les contributions s'additionnent pour donner σ_p",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m01-fc09",
+   "question": "Approximation duration-convexité ?",
+   "expectation": "Formule",
+   "clues": [
+    "Taylor ordre 2"
+   ],
+   "bullets": [
+    {
+     "text": "ΔP/P ≈ −D_mod Δy + ½ C Δy²",
+     "depth": 0
+    },
+    {
+     "text": "Δy en décimal : 0,01 pour 100 pb",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m01-fc10",
+   "question": "Approximation delta-gamma ?",
+   "expectation": "Formule",
+   "clues": [
+    "Taylor ordre 2"
+   ],
+   "bullets": [
+    {
+     "text": "ΔV ≈ Δ ΔS + ½ Γ ΔS²",
+     "depth": 0
+    },
+    {
+     "text": "Ignore le temps (thêta) et la volatilité (véga)",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc11",
+   "question": "Conditions d'un maximum local strict ?",
+   "expectation": "Ordre 1 et ordre 2",
+   "clues": [
+    "Gradient, hessienne"
+   ],
+   "bullets": [
+    {
+     "text": "Gradient nul",
+     "depth": 0
+    },
+    {
+     "text": "Hessienne définie négative",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc12",
+   "question": "Poids moyenne-variance optimaux ?",
+   "expectation": "Formule",
+   "clues": [
+    "Aversion au risque"
+   ],
+   "bullets": [
+    {
+     "text": "w* = Σ⁻¹(μ − r_f 1)/γ",
+     "depth": 0
+    },
+    {
+     "text": "Très sensible aux erreurs sur μ",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc13",
+   "question": "Portefeuille de variance minimale ?",
+   "expectation": "Formule",
+   "clues": [
+    "Lagrangien"
+   ],
+   "bullets": [
+    {
+     "text": "w = Σ⁻¹1 / (1'Σ⁻¹1)",
+     "depth": 0
+    },
+    {
+     "text": "σ²_min = 1 / (1'Σ⁻¹1)",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m01-fc14",
+   "question": "Interprétation du multiplicateur de Lagrange ?",
+   "expectation": "Sens économique",
+   "clues": [
+    "Prix d'une contrainte"
+   ],
+   "bullets": [
+    {
+     "text": "Dérivée de la valeur optimale par rapport au niveau de la contrainte",
+     "depth": 0
+    },
+    {
+     "text": "Nul si une contrainte d'inégalité ne mord pas",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc15",
+   "question": "Pourquoi la volatilité croît-elle comme √T ?",
+   "expectation": "Argument et limite",
+   "clues": [
+    "Indépendance"
+   ],
+   "bullets": [
+    {
+     "text": "La variance d'une somme de chocs indépendants est la somme des variances",
+     "depth": 0
+    },
+    {
+     "text": "Faux si les rendements sont autocorrélés",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m01-fc16",
+   "question": "Propriétés du mouvement brownien standard ?",
+   "expectation": "Quatre propriétés",
+   "clues": [
+    "Accroissements"
+   ],
+   "bullets": [
+    {
+     "text": "W₀ = 0 et trajectoires continues",
+     "depth": 0
+    },
+    {
+     "text": "Accroissements indépendants, W_t − W_s ~ N(0, t − s)",
+     "depth": 0
+    },
+    {
+     "text": "Nulle part dérivable ; variation quadratique égale à t",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  }
+ ],
+ "interview": [
+  {
+   "question": "Expliquez avec une matrice de covariance pourquoi la diversification réduit le risque, et jusqu'où.",
+   "expected": [
+    "σ_p² = w'Σw : la variance dépend des covariances autant que des variances.",
+    "Avec N actifs à poids égaux, les variances pèsent en 1/N et disparaissent ; il reste la covariance moyenne, le risque systématique.",
+    "Les contributions au risque RCᵢ = wᵢ(Σw)ᵢ/σ_p montrent qu'un poids en capital n'est pas un poids en risque.",
+    "Limite : Σ est estimée, et les corrélations montent souvent en période de crise."
+   ],
+   "followups": [
+    "Combien de paramètres faut-il estimer avec 500 actions ?",
+    "Que se passe-t-il si votre matrice estimée a une valeur propre négative ?",
+    "Qu'est-ce qu'un portefeuille à parité de risque ?"
+   ]
+  },
+  {
+   "question": "Comment approximez-vous la variation de prix d'une obligation après un choc de taux ? Quelles sont les limites ?",
+   "expected": [
+    "Développement de Taylor : ΔP/P ≈ −D_mod Δy + ½ C Δy².",
+    "La duration est la pente, la convexité la courbure ; l'erreur d'ordre 2 croît comme Δy³.",
+    "Limites : déplacement parallèle d'une courbe plate, flux fixes ; convexité négative pour les titres remboursables par anticipation.",
+    "Pour de gros chocs ou des courbes qui se déforment : recalcul complet ou durations partielles par maturité."
+   ],
+   "followups": [
+    "Pourquoi la convexité est-elle une bonne chose pour le détenteur ?",
+    "Qu'est-ce qu'une duration partielle (key rate duration) ?",
+    "Quel est l'équivalent pour une option ?"
+   ]
+  },
+  {
+   "question": "Pourquoi multiplie-t-on une volatilité quotidienne par √252 pour l'annualiser ? Quand est-ce faux ?",
+   "expected": [
+    "Si les rendements sont indépendants et de même variance, la variance d'une somme est la somme des variances : Var = nσ².",
+    "L'écart-type croît donc comme √n, la moyenne comme n.",
+    "C'est faux avec de l'autocorrélation : sous-estimation du risque en cas de tendance, surestimation en cas de retour à la moyenne.",
+    "C'est aussi fragile avec des regroupements de volatilité et des queues épaisses : la VaR à 10 jours par √10 reste une convention."
+   ],
+   "followups": [
+    "Comment testeriez-vous l'hypothèse sur des données réelles ?",
+    "Pourquoi travaille-t-on en rendements logarithmiques ?",
+    "Quel est le lien avec le mouvement brownien ?"
+   ]
+  }
+ ],
+ "furtherReading": [
+  {
+   "author": "D. French",
+   "title": "Derivatives: Mathematical Foundations for Finance Students",
+   "edition": "Routledge, 2026 (1re édition)",
+   "chapter": "1.3 à 1.8 (dérivées, dérivées partielles, différentielle totale) ; 1.10 (développement de Taylor) ; 4.1, 4.2 et 4.5 (mouvement brownien, non-dérivabilité, simulation) ; 6.3 (variation) ; 8.1 (réplication dans le modèle binomial) ; 11.2 (gamma) ; 12.3 et 14.7 (duration et convexité)",
+   "note": "Le livre définit la duration modifiée en composition continue ; dans ce cadre, elle coïncide avec la duration de Macaulay (remarque de notre part : le livre ne nomme pas Macaulay)."
+  },
+  {
+   "author": "B. E. Hansen",
+   "title": "Econometrics",
+   "edition": "version PDF de l'auteur (non datée)",
+   "chapter": "annexe A : A.1 à A.10 (notation, produit, rang, inverse, déterminant, valeurs propres, matrices définies positives), A.13 et A.16 (décompositions, Cholesky), A.15 (extrema des formes quadratiques, fondement de l'ACP), A.18 à A.20 (systèmes linéaires, calcul matriciel) ; 8.2 et 8.14 (moindres carrés sous contrainte, lagrangien), 8.15 (contraintes d'inégalité, programmation quadratique) ; 11.12 (ACP) ; 16.2 et 16.4 (sommes partielles, théorème central limite fonctionnel)",
+   "note": "La transposée s'y note x', et A > 0 signifie « définie positive » : c'est un ordre entre matrices, pas une condition sur les coefficients."
+  },
+  {
+   "author": "M. C. Mariani et I. Florescu",
+   "title": "Quantitative Finance",
+   "edition": "Wiley, 2020 (Statistics in Practice)",
+   "chapter": "1.2.8, 1.3, 1.5.1, 1.5.2 et 1.7 (accroissements indépendants, variation quadratique, marche aléatoire, brownien, théorème central limite) ; 6.2.7 (brownien, limite de la marche aléatoire) ; 9.10 et 9.11 (vecteurs aléatoires, simulation avec une covariance donnée)",
+   "note": "Cholesky y est écrite Σ = RᵀR avec R triangulaire supérieure, soit R = Lᵀ dans nos notations."
+  },
+  {
+   "author": "M. Rees",
+   "title": "Principles of Financial Modelling: Model Design and Best Practices using Excel and VBA",
+   "edition": "Wiley, 2018 (1re édition)",
+   "chapter": "ch. 13 (Valeur cible et Solveur) ; ch. 18 (fonctions matricielles PRODUITMAT et INVERSEMAT) ; ch. 21 (matrices de covariance, volatilité d'un portefeuille et racine du temps)",
+   "note": "Mise en œuvre dans Excel ; les poids y sont rangés en ligne."
+  },
+  {
+   "author": "P. H. Beaumont",
+   "title": "Financial Engineering Principles",
+   "edition": "Wiley, 2004",
+   "chapter": "ch. 5, section sur le risque de prix des obligations (duration et convexité)"
+  },
+  {
+   "author": "H. Markowitz",
+   "title": "Portfolio Selection",
+   "edition": "Journal of Finance, vol. 7, no 1, 1952",
+   "chapter": "article entier",
+   "note": "Article fondateur de l'allocation moyenne-variance. Référence citée de mémoire, non relue."
+  },
+  {
+   "author": "S. Boyd et L. Vandenberghe",
+   "title": "Convex Optimization",
+   "edition": "Cambridge University Press, 2004",
+   "chapter": "ch. 5 (dualité, conditions KKT)",
+   "note": "Référence citée de mémoire, non relue ; le livre est diffusé gratuitement par ses auteurs."
+  }
+ ]
+}
