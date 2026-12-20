@@ -16,7 +16,7 @@
  "status": "pilote",
  "summary": "Estimer une relation, mesurer son incertitude honnêtement et savoir quand une régression ne dit rien de causal : MCO, hétéroscédasticité, autocorrélation, endogénéité, variables instrumentales, panel et inférence robuste.",
  "objective": "À la fin du module, tu sais estimer une régression linéaire, choisir les bonnes erreurs-types (classiques, robustes, Newey-West, clusterisées), diagnostiquer un problème d'endogénéité et justifier une stratégie d'identification devant un recruteur.",
- "sourcesNote": "Module rédigé à partir de connaissances établies : les livres personnels n'étaient pas accessibles lors de la rédaction. Les références ci-dessous sont citées de mémoire ; éditions et chapitres sont à vérifier (voir TODO-review.md).",
+ "sourcesNote": "Module rédigé à partir de connaissances établies, puis relu avec B. E. Hansen, *Econometrics* (version PDF de l'auteur) : correspondance des notions, hypothèses et références bibliographiques vérifiées. Le contrôle d'originalité contre les six livres disponibles n'a relevé aucune copie. Les références marquées « de mémoire » restent à vérifier (voir TODO-review.md).",
  "why": {
   "question": "Ce fonds a-t-il vraiment un bêta de 1,3 et un alpha positif, ou est-ce du bruit ?",
   "text": "Un gérant affiche un alpha (rendement anormal) de 2 % par an et un t de Student de 2,5. Avant de lui confier de l'argent, il faut répondre à trois questions d'économétrie : l'estimation est-elle sans biais (aucun facteur oublié) ? L'erreur-type est-elle correcte (volatilité variable, rendements autocorrélés) ? Et la relation est-elle causale, ou seulement une corrélation ?\n\nCe module donne les outils pour répondre. Ils servent partout : mesure de performance, modèles de facteurs, finance d'entreprise empirique, et validation des signaux en machine learning."
@@ -61,7 +61,7 @@
    "title": "Hypothèses, absence de biais et théorème de Gauss-Markov",
    "intuition": "$\\hat\\beta$ dépend de l'échantillon : c'est une variable aléatoire. Deux questions se posent. Est-il centré sur la vraie valeur (absence de biais) ? Quelle est sa dispersion (variance), qui fixe la précision de l'estimation ?",
    "example": "Avec les cinq mois de l'étape 1 : valeurs ajustées $0{,}7 + 1{,}3x$, soit −0,6 ; 0,7 ; 2,0 ; 3,3 ; 4,6. Résidus : −0,4 ; 0,8 ; 0 ; −0,8 ; 0,4.\n\nSomme des carrés des résidus (SSR, *sum of squared residuals*) : $0{,}16+0{,}64+0+0{,}64+0{,}16 = 1{,}6$.\n\n$\\hat\\sigma^2 = 1{,}6/(5-2) = 0{,}533$ et $SE(\\hat\\beta_1) = \\sqrt{0{,}533/10} = 0{,}231$.",
-   "statement": "Sous H1 à H4 : $\\mathbb E[\\hat\\beta \\mid X] = \\beta$ et $\\operatorname{Var}(\\hat\\beta \\mid X) = \\sigma^2 (X^\\top X)^{-1}$, estimée sans biais par $\\hat\\sigma^2 = \\dfrac{\\text{SSR}}{n-k-1}$.\n\n**Théorème de Gauss-Markov** : sous H1 à H4, $\\hat\\beta$ est le meilleur estimateur linéaire sans biais (BLUE, *best linear unbiased estimator*) : sa variance est minimale parmi les estimateurs linéaires en $y$ et sans biais.\n\nSi l'on ajoute H5, $\\hat\\beta \\mid X \\sim \\mathcal N\\big(\\beta, \\sigma^2 (X^\\top X)^{-1}\\big)$ exactement, même en petit échantillon.",
+   "statement": "Sous H1 à H4 : $\\mathbb E[\\hat\\beta \\mid X] = \\beta$ et $\\operatorname{Var}(\\hat\\beta \\mid X) = \\sigma^2 (X^\\top X)^{-1}$, estimée sans biais par $\\hat\\sigma^2 = \\dfrac{\\text{SSR}}{n-k-1}$.\n\n**Théorème de Gauss-Markov** : sous H1 à H4, $\\hat\\beta$ est le meilleur estimateur linéaire sans biais (BLUE, *best linear unbiased estimator*) : sa variance est minimale parmi les estimateurs linéaires en $y$ et sans biais.\n\nHansen (*Econometrics*, théorème 4.4) en donne une version plus forte : sous les mêmes hypothèses, aucun estimateur **sans biais**, linéaire ou non, n'a une variance plus petite. « Sans biais » s'entend ici pour toutes les lois des erreurs compatibles avec ces hypothèses ; la portée réelle de ce renforcement est discutée. Les MCO sont alors dits BUE (*best unbiased estimator*). La condition « sans biais » reste essentielle : un estimateur biaisé peut faire mieux en erreur quadratique.\n\nSi l'on ajoute H5, $\\hat\\beta \\mid X \\sim \\mathcal N\\big(\\beta, \\sigma^2 (X^\\top X)^{-1}\\big)$ exactement, même en petit échantillon.",
    "assumptions": [
     "H1 : linéarité en les paramètres, $y = X\\beta + u$.",
     "H2 : rang plein de $X$.",
@@ -129,7 +129,7 @@
     "$\\mathbb E[u\\mid X] = 0$ : la correction porte sur la variance, pas sur le biais."
    ],
    "proof": "On part de $\\hat\\beta - \\beta = (X^\\top X)^{-1}X^\\top u$. Sa variance conditionnelle vaut $(X^\\top X)^{-1}X^\\top\\,\\mathbb E[uu^\\top\\mid X]\\,X(X^\\top X)^{-1}$. La matrice centrale $X^\\top \\Omega X = \\sum_i \\sigma_i^2 x_i x_i^\\top$ est une moyenne de $n$ termes, que $\\frac1n\\sum_i \\hat u_i^2 x_i x_i^\\top$ estime de façon convergente (White, 1980). Aucune forme paramétrique de $\\sigma_i^2$ n'est nécessaire.",
-   "limits": "En petit échantillon, HC0 sous-estime la variance : préfère HC1 ou HC3.\n\nLes erreurs-types robustes corrigent l'**inférence**, pas l'efficacité. Si l'on connaît la forme de la variance, les moindres carrés pondérés (WLS, *weighted least squares*) sont plus précis.\n\nElles ne réparent pas non plus un modèle mal spécifié ou endogène.",
+   "limits": "En petit échantillon, HC0 sous-estime la variance. HC1 le corrige par un simple facteur global $n/(n-p)$. HC2 et HC3 corrigent observation par observation selon le levier : ils sont préférables quand quelques observations pèsent lourd (une indicatrice rare, par exemple), HC3 étant le plus prudent.\n\nLes erreurs-types robustes corrigent l'**inférence**, pas l'efficacité. Si l'on connaît la forme de la variance, les moindres carrés pondérés (WLS, *weighted least squares*) sont plus précis.\n\nElles ne réparent pas non plus un modèle mal spécifié ou endogène.",
    "check": {
     "q": "Les erreurs-types robustes HC1 sont :",
     "o": [
@@ -159,7 +159,7 @@
     "Exogénéité contemporaine, $\\mathbb E[u_t \\mid x_t] = 0$.",
     "Les poids de Bartlett garantissent une matrice $\\hat S$ semi-définie positive."
    ],
-   "limits": "Le test de Durbin-Watson n'est pas valide si la variable expliquée retardée figure parmi les régresseurs : utilise alors Breusch-Godfrey. De plus, dans ce cas, l'autocorrélation rend les MCO non convergents.\n\nAvec un régresseur très persistant et des rendements chevauchants, même Newey-West reste trop optimiste en échantillon fini, comme le montre la simulation ci-dessus. Prendre exactement $h - 1$ retards est un minimum, pas une garantie : la règle usuelle $0{,}75\\,T^{1/3}$ donne souvent trop peu de retards avec des données chevauchantes, d'où la recommandation de prendre au moins $\\max(h - 1,\\ 0{,}75\\,T^{1/3})$. Il existe aussi des alternatives : erreurs-types de Hansen-Hodrick (poids uniformes jusqu'au retard $h-1$), plus de retards, régression sur rendements non chevauchants ou bootstrap par blocs.",
+   "limits": "Le test de Durbin-Watson n'est pas valide si la variable expliquée retardée figure parmi les régresseurs : utilise alors Breusch-Godfrey. De plus, dans ce cas, l'autocorrélation rend les MCO non convergents.\n\nAvec un régresseur très persistant et des rendements chevauchants, même Newey-West reste trop optimiste en échantillon fini, comme le montre la simulation ci-dessus. Prendre exactement $h - 1$ retards est un minimum, pas une garantie : la règle usuelle $0{,}75\\,T^{1/3}$ donne souvent trop peu de retards avec des données chevauchantes, d'où la recommandation de prendre au moins $\\max(h - 1,\\ 0{,}75\\,T^{1/3})$. Ce n'est qu'une convention : la règle d'Andrews (1991), pour une autocorrélation de 0,5, donne environ $1{,}4\\,T^{1/3}$ retards, soit près du double. Il existe aussi des alternatives : erreurs-types de Hansen-Hodrick (poids uniformes jusqu'au retard $h-1$), plus de retards, régression sur rendements non chevauchants ou bootstrap par blocs.",
    "check": {
     "q": "Tu régresses chaque mois le rendement des **6 mois suivants** (chevauchants) sur un signal. Combien de retards Newey-West, au minimum ?",
     "o": [
@@ -216,10 +216,11 @@
    "statement": "Conditions sur l'instrument :\n\n- **Pertinence** : $\\operatorname{Cov}(z, x) \\neq 0$.\n- **Exogénéité** (restriction d'exclusion) : $\\operatorname{Cov}(z, u) = 0$.\n\nAvec un régresseur et un instrument :\n$$\\hat\\beta_{VI} = \\frac{\\sum_i (z_i-\\bar z)(y_i-\\bar y)}{\\sum_i (z_i-\\bar z)(x_i-\\bar x)}$$\n\nEn général, les **doubles moindres carrés** (2SLS, *two-stage least squares*) donnent $\\hat\\beta_{2SLS} = (X^\\top P_Z X)^{-1} X^\\top P_Z y$, avec $P_Z = Z(Z^\\top Z)^{-1}Z^\\top$. Étape 1 : régresser $x$ sur $Z$. Étape 2 : régresser $y$ sur $\\hat x$.",
    "assumptions": [
     "Au moins autant d'instruments que de régresseurs endogènes (condition d'ordre).",
-    "Instruments ni faibles, ni corrélés à l'erreur."
+    "Instruments ni faibles, ni corrélés à l'erreur.",
+    "Seuils de Stock-Yogo : erreurs homoscédastiques ; avec hétéroscédasticité ou données groupées, utiliser un F robuste et rester prudent."
    ],
    "proof": "$\\text{plim}\\,\\hat\\beta_{VI} = \\dfrac{\\operatorname{Cov}(z,y)}{\\operatorname{Cov}(z,x)} = \\dfrac{\\operatorname{Cov}(z,\\beta_0+\\beta_1x+u)}{\\operatorname{Cov}(z,x)} = \\beta_1 + \\dfrac{\\operatorname{Cov}(z,u)}{\\operatorname{Cov}(z,x)} = \\beta_1$ par exogénéité.\n\nOn voit aussi le danger : si $\\operatorname{Cov}(z,x)$ est petit, la moindre corrélation $\\operatorname{Cov}(z,u)$ est amplifiée.",
-   "limits": "L'exogénéité **ne se teste pas** dans un modèle exactement identifié. Avec plus d'instruments que de régresseurs endogènes, les tests de Sargan-Hansen supposent qu'au moins une partie des instruments est valide.\n\nInstruments faibles : la règle de pouce « F de première étape > 10 » (Staiger et Stock, 1997) est un minimum. Des travaux plus récents (Lee, McCrary, Moreira et Porter, 2022) montrent qu'un test t à 5 % n'est fiable qu'avec un F bien plus élevé, ou avec des procédures adaptées comme Anderson-Rubin.\n\nN'estime pas la seconde étape « à la main » pour l'inférence : les erreurs-types obtenues seraient fausses. Enfin, si les effets sont hétérogènes, la VI estime un effet local, sur la sous-population que l'instrument fait bouger (LATE).",
+   "limits": "L'exogénéité **ne se teste pas** dans un modèle exactement identifié. Avec plus d'instruments que de régresseurs endogènes, les tests de Sargan-Hansen supposent qu'au moins une partie des instruments est valide.\n\nInstruments faibles : la règle de pouce « F de première étape > 10 » (Staiger et Stock, 1997) est un minimum. Les valeurs critiques de Stock et Yogo (2005) la précisent. Avec un seul instrument, pour qu'un test nominal à 5 % ait une taille réelle d'au plus 15 %, il faut F > 9 environ ; pour une taille réelle d'au plus 10 %, il faut F > 16,4. Avec les 2SLS, ces seuils augmentent avec le nombre d'instruments, et ils supposent l'homoscédasticité. Des travaux plus récents (Lee, McCrary, Moreira et Porter, 2022) montrent qu'un test t à 5 % n'est fiable qu'avec un F bien plus élevé, ou avec des procédures adaptées comme Anderson-Rubin.\n\nN'estime pas la seconde étape « à la main » pour l'inférence : les erreurs-types obtenues seraient fausses. Enfin, si les effets sont hétérogènes, la VI estime un effet local, sur la sous-population que l'instrument fait bouger (LATE).",
    "check": {
     "q": "Dans un modèle **exactement identifié**, laquelle des deux conditions sur l'instrument peut-on vérifier avec les données ?",
     "o": [
@@ -243,12 +244,12 @@
    "title": "Données de panel : effets fixes, effets aléatoires, Hausman",
    "intuition": "On observe les mêmes entreprises sur plusieurs années. Certaines caractéristiques non observées, comme la qualité du management ou la culture, sont à peu près constantes dans le temps. Les **effets fixes** (*fixed effects*) les éliminent en comparant chaque entreprise à elle-même.",
    "example": "Rentabilité des actifs **fictive** de l'entreprise A sur 4 ans : 5 ; 6 ; 7 ; 6 (%). Moyenne 6, donc données « intra » : −1 ; 0 ; 1 ; 0. On fait de même pour chaque entreprise et chaque variable, puis on régresse les écarts sur les écarts.",
-   "statement": "Modèle : $y_{it} = x_{it}^\\top \\beta + a_i + u_{it}$. Les MCO empilés (*pooled OLS*) sont biaisés si $\\operatorname{Cov}(x_{it}, a_i) \\neq 0$.\n\n**Effets fixes**, transformation *within* : $\\ddot y_{it} = y_{it} - \\bar y_i$ et $\\ddot x_{it} = x_{it} - \\bar x_i$. On régresse $\\ddot y$ sur $\\ddot x$. C'est équivalent aux MCO avec une indicatrice par entreprise (LSDV, *least squares dummy variables*).\n\n**Effets aléatoires** : on suppose $\\operatorname{Cov}(x_{it}, a_i) = 0$. Le MCG (moindres carrés généralisés, GLS) est alors plus efficace.\n\n**Test de Hausman** : $H = (\\hat\\beta_{FE}-\\hat\\beta_{RE})^\\top \\big[\\hat V_{FE}-\\hat V_{RE}\\big]^{-1}(\\hat\\beta_{FE}-\\hat\\beta_{RE}) \\sim \\chi^2_{k}$ sous $H_0$ : les effets aléatoires sont valides. Ici $k$ est le nombre de coefficients comparés, c'est-à-dire ceux des régresseurs qui varient dans le temps (les effets fixes n'estiment pas les autres).",
+   "statement": "Modèle : $y_{it} = x_{it}^\\top \\beta + a_i + u_{it}$. Les MCO empilés (*pooled OLS*) sont biaisés si $\\operatorname{Cov}(x_{it}, a_i) \\neq 0$.\n\n**Effets fixes**, transformation *within* : $\\ddot y_{it} = y_{it} - \\bar y_i$ et $\\ddot x_{it} = x_{it} - \\bar x_i$. On régresse $\\ddot y$ sur $\\ddot x$. C'est équivalent aux MCO avec une indicatrice par entreprise (LSDV, *least squares dummy variables*).\n\n**Effets aléatoires** : on suppose en plus que l'effet individuel est indépendant en moyenne des régresseurs, $\\mathbb E[a_i \\mid x_{i1},\\dots,x_{iT}] = 0$. Si de plus les $u_{it}$ sont homoscédastiques et non corrélés, et la variance de $a_i$ constante, le MCG faisable (moindres carrés généralisés, GLS) est asymptotiquement plus efficace que les effets fixes.\n\n**Test de Hausman** : $H = (\\hat\\beta_{FE}-\\hat\\beta_{RE})^\\top \\big[\\hat V_{FE}-\\hat V_{RE}\\big]^{-1}(\\hat\\beta_{FE}-\\hat\\beta_{RE}) \\sim \\chi^2_{k}$ sous $H_0$ : les effets aléatoires sont valides. Ici $k$ est le nombre de coefficients comparés, c'est-à-dire ceux des régresseurs qui varient dans le temps (les effets fixes n'estiment pas les autres).",
    "assumptions": [
     "Effets fixes : exogénéité stricte conditionnelle, $\\mathbb E[u_{it} \\mid x_{i1},\\dots,x_{iT}, a_i] = 0$.",
     "Hausman (forme classique) : effets aléatoires efficaces sous $H_0$, ce qui suppose des erreurs $u_{it}$ i.i.d. Sinon (hétéroscédasticité, autocorrélation intra-entreprise), utilise une version robuste, par exemple par bootstrap ou par régression auxiliaire avec erreurs-types groupées."
    ],
-   "limits": "Les effets fixes ne permettent pas d'estimer l'effet d'une variable constante dans le temps, comme le secteur ou le pays d'origine. Ils amplifient aussi l'erreur de mesure, car ils n'exploitent que la variation intra.\n\nAvec la variable expliquée retardée comme régresseur et peu de périodes, l'estimateur à effets fixes est biaisé (biais de Nickell). Il faut alors des méthodes de panel dynamique.",
+   "limits": "Les effets fixes ne permettent pas d'estimer l'effet d'une variable constante dans le temps, comme le secteur ou le pays d'origine. Ils amplifient aussi l'erreur de mesure, car ils n'exploitent que la variation intra.\n\nAvec la variable expliquée retardée comme régresseur, l'estimateur à effets fixes est biaisé et non convergent quand $T$ est fixé : c'est le biais de Nickell, d'ordre $1/T$. Il reste sensible même pour des séries assez longues : avec un coefficient autorégressif de 0,9, il vaut environ −0,080 pour 30 dates et −0,036 pour 60 dates (simulation d'un panel fictif de 20 000 individus). Il faut alors des méthodes de panel dynamique.\n\nNe fais pas du test de Hausman un simple aiguillage : choisir l'estimateur d'après son résultat est un pré-test, qui fausse l'inférence finale. En finance d'entreprise, les effets fixes sont souvent retenus par défaut.",
    "check": {
     "q": "Avec des effets fixes **entreprise**, quel effet devient impossible à estimer ?",
     "o": [
@@ -271,11 +272,12 @@
    "id": "s9-cluster",
    "title": "Inférence robuste en panel : erreurs-types clusterisées et Fama-MacBeth",
    "intuition": "Dans un panel actions × mois, les résidus d'une même entreprise sont corrélés dans le temps (effet entreprise), et ceux d'un même mois sont corrélés entre entreprises (effet temps).\n\nLes erreurs-types classiques et celles de White supposent des observations indépendantes. Elles sous-estiment alors l'incertitude, parfois d'un facteur 2 ou plus.",
-   "example": "Facteur de Moulton, panel **fictif** : 20 observations par entreprise, autocorrélation intra-entreprise de 0,5 pour le régresseur et de 0,3 pour le résidu. Inflation de la variance : $1 + (20-1)\\times 0{,}5 \\times 0{,}3 = 3{,}85$.\n\nL'erreur-type correcte est donc $\\sqrt{3{,}85} \\approx 1{,}96$ fois plus grande que la naïve : un t de 3,9 devient environ 2.",
+   "example": "Facteur de Moulton, panel **fictif** : 20 observations par entreprise, corrélation intra-entreprise de 0,5 pour le régresseur et de 0,3 pour le résidu. Inflation de la variance : $1 + (20-1)\\times 0{,}5 \\times 0{,}3 = 3{,}85$.\n\nL'erreur-type correcte est donc $\\sqrt{3{,}85} \\approx 1{,}96$ fois plus grande que la naïve : un t de 3,9 devient environ 2.",
    "statement": "**Erreurs-types clusterisées** par groupe $g$ (entreprise, par exemple) :\n$$\\hat V_{CL} = (X^\\top X)^{-1}\\Big(\\sum_{g=1}^{G} X_g^\\top \\hat u_g \\hat u_g^\\top X_g\\Big)(X^\\top X)^{-1}$$\n\nLes logiciels y ajoutent souvent une correction $\\frac{G}{G-1}\\frac{n-1}{n-p}$. Le **double clustering** entreprise et date combine $\\hat V_{firme} + \\hat V_{date} - \\hat V_{firme \\cap date}$.\n\n**Fama-MacBeth** :\n\n1. À chaque date $t$, on estime une régression en coupe transversale, qui donne $\\hat\\lambda_t$.\n2. On calcule $\\bar\\lambda = \\frac1T\\sum_t \\hat\\lambda_t$ et $SE(\\bar\\lambda) = s(\\hat\\lambda_t)/\\sqrt{T}$.",
    "assumptions": [
-    "Clusters indépendants entre eux, et en nombre suffisant (quelques dizaines au moins).",
-    "Fama-MacBeth : $\\hat\\lambda_t$ non autocorrélés pour la formule simple."
+    "Clusters indépendants entre eux, et nombreux : c'est le nombre de groupes $G$, pas $n$, qui fait la taille effective de l'échantillon. Avec $G$ autour de 20 ou moins, l'inférence est fragile.",
+    "Fama-MacBeth : $\\hat\\lambda_t$ non autocorrélés pour la formule simple.",
+    "Facteur de Moulton $1 + (m-1)\\rho_x\\rho_u$ : groupes de même taille $m$, erreurs homoscédastiques et également corrélées au sein d'un groupe. Si le régresseur est constant dans le groupe ($\\rho_x = 1$), on retrouve $1 + (m-1)\\rho_u$."
    ],
    "limits": "Avec peu de clusters, les erreurs-types clusterisées sont trop petites : utilise le *wild cluster bootstrap*.\n\nFama-MacBeth est robuste à la corrélation **entre entreprises** à une même date, mais pas à un effet entreprise persistant, qui rend les $\\hat\\lambda_t$ autocorrélés. On applique alors Newey-West à la série des $\\hat\\lambda_t$.\n\nQuand les régresseurs sont eux-mêmes des bêtas estimés, il faut corriger l'erreur sur les variables (correction de Shanken).",
    "check": {
@@ -1040,7 +1042,8 @@
     }
    ],
    "assumptions": [
-    "Clusters indépendants entre eux ; G suffisamment grand."
+    "Clusters indépendants entre eux ; G assez grand (G ≈ 20 est déjà très peu).",
+    "Facteur de Moulton : groupes de même taille m, erreurs homoscédastiques et également corrélées dans un groupe."
    ],
    "example": {
     "given": "Facteur de Moulton : m = 20, ρ_x = 0,5, ρ_u = 0,3.",
@@ -1102,15 +1105,15 @@
    "q": "Sous les hypothèses de Gauss-Markov (sans normalité), les MCO sont :",
    "o": [
     "le meilleur estimateur linéaire sans biais",
-    "le meilleur de tous les estimateurs, linéaires ou non",
+    "l'estimateur de plus petite erreur quadratique moyenne, biaisé ou non",
     "sans biais même si E[u | X] ≠ 0",
     "exactement gaussiens en petit échantillon"
    ],
    "a": 0,
-   "e": "Gauss-Markov : variance minimale parmi les estimateurs linéaires sans biais (BLUE).",
+   "e": "Gauss-Markov : variance minimale parmi les estimateurs linéaires sans biais (BLUE). La normalité n'est pas requise.",
    "oe": [
     "",
-    "Ce résultat plus fort exige en plus la normalité des erreurs.",
+    "Gauss-Markov ne compare que des estimateurs sans biais. Un estimateur biaisé, par exemple rétréci vers 0 comme la régression ridge, peut avoir une erreur quadratique moyenne plus faible.",
     "L'exogénéité est indispensable à l'absence de biais.",
     "La loi exacte gaussienne exige l'hypothèse de normalité H5."
    ]
@@ -1933,37 +1936,44 @@
  ],
  "furtherReading": [
   {
+   "author": "B. E. Hansen",
+   "title": "Econometrics",
+   "edition": "version PDF de l'auteur (non datée)",
+   "chapter": "3.4-3.12 (MCO) ; 4.5-4.8 (Gauss-Markov) ; 4.14-4.16 (HC0 à HC3) ; 4.21-4.23 (erreurs groupées) ; 5.9-5.12 et 9.7-9.14 (tests t et F) ; 2.24 et 12.3-12.4 (endogénéité) ; 12.9-12.12 et 12.36-12.38 (VI, instruments faibles) ; 14.35 et 15.14 (Newey-West, régressions prédictives) ; 17.6-17.11, 17.24 et 17.37 (panel, Hausman, Nickell)",
+   "note": "Notations différentes : chez Hansen, k compte la constante (notre p), l'erreur s'écrit e et le résidu ê, la somme des carrés des résidus SSE, et s² = SSE/(n − k). En panel, l'effet individuel s'y note u_i."
+  },
+  {
    "author": "J. M. Wooldridge",
    "title": "Introductory Econometrics: A Modern Approach",
-   "edition": "7e éd., Cengage, 2020",
+   "edition": "Cengage, 2020 (numéro d'édition à vérifier : 6e ou 7e)",
    "chapter": "ch. 2 à 4 (régression), 8 (hétéroscédasticité), 12 (autocorrélation), 13 et 14 (panel), 15 (variables instrumentales)",
-   "note": "La référence pédagogique de base ; très progressive."
+   "note": "La référence pédagogique de base ; très progressive. Chapitres cités de mémoire."
   },
   {
    "author": "J. D. Angrist et J.-S. Pischke",
    "title": "Mostly Harmless Econometrics: An Empiricist's Companion",
    "edition": "Princeton University Press, 2009",
    "chapter": "ch. 3 (régression), 4 (variables instrumentales), 8 (erreurs-types)",
-   "note": "Pour la logique causale et les pièges des contrôles."
+   "note": "Pour la logique causale et les pièges des contrôles. Chapitres cités de mémoire."
   },
   {
    "author": "M. A. Petersen",
    "title": "Estimating Standard Errors in Finance Panel Data Sets: Comparing Approaches",
    "edition": "Review of Financial Studies, 22(1), 2009",
    "chapter": "article complet",
-   "note": "Pourquoi et comment clusteriser en finance empirique."
+   "note": "Pourquoi et comment clusteriser en finance empirique. Référence citée de mémoire."
   },
   {
    "author": "H. White",
    "title": "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity",
-   "edition": "Econometrica, 48(4), 1980",
+   "edition": "Econometrica, 48, 817-838, 1980",
    "chapter": "article complet",
    "note": "L'article fondateur des erreurs-types robustes."
   },
   {
    "author": "W. K. Newey et K. D. West",
    "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
-   "edition": "Econometrica, 55(3), 1987",
+   "edition": "Econometrica, 55, 703-708, 1987",
    "chapter": "article complet",
    "note": "L'estimateur HAC à poids de Bartlett."
   },
@@ -1972,14 +1982,42 @@
    "title": "Risk, Return, and Equilibrium: Empirical Tests",
    "edition": "Journal of Political Economy, 81(3), 1973",
    "chapter": "article complet",
-   "note": "La procédure en deux étapes, toujours standard en évaluation d'actifs."
+   "note": "La procédure en deux étapes, toujours standard en évaluation d'actifs. Référence citée de mémoire."
   },
   {
    "author": "D. S. Lee, J. McCrary, M. J. Moreira et J. Porter",
    "title": "Valid t-Ratio Inference for IV",
    "edition": "American Economic Review, 112(10), 2022",
    "chapter": "article complet",
-   "note": "Pourquoi « F > 10 » ne suffit pas pour un test t à 5 %."
+   "note": "Pourquoi « F > 10 » ne suffit pas pour un test t à 5 %. Référence citée de mémoire."
+  },
+  {
+   "author": "J. H. Stock et M. Yogo",
+   "title": "Testing for Weak Instruments in Linear IV Regression",
+   "edition": "dans D. W. K. Andrews et J. H. Stock (dir.), Identification and Inference for Econometric Models, Cambridge University Press, 2005, p. 80-108",
+   "chapter": "chapitre complet",
+   "note": "Les valeurs critiques qui précisent la règle F > 10."
+  },
+  {
+   "author": "B. R. Moulton",
+   "title": "An Illustration of a Pitfall in Estimating the Effects of Aggregate Variables on Micro Units",
+   "edition": "Review of Economics and Statistics, 72, 334-338, 1990",
+   "chapter": "article complet",
+   "note": "Pourquoi des erreurs corrélées dans un groupe gonflent la variance."
+  },
+  {
+   "author": "S. Nickell",
+   "title": "Biases in Dynamic Models with Fixed Effects",
+   "edition": "Econometrica, 49, 1417-1426, 1981",
+   "chapter": "article complet",
+   "note": "Le biais des effets fixes avec variable expliquée retardée."
+  },
+  {
+   "author": "L. P. Hansen et R. J. Hodrick",
+   "title": "Forward Exchange Rates as Optimal Predictors of Future Spot Rates: An Econometric Analysis",
+   "edition": "Journal of Political Economy, 88, 829-853, 1980",
+   "chapter": "article complet",
+   "note": "Les erreurs-types pour horizons chevauchants."
   }
  ]
 }
