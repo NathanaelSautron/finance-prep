@@ -1,0 +1,73 @@
+# PROGRESS : section Finance quantitative
+
+Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
+
+## Où en est-on
+
+- **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
+- **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
+- **Prochaine étape** : l'utilisateur teste le pilote. **Ne pas commencer la phase 2 sans son accord.**
+
+## État des modules
+
+| # | Module | Niveau | État |
+|---|---|---|---|
+| M1 | Boîte à outils mathématique | Socle | à venir |
+| M2 | Probabilités et statistiques | Socle | à venir |
+| M3 | Économétrie | Intermédiaire | **pilote** : vérifié (voir ci-dessous), originalité non contrôlable |
+| M4 à M13 | voir `quant/data/programme.json` | | à venir |
+
+## Décisions prises
+
+1. **Livres inaccessibles** : aucun fichier de `../finance-sources/` n'a pu être lu dans l'environnement cloud. Le module M3 est rédigé à partir de connaissances établies ; c'est écrit dans `sourcesNote`, et les références citées de mémoire sont listées dans `TODO-review.md`.
+2. **FRM reste en ligne** pendant le pilote. La carte Finance quantitative est ajoutée sur le hub à côté d'AMF, de CFA et de FRM. Le contrôle des traces FRM couvre seulement `quant/` (`scripts/check.config.json`, `frmTraces: "quant"`) ; il passera à `all` en phase 2.
+3. **Architecture inchangée** : modules ES natifs, aucun build. Ajouts : `course-engine`, `lab-engine`, `python-engine` ; champs optionnels `oe` (quiz) et `assumptions` / `pitfall` (formules), sans effet sur AMF et CFA.
+4. **Branche `archive-frm`** créée et poussée avant toute suppression. Rappel : l'historique Git conserve les fichiers supprimés ; il ne sera jamais réécrit sans accord explicite.
+5. Le générateur du module (script Python) reste hors dépôt : le JSON est la source de vérité.
+
+## Vérification du module M3
+
+- **verificateur-quant** a reçu une feuille d'énoncés sans réponses (options mélangées) : **34/34** bonnes réponses (25 QCM, 9 questions de contrôle). Tous les nombres des calculs et des formules ont été retrouvés. Ses simulations confirment :
+  - la couverture du labo : classique 80,8 %, HC1 93,3 % ;
+  - la taille des tests sur rendements chevauchants : classique 55,7 %, Newey-West 15,7 % ;
+  - la limite en probabilité (plim) des MCO dans l'exercice VI : 2,568.
+- **Remarques traitées** (précision des hypothèses) :
+  - statistique t : loi exacte ou asymptotique selon les hypothèses et l'erreur-type ;
+  - biais de variable omise : E[u | x₁, x₂] = 0 ;
+  - F : normalité pour la loi exacte, modèles emboîtés ;
+  - White : p = k + 1 et exogénéité ;
+  - Breusch-Pagan : version nR² de Koenker ;
+  - Hausman : k coefficients comparés, version robuste si les erreurs ne sont pas i.i.d. ;
+  - Durbin-Watson : conditions des tables ;
+  - Newey-West : max(h − 1, 0,75 T^{1/3}) retards, Hansen-Hodrick ;
+  - couverture HC1 de 93 à 94 % ;
+  - R² ajusté éventuellement négatif.
+- **Remarque écartée** : la coquille « ≠ 0. ; » signalée dans la fiche VI venait de la mise en page de la feuille, pas du JSON (contrôlé par recherche).
+- **Remarque cosmétique non traitée** : la notation des bruits de l'exercice VI ; le code tire déjà les deux bruits indépendamment.
+- **controleur-originalite** : **non réalisé**, faute d'accès aux livres. À refaire.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.13). **Pyodide non testé** : le CDN était bloqué ici.
+- **Interface** : Chromium à 1280 et 390 px. 13 cartes, filtres de parcours, formules KaTeX sans erreur, labo, questions de contrôle, QCM avec « Pourquoi … est faux ». Pas de débordement, console vide.
+- `npm run check` : vert, AMF et CFA compris.
+
+## Audit de phase 0 (droits) : en attente de décision
+
+- `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
+- `cfa/data/curriculum-qcm.json` (2 133 items) et `curriculum-annexes.json` (341) : intitulés « Practice Problems », « Pre-test », études de cas nommées.
+- `cfa/data/qcm/` (9 220 items) : titres officiels des Learning Modules, 506 artefacts de copier-coller.
+- `amf/data/excel-bank.json` (1 830 items) : origine inconnue (« banque Excel fournie »).
+- Le README affirme une originalité inexacte ; il n'y a pas de fichier LICENSE.
+- **Ne pas étendre ce contenu.** Les questions à l'utilisateur sont listées plus bas.
+
+## Questions ouvertes pour l'utilisateur
+
+1. L'origine de `cfa/data/qcm/` et de la banque Excel AMF.
+2. Quand retirer le contenu copié (phase 2 ou 4) ; faut-il réécrire l'historique (seulement avec ton accord) ?
+3. La formulation du hub (trois propositions faites en phase 0).
+4. Le contenu réglementaire FRM (Bâle, LCR, FRTB) : le supprimer, ou en faire un encadré dans M9 ?
+5. Autoriser `cdn.jsdelivr.net` dans l'environnement cloud, pour tester Pyodide et KaTeX.
+6. Le choix de la licence.
+
+## Journal
+
+- **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
+- **Phase 0** : audit et rapport de cadrage ; branche `archive-frm`.

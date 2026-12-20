@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://nathanaelsautron.github.io/finance-prep/schemas/quant-module.schema.json",
+  "title": "Module de la section Finance quantitative",
+  "description": "Voir docs/schema-quant.md pour la signification de chaque champ. Les champs « riches » acceptent $…$, $$…$$, **gras** et *italique*.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "number", "shortCode", "name", "level", "duration", "prerequisites", "tracks", "status", "summary", "objective", "sourcesNote", "why", "steps", "labs", "python", "calculations", "formulas", "flashcards", "qcm", "interview", "furtherReading"],
+  "definitions": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q", "o", "a", "e", "oe"],
+      "properties": {
+        "q": { "$ref": "#/definitions/nonEmpty" },
+        "o": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "$ref": "#/definitions/nonEmpty" } },
+        "a": { "type": "integer", "minimum": 0 },
+        "e": { "$ref": "#/definitions/nonEmpty" },
+        "oe": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^m[0-9]{2}-[a-z0-9-]+$" },
+    "number": { "type": "integer", "minimum": 1, "maximum": 13 },
+    "shortCode": { "type": "string", "pattern": "^M[0-9]{1,2}$" },
+    "name": { "$ref": "#/definitions/nonEmpty" },
+    "level": { "enum": ["Socle", "Intermédiaire", "Avancé"] },
+    "duration": { "$ref": "#/definitions/nonEmpty" },
+    "prerequisites": { "type": "array", "items": { "type": "string", "pattern": "^m[0-9]{2}-[a-z0-9-]+$" } },
+    "tracks": { "type": "array", "minItems": 1, "items": { "enum": ["gestion-actifs", "derives", "data-ml"] } },
+    "status": { "enum": ["pilote", "publie", "brouillon"] },
+    "summary": { "$ref": "#/definitions/nonEmpty" },
+    "objective": { "$ref": "#/definitions/nonEmpty" },
+    "sourcesNote": { "$ref": "#/definitions/nonEmpty" },
+    "why": {
+      "type": "object", "additionalProperties": false, "required": ["question", "text"],
+      "properties": { "question": { "$ref": "#/definitions/nonEmpty" }, "text": { "$ref": "#/definitions/nonEmpty" } }
+    },
+    "cfaLink": {
+      "type": "object", "additionalProperties": false, "required": ["text", "href", "label"],
+      "properties": { "text": { "type": "string" }, "href": { "type": "string" }, "label": { "type": "string" } }
+    },
+    "steps": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "intuition", "statement", "check"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^s[0-9]+-[a-z0-9-]+$" },
+          "title": { "$ref": "#/definitions/nonEmpty" },
+          "intuition": { "$ref": "#/definitions/nonEmpty" },
+          "example": { "type": "string" },
+          "statement": { "$ref": "#/definitions/nonEmpty" },
+          "assumptions": { "type": "array", "items": { "$ref": "#/definitions/nonEmpty" } },
+          "proof": { "type": "string" },
+          "limits": { "type": "string" },
+          "check": { "$ref": "#/definitions/check" }
+        }
+      }
+    },
+    "labs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "type", "title", "description", "dataNote"],
+        "properties": {
+          "id": { "type": "string" }, "type": { "type": "string" }, "title": { "type": "string" },
+          "description": { "type": "string" }, "dataNote": { "type": "string", "pattern": "simul|fictiv" }, "takeaway": { "type": "string" }
+        }
+      }
+    },
+    "python": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "context", "dataNote", "packages", "starter", "solution", "tests", "hints"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^py[0-9]+-[a-z0-9-]+$" },
+          "title": { "type": "string" }, "context": { "type": "string" },
+          "dataNote": { "type": "string", "minLength": 1 },
+          "packages": { "type": "array", "items": { "enum": ["numpy", "scipy", "pandas", "statsmodels", "scikit-learn", "sympy", "matplotlib"] } },
+          "starter": { "type": "string", "pattern": "___" },
+          "solution": { "type": "string", "not": { "pattern": "___" } },
+          "tests": { "type": "string", "pattern": "assert" },
+          "hints": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "explain": { "type": "string" }
+        }
+      }
+    },
+    "calculations": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "category", "title", "prompt", "inputs", "steps", "answer"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^quant-m[0-9]{2}-calc[0-9]+$" },
+          "category": { "type": "string" }, "title": { "type": "string" }, "prompt": { "type": "string" },
+          "inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "string" } } } },
+          "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["title", "detail"], "properties": { "title": { "type": "string" }, "detail": { "type": "string" }, "latex": { "type": "string" } } } },
+          "answer": { "type": "string" }, "trap": { "type": "string" }
+        }
+      }
+    },
+    "formulas": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "tag", "summary", "latex", "vars", "assumptions", "example", "pitfall", "qcmIds"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^quant-fm-[a-z0-9-]+$" },
+          "name": { "type": "string" }, "tag": { "type": "string" }, "summary": { "type": "string" },
+          "latex": { "type": "string", "minLength": 1 },
+          "vars": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["sym", "desc"], "properties": { "sym": { "type": "string" }, "desc": { "type": "string" } } } },
+          "assumptions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "example": { "type": "object", "additionalProperties": false, "required": ["given", "result"], "properties": { "given": { "type": "string" }, "calcLatex": { "type": "string" }, "result": { "type": "string" } } },
+          "pitfall": { "type": "string", "minLength": 1 },
+          "qcmIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "flashcards": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "question", "expectation", "clues", "bullets", "hasNum"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^quant-m[0-9]{2}-fc[0-9]+$" },
+          "question": { "type": "string" }, "expectation": { "type": "string" },
+          "clues": { "type": "array", "items": { "type": "string" } },
+          "bullets": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["text", "depth"], "properties": { "text": { "type": "string" }, "depth": { "type": "integer", "minimum": 0, "maximum": 2 } } } },
+          "hasNum": { "type": "boolean" }
+        }
+      }
+    },
+    "qcm": {
+      "type": "array", "minItems": 15, "maxItems": 25,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "num", "topicSub", "q", "o", "a", "e", "oe"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^quant-m[0-9]{2}-q[0-9]{2}$" },
+          "num": { "type": "boolean" }, "topicSub": { "type": "string" },
+          "q": { "type": "string", "minLength": 1 },
+          "o": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "type": "string", "minLength": 1 } },
+          "a": { "type": "integer", "minimum": 0 },
+          "e": { "type": "string", "minLength": 1 },
+          "oe": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "interview": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["question", "expected", "followups"],
+        "properties": {
+          "question": { "type": "string" },
+          "expected": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "followups": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "furtherReading": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["author", "title", "edition", "chapter"],
+        "properties": { "author": { "type": "string" }, "title": { "type": "string" }, "edition": { "type": "string" }, "chapter": { "type": "string" }, "note": { "type": "string" } }
+      }
+    }
+  }
+}

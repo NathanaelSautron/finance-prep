@@ -1,0 +1,17 @@
+{
+  "name": "finance-prep",
+  "private": true,
+  "description": "Plateforme statique de révision et d'apprentissage en finance. Le site se publie tel quel : ces dépendances servent uniquement aux vérifications.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:fast": "node scripts/check.mjs --no-browser --no-python",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "katex": "0.16.11",
+    "playwright": "1.63.0"
+  },
+  "engines": { "node": ">=20" }
+}

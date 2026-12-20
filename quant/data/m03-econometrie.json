@@ -1,0 +1,1985 @@
+{
+ "id": "m03-econometrie",
+ "number": 3,
+ "shortCode": "M3",
+ "name": "Économétrie",
+ "level": "Intermédiaire",
+ "duration": "8 à 10 h",
+ "prerequisites": [
+  "m01-outils",
+  "m02-probas"
+ ],
+ "tracks": [
+  "gestion-actifs",
+  "data-ml"
+ ],
+ "status": "pilote",
+ "summary": "Estimer une relation, mesurer son incertitude honnêtement et savoir quand une régression ne dit rien de causal : MCO, hétéroscédasticité, autocorrélation, endogénéité, variables instrumentales, panel et inférence robuste.",
+ "objective": "À la fin du module, tu sais estimer une régression linéaire, choisir les bonnes erreurs-types (classiques, robustes, Newey-West, clusterisées), diagnostiquer un problème d'endogénéité et justifier une stratégie d'identification devant un recruteur.",
+ "sourcesNote": "Module rédigé à partir de connaissances établies : les livres personnels n'étaient pas accessibles lors de la rédaction. Les références ci-dessous sont citées de mémoire ; éditions et chapitres sont à vérifier (voir TODO-review.md).",
+ "why": {
+  "question": "Ce fonds a-t-il vraiment un bêta de 1,3 et un alpha positif, ou est-ce du bruit ?",
+  "text": "Un gérant affiche un alpha (rendement anormal) de 2 % par an et un t de Student de 2,5. Avant de lui confier de l'argent, il faut répondre à trois questions d'économétrie : l'estimation est-elle sans biais (aucun facteur oublié) ? L'erreur-type est-elle correcte (volatilité variable, rendements autocorrélés) ? Et la relation est-elle causale, ou seulement une corrélation ?\n\nCe module donne les outils pour répondre. Ils servent partout : mesure de performance, modèles de facteurs, finance d'entreprise empirique, et validation des signaux en machine learning."
+ },
+ "cfaLink": {
+  "text": "La régression simple, le coefficient de détermination et le test de Student de base sont traités dans le CFA Level I (Quantitative Methods). Ce module part de là et va plus loin : écriture matricielle, inférence robuste, causalité.",
+  "href": "../cfa/",
+  "label": "Revoir le topic Quantitative Methods (CFA)"
+ },
+ "steps": [
+  {
+   "id": "s1-mco",
+   "title": "Le modèle linéaire et les moindres carrés ordinaires",
+   "intuition": "On cherche la droite (ou l'hyperplan) qui résume le mieux la relation entre une variable expliquée $y$ et des variables explicatives. Les **moindres carrés ordinaires** (MCO, *ordinary least squares*, OLS) choisissent les coefficients qui minimisent la somme des carrés des écarts verticaux entre les points et la droite.\n\nGéométriquement, les valeurs ajustées $\\hat y$ sont la projection orthogonale de $y$ sur l'espace engendré par les colonnes de $X$ : les résidus sont donc orthogonaux à chaque régresseur.",
+   "example": "Cinq mois **fictifs**. Excès de rendement du marché $x$ (en %) : −1 ; 0 ; 1 ; 2 ; 3. Excès de rendement d'une action $y$ : −1 ; 1,5 ; 2 ; 2,5 ; 5.\n\nMoyennes : $\\bar x = 1$, $\\bar y = 2$. Écarts : $x - \\bar x = (-2,-1,0,1,2)$ et $y-\\bar y = (-3;-0{,}5;0;0{,}5;3)$.\n\n$S_{xx} = \\sum (x_i-\\bar x)^2 = 10$ et $S_{xy} = \\sum (x_i-\\bar x)(y_i-\\bar y) = 6+0{,}5+0+0{,}5+6 = 13$.\n\nD'où $\\hat\\beta_1 = 13/10 = 1{,}3$ (le bêta de l'action) et $\\hat\\beta_0 = 2 - 1{,}3 \\times 1 = 0{,}7$ (l'alpha mensuel, en %).",
+   "statement": "Modèle : $y = X\\beta + u$, avec $y$ de taille $n$, $X$ de taille $n \\times p$ (une colonne de 1 puis $k$ régresseurs, $p = k+1$), $\\beta$ de taille $p$ et $u$ l'erreur.\n\n$$\\hat\\beta = \\arg\\min_{b} (y - Xb)^\\top (y - Xb) = (X^\\top X)^{-1} X^\\top y$$\n\nEn régression simple : $\\hat\\beta_1 = \\dfrac{\\sum_i (x_i-\\bar x)(y_i-\\bar y)}{\\sum_i (x_i-\\bar x)^2}$ et $\\hat\\beta_0 = \\bar y - \\hat\\beta_1 \\bar x$.",
+   "assumptions": [
+    "$X^\\top X$ est inversible : aucune colonne de $X$ n'est combinaison linéaire exacte des autres (pas de colinéarité parfaite)."
+   ],
+   "proof": "La fonction à minimiser est $S(b) = (y-Xb)^\\top(y-Xb)$. Son gradient vaut $\\nabla S(b) = -2X^\\top(y - Xb)$. L'annuler donne les **équations normales** $X^\\top X\\,\\hat\\beta = X^\\top y$. La matrice hessienne $2X^\\top X$ est définie positive quand $X$ est de rang plein : le point critique est bien le minimum unique, $\\hat\\beta = (X^\\top X)^{-1}X^\\top y$.\n\nConséquence directe : $X^\\top \\hat u = 0$, où $\\hat u = y - X\\hat\\beta$. Les résidus sont orthogonaux à chaque régresseur et, si le modèle contient une constante, leur somme est nulle.",
+   "limits": "Les MCO sont d'abord un **calcul** : ils résument une corrélation. Interpréter $\\hat\\beta$ comme un effet causal exige des hypothèses supplémentaires (étapes 2 et 6). Les MCO sont aussi sensibles aux points aberrants, puisque les écarts sont élevés au carré.",
+   "check": {
+    "q": "Dans une régression des MCO **avec constante**, la somme des résidus vaut :",
+    "o": [
+     "exactement 0",
+     "une valeur qui dépend des données",
+     "$n\\,\\hat\\sigma^2$",
+     "1"
+    ],
+    "a": 0,
+    "e": "La première équation normale (celle de la colonne de 1) impose $\\sum_i \\hat u_i = 0$.",
+    "oe": [
+     "",
+     "Elle ne dépend pas des données : c'est une conséquence algébrique de la constante.",
+     "$n\\hat\\sigma^2$ approche la somme des **carrés** des résidus (SSR), pas leur somme.",
+     "Aucune normalisation n'impose 1."
+    ]
+   }
+  },
+  {
+   "id": "s2-gauss-markov",
+   "title": "Hypothèses, absence de biais et théorème de Gauss-Markov",
+   "intuition": "$\\hat\\beta$ dépend de l'échantillon : c'est une variable aléatoire. Deux questions se posent. Est-il centré sur la vraie valeur (absence de biais) ? Quelle est sa dispersion (variance), qui fixe la précision de l'estimation ?",
+   "example": "Avec les cinq mois de l'étape 1 : valeurs ajustées $0{,}7 + 1{,}3x$, soit −0,6 ; 0,7 ; 2,0 ; 3,3 ; 4,6. Résidus : −0,4 ; 0,8 ; 0 ; −0,8 ; 0,4.\n\nSomme des carrés des résidus (SSR, *sum of squared residuals*) : $0{,}16+0{,}64+0+0{,}64+0{,}16 = 1{,}6$.\n\n$\\hat\\sigma^2 = 1{,}6/(5-2) = 0{,}533$ et $SE(\\hat\\beta_1) = \\sqrt{0{,}533/10} = 0{,}231$.",
+   "statement": "Sous H1 à H4 : $\\mathbb E[\\hat\\beta \\mid X] = \\beta$ et $\\operatorname{Var}(\\hat\\beta \\mid X) = \\sigma^2 (X^\\top X)^{-1}$, estimée sans biais par $\\hat\\sigma^2 = \\dfrac{\\text{SSR}}{n-k-1}$.\n\n**Théorème de Gauss-Markov** : sous H1 à H4, $\\hat\\beta$ est le meilleur estimateur linéaire sans biais (BLUE, *best linear unbiased estimator*) : sa variance est minimale parmi les estimateurs linéaires en $y$ et sans biais.\n\nSi l'on ajoute H5, $\\hat\\beta \\mid X \\sim \\mathcal N\\big(\\beta, \\sigma^2 (X^\\top X)^{-1}\\big)$ exactement, même en petit échantillon.",
+   "assumptions": [
+    "H1 : linéarité en les paramètres, $y = X\\beta + u$.",
+    "H2 : rang plein de $X$.",
+    "H3 : exogénéité stricte, $\\mathbb E[u \\mid X] = 0$.",
+    "H4 : homoscédasticité et absence d'autocorrélation, $\\operatorname{Var}(u \\mid X) = \\sigma^2 I_n$.",
+    "H5 (facultative) : normalité, $u \\mid X \\sim \\mathcal N(0, \\sigma^2 I_n)$."
+   ],
+   "proof": "On remplace $y$ par $X\\beta + u$ : $\\hat\\beta = \\beta + (X^\\top X)^{-1}X^\\top u$.\n\nAbsence de biais : $\\mathbb E[\\hat\\beta\\mid X] = \\beta + (X^\\top X)^{-1}X^\\top\\,\\mathbb E[u\\mid X] = \\beta$ par H3.\n\nVariance : $\\operatorname{Var}(\\hat\\beta\\mid X) = (X^\\top X)^{-1}X^\\top \\operatorname{Var}(u\\mid X)\\, X (X^\\top X)^{-1} = \\sigma^2 (X^\\top X)^{-1}$ par H4.\n\nH4 n'intervient que dans cette seconde ligne : c'est exactement ce que corrigent les erreurs-types robustes de l'étape 4.",
+   "limits": "L'exogénéité stricte est rarement crédible en séries temporelles financières. Exemple classique : régresser les rendements futurs sur le taux de dividende passé. Le régresseur est très persistant et ses chocs sont corrélés à ceux des rendements, d'où un biais en petit échantillon (biais de Stambaugh).\n\nEn grand échantillon, la **convergence** (*consistency*) n'exige que $\\mathbb E[x_i u_i] = 0$, et la normalité asymptotique découle du théorème central limite, sans H5.",
+   "check": {
+    "q": "Quelle hypothèse sert **seulement** à obtenir la formule $\\sigma^2 (X^\\top X)^{-1}$, et non l'absence de biais ?",
+    "o": [
+     "H3, exogénéité stricte",
+     "H4, homoscédasticité et absence d'autocorrélation",
+     "H2, rang plein",
+     "H1, linéarité"
+    ],
+    "a": 1,
+    "e": "L'absence de biais n'utilise que H1 à H3. H4 intervient uniquement dans le calcul de la variance.",
+    "oe": [
+     "H3 est justement ce qui rend $\\hat\\beta$ sans biais.",
+     "",
+     "Sans H2, $\\hat\\beta$ n'est même pas défini.",
+     "Sans H1, il n'y a pas de vrai $\\beta$ à estimer."
+    ]
+   }
+  },
+  {
+   "id": "s3-inference",
+   "title": "Inférence : tests de Student et de Fisher, intervalles, R²",
+   "intuition": "Une estimation sans mesure d'incertitude ne vaut rien. La **statistique t** compare l'écart entre l'estimation et la valeur testée à l'erreur-type : « à combien d'erreurs-types suis-je de l'hypothèse ? ». Le **test F** fait la même chose pour plusieurs restrictions à la fois.",
+   "example": "Données de l'étape 1, test de $H_0 : \\beta_1 = 1$ (l'action a-t-elle un bêta différent du marché ?).\n\n$t = (1{,}3 - 1)/0{,}231 = 1{,}30$, à comparer à $t_{3;\\,0{,}975} = 3{,}18$ : on ne rejette pas $H_0$. L'intervalle de confiance à 95 % est $1{,}3 \\pm 3{,}18 \\times 0{,}231 = [0{,}565\\,;\\,2{,}035]$. Avec cinq points, l'incertitude est énorme.\n\nTest F, cas **fictif** : 120 mois, modèle à 3 facteurs ($R^2 = 0{,}62$) contre MEDAF ($R^2 = 0{,}55$), $q = 2$ restrictions.\n\n$F = \\dfrac{(0{,}62-0{,}55)/2}{(1-0{,}62)/116} = 10{,}68 > F_{2;116;\\,0{,}95} \\approx 3{,}07$. Les deux facteurs supplémentaires sont conjointement significatifs.",
+   "statement": "$$t_j = \\frac{\\hat\\beta_j - b_j}{SE(\\hat\\beta_j)} \\sim t_{n-k-1} \\text{ sous } H_0 : \\beta_j = b_j$$\n\n$$F = \\frac{(\\text{SSR}_r - \\text{SSR}_u)/q}{\\text{SSR}_u/(n-k-1)} = \\frac{(R^2_u - R^2_r)/q}{(1-R^2_u)/(n-k-1)} \\sim F_{q,\\,n-k-1}$$\n\nLa forme en $R^2$ n'est valable que si les deux modèles ont la même variable expliquée.\n\n$R^2 = 1 - \\text{SSR}/\\text{SST}$ et $\\bar R^2 = 1 - (1-R^2)\\dfrac{n-1}{n-k-1}$.",
+   "assumptions": [
+    "Lois exactes de Student et de Fisher : H1 à H5.",
+    "Sans H5, les mêmes lois valent asymptotiquement, sous H1 à H4."
+   ],
+   "limits": "Une valeur p (*p-value*) n'est **pas** la probabilité que $H_0$ soit vraie. C'est la probabilité, si $H_0$ est vraie, d'observer une statistique au moins aussi extrême.\n\nSignificativité statistique et importance économique sont deux choses différentes. Quand on teste des centaines de facteurs, un seuil de |t| > 2 produit beaucoup de faux positifs : la littérature sur les facteurs recommande un seuil plus exigeant (voir le module 11).\n\nEnfin, un $R^2$ élevé ne prouve aucune causalité, et le $R^2$ augmente mécaniquement avec le nombre de régresseurs.",
+   "check": {
+    "q": "On estime $\\hat\\beta = 0{,}45$ avec $SE = 0{,}15$ et 200 degrés de liberté. Au seuil de 5 %, que conclure pour $H_0 : \\beta = 0$ ?",
+    "o": [
+     "Rejet, car $t = 3 > 1{,}97$",
+     "Non-rejet, car $t = 0{,}0675$",
+     "Rejet, car la valeur p vaut 0,45",
+     "Impossible à dire sans le $R^2$"
+    ],
+    "a": 0,
+    "e": "$t = 0{,}45/0{,}15 = 3$, bien au-dessus de la valeur critique bilatérale ≈ 1,97 pour 200 degrés de liberté.",
+    "oe": [
+     "",
+     "Ce chiffre est le produit $0{,}45 \\times 0{,}15$, pas le rapport.",
+     "0,45 est le coefficient, pas une valeur p.",
+     "Le test de Student n'utilise pas le $R^2$."
+    ]
+   }
+  },
+  {
+   "id": "s4-hetero",
+   "title": "Hétéroscédasticité et erreurs-types robustes",
+   "intuition": "Il y a **hétéroscédasticité** (*heteroskedasticity*) quand la variance de l'erreur change d'une observation à l'autre. Par exemple : les petites capitalisations ont des résidus plus volatils que les grandes, ou un modèle de rendement est plus bruité en période de crise.\n\nLes MCO restent sans biais. En revanche, la formule classique de l'erreur-type est fausse : les tests mentent.",
+   "example": "Données de l'étape 1. L'estimateur de White se calcule par $\\sum (x_i-\\bar x)^2 \\hat u_i^2 = 4(0{,}16)+1(0{,}64)+0+1(0{,}64)+4(0{,}16) = 2{,}56$.\n\nOn divise par $S_{xx}^2 = 100$ : $\\widehat{\\operatorname{Var}}_{HC0} = 0{,}0256$, d'où $SE_{HC0} = 0{,}160$.\n\nAvec la correction de petit échantillon HC1 (facteur $n/(n-p) = 5/3$) : $SE_{HC1} = 0{,}207$, contre 0,231 en classique. Les erreurs-types robustes peuvent être plus petites que les classiques.",
+   "statement": "Si $\\operatorname{Var}(u\\mid X) = \\Omega = \\operatorname{diag}(\\sigma_1^2,\\dots,\\sigma_n^2)$, alors\n$$\\operatorname{Var}(\\hat\\beta \\mid X) = (X^\\top X)^{-1} X^\\top \\Omega X (X^\\top X)^{-1}$$\n\nC'est la forme dite « sandwich » : deux tranches de pain $(X^\\top X)^{-1}$ autour de la « viande » $X^\\top \\Omega X$.\n\nL'estimateur de White (HC0) remplace $\\sigma_i^2$ par $\\hat u_i^2$ : $\\hat V_{HC0} = (X^\\top X)^{-1}\\big(\\sum_i \\hat u_i^2 x_i x_i^\\top\\big)(X^\\top X)^{-1}$. HC1 le multiplie par $n/(n-p)$.\n\n**Test de Breusch-Pagan** : on régresse $\\hat u_i^2$ sur les régresseurs. $LM = nR^2_{aux}$ suit asymptotiquement une loi $\\chi^2_k$ sous l'homoscédasticité. Cette forme en $nR^2$ est la version studentisée de Koenker, robuste à la non-normalité ; la statistique originale de Breusch et Pagan, valable sous normalité, vaut la moitié de la somme des carrés expliquée de la régression auxiliaire. Le test de White ajoute les carrés et les produits croisés des régresseurs.",
+   "assumptions": [
+    "Observations indépendantes (sinon, voir les étapes 5 et 9).",
+    "$\\mathbb E[u\\mid X] = 0$ : la correction porte sur la variance, pas sur le biais."
+   ],
+   "proof": "On part de $\\hat\\beta - \\beta = (X^\\top X)^{-1}X^\\top u$. Sa variance conditionnelle vaut $(X^\\top X)^{-1}X^\\top\\,\\mathbb E[uu^\\top\\mid X]\\,X(X^\\top X)^{-1}$. La matrice centrale $X^\\top \\Omega X = \\sum_i \\sigma_i^2 x_i x_i^\\top$ est une moyenne de $n$ termes, que $\\frac1n\\sum_i \\hat u_i^2 x_i x_i^\\top$ estime de façon convergente (White, 1980). Aucune forme paramétrique de $\\sigma_i^2$ n'est nécessaire.",
+   "limits": "En petit échantillon, HC0 sous-estime la variance : préfère HC1 ou HC3.\n\nLes erreurs-types robustes corrigent l'**inférence**, pas l'efficacité. Si l'on connaît la forme de la variance, les moindres carrés pondérés (WLS, *weighted least squares*) sont plus précis.\n\nElles ne réparent pas non plus un modèle mal spécifié ou endogène.",
+   "check": {
+    "q": "Les erreurs-types robustes HC1 sont :",
+    "o": [
+     "toujours plus grandes que les erreurs-types classiques",
+     "valides en grand échantillon avec ou sans hétéroscédasticité, et parfois plus petites que les classiques",
+     "seulement valides si les erreurs suivent une loi normale",
+     "un moyen de supprimer le biais des MCO"
+    ],
+    "a": 1,
+    "e": "L'estimateur sandwich est convergent que la variance soit constante ou non. Il peut être plus petit que l'estimateur classique (ici 0,207 contre 0,231).",
+    "oe": [
+     "Faux : l'exemple de l'étape donne 0,207 en HC1 contre 0,231 en classique.",
+     "",
+     "Elles ne supposent pas la normalité ; elles reposent sur des arguments asymptotiques.",
+     "Elles ne touchent pas à $\\hat\\beta$, seulement à son erreur-type."
+    ]
+   }
+  },
+  {
+   "id": "s5-autocorr",
+   "title": "Autocorrélation, rendements chevauchants et Newey-West",
+   "intuition": "En séries temporelles, les chocs persistent : le résidu d'un mois ressemble à celui du mois précédent. Cas fréquent en finance : les **rendements chevauchants** (*overlapping returns*). Si l'on calcule chaque mois le rendement des 12 mois suivants, deux observations consécutives partagent 11 mois.\n\nLes résidus suivent alors mécaniquement un processus moyenne mobile d'ordre 11. Les erreurs-types classiques sont alors trop petites, et des prédicteurs sans valeur paraissent « significatifs ».",
+   "example": "Durbin-Watson : si l'autocorrélation d'ordre 1 des résidus vaut $\\hat\\rho = 0{,}6$, alors $DW \\approx 2(1-0{,}6) = 0{,}8$, très loin de 2.\n\nNewey-West avec $L = 4$ retards : poids de Bartlett $w_l = 1 - l/5$, soit 0,8 ; 0,6 ; 0,4 ; 0,2.\n\nExpérience **simulée** (exercice Python 2) : prédicteur persistant sans aucun pouvoir prédictif, rendements à 12 mois chevauchants. Sur 300 simulations, le test classique rejette « pente nulle » dans environ 55 % des cas au lieu de 5 %. Newey-West descend à environ 15 % : beaucoup mieux, mais encore trop.",
+   "statement": "$$DW = \\frac{\\sum_{t=2}^{T} (\\hat u_t - \\hat u_{t-1})^2}{\\sum_{t=1}^{T} \\hat u_t^2} \\approx 2(1-\\hat\\rho)$$\n\nEstimateur HAC (*heteroskedasticity and autocorrelation consistent*) de Newey-West : $\\hat V = (X^\\top X)^{-1}\\hat S(X^\\top X)^{-1}$, avec\n$$\\hat S = \\hat\\Gamma_0 + \\sum_{l=1}^{L} w_l\\,(\\hat\\Gamma_l + \\hat\\Gamma_l^\\top), \\quad \\hat\\Gamma_l = \\sum_{t=l+1}^{T} \\hat u_t \\hat u_{t-l}\\, x_t x_{t-l}^\\top, \\quad w_l = 1 - \\frac{l}{L+1}$$\n\nChoix de $L$ : au moins $h-1$ pour des rendements chevauchants sur $h$ périodes. Sinon, une règle courante est $L \\approx 0{,}75\\,T^{1/3}$.",
+   "assumptions": [
+    "Processus stationnaire et faiblement dépendant.",
+    "Exogénéité contemporaine, $\\mathbb E[u_t \\mid x_t] = 0$.",
+    "Les poids de Bartlett garantissent une matrice $\\hat S$ semi-définie positive."
+   ],
+   "limits": "Le test de Durbin-Watson n'est pas valide si la variable expliquée retardée figure parmi les régresseurs : utilise alors Breusch-Godfrey. De plus, dans ce cas, l'autocorrélation rend les MCO non convergents.\n\nAvec un régresseur très persistant et des rendements chevauchants, même Newey-West reste trop optimiste en échantillon fini, comme le montre la simulation ci-dessus. Prendre exactement $h - 1$ retards est un minimum, pas une garantie : la règle usuelle $0{,}75\\,T^{1/3}$ donne souvent trop peu de retards avec des données chevauchantes, d'où la recommandation de prendre au moins $\\max(h - 1,\\ 0{,}75\\,T^{1/3})$. Il existe aussi des alternatives : erreurs-types de Hansen-Hodrick (poids uniformes jusqu'au retard $h-1$), plus de retards, régression sur rendements non chevauchants ou bootstrap par blocs.",
+   "check": {
+    "q": "Tu régresses chaque mois le rendement des **6 mois suivants** (chevauchants) sur un signal. Combien de retards Newey-West, au minimum ?",
+    "o": [
+     "5",
+     "6",
+     "1",
+     "12"
+    ],
+    "a": 0,
+    "e": "Deux observations distantes de moins de 6 mois partagent des mois communs : les résidus sont corrélés jusqu'au retard $h - 1 = 5$.",
+    "oe": [
+     "",
+     "Au retard 6, les deux fenêtres ne partagent plus aucun mois : la corrélation mécanique s'arrête au retard 5. Prendre 6 n'est pas faux, mais ce n'est pas le minimum.",
+     "Un seul retard ignore l'essentiel du chevauchement.",
+     "12 n'a pas de justification ici : on raisonne sur l'horizon de 6 mois."
+    ]
+   }
+  },
+  {
+   "id": "s6-endogeneite",
+   "title": "Endogénéité : variable omise, erreur de mesure, simultanéité",
+   "intuition": "Un régresseur est **endogène** s'il est corrélé à l'erreur : $\\mathbb E[u \\mid x] \\neq 0$. Les MCO sont alors biaisés et **non convergents** : davantage de données ne règle rien.\n\nTrois sources classiques : une variable omise qui agit à la fois sur $x$ et sur $y$, une erreur de mesure sur $x$, et la simultanéité ($y$ agit aussi sur $x$).",
+   "example": "Variable omise, cas **fictif** : on régresse un fonds sur le seul marché ($x_1$) en oubliant un facteur taille ($x_2$). Vraies valeurs : $\\beta_1 = 1$, $\\beta_2 = 0{,}5$, $\\operatorname{Corr}(x_1,x_2) = 0{,}3$, $\\sigma_1 = 4\\,\\%$, $\\sigma_2 = 3\\,\\%$.\n\n$\\delta = 0{,}3 \\times 3/4 = 0{,}225$, donc $\\text{plim}\\,\\tilde\\beta_1 = 1 + 0{,}5 \\times 0{,}225 = 1{,}1125$. Le bêta de marché est surestimé.\n\nErreur de mesure : si 80 % de la variance de $x$ observé est du « vrai » signal, la pente tend vers $0{,}8\\beta$.",
+   "statement": "**Biais de variable omise** (OVB, *omitted variable bias*). Si le vrai modèle est $y = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + u$ et que l'on régresse $y$ sur $x_1$ seul :\n$$\\text{plim}\\,\\tilde\\beta_1 = \\beta_1 + \\beta_2\\,\\delta, \\qquad \\delta = \\frac{\\operatorname{Cov}(x_1,x_2)}{\\operatorname{Var}(x_1)}$$\n\n**Erreur de mesure classique** sur $x$ : on observe $\\tilde x = x^* + \\eta$, avec $\\eta$ indépendant de $x^*$ et de $u$.\n$$\\text{plim}\\,\\hat\\beta = \\beta\\,\\frac{\\sigma^2_{x^*}}{\\sigma^2_{x^*} + \\sigma^2_\\eta} \\quad \\text{(biais d'atténuation vers 0)}$$\n\nUne erreur de mesure classique sur $y$ seulement ne biaise pas $\\hat\\beta$ : elle réduit sa précision.",
+   "assumptions": [
+    "Pour l'OVB : $\\operatorname{Cov}(x_1, u) = 0$ dans le vrai modèle.",
+    "Pour l'atténuation : erreur de mesure « classique », de moyenne nulle et indépendante de tout le reste."
+   ],
+   "proof": "$\\tilde\\beta_1 \\to \\dfrac{\\operatorname{Cov}(x_1,y)}{\\operatorname{Var}(x_1)} = \\dfrac{\\operatorname{Cov}(x_1, \\beta_1x_1+\\beta_2x_2+u)}{\\operatorname{Var}(x_1)} = \\beta_1 + \\beta_2\\dfrac{\\operatorname{Cov}(x_1,x_2)}{\\operatorname{Var}(x_1)} + 0.$\n\nAtténuation : $\\operatorname{Cov}(\\tilde x, y) = \\beta\\sigma^2_{x^*}$ et $\\operatorname{Var}(\\tilde x) = \\sigma^2_{x^*}+\\sigma^2_\\eta$.",
+   "limits": "Le signe du biais se lit avec le tableau « signe de $\\beta_2$ × signe de la corrélation ».\n\nAjouter des contrôles n'est pas toujours la solution. Un « mauvais contrôle », lui-même affecté par $x$ ou par $y$, peut créer un biais. Le choix des variables se justifie par un raisonnement économique, pas par le $R^2$.",
+   "check": {
+    "q": "Le vrai effet de la variable omise est **positif** ($\\beta_2 > 0$) et elle est **négativement** corrélée à $x_1$. La régression courte :",
+    "o": [
+     "sous-estime $\\beta_1$",
+     "surestime $\\beta_1$",
+     "est sans biais",
+     "a un biais dont le signe est indéterminé"
+    ],
+    "a": 0,
+    "e": "Biais $= \\beta_2\\,\\delta$, avec $\\beta_2 > 0$ et $\\delta < 0$ : le biais est négatif.",
+    "oe": [
+     "",
+     "Il faudrait que $\\beta_2$ et la corrélation aient le même signe.",
+     "Le biais n'est nul que si $\\beta_2 = 0$ ou si la corrélation est nulle.",
+     "Avec deux signes connus, le signe du produit est déterminé."
+    ]
+   }
+  },
+  {
+   "id": "s7-vi",
+   "title": "Variables instrumentales et doubles moindres carrés",
+   "intuition": "On cherche une variable $z$ qui fait bouger $x$, mais qui n'agit sur $y$ qu'à travers $x$. On n'utilise alors que la part « propre » de la variation de $x$, celle qu'explique $z$.\n\nIdée classique en finance d'entreprise : l'appartenance à un indice, décidée par un seuil mécanique de capitalisation, déplace la détention institutionnelle sans dépendre directement de la gouvernance de l'entreprise. C'est un candidat instrument, qui reste à défendre.",
+   "example": "Cas **fictif** : $\\operatorname{Cov}(z,y) = 0{,}006$ et $\\operatorname{Cov}(z,x) = 0{,}012$, d'où $\\hat\\beta_{VI} = 0{,}006/0{,}012 = 0{,}5$.\n\nSi la statistique F de première étape vaut 8, l'instrument est **faible** : l'estimation est fragile et biaisée vers les MCO.",
+   "statement": "Conditions sur l'instrument :\n\n- **Pertinence** : $\\operatorname{Cov}(z, x) \\neq 0$.\n- **Exogénéité** (restriction d'exclusion) : $\\operatorname{Cov}(z, u) = 0$.\n\nAvec un régresseur et un instrument :\n$$\\hat\\beta_{VI} = \\frac{\\sum_i (z_i-\\bar z)(y_i-\\bar y)}{\\sum_i (z_i-\\bar z)(x_i-\\bar x)}$$\n\nEn général, les **doubles moindres carrés** (2SLS, *two-stage least squares*) donnent $\\hat\\beta_{2SLS} = (X^\\top P_Z X)^{-1} X^\\top P_Z y$, avec $P_Z = Z(Z^\\top Z)^{-1}Z^\\top$. Étape 1 : régresser $x$ sur $Z$. Étape 2 : régresser $y$ sur $\\hat x$.",
+   "assumptions": [
+    "Au moins autant d'instruments que de régresseurs endogènes (condition d'ordre).",
+    "Instruments ni faibles, ni corrélés à l'erreur."
+   ],
+   "proof": "$\\text{plim}\\,\\hat\\beta_{VI} = \\dfrac{\\operatorname{Cov}(z,y)}{\\operatorname{Cov}(z,x)} = \\dfrac{\\operatorname{Cov}(z,\\beta_0+\\beta_1x+u)}{\\operatorname{Cov}(z,x)} = \\beta_1 + \\dfrac{\\operatorname{Cov}(z,u)}{\\operatorname{Cov}(z,x)} = \\beta_1$ par exogénéité.\n\nOn voit aussi le danger : si $\\operatorname{Cov}(z,x)$ est petit, la moindre corrélation $\\operatorname{Cov}(z,u)$ est amplifiée.",
+   "limits": "L'exogénéité **ne se teste pas** dans un modèle exactement identifié. Avec plus d'instruments que de régresseurs endogènes, les tests de Sargan-Hansen supposent qu'au moins une partie des instruments est valide.\n\nInstruments faibles : la règle de pouce « F de première étape > 10 » (Staiger et Stock, 1997) est un minimum. Des travaux plus récents (Lee, McCrary, Moreira et Porter, 2022) montrent qu'un test t à 5 % n'est fiable qu'avec un F bien plus élevé, ou avec des procédures adaptées comme Anderson-Rubin.\n\nN'estime pas la seconde étape « à la main » pour l'inférence : les erreurs-types obtenues seraient fausses. Enfin, si les effets sont hétérogènes, la VI estime un effet local, sur la sous-population que l'instrument fait bouger (LATE).",
+   "check": {
+    "q": "Dans un modèle **exactement identifié**, laquelle des deux conditions sur l'instrument peut-on vérifier avec les données ?",
+    "o": [
+     "La pertinence, via le F de première étape",
+     "L'exogénéité, via un test de Sargan",
+     "Les deux",
+     "Aucune"
+    ],
+    "a": 0,
+    "e": "La pertinence est une corrélation observable entre $z$ et $x$. L'exogénéité porte sur l'erreur $u$, qui n'est pas observée.",
+    "oe": [
+     "",
+     "Le test de Sargan exige plus d'instruments que de régresseurs endogènes.",
+     "L'exogénéité ne se teste pas dans ce cas.",
+     "La pertinence, elle, se mesure directement."
+    ]
+   }
+  },
+  {
+   "id": "s8-panel",
+   "title": "Données de panel : effets fixes, effets aléatoires, Hausman",
+   "intuition": "On observe les mêmes entreprises sur plusieurs années. Certaines caractéristiques non observées, comme la qualité du management ou la culture, sont à peu près constantes dans le temps. Les **effets fixes** (*fixed effects*) les éliminent en comparant chaque entreprise à elle-même.",
+   "example": "Rentabilité des actifs **fictive** de l'entreprise A sur 4 ans : 5 ; 6 ; 7 ; 6 (%). Moyenne 6, donc données « intra » : −1 ; 0 ; 1 ; 0. On fait de même pour chaque entreprise et chaque variable, puis on régresse les écarts sur les écarts.",
+   "statement": "Modèle : $y_{it} = x_{it}^\\top \\beta + a_i + u_{it}$. Les MCO empilés (*pooled OLS*) sont biaisés si $\\operatorname{Cov}(x_{it}, a_i) \\neq 0$.\n\n**Effets fixes**, transformation *within* : $\\ddot y_{it} = y_{it} - \\bar y_i$ et $\\ddot x_{it} = x_{it} - \\bar x_i$. On régresse $\\ddot y$ sur $\\ddot x$. C'est équivalent aux MCO avec une indicatrice par entreprise (LSDV, *least squares dummy variables*).\n\n**Effets aléatoires** : on suppose $\\operatorname{Cov}(x_{it}, a_i) = 0$. Le MCG (moindres carrés généralisés, GLS) est alors plus efficace.\n\n**Test de Hausman** : $H = (\\hat\\beta_{FE}-\\hat\\beta_{RE})^\\top \\big[\\hat V_{FE}-\\hat V_{RE}\\big]^{-1}(\\hat\\beta_{FE}-\\hat\\beta_{RE}) \\sim \\chi^2_{k}$ sous $H_0$ : les effets aléatoires sont valides. Ici $k$ est le nombre de coefficients comparés, c'est-à-dire ceux des régresseurs qui varient dans le temps (les effets fixes n'estiment pas les autres).",
+   "assumptions": [
+    "Effets fixes : exogénéité stricte conditionnelle, $\\mathbb E[u_{it} \\mid x_{i1},\\dots,x_{iT}, a_i] = 0$.",
+    "Hausman (forme classique) : effets aléatoires efficaces sous $H_0$, ce qui suppose des erreurs $u_{it}$ i.i.d. Sinon (hétéroscédasticité, autocorrélation intra-entreprise), utilise une version robuste, par exemple par bootstrap ou par régression auxiliaire avec erreurs-types groupées."
+   ],
+   "limits": "Les effets fixes ne permettent pas d'estimer l'effet d'une variable constante dans le temps, comme le secteur ou le pays d'origine. Ils amplifient aussi l'erreur de mesure, car ils n'exploitent que la variation intra.\n\nAvec la variable expliquée retardée comme régresseur et peu de périodes, l'estimateur à effets fixes est biaisé (biais de Nickell). Il faut alors des méthodes de panel dynamique.",
+   "check": {
+    "q": "Avec des effets fixes **entreprise**, quel effet devient impossible à estimer ?",
+    "o": [
+     "Celui du secteur d'activité, constant dans le temps pour chaque entreprise",
+     "Celui de l'endettement, qui varie chaque année",
+     "Celui d'un choc macroéconomique qui touche les entreprises différemment",
+     "Aucun : les effets fixes n'ôtent que la constante"
+    ],
+    "a": 0,
+    "e": "La transformation *within* soustrait la moyenne de chaque entreprise : une variable constante dans le temps devient identiquement nulle.",
+    "oe": [
+     "",
+     "L'endettement varie dans le temps : son effet s'identifie par la variation intra.",
+     "Si l'exposition au choc varie d'une entreprise à l'autre et d'une année à l'autre, elle reste identifiable.",
+     "Les effets fixes retirent toute caractéristique constante de l'entreprise, pas seulement une constante commune."
+    ]
+   }
+  },
+  {
+   "id": "s9-cluster",
+   "title": "Inférence robuste en panel : erreurs-types clusterisées et Fama-MacBeth",
+   "intuition": "Dans un panel actions × mois, les résidus d'une même entreprise sont corrélés dans le temps (effet entreprise), et ceux d'un même mois sont corrélés entre entreprises (effet temps).\n\nLes erreurs-types classiques et celles de White supposent des observations indépendantes. Elles sous-estiment alors l'incertitude, parfois d'un facteur 2 ou plus.",
+   "example": "Facteur de Moulton, panel **fictif** : 20 observations par entreprise, autocorrélation intra-entreprise de 0,5 pour le régresseur et de 0,3 pour le résidu. Inflation de la variance : $1 + (20-1)\\times 0{,}5 \\times 0{,}3 = 3{,}85$.\n\nL'erreur-type correcte est donc $\\sqrt{3{,}85} \\approx 1{,}96$ fois plus grande que la naïve : un t de 3,9 devient environ 2.",
+   "statement": "**Erreurs-types clusterisées** par groupe $g$ (entreprise, par exemple) :\n$$\\hat V_{CL} = (X^\\top X)^{-1}\\Big(\\sum_{g=1}^{G} X_g^\\top \\hat u_g \\hat u_g^\\top X_g\\Big)(X^\\top X)^{-1}$$\n\nLes logiciels y ajoutent souvent une correction $\\frac{G}{G-1}\\frac{n-1}{n-p}$. Le **double clustering** entreprise et date combine $\\hat V_{firme} + \\hat V_{date} - \\hat V_{firme \\cap date}$.\n\n**Fama-MacBeth** :\n\n1. À chaque date $t$, on estime une régression en coupe transversale, qui donne $\\hat\\lambda_t$.\n2. On calcule $\\bar\\lambda = \\frac1T\\sum_t \\hat\\lambda_t$ et $SE(\\bar\\lambda) = s(\\hat\\lambda_t)/\\sqrt{T}$.",
+   "assumptions": [
+    "Clusters indépendants entre eux, et en nombre suffisant (quelques dizaines au moins).",
+    "Fama-MacBeth : $\\hat\\lambda_t$ non autocorrélés pour la formule simple."
+   ],
+   "limits": "Avec peu de clusters, les erreurs-types clusterisées sont trop petites : utilise le *wild cluster bootstrap*.\n\nFama-MacBeth est robuste à la corrélation **entre entreprises** à une même date, mais pas à un effet entreprise persistant, qui rend les $\\hat\\lambda_t$ autocorrélés. On applique alors Newey-West à la série des $\\hat\\lambda_t$.\n\nQuand les régresseurs sont eux-mêmes des bêtas estimés, il faut corriger l'erreur sur les variables (correction de Shanken).",
+   "check": {
+    "q": "Panel de 3 000 entreprises × 10 ans. Les résidus d'une même entreprise sont fortement corrélés d'une année à l'autre ; les dates semblent indépendantes. Quelles erreurs-types utiliser ?",
+    "o": [
+     "Clusterisées par entreprise",
+     "Clusterisées par année",
+     "White (HC1)",
+     "Fama-MacBeth simples"
+    ],
+    "a": 0,
+    "e": "La dépendance est intra-entreprise : on regroupe par entreprise. Avec 3 000 clusters, l'asymptotique est confortable.",
+    "oe": [
+     "",
+     "Avec 10 clusters seulement, l'estimateur est peu fiable, et il ne vise pas la bonne dépendance.",
+     "White suppose des observations indépendantes : il ignore la corrélation intra-entreprise.",
+     "Fama-MacBeth n'est pas robuste à un effet entreprise persistant."
+    ]
+   }
+  }
+ ],
+ "labs": [
+  {
+   "id": "lab-hetero",
+   "type": "ols-hetero",
+   "title": "Hétéroscédasticité : les erreurs-types classiques mentent-elles ?",
+   "description": "Simule y = β·x + (1 + h·|x|)·ε. Fais varier l'intensité h de l'hétéroscédasticité, puis lance un Monte-Carlo pour mesurer la fréquence réelle à laquelle l'intervalle à 95 % contient la vraie pente.",
+   "dataNote": "Données entièrement simulées (générateur pseudo-aléatoire à graine) : x et ε suivent des lois normales centrées réduites.",
+   "takeaway": "La pente reste centrée sur la vraie valeur, mais quand h grandit l'intervalle classique couvre moins de 95 % des cas. L'intervalle robuste HC1 reste proche de 93 à 94 % : un peu sous 95 % en petit échantillon, mais bien mieux que l'intervalle classique."
+  },
+  {
+   "id": "lab-ovb",
+   "type": "ols-ovb",
+   "title": "Biais de variable omise : ce que la régression courte ne voit pas",
+   "description": "Vrai modèle : y = x₁ + β₂·x₂ + bruit. On ne régresse y que sur x₁. Change l'effet β₂ de la variable omise et sa corrélation ρ avec x₁.",
+   "dataNote": "Données entièrement simulées : x₁ et x₂ sont gaussiennes de variance 1 et de corrélation ρ.",
+   "takeaway": "Le biais vaut β₂·ρ (ici σ₁ = σ₂ = 1). Il ne diminue pas quand n augmente : c'est un problème d'identification, pas de taille d'échantillon."
+  }
+ ],
+ "python": [
+  {
+   "id": "py1-mco-hc1",
+   "title": "MCO matriciels et erreurs-types robustes, à la main",
+   "context": "Implémente $\\hat\\beta = (X^\\top X)^{-1}X^\\top y$, l'estimateur $\\hat\\sigma^2$ et le sandwich HC1 avec NumPy seulement. Les tests comparent tes résultats à un calcul indépendant.",
+   "dataNote": "250 mois fictifs générés avec une graine fixe ; les erreurs sont volontairement hétéroscédastiques.",
+   "packages": [
+    "numpy"
+   ],
+   "starter": "import numpy as np\n\nrng = np.random.default_rng(42)\nn = 250\nx = rng.normal(0.5, 4.0, n)                    # excès de rendement du marché (%), SIMULÉ\nu = rng.normal(0, 1, n) * 2.0 * (1 + 0.5 * np.abs(x))   # erreurs hétéroscédastiques\ny = 0.2 + 1.3 * x + u                          # excès de rendement du titre (%), SIMULÉ\n\nX = np.column_stack([np.ones(n), x])           # constante + marché\np = X.shape[1]\n\nXtX_inv = np.linalg.inv(___)                   # 1) (X'X)^-1\nbeta = XtX_inv @ ___                           # 2) beta = (X'X)^-1 X'y\nresid = y - X @ beta\ns2 = (resid @ resid) / (___)                   # 3) estimateur sans biais de sigma^2\nse_classique = np.sqrt(np.diag(s2 * XtX_inv))\n\nmeat = (X * resid[:, None] ** 2).T @ X         # somme des u_i^2 x_i x_i'\nV_hc1 = (n / (n - p)) * XtX_inv @ ___ @ XtX_inv   # 4) sandwich HC1\nse_hc1 = np.sqrt(np.diag(V_hc1))\n\nprint(\"beta          :\", beta.round(4))\nprint(\"SE classiques :\", se_classique.round(4))\nprint(\"SE HC1        :\", se_hc1.round(4))\n",
+   "solution": "import numpy as np\n\nrng = np.random.default_rng(42)\nn = 250\nx = rng.normal(0.5, 4.0, n)                    # excès de rendement du marché (%), SIMULÉ\nu = rng.normal(0, 1, n) * 2.0 * (1 + 0.5 * np.abs(x))   # erreurs hétéroscédastiques\ny = 0.2 + 1.3 * x + u                          # excès de rendement du titre (%), SIMULÉ\n\nX = np.column_stack([np.ones(n), x])           # constante + marché\np = X.shape[1]\n\nXtX_inv = np.linalg.inv(X.T @ X)                   # 1) (X'X)^-1\nbeta = XtX_inv @ X.T @ y                     # 2) beta = (X'X)^-1 X'y\nresid = y - X @ beta\ns2 = (resid @ resid) / (n - p)                   # 3) estimateur sans biais de sigma^2\nse_classique = np.sqrt(np.diag(s2 * XtX_inv))\n\nmeat = (X * resid[:, None] ** 2).T @ X         # somme des u_i^2 x_i x_i'\nV_hc1 = (n / (n - p)) * XtX_inv @ meat @ XtX_inv   # 4) sandwich HC1\nse_hc1 = np.sqrt(np.diag(V_hc1))\n\nprint(\"beta          :\", beta.round(4))\nprint(\"SE classiques :\", se_classique.round(4))\nprint(\"SE HC1        :\", se_hc1.round(4))\n",
+   "tests": "import numpy as np\n_b = np.linalg.lstsq(X, y, rcond=None)[0]\nassert np.allclose(beta, _b), \"beta ne correspond pas à la solution des MCO : revois les trous 1 et 2.\"\n_e = y - X @ _b\nassert np.isclose(s2, _e @ _e / (n - 2)), \"sigma^2 : le dénominateur doit être n - p (ici n - 2).\"\n_A = np.linalg.inv(X.T @ X)\n_V = n / (n - 2) * _A @ ((X * _e[:, None] ** 2).T @ X) @ _A\nassert np.allclose(se_hc1, np.sqrt(np.diag(_V))), \"Le sandwich HC1 est incorrect : pain (X'X)^-1, viande sum u_i^2 x_i x_i'.\"\nprint(\"✓ Tests réussis : MCO, sigma^2 et HC1 sont corrects.\")\n",
+   "hints": [
+    "En NumPy, la transposée de $X$ s'écrit `X.T` et le produit matriciel `@`.",
+    "Le dénominateur de $\\hat\\sigma^2$ est le nombre de degrés de liberté : $n$ moins le nombre de paramètres $p$.",
+    "Le sandwich, c'est « pain × viande × pain » : la viande est la matrice `meat` déjà calculée."
+   ],
+   "explain": "Ici, les erreurs-types HC1 sont plus grandes que les classiques : la variance des erreurs augmente avec $|x|$. La formule classique sous-estime donc l'incertitude sur la pente."
+  },
+  {
+   "id": "py2-hac",
+   "title": "Rendements chevauchants : Newey-West avec statsmodels",
+   "context": "Teste un prédicteur persistant sur des rendements à 12 mois calculés chaque mois. Par construction, ce prédicteur n'a **aucun** pouvoir prédictif. Compare les statistiques t classique, HC1 et Newey-West.",
+   "dataNote": "Rendements et prédicteur entièrement simulés ; le prédicteur est indépendant des rendements.",
+   "packages": [
+    "numpy",
+    "statsmodels"
+   ],
+   "starter": "import numpy as np\nimport statsmodels.api as sm\n\nrng = np.random.default_rng(2021)\nT, h = 360, 12\nr = rng.normal(0.5, 4.5, T + h)        # rendements mensuels SIMULÉS (%), indépendants\nd = np.zeros(T + h)                    # prédicteur persistant SIMULÉ, sans pouvoir prédictif\nfor t in range(1, T + h):\n    d[t] = 0.95 * d[t - 1] + rng.normal(0, 1)\n\n# Rendement cumulé des h mois suivants : observations chevauchantes\nR = np.array([r[t + 1:t + 1 + h].sum() for t in range(T)])\nX = sm.add_constant(d[:T])\n\nres_ols = sm.OLS(R, X).fit()\nres_hc = sm.OLS(R, X).fit(cov_type=\"___\")                               # 1) robuste à l'hétéroscédasticité\nres_hac = sm.OLS(R, X).fit(cov_type=\"___\", cov_kwds={\"maxlags\": ___})   # 2) Newey-West, 3) nombre de retards\n\nfor nom, res in [(\"classique\", res_ols), (\"HC1\", res_hc), (\"Newey-West\", res_hac)]:\n    print(f\"{nom:>11} : pente = {res.params[1]:.3f}  erreur-type = {res.bse[1]:.3f}  t = {res.tvalues[1]:.2f}\")\n",
+   "solution": "import numpy as np\nimport statsmodels.api as sm\n\nrng = np.random.default_rng(2021)\nT, h = 360, 12\nr = rng.normal(0.5, 4.5, T + h)        # rendements mensuels SIMULÉS (%), indépendants\nd = np.zeros(T + h)                    # prédicteur persistant SIMULÉ, sans pouvoir prédictif\nfor t in range(1, T + h):\n    d[t] = 0.95 * d[t - 1] + rng.normal(0, 1)\n\n# Rendement cumulé des h mois suivants : observations chevauchantes\nR = np.array([r[t + 1:t + 1 + h].sum() for t in range(T)])\nX = sm.add_constant(d[:T])\n\nres_ols = sm.OLS(R, X).fit()\nres_hc = sm.OLS(R, X).fit(cov_type=\"HC1\")                               # 1) robuste à l'hétéroscédasticité\nres_hac = sm.OLS(R, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": h - 1})   # 2) Newey-West, 3) nombre de retards\n\nfor nom, res in [(\"classique\", res_ols), (\"HC1\", res_hc), (\"Newey-West\", res_hac)]:\n    print(f\"{nom:>11} : pente = {res.params[1]:.3f}  erreur-type = {res.bse[1]:.3f}  t = {res.tvalues[1]:.2f}\")\n",
+   "tests": "assert res_hc.cov_type == \"HC1\", \"Trou 1 : le nom statsmodels de White corrigé est \\\"HC1\\\".\"\nassert res_hac.cov_type == \"HAC\", \"Trou 2 : Newey-West s'appelle \\\"HAC\\\" dans statsmodels.\"\nassert res_hac.cov_kwds[\"maxlags\"] >= h - 1, \"Trou 3 : avec des rendements chevauchants sur h mois, il faut au moins h - 1 retards.\"\nassert res_hac.bse[1] > 1.5 * res_hc.bse[1], \"L'erreur-type Newey-West devrait être nettement plus grande que HC1 ici.\"\nprint(\"✓ Tests réussis. Le prédicteur n'a AUCUN pouvoir prédictif par construction : seul Newey-West évite la fausse découverte.\")\n",
+   "hints": [
+    "Dans statsmodels, `fit(cov_type=...)` accepte notamment \"HC1\" et \"HAC\".",
+    "Deux rendements à 12 mois calculés à 1 mois d'intervalle partagent 11 mois.",
+    "`maxlags` doit valoir au moins `h - 1`."
+   ],
+   "explain": "Classique et HC1 donnent un t d'environ −3,6 à −3,9 : fausse découverte. Newey-West donne environ −1,6. Sur 300 simulations du même dispositif, le test classique rejette à tort dans environ 55 % des cas et Newey-West dans environ 15 % : il reste trop optimiste en échantillon fini avec un régresseur aussi persistant. Plus de retards, ou des erreurs-types de Hansen-Hodrick, réduisent cette distorsion."
+  },
+  {
+   "id": "py3-vi",
+   "title": "Endogénéité : MCO contre variables instrumentales",
+   "context": "Un facteur non observé $a$ influence à la fois $x$ et $y$. Calcule la pente des MCO, puis l'estimateur VI à partir de l'instrument $z$, et vérifie la force de l'instrument.",
+   "dataNote": "5 000 observations simulées ; la vraie pente vaut 2.",
+   "packages": [
+    "numpy"
+   ],
+   "starter": "import numpy as np\n\nrng = np.random.default_rng(7)\nn = 5000\nz = rng.normal(size=n)                   # instrument SIMULÉ\na = rng.normal(size=n)                   # facteur non observé SIMULÉ (ex. qualité du management)\nx = 0.8 * z + a + rng.normal(size=n)     # régresseur endogène : il dépend de a\nu = 1.5 * a + rng.normal(size=n)         # l'erreur contient aussi a, donc Cov(x, u) != 0\ny = 2.0 * x + u                          # vraie pente : 2\n\nbeta_mco = np.cov(x, y)[0, 1] / ___      # 1) pente des MCO\nbeta_vi = np.cov(z, y)[0, 1] / ___       # 2) estimateur des variables instrumentales\n\n# Première étape : régression de x sur z et statistique F\nb1 = np.cov(z, x)[0, 1] / np.var(z, ddof=1)\nx_hat = x.mean() + b1 * (z - z.mean())\nr2_1 = 1 - ((x - x_hat) ** 2).sum() / ((x - x.mean()) ** 2).sum()\nF1 = r2_1 / ((1 - r2_1) / (n - 2))\n\nprint(f\"MCO : {beta_mco:.3f}   VI : {beta_vi:.3f}   (vraie valeur 2)\")\nprint(f\"F de première étape : {F1:.0f}\")\n",
+   "solution": "import numpy as np\n\nrng = np.random.default_rng(7)\nn = 5000\nz = rng.normal(size=n)                   # instrument SIMULÉ\na = rng.normal(size=n)                   # facteur non observé SIMULÉ (ex. qualité du management)\nx = 0.8 * z + a + rng.normal(size=n)     # régresseur endogène : il dépend de a\nu = 1.5 * a + rng.normal(size=n)         # l'erreur contient aussi a, donc Cov(x, u) != 0\ny = 2.0 * x + u                          # vraie pente : 2\n\nbeta_mco = np.cov(x, y)[0, 1] / np.var(x, ddof=1)      # 1) pente des MCO\nbeta_vi = np.cov(z, y)[0, 1] / np.cov(z, x)[0, 1]       # 2) estimateur des variables instrumentales\n\n# Première étape : régression de x sur z et statistique F\nb1 = np.cov(z, x)[0, 1] / np.var(z, ddof=1)\nx_hat = x.mean() + b1 * (z - z.mean())\nr2_1 = 1 - ((x - x_hat) ** 2).sum() / ((x - x.mean()) ** 2).sum()\nF1 = r2_1 / ((1 - r2_1) / (n - 2))\n\nprint(f\"MCO : {beta_mco:.3f}   VI : {beta_vi:.3f}   (vraie valeur 2)\")\nprint(f\"F de première étape : {F1:.0f}\")\n",
+   "tests": "import numpy as np\nassert np.isclose(beta_mco, np.polyfit(x, y, 1)[0]), \"Trou 1 : la pente des MCO est Cov(x, y) / Var(x), avec ddof=1 des deux côtés.\"\nassert np.isclose(beta_vi, np.cov(z, y)[0, 1] / np.cov(z, x)[0, 1]), \"Trou 2 : l'estimateur VI est Cov(z, y) / Cov(z, x).\"\nassert abs(beta_vi - 2) < 0.1 and beta_mco > 2.4, \"Résultat inattendu : vérifie ta formule.\"\nprint(\"✓ Tests réussis : les MCO surestiment la pente (≈ 2,57 en théorie), la VI la retrouve.\")\n",
+   "hints": [
+    "Pente des MCO = covariance divisée par variance, avec le même `ddof=1` des deux côtés.",
+    "L'estimateur VI remplace la variance de $x$ par une covariance avec l'instrument."
+   ],
+   "explain": "Limite théorique des MCO : $2 + \\operatorname{Cov}(x,u)/\\operatorname{Var}(x) = 2 + 1{,}5/2{,}64 \\approx 2{,}57$. La VI converge vers 2, car $z$ est indépendant de $a$. Le F de première étape, très élevé, écarte le problème d'instrument faible."
+  }
+ ],
+ "calculations": [
+  {
+   "id": "quant-m03-calc1",
+   "category": "MCO",
+   "title": "Estimer un bêta à la main",
+   "prompt": "Cinq mois fictifs. Estime l'alpha et le bêta de l'action par les MCO, puis l'erreur-type de la pente et le R².",
+   "inputs": [
+    {
+     "label": "x : excès de rendement du marché (%)",
+     "value": "−1 ; 0 ; 1 ; 2 ; 3"
+    },
+    {
+     "label": "y : excès de rendement de l'action (%)",
+     "value": "−1 ; 1,5 ; 2 ; 2,5 ; 5"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Moyennes",
+     "detail": "x̄ = 5/5 = 1 et ȳ = 10/5 = 2.",
+     "latex": "\\bar x = 1,\\quad \\bar y = 2"
+    },
+    {
+     "title": "Sommes des produits croisés",
+     "detail": "Écarts de x : −2, −1, 0, 1, 2. Écarts de y : −3, −0,5, 0, 0,5, 3.",
+     "latex": "S_{xx} = 10,\\quad S_{xy} = 13"
+    },
+    {
+     "title": "Pente et constante",
+     "detail": "Le bêta vaut 1,3 et l'alpha mensuel 0,7 %.",
+     "latex": "\\hat\\beta_1 = \\frac{13}{10} = 1{,}3,\\quad \\hat\\beta_0 = 2 - 1{,}3 \\times 1 = 0{,}7"
+    },
+    {
+     "title": "Résidus",
+     "detail": "Ajustés : −0,6 ; 0,7 ; 2,0 ; 3,3 ; 4,6. Résidus : −0,4 ; 0,8 ; 0 ; −0,8 ; 0,4.",
+     "latex": "\\text{SSR} = 1{,}6"
+    },
+    {
+     "title": "Erreur-type",
+     "detail": "Il y a n − k − 1 = 3 degrés de liberté.",
+     "latex": "\\hat\\sigma^2 = \\frac{1{,}6}{3} = 0{,}533,\\quad SE(\\hat\\beta_1) = \\sqrt{\\frac{0{,}533}{10}} = 0{,}231"
+    },
+    {
+     "title": "R²",
+     "detail": "SST = 9 + 0,25 + 0 + 0,25 + 9 = 18,5.",
+     "latex": "R^2 = 1 - \\frac{1{,}6}{18{,}5} = 0{,}914"
+    }
+   ],
+   "answer": "β̂ = 1,3 ; α̂ = 0,7 % ; SE(β̂) = 0,231 ; R² = 0,914",
+   "trap": "Diviser SSR par n (ou par n − 1) au lieu de n − k − 1 sous-estime l'erreur-type."
+  },
+  {
+   "id": "quant-m03-calc2",
+   "category": "Inférence",
+   "title": "Tester un bêta égal à 1",
+   "prompt": "Avec les résultats de l'exercice précédent, teste H₀ : β = 1 au seuil de 5 % et donne l'intervalle de confiance à 95 %.",
+   "inputs": [
+    {
+     "label": "β̂",
+     "value": "1,3"
+    },
+    {
+     "label": "SE(β̂)",
+     "value": "0,231"
+    },
+    {
+     "label": "Degrés de liberté",
+     "value": "3"
+    },
+    {
+     "label": "t critique bilatéral 5 %, 3 ddl",
+     "value": "3,182"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Statistique t",
+     "detail": "On centre sur la valeur testée, 1, et non sur 0.",
+     "latex": "t = \\frac{1{,}3 - 1}{0{,}231} = 1{,}30"
+    },
+    {
+     "title": "Décision",
+     "detail": "On compare |t| au seuil.",
+     "latex": "|1{,}30| < 3{,}182 \\Rightarrow \\text{non-rejet de } H_0"
+    },
+    {
+     "title": "Intervalle de confiance",
+     "detail": "Estimation ± t critique × erreur-type.",
+     "latex": "1{,}3 \\pm 3{,}182 \\times 0{,}231 = [0{,}565\\,;\\,2{,}035]"
+    }
+   ],
+   "answer": "t = 1,30 : on ne rejette pas β = 1 ; IC 95 % = [0,565 ; 2,035]",
+   "trap": "Utiliser 1,96 avec seulement 3 degrés de liberté : la loi de Student a des queues bien plus épaisses."
+  },
+  {
+   "id": "quant-m03-calc3",
+   "category": "Hétéroscédasticité",
+   "title": "Erreurs-types de White (HC0) et HC1",
+   "prompt": "Même jeu de données. Calcule l'erreur-type robuste de la pente, en version HC0 puis HC1.",
+   "inputs": [
+    {
+     "label": "Écarts (x − x̄)",
+     "value": "−2 ; −1 ; 0 ; 1 ; 2"
+    },
+    {
+     "label": "Résidus û",
+     "value": "−0,4 ; 0,8 ; 0 ; −0,8 ; 0,4"
+    },
+    {
+     "label": "S_xx",
+     "value": "10"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Viande du sandwich",
+     "detail": "On pondère chaque carré de résidu par le carré de l'écart de x.",
+     "latex": "\\sum (x_i-\\bar x)^2 \\hat u_i^2 = 4(0{,}16)+1(0{,}64)+0+1(0{,}64)+4(0{,}16) = 2{,}56"
+    },
+    {
+     "title": "Variance HC0",
+     "detail": "On divise par S_xx au carré.",
+     "latex": "\\widehat{\\operatorname{Var}}_{HC0} = \\frac{2{,}56}{10^2} = 0{,}0256 \\Rightarrow SE_{HC0} = 0{,}160"
+    },
+    {
+     "title": "Correction HC1",
+     "detail": "On multiplie la variance par n/(n − p) = 5/3.",
+     "latex": "SE_{HC1} = \\sqrt{0{,}0256 \\times \\tfrac{5}{3}} = 0{,}207"
+    }
+   ],
+   "answer": "SE_HC0 = 0,160 et SE_HC1 = 0,207, contre 0,231 en classique",
+   "trap": "Croire qu'une erreur-type robuste est toujours plus grande que la classique : c'est faux."
+  },
+  {
+   "id": "quant-m03-calc4",
+   "category": "Inférence",
+   "title": "Test F : le modèle à 3 facteurs apporte-t-il quelque chose ?",
+   "prompt": "Sur 120 mois fictifs, le MEDAF donne R² = 0,55 et le modèle à 3 facteurs (marché, taille, valeur) donne R² = 0,62. Teste la nullité jointe des deux facteurs ajoutés.",
+   "inputs": [
+    {
+     "label": "n",
+     "value": "120"
+    },
+    {
+     "label": "k (modèle complet)",
+     "value": "3"
+    },
+    {
+     "label": "q (restrictions)",
+     "value": "2"
+    },
+    {
+     "label": "R² contraint / non contraint",
+     "value": "0,55 / 0,62"
+    },
+    {
+     "label": "F critique 5 % (2 ; 116)",
+     "value": "3,07"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Numérateur",
+     "detail": "Gain de R² par restriction.",
+     "latex": "\\frac{0{,}62 - 0{,}55}{2} = 0{,}035"
+    },
+    {
+     "title": "Dénominateur",
+     "detail": "Variance résiduelle par degré de liberté.",
+     "latex": "\\frac{1 - 0{,}62}{120 - 3 - 1} = \\frac{0{,}38}{116} = 0{,}003276"
+    },
+    {
+     "title": "Statistique",
+     "detail": "On fait le rapport et on compare au seuil.",
+     "latex": "F = \\frac{0{,}035}{0{,}003276} = 10{,}68 > 3{,}07"
+    }
+   ],
+   "answer": "F = 10,68 : on rejette la nullité jointe des facteurs taille et valeur",
+   "trap": "Faire deux tests t séparés au lieu d'un test F : deux coefficients peuvent être non significatifs un à un et significatifs ensemble, notamment s'ils sont corrélés."
+  },
+  {
+   "id": "quant-m03-calc5",
+   "category": "Endogénéité",
+   "title": "Mesurer un biais de variable omise",
+   "prompt": "On régresse un fonds sur le marché seul et on oublie le facteur taille. Calcule la limite de la pente estimée.",
+   "inputs": [
+    {
+     "label": "β₁ (marché)",
+     "value": "1,0"
+    },
+    {
+     "label": "β₂ (taille)",
+     "value": "0,5"
+    },
+    {
+     "label": "Corr(x₁, x₂)",
+     "value": "0,3"
+    },
+    {
+     "label": "σ₁ ; σ₂",
+     "value": "4 % ; 3 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Coefficient de la régression auxiliaire",
+     "detail": "δ = Cov(x₁, x₂)/Var(x₁) = ρ σ₂/σ₁.",
+     "latex": "\\delta = 0{,}3 \\times \\frac{3}{4} = 0{,}225"
+    },
+    {
+     "title": "Biais",
+     "detail": "Effet omis multiplié par δ.",
+     "latex": "\\beta_2\\,\\delta = 0{,}5 \\times 0{,}225 = 0{,}1125"
+    },
+    {
+     "title": "Limite",
+     "detail": "On ajoute le biais à la vraie pente.",
+     "latex": "\\text{plim}\\,\\tilde\\beta_1 = 1 + 0{,}1125 = 1{,}1125"
+    }
+   ],
+   "answer": "La pente tend vers 1,1125 : le bêta de marché est surestimé de 11 %",
+   "trap": "Écrire δ = ρ (en oubliant σ₂/σ₁), ou σ₁/σ₂ : δ est une pente de régression de x₂ sur x₁."
+  },
+  {
+   "id": "quant-m03-calc6",
+   "category": "Variables instrumentales",
+   "title": "Estimateur VI et force de l'instrument",
+   "prompt": "À partir de covariances empiriques, calcule l'estimateur VI, puis interprète un F de première étape égal à 8.",
+   "inputs": [
+    {
+     "label": "Cov(z, y)",
+     "value": "0,006"
+    },
+    {
+     "label": "Cov(z, x)",
+     "value": "0,012"
+    },
+    {
+     "label": "Cov(x, y) / Var(x)",
+     "value": "0,80 (pente des MCO)"
+    },
+    {
+     "label": "F de première étape",
+     "value": "8"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Estimateur VI",
+     "detail": "Rapport des covariances avec l'instrument.",
+     "latex": "\\hat\\beta_{VI} = \\frac{0{,}006}{0{,}012} = 0{,}5"
+    },
+    {
+     "title": "Comparaison",
+     "detail": "Les MCO donnent 0,80 : si z est valide, l'écart révèle une endogénéité de x.",
+     "latex": "0{,}80 - 0{,}5 = 0{,}30"
+    },
+    {
+     "title": "Force de l'instrument",
+     "detail": "Un F inférieur à 10 signale un instrument faible : l'estimation VI est biaisée vers les MCO et sa loi est mal approchée par une normale.",
+     "latex": "F = 8 < 10"
+    }
+   ],
+   "answer": "β̂_VI = 0,5, mais avec F = 8 l'instrument est faible : prudence sur l'inférence",
+   "trap": "Conclure à la validité de l'instrument parce que le F est « significatif » : la pertinence ne dit rien de l'exogénéité."
+  }
+ ],
+ "formulas": [
+  {
+   "id": "quant-fm-mco",
+   "name": "Estimateur des MCO",
+   "tag": "MCO",
+   "summary": "Coefficients qui minimisent la somme des carrés des résidus.",
+   "latex": "\\hat\\beta = (X^\\top X)^{-1} X^\\top y",
+   "vars": [
+    {
+     "sym": "X",
+     "desc": "Matrice n × p des régresseurs (colonne de 1 incluse)"
+    },
+    {
+     "sym": "y",
+     "desc": "Vecteur des n observations expliquées"
+    },
+    {
+     "sym": "\\hat\\beta",
+     "desc": "Vecteur des p coefficients estimés"
+    }
+   ],
+   "assumptions": [
+    "X de rang plein (pas de colinéarité parfaite)."
+   ],
+   "example": {
+    "given": "Régression simple : S_xy = 13, S_xx = 10, x̄ = 1, ȳ = 2.",
+    "calcLatex": "\\hat\\beta_1 = 13/10 = 1{,}3,\\ \\hat\\beta_0 = 2 - 1{,}3 = 0{,}7",
+    "result": "β̂₁ = 1,3 et β̂₀ = 0,7"
+   },
+   "pitfall": "Inverser X au lieu de X'X : X n'est pas carrée.",
+   "qcmIds": [
+    "quant-m03-q01",
+    "quant-m03-q25"
+   ]
+  },
+  {
+   "id": "quant-fm-var-mco",
+   "name": "Variance des MCO et estimateur de σ²",
+   "tag": "MCO",
+   "summary": "Précision des coefficients sous homoscédasticité.",
+   "latex": "\\operatorname{Var}(\\hat\\beta\\mid X) = \\sigma^2 (X^\\top X)^{-1}, \\qquad \\hat\\sigma^2 = \\frac{\\text{SSR}}{n-k-1}",
+   "vars": [
+    {
+     "sym": "\\sigma^2",
+     "desc": "Variance de l'erreur"
+    },
+    {
+     "sym": "\\text{SSR}",
+     "desc": "Somme des carrés des résidus"
+    },
+    {
+     "sym": "k",
+     "desc": "Nombre de régresseurs hors constante"
+    }
+   ],
+   "assumptions": [
+    "H1 à H4, dont l'homoscédasticité et l'absence d'autocorrélation."
+   ],
+   "example": {
+    "given": "SSR = 1,6 ; n = 5 ; k = 1 ; S_xx = 10.",
+    "calcLatex": "\\hat\\sigma^2 = 1{,}6/3 = 0{,}533,\\ SE = \\sqrt{0{,}533/10} = 0{,}231",
+    "result": "SE(β̂₁) = 0,231"
+   },
+   "pitfall": "Diviser par n : l'estimateur est alors biaisé vers le bas.",
+   "qcmIds": [
+    "quant-m03-q02",
+    "quant-m03-q03"
+   ]
+  },
+  {
+   "id": "quant-fm-r2adj",
+   "name": "R² et R² ajusté",
+   "tag": "Qualité d'ajustement",
+   "summary": "Part de la variance expliquée, pénalisée par le nombre de régresseurs.",
+   "latex": "R^2 = 1 - \\frac{\\text{SSR}}{\\text{SST}}, \\qquad \\bar R^2 = 1 - (1-R^2)\\frac{n-1}{n-k-1}",
+   "vars": [
+    {
+     "sym": "\\text{SST}",
+     "desc": "Somme totale des carrés, Σ (yᵢ − ȳ)²"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre d'observations"
+    }
+   ],
+   "assumptions": [
+    "Modèle avec constante, pour que R² soit compris entre 0 et 1.",
+    "Le R² ajusté, lui, peut être négatif quand le modèle explique très peu."
+   ],
+   "example": {
+    "given": "n = 60, k = 4, R² = 0,30.",
+    "calcLatex": "\\bar R^2 = 1 - 0{,}70 \\times 59/55 = 0{,}249",
+    "result": "R² ajusté = 0,249"
+   },
+   "pitfall": "Comparer des R² de modèles dont la variable expliquée diffère (par exemple rendements contre log-prix).",
+   "qcmIds": [
+    "quant-m03-q06"
+   ]
+  },
+  {
+   "id": "quant-fm-t",
+   "name": "Statistique de Student",
+   "tag": "Inférence",
+   "summary": "Distance entre l'estimation et la valeur testée, en erreurs-types.",
+   "latex": "t_j = \\frac{\\hat\\beta_j - b_j}{SE(\\hat\\beta_j)} \\sim t_{n-k-1}",
+   "vars": [
+    {
+     "sym": "b_j",
+     "desc": "Valeur sous H₀"
+    },
+    {
+     "sym": "SE(\\hat\\beta_j)",
+     "desc": "Erreur-type du coefficient"
+    }
+   ],
+   "assumptions": [
+    "Loi de Student exacte sous H1 à H5 (normalité des erreurs comprise).",
+    "Sans normalité : loi normale asymptotique, sous H1 à H4 avec l'erreur-type classique.",
+    "Avec hétéroscédasticité : remplacer l'erreur-type par une erreur-type robuste (HC), la loi normale restant asymptotique."
+   ],
+   "example": {
+    "given": "β̂ = 1,3, SE = 0,231, H₀ : β = 1.",
+    "calcLatex": "t = (1{,}3-1)/0{,}231 = 1{,}30",
+    "result": "t = 1,30 : non-rejet à 5 % (seuil 3,18 avec 3 ddl)"
+   },
+   "pitfall": "Tester par réflexe β = 0 alors que la question économique porte sur β = 1.",
+   "qcmIds": [
+    "quant-m03-q04",
+    "quant-m03-q05"
+   ]
+  },
+  {
+   "id": "quant-fm-f",
+   "name": "Test de Fisher de restrictions jointes",
+   "tag": "Inférence",
+   "summary": "Teste q restrictions à la fois.",
+   "latex": "F = \\frac{(R^2_u - R^2_r)/q}{(1-R^2_u)/(n-k-1)} \\sim F_{q,\\,n-k-1}",
+   "vars": [
+    {
+     "sym": "R^2_u, R^2_r",
+     "desc": "R² du modèle non contraint et du modèle contraint"
+    },
+    {
+     "sym": "q",
+     "desc": "Nombre de restrictions"
+    },
+    {
+     "sym": "k",
+     "desc": "Régresseurs du modèle non contraint"
+    }
+   ],
+   "assumptions": [
+    "Modèles emboîtés : même variable expliquée, mêmes observations, le contraint obtenu en imposant les q restrictions.",
+    "Loi F exacte sous H1 à H5 (normalité comprise) ; sans normalité, qF suit asymptotiquement un χ²_q.",
+    "Homoscédasticité ; sinon, test de Wald robuste."
+   ],
+   "example": {
+    "given": "R²_u = 0,62 ; R²_r = 0,55 ; q = 2 ; n − k − 1 = 116.",
+    "calcLatex": "F = \\frac{0{,}035}{0{,}38/116} = 10{,}68",
+    "result": "F = 10,68 > 3,07 : rejet"
+   },
+   "pitfall": "Utiliser cette forme en R² avec des erreurs-types robustes : elle suppose l'homoscédasticité.",
+   "qcmIds": [
+    "quant-m03-q24"
+   ]
+  },
+  {
+   "id": "quant-fm-white",
+   "name": "Erreurs-types robustes de White (HC0, HC1)",
+   "tag": "Hétéroscédasticité",
+   "summary": "Variance valable sans supposer une variance constante des erreurs.",
+   "latex": "\\hat V_{HC0} = (X^\\top X)^{-1}\\Big(\\sum_{i=1}^n \\hat u_i^2\\, x_i x_i^\\top\\Big)(X^\\top X)^{-1}, \\qquad \\hat V_{HC1} = \\frac{n}{n-p}\\hat V_{HC0}",
+   "vars": [
+    {
+     "sym": "\\hat u_i",
+     "desc": "Résidu de l'observation i"
+    },
+    {
+     "sym": "x_i",
+     "desc": "Ligne i de X (vecteur colonne de taille p)"
+    },
+    {
+     "sym": "p",
+     "desc": "Nombre de paramètres, k + 1"
+    }
+   ],
+   "assumptions": [
+    "Observations indépendantes ; exogénéité E[u | X] = 0.",
+    "Moments finis (quatrièmes moments des régresseurs et des erreurs) ; validité asymptotique."
+   ],
+   "example": {
+    "given": "Σ(x − x̄)²û² = 2,56 ; S_xx = 10 ; n = 5.",
+    "calcLatex": "SE_{HC0} = \\sqrt{2{,}56/100} = 0{,}160,\\ SE_{HC1} = 0{,}160\\sqrt{5/3} = 0{,}207",
+    "result": "SE_HC1 = 0,207"
+   },
+   "pitfall": "Croire que HC corrige le biais des coefficients : il ne corrige que leur erreur-type.",
+   "qcmIds": [
+    "quant-m03-q07",
+    "quant-m03-q08",
+    "quant-m03-q09"
+   ]
+  },
+  {
+   "id": "quant-fm-nw",
+   "name": "Newey-West (HAC)",
+   "tag": "Autocorrélation",
+   "summary": "Variance robuste à l'hétéroscédasticité et à l'autocorrélation.",
+   "latex": "\\hat S = \\hat\\Gamma_0 + \\sum_{l=1}^{L}\\Big(1-\\frac{l}{L+1}\\Big)(\\hat\\Gamma_l + \\hat\\Gamma_l^\\top),\\quad \\hat\\Gamma_l = \\sum_{t=l+1}^{T}\\hat u_t\\hat u_{t-l}\\,x_t x_{t-l}^\\top",
+   "vars": [
+    {
+     "sym": "L",
+     "desc": "Nombre de retards"
+    },
+    {
+     "sym": "\\hat\\Gamma_l",
+     "desc": "Autocovariance empirique d'ordre l des scores"
+    },
+    {
+     "sym": "\\hat V",
+     "desc": "Variance finale : (X'X)⁻¹ Ŝ (X'X)⁻¹"
+    }
+   ],
+   "assumptions": [
+    "Stationnarité, dépendance faible, exogénéité contemporaine."
+   ],
+   "example": {
+    "given": "L = 4.",
+    "calcLatex": "w_l = 1 - l/5:\\ 0{,}8;\\ 0{,}6;\\ 0{,}4;\\ 0{,}2",
+    "result": "Poids de Bartlett décroissants"
+   },
+   "pitfall": "Prendre L trop petit avec des rendements chevauchants : il faut au moins h − 1 retards.",
+   "qcmIds": [
+    "quant-m03-q11",
+    "quant-m03-q12"
+   ]
+  },
+  {
+   "id": "quant-fm-dw",
+   "name": "Statistique de Durbin-Watson",
+   "tag": "Autocorrélation",
+   "summary": "Détecte une autocorrélation d'ordre 1 des résidus.",
+   "latex": "DW = \\frac{\\sum_{t=2}^{T}(\\hat u_t-\\hat u_{t-1})^2}{\\sum_{t=1}^{T}\\hat u_t^2} \\approx 2(1-\\hat\\rho)",
+   "vars": [
+    {
+     "sym": "\\hat\\rho",
+     "desc": "Autocorrélation d'ordre 1 des résidus"
+    }
+   ],
+   "assumptions": [
+    "Régresseurs strictement exogènes : pas de variable expliquée retardée parmi eux.",
+    "Les tables de Durbin-Watson supposent un modèle avec constante, des erreurs normales et une alternative AR(1)."
+   ],
+   "example": {
+    "given": "ρ̂ = 0,6.",
+    "calcLatex": "DW \\approx 2(1-0{,}6) = 0{,}8",
+    "result": "DW ≈ 0,8 : autocorrélation positive marquée"
+   },
+   "pitfall": "L'utiliser avec y retardé parmi les régresseurs : préfère le test de Breusch-Godfrey.",
+   "qcmIds": [
+    "quant-m03-q10"
+   ]
+  },
+  {
+   "id": "quant-fm-ovb",
+   "name": "Biais de variable omise",
+   "tag": "Endogénéité",
+   "summary": "Limite de la pente quand on oublie une variable pertinente et corrélée.",
+   "latex": "\\text{plim}\\,\\tilde\\beta_1 = \\beta_1 + \\beta_2\\,\\frac{\\operatorname{Cov}(x_1,x_2)}{\\operatorname{Var}(x_1)}",
+   "vars": [
+    {
+     "sym": "\\beta_2",
+     "desc": "Effet de la variable omise"
+    },
+    {
+     "sym": "\\tilde\\beta_1",
+     "desc": "Pente de la régression courte"
+    }
+   ],
+   "assumptions": [
+    "Vrai modèle à deux régresseurs : y = β₀ + β₁x₁ + β₂x₂ + u.",
+    "Exogénéité dans le vrai modèle : E[u | x₁, x₂] = 0 (x₁ et x₂ non corrélés à u)."
+   ],
+   "example": {
+    "given": "β₁ = 1 ; β₂ = 0,5 ; ρ = 0,3 ; σ₁ = 4 % ; σ₂ = 3 %.",
+    "calcLatex": "1 + 0{,}5 \\times 0{,}3 \\times 3/4 = 1{,}1125",
+    "result": "plim β̃₁ = 1,1125"
+   },
+   "pitfall": "Penser qu'un échantillon plus grand réduit le biais : il converge vers une mauvaise valeur.",
+   "qcmIds": [
+    "quant-m03-q13",
+    "quant-m03-q14"
+   ]
+  },
+  {
+   "id": "quant-fm-attenuation",
+   "name": "Biais d'atténuation (erreur de mesure)",
+   "tag": "Endogénéité",
+   "summary": "Une erreur de mesure classique sur x tire la pente vers 0.",
+   "latex": "\\text{plim}\\,\\hat\\beta = \\beta\\,\\frac{\\sigma^2_{x^*}}{\\sigma^2_{x^*}+\\sigma^2_\\eta}",
+   "vars": [
+    {
+     "sym": "\\sigma^2_{x^*}",
+     "desc": "Variance du vrai régresseur"
+    },
+    {
+     "sym": "\\sigma^2_\\eta",
+     "desc": "Variance de l'erreur de mesure"
+    }
+   ],
+   "assumptions": [
+    "Erreur de mesure de moyenne nulle, indépendante de x* et de u."
+   ],
+   "example": {
+    "given": "Fiabilité σ²_x*/(σ²_x* + σ²_η) = 0,8 ; β = 1,5.",
+    "calcLatex": "0{,}8 \\times 1{,}5 = 1{,}2",
+    "result": "La pente tend vers 1,2"
+   },
+   "pitfall": "Croire qu'une erreur de mesure sur y biaise la pente : elle ne fait qu'augmenter la variance.",
+   "qcmIds": [
+    "quant-m03-q15",
+    "quant-m03-q16"
+   ]
+  },
+  {
+   "id": "quant-fm-vi",
+   "name": "Variables instrumentales et 2SLS",
+   "tag": "Identification",
+   "summary": "Estimateur convergent malgré l'endogénéité, si l'instrument est valide.",
+   "latex": "\\hat\\beta_{VI} = \\frac{\\widehat{\\operatorname{Cov}}(z,y)}{\\widehat{\\operatorname{Cov}}(z,x)}, \\qquad \\hat\\beta_{2SLS} = (X^\\top P_Z X)^{-1}X^\\top P_Z\\, y",
+   "vars": [
+    {
+     "sym": "z, Z",
+     "desc": "Instrument(s)"
+    },
+    {
+     "sym": "P_Z",
+     "desc": "Projecteur Z(Z'Z)⁻¹Z'"
+    }
+   ],
+   "assumptions": [
+    "Pertinence : Cov(z, x) ≠ 0.",
+    "Exogénéité : Cov(z, u) = 0."
+   ],
+   "example": {
+    "given": "Cov(z, y) = 0,006 ; Cov(z, x) = 0,012.",
+    "calcLatex": "\\hat\\beta_{VI} = 0{,}006/0{,}012 = 0{,}5",
+    "result": "β̂_VI = 0,5"
+   },
+   "pitfall": "Calculer les erreurs-types à partir d'une seconde étape faite à la main : elles sont fausses.",
+   "qcmIds": [
+    "quant-m03-q17",
+    "quant-m03-q18",
+    "quant-m03-q19"
+   ]
+  },
+  {
+   "id": "quant-fm-fe",
+   "name": "Effets fixes (transformation within)",
+   "tag": "Panel",
+   "summary": "Élimine toute hétérogénéité individuelle constante dans le temps.",
+   "latex": "y_{it} - \\bar y_i = (x_{it} - \\bar x_i)^\\top\\beta + (u_{it} - \\bar u_i)",
+   "vars": [
+    {
+     "sym": "\\bar y_i",
+     "desc": "Moyenne temporelle de l'individu i"
+    },
+    {
+     "sym": "a_i",
+     "desc": "Effet individuel, éliminé par la transformation"
+    }
+   ],
+   "assumptions": [
+    "Exogénéité stricte conditionnelle à a_i."
+   ],
+   "example": {
+    "given": "ROA de A : 5 ; 6 ; 7 ; 6 (%).",
+    "calcLatex": "\\bar y_A = 6 \\Rightarrow \\ddot y_A = (-1, 0, 1, 0)",
+    "result": "Écarts intra : −1 ; 0 ; 1 ; 0"
+   },
+   "pitfall": "Inclure une variable constante dans le temps : son coefficient n'est pas identifié.",
+   "qcmIds": [
+    "quant-m03-q20",
+    "quant-m03-q21"
+   ]
+  },
+  {
+   "id": "quant-fm-cluster",
+   "name": "Erreurs-types clusterisées",
+   "tag": "Panel",
+   "summary": "Variance robuste à toute corrélation au sein d'un groupe.",
+   "latex": "\\hat V_{CL} = (X^\\top X)^{-1}\\Big(\\sum_{g=1}^{G} X_g^\\top \\hat u_g \\hat u_g^\\top X_g\\Big)(X^\\top X)^{-1}",
+   "vars": [
+    {
+     "sym": "G",
+     "desc": "Nombre de clusters"
+    },
+    {
+     "sym": "X_g, \\hat u_g",
+     "desc": "Lignes de X et résidus du cluster g"
+    }
+   ],
+   "assumptions": [
+    "Clusters indépendants entre eux ; G suffisamment grand."
+   ],
+   "example": {
+    "given": "Facteur de Moulton : m = 20, ρ_x = 0,5, ρ_u = 0,3.",
+    "calcLatex": "1 + 19 \\times 0{,}5 \\times 0{,}3 = 3{,}85,\\ \\sqrt{3{,}85} = 1{,}96",
+    "result": "Erreur-type naïve à multiplier par ≈ 1,96"
+   },
+   "pitfall": "Clusteriser sur une dimension qui compte très peu de groupes (par exemple 10 années).",
+   "qcmIds": [
+    "quant-m03-q22",
+    "quant-m03-q23"
+   ]
+  }
+ ],
+ "qcm": [
+  {
+   "id": "quant-m03-q01",
+   "num": false,
+   "topicSub": "MCO",
+   "q": "Les MCO choisissent β̂ de façon à :",
+   "o": [
+    "minimiser la somme des carrés des résidus",
+    "minimiser la somme des valeurs absolues des résidus",
+    "maximiser le R² ajusté parmi tous les modèles possibles",
+    "rendre les résidus normalement distribués"
+   ],
+   "a": 0,
+   "e": "Par définition, β̂ = argmin Σ (yᵢ − xᵢ'b)².",
+   "oe": [
+    "",
+    "Cela définit la régression médiane (LAD), plus robuste aux points aberrants.",
+    "Les MCO estiment un modèle donné ; ils ne choisissent pas les variables.",
+    "La forme de la loi des résidus n'entre pas dans le critère."
+   ]
+  },
+  {
+   "id": "quant-m03-q02",
+   "num": false,
+   "topicSub": "Gauss-Markov",
+   "q": "Laquelle de ces hypothèses n'est PAS nécessaire pour que les MCO soient sans biais ?",
+   "o": [
+    "L'homoscédasticité des erreurs",
+    "E[u | X] = 0",
+    "X de rang plein",
+    "La linéarité en les paramètres"
+   ],
+   "a": 0,
+   "e": "L'absence de biais n'utilise que la linéarité, le rang plein et l'exogénéité stricte. L'homoscédasticité ne sert qu'à la formule de variance.",
+   "oe": [
+    "",
+    "Sans elle, β̂ est biaisé : c'est l'hypothèse centrale.",
+    "Sans rang plein, β̂ n'est pas défini.",
+    "Sans modèle linéaire, il n'y a pas de β à estimer."
+   ]
+  },
+  {
+   "id": "quant-m03-q03",
+   "num": false,
+   "topicSub": "Gauss-Markov",
+   "q": "Sous les hypothèses de Gauss-Markov (sans normalité), les MCO sont :",
+   "o": [
+    "le meilleur estimateur linéaire sans biais",
+    "le meilleur de tous les estimateurs, linéaires ou non",
+    "sans biais même si E[u | X] ≠ 0",
+    "exactement gaussiens en petit échantillon"
+   ],
+   "a": 0,
+   "e": "Gauss-Markov : variance minimale parmi les estimateurs linéaires sans biais (BLUE).",
+   "oe": [
+    "",
+    "Ce résultat plus fort exige en plus la normalité des erreurs.",
+    "L'exogénéité est indispensable à l'absence de biais.",
+    "La loi exacte gaussienne exige l'hypothèse de normalité H5."
+   ]
+  },
+  {
+   "id": "quant-m03-q04",
+   "num": true,
+   "topicSub": "Inférence",
+   "q": "β̂ = 0,9 avec une erreur-type de 0,3. Quelle est la statistique t de H₀ : β = 0 ?",
+   "o": [
+    "3,0",
+    "0,27",
+    "0,33",
+    "2,7"
+   ],
+   "a": 0,
+   "e": "t = 0,9 / 0,3 = 3.",
+   "oe": [
+    "",
+    "C'est le produit 0,9 × 0,3, pas le rapport.",
+    "C'est l'inverse du bon rapport : 0,3 / 0,9.",
+    "Aucun calcul standard ne donne 2,7 ici."
+   ]
+  },
+  {
+   "id": "quant-m03-q05",
+   "num": false,
+   "topicSub": "Inférence",
+   "q": "Une valeur p de 0,03 signifie que :",
+   "o": [
+    "si H₀ est vraie, on a 3 % de chances d'observer une statistique au moins aussi extrême",
+    "H₀ a 3 % de chances d'être vraie",
+    "l'effet a 97 % de chances d'être réel",
+    "l'effet est économiquement important"
+   ],
+   "a": 0,
+   "e": "La valeur p se calcule en supposant H₀ vraie : ce n'est pas une probabilité sur H₀.",
+   "oe": [
+    "",
+    "Erreur d'interprétation classique : on ne calcule pas P(H₀ | données) ainsi.",
+    "Même confusion, formulée à l'envers.",
+    "Significativité statistique et importance économique sont différentes."
+   ]
+  },
+  {
+   "id": "quant-m03-q06",
+   "num": true,
+   "topicSub": "R²",
+   "q": "n = 60, k = 4 régresseurs, R² = 0,30. Le R² ajusté vaut environ :",
+   "o": [
+    "0,249",
+    "0,300",
+    "0,263",
+    "0,236"
+   ],
+   "a": 0,
+   "e": "1 − 0,70 × 59/55 = 0,249.",
+   "oe": [
+    "",
+    "C'est le R² non ajusté.",
+    "Résultat obtenu avec n − k = 56 au dénominateur au lieu de n − k − 1 = 55.",
+    "Valeur sans justification : revois la formule (1 − R²)(n − 1)/(n − k − 1)."
+   ]
+  },
+  {
+   "id": "quant-m03-q07",
+   "num": false,
+   "topicSub": "Hétéroscédasticité",
+   "q": "En présence d'hétéroscédasticité (et sous E[u | X] = 0), les MCO :",
+   "o": [
+    "restent sans biais, mais leurs erreurs-types classiques sont fausses",
+    "deviennent biaisés",
+    "deviennent plus efficaces que les moindres carrés pondérés",
+    "ont un R² nécessairement plus faible"
+   ],
+   "a": 0,
+   "e": "L'hétéroscédasticité touche la variance, pas l'espérance de β̂.",
+   "oe": [
+    "",
+    "Le biais vient de l'endogénéité, pas de l'hétéroscédasticité.",
+    "C'est l'inverse : les MCO perdent la propriété BLUE au profit des moindres carrés pondérés bien spécifiés.",
+    "Le R² n'a pas de lien mécanique avec l'hétéroscédasticité."
+   ]
+  },
+  {
+   "id": "quant-m03-q08",
+   "num": false,
+   "topicSub": "Hétéroscédasticité",
+   "q": "Par rapport aux erreurs-types classiques, les erreurs-types robustes de White :",
+   "o": [
+    "peuvent être plus grandes ou plus petites",
+    "sont toujours plus grandes",
+    "sont toujours plus petites",
+    "sont identiques en grand échantillon, quelles que soient les données"
+   ],
+   "a": 0,
+   "e": "Tout dépend du lien entre la variance des erreurs et les régresseurs. Dans l'exemple du cours : 0,207 en robuste contre 0,231 en classique.",
+   "oe": [
+    "",
+    "Contre-exemple dans le cours : 0,207 < 0,231.",
+    "Avec une variance qui croît en |x| (exercice Python 1), elles sont plus grandes.",
+    "Elles ne coïncident asymptotiquement que sous homoscédasticité."
+   ]
+  },
+  {
+   "id": "quant-m03-q09",
+   "num": false,
+   "topicSub": "Hétéroscédasticité",
+   "q": "Le test de Breusch-Pagan consiste à régresser :",
+   "o": [
+    "les résidus au carré sur les régresseurs",
+    "les résidus sur les résidus retardés",
+    "y sur les résidus",
+    "chaque régresseur sur les autres"
+   ],
+   "a": 0,
+   "e": "Si la variance dépend des régresseurs, û² est expliqué par eux. LM = nR² ~ χ²_k.",
+   "oe": [
+    "",
+    "C'est l'idée des tests d'autocorrélation (Breusch-Godfrey).",
+    "Cette régression n'a pas de sens diagnostique.",
+    "Cela mesure la multicolinéarité (facteur d'inflation de la variance)."
+   ]
+  },
+  {
+   "id": "quant-m03-q10",
+   "num": true,
+   "topicSub": "Autocorrélation",
+   "q": "Une statistique de Durbin-Watson de 0,8 suggère :",
+   "o": [
+    "une autocorrélation positive d'environ 0,6",
+    "une autocorrélation négative d'environ −0,6",
+    "une autocorrélation positive d'environ 0,4",
+    "l'absence d'autocorrélation"
+   ],
+   "a": 0,
+   "e": "DW ≈ 2(1 − ρ̂), donc ρ̂ ≈ 1 − 0,8/2 = 0,6.",
+   "oe": [
+    "",
+    "Une autocorrélation négative donnerait DW > 2.",
+    "ρ̂ = 0,4 correspondrait à DW ≈ 1,2.",
+    "L'absence d'autocorrélation correspond à DW ≈ 2."
+   ]
+  },
+  {
+   "id": "quant-m03-q11",
+   "num": false,
+   "topicSub": "Autocorrélation",
+   "q": "Tu régresses chaque mois le rendement des 12 mois suivants sur un signal. Quelles erreurs-types choisir ?",
+   "o": [
+    "Newey-West avec au moins 11 retards",
+    "White (HC1)",
+    "Clusterisées par entreprise",
+    "Aucune correction : les MCO sont sans biais"
+   ],
+   "a": 0,
+   "e": "Le chevauchement crée une dépendance mécanique jusqu'au retard 11.",
+   "oe": [
+    "",
+    "White ignore l'autocorrélation.",
+    "Il n'y a ici qu'une série temporelle, pas de dimension entreprise.",
+    "L'absence de biais ne rend pas les erreurs-types correctes."
+   ]
+  },
+  {
+   "id": "quant-m03-q12",
+   "num": true,
+   "topicSub": "Autocorrélation",
+   "q": "Newey-West avec L = 4 : quel poids reçoit l'autocovariance de retard 1 ?",
+   "o": [
+    "0,8",
+    "0,75",
+    "0,25",
+    "1"
+   ],
+   "a": 0,
+   "e": "w_l = 1 − l/(L + 1) = 1 − 1/5 = 0,8.",
+   "oe": [
+    "",
+    "Résultat de 1 − 1/L : le dénominateur est L + 1.",
+    "Résultat de l/L : la formule est décroissante en l.",
+    "Seule l'autocovariance de retard 0 a un poids de 1."
+   ]
+  },
+  {
+   "id": "quant-m03-q13",
+   "num": false,
+   "topicSub": "Endogénéité",
+   "q": "La variable omise a un effet positif sur y et est négativement corrélée à x₁. La pente de la régression courte :",
+   "o": [
+    "sous-estime β₁",
+    "surestime β₁",
+    "est sans biais",
+    "a un biais de signe indéterminé"
+   ],
+   "a": 0,
+   "e": "Biais = β₂ δ, avec β₂ > 0 et δ < 0 : le biais est négatif.",
+   "oe": [
+    "",
+    "Il faudrait des signes identiques.",
+    "Il faudrait β₂ = 0 ou une corrélation nulle.",
+    "Les deux signes sont connus, donc le produit aussi."
+   ]
+  },
+  {
+   "id": "quant-m03-q14",
+   "num": true,
+   "topicSub": "Endogénéité",
+   "q": "Vrai modèle : β₁ = 1, β₂ = 0,5, Corr(x₁, x₂) = 0,3, σ₁ = 4 %, σ₂ = 3 %. Vers quoi tend la pente de y sur x₁ seul ?",
+   "o": [
+    "1,1125",
+    "1,15",
+    "1,20",
+    "1,0"
+   ],
+   "a": 0,
+   "e": "δ = 0,3 × 3/4 = 0,225 ; 1 + 0,5 × 0,225 = 1,1125.",
+   "oe": [
+    "",
+    "On a pris δ = ρ = 0,3 en oubliant le rapport σ₂/σ₁.",
+    "On a pris δ = ρ σ₁/σ₂ = 0,4 : le rapport est inversé.",
+    "C'est la vraie valeur ; la régression courte est biaisée."
+   ]
+  },
+  {
+   "id": "quant-m03-q15",
+   "num": false,
+   "topicSub": "Endogénéité",
+   "q": "Une erreur de mesure classique sur la variable expliquée y seulement :",
+   "o": [
+    "ne biaise pas la pente, mais la rend moins précise",
+    "biaise la pente vers zéro",
+    "biaise la pente vers le haut",
+    "rend la régression impossible à estimer"
+   ],
+   "a": 0,
+   "e": "Le bruit s'ajoute à l'erreur u, qui reste non corrélée à x.",
+   "oe": [
+    "",
+    "L'atténuation concerne une erreur sur x, pas sur y.",
+    "Aucun mécanisme ne crée un biais positif ici.",
+    "La régression s'estime normalement."
+   ]
+  },
+  {
+   "id": "quant-m03-q16",
+   "num": true,
+   "topicSub": "Endogénéité",
+   "q": "On mesure x avec une erreur classique. 75 % de la variance de x observé est du vrai signal ; la vraie pente vaut 2. La pente des MCO tend vers :",
+   "o": [
+    "1,5",
+    "2,0",
+    "2,67",
+    "0,5"
+   ],
+   "a": 0,
+   "e": "Biais d'atténuation : 0,75 × 2 = 1,5.",
+   "oe": [
+    "",
+    "Ce serait vrai sans erreur de mesure.",
+    "On a divisé par 0,75 au lieu de multiplier.",
+    "On a multiplié par 0,25, la part du bruit."
+   ]
+  },
+  {
+   "id": "quant-m03-q17",
+   "num": false,
+   "topicSub": "Variables instrumentales",
+   "q": "Un instrument z valide doit satisfaire :",
+   "o": [
+    "Cov(z, x) ≠ 0 et Cov(z, u) = 0",
+    "Cov(z, x) = 0 et Cov(z, u) ≠ 0",
+    "Cov(z, y) = 0",
+    "Corr(z, x) = 1"
+   ],
+   "a": 0,
+   "e": "Pertinence et exogénéité (restriction d'exclusion).",
+   "oe": [
+    "",
+    "C'est exactement l'inverse.",
+    "z doit affecter y, mais seulement à travers x.",
+    "Un instrument parfaitement corrélé à x serait aussi endogène que x."
+   ]
+  },
+  {
+   "id": "quant-m03-q18",
+   "num": true,
+   "topicSub": "Variables instrumentales",
+   "q": "Cov(z, y) = 0,006 et Cov(z, x) = 0,012. L'estimateur VI vaut :",
+   "o": [
+    "0,5",
+    "2",
+    "0,000072",
+    "0,006"
+   ],
+   "a": 0,
+   "e": "β̂_VI = Cov(z, y)/Cov(z, x) = 0,5.",
+   "oe": [
+    "",
+    "Le rapport est inversé.",
+    "C'est le produit des deux covariances.",
+    "C'est seulement le numérateur."
+   ]
+  },
+  {
+   "id": "quant-m03-q19",
+   "num": false,
+   "topicSub": "Variables instrumentales",
+   "q": "F de première étape égal à 3. Qu'en conclure ?",
+   "o": [
+    "L'instrument est faible : l'estimation VI est fragile et biaisée vers les MCO",
+    "L'instrument est exogène",
+    "La VI est sans biais en petit échantillon",
+    "On peut ignorer le problème avec des erreurs-types robustes"
+   ],
+   "a": 0,
+   "e": "Un F bien inférieur à 10 signale un instrument faible ; l'inférence usuelle n'est plus fiable.",
+   "oe": [
+    "",
+    "Le F mesure la pertinence, pas l'exogénéité.",
+    "La VI n'est jamais sans biais en échantillon fini, et le biais s'aggrave avec un instrument faible.",
+    "Les erreurs-types robustes ne traitent pas les instruments faibles."
+   ]
+  },
+  {
+   "id": "quant-m03-q20",
+   "num": false,
+   "topicSub": "Panel",
+   "q": "Avec des effets fixes entreprise, quelle variable a un coefficient non identifié ?",
+   "o": [
+    "Le pays du siège, constant dans le temps",
+    "Le levier, qui varie chaque année",
+    "La taille, mesurée chaque année",
+    "Le taux d'intérêt payé, qui varie"
+   ],
+   "a": 0,
+   "e": "La transformation within annule toute variable constante dans le temps.",
+   "oe": [
+    "",
+    "Le levier varie dans le temps : il reste identifié.",
+    "La taille varie d'une année à l'autre.",
+    "Le taux payé varie dans le temps."
+   ]
+  },
+  {
+   "id": "quant-m03-q21",
+   "num": false,
+   "topicSub": "Panel",
+   "q": "Le test de Hausman rejette nettement H₀. Que privilégier ?",
+   "o": [
+    "Les effets fixes",
+    "Les effets aléatoires",
+    "Les MCO empilés",
+    "Abandonner le panel"
+   ],
+   "a": 0,
+   "e": "Le rejet indique que les effets individuels sont corrélés aux régresseurs : les effets aléatoires sont alors non convergents.",
+   "oe": [
+    "",
+    "C'est l'estimateur que le rejet disqualifie.",
+    "Les MCO empilés souffrent du même biais que les effets aléatoires.",
+    "Le panel reste utile, justement avec des effets fixes."
+   ]
+  },
+  {
+   "id": "quant-m03-q22",
+   "num": false,
+   "topicSub": "Inférence robuste",
+   "q": "Panel actions × mois avec un effet entreprise persistant dans les résidus. Quelles erreurs-types ?",
+   "o": [
+    "Clusterisées par entreprise",
+    "White (HC1)",
+    "Classiques",
+    "Clusterisées par mois uniquement"
+   ],
+   "a": 0,
+   "e": "La corrélation intra-entreprise dans le temps impose de regrouper par entreprise.",
+   "oe": [
+    "",
+    "White suppose l'indépendance entre observations.",
+    "Les erreurs-types classiques supposent en plus l'homoscédasticité.",
+    "Regrouper par mois traite l'effet temps, pas l'effet entreprise."
+   ]
+  },
+  {
+   "id": "quant-m03-q23",
+   "num": false,
+   "topicSub": "Inférence robuste",
+   "q": "La méthode de Fama-MacBeth est robuste à :",
+   "o": [
+    "la corrélation entre entreprises à une même date",
+    "un effet entreprise persistant dans le temps",
+    "l'erreur de mesure des bêtas estimés",
+    "toute forme de dépendance"
+   ],
+   "a": 0,
+   "e": "Chaque date donne une estimation indépendante si les dates sont indépendantes. Un effet entreprise persistant rend les λ̂_t autocorrélés.",
+   "oe": [
+    "",
+    "C'est précisément sa faiblesse.",
+    "Il faut alors une correction spécifique (Shanken).",
+    "Aucune méthode n'est robuste à tout."
+   ]
+  },
+  {
+   "id": "quant-m03-q24",
+   "num": true,
+   "topicSub": "Inférence",
+   "q": "Test F sur 120 mois : R² contraint 0,55, non contraint 0,62, q = 2, k = 3. La statistique F vaut environ :",
+   "o": [
+    "10,7",
+    "0,07",
+    "5,3",
+    "21,4"
+   ],
+   "a": 0,
+   "e": "F = (0,07/2) / (0,38/116) = 10,68.",
+   "oe": [
+    "",
+    "C'est seulement l'écart de R².",
+    "Résultat obtenu en divisant l'écart de R² par 4 au lieu de 2.",
+    "On a oublié de diviser l'écart de R² par q = 2."
+   ]
+  },
+  {
+   "id": "quant-m03-q25",
+   "num": false,
+   "topicSub": "MCO",
+   "q": "Deux régresseurs très corrélés (corrélation 0,95), sans corrélation parfaite. Conséquence pour les MCO ?",
+   "o": [
+    "Coefficients sans biais mais erreurs-types élevées",
+    "Coefficients biaisés",
+    "Estimation impossible",
+    "R² nécessairement faible"
+   ],
+   "a": 0,
+   "e": "La multicolinéarité imparfaite ne viole aucune hypothèse de Gauss-Markov ; elle réduit la variation propre de chaque régresseur.",
+   "oe": [
+    "",
+    "Aucune hypothèse d'absence de biais n'est violée.",
+    "Seule la colinéarité parfaite empêche l'inversion de X'X.",
+    "Le R² peut être élevé même si chaque coefficient est imprécis."
+   ]
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "quant-m03-fc01",
+   "question": "Formule matricielle des MCO ?",
+   "expectation": "Une formule",
+   "clues": [
+    "Annuler le gradient de la somme des carrés"
+   ],
+   "bullets": [
+    {
+     "text": "β̂ = (X'X)⁻¹X'y",
+     "depth": 0
+    },
+    {
+     "text": "Issue des équations normales X'X β̂ = X'y",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc02",
+   "question": "Les 4 hypothèses de Gauss-Markov ?",
+   "expectation": "Quatre hypothèses",
+   "clues": [
+    "Linéarité, rang, exogénéité, variance"
+   ],
+   "bullets": [
+    {
+     "text": "Linéarité en les paramètres",
+     "depth": 0
+    },
+    {
+     "text": "Rang plein de X",
+     "depth": 0
+    },
+    {
+     "text": "Exogénéité stricte E[u | X] = 0",
+     "depth": 0
+    },
+    {
+     "text": "Homoscédasticité et absence d'autocorrélation",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc03",
+   "question": "Que signifie BLUE ?",
+   "expectation": "Définition",
+   "clues": [
+    "Best Linear Unbiased Estimator"
+   ],
+   "bullets": [
+    {
+     "text": "Variance minimale parmi les estimateurs linéaires sans biais",
+     "depth": 0
+    },
+    {
+     "text": "Sous les hypothèses de Gauss-Markov ; la normalité n'est pas requise",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc04",
+   "question": "Pourquoi diviser SSR par n − k − 1 ?",
+   "expectation": "Une justification",
+   "clues": [
+    "Degrés de liberté"
+   ],
+   "bullets": [
+    {
+     "text": "On estime k + 1 paramètres : les résidus vérifient k + 1 contraintes",
+     "depth": 0
+    },
+    {
+     "text": "Ce dénominateur rend σ̂² sans biais",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc05",
+   "question": "Conséquences de l'hétéroscédasticité sur les MCO ?",
+   "expectation": "Deux effets",
+   "clues": [
+    "Biais ? Variance ?"
+   ],
+   "bullets": [
+    {
+     "text": "β̂ reste sans biais et convergent",
+     "depth": 0
+    },
+    {
+     "text": "Les erreurs-types classiques sont fausses, et les MCO ne sont plus BLUE",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc06",
+   "question": "Forme « sandwich » de White ?",
+   "expectation": "Une formule",
+   "clues": [
+    "Pain, viande, pain"
+   ],
+   "bullets": [
+    {
+     "text": "(X'X)⁻¹ (Σ ûᵢ² xᵢxᵢ') (X'X)⁻¹",
+     "depth": 0
+    },
+    {
+     "text": "HC1 = HC0 × n/(n − p)",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc07",
+   "question": "Durbin-Watson et ρ̂ ?",
+   "expectation": "Une approximation",
+   "clues": [
+    "Valeur 2 = absence d'autocorrélation"
+   ],
+   "bullets": [
+    {
+     "text": "DW ≈ 2(1 − ρ̂)",
+     "depth": 0
+    },
+    {
+     "text": "DW < 2 : autocorrélation positive ; DW > 2 : négative",
+     "depth": 0
+    },
+    {
+     "text": "Invalide avec y retardé parmi les régresseurs",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc08",
+   "question": "Retards Newey-West pour des rendements chevauchants sur h périodes ?",
+   "expectation": "Un nombre",
+   "clues": [
+    "Combien de périodes partagent deux observations voisines ?"
+   ],
+   "bullets": [
+    {
+     "text": "Au moins h − 1",
+     "depth": 0
+    },
+    {
+     "text": "Poids de Bartlett : 1 − l/(L + 1)",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc09",
+   "question": "Formule du biais de variable omise ?",
+   "expectation": "Une formule et sa lecture",
+   "clues": [
+    "Effet omis × régression auxiliaire"
+   ],
+   "bullets": [
+    {
+     "text": "plim β̃₁ = β₁ + β₂ · Cov(x₁, x₂)/Var(x₁)",
+     "depth": 0
+    },
+    {
+     "text": "Nul si β₂ = 0 ou si x₁ et x₂ ne sont pas corrélés",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc10",
+   "question": "Trois sources d'endogénéité ?",
+   "expectation": "Trois sources",
+   "clues": [
+    "Oubli, bruit, causalité inverse"
+   ],
+   "bullets": [
+    {
+     "text": "Variable omise",
+     "depth": 0
+    },
+    {
+     "text": "Erreur de mesure sur x",
+     "depth": 0
+    },
+    {
+     "text": "Simultanéité ou causalité inverse",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc11",
+   "question": "Erreur de mesure sur x contre erreur sur y ?",
+   "expectation": "Deux cas",
+   "clues": [
+    "Atténuation"
+   ],
+   "bullets": [
+    {
+     "text": "Sur x : pente biaisée vers 0 (facteur de fiabilité)",
+     "depth": 0
+    },
+    {
+     "text": "Sur y : pas de biais, seulement moins de précision",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc12",
+   "question": "Deux conditions d'un instrument valide ?",
+   "expectation": "Deux conditions",
+   "clues": [
+    "L'une se teste, l'autre non"
+   ],
+   "bullets": [
+    {
+     "text": "Pertinence : Cov(z, x) ≠ 0 (F de première étape)",
+     "depth": 0
+    },
+    {
+     "text": "Exogénéité : Cov(z, u) = 0, non testable si le modèle est exactement identifié",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc13",
+   "question": "Seuil d'instrument faible ?",
+   "expectation": "Une règle et sa limite",
+   "clues": [
+    "Staiger-Stock"
+   ],
+   "bullets": [
+    {
+     "text": "Règle de pouce : F de première étape > 10",
+     "depth": 0
+    },
+    {
+     "text": "Seuil minimal : les travaux récents exigent bien plus pour un test t fiable, ou des tests de type Anderson-Rubin",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m03-fc14",
+   "question": "Effets fixes contre effets aléatoires ?",
+   "expectation": "Différence clé",
+   "clues": [
+    "Corrélation entre a_i et x"
+   ],
+   "bullets": [
+    {
+     "text": "Effets fixes : a_i peut être corrélé aux régresseurs (transformation within)",
+     "depth": 0
+    },
+    {
+     "text": "Effets aléatoires : suppose Cov(x, a_i) = 0, plus efficaces",
+     "depth": 0
+    },
+    {
+     "text": "Le test de Hausman arbitre entre les deux",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc15",
+   "question": "Quand clusteriser, et par quoi ?",
+   "expectation": "Une règle",
+   "clues": [
+    "Où est la dépendance ?"
+   ],
+   "bullets": [
+    {
+     "text": "Clusteriser selon la dimension de la corrélation des résidus (entreprise, date, ou les deux)",
+     "depth": 0
+    },
+    {
+     "text": "Il faut assez de clusters (quelques dizaines au moins)",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m03-fc16",
+   "question": "Fama-MacBeth en deux étapes ?",
+   "expectation": "Procédure",
+   "clues": [
+    "Coupe, puis moyenne"
+   ],
+   "bullets": [
+    {
+     "text": "1) Régression en coupe à chaque date → λ̂_t",
+     "depth": 0
+    },
+    {
+     "text": "2) λ̄ = moyenne, SE = écart-type(λ̂_t)/√T",
+     "depth": 0
+    },
+    {
+     "text": "Robuste à l'effet date, pas à un effet entreprise persistant",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  }
+ ],
+ "interview": [
+  {
+   "question": "Un fonds affiche sur 36 mois un bêta de 1,2 et un alpha mensuel de 0,3 % avec un t de 2,1. Votre lecture ?",
+   "expected": [
+    "Le t de 2,1 porte sur l'alpha et H₀ : α = 0. Sur 36 mois, le seuil à 5 % est d'environ 2,03 : c'est limite.",
+    "Vérifier les erreurs-types : volatilité variable (HC) et autocorrélation des rendements (Newey-West), surtout pour des actifs peu liquides aux rendements lissés.",
+    "Vérifier les facteurs omis : un alpha MEDAF peut n'être qu'une exposition aux facteurs taille, valeur ou momentum (biais de variable omise).",
+    "Penser au biais de sélection : on regarde ce fonds parce qu'il a bien performé, et il faut se demander combien de fonds ont été comparés.",
+    "Conclusion nuancée : l'indice est intéressant, la preuve est faible, il faut plus de données ou un test hors échantillon."
+   ],
+   "followups": [
+    "Et si les rendements du fonds avaient une autocorrélation d'ordre 1 de 0,4 ?",
+    "Comment testeriez-vous que le bêta est différent de 1 ?",
+    "Pourquoi un R² de 0,9 ne rassure-t-il pas sur l'alpha ?"
+   ]
+  },
+  {
+   "question": "Qu'est-ce que l'endogénéité ? Donnez un exemple en finance et une façon d'y répondre.",
+   "expected": [
+    "Définition : le régresseur est corrélé à l'erreur, E[u | x] ≠ 0, donc les MCO sont biaisés et non convergents.",
+    "Exemple : l'effet du levier sur la rentabilité, où la rentabilité influence aussi le choix du levier (simultanéité) et où la qualité du management est omise.",
+    "Solutions : effets fixes (si le facteur omis est constant), variables instrumentales (pertinence et exogénéité argumentées), expérience naturelle ou discontinuité, par exemple un seuil d'inclusion dans un indice.",
+    "Limites : l'exogénéité d'un instrument se défend par l'économie du problème, pas par un test ; vérifier la force de l'instrument."
+   ],
+   "followups": [
+    "Qu'est-ce qui fait un bon instrument ?",
+    "Votre F de première étape vaut 6 : que faites-vous ?",
+    "Pourquoi ne pas simplement ajouter des contrôles ?"
+   ]
+  },
+  {
+   "question": "Sur un panel de 2 000 actions sur 20 ans, comment calculez-vous les erreurs-types d'une régression de rendements sur des caractéristiques ?",
+   "expected": [
+    "Identifier les dépendances : corrélation entre actions à une même date (effet temps) et persistance au sein d'une action (effet entreprise).",
+    "Options : clustering par entreprise, par date, ou double clustering ; Fama-MacBeth avec correction de Newey-West sur la série des λ̂_t.",
+    "Nombre de clusters : 240 mois et 2 000 entreprises, c'est suffisant dans les deux dimensions.",
+    "Comparer plusieurs méthodes : un écart important entre elles est en soi une information sur la structure de dépendance."
+   ],
+   "followups": [
+    "Pourquoi les erreurs-types de White ne suffisent-elles pas ?",
+    "Quand Fama-MacBeth est-il trompeur ?",
+    "Que faire avec seulement 8 pays comme clusters ?"
+   ]
+  }
+ ],
+ "furtherReading": [
+  {
+   "author": "J. M. Wooldridge",
+   "title": "Introductory Econometrics: A Modern Approach",
+   "edition": "7e éd., Cengage, 2020",
+   "chapter": "ch. 2 à 4 (régression), 8 (hétéroscédasticité), 12 (autocorrélation), 13 et 14 (panel), 15 (variables instrumentales)",
+   "note": "La référence pédagogique de base ; très progressive."
+  },
+  {
+   "author": "J. D. Angrist et J.-S. Pischke",
+   "title": "Mostly Harmless Econometrics: An Empiricist's Companion",
+   "edition": "Princeton University Press, 2009",
+   "chapter": "ch. 3 (régression), 4 (variables instrumentales), 8 (erreurs-types)",
+   "note": "Pour la logique causale et les pièges des contrôles."
+  },
+  {
+   "author": "M. A. Petersen",
+   "title": "Estimating Standard Errors in Finance Panel Data Sets: Comparing Approaches",
+   "edition": "Review of Financial Studies, 22(1), 2009",
+   "chapter": "article complet",
+   "note": "Pourquoi et comment clusteriser en finance empirique."
+  },
+  {
+   "author": "H. White",
+   "title": "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity",
+   "edition": "Econometrica, 48(4), 1980",
+   "chapter": "article complet",
+   "note": "L'article fondateur des erreurs-types robustes."
+  },
+  {
+   "author": "W. K. Newey et K. D. West",
+   "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+   "edition": "Econometrica, 55(3), 1987",
+   "chapter": "article complet",
+   "note": "L'estimateur HAC à poids de Bartlett."
+  },
+  {
+   "author": "E. F. Fama et J. D. MacBeth",
+   "title": "Risk, Return, and Equilibrium: Empirical Tests",
+   "edition": "Journal of Political Economy, 81(3), 1973",
+   "chapter": "article complet",
+   "note": "La procédure en deux étapes, toujours standard en évaluation d'actifs."
+  },
+  {
+   "author": "D. S. Lee, J. McCrary, M. J. Moreira et J. Porter",
+   "title": "Valid t-Ratio Inference for IV",
+   "edition": "American Economic Review, 112(10), 2022",
+   "chapter": "article complet",
+   "note": "Pourquoi « F > 10 » ne suffit pas pour un test t à 5 %."
+  }
+ ]
+}

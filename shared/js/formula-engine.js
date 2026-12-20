@@ -51,6 +51,13 @@ export function renderFormulaCardHtml(fm, modLabel) {
         </div>
       ` : ""}
 
+      ${Array.isArray(fm.assumptions) && fm.assumptions.length ? `
+        <div class="fp-stack-sm">
+          <div class="fp-xs" style="font-weight:700">Hypothèses</div>
+          <ul class="fp-xs" style="margin:0;padding-left:18px;line-height:1.55">${fm.assumptions.map(h => `<li>${highlightFigures(h)}</li>`).join("")}</ul>
+        </div>
+      ` : ""}
+
       ${fm.example ? `
         <div class="fm-example fp-stack-sm">
           <div class="fp-xs" style="font-weight:700;color:var(--accent-2, var(--primary))">Exemple chiffré</div>
@@ -59,6 +66,8 @@ export function renderFormulaCardHtml(fm, modLabel) {
           <div class="fp-xs" style="font-weight:600;color:var(--fg)">Résultat : ${highlightFigures(fm.example.result)}</div>
         </div>
       ` : ""}
+
+      ${fm.pitfall ? `<div class="fp-xs fm-pitfall" style="line-height:1.55;border-left:3px solid var(--warning);padding-left:10px"><strong style="color:var(--warning)">Erreur fréquente :</strong> ${highlightFigures(fm.pitfall)}</div>` : ""}
     </article>
   `;
 }
