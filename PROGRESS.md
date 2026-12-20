@@ -6,7 +6,8 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
-- **Prochaine étape** : l'utilisateur teste le pilote. **Ne pas commencer la phase 2 sans son accord.**
+- **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
+- **Prochaine étape** : l'utilisateur teste le pilote et la bascule ; vérification des 7 livres reçus, puis contrôle d'originalité et des références du module M3.
 
 ## État des modules
 
@@ -20,7 +21,7 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 ## Décisions prises
 
 1. **Livres inaccessibles** : aucun fichier de `../finance-sources/` n'a pu être lu dans l'environnement cloud. Le module M3 est rédigé à partir de connaissances établies ; c'est écrit dans `sourcesNote`, et les références citées de mémoire sont listées dans `TODO-review.md`.
-2. **FRM reste en ligne** pendant le pilote. La carte Finance quantitative est ajoutée sur le hub à côté d'AMF, de CFA et de FRM. Le contrôle des traces FRM couvre seulement `quant/` (`scripts/check.config.json`, `frmTraces: "quant"`) ; il passera à `all` en phase 2.
+2. **FRM retiré** (phase 2) : dossier `frm/`, thème, mode du simulateur, carte et textes du hub, mentions GARP. `frm/index.html` redirige vers `quant/`. Le contrôle des traces porte sur tout le site (`frmTraces: "all"`). La clé `fp_frm_v1` des visiteurs n'est ni lue ni effacée.
 3. **Architecture inchangée** : modules ES natifs, aucun build. Ajouts : `course-engine`, `lab-engine`, `python-engine` ; champs optionnels `oe` (quiz) et `assumptions` / `pitfall` (formules), sans effet sur AMF et CFA.
 4. **Branche `archive-frm`** créée et poussée avant toute suppression. Rappel : l'historique Git conserve les fichiers supprimés ; il ne sera jamais réécrit sans accord explicite.
 5. Le générateur du module (script Python) reste hors dépôt : le JSON est la source de vérité.
@@ -55,7 +56,7 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 - `cfa/data/curriculum-qcm.json` (2 133 items) et `curriculum-annexes.json` (341) : intitulés « Practice Problems », « Pre-test », études de cas nommées.
 - `cfa/data/qcm/` (9 220 items) : titres officiels des Learning Modules, 506 artefacts de copier-coller.
 - `amf/data/excel-bank.json` (1 830 items) : origine inconnue (« banque Excel fournie »).
-- Le README affirme une originalité inexacte ; il n'y a pas de fichier LICENSE.
+- Le README affirmait une originalité inexacte : **corrigé en phase 2** (section « Origine du contenu »). Il n'y a pas de fichier LICENSE.
 - **Ne pas étendre ce contenu.** Les questions à l'utilisateur sont listées plus bas.
 
 ## Questions ouvertes pour l'utilisateur
@@ -68,6 +69,8 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 6. Le choix de la licence.
 
 ## Journal
+
+- **20/12/2026, phase 2** : FRM retiré entièrement (redirection conservée), hub à trois cartes, README honnête sur l'origine du contenu, contrôle des traces étendu à tout le site ; `npm run check` vert.
 
 - **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
 - **Phase 0** : audit et rapport de cadrage ; branche `archive-frm`.

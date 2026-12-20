@@ -674,7 +674,7 @@ async function bootstrap() {
       url: CFA_CONFIG.canonicalUrl
     },
     searchSuggestions: CFA_CONFIG.searchSuggestions,
-    disclaimerHtml: "CFA® et Chartered Financial Analyst® sont des marques déposées appartenant à CFA Institute. Cette plateforme est un projet pédagogique indépendant : elle n'est ni affiliée, ni sponsorisée, ni approuvée par CFA Institute ni par GARP.",
+    disclaimerHtml: "CFA® et Chartered Financial Analyst® sont des marques déposées appartenant à CFA Institute. Cette plateforme est un projet pédagogique indépendant : elle n'est ni affiliée, ni sponsorisée, ni approuvée par CFA Institute.",
     onViewChange: (viewId, opts) => {
       if (viewId === "overview") renderOverview($("#view-overview"));
       else if (viewId === "topics") renderTopicWorkspace($("#view-topics"), opts);

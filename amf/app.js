@@ -445,7 +445,7 @@ async function bootstrap() {
       url: AMF_CONFIG.canonicalUrl
     },
     searchSuggestions: AMF_CONFIG.searchSuggestions,
-    disclaimerHtml: "Outil pédagogique indépendant. finance-prep n'est ni affilié, ni sponsorisé, ni approuvé par l'AMF, par CFA Institute ou par GARP.",
+    disclaimerHtml: "Outil pédagogique indépendant. finance-prep n'est ni affilié, ni sponsorisé, ni approuvé par l'AMF ou par CFA Institute.",
     onViewChange: (viewId, opts) => {
       if (viewId === "maps") mindMapEngine.render($("#view-maps"), opts);
       else if (viewId === "quiz") quizEngine.render($("#view-quiz"), opts);

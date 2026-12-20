@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · shared/js/calc-engine.js
    Moteur d'exercices de calcul pas à pas, vignettes d'éthique
-   et tableaux comparatifs (IFRS vs US GAAP) pour CFA® & FRM®
+   et tableaux comparatifs (IFRS vs US GAAP) pour CFA®
    ============================================================ */
 
 import { $, $$, esc, highlightFigures } from "./utils.js";

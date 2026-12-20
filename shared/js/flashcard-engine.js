@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · shared/js/flashcard-engine.js
    Moteur Flashcards générique (paquets filtrables, indices,
-   notation 1/2/3, raccourcis clavier) — partagé AMF / CFA® / FRM®
+   notation 1/2/3, raccourcis clavier) — partagé AMF / CFA® / Finance quantitative
    ============================================================ */
 
 import { $, $$, esc, shuffle, highlightFigures } from "./utils.js";

@@ -117,31 +117,6 @@ export function createSimulatorEngine({
           ${onLaunchExam ? `<button type="button" id="sim-launch-exam" class="fp-btn fp-btn-sm fp-btn-primary">Examen blanc 120 QCM</button>` : ""}
         </div>
       </div>
-    ` : mode === "frm" ? `
-      <div class="fp-card fp-card-accent fp-col-5 fp-stack">
-        <div class="fp-row-between">
-          <h2 class="fp-h3">Score projeté FRM® Part I &amp; II</h2>
-          <span class="fp-badge ${!proj.hasData ? "fp-badge-muted" : (proj.pass ? "fp-badge-success" : "fp-badge-warning")}">
-            ${!proj.hasData ? "En attente de QCM" : (proj.pass ? "Au-dessus du repère ~70 %" : `${proj.evalMods}/${modules.length} domaines`)}
-          </span>
-        </div>
-        <div class="fp-grid fp-grid-2" style="gap:10px">
-          <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
-            <div class="fp-xs fp-muted">Part I pondéré (/100)</div>
-            <div class="fp-serif tabular-nums" style="font-size:26px;font-weight:700;margin-top:4px;color:${proj.s1Pct === null ? "var(--muted)" : (proj.s1Pct >= 70 ? "var(--success)" : "var(--warning)")}">${proj.s1Pct !== null ? Math.round(proj.s1Pct) : "—"} <span class="fp-xs fp-muted">/ 100</span></div>
-            <div class="fp-xs fp-muted tabular-nums">${proj.s1Pct !== null ? `${proj.s1Pct} % (4 domaines)` : "Aucun domaine Part I évalué"}</div>
-          </div>
-          <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
-            <div class="fp-xs fp-muted">Part II pondéré (/80)</div>
-            <div class="fp-serif tabular-nums" style="font-size:26px;font-weight:700;margin-top:4px;color:${proj.s2Pct === null ? "var(--muted)" : (proj.s2Pct >= 70 ? "var(--success)" : "var(--warning)")}">${proj.s2Pct !== null ? Math.round((proj.s2Pct / 100) * 80) : "—"} <span class="fp-xs fp-muted">/ 80</span></div>
-            <div class="fp-xs fp-muted tabular-nums">${proj.s2Pct !== null ? `${proj.s2Pct} % (5 domaines)` : "Aucun domaine Part II évalué"}</div>
-          </div>
-        </div>
-        <div class="fp-row-between fp-wrap" style="gap:8px">
-          <p class="fp-xs fp-muted">Repère indicatif (~70 %) : le seuil de réussite officiel est déterminé par le comité GARP.</p>
-          ${onLaunchExam ? `<button type="button" id="sim-launch-exam" class="fp-btn fp-btn-sm fp-btn-primary">Lancer un Mock FRM®</button>` : ""}
-        </div>
-      </div>
     ` : `
       <div class="fp-card fp-card-accent fp-col-5 fp-stack">
         <div class="fp-row-between">
@@ -171,7 +146,7 @@ export function createSimulatorEngine({
 
     const mockLoggerHtml = `
       <div class="fp-card fp-col-7 fp-stack">
-        <h2 class="fp-h3">${mode === "amf" ? "Suivi des Examens blancs (J8 & J15)" : mode === "frm" ? "Journal des Mock Exams FRM® (Part I · 100 Q & Part II · 80 Q)" : "Journal des Mock Exams (Session 1 · 90 Q + Session 2 · 90 Q)"}</h2>
+        <h2 class="fp-h3">${mode === "amf" ? "Suivi des Examens blancs (J8 & J15)" : "Journal des Mock Exams (Session 1 · 90 Q + Session 2 · 90 Q)"}</h2>
         <div class="fp-grid fp-grid-2" style="gap:10px">
           ${mockFields.map(slot => {
             const eb = state.mockExams[slot.key] || { a: "", c: "" };
@@ -223,7 +198,7 @@ export function createSimulatorEngine({
       <div class="fp-card fp-stack">
         <div class="fp-row-between fp-wrap">
           <div>
-            <h2 class="fp-h3">Répartition officielle &amp; suivi par ${mode === "amf" ? "module" : mode === "frm" ? "domaine" : "topic"}</h2>
+            <h2 class="fp-h3">Répartition officielle &amp; suivi par ${mode === "amf" ? "module" : "topic"}</h2>
             <p class="fp-xs fp-muted" style="margin-top:2px">Le score QCM se met à jour automatiquement ; laisse « Taux manuel » vide pour utiliser tes scores du site.</p>
           </div>
           <button type="button" id="sim-clear-manual" class="fp-btn fp-btn-sm">Effacer taux manuels</button>
@@ -233,7 +208,7 @@ export function createSimulatorEngine({
           <table class="fp-table" style="min-width:660px">
             <thead>
               <tr>
-                <th>${mode === "amf" ? "Module AMF" : mode === "frm" ? "Domaine FRM® (2026)" : "Topic CFA® Level I (2027)"}</th>
+                <th>${mode === "amf" ? "Module AMF" : "Topic CFA® Level I (2027)"}</th>
                 <th>Poids examen</th>
                 <th>Score QCM site</th>
                 <th>Taux manuel %</th>
@@ -250,8 +225,6 @@ export function createSimulatorEngine({
                 const threshold = mode === "amf" ? 80 : 70;
                 const weightLabel = mode === "amf"
                   ? `${mod.weights.catA + mod.weights.catC} Q${mod.weights.catA ? ` (${mod.weights.catA} A)` : ""}`
-                  : mode === "frm"
-                    ? `${mod.weightLabel}`
                     : `S${mod.session} · ${mod.weightLabel}`;
                 const fcList = mod.flashcards || [];
                 const fcDone = fcList.filter(c => state.fcRating[c.id] === 3).length;
