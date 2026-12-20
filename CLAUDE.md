@@ -4,6 +4,8 @@ Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `
 
 **Au début de chaque session : lis `PROGRESS.md`. À la fin : mets-le à jour et termine par un bilan de cinq lignes maximum.**
 
+Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
+
 ## Architecture
 
 - HTML, CSS et JavaScript natifs en modules ES. **Aucun build, aucun framework.** KaTeX et Pyodide par CDN (jsDelivr).

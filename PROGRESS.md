@@ -8,14 +8,16 @@ Dernière mise à jour : 20 décembre 2026, phase 3 (module M1).
 - **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
 - **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
 - **Phase 3 (un module par session)** : M1 Boîte à outils mathématique rédigé, vérifié et publié sur la branche `quant-m01-outils` (PR empilée sur `quant-m03-sources`).
-- **Prochaine étape** : M2 Probabilités et statistiques, dans une nouvelle session (renvoyer les livres, qui ne survivent pas au conteneur). Les PR #2 à #4 et celle de M1 attendent la relecture de l'utilisateur ; elles sont empilées et se fusionnent dans l'ordre.
+- **M2 Probabilités et statistiques** : rédigé et vérifié (32/32, chiffres confirmés, aucune copie) sur la branche `quant-m02-probas`, mais **pas terminé**. Une erreur, un passage trop proche de Hansen et une quinzaine d'imprécisions restent à corriger, puis une re-vérification est à faire. Le statut reste `pilote` en attendant.
+- **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
+- **Prochaine étape** : finir M2 (`HANDOFF.md`, section 5), puis M4. Les PR #2 à #5 attendent la relecture de l'utilisateur ; elles sont empilées et se fusionnent dans l'ordre.
 
 ## État des modules
 
 | # | Module | Niveau | État |
 |---|---|---|---|
 | M1 | Boîte à outils mathématique | Socle | **publié** : vérifié 32/32, originalité contrôlée (voir ci-dessous) |
-| M2 | Probabilités et statistiques | Socle | à venir |
+| M2 | Probabilités et statistiques | Socle | **pilote, en cours** : vérifié 32/32 et originalité contrôlée ; corrections listées dans `HANDOFF.md` |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
 | M4 à M13 | voir `quant/data/programme.json` | | à venir |
 
@@ -120,6 +122,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **20/12/2026, phase 3 (suite)** : module M2 rédigé ; labos `fat-tails` et `clt` ; trois exercices Python ; vérification 32/32 ; originalité contrôlée ; travail arrêté à la demande de l'utilisateur avant les corrections. Script `scripts/feuille-verif.mjs` ajouté ; `HANDOFF.md`, `AGENTS.md` et `.agent/` préparés pour la reprise par un autre agent.
 - **20/12/2026, phase 3** : module M1 ; deux labos (`taylor-bond`, `random-walk`) et le traceur `curveSvg` ; vérification 32/32, une erreur et une vingtaine de précisions corrigées ; originalité contrôlée ; données bibliographiques des livres relevées (le fichier « Financial Modeling in Practice » est en fait *Principles of Financial Modelling* de Rees).
 - **20/12/2026, phase 2** : FRM retiré entièrement (redirection conservée), hub à trois cartes, README honnête sur l'origine du contenu, contrôle des traces étendu à tout le site ; `npm run check` vert.
 
