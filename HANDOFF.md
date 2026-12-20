@@ -50,7 +50,7 @@ Les pull requests sont **empilées** : chacune part de la précédente. Elles se
 | 2 | `bascule-frm` | #3 | retrait de l'ancienne section, README | prête |
 | 3 | `quant-m03-sources` | #4 | M3 relu avec les livres | prête |
 | 4 | `quant-m01-outils` | #5 | module M1 | prête |
-| 5 | `quant-m02-probas` | voir `PROGRESS.md` | module M2 | **brouillon : corrections à finir (section 5)** |
+| 5 | `quant-m02-probas` | #6 (brouillon) | module M2 | **brouillon : corrections à finir (section 5)** |
 
 La branche `archive-frm` est une sauvegarde : ne pas la supprimer.
 
