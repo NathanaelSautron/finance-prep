@@ -1,23 +1,22 @@
 # PROGRESS : section Finance quantitative
 
-Dernière mise à jour : 20 décembre 2026, phase 3 (module M1).
+Dernière mise à jour : 20 décembre 2026, phase 3 (module M2).
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
 - **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
-- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique rédigé, vérifié et publié sur la branche `quant-m01-outils` (PR empilée sur `quant-m03-sources`).
-- **M2 Probabilités et statistiques** : rédigé et vérifié (32/32, chiffres confirmés, aucune copie) sur la branche `quant-m02-probas`, mais **pas terminé**. Une erreur, un passage trop proche de Hansen et une quinzaine d'imprécisions restent à corriger, puis une re-vérification est à faire. Le statut reste `pilote` en attendant.
+- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques rédigés, vérifiés et publiés (`quant-m01-outils`, `quant-m02-probas`).
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : finir M2 (`HANDOFF.md`, section 5), puis M4. Les PR #2 à #5 attendent la relecture de l'utilisateur ; elles sont empilées et se fusionnent dans l'ordre.
+- **Prochaine étape** : M4 Séries temporelles. Les PR #2 à #6 attendent la relecture de l'utilisateur ; elles sont empilées et se fusionnent dans l'ordre (`#2 → #3 → #4 → #5 → #6`).
 
 ## État des modules
 
 | # | Module | Niveau | État |
 |---|---|---|---|
 | M1 | Boîte à outils mathématique | Socle | **publié** : vérifié 32/32, originalité contrôlée (voir ci-dessous) |
-| M2 | Probabilités et statistiques | Socle | **pilote, en cours** : vérifié 32/32 et originalité contrôlée ; corrections listées dans `HANDOFF.md` |
+| M2 | Probabilités et statistiques | Socle | **publié** : vérifié 32/32, corrections revérifiées, originalité contrôlée (voir ci-dessous) |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
 | M4 à M13 | voir `quant/data/programme.json` | | à venir |
 
@@ -102,6 +101,28 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets du module, curseurs des deux labos poussés aux bornes, aucun NaN, console vide. Les bords de la bande du labo marche aléatoire sont tracés en tirets, sinon elle disparaît sous 200 trajectoires.
 - `npm run check` : vert, AMF et CFA compris.
 
+## Vérification du module M2
+
+- **Contenu** : 8 étapes (moments, lois usuelles, queues épaisses, dépendance, estimation, maximum de vraisemblance, tests et tests multiples, bootstrap), 2 labos SVG nouveaux (`fat-tails`, `clt`), 3 exercices Python (NumPy, SciPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources** : croisé avec Hansen, French, Mariani-Florescu et Rees ; notions absentes des livres disponibles signalées dans `sourcesNote` et `TODO-review.md` 4.6 (avec trois références citées de mémoire : Efron-Tibshirani, Lo, Harvey-Liu-Zhu, et quatre anomalies relevées dans les livres).
+- **verificateur-quant** (feuille sans réponses, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), tous les chiffres des exemples, calculs, formules et exercices Python confirmés par exécution.
+- **Erreur corrigée** : contradiction à l'étape 8 (`s8.intuition`), où la « perte maximale » figurait dans les usages du bootstrap simple alors que `s8.limits` indique qu'il échoue pour les extrêmes (retirée de `s8.intuition`, « quantiles modérés », et renvoi du drawdown au bootstrap par blocs dans `s8.limits`).
+- **Originalité** (`controleur-originalite`, six livres) : aucune copie. Un passage de `s8` (`s8.example` et `s8.check`) trop proche de l'enchaînement de Hansen 10.6 a été reformulé autour de l'exemple propre au module (6 valeurs distinctes sur 8, probabilité $1 - (7/8)^8 \approx 65{,}6\,\%$, retrait de $1 - e^{-1}$, question de contrôle sur la moyenne 0,625 % sans remise). Trois libellés de références Hansen précisés (2.28, 4.11, ch. 5).
+- **Autres corrections** (relecture de rigueur) :
+  - `s1` : invariance de la kurtosis pour tout $a \neq 0$, signe de l'asymétrie pour $a < 0$, existence du moment d'ordre 3 pour symétrie $\Rightarrow$ asymétrie nulle ;
+  - `s2` : variance infinie de la Student pour $1 < \nu \leq 2$ ;
+  - `s3` : croisement des VaR Student réduite ($\nu = 5$) et normale vers 97,1 %, asymétrie négative des **indices** d'actions, kurtosis estimée qui croît sans limite pour $\nu \leq 4$ ;
+  - `s4` : « presque sûrement » dans la preuve, « ne suffit pas à décrire » dans les limites ;
+  - `s5` : moyenne **annualisée** ($T$ en années), rôle premier de l'asymétrie sur la vitesse du TCL ;
+  - `s6` : condition $0 < k < n$ et concavité stricte $\ell'' < 0$ ;
+  - `s7`, `quant-m02-calc6`, `quant-fm-t-sharpe`, `quant-m02-fc15` : $1 - (1-\alpha)^m \leq m\alpha$, test exact vs asymptotique, conservatisme de Bonferroni, distinction entre $t$ **attendu** de 2 à 16 ans (puissance $\approx 52\,\%$) et environ 31 ans pour 80 % de puissance ;
+  - `s8`, `quant-fm-bootstrap` : hypothèse de moments finis, écart-type bootstrap idéal exact $\hat\sigma/\sqrt n = 1{,}02\,\%$, intervalle percentile exact par énumération complète $[-1{,}40\,\%\,;\,2{,}59\,\%]$ ;
+  - `quant-fm-asym-kurt` renommée « Asymétrie et kurtosis en excès », `quant-m02-fc10` (somme des carrés des écarts), `py3-tests-bootstrap` (vrai Sharpe simulé 0,52 contre 0,68, intervalle excluant 0 de peu mais très large).
+- **Re-vérification indépendante des passages modifiés** (`verificateur-quant` neuf, sans accès au dépôt ni au corrigé) : question de contrôle `s8.check` retrouvée, aucun nombre faux (croisement 97,08 %, puissance 51,6 % / 51,2 %, $T_{80\,\%} = 31{,}4$ ans, énumération exacte des $8^8$ tirages $[-1{,}40\,\%\,;\,2{,}59\,\%]$, simulation `py3` confirmée). Deux retouches de formulation appliquées : « soit environ 31 ans » (`s7.example`) et « corrélation nulle malgré une dépendance non linéaire » (`furtherReading`, Hansen 2.28).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M2, curseurs des deux labos (`fat-tails`, `clt`) poussés aux bornes, aucun NaN, aucune erreur KaTeX, console vide. Correction CSS pour mobile (`max-width: 100%` sur `.fp-select` dans `shared/css/base.css` et `minmax(0, 1fr)` sur `.qt-lab-grid` dans `shared/css/course.css`) supprimant tout débordement horizontal à 390 px.
+- `npm run check` : vert, AMF et CFA compris.
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -122,6 +143,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **20/12/2026, phase 3 (fin de M2)** : corrections de rigueur et d'originalité (`s8`) appliquées sur M2, revérifiées indépendamment sans erreur grave ; deux corrections CSS mobile (`.fp-select`, `.qt-lab-grid`) ; statut passé à `publie` ; `npm run check` vert et PR #6 sortie du brouillon.
 - **20/12/2026, phase 3 (suite)** : module M2 rédigé ; labos `fat-tails` et `clt` ; trois exercices Python ; vérification 32/32 ; originalité contrôlée ; travail arrêté à la demande de l'utilisateur avant les corrections. Script `scripts/feuille-verif.mjs` ajouté ; `HANDOFF.md`, `AGENTS.md` et `.agent/` préparés pour la reprise par un autre agent.
 - **20/12/2026, phase 3** : module M1 ; deux labos (`taylor-bond`, `random-walk`) et le traceur `curveSvg` ; vérification 32/32, une erreur et une vingtaine de précisions corrigées ; originalité contrôlée ; données bibliographiques des livres relevées (le fichier « Financial Modeling in Practice » est en fait *Principles of Financial Modelling* de Rees).
 - **20/12/2026, phase 2** : FRM retiré entièrement (redirection conservée), hub à trois cartes, README honnête sur l'origine du contenu, contrôle des traces étendu à tout le site ; `npm run check` vert.

@@ -25,8 +25,9 @@
 .qt-reading li { margin-bottom: 10px; line-height: 1.5; }
 
 /* Labos */
-.qt-lab-grid { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; align-items: start; }
-@media (max-width: 760px) { .qt-lab-grid { grid-template-columns: 1fr; } }
+.qt-lab-grid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.qt-lab-grid > * { min-width: 0; }
+@media (max-width: 760px) { .qt-lab-grid { grid-template-columns: minmax(0, 1fr); } }
 .qt-slider { display: flex; flex-direction: column; gap: 4px; }
 .qt-slider input[type="range"] { width: 100%; accent-color: var(--primary); }
 .qt-lab-out { line-height: 1.6; }

@@ -43,7 +43,7 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Anomalies relevées dans les livres** (à ne pas suivre) : Mariani-Florescu 1.5.2 (récurrence et échelle incohérentes, renvois erronés) et 9.11 (Cholesky n'utilise pas les valeurs propres) ; French 1.10 (coefficient a₃ au lieu de a₄, probablement une coquille).
 - **Rees** : le fichier `financial-modeling-in-practice` contient *Principles of Financial Modelling* (Wiley, 2018), pas *Financial Modelling in Practice* (2008). À garder en tête pour le module M10.
 
-### 4.6 Module M2 Probabilités et statistiques (20/12/2026, en cours)
+### 4.6 Module M2 Probabilités et statistiques (20/12/2026)
 - **Références citées de mémoire, non relues** :
   - B. Efron et R. J. Tibshirani, *An Introduction to the Bootstrap*, Chapman & Hall, 1993 ;
   - A. W. Lo, « The Statistics of Sharpe Ratios », *Financial Analysts Journal*, 58(4), 2002 ;
@@ -54,7 +54,6 @@ Restent citées **de mémoire**, à confronter à l'original :
   - French p. 171 : la ligne numérique divise par 12, alors que la formule annonce n − 1 ; la valeur affichée correspond à 1/11 ;
   - Rees ch. 21 : corriger l'écart-type par √(n/(n − 1)) ne le rend pas sans biais ;
   - Beaumont p. 163-164 : 67/95/99 % pour ±1/2/3 écarts-types, au lieu d'environ 68,3/95,4/99,7 %.
-- **Corrections restantes avant publication** : voir `HANDOFF.md`, section 5.
 
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
