@@ -15,7 +15,7 @@ Dernière mise à jour : 20 décembre 2026, phase 1 (pilote).
 |---|---|---|---|
 | M1 | Boîte à outils mathématique | Socle | à venir |
 | M2 | Probabilités et statistiques | Socle | à venir |
-| M3 | Économétrie | Intermédiaire | **pilote** : vérifié (voir ci-dessous), originalité non contrôlable |
+| M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
 | M4 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
@@ -61,7 +61,17 @@ Sept PDF ont été transmis dans la conversation. Ils sont hors dépôt et n'exi
   - R² ajusté éventuellement négatif.
 - **Remarque écartée** : la coquille « ≠ 0. ; » signalée dans la fiche VI venait de la mise en page de la feuille, pas du JSON (contrôlé par recherche).
 - **Remarque cosmétique non traitée** : la notation des bruits de l'exercice VI ; le code tire déjà les deux bruits indépendamment.
-- **controleur-originalite** : **non réalisé**, faute d'accès aux livres. À refaire.
+- **controleur-originalite** (20/12/2026, six livres) : aucune copie ; trois rapprochements avec Hansen jugés sans conséquence.
+- **Relecture avec Hansen** (20/12/2026) : table de correspondance des 9 étapes, et corrections appliquées :
+  - q03 : l'option fausse est reformulée, et son explication, qui invoquait à tort la normalité, est corrigée ;
+  - s2 : version BUE du théorème de Gauss-Markov ;
+  - s4 : HC2 et HC3 ;
+  - s5 : règle d'Andrews ;
+  - s7 : seuils de Stock-Yogo ;
+  - s8 : hypothèse des effets aléatoires, biais de Nickell (même à T grand), Hausman comme pré-test ;
+  - s9 : hypothèses du facteur de Moulton, G comme taille effective.
+  « Pour aller plus loin » : Hansen avec ses sections et 4 références vérifiées dans sa bibliographie. Les chiffres du biais de Nickell donnés par Hansen sont contredits par simulation (voir `TODO-review.md` 4.2) : le module utilise les valeurs simulées.
+- **Re-vérification indépendante des passages modifiés** (feuille sans réponses) : QCM q03 retrouvé ; constante d'Andrews (1,387), facteur de Moulton (3,85) et biais de Nickell (−0,079 et −0,036) recalculés ; trois précisions appliquées (portée de la version BUE, hypothèses des effets aléatoires, valeurs exactes du biais). Les seuils de Stock-Yogo ont été lus dans Hansen (tableau 12.4) ; le vérificateur ne les connaît que de mémoire.
 - **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.13). **Pyodide non testé** : le CDN était bloqué ici.
 - **Interface** : Chromium à 1280 et 390 px. 13 cartes, filtres de parcours, formules KaTeX sans erreur, labo, questions de contrôle, QCM avec « Pourquoi … est faux ». Pas de débordement, console vide.
 - `npm run check` : vert, AMF et CFA compris.

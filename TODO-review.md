@@ -22,18 +22,20 @@ Ce fichier recense tout point de programme, de convention de calcul ou d'interpr
 
 ## 4. Finance quantitative (section `quant/`, pilote)
 
-### 4.1 Références citées de mémoire (module M3 Économétrie)
-Les livres de `../finance-sources/` n'étaient pas accessibles pendant la rédaction du pilote. Chaque référence ci-dessous est à confronter à l'ouvrage ou à l'article réel (édition, année, chapitres, volume et numéro) :
-- Wooldridge, *Introductory Econometrics: A Modern Approach*, 7e éd., Cengage, 2020 : chapitres 2 à 4, 8, 12, 13–14, 15.
-- Angrist et Pischke, *Mostly Harmless Econometrics*, Princeton University Press, 2009 : chapitres 3, 4, 8.
-- Petersen (2009), *Review of Financial Studies*, 22(1).
-- White (1980), *Econometrica*, 48(4).
-- Newey et West (1987), *Econometrica*, 55(3).
-- Fama et MacBeth (1973), *Journal of Political Economy*, 81(3).
-- Lee, McCrary, Moreira et Porter (2022), *American Economic Review*, 112(10) : seuil F > 104,7 pour un test t à 5 % valide.
+### 4.1 Références du module M3 Économétrie (relues le 20/12/2026)
+Vérifiées dans la bibliographie de B. E. Hansen, *Econometrics* (version PDF de l'auteur) : White (1980), Newey et West (1987), Staiger et Stock (1997), Stock et Yogo (2005), Moulton (1990), Nickell (1981), Hansen et Hodrick (1980), Angrist et Pischke (2009). Les sections de Hansen citées dans « Pour aller plus loin » ont été lues.
 
-### 4.2 Contrôle d'originalité
-Le sous-agent `controleur-originalite` n'a pas pu comparer le module aux livres (inaccessibles). Le contenu, les données (simulées) et les exercices ont été écrits sans source sous les yeux. À refaire dès que les livres sont lisibles.
+Restent citées **de mémoire**, à confronter à l'original :
+- Wooldridge, *Introductory Econometrics: A Modern Approach*, Cengage, 2020. **Numéro d'édition en conflit** : la bibliographie de Hansen indique « Sixth Edition » (2020) ; de mémoire, la 6e édition date de 2016 et la 7e de 2020. Les chapitres cités (2 à 4, 8, 12, 13–14, 15) sont aussi de mémoire.
+- Angrist et Pischke (2009) : chapitres 3, 4 et 8, de mémoire.
+- Petersen (2009), *Review of Financial Studies*, 22(1) ; Fama et MacBeth (1973), *Journal of Political Economy*, 81(3) ; Lee, McCrary, Moreira et Porter (2022), *American Economic Review*, 112(10), avec le seuil F > 104,7. Aucun ne figure dans la bibliographie de Hansen.
+- Le livre de Hansen est aussi publié par Princeton University Press (2022, de mémoire) ; la version utilisée est le PDF non daté de l'auteur.
+
+### 4.2 Contrôle d'originalité et relecture avec les sources (20/12/2026)
+- **Originalité** : contrôlée contre les six livres disponibles. Aucune copie ; trois rapprochements avec Hansen (facteur de Moulton, rendements chevauchants, mise en garde sur la valeur p) jugés sans conséquence. Contrôle par mots-clés, sans lecture intégrale des livres.
+- **Anomalie probable chez Hansen, section 17.37, formule (17.86)** : elle ne redonne pas (17.85) à T = 3 (−2,25 au lieu de −0,75 pour α = 0,5). Ses exemples numériques, −0,15 (T = 30, α = 0,9) et −0,05 (T = 60), sont environ deux fois trop grands. Une simulation (N = 20 000, 5 répétitions) donne −0,080 et −0,036, conformes à la formule de Nickell (1981). Le module cite les valeurs simulées, pas celles du livre.
+- **Gauss-Markov « BUE »** (Hansen, théorème 4.4) : le module mentionne cette version plus forte. De mémoire, sa portée a été discutée (Pötscher et Preinerstorfer) ; à relire avant d'en dire plus.
+- Notions du module absentes de Hansen, donc non recoupées avec une source : Breusch-Pagan et sa version de Koenker, Durbin-Watson, Breusch-Godfrey, Fama-MacBeth, correction de Shanken, biais de Stambaugh, double clustering, règle 0,75 T^{1/3}.
 
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
