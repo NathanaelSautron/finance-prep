@@ -225,7 +225,8 @@ function curveSvg({ series, band = null, xLabel, yLabel, title, xFmt = null, mar
   const sx = v => L + ((v - x0) / ((x1 - x0) || 1)) * (W - L - R);
   const sy = v => H - B - ((v - y0) / (y1 - y0)) * (H - T - B);
   const ticks = (lo, hi) => [0, 1, 2, 3, 4].map(k => lo + (k * (hi - lo)) / 4);
-  const fmt = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(".", ",");
+  const fmt = v => { v = Math.abs(v) < 1e-9 ? 0 : v; return fmtRaw(v); };
+  const fmtRaw = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(".", ",");
   const xf = xFmt || fmt;
   const path = pts => pts.filter(p => Number.isFinite(p[1])).map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("");
   const bandPath = band ? `${path(band.hi)}${band.lo.slice().reverse().map(p => `L${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("")}Z` : "";
@@ -372,7 +373,154 @@ function labRandomWalk(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk };
+/* ---------- Lois : densités, queues (intégration numérique) ---------- */
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1;
+  let a = c[0];
+  const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+export const normPdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+/* Student à nu degrés de liberté, réduite à une variance de 1 (nu > 2). */
+export function stdTPdf(x, nu) {
+  const s = Math.sqrt((nu - 2) / nu), y = x / s;
+  return Math.exp(lgamma((nu + 1) / 2) - lgamma(nu / 2) - 0.5 * Math.log(nu * Math.PI) - ((nu + 1) / 2) * Math.log1p(y * y / nu)) / s;
+}
+/* P(X > k) pour k > 0, par le changement de variable x = k/u et la méthode de Simpson. */
+export function upperTail(pdf, k, N = 2000) {
+  const h = 1 / N;
+  let s = 0;
+  for (let i = 1; i <= N; i++) {
+    const u = i * h;
+    s += pdf(k / u) * (k / (u * u)) * (i === N ? 1 : (i % 2 ? 4 : 2));
+  }
+  return (s * h) / 3;
+}
+/* Quantile q (q > 0,5) d'une loi symétrique, par dichotomie sur la queue. */
+function quantileSym(pdf, q) {
+  let lo = 0.01, hi = 60;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (upperTail(pdf, m, 600) > 1 - q) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+const fsci = p => {
+  if (p >= 1e-3) return `${(100 * p).toFixed(p >= 0.01 ? 2 : 3).replace(".", ",")} %`;
+  const e = Math.floor(Math.log10(p)), m = p / 10 ** e;
+  const sup = String(e).replace("-", "⁻").replace(/\d/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+  return `${m.toFixed(1).replace(".", ",")} × 10${sup}`;
+};
+const fint = v => Math.round(v).toLocaleString("fr-FR");
+
+/* ---------- Labo : queues épaisses, normale contre Student réduite ---------- */
+function labFatTails(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ft-nu", "Degrés de liberté ν de la Student", 3, 30, 1, 5)}
+        ${slider("ft-k", "Seuil k (en écarts-types)", 1, 6, 0.5, 4)}
+        <label class="fp-xs fp-row" style="gap:6px"><input type="checkbox" id="ft-log" checked /> Échelle logarithmique (pour voir les queues)</label>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ft-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> loi normale · <span class="qt-key" style="background:var(--chart-2)"></span> Student réduite (variance 1)</div>
+      </div>
+      <div class="qt-lab-plot" id="ft-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    const nu = get("ft-nu"), k = get("ft-k"), lg = el.querySelector("#ft-log").checked;
+    el.querySelector("#ft-nu-out").textContent = String(nu);
+    el.querySelector("#ft-k-out").textContent = String(k).replace(".", ",");
+    const tp = x => stdTPdf(x, nu);
+    const tr = v => (lg ? Math.log10(v) : v);
+    const xsN = [], xsT = [];
+    for (let x = -6; x <= 6.0001; x += 0.05) { xsN.push([x, tr(normPdf(x))]); xsT.push([x, tr(tp(x))]); }
+    el.querySelector("#ft-plot").innerHTML = curveSvg({
+      series: [{ pts: xsN, color: "var(--chart-1)" }, { pts: xsT, color: "var(--chart-2)", dash: true }],
+      xLabel: "x (en écarts-types)", yLabel: lg ? "log10 de la densité" : "densité",
+      title: `Densités de la loi normale et d'une Student réduite à ${nu} degrés de liberté`, marker: k
+    });
+    const pN = 2 * upperTail(normPdf, k), pT = 2 * upperTail(tp, k);
+    const qN99 = 2.3263, qN999 = 3.0902;
+    const qT99 = quantileSym(tp, 0.99), qT999 = quantileSym(tp, 0.999);
+    const kurt = nu > 4 ? (6 / (nu - 4)).toFixed(2).replace(".", ",") : "infinie";
+    el.querySelector("#ft-out").innerHTML = `
+      <div>Kurtosis en excès de la Student : <strong>${kurt}</strong> (normale : 0)</div>
+      <div>P(|X| &gt; ${String(k).replace(".", ",")}) : normale <strong>${fsci(pN)}</strong> · Student <strong>${fsci(pT)}</strong></div>
+      <div>Soit une fois tous les ${fint(1 / pN)} jours pour la normale, contre ${fint(1 / pT)} jours pour la Student (rapport ${fint(pT / pN)}).</div>
+      <div>Quantile à 99 % : normale 2,33 · Student ${qT99.toFixed(2).replace(".", ",")} ; à 99,9 % : normale 3,09 · Student ${qT999.toFixed(2).replace(".", ",")}</div>
+      <div class="fp-muted">Avec la même variance, la Student met plus de masse au centre et dans les queues, et moins entre les deux.</div>`;
+  }
+  ["ft-nu", "ft-k", "ft-log"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : théorème central limite et loi de la moyenne ---------- */
+const CLT_LAWS = {
+  unif: { label: "uniforme", skew: "0" },
+  expo: { label: "exponentielle (asymétrique)", skew: "2" },
+  t3: { label: "Student à 3 degrés de liberté (queues épaisses)", skew: "non définie" },
+  logn: { label: "lognormale, σ = 1 (très asymétrique)", skew: "6,18" }
+};
+function labClt(el, def) {
+  let seed = 2026;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        <label class="fp-xs fp-stack-sm"><span>Loi des observations (centrée, de variance 1)</span>
+          <select id="clt-law" class="fp-select">${Object.entries(CLT_LAWS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("")}</select></label>
+        ${slider("clt-n", "Taille de chaque échantillon n", 1, 200, 1, 5)}
+        <button type="button" class="fp-btn fp-btn-sm" id="clt-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="clt-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> histogramme de √n × moyenne (4 000 échantillons) · <span class="qt-key" style="background:var(--chart-2)"></span> densité N(0, 1)</div>
+      </div>
+      <div class="qt-lab-plot" id="clt-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const R = 4000, bins = 48, lo = -4, hi = 4, w = (hi - lo) / bins;
+  function update() {
+    const law = el.querySelector("#clt-law").value, n = Number(el.querySelector("#clt-n").value);
+    el.querySelector("#clt-n-out").textContent = String(n);
+    const rand = mulberry32(seed), z = normalSampler(rand);
+    const draw = {
+      unif: () => (rand() - 0.5) * Math.sqrt(12),
+      expo: () => -Math.log(1 - rand()) - 1,
+      t3: () => { const a = z(), b = z(), c = z(); return z() / Math.sqrt((a * a + b * b + c * c) / 3) / Math.sqrt(3); },
+      logn: () => (Math.exp(z()) - Math.exp(0.5)) / Math.sqrt((Math.E - 1) * Math.E)
+    }[law];
+    const zs = new Float64Array(R);
+    for (let r = 0; r < R; r++) { let s = 0; for (let i = 0; i < n; i++) s += draw(); zs[r] = s / Math.sqrt(n); }
+    const counts = new Array(bins).fill(0);
+    zs.forEach(v => { const b = Math.floor((v - lo) / w); if (b >= 0 && b < bins) counts[b]++; });
+    const hist = [];
+    counts.forEach((c, b) => { const d = c / (R * w); hist.push([lo + b * w, d], [lo + (b + 1) * w, d]); });
+    const dens = [];
+    for (let x = lo; x <= hi + 1e-9; x += 0.05) dens.push([x, normPdf(x)]);
+    el.querySelector("#clt-plot").innerHTML = curveSvg({
+      series: [{ pts: hist, color: "var(--chart-1)", width: 1.8 }, { pts: dens, color: "var(--chart-2)", dash: true }],
+      xLabel: "√n × moyenne de l'échantillon", yLabel: "densité",
+      title: `Loi de la moyenne de ${n} observations, loi ${CLT_LAWS[law].label}`
+    });
+    const m = zs.reduce((a, b) => a + b, 0) / R;
+    const v = zs.reduce((a, b) => a + (b - m) ** 2, 0) / (R - 1);
+    const sk = zs.reduce((a, b) => a + (b - m) ** 3, 0) / R / v ** 1.5;
+    const out = zs.filter(x => Math.abs(x) > 1.96).length / R;
+    const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+    el.querySelector("#clt-out").innerHTML = `
+      <div>Écart-type de √n × moyenne : <strong>${fr(v ** 0.5)}</strong> (théorie : 1)</div>
+      <div>Asymétrie simulée : <strong>${fr(sk)}</strong> (asymétrie d'une observation : ${CLT_LAWS[law].skew}, divisée par √n pour la moyenne)</div>
+      <div>Part hors de ±1,96 : <strong>${fr(100 * out, 1)} %</strong> (5 % si la loi était normale)</div>
+      <div class="fp-muted">L'écart-type vaut 1 pour tout n ; c'est la forme qui devient normale, plus ou moins vite selon la loi de départ.</div>`;
+  }
+  el.querySelector("#clt-law").addEventListener("change", update);
+  el.querySelector("#clt-n").addEventListener("input", update);
+  el.querySelector("#clt-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
