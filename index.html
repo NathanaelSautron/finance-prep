@@ -42,7 +42,7 @@
       <p>AMF, CFA® Level I et FRM® Part I &amp; II : cartes mentales, synthèses, formules KaTeX imprimables, QCM pondérés et simulateurs.</p>
     </section>
 
-    <section class="fp-grid fp-grid-3" aria-label="Certifications disponibles">
+    <section class="fp-grid fp-grid-2" aria-label="Sections disponibles">
       <!-- AMF Card -->
       <article class="hub-cert-card hub-cert-card--amf">
         <div class="fp-stack">
@@ -79,6 +79,25 @@
           </ul>
         </div>
         <a href="./cfa/" class="fp-btn fp-btn-block hub-cta-cfa" style="text-decoration:none">Ouvrir CFA® Level I →</a>
+      </article>
+
+      <!-- Finance quantitative Card (pilote) -->
+      <article class="hub-cert-card hub-cert-card--quant">
+        <div class="fp-stack">
+          <div class="fp-row-between">
+            <div class="hub-emblem hub-emblem--quant" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="24" height="24" fill="none"><path d="M5 27 L13 17 L20 22 L31 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="8" r="2.2" fill="currentColor"/></svg>
+            </div>
+            <span id="hub-prog-quant" class="fp-badge fp-badge-primary">Pilote · Économétrie</span>
+          </div>
+          <h2 class="fp-h2">Finance quantitative</h2>
+          <ul class="hub-stat-list">
+            <li>Guide académique en 13 modules · 3 parcours</li>
+            <li>Cours par étapes · labos interactifs · Python dans le navigateur</li>
+            <li>Premier module publié : économétrie (25 QCM corrigés)</li>
+          </ul>
+        </div>
+        <a href="./quant/" class="fp-btn fp-btn-block hub-cta-quant" style="text-decoration:none">Ouvrir la finance quantitative →</a>
       </article>
 
       <!-- FRM Part I & II Card -->
@@ -160,6 +179,17 @@
         if (qSeen > 0 || fcDone > 0) {
           const el = document.getElementById("hub-prog-frm");
           el.textContent = `${fcDone} FC · ${qSeen} QCM vus`;
+          el.className = "fp-badge fp-badge-success tabular-nums";
+        }
+      }
+      const rawQuant = localStorage.getItem("fp_quant_v1");
+      if (rawQuant) {
+        const s = JSON.parse(rawQuant);
+        const steps = Object.keys(s.stepChecks || {}).length;
+        const qSeen = Object.keys(s.qcmSeen || {}).length;
+        if (steps > 0 || qSeen > 0) {
+          const el = document.getElementById("hub-prog-quant");
+          el.textContent = `${steps} étape${steps > 1 ? "s" : ""} · ${qSeen} QCM vu${qSeen > 1 ? "s" : ""}`;
           el.className = "fp-badge fp-badge-success tabular-nums";
         }
       }

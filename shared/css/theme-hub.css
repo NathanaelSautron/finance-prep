@@ -34,6 +34,8 @@ html[data-platform="hub"][data-theme="light"] {
   --cfa-tint: #edf6f2;
   --frm-accent: #9f1239;
   --frm-tint: #fff1f2;
+  --quant-accent: #3730a3;
+  --quant-signal: #c2410c;
 }
 
 html[data-platform="hub"][data-theme="dark"] {
@@ -58,6 +60,8 @@ html[data-platform="hub"][data-theme="dark"] {
   --cfa-tint: rgba(52, 211, 153, 0.11);
   --frm-accent: #fb7185;
   --frm-tint: rgba(251, 113, 133, 0.12);
+  --quant-accent: #a5b4fc;
+  --quant-signal: #fb923c;
 }
 
 /* Hub specific layout */
@@ -226,3 +230,22 @@ html[data-platform="hub"][data-theme="dark"] .hub-cta-cfa {
 html[data-platform="hub"][data-theme="dark"] .hub-cta-frm {
   color: #14070b;
 }
+
+/* Finance quantitative : encre indigo et signal orange */
+.hub-cert-card--quant {
+  border-radius: 4px;
+  border-top: 4px solid var(--quant-signal);
+}
+.hub-cert-card--quant:hover { border-color: var(--quant-accent); }
+.hub-emblem--quant {
+  border-radius: 4px;
+  background: #312e81;
+  color: #fdba74;
+}
+.hub-cta-quant {
+  background: var(--quant-accent);
+  color: #ffffff;
+  border-color: var(--quant-accent);
+  border-radius: 3px;
+}
+html[data-platform="hub"][data-theme="dark"] .hub-cta-quant { color: #0c0c18; }

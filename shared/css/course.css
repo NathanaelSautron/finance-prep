@@ -1,0 +1,51 @@
+/* ============================================================
+   finance-prep · shared/css/course.css
+   Composants des moteurs course / lab / python (section quant)
+   ============================================================ */
+
+.qt-rich p { margin: 0 0 0.6em; line-height: 1.65; }
+.qt-rich p:last-child { margin-bottom: 0; }
+.qt-rich ul { margin: 0.3em 0 0; padding-left: 20px; line-height: 1.6; }
+.qt-math-block { overflow-x: auto; padding: 6px 0; }
+.qt-toc { margin: 0; padding-left: 18px; columns: 2 240px; line-height: 1.8; }
+.qt-block { border-left: 3px solid var(--border); padding: 2px 0 2px 12px; }
+.qt-block-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 4px; font-weight: 700; }
+.qt-block-example { border-left-color: var(--chart-3, var(--primary)); }
+.qt-block-statement { border-left-color: var(--primary); }
+.qt-block-limits { border-left-color: var(--warning); }
+.qt-proof { border: 1px dashed var(--border); border-radius: var(--card-radius, 6px); padding: 8px 12px; }
+.qt-proof > summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.qt-proof[open] > summary { margin-bottom: 8px; }
+.qt-check { border-color: color-mix(in srgb, var(--accent-2, var(--primary)) 40%, var(--border)); }
+.qt-check-opt { font-weight: 500; white-space: normal; }
+.qt-check-opt.is-right { border-color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+.qt-check-opt.is-wrong { border-color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent); }
+.qt-tabs { overflow-x: auto; flex-wrap: nowrap; }
+.qt-tabs .fp-tab { white-space: nowrap; flex-shrink: 0; }
+.qt-reading li { margin-bottom: 10px; line-height: 1.5; }
+
+/* Labos */
+.qt-lab-grid { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .qt-lab-grid { grid-template-columns: 1fr; } }
+.qt-slider { display: flex; flex-direction: column; gap: 4px; }
+.qt-slider input[type="range"] { width: 100%; accent-color: var(--primary); }
+.qt-lab-out { line-height: 1.6; }
+.qt-lab-svg { width: 100%; height: auto; display: block; background: var(--card); border: 1px solid var(--border); border-radius: 4px; }
+.qt-grid { stroke: var(--border); stroke-width: 1; }
+.qt-tick { fill: var(--muted); font-size: 11px; font-family: var(--font-mono, monospace); }
+.qt-axis { fill: var(--fg); font-size: 12px; }
+.qt-pt { fill: color-mix(in srgb, var(--chart-1) 55%, transparent); }
+.qt-key { display: inline-block; width: 18px; height: 4px; vertical-align: middle; border-radius: 2px; }
+
+/* Python */
+.qt-code {
+  width: 100%; font-family: var(--font-mono, monospace); font-size: 12.5px; line-height: 1.55;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) 4%, var(--card)); color: var(--fg); tab-size: 4; resize: vertical;
+}
+.qt-code:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.qt-console {
+  margin: 0; padding: 10px 12px; font-family: var(--font-mono, monospace); font-size: 12px; line-height: 1.5;
+  background: #11111d; color: #e6e6f0; border-radius: 4px; overflow-x: auto; white-space: pre-wrap;
+}
+.qz-why-wrong { border-left: 3px solid var(--error); padding-left: 10px; }

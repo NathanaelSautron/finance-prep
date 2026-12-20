@@ -72,7 +72,7 @@ export function createQuizEngine({
   function toRuntime(item) {
     const answerStatus = item.answerStatus || "unique";
     const correctSet = new Set(Array.isArray(item.answers) ? item.answers : (typeof item.a === "number" ? [item.a] : []));
-    const indexedOpts = item.o.map((txt, idx) => ({ txt, isCorrect: correctSet.has(idx) }));
+    const indexedOpts = item.o.map((txt, idx) => ({ txt, isCorrect: correctSet.has(idx), why: Array.isArray(item.oe) ? (item.oe[idx] || "") : "" }));
     const mixed = answerStatus === "non_fournie" ? indexedOpts : shuffle(indexedOpts);
     const answerIdxs = [];
     mixed.forEach((x, ni) => { if (x.isCorrect) answerIdxs.push(ni); });
@@ -86,6 +86,7 @@ export function createQuizEngine({
       mapTitle: mp ? mp.t : (item.topicSub || mod.name),
       stem: item.q,
       choices: mixed.map(x => x.txt),
+      choiceWhy: mixed.map(x => x.why),
       answerIdx,
       answerIdxs,
       answerStatus,
@@ -826,6 +827,7 @@ export function createQuizEngine({
               <div class="fp-xs" style="font-weight:700;color:${isUngraded ? "var(--primary)" : (isRight ? "var(--success)" : "var(--error)")}">
                 ${isUngraded ? "✓ Auto-évaluation enregistrée (sans corrigé · non notée)" : (isRight ? "✓ Bonne réponse !" : "✗ Réponse incorrecte")}
               </div>
+              ${!isRight && !isUngraded && q.choiceWhy ? [...chosenSet].filter(ci => !correctSet.has(ci) && q.choiceWhy[ci]).map(ci => `<div class="fp-xs qz-why-wrong" style="line-height:1.55"><strong>Pourquoi « ${esc(q.choices[ci])} » est faux :</strong> ${highlightFigures(q.choiceWhy[ci])}</div>`).join("") : ""}
               ${q.explanation
                 ? `<div class="fp-xs" style="line-height:1.55">${highlightFigures(q.explanation)}</div>`
                 : (!isUngraded && !isRight && expectedStr

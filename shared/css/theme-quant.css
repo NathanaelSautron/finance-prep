@@ -1,0 +1,100 @@
+/* ============================================================
+   finance-prep · shared/css/theme-quant.css
+   Identité « Finance quantitative » : encre indigo, signal orange
+   brûlé, papier millimétré discret. IBM Plex Sans / Serif + JetBrains Mono.
+   Distincte d'AMF (cobalt) et de CFA (vert sapin et or).
+   ============================================================ */
+
+html[data-platform="quant"] {
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --heading-tracking: -0.015em;
+  --card-radius: 4px;
+  --btn-radius: 3px;
+  --badge-radius: 3px;
+  --emblem-radius: 4px;
+}
+
+html[data-platform="quant"][data-theme="light"] {
+  --bg: #f7f7fb;
+  --card: #ffffff;
+  --sidebar: #eeeef6;
+  --border: #d9d9e6;
+  --fg: #16162a;
+  --muted: #535370;
+  --primary: #3730a3;
+  --primary-fg: #ffffff;
+  --accent-2: #b4410c;
+  --link: #3730a3;
+  --success: #15703f;
+  --warning: #9a5b00;
+  --error: #b42335;
+  --emblem-bg: #312e81;
+  --emblem-fg: #fdba74;
+  --emblem-border: 1.5px solid #4f46e5;
+  --card-shadow: 0 1px 2px rgba(22, 22, 42, 0.06);
+  --grid-line: rgba(55, 48, 163, 0.07);
+  --chart-1: #3730a3;
+  --chart-2: #c2410c;
+  --chart-3: #0e7490;
+  --chart-4: #7c3aed;
+  --chart-5: #15703f;
+  --chart-6: #535370;
+}
+
+html[data-platform="quant"][data-theme="dark"] {
+  --bg: #0c0c18;
+  --card: #141426;
+  --sidebar: #10101f;
+  --border: #2a2a45;
+  --fg: #ececf7;
+  --muted: #a3a3c2;
+  --primary: #a5b4fc;
+  --primary-fg: #0c0c18;
+  --accent-2: #fb923c;
+  --link: #c7d2fe;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --emblem-bg: #1e1b4b;
+  --emblem-fg: #fb923c;
+  --emblem-border: 1.5px solid rgba(165, 180, 252, 0.55);
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --grid-line: rgba(165, 180, 252, 0.06);
+  --chart-1: #a5b4fc;
+  --chart-2: #fb923c;
+  --chart-3: #67e8f9;
+  --chart-4: #c4b5fd;
+  --chart-5: #4ade80;
+  --chart-6: #a3a3c2;
+}
+
+html[data-platform="quant"] .fp-kicker { color: var(--accent-2); letter-spacing: 0.08em; font-family: var(--font-mono); }
+html[data-platform="quant"] .fp-h1,
+html[data-platform="quant"] .fp-h2 { font-family: var(--font-display); }
+html[data-platform="quant"] .fp-badge { font-family: var(--font-mono); font-size: 11px; }
+html[data-platform="quant"] .fp-nav-btn { border-radius: 3px; border-left: 3px solid transparent; }
+html[data-platform="quant"] .fp-nav-btn.is-active {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-color: transparent;
+  border-left: 3px solid var(--accent-2);
+  color: var(--primary);
+}
+html[data-platform="quant"] .fp-tab.is-active { box-shadow: inset 0 -2px 0 var(--accent-2); }
+html[data-platform="quant"] .fp-mobile-tab.is-active { box-shadow: inset 0 -2px 0 var(--accent-2); }
+html[data-platform="quant"] .fc-card { border-top: 3px solid var(--accent-2); }
+
+/* Signature : papier millimétré dans l'en-tête du programme */
+html[data-platform="quant"] .qt-hero {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: 22px 20px;
+}
+html[data-platform="quant"] .qt-mod-card { display: flex; flex-direction: column; gap: 8px; border-top: 3px solid var(--primary); }
+html[data-platform="quant"] .qt-mod-card.is-soon { border-top-color: var(--border); opacity: 0.8; }
+html[data-platform="quant"] .qt-mod-num { color: var(--accent-2); font-weight: 700; }
