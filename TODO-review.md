@@ -55,6 +55,14 @@ Restent citées **de mémoire**, à confronter à l'original :
   - Rees ch. 21 : corriger l'écart-type par √(n/(n − 1)) ne le rend pas sans biais ;
   - Beaumont p. 163-164 : 67/95/99 % pour ±1/2/3 écarts-types, au lieu d'environ 68,3/95,4/99,7 %.
 
+### 4.7 Module M4 Séries temporelles (23/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M4 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - J. D. Hamilton, *Time Series Analysis*, Princeton University Press, 1994 (ch. 3, 11, 17, 19, 21) ;
+  - R. S. Tsay, *Analysis of Financial Time Series*, Wiley, 3e éd., 2010 (ch. 2, 3, 8) ;
+  - H. Lütkepohl, *New Introduction to Multiple Time Series Analysis*, Springer, 2005 (ch. 2, 6–8) ;
+  - B. E. Hansen, *Econometrics* (version PDF de l'auteur) : numéros de chapitres (14, 15, 16) cités de mémoire, à confronter au PDF.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

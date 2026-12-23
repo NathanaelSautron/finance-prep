@@ -1,0 +1,1932 @@
+{
+ "id": "m04-series",
+ "number": 4,
+ "shortCode": "M4",
+ "name": "Séries temporelles",
+ "level": "Intermédiaire",
+ "duration": "8 à 10 h",
+ "prerequisites": [
+  "m03-econometrie"
+ ],
+ "tracks": [
+  "gestion-actifs",
+  "data-ml"
+ ],
+ "status": "publie",
+ "summary": "Stationnarité, ARMA, racine unitaire, cointégration, VAR, ARCH et GARCH.",
+ "objective": "À la fin du module, tu sais diagnostiquer la stationnarité d'une série financière, modéliser sa dynamique moyenne (AR, MA, ARMA) et sa volatilité conditionnelle (ARCH, GARCH, asymétrie), éviter les régressions fallacieuses grâce aux tests de racine unitaire et de cointégration, interpréter un VAR et évaluer une prévision hors échantillon sans fuite du futur.",
+ "sourcesNote": "Les livres de ../finance-sources/ n'étant pas accessibles dans cet environnement, ce module est rédigé à partir de connaissances établies en économétrie des séries temporelles. Toutes les références de « Pour aller plus loin » sont citées de mémoire et recensées dans TODO-review.md pour relecture ultérieure. Exemples, données, graphiques et exercices sont originaux, fictifs ou simulés.",
+ "why": {
+  "question": "Pourquoi les séries financières ne se traitent-elles pas comme un échantillon ordinaire ?",
+  "text": "Les prix, taux et rendements arrivent **dans l'ordre du temps** : chaque observation dépend souvent de la veille. Appliquer les MCO classiques à deux prix non stationnaires fait apparaître des relations spectaculaires mais entièrement illusoires (**régression fallacieuse**).\n\nMême lorsque les rendements ont une autocorrélation presque nulle, leur amplitude ne l'est pas : les jours calmes succèdent aux jours calmes et les tempêtes aux tempêtes (**regroupements de volatilité**).\n\nMaîtriser les séries temporelles, c'est savoir distinguer une tendance persistante d'un retour à la moyenne, mesurer une relation d'équilibre de long terme (cointégration), prévoir la volatilité (GARCH) et valider un modèle dans le sens du temps."
+ },
+ "steps": [
+  {
+   "id": "s1-stationnarite",
+   "title": "Stationnarité, bruit blanc et autocorrélation",
+   "intuition": "Une série **stationnaire** conserve les mêmes propriétés statistiques dans le temps : sa moyenne ne dérive pas, sa variance reste stable et le lien entre deux dates ne dépend que de l'écart qui les sépare.\n\nUn **bruit blanc** est la brique de base : zéro moyenne, variance constante et aucune autocorrélation. En finance, les prix ne sont pas stationnaires, mais les rendements logarithmiques s'en approchent — à ceci près que leurs carrés restent fortement autocorrélés.",
+   "example": "Rendements quotidiens **fictifs** sur $T = 250$ jours. On observe les trois premières autocorrélations : $\\hat\\rho_1 = 0{,}14$, $\\hat\\rho_2 = -0{,}05$, $\\hat\\rho_3 = 0{,}08$.\n\n- Bande de confiance asymptotique à 95 % sous bruit blanc i.i.d. : $\\pm 1{,}96/\\sqrt{250} = \\pm 0{,}124$. Seul $\\hat\\rho_1$ dépasse légèrement la bande.\n- Statistique de Ljung-Box à $m = 3$ retards :\n$$Q(3) = 250 \\times 252 \\left(\\frac{0{,}14^2}{249} + \\frac{(-0{,}05)^2}{248} + \\frac{0{,}08^2}{247}\\right) = 7{,}23$$\n- Sous $H_0$ (absence d'autocorrélation jusqu'au retard 3), $Q(3) \\approx \\chi^2_3$, de valeur p $0{,}065 > 0{,}05$ : on ne rejette pas le bruit blanc au seuil de 5 %.",
+   "statement": "Un processus $(Y_t)$ est **faiblement stationnaire** (ou stationnaire au second ordre) si pour tout $t$ et tout $k \\in \\mathbb Z$ :\n$$\\mathbb E[Y_t] = \\mu, \\qquad \\operatorname{Var}(Y_t) = \\gamma_0 < \\infty, \\qquad \\operatorname{Cov}(Y_t, Y_{t-k}) = \\gamma_k$$\n\nLa **fonction d'autocorrélation** (ACF, *autocorrelation function*) est $\\rho_k = \\gamma_k / \\gamma_0$. La **fonction d'autocorrélation partielle** (PACF) au retard $k$ mesure la corrélation entre $Y_t$ et $Y_{t-k}$ après avoir contrôlé les retards intermédiaires $Y_{t-1}, \\dots, Y_{t-k+1}$.\n\n**Bruit blanc** : $\\mathbb E[\\varepsilon_t] = 0$, $\\operatorname{Var}(\\varepsilon_t) = \\sigma^2$, $\\operatorname{Cov}(\\varepsilon_t, \\varepsilon_{t-k}) = 0$ pour $k \\neq 0$.\n\n**Test de Ljung-Box** de $H_0 : \\rho_1 = \\dots = \\rho_m = 0$ :\n$$Q(m) = T(T+2)\\sum_{k=1}^m \\frac{\\hat\\rho_k^2}{T-k} \\xrightarrow{\\mathcal L} \\chi^2_m$$",
+   "assumptions": [
+    "Stationnarité faible : moments d'ordre 1 et 2 finis et invariants dans le temps.",
+    "Bande $\\pm 1{,}96/\\sqrt T$ et loi $\\chi^2_m$ de Ljung-Box : résultats **asymptotiques** sous bruit blanc i.i.d. (homoscédastique).",
+    "Sur les résidus d'un ARMA($p, q$), les degrés de liberté de Ljung-Box deviennent $m - p - q$ (avec $m > p + q$)."
+   ],
+   "proof": "Pour un bruit blanc i.i.d. de variance finie, le théorème central limite donne $\\sqrt T\\,\\hat\\rho_k \\xrightarrow{\\mathcal L} \\mathcal N(0, 1)$, et les $\\hat\\rho_k$ sont asymptotiquement indépendants pour $k = 1, \\dots, m$. La somme des carrés $T\\sum_{k=1}^m \\hat\\rho_k^2$ (statistique de Box-Pierce) converge donc vers $\\chi^2_m$. Le facteur $(T+2)/(T-k)$ de Ljung-Box corrige le biais vers le bas en échantillon fini.",
+   "limits": "Un bruit blanc n'est pas forcément indépendant : les rendements financiers ont des autocorrélations $\\hat\\rho_k$ proches de 0, mais leurs carrés $r_t^2$ sont très autocorrélés (effets ARCH/GARCH).\n\nEn présence d'hétéroscédasticité conditionnelle (volatilité variable), la variance de $\\hat\\rho_k$ dépasse $1/T$ : la bande $\\pm 1{,}96/\\sqrt T$ et le test de Ljung-Box standard rejettent trop souvent $H_0$.\n\nLa stationnarité **stricte** (invariance de toute la loi jointe) n'implique pas la stationnarité faible si la variance n'existe pas (exemple : loi de Cauchy).",
+   "check": {
+    "q": "Des rendements quotidiens ont une ACF proche de 0 à tous les retards, mais l'ACF de leurs carrés $r_t^2$ vaut $0{,}25$ au retard 1. On peut conclure que :",
+    "o": [
+     "les rendements sont proches d'un bruit blanc non corrélé, mais pas indépendants",
+     "les rendements sont indépendants et de même loi",
+     "les rendements suivent une marche aléatoire",
+     "la moyenne des rendements dérive dans le temps"
+    ],
+    "a": 0,
+    "e": "Absence d'autocorrélation linéaire ne signifie pas indépendance : l'autocorrélation de $r_t^2$ signale des regroupements de volatilité.",
+    "oe": [
+     "",
+     "Si les rendements étaient indépendants, leurs carrés le seraient aussi et leur ACF serait nulle.",
+     "Une marche aléatoire a des autocorrélations proches de 1, pas de 0.",
+     "L'ACF de $r_t^2$ mesure la persistance de la variance, pas une dérive de la moyenne."
+    ]
+   }
+  },
+  {
+   "id": "s2-ar",
+   "title": "Processus autorégressifs AR(1) et AR(p)",
+   "intuition": "Dans un **processus autorégressif** (*autoregressive*, AR), la valeur d'aujourd'hui dépend linéairement de ses propres valeurs passées plus un choc imprévisible.\n\nC'est le modèle naturel du **retour à la moyenne** (*mean reversion*) : un écart de taux, un *spread* de crédit ou une volatilité s'éloigne de son niveau d'équilibre lors d'un choc, puis y revient progressivement à une vitesse mesurée par la **demi-vie**.",
+   "example": "Écart de rendement mensuel **fictif** modélisé par un AR(1) : $Y_t = 0{,}004 + 0{,}80\\,Y_{t-1} + \\varepsilon_t$, avec $\\sigma_\\varepsilon = 1{,}5\\,\\%$ (soit $0{,}015$).\n\n- Moyenne de long terme : $\\mu = 0{,}004 / (1 - 0{,}80) = 0{,}02$, soit **2,00 %**.\n- Variance stationnaire : $\\sigma_Y^2 = 0{,}015^2 / (1 - 0{,}80^2) = 0{,}000625$, soit un écart-type de **2,50 %**.\n- Autocorrélations : $\\rho_1 = 0{,}80$, $\\rho_2 = 0{,}64$, $\\rho_5 = 0{,}80^5 = 0{,}33$.\n- Demi-vie d'un choc : $\\ln(2)/(-\\ln 0{,}80) = 3{,}11$ mois.\n- Si $Y_T = 4{,}00\\,\\%$, la prévision à 1 mois vaut $0{,}4\\,\\% + 0{,}80 \\times 4{,}00\\,\\% = 3{,}60\\,\\%$, à 2 mois $3{,}28\\,\\%$, et à 5 mois $2{,}00\\,\\% + 0{,}80^5(4{,}00\\,\\% - 2{,}00\\,\\%) = 2{,}66\\,\\%$.",
+   "statement": "**AR(1)** : $Y_t = c + \\phi Y_{t-1} + \\varepsilon_t$, avec $\\varepsilon_t$ bruit blanc de variance $\\sigma_\\varepsilon^2$. Il existe une unique solution faiblement stationnaire et causale si et seulement si $|\\phi| < 1$. Alors :\n$$\\mu = \\frac{c}{1 - \\phi}, \\qquad \\operatorname{Var}(Y_t) = \\frac{\\sigma_\\varepsilon^2}{1 - \\phi^2}, \\qquad \\rho_k = \\phi^{|k|}$$\n\nPour $0 < \\phi < 1$, la **demi-vie** d'un choc est $h_{1/2} = \\frac{\\ln 2}{-\\ln \\phi}$ périodes. La prévision optimale à horizon $h$ (au sens de l'erreur quadratique moyenne) vérifie $\\hat Y_{T+h|T} = \\mu + \\phi^h (Y_T - \\mu)$.\n\n**AR($p$)** : $Y_t = c + \\sum_{j=1}^p \\phi_j Y_{t-j} + \\varepsilon_t$. Stationnaire causal si et seulement si toutes les racines du polynôme $1 - \\phi_1 z - \\dots - \\phi_p z^p = 0$ sont **strictement hors du cercle unité** ($|z| > 1$). Signature : l'ACF décroît exponentiellement (ou de façon oscillante) ; la **PACF s'annule** exactement pour tout retard $k > p$.",
+   "assumptions": [
+    "Condition de stationnarité : $|\\phi| < 1$ pour un AR(1) ; racines hors du cercle unité pour un AR($p$).",
+    "Innovations $\\varepsilon_t$ de bruit blanc (moyenne nulle, variance constante, non corrélées entre elles et avec le passé de $Y$).",
+    "Formule de demi-vie $h_{1/2} = \\ln(2)/(-\\ln \\phi)$ : valable uniquement pour $0 < \\phi < 1$."
+   ],
+   "proof": "Sous stationnarité, $\\mathbb E[Y_t] = c + \\phi\\,\\mathbb E[Y_{t-1}] \\Rightarrow \\mu = c/(1-\\phi)$. En centrant $\\tilde Y_t = Y_t - \\mu = \\phi \\tilde Y_{t-1} + \\varepsilon_t$, et comme $\\varepsilon_t$ est non corrélé à $\\tilde Y_{t-1}$ : $\\gamma_0 = \\phi^2 \\gamma_0 + \\sigma_\\varepsilon^2 \\Rightarrow \\gamma_0 = \\sigma_\\varepsilon^2 / (1 - \\phi^2)$. De même, pour $k \\ge 1$, $\\gamma_k = \\mathbb E[(\\phi \\tilde Y_{t-1} + \\varepsilon_t)\\tilde Y_{t-k}] = \\phi \\gamma_{k-1}$, donc $\\rho_k = \\phi^k$. Enfin, $\\phi^{h_{1/2}} = 1/2 \\Rightarrow h_{1/2} = \\ln(2)/(-\\ln \\phi)$.",
+   "limits": "En échantillon fini, l'estimateur MCO de $\\phi$ dans un AR(1) avec constante est **biaisé vers le bas** (biais de Kendall / Marriott-Pope, d'environ $-(1 + 3\\phi)/T$) : une série très persistante paraît revenir plus vite à la moyenne qu'en réalité, ce qui peut tromper une stratégie de *mean reversion*.\n\nLorsque $|\\phi| \\ge 1$, la série n'est plus stationnaire : pour $\\phi = 1$ c'est une marche aléatoire, pour $|\\phi| > 1$ une série explosive.",
+   "check": {
+    "q": "Pour un processus AR(1) stationnaire de paramètre $\\phi = 0{,}80$, quelle est son autocorrélation théorique au retard 2 ?",
+    "o": [
+     "0,64",
+     "0,80",
+     "0,40",
+     "0"
+    ],
+    "a": 0,
+    "e": "Pour un AR(1) stationnaire, $\\rho_k = \\phi^k$, donc $\\rho_2 = 0{,}80^2 = 0{,}64$.",
+    "oe": [
+     "",
+     "0,80 est l'autocorrélation au retard 1, pas au retard 2.",
+     "L'autocorrélation décroît géométriquement ($\\phi^k$), pas en divisant par $k$.",
+     "C'est la PACF qui s'annule au retard 2 pour un AR(1), pas l'ACF."
+    ]
+   }
+  },
+  {
+   "id": "s3-ma-arma",
+   "title": "Moyennes mobiles MA(q) et modèles ARMA(p, q)",
+   "intuition": "Dans une **moyenne mobile** (*moving average*, MA), la série réagit aux chocs récents pendant un nombre fini de périodes, puis les oublie d'un coup.\n\nEn finance, un MA(1) à coefficient négatif apparaît naturellement avec le **rebond de fourchette** (*bid-ask bounce*) : un prix de transaction oscille entre le cours acheteur et le cours vendeur, créant une autocorrélation négative au retard 1 uniquement. Combiner AR et MA donne un **ARMA($p, q$)**, souple et parcimonieux.",
+   "example": "Rendements **fictifs** perturbés par la microstructure : $Y_t = \\varepsilon_t - 0{,}5\\,\\varepsilon_{t-1}$, avec $\\sigma_\\varepsilon = 2\\,\\%$ ($0{,}02$).\n\n- Variance : $\\sigma_\\varepsilon^2 (1 + (-0{,}5)^2) = 0{,}0004 \\times 1{,}25 = 0{,}0005$, soit un écart-type de **2,24 %**.\n- Autocorrélation au retard 1 : $\\rho_1 = \\frac{-0{,}5}{1 + (-0{,}5)^2} = -0{,}40$ ; pour tout $k \\ge 2$, $\\rho_k = 0$.\n\nSélection de modèle sur $T = 200$ observations **fictives** : un AR(1) ($k = 2$ paramètres, log-vraisemblance $\\ell = 420{,}0$) contre un ARMA(2,1) ($k = 4$, $\\ell = 422{,}2$) :\n- $\\text{AIC} = 2k - 2\\ell$ : $-836{,}00$ (AR(1)) contre **$-836{,}40$** (ARMA(2,1), légèrement préféré par AIC).\n- $\\text{BIC} = k\\ln T - 2\\ell$ : **$-829{,}40$** (AR(1)) contre $-823{,}21$ (ARMA(2,1), pénalisé par BIC qui choisit le modèle plus simple).",
+   "statement": "**MA(1)** : $Y_t = \\mu + \\varepsilon_t + \\theta \\varepsilon_{t-1}$ (toujours faiblement stationnaire) :\n$$\\operatorname{Var}(Y_t) = \\sigma_\\varepsilon^2(1 + \\theta^2), \\qquad \\rho_1 = \\frac{\\theta}{1 + \\theta^2} \\in [-0{,}5\\,;\\,0{,}5], \\qquad \\rho_k = 0 \\ (k \\ge 2)$$\nLe MA(1) est **inversible** (exprimable comme un AR($\\infty$)) si et seulement si $|\\theta| < 1$.\n\n**ARMA($p, q$)** : $Y_t = c + \\sum_{i=1}^p \\phi_i Y_{t-i} + \\varepsilon_t + \\sum_{j=1}^q \\theta_j \\varepsilon_{t-j}$. Signature :\n- **AR($p$)** : ACF décroît, PACF coupe après $p$ ;\n- **MA($q$)** : **ACF coupe après $q$**, PACF décroît ;\n- **ARMA($p, q$)** : ACF et PACF décroissent toutes les deux.\n\n**Critères d'information** (à minimiser, $k$ paramètres estimés) :\n$$\\text{AIC} = 2k - 2\\ell, \\qquad \\text{BIC} = k\\ln T - 2\\ell$$",
+   "assumptions": [
+    "Inversibilité ($|\\theta| < 1$ pour MA(1)) pour que le modèle soit identifiable de façon unique.",
+    "Pour ARMA($p, q$) : aucune racine commune entre les polynômes AR et MA (sinon le modèle est redondant).",
+    "AIC et BIC comparent des modèles ajustés sur **exactement le même échantillon** (même nombre d'observations $T$)."
+   ],
+   "proof": "Pour $Y_t = \\mu + \\varepsilon_t + \\theta\\varepsilon_{t-1}$ : $\\gamma_0 = \\operatorname{Var}(\\varepsilon_t) + \\theta^2\\operatorname{Var}(\\varepsilon_{t-1}) = \\sigma_\\varepsilon^2(1 + \\theta^2)$. $\\gamma_1 = \\operatorname{Cov}(\\varepsilon_t + \\theta\\varepsilon_{t-1}, \\varepsilon_{t-1} + \\theta\\varepsilon_{t-2}) = \\theta\\sigma_\\varepsilon^2$, d'où $\\rho_1 = \\theta/(1+\\theta^2)$. Pour $k \\ge 2$, aucun choc $\\varepsilon$ n'est commun entre $Y_t$ et $Y_{t-k}$, donc $\\gamma_k = 0$. Enfin, $(1 - |\\theta|)^2 \\ge 0 \\Rightarrow 1 + \\theta^2 \\ge 2|\\theta| \\Rightarrow |\\rho_1| \\le 0{,}5$.",
+   "limits": "Ne pas confondre la moyenne mobile statistique MA($q$) avec la moyenne mobile technique des prix (moyenne glissante des $m$ derniers cours).\n\nAIC tend à retenir des modèles légèrement trop complexes (non convergent pour le vrai ordre, mais souvent bon en prévision) ; BIC est convergent pour le vrai ordre mais peut sous-ajuster un processus complexe. Les deux supposent des modèles estimés sur les mêmes dates : on ne compare jamais l'AIC d'un modèle en niveaux avec celui d'un modèle en différences.",
+   "check": {
+    "q": "Un corrélogramme montre une ACF nettement différente de zéro aux retards 1 et 2, puis nulle à partir du retard 3, tandis que la PACF décroît lentement. Quel modèle est le plus cohérent ?",
+    "o": [
+     "MA(2)",
+     "AR(2)",
+     "Bruit blanc",
+     "Marche aléatoire"
+    ],
+    "a": 0,
+    "e": "Une ACF qui coupe net après le retard $q = 2$ avec une PACF décroissante est la signature théorique d'un MA(2).",
+    "oe": [
+     "",
+     "Pour un AR(2), c'est la PACF qui coupe après le retard 2, tandis que l'ACF décroît.",
+     "Un bruit blanc a une ACF nulle dès le retard 1.",
+     "Une marche aléatoire a une ACF proche de 1 qui décroît très lentement."
+    ]
+   }
+  },
+  {
+   "id": "s4-racine-unitaire",
+   "title": "Racine unitaire, marche aléatoire et régression fallacieuse",
+   "intuition": "Les prix d'actifs ressemblent à une **marche aléatoire** : chaque choc s'accumule sans jamais s'effacer, et la variance croît avec le temps. On dit que la série a une **racine unitaire**, ou qu'elle est intégrée d'ordre 1, notée $I(1)$ : il faut la différencier une fois ($\\Delta P_t = P_t - P_{t-1}$) pour la rendre stationnaire, $I(0)$.\n\nLe piège mortel : régresser deux marches aléatoires **totalement indépendantes** l'une sur l'autre produit très souvent un $R^2$ élevé et une statistique $t$ énorme. C'est la **régression fallacieuse** (*spurious regression*).",
+   "example": "Simulation **fictive** (2 000 paires de marches aléatoires indépendantes, $T = 250$) : en régressant $Y_t$ sur $X_t$ par MCO avec constante, le test $t$ classique au seuil de 5 % ($|t| > 1{,}96$) rejette à tort l'absence de lien dans **85 %** des cas, avec un $R^2$ médian de **0,17** !\n\nPourquoi ? Les résidus $\\hat u_t$ restent eux-mêmes non stationnaires ($I(1)$). En passant en différences ($\\Delta Y_t$ sur $\\Delta X_t$), la fausse significativité retombe à 5 %.\n\nPour tester si une série $Y_t$ a une racine unitaire, on régresse $\\Delta Y_t = c + \\delta Y_{t-1} + \\sum_{j=1}^p \\gamma_j \\Delta Y_{t-j} + \\varepsilon_t$ (test ADF) : sous $H_0$ ($\\delta = 0$, racine unitaire), on n'utilise **pas** la loi normale ($-1{,}96$), mais les seuils de Dickey-Fuller (environ **$-2{,}87$** à 5 % avec constante, à $T = 250$).",
+   "statement": "Un processus est $I(1)$ si sa différence première $\\Delta Y_t = Y_t - Y_{t-1}$ est stationnaire ($I(0)$) alors que $Y_t$ ne l'est pas.\n\n**Test de Dickey-Fuller augmenté (ADF)** de $H_0 : \\delta = 0$ (racine unitaire) contre $H_1 : \\delta < 0$ (stationnarité) :\n$$\\Delta Y_t = c + \\beta t + \\delta Y_{t-1} + \\sum_{j=1}^p \\gamma_j \\Delta Y_{t-j} + \\varepsilon_t$$\nTest **unilatéral à gauche** : on rejette la racine unitaire si la statistique $t_\\delta$ est plus négative que le seuil critique de Dickey-Fuller (asymptotiquement $-2{,}86$ à 5 % avec constante seule, $-3{,}41$ avec constante et tendance ; $-1{,}94$ sans constante).\n\nNe pas confondre **stationnaire autour d'une tendance** (*trend-stationary*, $Y_t = a + bt + u_t$, chocs transitoires) et **stationnaire en différences** (*difference-stationary*, $I(1)$, chocs permanents).",
+   "assumptions": [
+    "Les termes retardés $\\Delta Y_{t-j}$ (ordre $p$ choisi par AIC/BIC ou règle de Schwert) doivent blanchir les résidus $\\varepsilon_t$.",
+    "Choix déterministe (sans constante, constante seule, constante + tendance) adapté à la série : les seuils critiques changent.",
+    "Le test ADF a pour hypothèse nulle la **racine unitaire** (contrairement au test KPSS, qui a pour $H_0$ la stationnarité)."
+   ],
+   "proof": "Sous $H_0 : Y_t = Y_{t-1} + \\varepsilon_t$, la somme $\\sum Y_{t-1}\\varepsilon_t$ ne suit pas le théorème central limite usuel mais converge (après normalisation par $T\\sigma_\\varepsilon^2$) vers une intégrale stochastique $\\int_0^1 W(s)\\,dW(s) = \\frac12(W(1)^2 - 1)$ où $W$ est un mouvement brownien. Cette loi est asymétrique vers la gauche, d'où des seuils critiques plus négatifs que $-1{,}645$ ou $-1{,}96$.",
+   "limits": "Le test ADF a une **faible puissance** face à un processus stationnaire très persistant (par exemple $\\phi = 0{,}97$ sur $T = 200$) : ne pas rejeter $H_0$ ne prouve pas l'existence d'une racine unitaire.\n\nUne rupture structurelle (changement brutal de niveau ou de pente) pousse l'ADF à conclure à tort à une racine unitaire. En pratique, on croise souvent ADF et **KPSS** ($H_0$ : stationnarité) : si ADF ne rejette pas et KPSS rejette, le diagnostic $I(1)$ est cohérent.",
+   "check": {
+    "q": "Tu effectues un test ADF (avec constante, sans tendance) sur un cours d'action et tu obtiens $t_\\delta = -2{,}15$ (seuil critique à 5 % : $-2{,}87$). Quelle est la bonne conclusion ?",
+    "o": [
+     "On ne rejette pas l'hypothèse de racine unitaire au seuil de 5 %",
+     "On rejette la racine unitaire car $|t| = 2{,}15 > 1{,}96$",
+     "La série est prouvée stationnaire",
+     "La série est intégrée d'ordre 2"
+    ],
+    "a": 0,
+    "e": "Le test ADF est unilatéral à gauche avec des seuils de Dickey-Fuller : $-2{,}15 > -2{,}87$, donc on ne rejette pas $H_0$ (racine unitaire).",
+    "oe": [
+     "",
+     "Sous $H_0$, la statistique ne suit pas une loi normale : le seuil $-1{,}96$ est invalide.",
+     "Au contraire, on ne rejette pas la non-stationnarité.",
+     "L'ADF sur la série en niveaux ne dit pas si la série est $I(2)$ : il faudrait tester $\\Delta Y_t$."
+    ]
+   }
+  },
+  {
+   "id": "s5-cointegration",
+   "title": "Cointégration et modèle à correction d'erreur",
+   "intuition": "Différencier des prix $I(1)$ élimine la régression fallacieuse, mais efface aussi toute information sur leur **équilibre de long terme**. Or deux séries non stationnaires peuvent être attachées par un élastique invisible : chacune dérive, mais leur écart reste stationnaire.\n\nC'est la **cointégration**. En gestion quantitative, c'est le fondement de l'arbitrage statistique par paires (*pairs trading*) : acheter l'actif temporairement trop bas et vendre l'autre lorsque l'écart s'écarte de son équilibre, en attendant le rappel.",
+   "example": "Deux log-prix **fictifs** $I(1)$, $Y_t$ et $X_t$, liés par une relation de long terme $Y_t = 2{,}0 + 1{,}5\\,X_t + z_t$, où l'écart $z_t$ suit un AR(1) stationnaire de paramètre $\\phi_z = 0{,}75$.\n\n- Modèle à correction d'erreur (ECM) : $\\Delta Y_t = -0{,}25\\,z_{t-1} + 1{,}5\\,\\Delta X_t + \\eta_t$.\n- Si hier l'écart valait $z_{t-1} = +4\\,\\%$ ($Y$ trop cher par rapport à $X$), le rappel attendu aujourd'hui est $-0{,}25 \\times 4\\,\\% = -1{,}0\\,\\%$ : $Y$ tend à baisser pour refermer un quart de l'écart.\n- Demi-vie de l'écart : $\\ln(2)/(-\\ln 0{,}75) = 2{,}41$ périodes.",
+   "statement": "Deux séries $X_t$ et $Y_t$ toutes deux $I(1)$ sont **cointégrées** s'il existe une combinaison linéaire non nulle $z_t = Y_t - \\alpha - \\beta X_t$ qui est **stationnaire**, $I(0)$. Le vecteur $(1, -\\beta)$ est le vecteur de cointégration.\n\n**Théorème de représentation de Granger** : $X_t$ et $Y_t$ sont cointégrées si et seulement si le système $(\\Delta Y_t, \\Delta X_t)$ admet un **modèle vectoriel à correction d'erreur** (VECM, avec retards $j \\ge 1$) où au moins l'une des deux variables s'ajuste à l'écart $z_{t-1}$. Dans l'équation conditionnelle (ECM) de $Y_t$ (si $Y_t$ participe à l'ajustement) :\n$$\\Delta Y_t = c + \\gamma\\, z_{t-1} + \\sum_{j=1}^p a_j \\Delta Y_{t-j} + \\sum_{j=0}^q b_j \\Delta X_{t-j} + \\eta_t$$\non attend $\\gamma < 0$ : quand $z_{t-1} > 0$, $Y_t$ est tiré vers le bas.\n\n**Procédure d'Engle-Granger en 2 étapes** :\n1. Estimer $Y_t = \\alpha + \\beta X_t + u_t$ par MCO (estimateur **super-convergent**, en $O_p(T^{-1})$).\n2. Tester la racine unitaire sur le résidu $\\hat u_t$ par un test ADF **avec les seuils critiques d'Engle-Granger** (plus négatifs que ceux de Dickey-Fuller, environ **$-3{,}37$** à 5 % pour 2 variables avec constante).",
+   "assumptions": [
+    "Les deux séries doivent être intégrées du même ordre ($I(1)$) — vérifié au préalable.",
+    "En étape 2 d'Engle-Granger, on teste un résidu **estimé** $\\hat u_t$ : les seuils ADF standards sont trop laxistes, il faut les seuils d'Engle-Granger (MacKinnon).",
+    "Avec plus de 2 variables, il peut exister plusieurs relations de cointégration : on utilise le test de **Johansen**."
+   ],
+   "proof": "Si $z_t = Y_t - \\alpha - \\beta X_t$ suit un AR(1) stationnaire $z_t = \\phi z_{t-1} + \\eta_t$ avec $|\\phi| < 1$, alors $\\Delta z_t = (\\phi - 1) z_{t-1} + \\eta_t$. En développant $\\Delta z_t = \\Delta Y_t - \\beta \\Delta X_t$, on obtient $\\Delta Y_t = \\gamma z_{t-1} + \\beta \\Delta X_t + \\eta_t$ avec $\\gamma = \\phi - 1 \\in ]-2, 0[$. Un écart positif $z_{t-1} > 0$ exerce donc un rappel négatif sur $\\Delta Y_t$.",
+   "limits": "En finance, la cointégration entre deux actions est **fragile** : un changement de modèle économique, une fusion ou un choc sectoriel brise la relation de long terme. Un écart qui « ne revient jamais » cause des pertes sévères en *pairs trading*.\n\nDe plus, la corrélation élevée des rendements ($\\Delta X_t, \\Delta Y_t$) n'implique **pas** la cointégration des prix, et inversement deux séries cointégrées peuvent avoir des rendements faiblement corrélés à court terme.",
+   "check": {
+    "q": "Dans la seconde étape du test d'Engle-Granger, pourquoi ne doit-on pas utiliser les seuils critiques ADF standards sur le résidu $\\hat u_t$ ?",
+    "o": [
+     "Parce que les MCO ont minimisé la variance de $\\hat u_t$, ce qui le fait paraître plus stationnaire qu'il ne l'est",
+     "Parce que $\\hat u_t$ a une moyenne non nulle",
+     "Parce que le test devient bilatéral",
+     "Parce que $\\hat\\beta$ n'est pas convergent"
+    ],
+    "a": 0,
+    "e": "En choisissant $\\hat\\beta$ pour minimiser $\\sum \\hat u_t^2$, les MCO déplacent la statistique ADF vers la gauche : il faut des seuils critiques plus sévères (Engle-Granger / MacKinnon).",
+    "oe": [
+     "",
+     "Avec une constante en étape 1, la moyenne de $\\hat u_t$ est exactement nulle.",
+     "Le test reste unilatéral à gauche.",
+     "Sous cointégration, $\\hat\\beta$ est même super-convergent (en $1/T$)."
+    ]
+   }
+  },
+  {
+   "id": "s6-var",
+   "title": "Vecteurs autorégressifs (VAR) et causalité de Granger",
+   "intuition": "Quand plusieurs variables s'influencent mutuellement — par exemple inflation, taux directeurs et rendements obligataires — décider laquelle est « explicative » et laquelle est « expliquée » est souvent arbitraire.\n\nUn **vecteur autorégressif** (VAR, *vector autoregression*) met toutes les variables sur un pied d'égalité : chacune est expliquée par ses propres retards et par les retards de toutes les autres. On peut alors tester si le passé d'une variable aide à prévoir une autre (**causalité de Granger**) et simuler l'onde de choc d'une surprise (**réponse impulsionnelle**).",
+   "example": "VAR(1) bivarié **fictif** centré sur deux variables stationnaires $Y_t = (y_{1,t}, y_{2,t})^\\top$ :\n$$Y_t = A Y_{t-1} + \\varepsilon_t, \\qquad A = \\begin{pmatrix} 0{,}5 & 0{,}2 \\\\ 0{,}1 & 0{,}4 \\end{pmatrix}$$\n\n- Valeurs propres de $A$ : $\\lambda_1 = 0{,}6$ et $\\lambda_2 = 0{,}3$. Toutes deux ont un module strictement inférieur à 1 : le VAR(1) est **stable** (stationnaire).\n- Réponse à un choc unitaire $(1, 0)^\\top$ sur la variable 1 à $h = 0$ :\n  - à $h = 1$ : $A (1, 0)^\\top = (0{,}50\\,;\\, 0{,}10)^\\top$ ;\n  - à $h = 2$ : $A^2 (1, 0)^\\top = (0{,}27\\,;\\, 0{,}09)^\\top$. L'effet se propage à la variable 2 puis s'amortit.",
+   "statement": "**VAR($p$)** pour un vecteur $Y_t \\in \\mathbb R^K$ de variables stationnaires :\n$$Y_t = c + A_1 Y_{t-1} + \\dots + A_p Y_{t-p} + \\varepsilon_t, \\qquad \\operatorname{Var}(\\varepsilon_t) = \\Sigma$$\nChaque équation possède exactement les mêmes régresseurs : l'estimation **MCO équation par équation** est efficace (identique aux MCG).\n\n**Stabilité** : pour un VAR(1), toutes les valeurs propres de $A_1$ sont strictement dans le disque unité ($|\\lambda_i| < 1$) ; pour un VAR($p$), c'est vrai de la matrice compagnon.\n\n**Causalité au sens de Granger** : $x$ *cause au sens de Granger* $y$ si les retards de $x$ améliorent la prévision linéaire de $y$ au-delà du propre passé de $y$. On la teste par un test $F$ (ou Wald) de nullité jointe des coefficients des retards de $x$ dans l'équation de $y$.\n\n**Fonctions de réponse impulsionnelle** (IRF) : effet dynamique d'un choc sur $\\varepsilon_{j,t}$ sur $Y_{t+h}$. Comme $\\Sigma$ n'est pas diagonale, on orthogonalise souvent les chocs par décomposition de **Cholesky** $\\Sigma = P P^\\top$.",
+   "assumptions": [
+    "Variables stationnaires ($I(0)$) ; si elles sont $I(1)$ et cointégrées, utiliser un VECM (*vector error correction model*).",
+    "Nombre de retards $p$ choisi par AIC/BIC et résidus $\\varepsilon_t$ sans autocorrélation.",
+    "Interprétation structurale d'une IRF par Cholesky : repose sur un ordre causal contemporain (la première variable réagit avec retard aux chocs des suivantes)."
+   ],
+   "proof": "Pour $Y_t = A Y_{t-1} + \\varepsilon_t$ avec valeurs propres $|\\lambda_i(A)| < 1$, on a $A^h \\to 0$ quand $h \\to \\infty$ et la représentation moyenne mobile infinie $Y_t = \\sum_{h=0}^\\infty A^h \\varepsilon_{t-h}$ converge en moyenne quadratique. La réponse à horizon $h$ d'un choc $\\delta$ est donc $\\partial Y_{t+h}/\\partial \\varepsilon_t \\cdot \\delta = A^h \\delta$.",
+   "limits": "**Causalité de Granger $\\neq$ causalité économique** : les achats de manteaux « causent au sens de Granger » les chutes de neige, simplement parce qu'ils les précèdent. Une variable omise qui influence $x$ et $y$ avec des délais différents crée une causalité de Granger apparente.\n\n**Malédiction de la dimension** : un VAR($p$) à $K$ variables comporte $K(1 + Kp)$ paramètres dans les équations de moyenne (par exemple $10 \\times 41 = 410$ paramètres pour $K = 10, p = 4$), ce qui dégrade vite les prévisions hors échantillon sans régularisation (VAR bayésien).\n\nEnfin, les IRF par Cholesky **dépendent de l'ordre des variables** dès que les résidus sont corrélés contemporainement.",
+   "check": {
+    "q": "Dans un VAR(4) à 5 variables stationnaires, combien de paramètres (constante incluse) estime-t-on au total dans les 5 équations de moyenne ?",
+    "o": [
+     "105",
+     "25",
+     "100",
+     "21"
+    ],
+    "a": 0,
+    "e": "Chaque équation a 1 constante et $5 \\times 4 = 20$ coefficients de retards, soit 21 paramètres par équation et $5 \\times 21 = 105$ au total.",
+    "oe": [
+     "",
+     "25 oublie les 4 retards ou ne compte qu'un retard sans constante.",
+     "100 oublie la constante dans chacune des 5 équations.",
+     "21 est le nombre de paramètres d'une seule équation, pas des 5."
+    ]
+   }
+  },
+  {
+   "id": "s7-arch-garch",
+   "title": "Volatilité conditionnelle : ARCH et GARCH(1,1)",
+   "intuition": "Sur les marchés, la volatilité n'est pas constante : une forte secousse aujourd'hui annonce souvent d'autres séances agitées demain, avant un lent retour vers un niveau normal. C'est le **regroupement de volatilité** (*volatility clustering*).\n\nLe modèle **GARCH(1,1)** résume cette dynamique en trois nombres : un socle $\\omega$, la réaction au dernier choc $\\alpha$, et la mémoire de la volatilité passée $\\beta$. Même avec des innovations gaussiennes, il produit spontanément des rendements à **queues épaisses**.",
+   "example": "GARCH(1,1) quotidien **fictif** : $\\omega = 8 \\times 10^{-6}$, $\\alpha = 0{,}07$, $\\beta = 0{,}88$.\n\n- Persistance : $\\alpha + \\beta = 0{,}95 < 1$ (stationnaire en variance).\n- Variance de long terme : $\\bar\\sigma^2 = \\frac{8 \\times 10^{-6}}{1 - 0{,}95} = 0{,}00016$, soit une volatilité quotidienne de **1,26 %** et annualisée ($\\times\\sqrt{252}$) de **20,08 %**.\n- Demi-vie d'un choc de variance : $\\ln(2)/(-\\ln 0{,}95) = 13{,}5$ jours.\n- Si aujourd'hui $\\sigma_t^2 = 0{,}00025$ (volatilité annualisée 25,1 %) et le marché chute de $r_t = -3\\,\\%$ ($r_t^2 = 0{,}0009$) :\n$$\\sigma_{t+1}^2 = 8\\times 10^{-6} + 0{,}07(0{,}0009) + 0{,}88(0{,}00025) = 0{,}000291$$\nsoit une volatilité prévue demain de **1,71 %** par jour (**27,08 %** annualisée). À horizon 10 jours, elle reflue vers **24,72 %** annualisée.",
+   "statement": "Pour un rendement centré $r_t = \\sigma_t z_t$ avec $z_t$ i.i.d. de moyenne 0 et de variance 1 :\n\n- **ARCH($q$)** : $\\sigma_t^2 = \\omega + \\sum_{i=1}^q \\alpha_i r_{t-i}^2$.\n- **GARCH(1,1)** :\n$$\\sigma_t^2 = \\omega + \\alpha r_{t-1}^2 + \\beta \\sigma_{t-1}^2$$\navec $\\omega > 0$, $\\alpha \\ge 0$, $\\beta \\ge 0$. Stationnaire en variance si et seulement si $\\alpha + \\beta < 1$, auquel cas :\n$$\\bar\\sigma^2 = \\mathbb E[r_t^2] = \\frac{\\omega}{1 - \\alpha - \\beta}, \\qquad \\mathbb E_t[\\sigma_{t+h}^2] = \\bar\\sigma^2 + (\\alpha + \\beta)^{h-1}(\\sigma_{t+1}^2 - \\bar\\sigma^2)$$\n\nPour $z_t \\sim \\mathcal N(0,1)$, $\\alpha > 0$ et $2\\alpha^2 + (\\alpha + \\beta)^2 < 1$, la kurtosis en excès inconditionnelle de $r_t$ vaut $\\kappa = \\frac{6\\alpha^2}{1 - 2\\alpha^2 - (\\alpha + \\beta)^2} > 0$. Estimation par **maximum de vraisemblance** (ou quasi-maximum de vraisemblance, QMV).",
+   "assumptions": [
+    "Positivité de la variance : $\\omega > 0$, $\\alpha \\ge 0$, $\\beta \\ge 0$.",
+    "Stationnarité en variance : $\\alpha + \\beta < 1$ (si $\\alpha + \\beta = 1$, c'est un IGARCH sans variance de long terme finie).",
+    "Le QMV gaussien reste convergent même si $z_t$ n'est pas normale, et asymptotiquement normal (si $\\mathbb E[z_t^4] < \\infty$) avec des erreurs-types sandwich."
+   ],
+   "proof": "En prenant l'espérance de $\\sigma_t^2 = \\omega + \\alpha r_{t-1}^2 + \\beta \\sigma_{t-1}^2$ et en utilisant $\\mathbb E[r_{t-1}^2] = \\mathbb E[\\sigma_{t-1}^2] = \\bar\\sigma^2$ (par la loi des espérances itérées), on obtient $\\bar\\sigma^2 = \\omega + (\\alpha + \\beta)\\bar\\sigma^2$, donc $\\bar\\sigma^2 = \\omega / (1 - \\alpha - \\beta)$. En réécrivant $\\sigma_{t+1}^2 - \\bar\\sigma^2 = \\alpha(r_t^2 - \\sigma_t^2) + (\\alpha + \\beta)(\\sigma_t^2 - \\bar\\sigma^2)$ et en prenant l'espérance conditionnelle itérée, le terme $\\mathbb E_t[r_{t+k}^2 - \\sigma_{t+k}^2] = 0$ disparaît pour $k \\ge 1$, ce qui donne la formule de prévision à horizon $h$.",
+   "limits": "Le GARCH(1,1) standard est **symétrique** : un choc de $+3\\,\\%$ et un choc de $-3\\,\\%$ ont exactement le même effet sur $\\sigma_{t+1}^2$, alors que sur les actions une baisse fait monter la volatilité bien davantage qu'une hausse (étape 8).\n\nLes innovations gaussiennes ne suffisent pas toujours à capturer toutes les queues épaisses : en pratique, on utilise souvent un GARCH à innovations de **Student**.\n\nSur les données financières, $\\hat\\alpha + \\hat\\beta$ est souvent proche de $0{,}97$–$0{,}99$ : la variance de long terme $\\omega/(1 - \\alpha - \\beta)$ est alors très sensible aux erreurs d'estimation.",
+   "check": {
+    "q": "Un GARCH(1,1) a pour paramètres $\\omega = 8 \\times 10^{-6}$, $\\alpha = 0{,}07$ et $\\beta = 0{,}88$. Que vaut sa variance quotidienne de long terme $\\bar\\sigma^2$ ?",
+    "o": [
+     "0,00016",
+     "0,000008",
+     "0,000114",
+     "Elle n'existe pas"
+    ],
+    "a": 0,
+    "e": "$\\bar\\sigma^2 = \\omega / (1 - \\alpha - \\beta) = 8 \\times 10^{-6} / (1 - 0{,}95) = 8 \\times 10^{-6} / 0{,}05 = 0{,}00016$.",
+    "oe": [
+     "",
+     "C'est $\\omega$ seul : il manque la division par $1 - \\alpha - \\beta$.",
+     "On a divisé par $\\alpha = 0{,}07$ au lieu de $1 - \\alpha - \\beta = 0{,}05$.",
+     "Comme $\\alpha + \\beta = 0{,}95 < 1$, la variance de long terme existe et est finie."
+    ]
+   }
+  },
+  {
+   "id": "s8-prevision-eval",
+   "title": "Asymétrie de volatilité et évaluation hors échantillon",
+   "intuition": "Sur les actions, une chute brutale fait grimper la volatilité beaucoup plus qu'une hausse de même ampleur : c'est l'**effet de levier** (*leverage effect*). Le modèle **GJR-GARCH** l'ajoute en donnant un poids supplémentaire aux rendements négatifs.\n\nEnfin, un modèle qui ajuste bien le passé peut être médiocre demain. En séries temporelles, on ne mélange jamais passé et futur : on évalue les prévisions **hors échantillon** en avançant date par date (*walk-forward*), puis on compare les erreurs de deux modèles par un test statistique.",
+   "example": "**Effet de levier (GJR-GARCH fictif)** : $\\omega = 8\\times 10^{-6}$, $\\alpha = 0{,}04$, $\\gamma = 0{,}10$, $\\beta = 0{,}86$ (persistance $\\alpha + \\gamma/2 + \\beta = 0{,}95$), à partir de $\\sigma_t^2 = 0{,}00020$.\n- Après une hausse de $+3\\,\\%$ : $\\sigma_{t+1}^2 = 8\\times 10^{-6} + 0{,}04(0{,}0009) + 0{,}86(0{,}00020) = 0{,}000216$ (volatilité annualisée **23,33 %**).\n- Après une baisse de $-3\\,\\%$ : $\\sigma_{t+1}^2$ ajoute $0{,}10(0{,}0009)$ et atteint $0{,}000306$ (volatilité annualisée **27,77 %**).\n\n**Évaluation de prévision** sur 4 erreurs **fictives** $(1\\,\\%, -2\\,\\%, 1\\,\\%, 4\\,\\%)$ : $\\text{MAE} = (1+2+1+4)/4 = 2{,}00\\,\\%$, $\\text{RMSE} = \\sqrt{(1+4+1+16)/4} = \\sqrt{5{,}5} = 2{,}35\\,\\%$. Le RMSE pénalise davantage la grosse erreur de 4 %.",
+   "statement": "**GJR-GARCH(1,1)** :\n$$\\sigma_t^2 = \\omega + \\big(\\alpha + \\gamma\\,\\mathbf 1_{r_{t-1} < 0}\\big) r_{t-1}^2 + \\beta \\sigma_{t-1}^2$$\nSi $z_t$ est symétrique, la persistance vaut $\\alpha + \\gamma/2 + \\beta$ (stationnarité si $< 1$). L'**EGARCH** modélise $\\ln(\\sigma_t^2)$ : aucune contrainte de positivité sur les paramètres n'est alors nécessaire.\n\n**Validation temporelle** : fenêtre **expansive** (on ajoute chaque nouvelle date) ou **glissante** (*rolling*, taille fixe $W$ pour s'adapter aux changements de régime). Jamais de validation croisée aléatoire (*k-fold* classique) sur des séries dépendantes.\n\n**Mesures d'erreur** sur $P$ prévisions hors échantillon ($e_t = y_t - \\hat y_t$) :\n$$\\text{MAE} = \\frac{1}{P}\\sum_{t=1}^P |e_t|, \\qquad \\text{RMSE} = \\sqrt{\\frac{1}{P}\\sum_{t=1}^P e_t^2}$$\n**Test de Diebold-Mariano** : compare deux modèles via la différence de perte $d_t = L(e_{1,t}) - L(e_{2,t})$ et teste $H_0 : \\mathbb E[d_t] = 0$ avec une erreur-type **HAC** (Newey-West, module 3), car les erreurs de prévision à horizon $h > 1$ sont autocorrélées jusqu'au retard $h - 1$.",
+   "assumptions": [
+    "Absence stricte de fuite du futur (*look-ahead bias*) : paramètres, moyennes, transformations et sélection d'ordre réestimés uniquement sur le passé disponible à la date $t$.",
+    "Test de Diebold-Mariano : la série de différences de perte $d_t$ doit être stationnaire, et les modèles comparés non emboîtés (pour des modèles emboîtés, la loi limite change).",
+    "Pour la volatilité, $\\sigma_t^2$ vraie est inobservable : on utilise un proxy (rendement carré $r_t^2$, très bruité, ou variance réalisée intrajournalière)."
+   ],
+   "proof": "Par l'inégalité de Cauchy-Schwarz, $(\\frac1P\\sum |e_t|)^2 \\le \\frac1P\\sum e_t^2$, donc $\\text{MAE} \\le \\text{RMSE}$ toujours, avec égalité si et seulement si tous les $|e_t|$ sont égaux. Plus les erreurs contiennent d'écarts extrêmes, plus le RMSE dépasse la MAE.",
+   "limits": "Utiliser $r_t^2$ comme proxy de la variance vraie pour évaluer un GARCH donne souvent des $R^2$ minuscules (quelques pourcents), même si le modèle est exact, car $r_t^2 = \\sigma_t^2 z_t^2$ est extrêmement bruité : il vaut mieux évaluer la prévision face à la **variance réalisée** (somme des rendements carrés à haute fréquence) ou via une fonction de perte robuste (QLIKE).\n\nTester des dizaines de spécifications ARMA-GARCH sur la même période hors échantillon réintroduit le *data snooping* (module 2).",
+   "check": {
+    "q": "Pourquoi une validation croisée aléatoire (*k-fold* classique) est-elle inadaptée pour évaluer un modèle de prévision de série temporelle ?",
+    "o": [
+     "Elle laisse le modèle apprendre sur des dates futures pour prévoir le passé, ce qui introduit une fuite de données",
+     "Elle interdit d'utiliser le RMSE",
+     "Elle rend l'estimateur MCO biaisé sur échantillon infini",
+     "Elle impose une fenêtre glissante trop courte"
+    ],
+    "a": 0,
+    "e": "Mélanger aléatoirement les dates place des observations futures dans l'échantillon d'apprentissage : les performances hors échantillon sont artificiellement gonflées.",
+    "oe": [
+     "",
+     "Le RMSE peut se calculer sur n'importe quel découpage, mais il est faussé s'il y a fuite du futur.",
+     "Le problème est l'évaluation temporelle (fuite d'information), pas la convergence asymptotique.",
+     "Le k-fold aléatoire ne crée pas de fenêtre glissante : il casse l'ordre chronologique."
+    ]
+   }
+  }
+ ],
+ "labs": [
+  {
+   "id": "lab-ar1-acf",
+   "type": "ar1-acf",
+   "title": "Processus AR(1) : trajectoire, mémoire et autocorrélation",
+   "description": "Fais varier le coefficient autorégressif φ et la longueur de l'échantillon T. Bascule vers l'ACF pour comparer l'autocorrélation empirique à la décroissance théorique φᵏ.",
+   "dataNote": "Série AR(1) entièrement simulée à graine (innovations gaussiennes de variance 1).",
+   "takeaway": "Plus φ se rapproche de 1 (avec φ > 0), plus la série erre loin de sa moyenne, plus sa demi-vie s'allonge et plus φ̂ est biaisé vers le bas sur échantillon fini. Un φ négatif fait osciller la série et alterner le signe de l'ACF."
+  },
+  {
+   "id": "lab-garch-vol",
+   "type": "garch-vol",
+   "title": "GARCH(1,1) : regroupements de volatilité et queues épaisses",
+   "description": "Ajuste la réaction aux chocs α et la persistance β (à volatilité de long terme fixée à 20 % annualisée) pour observer les épisodes de stress et la kurtosis en excès.",
+   "dataNote": "500 jours de rendements entièrement simulés à graine selon un GARCH(1,1) à innovations normales.",
+   "takeaway": "Même avec des innovations purement normales, un GARCH(1,1) engendre des épisodes prolongés de forte volatilité et une kurtosis en excès positive. Plus α + β approche 1, plus la demi-vie d'un choc de variance s'allonge."
+  }
+ ],
+ "python": [
+  {
+   "id": "py1-ar1-adf",
+   "title": "AR(1), demi-vie et test de racine unitaire (ADF)",
+   "context": "Sur un AR(1) stationnaire simulé et une marche aléatoire simulée, calcule l'autocorrélation au retard 1, estime le coefficient autorégressif et la demi-vie, puis applique le test de Dickey-Fuller augmenté en niveaux et en différences.",
+   "dataNote": "Séries entièrement simulées (T = 400, graine 17).",
+   "packages": [
+    "numpy",
+    "statsmodels"
+   ],
+   "starter": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\n\nrng = np.random.default_rng(17)\nT = 400\n# Séries SIMULÉES : un AR(1) stationnaire (phi = 0,75) et une marche aléatoire\neps = rng.standard_normal(T)\ny_ar = np.zeros(T)\nfor t in range(1, T):\n    y_ar[t] = 0.75 * y_ar[t - 1] + eps[t]\ny_rw = np.cumsum(rng.standard_normal(T))\n\ny_c = y_ar - y_ar.mean()\nacf1 = ___                                                # 1) autocorrélation empirique au retard 1\nphi_hat = ___                                             # 2) estimateur MCO de phi (série centrée)\nhalf_life = ___                                           # 3) demi-vie d'un choc : ln(2) / (-ln(phi_hat))\n\np_ar = ___                                                # 4) valeur p du test ADF sur y_ar\np_rw = ___                                                # 5) valeur p du test ADF sur y_rw\np_drw = ___                                               # 6) valeur p du test ADF sur np.diff(y_rw)\n\nprint(f\"ACF(1) = {acf1:.3f}, phi_hat = {phi_hat:.3f}, demi-vie = {half_life:.2f} périodes\")\nprint(f\"ADF p-values : AR(1) = {p_ar:.4f}, marche aléatoire = {p_rw:.3f}, différence = {p_drw:.4f}\")\n",
+   "solution": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\n\nrng = np.random.default_rng(17)\nT = 400\n# Séries SIMULÉES : un AR(1) stationnaire (phi = 0,75) et une marche aléatoire\neps = rng.standard_normal(T)\ny_ar = np.zeros(T)\nfor t in range(1, T):\n    y_ar[t] = 0.75 * y_ar[t - 1] + eps[t]\ny_rw = np.cumsum(rng.standard_normal(T))\n\ny_c = y_ar - y_ar.mean()\nacf1 = np.sum(y_c[1:] * y_c[:-1]) / np.sum(y_c**2)        # 1) autocorrélation empirique au retard 1\nphi_hat = np.sum(y_c[1:] * y_c[:-1]) / np.sum(y_c[:-1]**2)# 2) estimateur MCO de phi (série centrée)\nhalf_life = np.log(2) / (-np.log(phi_hat))                # 3) demi-vie d'un choc : ln(2) / (-ln(phi_hat))\n\np_ar = adfuller(y_ar, autolag=\"AIC\")[1]                   # 4) valeur p du test ADF sur y_ar\np_rw = adfuller(y_rw, autolag=\"AIC\")[1]                   # 5) valeur p du test ADF sur y_rw\np_drw = adfuller(np.diff(y_rw), autolag=\"AIC\")[1]         # 6) valeur p du test ADF sur np.diff(y_rw)\n\nprint(f\"ACF(1) = {acf1:.3f}, phi_hat = {phi_hat:.3f}, demi-vie = {half_life:.2f} périodes\")\nprint(f\"ADF p-values : AR(1) = {p_ar:.4f}, marche aléatoire = {p_rw:.3f}, différence = {p_drw:.4f}\")\n",
+   "tests": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\nassert abs(acf1 - np.sum(y_c[1:] * y_c[:-1]) / np.sum(y_c**2)) < 1e-12, \"acf1 : numérateur sur dénominateur total\"\nassert abs(phi_hat - np.sum(y_c[1:] * y_c[:-1]) / np.sum(y_c[:-1]**2)) < 1e-12, \"phi_hat : MCO de y_t sur y_{t-1}\"\nassert abs(half_life - np.log(2) / (-np.log(phi_hat))) < 1e-12, \"half_life : ln(2)/(-ln(phi_hat))\"\nassert p_ar < 0.01, \"l'ADF doit rejeter la racine unitaire pour l'AR(1) stationnaire\"\nassert p_rw > 0.05, \"l'ADF ne doit pas rejeter la racine unitaire pour la marche aléatoire\"\nassert p_drw < 0.01, \"la différence première de la marche aléatoire est stationnaire\"\nprint(\"Tous les tests passent.\")\n",
+   "hints": [
+    "L'autocorrélation au retard 1 divise $\\sum_{t=1}^{T-1} \\tilde y_t \\tilde y_{t-1}$ par $\\sum_{t=0}^{T-1} \\tilde y_t^2$ ; l'estimateur MCO divise par $\\sum_{t=0}^{T-2} \\tilde y_t^2$.",
+    "La demi-vie vaut `np.log(2) / (-np.log(phi_hat))`.",
+    "`adfuller(serie, autolag=\"AIC\")[1]` renvoie la valeur p du test de Dickey-Fuller augmenté."
+   ],
+   "explain": "Sur l'AR(1) simulé (vrai $\\phi = 0{,}75$), on trouve $\\hat\\rho_1 = 0{,}791$, $\\hat\\phi = 0{,}794$ et une demi-vie de $3{,}01$ périodes (théorie $2{,}41$). Le test ADF rejette nettement la racine unitaire ($t = -5{,}37$, $p < 0{,}001$). Sur la marche aléatoire, l'ADF en niveaux ne rejette pas ($t = -2{,}34$, $p = 0{,}158$), mais après une différence première la stationnarité est immédiatement confirmée ($t = -12{,}73$, $p < 0{,}001$)."
+  },
+  {
+   "id": "py2-cointegration",
+   "title": "Régression fallacieuse, cointégration et correction d'erreur",
+   "context": "Observe d'abord une régression fallacieuse entre deux marches aléatoires indépendantes, puis applique la procédure d'Engle-Granger et estime la vitesse de rappel d'un modèle à correction d'erreur sur deux séries cointégrées.",
+   "dataNote": "Marches aléatoires et paire cointégrée entièrement simulées (T = 300, graine 1).",
+   "packages": [
+    "numpy",
+    "statsmodels"
+   ],
+   "starter": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\n\nrng = np.random.default_rng(1)\nT = 300\nx = np.cumsum(rng.standard_normal(T))\ny_ind = np.cumsum(rng.standard_normal(T))                 # marche aléatoire INDÉPENDANTE de x\n\n# Partie A : régression fallacieuse (y_ind sur constante + x)\nX = np.column_stack([np.ones(T), x])\nb_sp = ___                                                # 1) MCO (np.linalg.lstsq)\nu_sp = y_ind - X @ b_sp\ns2_sp = np.sum(u_sp**2) / (T - 2)\nt_sp = b_sp[1] / np.sqrt(s2_sp * np.linalg.inv(X.T @ X)[1, 1])\np_adf_sp = ___                                            # 2) valeur p ADF sur le résidu u_sp\n\n# Partie B : paire cointégrée SIMULÉE : y_coint = 2 + 1,5 * x + z (z AR(1) de phi = 0,70)\nz = np.zeros(T)\nfor t in range(1, T):\n    z[t] = 0.70 * z[t - 1] + rng.standard_normal()\ny_coint = 2.0 + 1.5 * x + z\n\nb_co = ___                                                # 3) étape 1 d'Engle-Granger : MCO de y_coint sur X\nu_co = y_coint - X @ b_co\nt_adf_co = ___                                            # 4) étape 2 : statistique ADF (indice [0]) sur u_co\n\n# Modèle à correction d'erreur : Delta y_t = a + gamma * u_{t-1} + delta * Delta x_t + eta_t\nX_ecm = np.column_stack([np.ones(T - 1), u_co[:-1], np.diff(x)])\nb_ecm = ___                                               # 5) MCO de np.diff(y_coint) sur X_ecm\ngamma_ecm = b_ecm[1]\n\nprint(f\"Fallacieuse : t = {t_sp:.2f}, p_ADF(résidu) = {p_adf_sp:.3f}\")\nprint(f\"Cointégrée : beta = {b_co[1]:.3f}, t_ADF(résidu) = {t_adf_co:.2f}, gamma_ECM = {gamma_ecm:.3f}\")\n",
+   "solution": "import numpy as np\nfrom statsmodels.tsa.stattools import adfuller\n\nrng = np.random.default_rng(1)\nT = 300\nx = np.cumsum(rng.standard_normal(T))\ny_ind = np.cumsum(rng.standard_normal(T))                 # marche aléatoire INDÉPENDANTE de x\n\n# Partie A : régression fallacieuse (y_ind sur constante + x)\nX = np.column_stack([np.ones(T), x])\nb_sp = np.linalg.lstsq(X, y_ind, rcond=None)[0]           # 1) MCO (np.linalg.lstsq)\nu_sp = y_ind - X @ b_sp\ns2_sp = np.sum(u_sp**2) / (T - 2)\nt_sp = b_sp[1] / np.sqrt(s2_sp * np.linalg.inv(X.T @ X)[1, 1])\np_adf_sp = adfuller(u_sp, autolag=\"AIC\")[1]               # 2) valeur p ADF sur le résidu u_sp\n\n# Partie B : paire cointégrée SIMULÉE : y_coint = 2 + 1,5 * x + z (z AR(1) de phi = 0,70)\nz = np.zeros(T)\nfor t in range(1, T):\n    z[t] = 0.70 * z[t - 1] + rng.standard_normal()\ny_coint = 2.0 + 1.5 * x + z\n\nb_co = np.linalg.lstsq(X, y_coint, rcond=None)[0]         # 3) étape 1 d'Engle-Granger : MCO de y_coint sur X\nu_co = y_coint - X @ b_co\nt_adf_co = adfuller(u_co, autolag=\"AIC\")[0]               # 4) étape 2 : statistique ADF (indice [0]) sur u_co\n\n# Modèle à correction d'erreur : Delta y_t = a + gamma * u_{t-1} + delta * Delta x_t + eta_t\nX_ecm = np.column_stack([np.ones(T - 1), u_co[:-1], np.diff(x)])\nb_ecm = np.linalg.lstsq(X_ecm, np.diff(y_coint), rcond=None)[0]  # 5) MCO de np.diff(y_coint) sur X_ecm\ngamma_ecm = b_ecm[1]\n\nprint(f\"Fallacieuse : t = {t_sp:.2f}, p_ADF(résidu) = {p_adf_sp:.3f}\")\nprint(f\"Cointégrée : beta = {b_co[1]:.3f}, t_ADF(résidu) = {t_adf_co:.2f}, gamma_ECM = {gamma_ecm:.3f}\")\n",
+   "tests": "import numpy as np\nassert abs(t_sp) > 10, \"la régression fallacieuse produit un t énorme malgré l'indépendance\"\nassert p_adf_sp > 0.10, \"le résidu de la régression fallacieuse reste non stationnaire\"\nassert abs(b_co[1] - 1.5) < 0.1, \"l'estimateur de cointégration retrouve proche de 1,5\"\nassert t_adf_co < -3.37, \"la statistique ADF du résidu passe sous le seuil d'Engle-Granger (-3,37 à 5 %)\"\nassert -0.5 < gamma_ecm < -0.1, \"la vitesse de rappel gamma doit être négative (proche de -0,30)\"\nprint(\"Tous les tests passent.\")\n",
+   "hints": [
+    "`np.linalg.lstsq(X, y, rcond=None)[0]` renvoie le vecteur des coefficients MCO.",
+    "Pour tester le résidu, utilise `adfuller(u, autolag=\"AIC\")` : l'indice `[0]` est la statistique $t$, l'indice `[1]` est la valeur p standard (pour la cointégration, on compare `[0]` au seuil d'Engle-Granger, environ $-3{,}37$ à 5 %).",
+    "Dans l'ECM, régresse `np.diff(y_coint)` sur `X_ecm` : le coefficient `b_ecm[1]` est la vitesse de rappel $\\gamma$."
+   ],
+   "explain": "Sur deux marches aléatoires indépendantes, les MCO affichent $t = -24{,}81$ ($R^2 = 0{,}67$) : illusion totale, démasquée par le résidu non stationnaire ($p_{\\text{ADF}} = 0{,}496$). Sur la paire cointégrée, l'étape 1 retrouve $\\hat\\beta = 1{,}467$ (vrai $1{,}5$), le résidu passe nettement sous le seuil d'Engle-Granger ($t_{\\text{ADF}} = -6{,}84 < -3{,}37$), et l'ECM mesure une vitesse de rappel $\\hat\\gamma = -0{,}272$ (proche de $\\phi - 1 = -0{,}30$)."
+  },
+  {
+   "id": "py3-garch",
+   "title": "Estimation d'un GARCH(1,1) par maximum de vraisemblance",
+   "context": "Écris la log-vraisemblance gaussienne récursive d'un GARCH(1,1) sur 2 000 rendements quotidiens simulés, estime (ω, α, β) par optimisation numérique, puis calcule la volatilité de long terme annualisée et la kurtosis en excès.",
+   "dataNote": "2 000 rendements quotidiens GARCH(1,1) entièrement simulés (ω = 10⁻⁵, α = 0,08, β = 0,87, graine 31).",
+   "packages": [
+    "numpy",
+    "scipy"
+   ],
+   "starter": "import numpy as np\nfrom scipy import stats\nfrom scipy.optimize import minimize\n\nrng = np.random.default_rng(31)\nT = 2000\nw_true, a_true, b_true = 1e-5, 0.08, 0.87\nr = np.zeros(T)\nh_true = np.zeros(T)\nh_true[0] = w_true / (1 - a_true - b_true)\nfor t in range(T):\n    if t > 0:\n        h_true[t] = w_true + a_true * r[t - 1]**2 + b_true * h_true[t - 1]\n    r[t] = np.sqrt(h_true[t]) * rng.standard_normal()\n\ndef garch_nll(params):\n    w, a, b = params\n    if w <= 0 or a <= 0 or b <= 0 or a + b >= 0.999:\n        return 1e12\n    h = np.empty(T)\n    h[0] = np.var(r)\n    for t in range(1, T):\n        h[t] = ___                                        # 1) récurrence GARCH(1,1)\n    return 0.5 * np.sum(___)                              # 2) -log-vraisemblance gaussienne (à une constante près)\n\nx0 = [np.var(r) * 0.05, 0.05, 0.90]\nres = minimize(garch_nll, x0, method=\"Nelder-Mead\", options={\"maxiter\": 5000, \"xatol\": 1e-9, \"fatol\": 1e-9})\nw_hat, a_hat, b_hat = res.x\npers = ___                                                # 3) persistance estimée\nvol_lt_ann = ___                                          # 4) volatilité annualisée de long terme (252 jours)\nexkurt = stats.kurtosis(r)\n\nprint(f\"w = {w_hat:.2e}, a = {a_hat:.3f}, b = {b_hat:.3f}, persistance = {pers:.3f}\")\nprint(f\"Volatilité LT annualisée = {vol_lt_ann*100:.1f} %, kurtosis en excès = {exkurt:.2f}\")\n",
+   "solution": "import numpy as np\nfrom scipy import stats\nfrom scipy.optimize import minimize\n\nrng = np.random.default_rng(31)\nT = 2000\nw_true, a_true, b_true = 1e-5, 0.08, 0.87\nr = np.zeros(T)\nh_true = np.zeros(T)\nh_true[0] = w_true / (1 - a_true - b_true)\nfor t in range(T):\n    if t > 0:\n        h_true[t] = w_true + a_true * r[t - 1]**2 + b_true * h_true[t - 1]\n    r[t] = np.sqrt(h_true[t]) * rng.standard_normal()\n\ndef garch_nll(params):\n    w, a, b = params\n    if w <= 0 or a <= 0 or b <= 0 or a + b >= 0.999:\n        return 1e12\n    h = np.empty(T)\n    h[0] = np.var(r)\n    for t in range(1, T):\n        h[t] = w + a * r[t - 1]**2 + b * h[t - 1]         # 1) récurrence GARCH(1,1)\n    return 0.5 * np.sum(np.log(h) + r**2 / h)             # 2) -log-vraisemblance gaussienne (à une constante près)\n\nx0 = [np.var(r) * 0.05, 0.05, 0.90]\nres = minimize(garch_nll, x0, method=\"Nelder-Mead\", options={\"maxiter\": 5000, \"xatol\": 1e-9, \"fatol\": 1e-9})\nw_hat, a_hat, b_hat = res.x\npers = a_hat + b_hat                                      # 3) persistance estimée\nvol_lt_ann = np.sqrt(w_hat / (1 - pers) * 252)            # 4) volatilité annualisée de long terme (252 jours)\nexkurt = stats.kurtosis(r)\n\nprint(f\"w = {w_hat:.2e}, a = {a_hat:.3f}, b = {b_hat:.3f}, persistance = {pers:.3f}\")\nprint(f\"Volatilité LT annualisée = {vol_lt_ann*100:.1f} %, kurtosis en excès = {exkurt:.2f}\")\n",
+   "tests": "import numpy as np\nassert res.success, \"l'optimisation Nelder-Mead doit converger\"\nassert 0.04 < a_hat < 0.16, \"alpha estimé proche de 0,08\"\nassert 0.78 < b_hat < 0.94, \"beta estimé proche de 0,87\"\nassert abs(pers - (a_hat + b_hat)) < 1e-12 and pers < 1, \"persistance = alpha + beta < 1\"\nassert abs(vol_lt_ann - np.sqrt(w_hat / (1 - pers) * 252)) < 1e-12, \"vol_lt_ann : racine de 252 * w / (1 - a - b)\"\nassert 0.18 < vol_lt_ann < 0.30, \"volatilité de long terme cohérente avec la vraie valeur (22,4 %)\"\nassert exkurt > 0.1, \"le GARCH génère une kurtosis en excès positive\"\nprint(\"Tous les tests passent.\")\n",
+   "hints": [
+    "La récurrence s'écrit `w + a * r[t - 1]**2 + b * h[t - 1]`.",
+    "Pour une loi normale de variance $h_t$, $-\\ln f(r_t) = \\frac12(\\ln(2\\pi) + \\ln h_t + r_t^2 / h_t)$ : on minimise `0.5 * np.sum(np.log(h) + r**2 / h)`.",
+    "La variance quotidienne de long terme vaut `w_hat / (1 - pers)` ; on la multiplie par 252 avant de prendre la racine."
+   ],
+   "explain": "Le maximum de vraisemblance estime $\\hat\\omega = 8{,}74 \\times 10^{-6}$, $\\hat\\alpha = 0{,}097$ et $\\hat\\beta = 0{,}866$ (persistance $0{,}963$ contre $0{,}950$ en théorie). La volatilité annualisée de long terme vaut $24{,}4\\,\\%$ (vrai $22{,}4\\,\\%$), et la kurtosis en excès atteint $0{,}47$ bien que les innovations soient purement gaussiennes."
+  }
+ ],
+ "calculations": [
+  {
+   "id": "quant-m04-calc1",
+   "category": "Stationnarité",
+   "title": "Test de Ljung-Box sur trois retards",
+   "prompt": "Sur 250 rendements quotidiens fictifs, on mesure trois autocorrélations. Calcule la bande de confiance à 95 % sous bruit blanc et la statistique de Ljung-Box Q(3).",
+   "inputs": [
+    {
+     "label": "Taille T",
+     "value": "250"
+    },
+    {
+     "label": "Autocorrélations",
+     "value": "ρ̂₁ = 0,14 ; ρ̂₂ = −0,05 ; ρ̂₃ = 0,08"
+    },
+    {
+     "label": "Seuil χ²₃ à 5 %",
+     "value": "7,815"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Bande à 95 %",
+     "detail": "±1,96 / √T sous bruit blanc i.i.d.",
+     "latex": "\\pm 1{,}96 / \\sqrt{250} = \\pm 0{,}124"
+    },
+    {
+     "title": "Somme pondérée",
+     "detail": "Chaque ρ̂ₖ² divisé par T − k.",
+     "latex": "\\frac{0{,}14^2}{249} + \\frac{0{,}05^2}{248} + \\frac{0{,}08^2}{247} = 1{,}147 \\times 10^{-4}"
+    },
+    {
+     "title": "Statistique Q(3)",
+     "detail": "On multiplie par T(T + 2) = 250 × 252 = 63 000.",
+     "latex": "Q(3) = 63\\,000 \\times 1{,}147 \\times 10^{-4} = 7{,}23"
+    },
+    {
+     "title": "Décision",
+     "detail": "7,23 < 7,815 (valeur p = 0,065) : on ne rejette pas le bruit blanc au seuil de 5 %."
+    }
+   ],
+   "answer": "Bande ±0,124 ; Q(3) = 7,23 ; H₀ non rejetée à 5 % (p = 0,065)",
+   "trap": "Multiplier par T² au lieu de T(T + 2) ou conclure au rejet simplement parce que ρ̂₁ dépasse légèrement 0,124."
+  },
+  {
+   "id": "quant-m04-calc2",
+   "category": "AR(1)",
+   "title": "Moyenne, écart-type, demi-vie et prévision d'un AR(1)",
+   "prompt": "Un spread de crédit mensuel fictif suit Yₜ = 0,004 + 0,80 Yₜ₋₁ + εₜ, avec σ_ε = 1,5 %. Calcule la moyenne de long terme, l'écart-type stationnaire, la demi-vie d'un choc et la prévision à 2 mois si Y_T = 4,00 %.",
+   "inputs": [
+    {
+     "label": "Constante c",
+     "value": "0,004 (0,4 %)"
+    },
+    {
+     "label": "Paramètre φ",
+     "value": "0,80"
+    },
+    {
+     "label": "Écart-type des chocs σ_ε",
+     "value": "0,015 (1,5 %)"
+    },
+    {
+     "label": "Valeur actuelle Y_T",
+     "value": "4,00 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Moyenne stationnaire",
+     "detail": "c / (1 − φ).",
+     "latex": "\\mu = \\frac{0{,}004}{1 - 0{,}80} = 0{,}02 = 2{,}00\\,\\%"
+    },
+    {
+     "title": "Écart-type stationnaire",
+     "detail": "Racine de σ_ε² / (1 − φ²).",
+     "latex": "\\sigma_Y = \\frac{0{,}015}{\\sqrt{1 - 0{,}64}} = \\frac{0{,}015}{0{,}60} = 0{,}025 = 2{,}50\\,\\%"
+    },
+    {
+     "title": "Demi-vie",
+     "detail": "ln(2) / (−ln φ).",
+     "latex": "h_{1/2} = \\frac{\\ln 2}{-\\ln 0{,}80} = 3{,}11\\ \\text{mois}"
+    },
+    {
+     "title": "Prévision à 2 mois",
+     "detail": "μ + φ²(Y_T − μ).",
+     "latex": "2{,}00\\,\\% + 0{,}64 \\times (4{,}00\\,\\% - 2{,}00\\,\\%) = 3{,}28\\,\\%"
+    }
+   ],
+   "answer": "μ = 2,00 % ; σ_Y = 2,50 % ; demi-vie 3,11 mois ; prévision à 2 mois 3,28 %",
+   "trap": "Oublier le carré sur φ dans la variance : diviser par √(1 − φ) au lieu de √(1 − φ²)."
+  },
+  {
+   "id": "quant-m04-calc3",
+   "category": "ARMA",
+   "title": "Autocorrélation d'un MA(1) et choix AIC contre BIC",
+   "prompt": "Calcule l'autocorrélation au retard 1 du processus MA(1) fictif Yₜ = εₜ − 0,5 εₜ₋₁, puis compare un AR(1) (k = 2, ℓ = 420,0) et un ARMA(2,1) (k = 4, ℓ = 422,2) sur T = 200 observations par AIC et BIC.",
+   "inputs": [
+    {
+     "label": "MA(1)",
+     "value": "θ = −0,5"
+    },
+    {
+     "label": "AR(1)",
+     "value": "k = 2, ℓ = 420,0"
+    },
+    {
+     "label": "ARMA(2,1)",
+     "value": "k = 4, ℓ = 422,2"
+    },
+    {
+     "label": "Observations T",
+     "value": "200 (ln 200 = 5,298)"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Autocorrélation MA(1)",
+     "detail": "θ / (1 + θ²).",
+     "latex": "\\rho_1 = \\frac{-0{,}5}{1 + 0{,}25} = -0{,}40;\\quad \\rho_k = 0\\ (k \\ge 2)"
+    },
+    {
+     "title": "AIC des deux modèles",
+     "detail": "AIC = 2k − 2ℓ (à minimiser).",
+     "latex": "\\text{AIC}_{\\text{AR}} = 4 - 840 = -836{,}00;\\quad \\text{AIC}_{\\text{ARMA}} = 8 - 844{,}4 = -836{,}40"
+    },
+    {
+     "title": "BIC des deux modèles",
+     "detail": "BIC = k ln(T) − 2ℓ (à minimiser).",
+     "latex": "\\text{BIC}_{\\text{AR}} = 10{,}60 - 840 = -829{,}40;\\quad \\text{BIC}_{\\text{ARMA}} = 21{,}19 - 844{,}4 = -823{,}21"
+    }
+   ],
+   "answer": "ρ₁ = −0,40 ; AIC préfère ARMA(2,1) (−836,40), BIC préfère AR(1) (−829,40)",
+   "trap": "Chercher le critère le plus grand : AIC et BIC se minimisent (le plus négatif est le meilleur)."
+  },
+  {
+   "id": "quant-m04-calc4",
+   "category": "Cointégration",
+   "title": "Rappel et demi-vie dans un modèle à correction d'erreur",
+   "prompt": "Deux log-prix fictifs cointégrés vérifient zₜ = Yₜ − 2 − 1,5 Xₜ avec ΔYₜ = −0,25 zₜ₋₁ + 1,5 ΔXₜ + ηₜ. Calcule l'ajustement attendu de Yₜ si l'écart hier vaut +4 %, puis la demi-vie de l'écart (en supposant φ_z = 0,75).",
+   "inputs": [
+    {
+     "label": "Vitesse d'ajustement γ",
+     "value": "−0,25"
+    },
+    {
+     "label": "Écart passé z_{t−1}",
+     "value": "+4,0 %"
+    },
+    {
+     "label": "Persistance φ_z",
+     "value": "0,75"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Effet de rappel",
+     "detail": "γ × z_{t−1} (à ΔX_t = 0 en espérance).",
+     "latex": "\\mathbb E[\\Delta Y_t \\mid z_{t-1}] = -0{,}25 \\times 4{,}0\\,\\% = -1{,}0\\,\\%"
+    },
+    {
+     "title": "Lien γ et φ_z",
+     "detail": "Dans z_t = φ_z z_{t−1} + η_t, γ = φ_z − 1 = −0,25.",
+     "latex": "\\phi_z = 1 + \\gamma = 0{,}75"
+    },
+    {
+     "title": "Demi-vie de l'écart",
+     "detail": "Temps pour diviser l'écart par 2.",
+     "latex": "h_{1/2} = \\frac{\\ln 2}{-\\ln 0{,}75} = 2{,}41\\ \\text{périodes}"
+    }
+   ],
+   "answer": "Rappel attendu −1,0 % ; demi-vie de l'écart 2,41 périodes",
+   "trap": "Attendre un coefficient γ positif : si γ > 0, l'écart diverge au lieu de se refermer."
+  },
+  {
+   "id": "quant-m04-calc5",
+   "category": "GARCH",
+   "title": "Volatilité de long terme et prévision GARCH(1,1)",
+   "prompt": "Un GARCH(1,1) quotidien fictif a ω = 8 × 10⁻⁶, α = 0,07 et β = 0,88. Calcule la volatilité annualisée de long terme (252 jours), la demi-vie d'un choc de variance, et la volatilité prévue demain si σₜ² = 0,00025 et rₜ = −3 %.",
+   "inputs": [
+    {
+     "label": "Paramètres",
+     "value": "ω = 8 × 10⁻⁶ ; α = 0,07 ; β = 0,88"
+    },
+    {
+     "label": "Variance du jour σₜ²",
+     "value": "0,00025"
+    },
+    {
+     "label": "Rendement du jour rₜ",
+     "value": "−3 % (rₜ² = 0,0009)"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Variance de long terme",
+     "detail": "ω / (1 − α − β).",
+     "latex": "\\bar\\sigma^2 = \\frac{8 \\times 10^{-6}}{1 - 0{,}95} = 0{,}00016"
+    },
+    {
+     "title": "Volatilité LT annualisée",
+     "detail": "Racine de 252 × variance quotidienne.",
+     "latex": "\\sqrt{252 \\times 0{,}00016} = 0{,}2008 = 20{,}08\\,\\%"
+    },
+    {
+     "title": "Demi-vie",
+     "detail": "ln(2) / (−ln(α + β)).",
+     "latex": "h_{1/2} = \\frac{\\ln 2}{-\\ln 0{,}95} = 13{,}5\\ \\text{jours}"
+    },
+    {
+     "title": "Variance prévue demain",
+     "detail": "ω + α rₜ² + β σₜ².",
+     "latex": "\\sigma_{t+1}^2 = 8\\times 10^{-6} + 0{,}07(0{,}0009) + 0{,}88(0{,}00025) = 0{,}000291"
+    },
+    {
+     "title": "Volatilité prévue annualisée",
+     "detail": "Racine de 252 × 0,000291.",
+     "latex": "\\sqrt{252 \\times 0{,}000291} = 0{,}2708 = 27{,}08\\,\\%"
+    }
+   ],
+   "answer": "Volatilité LT 20,08 % ; demi-vie 13,5 jours ; volatilité prévue demain 27,08 % (1,71 %/jour)",
+   "trap": "Oublier d'élever rₜ au carré ou annualiser la variance en multipliant par √252 au lieu de 252."
+  },
+  {
+   "id": "quant-m04-calc6",
+   "category": "Prévision",
+   "title": "Asymétrie GJR-GARCH et comparaison MAE / RMSE",
+   "prompt": "Dans un GJR-GARCH fictif (ω = 8 × 10⁻⁶, α = 0,04, γ = 0,10, β = 0,86, σₜ² = 0,00020), compare la volatilité annualisée de demain après +3 % et après −3 %. Puis calcule MAE et RMSE pour les quatre erreurs de prévision (1 %, −2 %, 1 %, 4 %).",
+   "inputs": [
+    {
+     "label": "GJR-GARCH",
+     "value": "ω = 8 × 10⁻⁶ ; α = 0,04 ; γ = 0,10 ; β = 0,86 ; σₜ² = 0,00020"
+    },
+    {
+     "label": "Erreurs de prévision",
+     "value": "1 %, −2 %, 1 %, 4 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Après un choc positif (+3 %)",
+     "detail": "L'indicatrice vaut 0 : seul α s'applique.",
+     "latex": "\\sigma_+^2 = 8\\times 10^{-6} + 0{,}04(0{,}0009) + 0{,}86(0{,}00020) = 0{,}000216 \\Rightarrow 23{,}33\\,\\%"
+    },
+    {
+     "title": "Après un choc négatif (−3 %)",
+     "detail": "L'indicatrice vaut 1 : α + γ = 0,14 s'applique.",
+     "latex": "\\sigma_-^2 = 0{,}000216 + 0{,}10(0{,}0009) = 0{,}000306 \\Rightarrow 27{,}77\\,\\%"
+    },
+    {
+     "title": "MAE",
+     "detail": "Moyenne des valeurs absolues des erreurs.",
+     "latex": "\\text{MAE} = \\frac{1 + 2 + 1 + 4}{4} = 2{,}00\\,\\%"
+    },
+    {
+     "title": "RMSE",
+     "detail": "Racine de la moyenne des carrés.",
+     "latex": "\\text{RMSE} = \\sqrt{\\frac{1 + 4 + 1 + 16}{4}} = \\sqrt{5{,}5} = 2{,}35\\,\\%"
+    }
+   ],
+   "answer": "Volatilité annualisée 23,33 % (+3 %) contre 27,77 % (−3 %) ; MAE = 2,00 %, RMSE = 2,35 %",
+   "trap": "Confondre persistance GJR-GARCH (α + γ/2 + β sous symétrie) et α + γ + β."
+  }
+ ],
+ "formulas": [
+  {
+   "id": "quant-fm-acf-lb",
+   "name": "Autocorrélation et test de Ljung-Box",
+   "tag": "Stationnarité",
+   "summary": "Tester conjointement l'absence d'autocorrélation jusqu'au retard m.",
+   "latex": "\\rho_k = \\frac{\\gamma_k}{\\gamma_0},\\qquad Q(m) = T(T+2)\\sum_{k=1}^m \\frac{\\hat\\rho_k^2}{T-k}",
+   "vars": [
+    {
+     "sym": "\\rho_k",
+     "desc": "Autocorrélation au retard k"
+    },
+    {
+     "sym": "Q(m)",
+     "desc": "Statistique de Ljung-Box (asymptotiquement χ²_m)"
+    }
+   ],
+   "assumptions": [
+    "Bruit blanc i.i.d. homoscédastique sous H₀ ; résultat asymptotique."
+   ],
+   "example": {
+    "given": "T = 250, ρ̂₁ = 0,14, ρ̂₂ = −0,05, ρ̂₃ = 0,08.",
+    "calcLatex": "Q(3) = 250 \\times 252 \\left(\\frac{0{,}14^2}{249} + \\frac{0{,}05^2}{248} + \\frac{0{,}08^2}{247}\\right) = 7{,}23",
+    "result": "Q(3) = 7,23 (p = 0,065)"
+   },
+   "pitfall": "Oublier que des rendements à volatilité variable (GARCH) font rejeter trop souvent le test de Ljung-Box standard.",
+   "qcmIds": [
+    "quant-m04-q01",
+    "quant-m04-q02",
+    "quant-m04-q03"
+   ]
+  },
+  {
+   "id": "quant-fm-ar1-moments",
+   "name": "Moments stationnaires d'un AR(1)",
+   "tag": "AR(1)",
+   "summary": "Moyenne, variance et autocorrélations d'un AR(1) stationnaire.",
+   "latex": "\\mu = \\frac{c}{1-\\phi},\\qquad \\operatorname{Var}(Y_t) = \\frac{\\sigma_\\varepsilon^2}{1-\\phi^2},\\qquad \\rho_k = \\phi^{|k|}",
+   "vars": [
+    {
+     "sym": "\\phi",
+     "desc": "Coefficient autorégressif (|φ| < 1)"
+    },
+    {
+     "sym": "\\sigma_\\varepsilon^2",
+     "desc": "Variance du bruit blanc"
+    }
+   ],
+   "assumptions": [
+    "Stationnarité causale : |φ| < 1."
+   ],
+   "example": {
+    "given": "c = 0,004, φ = 0,80, σ_ε = 1,5 %.",
+    "calcLatex": "\\mu = 2{,}00\\,\\%,\\quad \\sigma_Y = 0{,}015/\\sqrt{1 - 0{,}64} = 2{,}50\\,\\%",
+    "result": "μ = 2,00 %, σ_Y = 2,50 %"
+   },
+   "pitfall": "Diviser la variance par 1 − φ au lieu de 1 − φ².",
+   "qcmIds": [
+    "quant-m04-q04",
+    "quant-m04-q05"
+   ]
+  },
+  {
+   "id": "quant-fm-demi-vie",
+   "name": "Demi-vie et prévision d'un AR(1)",
+   "tag": "AR(1)",
+   "summary": "Vitesse de retour à la moyenne et prévision optimale à horizon h.",
+   "latex": "h_{1/2} = \\frac{\\ln 2}{-\\ln \\phi},\\qquad \\hat Y_{T+h|T} = \\mu + \\phi^h(Y_T - \\mu)",
+   "vars": [
+    {
+     "sym": "h_{1/2}",
+     "desc": "Demi-vie d'un choc (en périodes)"
+    },
+    {
+     "sym": "\\hat Y_{T+h|T}",
+     "desc": "Prévision à horizon h"
+    }
+   ],
+   "assumptions": [
+    "AR(1) stationnaire avec 0 < φ < 1 pour la demi-vie."
+   ],
+   "example": {
+    "given": "φ = 0,80, μ = 2 %, Y_T = 4 %, h = 2.",
+    "calcLatex": "h_{1/2} = \\frac{\\ln 2}{-\\ln 0{,}80} = 3{,}11,\\quad \\hat Y_{T+2|T} = 2 + 0{,}64(4-2) = 3{,}28\\,\\%",
+    "result": "Demi-vie 3,11 périodes ; prévision 3,28 %"
+   },
+   "pitfall": "Appliquer la formule de demi-vie quand φ ≤ 0 ou sous-estimer la demi-vie à cause du biais vers le bas de φ̂.",
+   "qcmIds": [
+    "quant-m04-q06"
+   ]
+  },
+  {
+   "id": "quant-fm-ma1",
+   "name": "Variance et autocorrélation d'un MA(1)",
+   "tag": "ARMA",
+   "summary": "Un MA(1) a une mémoire limitée à un seul retard.",
+   "latex": "\\operatorname{Var}(Y_t) = \\sigma_\\varepsilon^2(1+\\theta^2),\\qquad \\rho_1 = \\frac{\\theta}{1+\\theta^2},\\qquad \\rho_k = 0\\ (k \\ge 2)",
+   "vars": [
+    {
+     "sym": "\\theta",
+     "desc": "Coefficient moyenne mobile (inversible si |θ| < 1)"
+    }
+   ],
+   "assumptions": [
+    "Bruit blanc ε_t de variance σ_ε² ; |θ| < 1 pour l'inversibilité."
+   ],
+   "example": {
+    "given": "θ = −0,5, σ_ε = 2 %.",
+    "calcLatex": "\\rho_1 = \\frac{-0{,}5}{1 + 0{,}25} = -0{,}40",
+    "result": "ρ₁ = −0,40, σ_Y = 2,24 %"
+   },
+   "pitfall": "Croire qu'un MA(1) peut avoir |ρ₁| > 0,5 : la borne maximale est 0,5 (atteinte pour |θ| = 1).",
+   "qcmIds": [
+    "quant-m04-q07",
+    "quant-m04-q08"
+   ]
+  },
+  {
+   "id": "quant-fm-aic-bic",
+   "name": "Critères d'information AIC et BIC",
+   "tag": "ARMA",
+   "summary": "Arbitrage entre qualité d'ajustement et nombre de paramètres.",
+   "latex": "\\text{AIC} = 2k - 2\\ell,\\qquad \\text{BIC} = k\\ln T - 2\\ell",
+   "vars": [
+    {
+     "sym": "k",
+     "desc": "Nombre de paramètres estimés"
+    },
+    {
+     "sym": "\\ell",
+     "desc": "Log-vraisemblance maximisée"
+    }
+   ],
+   "assumptions": [
+    "Modèles estimés sur exactement le même échantillon de taille T."
+   ],
+   "example": {
+    "given": "T = 200, k = 2, ℓ = 420,0.",
+    "calcLatex": "\\text{AIC} = -836{,}00,\\quad \\text{BIC} = 2\\ln(200) - 840 = -829{,}40",
+    "result": "AIC = −836,00 ; BIC = −829,40"
+   },
+   "pitfall": "Comparer les AIC de deux modèles dont l'un est en niveaux et l'autre en différences.",
+   "qcmIds": [
+    "quant-m04-q09"
+   ]
+  },
+  {
+   "id": "quant-fm-adf",
+   "name": "Test de Dickey-Fuller augmenté (ADF)",
+   "tag": "Racine unitaire",
+   "summary": "Tester la présence d'une racine unitaire contre la stationnarité.",
+   "latex": "\\Delta Y_t = c + \\beta t + \\delta Y_{t-1} + \\sum_{j=1}^p \\gamma_j \\Delta Y_{t-j} + \\varepsilon_t,\\qquad H_0 : \\delta = 0",
+   "vars": [
+    {
+     "sym": "\\delta",
+     "desc": "Coefficient de rappel (δ = φ − 1 ; nul sous racine unitaire)"
+    },
+    {
+     "sym": "p",
+     "desc": "Nombre de retards pour blanchir les résidus"
+    }
+   ],
+   "assumptions": [
+    "Test unilatéral à gauche ; seuils critiques de Dickey-Fuller (non normaux)."
+   ],
+   "example": {
+    "given": "Modèle avec constante seule, T = 250, t_δ = −2,15.",
+    "calcLatex": "t_\\delta = -2{,}15 > -2{,}87",
+    "result": "H₀ (racine unitaire) non rejetée à 5 %"
+   },
+   "pitfall": "Comparer la statistique ADF au seuil normal −1,96 : on rejette beaucoup trop souvent la racine unitaire.",
+   "qcmIds": [
+    "quant-m04-q10",
+    "quant-m04-q11",
+    "quant-m04-q12"
+   ]
+  },
+  {
+   "id": "quant-fm-coint-ecm",
+   "name": "Cointégration et modèle à correction d'erreur (ECM)",
+   "tag": "Cointégration",
+   "summary": "Dynamique de court terme gouvernée par le rappel vers l'équilibre de long terme.",
+   "latex": "z_t = Y_t - \\alpha - \\beta X_t \\sim I(0),\\qquad \\Delta Y_t = c + \\gamma z_{t-1} + b\\,\\Delta X_t + \\eta_t",
+   "vars": [
+    {
+     "sym": "z_t",
+     "desc": "Écart d'équilibre stationnaire"
+    },
+    {
+     "sym": "\\gamma",
+     "desc": "Vitesse d'ajustement (γ < 0 pour un rappel de Y)"
+    }
+   ],
+   "assumptions": [
+    "X_t et Y_t toutes deux I(1) ; seuils d'Engle-Granger pour tester le résidu estimé."
+   ],
+   "example": {
+    "given": "γ = −0,25, écart passé z_{t−1} = +4 %.",
+    "calcLatex": "-0{,}25 \\times 4\\,\\% = -1{,}0\\,\\%",
+    "result": "Rappel attendu −1,0 %"
+   },
+   "pitfall": "Utiliser les seuils ADF standards sur le résidu MCO de l'étape 1 : ils sont trop indulgents.",
+   "qcmIds": [
+    "quant-m04-q13",
+    "quant-m04-q14",
+    "quant-m04-q15"
+   ]
+  },
+  {
+   "id": "quant-fm-var",
+   "name": "Vecteur autorégressif VAR(p)",
+   "tag": "VAR",
+   "summary": "Système multivarié où chaque variable dépend de tous les retards.",
+   "latex": "Y_t = c + \\sum_{j=1}^p A_j Y_{t-j} + \\varepsilon_t,\\qquad \\text{paramètres de moyenne} = K(1 + Kp)",
+   "vars": [
+    {
+     "sym": "K",
+     "desc": "Nombre de variables du système"
+    },
+    {
+     "sym": "A_j",
+     "desc": "Matrices K × K des effets au retard j"
+    }
+   ],
+   "assumptions": [
+    "Variables stationnaires ; stabilité (valeurs propres de la matrice compagnon de module < 1)."
+   ],
+   "example": {
+    "given": "K = 5 variables, p = 4 retards.",
+    "calcLatex": "5 \\times (1 + 5 \\times 4) = 105",
+    "result": "105 paramètres dans les équations de moyenne"
+   },
+   "pitfall": "Confondre causalité de Granger (pouvoir prédictif) et causalité économique réelle.",
+   "qcmIds": [
+    "quant-m04-q16",
+    "quant-m04-q17"
+   ]
+  },
+  {
+   "id": "quant-fm-irf",
+   "name": "Réponse impulsionnelle d'un VAR(1)",
+   "tag": "VAR",
+   "summary": "Propagation d'un choc initial à horizon h.",
+   "latex": "\\text{IRF}(h) = A^h P\\, e_j,\\qquad \\Sigma = P P^\\top",
+   "vars": [
+    {
+     "sym": "P",
+     "desc": "Facteur de Cholesky de la covariance des résidus"
+    },
+    {
+     "sym": "e_j",
+     "desc": "Vecteur de base du choc sur la variable j"
+    }
+   ],
+   "assumptions": [
+    "VAR stable ; ordre causal contemporain fixé par le choix de l'ordre des variables dans Cholesky."
+   ],
+   "example": {
+    "given": "A = [[0,5 ; 0,2], [0,1 ; 0,4]], choc (1 ; 0) à h = 0.",
+    "calcLatex": "A^2 \\begin{pmatrix}1\\\\0\\end{pmatrix} = \\begin{pmatrix}0{,}27\\\\0{,}09\\end{pmatrix}",
+    "result": "Effet à h = 2 : (0,27 ; 0,09)"
+   },
+   "pitfall": "Oublier de tester la sensibilité des IRF à un changement d'ordre des variables.",
+   "qcmIds": [
+    "quant-m04-q18"
+   ]
+  },
+  {
+   "id": "quant-fm-garch",
+   "name": "Variance conditionnelle GARCH(1,1)",
+   "tag": "GARCH",
+   "summary": "Dynamique récursive de la variance et niveau de long terme.",
+   "latex": "\\sigma_t^2 = \\omega + \\alpha r_{t-1}^2 + \\beta \\sigma_{t-1}^2,\\qquad \\bar\\sigma^2 = \\frac{\\omega}{1 - \\alpha - \\beta}",
+   "vars": [
+    {
+     "sym": "\\alpha",
+     "desc": "Réaction au choc carré passé"
+    },
+    {
+     "sym": "\\beta",
+     "desc": "Persistance de la variance passée"
+    }
+   ],
+   "assumptions": [
+    "ω > 0, α ≥ 0, β ≥ 0 ; stationnarité en variance si α + β < 1."
+   ],
+   "example": {
+    "given": "ω = 8 × 10⁻⁶, α = 0,07, β = 0,88.",
+    "calcLatex": "\\bar\\sigma^2 = 0{,}00016,\\quad \\sigma_{\\text{LT, ann}} = \\sqrt{252 \\times 0{,}00016} = 20{,}08\\,\\%",
+    "result": "Volatilité annualisée de long terme 20,08 %"
+   },
+   "pitfall": "Estimer un GARCH avec α + β ≥ 1 en pensant disposer d'une variance de long terme finie.",
+   "qcmIds": [
+    "quant-m04-q19",
+    "quant-m04-q20"
+   ]
+  },
+  {
+   "id": "quant-fm-garch-prev",
+   "name": "Prévision multi-horizons et demi-vie GARCH(1,1)",
+   "tag": "GARCH",
+   "summary": "Retour progressif de la variance prévue vers la variance de long terme.",
+   "latex": "\\mathbb E_t[\\sigma_{t+h}^2] = \\bar\\sigma^2 + (\\alpha+\\beta)^{h-1}(\\sigma_{t+1}^2 - \\bar\\sigma^2),\\qquad h_{1/2} = \\frac{\\ln 2}{-\\ln(\\alpha+\\beta)}",
+   "vars": [
+    {
+     "sym": "\\alpha + \\beta",
+     "desc": "Persistance de la variance"
+    }
+   ],
+   "assumptions": [
+    "GARCH(1,1) stationnaire (0 < α + β < 1)."
+   ],
+   "example": {
+    "given": "α + β = 0,95.",
+    "calcLatex": "h_{1/2} = \\frac{\\ln 2}{-\\ln 0{,}95} = 13{,}5",
+    "result": "Demi-vie d'un choc de variance : 13,5 jours"
+   },
+   "pitfall": "Utiliser l'exposant h au lieu de h − 1 quand on part de σ²_{t+1} (déjà connue à la date t).",
+   "qcmIds": [
+    "quant-m04-q21"
+   ]
+  },
+  {
+   "id": "quant-fm-garch-kurt",
+   "name": "Kurtosis en excès d'un GARCH(1,1) gaussien",
+   "tag": "GARCH",
+   "summary": "Même avec des innovations normales, la volatilité variable crée des queues épaisses.",
+   "latex": "\\kappa = \\frac{6\\alpha^2}{1 - 2\\alpha^2 - (\\alpha+\\beta)^2}",
+   "vars": [
+    {
+     "sym": "\\kappa",
+     "desc": "Kurtosis en excès inconditionnelle de r_t"
+    }
+   ],
+   "assumptions": [
+    "Innovations z_t normales centrées réduites et condition d'existence du moment 4 : 2α² + (α + β)² < 1."
+   ],
+   "example": {
+    "given": "α = 0,07, β = 0,88.",
+    "calcLatex": "\\kappa = \\frac{6(0{,}0049)}{1 - 0{,}0098 - 0{,}9025} = 0{,}34",
+    "result": "Kurtosis en excès théorique 0,34 (> 0)"
+   },
+   "pitfall": "Croire que le GARCH gaussien suffit toujours à reproduire toute la kurtosis empirique des actions : des innovations de Student sont souvent nécessaires.",
+   "qcmIds": [
+    "quant-m04-q22"
+   ]
+  },
+  {
+   "id": "quant-fm-gjr",
+   "name": "Modèle GJR-GARCH(1,1) (effet de levier)",
+   "tag": "Prévision",
+   "summary": "Les rendements négatifs augmentent davantage la volatilité que les hausses.",
+   "latex": "\\sigma_t^2 = \\omega + \\big(\\alpha + \\gamma\\,\\mathbf 1_{r_{t-1}<0}\\big)r_{t-1}^2 + \\beta\\sigma_{t-1}^2",
+   "vars": [
+    {
+     "sym": "\\gamma",
+     "desc": "Supplément de réaction aux rendements négatifs (attendu > 0 sur actions)"
+    }
+   ],
+   "assumptions": [
+    "Positivité : ω > 0, α ≥ 0, α + γ ≥ 0, β ≥ 0 ; sous innovations symétriques, stationnarité en variance si α + γ/2 + β < 1."
+   ],
+   "example": {
+    "given": "ω = 8 × 10⁻⁶, α = 0,04, γ = 0,10, β = 0,86, σₜ² = 0,00020.",
+    "calcLatex": "\\sigma_+ = 23{,}33\\,\\%,\\quad \\sigma_- = 27{,}77\\,\\%\\ (\\text{pour } \\pm 3\\,\\%)",
+    "result": "+4,44 points de volatilité annualisée après une baisse"
+   },
+   "pitfall": "Oublier le facteur 1/2 devant γ dans la condition de persistance (α + γ/2 + β < 1).",
+   "qcmIds": [
+    "quant-m04-q23"
+   ]
+  },
+  {
+   "id": "quant-fm-rmse-mae",
+   "name": "Erreurs de prévision MAE et RMSE",
+   "tag": "Prévision",
+   "summary": "Évaluer la précision hors échantillon (MAE ≤ RMSE toujours).",
+   "latex": "\\text{MAE} = \\frac{1}{P}\\sum_{t=1}^P |e_t|,\\qquad \\text{RMSE} = \\sqrt{\\frac{1}{P}\\sum_{t=1}^P e_t^2}",
+   "vars": [
+    {
+     "sym": "e_t",
+     "desc": "Erreur de prévision y_t − ŷ_t"
+    },
+    {
+     "sym": "P",
+     "desc": "Nombre de prévisions hors échantillon"
+    }
+   ],
+   "assumptions": [
+    "Prévisions réellement hors échantillon, sans fuite du futur."
+   ],
+   "example": {
+    "given": "Erreurs 1 %, −2 %, 1 %, 4 %.",
+    "calcLatex": "\\text{MAE} = 2{,}00\\,\\%,\\quad \\text{RMSE} = \\sqrt{5{,}5} = 2{,}35\\,\\%",
+    "result": "MAE = 2,00 %, RMSE = 2,35 %"
+   },
+   "pitfall": "Évaluer MAE ou RMSE sur l'échantillon d'estimation (in-sample) : un modèle surajusté paraît toujours meilleur.",
+   "qcmIds": [
+    "quant-m04-q24"
+   ]
+  },
+  {
+   "id": "quant-fm-dm",
+   "name": "Test de Diebold-Mariano",
+   "tag": "Prévision",
+   "summary": "Tester si deux modèles ont la même erreur de prévision espérée.",
+   "latex": "\\text{DM} = \\frac{\\bar d}{\\widehat{\\text{se}}_{\\text{HAC}}(\\bar d)},\\qquad d_t = L(e_{1,t}) - L(e_{2,t})",
+   "vars": [
+    {
+     "sym": "d_t",
+     "desc": "Différence de perte entre les deux modèles"
+    },
+    {
+     "sym": "\\widehat{\\text{se}}_{\\text{HAC}}",
+     "desc": "Erreur-type robuste à l'autocorrélation (Newey-West)"
+    }
+   ],
+   "assumptions": [
+    "Série d_t stationnaire ; modèles non emboîtés ; grand échantillon P."
+   ],
+   "example": {
+    "given": "Moyenne d̄ = −0,0020, erreur-type HAC = 0,0008.",
+    "calcLatex": "\\text{DM} = -0{,}0020 / 0{,}0008 = -2{,}50",
+    "result": "DM = −2,50 : le modèle 1 bat significativement le modèle 2 à 5 %"
+   },
+   "pitfall": "Utiliser une erreur-type classique sans correction HAC pour des prévisions à horizon h > 1.",
+   "qcmIds": [
+    "quant-m04-q24"
+   ]
+  }
+ ],
+ "qcm": [
+  {
+   "id": "quant-m04-q01",
+   "num": false,
+   "topicSub": "Stationnarité",
+   "q": "Quelle condition définit la stationnarité faible (au second ordre) d'une série temporelle ?",
+   "o": [
+    "Espérance constante, variance finie constante, et autocovariance dépendant uniquement du retard k",
+    "Distribution strictement gaussienne à chaque date",
+    "Autocorrélation nulle à tous les retards",
+    "Tendance linéaire déterministe constante"
+   ],
+   "a": 0,
+   "e": "La stationnarité faible porte sur les deux premiers moments : moyenne constante, variance finie constante et Cov(Y_t, Y_{t−k}) fonction de k seul.",
+   "oe": [
+    "",
+    "La normalité n'est pas requise pour la stationnarité faible.",
+    "Une série stationnaire peut être fortement autocorrélée (par exemple un AR(1) avec φ = 0,8).",
+    "Une tendance linéaire fait varier la moyenne dans le temps : la série n'est pas stationnaire."
+   ]
+  },
+  {
+   "id": "quant-m04-q02",
+   "num": true,
+   "topicSub": "Stationnarité",
+   "q": "Sur T = 250 observations d'un bruit blanc i.i.d., la bande de confiance asymptotique à 95 % sur le corrélogramme (ACF) vaut environ :",
+   "o": [
+    "±0,124",
+    "±0,008",
+    "±0,250",
+    "±1,960"
+   ],
+   "a": 0,
+   "e": "±1,96 / √250 = ±1,96 / 15,81 = ±0,124.",
+   "oe": [
+    "",
+    "On a divisé par T = 250 au lieu de √T.",
+    "Confusion entre 1/4 et 1,96/√250.",
+    "On a oublié de diviser par √T."
+   ]
+  },
+  {
+   "id": "quant-m04-q03",
+   "num": false,
+   "topicSub": "Stationnarité",
+   "q": "Quel est le défaut du test de Ljung-Box standard appliqué à des rendements financiers présentant des regroupements de volatilité ?",
+   "o": [
+    "Il rejette trop souvent l'hypothèse d'absence d'autocorrélation",
+    "Il devient impossible à calculer",
+    "Il prouve que la série a une racine unitaire",
+    "Il exige des rendements strictement positifs"
+   ],
+   "a": 0,
+   "e": "Sous hétéroscédasticité conditionnelle, la vraie variance des autocorrélations dépasse 1/T : le test standard sur-rejette H₀.",
+   "oe": [
+    "",
+    "La formule se calcule toujours, mais sa loi limite χ²_m n'est plus exacte.",
+    "Ljung-Box teste l'autocorrélation, pas la racine unitaire.",
+    "Le test s'applique à des rendements positifs ou négatifs."
+   ]
+  },
+  {
+   "id": "quant-m04-q04",
+   "num": true,
+   "topicSub": "AR(1)",
+   "q": "Un AR(1) stationnaire vérifie Yₜ = 0,006 + 0,70 Yₜ₋₁ + εₜ. Quelle est sa moyenne de long terme ?",
+   "o": [
+    "0,020 (2,0 %)",
+    "0,006 (0,6 %)",
+    "0,0086 (0,86 %)",
+    "0,012 (1,2 %)"
+   ],
+   "a": 0,
+   "e": "μ = c / (1 − φ) = 0,006 / (1 − 0,70) = 0,006 / 0,30 = 0,020.",
+   "oe": [
+    "",
+    "0,006 est la constante c, pas la moyenne stationnaire.",
+    "On a divisé par φ = 0,70 au lieu de 1 − φ = 0,30.",
+    "Erreur de dénominateur : 1 − 0,70 = 0,30, pas 0,50."
+   ]
+  },
+  {
+   "id": "quant-m04-q05",
+   "num": false,
+   "topicSub": "AR(1)",
+   "q": "Comment reconnaît-on théoriquement un processus AR(p) sur ses corrélogrammes ACF et PACF ?",
+   "o": [
+    "L'ACF décroît progressivement, la PACF s'annule exactement après le retard p",
+    "L'ACF s'annule exactement après le retard p, la PACF décroît progressivement",
+    "L'ACF et la PACF s'annulent toutes deux dès le retard 1",
+    "La PACF reste proche de 1 à tous les retards"
+   ],
+   "a": 0,
+   "e": "Pour un AR(p), les corrélations partielles au-delà du retard p sont nulles, tandis que l'ACF décroît géométriquement ou par oscillations amorties.",
+   "oe": [
+    "",
+    "C'est la signature d'un MA(p), pas d'un AR(p).",
+    "C'est la signature d'un bruit blanc.",
+    "Même pour une marche aléatoire, seule la PACF au retard 1 vaut 1."
+   ]
+  },
+  {
+   "id": "quant-m04-q06",
+   "num": true,
+   "topicSub": "AR(1)",
+   "q": "Un spread stationnaire suit un AR(1) de paramètre φ = 0,50. Quelle est la demi-vie d'un choc ?",
+   "o": [
+    "1 période",
+    "2 périodes",
+    "0,5 période",
+    "4 périodes"
+   ],
+   "a": 0,
+   "e": "h_{1/2} = ln(2) / (−ln 0,50) = ln(2) / ln(2) = 1 période (en 1 période, le choc est multiplié par 0,50).",
+   "oe": [
+    "",
+    "À 2 périodes, il ne reste que 0,50² = 25 % du choc.",
+    "À 0,5 période, le choc n'est réduit qu'à √0,50 ≈ 71 %.",
+    "À 4 périodes, il ne reste que 6,25 % du choc."
+   ]
+  },
+  {
+   "id": "quant-m04-q07",
+   "num": true,
+   "topicSub": "ARMA",
+   "q": "Quelle est l'autocorrélation théorique au retard 1 d'un MA(1) de paramètre θ = 0,5 ?",
+   "o": [
+    "0,40",
+    "0,50",
+    "0,25",
+    "0,80"
+   ],
+   "a": 0,
+   "e": "ρ₁ = θ / (1 + θ²) = 0,5 / 1,25 = 0,40.",
+   "oe": [
+    "",
+    "0,50 est θ, pas ρ₁ : il faut diviser par 1 + θ².",
+    "0,25 est θ².",
+    "Un MA(1) ne peut jamais dépasser 0,50 en valeur absolue pour ρ₁."
+   ]
+  },
+  {
+   "id": "quant-m04-q08",
+   "num": false,
+   "topicSub": "ARMA",
+   "q": "Quelle propriété garantit qu'un processus MA(1) peut être identifié de façon unique et inversé en AR(∞) ?",
+   "o": [
+    "L'inversibilité : |θ| < 1",
+    "La stationnarité : |θ| < 1",
+    "La normalité des innovations",
+    "Un coefficient θ strictement positif"
+   ],
+   "a": 0,
+   "e": "Tout MA(1) est stationnaire, mais θ et 1/θ donnent la même ACF : seule la condition d'inversibilité |θ| < 1 assure l'unicité et l'écriture AR(∞).",
+   "oe": [
+    "",
+    "Un MA(1) est toujours stationnaire, même si |θ| ≥ 1.",
+    "La normalité n'intervient pas dans l'inversibilité.",
+    "Un MA(1) peut avoir θ négatif (par exemple −0,5 pour le bid-ask bounce)."
+   ]
+  },
+  {
+   "id": "quant-m04-q09",
+   "num": false,
+   "topicSub": "ARMA",
+   "q": "Pour T ≥ 8 observations, comment se comparent les pénalités de complexité d'AIC et de BIC ?",
+   "o": [
+    "BIC pénalise plus fortement chaque paramètre supplémentaire (ln T > 2) et favorise des modèles plus parcimonieux",
+    "AIC pénalise toujours plus fortement que BIC",
+    "AIC et BIC donnent toujours le même classement",
+    "BIC ne dépend pas de la taille de l'échantillon T"
+   ],
+   "a": 0,
+   "e": "Dès que T ≥ 8, ln(T) > 2, donc la pénalité k ln(T) du BIC dépasse 2k (AIC).",
+   "oe": [
+    "",
+    "C'est l'inverse dès que T ≥ 8.",
+    "Ils divergent souvent lorsqu'un paramètre supplémentaire améliore modestement la vraisemblance.",
+    "BIC contient explicitement ln(T)."
+   ]
+  },
+  {
+   "id": "quant-m04-q10",
+   "num": false,
+   "topicSub": "Racine unitaire",
+   "q": "Quelle est l'hypothèse nulle du test de Dickey-Fuller augmenté (ADF) ?",
+   "o": [
+    "La série possède une racine unitaire (non stationnaire)",
+    "La série est stationnaire",
+    "Les résidus sont autocorrélés",
+    "Deux séries sont cointégrées"
+   ],
+   "a": 0,
+   "e": "L'ADF teste H₀ : δ = 0 (racine unitaire) contre H₁ : δ < 0 (stationnarité).",
+   "oe": [
+    "",
+    "C'est l'hypothèse nulle du test KPSS, pas de l'ADF.",
+    "Les retards ajoutés servent justement à supprimer l'autocorrélation des résidus.",
+    "La cointégration se teste sur les résidus d'une relation entre séries I(1) (Engle-Granger ou Johansen)."
+   ]
+  },
+  {
+   "id": "quant-m04-q11",
+   "num": false,
+   "topicSub": "Racine unitaire",
+   "q": "Que risque-t-on si l'on régresse par MCO deux séries de prix I(1) indépendantes ?",
+   "o": [
+    "Une régression fallacieuse : R² élevé et statistique t apparemment très significative alors qu'il n'y a aucun lien",
+    "Un R² toujours exactement égal à 0",
+    "Des erreurs-types trop grandes qui empêchent tout rejet",
+    "Un estimateur β̂ qui converge exactement vers 0"
+   ],
+   "a": 0,
+   "e": "Sur deux marches aléatoires indépendantes, la statistique t diverge avec √T et le R² ne tend pas vers 0 : on rejette massivement à tort.",
+   "oe": [
+    "",
+    "Le R² reste au contraire souvent élevé (médiane ~0,17 à T = 250).",
+    "Les erreurs-types MCO sont au contraire gravement sous-estimées.",
+    "β̂ ne converge pas vers 0 : il converge vers une variable aléatoire non dégénérée."
+   ]
+  },
+  {
+   "id": "quant-m04-q12",
+   "num": false,
+   "topicSub": "Racine unitaire",
+   "q": "Pourquoi ajoute-t-on des retards de ΔYₜ dans la régression du test ADF ?",
+   "o": [
+    "Pour éliminer l'autocorrélation des résidus εₜ et rendre les tables de Dickey-Fuller valides",
+    "Pour forcer la série à devenir stationnaire",
+    "Pour transformer le test en test bilatéral",
+    "Pour obtenir un seuil critique égal à −1,96"
+   ],
+   "a": 0,
+   "e": "Sans ces retards, une autocorrélation dans ΔYₜ fausse la distribution de la statistique de Dickey-Fuller.",
+   "oe": [
+    "",
+    "Les retards ne changent pas la nature de la série testée.",
+    "Le test reste unilatéral à gauche.",
+    "Les seuils restent ceux de Dickey-Fuller, plus négatifs que −1,96."
+   ]
+  },
+  {
+   "id": "quant-m04-q13",
+   "num": false,
+   "topicSub": "Cointégration",
+   "q": "Deux séries de prix I(1) sont cointégrées lorsque :",
+   "o": [
+    "une combinaison linéaire non nulle des deux séries est stationnaire, I(0)",
+    "leurs différences premières sont identiques",
+    "leur corrélation en rendements dépasse 0,8",
+    "chacune est déjà stationnaire en niveaux"
+   ],
+   "a": 0,
+   "e": "La cointégration signifie qu'un écart linéaire zₜ = Yₜ − α − β Xₜ reste stationnaire alors que Xₜ et Yₜ sont I(1).",
+   "oe": [
+    "",
+    "Des différences identiques est un cas extrême inutilement restrictif.",
+    "Forte corrélation à court terme n'empêche pas les prix de dériver l'un par rapport à l'autre.",
+    "La cointégration porte par définition sur des séries non stationnaires (typiquement I(1))."
+   ]
+  },
+  {
+   "id": "quant-m04-q14",
+   "num": false,
+   "topicSub": "Cointégration",
+   "q": "Dans un modèle à correction d'erreur ΔYₜ = c + γ zₜ₋₁ + b ΔXₜ + ηₜ où zₜ = Yₜ − α − β Xₜ, quel signe attend-on pour γ si Yₜ s'ajuste vers l'équilibre ?",
+   "o": [
+    "Négatif (γ < 0)",
+    "Positif (γ > 0)",
+    "Strictement égal à 0",
+    "Supérieur à 1"
+   ],
+   "a": 0,
+   "e": "Quand zₜ₋₁ > 0 (Y est au-dessus de son niveau d'équilibre), un γ < 0 tire ΔYₜ vers le bas et referme l'écart.",
+   "oe": [
+    "",
+    "Un γ > 0 amplifierait l'écart : la série divergerait.",
+    "Si γ = 0 (et de même dans l'équation de X), il n'y a pas de rappel vers l'équilibre.",
+    "Un γ > 1 rendrait le système explosif."
+   ]
+  },
+  {
+   "id": "quant-m04-q15",
+   "num": false,
+   "topicSub": "Cointégration",
+   "q": "Pourquoi ne suffit-il pas de travailler uniquement sur les rendements (différences premières) quand deux actifs sont cointégrés ?",
+   "o": [
+    "On perd l'information sur l'écart d'équilibre de long terme zₜ₋₁ qui aide à prévoir le rappel",
+    "Les rendements deviennent non stationnaires",
+    "Les MCO ne s'appliquent plus en différences",
+    "La variance des rendements devient infinie"
+   ],
+   "a": 0,
+   "e": "Différencier sans inclure le terme de correction d'erreur zₜ₋₁ omet une variable pertinente et sous-spécifie le modèle.",
+   "oe": [
+    "",
+    "Les rendements d'une série I(1) sont justement stationnaires.",
+    "Les MCO restent applicables en différences, mais incomplets sans zₜ₋₁.",
+    "Différencier stabilise la variance, il ne la rend pas infinie."
+   ]
+  },
+  {
+   "id": "quant-m04-q16",
+   "num": false,
+   "topicSub": "VAR",
+   "q": "Que signifie exactement « X cause Y au sens de Granger » ?",
+   "o": [
+    "Les valeurs passées de X améliorent la prévision linéaire de Y au-delà du propre passé de Y",
+    "Une intervention sur X provoque nécessairement un changement structurel de Y",
+    "X et Y sont cointégrées",
+    "La corrélation contemporaine entre X et Y vaut 1"
+   ],
+   "a": 0,
+   "e": "La causalité de Granger est une notion purement prédictive (précédence temporelle), pas une causalité économique structurelle.",
+   "oe": [
+    "",
+    "C'est la confusion classique : une variable omise peut créer une causalité de Granger sans lien causal réel.",
+    "La causalité de Granger s'applique à des variables stationnaires, avec ou sans cointégration.",
+    "Elle porte sur les retards de X, pas sur la corrélation contemporaine."
+   ]
+  },
+  {
+   "id": "quant-m04-q17",
+   "num": true,
+   "topicSub": "VAR",
+   "q": "Un VAR(1) bivarié a pour matrice A = [[0,5 ; 0,2], [0,1 ; 0,4]], dont les valeurs propres sont 0,6 et 0,3. Ce VAR est-il stable ?",
+   "o": [
+    "Oui, car toutes les valeurs propres ont un module strictement inférieur à 1",
+    "Non, car la trace vaut 0,9",
+    "Non, car les coefficients hors diagonale sont non nuls",
+    "On ne peut pas savoir sans connaître la constante c"
+   ],
+   "a": 0,
+   "e": "La condition nécessaire et suffisante de stabilité d'un VAR(1) est max |λᵢ(A)| < 1 : ici max(0,6 ; 0,3) = 0,6 < 1.",
+   "oe": [
+    "",
+    "Une trace de 0,9 n'interdit pas la stabilité ; ce sont les valeurs propres qui comptent.",
+    "Les interactions croisées (hors diagonale) sont précisément l'intérêt d'un VAR.",
+    "La stabilité ne dépend que de la matrice A, pas de la constante c."
+   ]
+  },
+  {
+   "id": "quant-m04-q18",
+   "num": false,
+   "topicSub": "VAR",
+   "q": "Quelle précaution essentielle faut-il prendre lorsqu'on interprète des fonctions de réponse impulsionnelle (IRF) obtenues par décomposition de Cholesky ?",
+   "o": [
+    "Vérifier leur sensibilité à l'ordre des variables dans le VAR",
+    "Supprimer toutes les constantes du VAR",
+    "Remplacer les valeurs propres par des corrélations",
+    "Fixer p = 1 obligatoirement"
+   ],
+   "a": 0,
+   "e": "La factorisation triangulaire de Cholesky impose un ordre causal contemporain : permuter deux variables corrélées peut modifier les IRF.",
+   "oe": [
+    "",
+    "Les constantes n'affectent pas les IRF.",
+    "Les IRF reposent sur les matrices A_j et le facteur P, pas sur des corrélations.",
+    "Les IRF s'étendent à n'importe quel ordre p."
+   ]
+  },
+  {
+   "id": "quant-m04-q19",
+   "num": false,
+   "topicSub": "GARCH",
+   "q": "Dans un modèle GARCH(1,1) σₜ² = ω + α rₜ₋₁² + β σₜ₋₁², quelle condition garantit une variance inconditionnelle finie (stationnarité en variance) ?",
+   "o": [
+    "α + β < 1 (avec ω > 0, α ≥ 0, β ≥ 0)",
+    "α + β = 1",
+    "α > β",
+    "ω = 0"
+   ],
+   "a": 0,
+   "e": "La variance de long terme vaut ω / (1 − α − β), qui est finie et strictement positive si et seulement si ω > 0 et α + β < 1.",
+   "oe": [
+    "",
+    "Si α + β = 1 (IGARCH), la variance de long terme est infinie.",
+    "Sur les marchés financiers, on observe au contraire β bien plus grand que α (ex. β ≈ 0,88, α ≈ 0,07).",
+    "Si ω = 0 et α + β < 1, la variance dégénère vers 0."
+   ]
+  },
+  {
+   "id": "quant-m04-q20",
+   "num": true,
+   "topicSub": "GARCH",
+   "q": "Un GARCH(1,1) quotidien a ω = 0,00001, α = 0,08 et β = 0,87. Que vaut sa variance quotidienne de long terme ?",
+   "o": [
+    "0,00020",
+    "0,00001",
+    "0,000125",
+    "0,00005"
+   ],
+   "a": 0,
+   "e": "ω / (1 − α − β) = 0,00001 / (1 − 0,95) = 0,00001 / 0,05 = 0,00020.",
+   "oe": [
+    "",
+    "0,00001 est ω seul.",
+    "On a divisé par α = 0,08 au lieu de 1 − α − β = 0,05.",
+    "Erreur de calcul : 10⁻⁵ / 0,05 = 2 × 10⁻⁴."
+   ]
+  },
+  {
+   "id": "quant-m04-q21",
+   "num": false,
+   "topicSub": "GARCH",
+   "q": "Si la volatilité aujourd'hui est nettement supérieure à la volatilité de long terme dans un GARCH(1,1) stationnaire, que fait la prévision de variance quand l'horizon h augmente ?",
+   "o": [
+    "Elle redescend géométriquement vers la variance de long terme au rythme (α + β)^(h−1)",
+    "Elle reste constante au niveau d'aujourd'hui",
+    "Elle explose vers l'infini",
+    "Elle tombe instantanément à la variance de long terme dès h = 2"
+   ],
+   "a": 0,
+   "e": "E_t[σ²_{t+h}] = σ̄² + (α + β)^(h−1)(σ²_{t+1} − σ̄²) : retour progressif vers la variance de long terme.",
+   "oe": [
+    "",
+    "C'est le cas limite IGARCH (α + β = 1), pas un GARCH stationnaire.",
+    "Elle n'explose que si α + β > 1.",
+    "Le retour est progressif, gouverné par la persistance α + β."
+   ]
+  },
+  {
+   "id": "quant-m04-q22",
+   "num": false,
+   "topicSub": "GARCH",
+   "q": "Quelle est la kurtosis en excès inconditionnelle des rendements générés par un GARCH(1,1) stationnaire à innovations gaussiennes (avec α > 0 et moment 4 fini) ?",
+   "o": [
+    "Strictement positive : la volatilité variable engendre des queues épaisses",
+    "Exactement égale à 0 car les innovations sont gaussiennes",
+    "Strictement négative",
+    "Toujours égale à 3"
+   ],
+   "a": 0,
+   "e": "Un mélange de lois normales de variances différentes a toujours des queues plus épaisses qu'une normale : κ = 6α² / (1 − 2α² − (α + β)²) > 0.",
+   "oe": [
+    "",
+    "La loi conditionnelle est normale, mais pas la loi inconditionnelle des rendements.",
+    "Un mélange d'échelles augmente toujours la kurtosis, il ne la diminue pas.",
+    "3 est la kurtosis brute de la normale, pas la kurtosis en excès d'un GARCH."
+   ]
+  },
+  {
+   "id": "quant-m04-q23",
+   "num": false,
+   "topicSub": "Prévision",
+   "q": "Quel phénomène financier le modèle GJR-GARCH capture-t-il que le GARCH(1,1) standard ignore ?",
+   "o": [
+    "L'effet de levier : une baisse fait augmenter la volatilité davantage qu'une hausse de même amplitude",
+    "La cointégration entre deux actifs",
+    "La non-stationnarité de la moyenne",
+    "L'autocorrélation linéaire négative du bid-ask bounce"
+   ],
+   "a": 0,
+   "e": "Le terme γ 1_{r_{t−1} < 0} r_{t−1}² ajoute un poids supplémentaire aux chocs négatifs.",
+   "oe": [
+    "",
+    "La cointégration concerne la dynamique des niveaux (ECM/VECM), pas le GJR-GARCH.",
+    "Le GJR-GARCH modélise la variance conditionnelle, pas la moyenne.",
+    "Le bid-ask bounce se modélise dans la moyenne (MA(1)), pas dans la variance."
+   ]
+  },
+  {
+   "id": "quant-m04-q24",
+   "num": false,
+   "topicSub": "Prévision",
+   "q": "Pour comparer deux modèles de prévision à horizon h = 5 jours sur un échantillon hors échantillon, pourquoi le test de Diebold-Mariano utilise-t-il une erreur-type HAC (Newey-West) ?",
+   "o": [
+    "Parce que les erreurs de prévision à horizon h > 1 se chevauchent et sont autocorrélées jusqu'au retard h − 1",
+    "Parce que le RMSE est toujours inférieur à la MAE",
+    "Parce que les deux modèles sont estimés en k-fold aléatoire",
+    "Parce que la moyenne des différences de perte est toujours nulle"
+   ],
+   "a": 0,
+   "e": "À horizon h = 5, deux erreurs successives partagent 4 jours communs : la série d_t est autocorrélée et exige une variance HAC.",
+   "oe": [
+    "",
+    "C'est l'inverse : MAE ≤ RMSE toujours.",
+    "On n'utilise pas de k-fold aléatoire en séries temporelles.",
+    "La moyenne d̄ n'est pas nulle en échantillon : c'est justement ce qu'on teste."
+   ]
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "quant-m04-fc01",
+   "question": "Définition de la stationnarité faible ?",
+   "expectation": "Trois conditions",
+   "clues": [
+    "Moments 1 et 2"
+   ],
+   "bullets": [
+    {
+     "text": "Espérance E[Y_t] = μ constante",
+     "depth": 0
+    },
+    {
+     "text": "Variance Var(Y_t) = γ₀ < ∞ constante",
+     "depth": 0
+    },
+    {
+     "text": "Autocovariance Cov(Y_t, Y_{t−k}) = γ_k dépend uniquement de k",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc02",
+   "question": "Bande à 95 % de l'ACF et test de Ljung-Box ?",
+   "expectation": "Formules et limite",
+   "clues": [
+    "Bruit blanc"
+   ],
+   "bullets": [
+    {
+     "text": "Bande asymptotique sous bruit blanc i.i.d. : ±1,96 / √T",
+     "depth": 0
+    },
+    {
+     "text": "Q(m) = T(T+2) Σ ρ̂_k² / (T − k) ≈ χ²_m",
+     "depth": 0
+    },
+    {
+     "text": "Sur-rejette en présence d'effets ARCH/GARCH",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m04-fc03",
+   "question": "Moyenne, variance et ACF d'un AR(1) stationnaire ?",
+   "expectation": "Formules et condition",
+   "clues": [
+    "|φ| < 1"
+   ],
+   "bullets": [
+    {
+     "text": "Condition : |φ| < 1",
+     "depth": 0
+    },
+    {
+     "text": "μ = c / (1 − φ) ; Var = σ_ε² / (1 − φ²)",
+     "depth": 0
+    },
+    {
+     "text": "ACF : ρ_k = φ^|k| ; PACF coupe après le retard 1",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc04",
+   "question": "Demi-vie d'un choc dans un AR(1) ?",
+   "expectation": "Formule et piège",
+   "clues": [
+    "0 < φ < 1"
+   ],
+   "bullets": [
+    {
+     "text": "h_{1/2} = ln(2) / (−ln φ) périodes (pour 0 < φ < 1)",
+     "depth": 0
+    },
+    {
+     "text": "Piège : φ̂ MCO est biaisé vers le bas en échantillon fini (surestime la vitesse de rappel)",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc05",
+   "question": "Signature ACF / PACF d'un AR(p) contre un MA(q) ?",
+   "expectation": "Tableau mental",
+   "clues": [
+    "Coupure nette"
+   ],
+   "bullets": [
+    {
+     "text": "AR(p) : ACF décroît, PACF coupe après p",
+     "depth": 0
+    },
+    {
+     "text": "MA(q) : ACF coupe après q, PACF décroît",
+     "depth": 0
+    },
+    {
+     "text": "ARMA(p, q) : ACF et PACF décroissent toutes deux",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc06",
+   "question": "Autocorrélation et inversibilité d'un MA(1) ?",
+   "expectation": "Formule et condition",
+   "clues": [
+    "±0,5"
+   ],
+   "bullets": [
+    {
+     "text": "ρ₁ = θ / (1 + θ²) ∈ [−0,5 ; 0,5] ; ρ_k = 0 pour k ≥ 2",
+     "depth": 0
+    },
+    {
+     "text": "Inversible si |θ| < 1 (identifiabilité unique)",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m04-fc07",
+   "question": "Différence entre AIC et BIC ?",
+   "expectation": "Pénalités",
+   "clues": [
+    "ln T"
+   ],
+   "bullets": [
+    {
+     "text": "AIC = 2k − 2ℓ ; BIC = k ln(T) − 2ℓ (à minimiser)",
+     "depth": 0
+    },
+    {
+     "text": "BIC pénalise plus dès T ≥ 8 (modèles plus parcimonieux)",
+     "depth": 0
+    },
+    {
+     "text": "Uniquement sur le même échantillon (pas niveaux vs différences)",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m04-fc08",
+   "question": "Qu'est-ce qu'une régression fallacieuse ?",
+   "expectation": "Mécanisme et parade",
+   "clues": [
+    "I(1)"
+   ],
+   "bullets": [
+    {
+     "text": "Régresser deux séries I(1) indépendantes donne des t énormes et un R² élevé",
+     "depth": 0
+    },
+    {
+     "text": "Les résidus restent I(1) ; parade : différencier ou tester la cointégration",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc09",
+   "question": "Test ADF : hypothèse nulle et seuils critiques ?",
+   "expectation": "Sens du test",
+   "clues": [
+    "Dickey-Fuller"
+   ],
+   "bullets": [
+    {
+     "text": "H₀ : racine unitaire (δ = 0) contre H₁ : stationnarité (δ < 0)",
+     "depth": 0
+    },
+    {
+     "text": "Unilatéral à gauche ; seuils plus négatifs que la normale (≈ −2,86 à 5 % avec constante)",
+     "depth": 0
+    },
+    {
+     "text": "Faible puissance près de φ = 1 ; croiser avec KPSS",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m04-fc10",
+   "question": "Cointégration et procédure d'Engle-Granger ?",
+   "expectation": "Deux étapes",
+   "clues": [
+    "Seuils spéciaux"
+   ],
+   "bullets": [
+    {
+     "text": "X, Y I(1) cointégrées si z_t = Y_t − α − β X_t est I(0)",
+     "depth": 0
+    },
+    {
+     "text": "Étape 1 : MCO en niveaux (super-convergent) ; étape 2 : ADF sur û_t avec seuils d'Engle-Granger (≈ −3,37 à 5 %)",
+     "depth": 0
+    }
+   ],
+   "hasNum": true
+  },
+  {
+   "id": "quant-m04-fc11",
+   "question": "Rôle de γ dans un modèle à correction d'erreur (ECM) ?",
+   "expectation": "Signe et sens",
+   "clues": [
+    "Rappel"
+   ],
+   "bullets": [
+    {
+     "text": "ΔY_t = c + γ z_{t−1} + b ΔX_t + η_t",
+     "depth": 0
+    },
+    {
+     "text": "γ < 0 mesure la fraction de l'écart d'équilibre corrigée à chaque période",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc12",
+   "question": "Causalité de Granger et limite des IRF par Cholesky ?",
+   "expectation": "Deux points clés",
+   "clues": [
+    "Prédiction",
+    "Ordre"
+   ],
+   "bullets": [
+    {
+     "text": "Granger = pouvoir prédictif des retards de X sur Y, pas causalité économique",
+     "depth": 0
+    },
+    {
+     "text": "Les IRF par Cholesky dépendent de l'ordre des variables dans le VAR",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc13",
+   "question": "Équation et stationnarité d'un GARCH(1,1) ?",
+   "expectation": "Formules",
+   "clues": [
+    "α + β < 1"
+   ],
+   "bullets": [
+    {
+     "text": "σ_t² = ω + α r_{t−1}² + β σ_{t−1}²",
+     "depth": 0
+    },
+    {
+     "text": "Stationnaire en variance si α + β < 1 ; variance LT = ω / (1 − α − β)",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc14",
+   "question": "Prévision multi-horizons et kurtosis d'un GARCH(1,1) ?",
+   "expectation": "Propriétés",
+   "clues": [
+    "Queues épaisses"
+   ],
+   "bullets": [
+    {
+     "text": "Retour géométrique vers σ̄² au rythme (α + β)^(h−1)",
+     "depth": 0
+    },
+    {
+     "text": "Engendre une kurtosis en excès > 0 même avec des innovations normales",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc15",
+   "question": "Comment le GJR-GARCH modélise-t-il l'effet de levier ?",
+   "expectation": "Terme asymétrique",
+   "clues": [
+    "Indicatrice"
+   ],
+   "bullets": [
+    {
+     "text": "Ajoute γ 1_{r_{t−1} < 0} r_{t−1}² : les baisses pèsent plus sur la volatilité",
+     "depth": 0
+    },
+    {
+     "text": "Persistance sous innovations symétriques : α + γ/2 + β < 1",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "quant-m04-fc16",
+   "question": "Validation temporelle et test de Diebold-Mariano ?",
+   "expectation": "Protocole",
+   "clues": [
+    "Walk-forward",
+    "HAC"
+   ],
+   "bullets": [
+    {
+     "text": "Évaluation hors échantillon expansive ou glissante (jamais de k-fold aléatoire)",
+     "depth": 0
+    },
+    {
+     "text": "Diebold-Mariano compare les pertes avec une erreur-type HAC (Newey-West)",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  }
+ ],
+ "interview": [
+  {
+   "question": "Un collègue régresse le cours de l'action A sur le cours de l'action B sur 5 ans et obtient R² = 0,85 et t = 18. Il propose un trade. Que vérifiez-vous ?",
+   "expected": [
+    "Les cours sont typiquement I(1) : un R² de 0,85 et t = 18 peuvent venir d'une régression fallacieuse.",
+    "Vérifier d'abord que les deux séries sont bien I(1) (tests ADF et KPSS).",
+    "Tester la cointégration sur le résidu par Engle-Granger avec les seuils critiques d'Engle-Granger (environ −3,37 à 5 %, pas −2,87 ni −1,96).",
+    "Estimer le modèle à correction d'erreur (vitesse de rappel γ < 0, demi-vie réaliste face aux coûts de transaction) et tester la stabilité hors échantillon (risque de rupture de cointégration)."
+   ],
+   "followups": [
+    "Pourquoi ne pas simplement utiliser les rendements ?",
+    "Que vaut le biais de φ̂ si la demi-vie estimée paraît courte ?",
+    "Quelle différence entre corrélation des rendements et cointégration des prix ?"
+   ]
+  },
+  {
+   "question": "Pourquoi préfère-t-on un GARCH(1,1) à une volatilité historique glissante à 30 jours pour prévoir le risque de demain ?",
+   "expected": [
+    "La volatilité glissante donne le même poids au choc d'hier et à celui d'il y a 29 jours, puis subit un effet fantôme quand un vieux choc sort de la fenêtre.",
+    "Le GARCH(1,1) pondère exponentiellement les chocs récents (α), intègre la persistance (β) et prévoit un retour progressif vers la volatilité de long terme ω/(1 − α − β).",
+    "Il reproduit naturellement les regroupements de volatilité et une partie des queues épaisses.",
+    "Limites : le GARCH(1,1) standard est symétrique (passer au GJR-GARCH ou EGARCH sur actions) et les innovations de Student améliorent souvent l'ajustement des queues."
+   ],
+   "followups": [
+    "Que se passe-t-il si α + β = 1 ?",
+    "Comment évaluer la qualité de prévision d'un GARCH alors que la variance vraie est inobservable ?",
+    "Comment calculer la demi-vie d'un choc de volatilité ?"
+   ]
+  },
+  {
+   "question": "Votre modèle ARMA-GARCH bat la marche aléatoire avec un R² hors échantillon positif en validation croisée 5-fold. Qu'est-ce qui ne va pas ?",
+   "expected": [
+    "La validation croisée aléatoire (k-fold) casse l'ordre du temps et crée une fuite du futur : des dates postérieures servent à estimer des paramètres utilisés pour prévoir le passé.",
+    "Remplacer par une validation temporelle walk-forward (fenêtre expansive ou glissante) en réestimant tous les paramètres et le choix d'ordre uniquement sur le passé.",
+    "Comparer ensuite les erreurs hors échantillon (RMSE, MAE ou QLIKE) avec un test de Diebold-Mariano muni d'erreurs-types HAC (Newey-West), en contrôlant le nombre de modèles essayés (data snooping)."
+   ],
+   "followups": [
+    "Quand préférer une fenêtre glissante à une fenêtre expansive ?",
+    "Pourquoi faut-il une erreur-type HAC dans Diebold-Mariano à horizon h > 1 ?",
+    "Pourquoi MAE ≤ RMSE est-il toujours vrai ?"
+   ]
+  }
+ ],
+ "furtherReading": [
+  {
+   "author": "J. D. Hamilton",
+   "title": "Time Series Analysis",
+   "edition": "Princeton University Press, 1994",
+   "chapter": "ch. 3 (ARMA), ch. 11 (VAR), ch. 17 (racines unitaires), ch. 19 (cointégration), ch. 21 (ARCH/GARCH)",
+   "note": "Ouvrage de référence complet. Référence citée de mémoire, non relue."
+  },
+  {
+   "author": "R. S. Tsay",
+   "title": "Analysis of Financial Time Series",
+   "edition": "Wiley, 3e édition, 2010",
+   "chapter": "ch. 2 (séries linéaires ARMA), ch. 3 (modèles de volatilité ARCH, GARCH, EGARCH, GJR), ch. 8 (séries multivariées, VAR et cointégration)",
+   "note": "Orienté données et applications financières. Référence citée de mémoire, non relue."
+  },
+  {
+   "author": "H. Lütkepohl",
+   "title": "New Introduction to Multiple Time Series Analysis",
+   "edition": "Springer, 2005",
+   "chapter": "ch. 2 (VAR et stabilité), ch. 6–8 (cointégration et VECM)",
+   "note": "Référence sur les modèles multivariés VAR et VECM. Référence citée de mémoire, non relue."
+  },
+  {
+   "author": "B. E. Hansen",
+   "title": "Econometrics",
+   "edition": "version PDF de l'auteur (non datée)",
+   "chapter": "ch. 14 (séries temporelles stationnaires, ARMA), ch. 15 (VAR), ch. 16 (séries non stationnaires, racines unitaires, cointégration)",
+   "note": "Numéros de chapitres cités de mémoire (livres non accessibles lors de cette session) : à vérifier dans le PDF de l'auteur."
+  }
+ ]
+}
