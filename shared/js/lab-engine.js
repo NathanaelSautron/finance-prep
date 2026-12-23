@@ -520,7 +520,141 @@ function labClt(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt };
+/* ---------- Labo : processus AR(1), trajectoire et autocorrélation ---------- */
+function labAr1Acf(el, def) {
+  let seed = 41;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ar-phi", "Coefficient autorégressif φ", -0.95, 0.99, 0.02, 0.71)}
+        ${slider("ar-T", "Nombre d'observations T", 60, 400, 20, 200)}
+        <label class="fp-xs"><input type="checkbox" id="ar-acf"> Afficher l'autocorrélation (ACF) jusqu'au retard 12</label>
+        <button type="button" class="fp-btn fp-btn-sm" id="ar-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ar-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> série / ACF empirique · <span class="qt-key" style="background:var(--chart-2)"></span> théorie (bande ±2σ ou ACF φᵏ)</div>
+      </div>
+      <div class="qt-lab-plot" id="ar-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  function update() {
+    const phi = get("ar-phi"), T = get("ar-T"), showAcf = el.querySelector("#ar-acf").checked;
+    el.querySelector("#ar-phi-out").textContent = fr(phi);
+    el.querySelector("#ar-T-out").textContent = String(T);
+    const z = normalSampler(mulberry32(seed));
+    const y = new Float64Array(T);
+    const sigStat = Math.sqrt(1 / (1 - phi * phi));
+    y[0] = sigStat * z();
+    for (let t = 1; t < T; t++) y[t] = phi * y[t - 1] + z();
+    const mean = y.reduce((a, b) => a + b, 0) / T;
+    let num = 0, den = 0;
+    for (let t = 1; t < T; t++) { num += (y[t] - mean) * (y[t - 1] - mean); den += (y[t - 1] - mean) ** 2; }
+    const phiHat = den > 0 ? num / den : 0;
+    const varEmp = y.reduce((a, b) => a + (b - mean) ** 2, 0) / (T - 1);
+    if (!showAcf) {
+      const pts = Array.from(y, (v, t) => [t + 1, v]);
+      const hi = [[1, 2 * sigStat], [T, 2 * sigStat]];
+      const lo = [[1, -2 * sigStat], [T, -2 * sigStat]];
+      el.querySelector("#ar-plot").innerHTML = curveSvg({
+        series: [{ pts, color: "var(--chart-1)", width: 1.8 }],
+        band: { hi, lo, color: "var(--chart-2)" },
+        xLabel: "période t", yLabel: "y_t (σ_ε = 1)",
+        xFmt: v => String(Math.round(v)),
+        title: `Trajectoire AR(1) simulée, φ = ${fr(phi)}, T = ${T}`
+      });
+    } else {
+      const maxK = 12, denom = y.reduce((a, b) => a + (b - mean) ** 2, 0) || 1;
+      const emp = [[0, 1]], theo = [[0, 1]];
+      for (let k = 1; k <= maxK; k++) {
+        let s = 0;
+        for (let t = k; t < T; t++) s += (y[t] - mean) * (y[t - k] - mean);
+        emp.push([k, s / denom]);
+        theo.push([k, phi ** k]);
+      }
+      const b = 1.96 / Math.sqrt(T);
+      el.querySelector("#ar-plot").innerHTML = curveSvg({
+        series: [{ pts: emp, color: "var(--chart-1)", width: 2.2 }, { pts: theo, color: "var(--chart-2)", dash: true }],
+        band: { hi: [[0, b], [maxK, b]], lo: [[0, -b], [maxK, -b]], color: "var(--chart-2)" },
+        xLabel: "retard k", yLabel: "autocorrélation ρ(k)",
+        xFmt: v => String(Math.round(v)),
+        title: `ACF empirique contre ACF théorique φᵏ (φ = ${fr(phi)})`
+      });
+    }
+    const hl = phi > 0 ? `${fr(Math.log(2) / (-Math.log(phi)), 1)} périodes` : "non définie (φ ≤ 0)";
+    el.querySelector("#ar-out").innerHTML = `
+      <div>φ estimé (MCO) : <strong>${fr(phiHat)}</strong> (vrai φ = ${fr(phi)})</div>
+      <div>Variance : <strong>${fr(varEmp)}</strong> (théorie 1/(1 − φ²) = ${fr(1 / (1 - phi * phi))})</div>
+      <div>Demi-vie d'un choc : <strong>${hl}</strong></div>
+      <div class="fp-muted">Plus φ approche 1 (avec φ &gt; 0), plus la mémoire s'allonge et plus φ̂ est biaisé vers le bas sur échantillon fini.</div>`;
+  }
+  ["ar-phi", "ar-T", "ar-acf"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#ar-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : GARCH(1,1) et regroupements de volatilité ---------- */
+function labGarchVol(el, def) {
+  let seed = 73;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ga-a", "Réaction au choc α", 0.02, 0.25, 0.01, 0.08)}
+        ${slider("ga-b", "Persistance passée β", 0.50, 0.95, 0.01, 0.88)}
+        <button type="button" class="fp-btn fp-btn-sm" id="ga-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ga-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> volatilité conditionnelle annualisée (%) · <span class="qt-key" style="background:var(--chart-2)"></span> volatilité de long terme (20 %)</div>
+      </div>
+      <div class="qt-lab-plot" id="ga-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const T = 500, volLT = 0.20, varLT = (volLT * volLT) / 252;
+  function update() {
+    const a = get("ga-a"), bRaw = get("ga-b");
+    const b = Math.min(bRaw, 0.99 - a);
+    const pers = a + b;
+    const clamped = b < bRaw - 1e-9;
+    el.querySelector("#ga-a-out").textContent = fr(a);
+    el.querySelector("#ga-b-out").textContent = clamped ? `${fr(b)} (plafonné)` : fr(b);
+    const omega = varLT * (1 - pers);
+    const z = normalSampler(mulberry32(seed));
+    const sigAnn = new Float64Array(T), ret = new Float64Array(T);
+    let h = varLT;
+    for (let t = 0; t < T; t++) {
+      sigAnn[t] = Math.sqrt(h * 252) * 100;
+      const r = Math.sqrt(h) * z();
+      ret[t] = r;
+      h = omega + a * r * r + b * h;
+    }
+    const pts = Array.from(sigAnn, (v, t) => [t + 1, v]);
+    const ltPts = [[1, volLT * 100], [T, volLT * 100]];
+    el.querySelector("#ga-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 1.8 }, { pts: ltPts, color: "var(--chart-2)", dash: true }],
+      xLabel: "jour t", yLabel: "volatilité annualisée (%)",
+      xFmt: v => String(Math.round(v)),
+      title: `Volatilité conditionnelle GARCH(1,1) simulée (α = ${fr(a)}, β = ${fr(b)})`
+    });
+    const m = ret.reduce((s, v) => s + v, 0) / T;
+    const m2 = ret.reduce((s, v) => s + (v - m) ** 2, 0) / T;
+    const m4 = ret.reduce((s, v) => s + (v - m) ** 4, 0) / T;
+    const exKurt = m2 > 0 ? m4 / (m2 * m2) - 3 : 0;
+    const hl = Math.log(2) / (-Math.log(pers));
+    let loV = Infinity, hiV = 0;
+    for (let t = 0; t < T; t++) { if (sigAnn[t] < loV) loV = sigAnn[t]; if (sigAnn[t] > hiV) hiV = sigAnn[t]; }
+    el.querySelector("#ga-out").innerHTML = `
+      <div>Persistance α + β : <strong>${fr(pers)}</strong> ${clamped ? "(stationnarité α + β < 1 imposée)" : ""}</div>
+      <div>Demi-vie d'un choc de variance : <strong>${fr(hl, 1)} jours</strong></div>
+      <div>Volatilité annualisée : de <strong>${fr(loV, 1)} %</strong> à <strong>${fr(hiV, 1)} %</strong></div>
+      <div>Kurtosis en excès des rendements : <strong>${fr(exKurt)}</strong> (innovations pourtant normales)</div>`;
+  }
+  ["ga-a", "ga-b"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#ga-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

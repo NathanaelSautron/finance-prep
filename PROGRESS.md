@@ -1,15 +1,14 @@
 # PROGRESS : section Finance quantitative
 
-Dernière mise à jour : 20 décembre 2026, phase 3 (module M2).
+Dernière mise à jour : 23 décembre 2026, phase 3 (module M4).
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
-- **Phase 1 (pilote)** : en relecture. Configuration Claude Code, dossier `quant/`, module M3 Économétrie complet. Branche `quant-pilote`.
-- **Phase 2 (bascule)** : suppression complète de FRM demandée par l'utilisateur le 20/12/2026, faite sur la branche `bascule-frm` (PR empilée sur le pilote). README corrigé : il indique que le contenu AMF et CFA n'est pas original.
-- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques rédigés, vérifiés et publiés (`quant-m01-outils`, `quant-m02-probas`).
+- **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
+- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques publiés et fusionnés dans `main` (PR #5 et #6). M4 Séries temporelles rédigé, vérifié et publié sur la branche `quant-m04-series`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M4 Séries temporelles. Les PR #2 à #6 attendent la relecture de l'utilisateur ; elles sont empilées et se fusionnent dans l'ordre (`#2 → #3 → #4 → #5 → #6`).
+- **Prochaine étape** : M5 Portefeuille et évaluation des actifs (après relecture et fusion de la PR de M4).
 
 ## État des modules
 
@@ -18,7 +17,8 @@ Dernière mise à jour : 20 décembre 2026, phase 3 (module M2).
 | M1 | Boîte à outils mathématique | Socle | **publié** : vérifié 32/32, originalité contrôlée (voir ci-dessous) |
 | M2 | Probabilités et statistiques | Socle | **publié** : vérifié 32/32, corrections revérifiées, originalité contrôlée (voir ci-dessous) |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
-| M4 à M13 | voir `quant/data/programme.json` | | à venir |
+| M4 | Séries temporelles | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M5 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
 
@@ -123,6 +123,22 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M2, curseurs des deux labos (`fat-tails`, `clt`) poussés aux bornes, aucun NaN, aucune erreur KaTeX, console vide. Correction CSS pour mobile (`max-width: 100%` sur `.fp-select` dans `shared/css/base.css` et `minmax(0, 1fr)` sur `.qt-lab-grid` dans `shared/css/course.css`) supprimant tout débordement horizontal à 390 px.
 - `npm run check` : vert, AMF et CFA compris.
 
+## Vérification du module M4
+
+- **Contenu** : 8 étapes (stationnarité et bruit blanc, AR(1) et AR(p), MA(q) et ARMA(p,q), racine unitaire et régression fallacieuse, cointégration et ECM, VAR et causalité de Granger, ARCH et GARCH(1,1), asymétrie de volatilité et évaluation hors échantillon), 2 labos SVG nouveaux (`ar1-acf`, `garch-vol`), 3 exercices Python (NumPy, SciPy, statsmodels), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 4 références de « Pour aller plus loin » (Hamilton, Tsay, Lütkepohl, Hansen) sont listées comme citées de mémoire dans `TODO-review.md` 4.7, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 19`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des chiffres des 6 calculs, 15 exemples de formules, 8 exemples du cours et 3 sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Partie 2 sur `partie2.md`) : aucune erreur grave ; 1 remarque moyenne, 5 mineures et 1 coquille toutes appliquées :
+  - labo `ar1-acf` (`lab-engine.js` et `m04-series.json`) : préciser $\phi > 0$ pour le biais vers le bas de $\hat\phi$, la demi-vie et la dérive loin de la moyenne ;
+  - `s4` : normalisation par $T\sigma_\varepsilon^2$ dans la preuve, coquille « asymptotiquement » corrigée ;
+  - `s5` : distinguer le système VECM du théorème de représentation de Granger ($j \ge 1$) de l'équation conditionnelle ECM de $Y_t$ ;
+  - `s7` : ajouter $\alpha > 0$ pour $\kappa > 0$, distinguer convergence et normalité asymptotique ($\mathbb E[z_t^4] < \infty$) du QMV gaussien ;
+  - formule `quant-fm-gjr` : rappeler les conditions de positivité ($\omega > 0, \alpha \ge 0, \alpha + \gamma \ge 0, \beta \ge 0$).
+  - Remarque mineure conservée en note : dans `py2-cointegration`, `adfuller(u_co)` inclut par défaut une constante (`regression="c"`) sur un résidu déjà centré (vs `regression="n"` dans `coint`, qui donne $-6{,}86$ au lieu de $-6{,}84$, sans impact).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M4, curseurs des deux labos (`ar1-acf`, `garch-vol`) poussés aux bornes, bascule ACF testée, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (4 modules, 300 identifiants, 1 668 expressions KaTeX, 12/12 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -143,6 +159,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **23/12/2026, phase 3 (M4)** : module M4 Séries temporelles rédigé sur `quant-m04-series` ; deux labos (`ar1-acf`, `garch-vol`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 remarque moyenne, 5 mineures, 1 coquille corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **20/12/2026, phase 3 (fin de M2)** : corrections de rigueur et d'originalité (`s8`) appliquées sur M2, revérifiées indépendamment sans erreur grave ; deux corrections CSS mobile (`.fp-select`, `.qt-lab-grid`) ; statut passé à `publie` ; `npm run check` vert et PR #6 sortie du brouillon.
 - **20/12/2026, phase 3 (suite)** : module M2 rédigé ; labos `fat-tails` et `clt` ; trois exercices Python ; vérification 32/32 ; originalité contrôlée ; travail arrêté à la demande de l'utilisateur avant les corrections. Script `scripts/feuille-verif.mjs` ajouté ; `HANDOFF.md`, `AGENTS.md` et `.agent/` préparés pour la reprise par un autre agent.
 - **20/12/2026, phase 3** : module M1 ; deux labos (`taylor-bond`, `random-walk`) et le traceur `curveSvg` ; vérification 32/32, une erreur et une vingtaine de précisions corrigées ; originalité contrôlée ; données bibliographiques des livres relevées (le fichier « Financial Modeling in Practice » est en fait *Principles of Financial Modelling* de Rees).
