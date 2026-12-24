@@ -8,7 +8,7 @@ Dernière mise à jour : 24 décembre 2026, phase 3 (module M5).
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
 - **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques publiés et fusionnés dans `main` (PR #5 et #6). M4 Séries temporelles publié sur `quant-m04-series` (PR #7). M5 Portefeuille et évaluation des actifs rédigé, vérifié et publié sur la branche `quant-m05-portefeuille`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M6 Calcul stochastique (après relecture et fusion des PR de M4 et M5).
+- **Prochaine étape** : M6 Taux et obligations (après relecture et fusion de la PR de M5).
 
 ## État des modules
 
