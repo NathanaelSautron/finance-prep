@@ -654,7 +654,127 @@ function labGarchVol(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol };
+/* ---------- Labo : frontière efficiente de Markowitz (2 actifs + taux sans risque) ---------- */
+function labMarkowitzFrontier(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("mk-rho", "Corrélation ρ entre les deux actifs", -0.9, 0.9, 0.05, 0.2)}
+        ${slider("mk-rf", "Taux sans risque r_f (%)", 0, 5, 0.25, 2.5)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="mk-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> frontière des 2 actifs risqués · <span class="qt-key" style="background:var(--chart-2)"></span> droite CAL (portefeuille tangent)</div>
+      </div>
+      <div class="qt-lab-plot" id="mk-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const mu1 = 0.07, s1 = 0.14, mu2 = 0.12, s2 = 0.24;
+  function update() {
+    const rho = get("mk-rho"), rf = get("mk-rf") / 100;
+    el.querySelector("#mk-rho-out").textContent = fr(rho);
+    el.querySelector("#mk-rf-out").textContent = `${fr(get("mk-rf"))} %`;
+    const cov = rho * s1 * s2;
+    const pts = [];
+    for (let i = 0; i <= 100; i++) {
+      const w1 = i / 100, w2 = 1 - w1;
+      const m = (w1 * mu1 + w2 * mu2) * 100;
+      const v = w1 * w1 * s1 * s1 + w2 * w2 * s2 * s2 + 2 * w1 * w2 * cov;
+      pts.push([Math.sqrt(Math.max(v, 0)) * 100, m]);
+    }
+    const denomGmv = s1 * s1 + s2 * s2 - 2 * cov;
+    const w1Gmv = (s2 * s2 - cov) / denomGmv;
+    const w2Gmv = 1 - w1Gmv;
+    const muGmv = w1Gmv * mu1 + w2Gmv * mu2;
+    const sigGmv = Math.sqrt(Math.max(w1Gmv * w1Gmv * s1 * s1 + w2Gmv * w2Gmv * s2 * s2 + 2 * w1Gmv * w2Gmv * cov, 0));
+    const e1 = mu1 - rf, e2 = mu2 - rf;
+    const det = s1 * s1 * s2 * s2 - cov * cov;
+    const z1 = (s2 * s2 * e1 - cov * e2) / det;
+    const z2 = (-cov * e1 + s1 * s1 * e2) / det;
+    const sumZ = z1 + z2;
+    const w1Tan = sumZ !== 0 ? z1 / sumZ : 0.5;
+    const w2Tan = 1 - w1Tan;
+    const muTan = w1Tan * mu1 + w2Tan * mu2;
+    const sigTan = Math.sqrt(Math.max(w1Tan * w1Tan * s1 * s1 + w2Tan * w2Tan * s2 * s2 + 2 * w1Tan * w2Tan * cov, 1e-12));
+    const srTan = (muTan - rf) / sigTan;
+    const maxSig = Math.max(s2 * 100, sigTan * 100) * 1.05;
+    const cal = [[0, rf * 100], [maxSig, (rf + srTan * (maxSig / 100)) * 100]];
+    el.querySelector("#mk-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: cal, color: "var(--chart-2)", dash: true }],
+      xLabel: "volatilité annuelle σ_p (%)", yLabel: "rendement espéré μ_p (%)",
+      title: `Frontière de Markowitz (ρ = ${fr(rho)}, r_f = ${fr(rf * 100)} %)`
+    });
+    el.querySelector("#mk-out").innerHTML = `
+      <div><strong>Variance minimale (GMV)</strong> : ${fr(w1Gmv * 100, 1)} % actif 1, σ = ${fr(sigGmv * 100, 2)} %, μ = ${fr(muGmv * 100, 2)} %</div>
+      <div><strong>Portefeuille tangent</strong> : ${fr(w1Tan * 100, 1)} % actif 1, ${fr(w2Tan * 100, 1)} % actif 2</div>
+      <div>Ratio de Sharpe maximal : <strong>${fr(srTan, 2)}</strong> (σ = ${fr(sigTan * 100, 2)} %, μ = ${fr(muTan * 100, 2)} %)</div>
+      <div class="fp-muted">Plus ρ diminue, plus la frontière se creuse vers la gauche et plus le ratio de Sharpe du portefeuille tangent monte.</div>`;
+  }
+  ["mk-rho", "mk-rf"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Black-Litterman (vue relative et incertitude) ---------- */
+function labBlViews(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("bl-q", "Vue relative Q : actif 1 − actif 2 (%)", -4, 4, 0.25, 1.5)}
+        ${slider("bl-conf", "Incertitude de la vue σ_vue (%)", 0.5, 6, 0.25, 2.0)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="bl-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> poids optimal actif 1 selon l'incertitude · <span class="qt-key" style="background:var(--chart-2)"></span> poids d'équilibre marché (60 %)</div>
+      </div>
+      <div class="qt-lab-plot" id="bl-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const delta = 2.5, tau = 0.05;
+  const s11 = 0.16 * 0.16, s22 = 0.20 * 0.20, s12 = 0.5 * 0.16 * 0.20;
+  const wMkt = [0.6, 0.4];
+  const pi1 = delta * (s11 * wMkt[0] + s12 * wMkt[1]);
+  const pi2 = delta * (s12 * wMkt[0] + s22 * wMkt[1]);
+  const det = s11 * s22 - s12 * s12;
+  const invS = [[s22 / det, -s12 / det], [-s12 / det, s11 / det]];
+  function blStep(Q, sigView) {
+    // P = [1, -1]
+    const omega = sigView * sigView;
+    const tS11 = tau * s11, tS22 = tau * s22, tS12 = tau * s12;
+    const pTs = [tS11 - tS12, tS12 - tS22];
+    const denom = pTs[0] - pTs[1] + omega;
+    const gap = Q - (pi1 - pi2);
+    const mu1 = pi1 + (pTs[0] / denom) * gap;
+    const mu2 = pi2 + (pTs[1] / denom) * gap;
+    const w1 = (invS[0][0] * mu1 + invS[0][1] * mu2) / delta;
+    const w2 = (invS[1][0] * mu1 + invS[1][1] * mu2) / delta;
+    return { mu1, mu2, w1, w2 };
+  }
+  function update() {
+    const Q = get("bl-q") / 100, sigV = get("bl-conf") / 100;
+    el.querySelector("#bl-q-out").textContent = `${fr(get("bl-q"))} %`;
+    el.querySelector("#bl-conf-out").textContent = `${fr(get("bl-conf"))} %`;
+    const cur = blStep(Q, sigV);
+    const pts = [];
+    for (let sv = 0.5; sv <= 6.001; sv += 0.1) {
+      pts.push([sv, blStep(Q, sv / 100).w1 * 100]);
+    }
+    el.querySelector("#bl-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[0.5, 60], [6, 60]], color: "var(--chart-2)", dash: true }],
+      marker: get("bl-conf"),
+      xLabel: "incertitude de la vue σ_vue (%)", yLabel: "poids actif 1 (%)",
+      title: `Poids Black-Litterman de l'actif 1 selon l'incertitude de la vue (Q = ${fr(get("bl-q"))} %)`
+    });
+    el.querySelector("#bl-out").innerHTML = `
+      <div>Équilibre implicite Π : actif 1 = <strong>${fr(pi1 * 100, 2)} %</strong>, actif 2 = <strong>${fr(pi2 * 100, 2)} %</strong> (écart ${fr((pi1 - pi2) * 100, 2)} %)</div>
+      <div>Rendements a posteriori : actif 1 = <strong>${fr(cur.mu1 * 100, 2)} %</strong>, actif 2 = <strong>${fr(cur.mu2 * 100, 2)} %</strong></div>
+      <div>Poids optimaux BL : actif 1 = <strong>${fr(cur.w1 * 100, 1)} %</strong>, actif 2 = <strong>${fr(cur.w2 * 100, 1)} %</strong></div>
+      <div class="fp-muted">Quand l'incertitude augmente, le portefeuille revient en douceur vers les poids de marché (60 % / 40 %).</div>`;
+  }
+  ["bl-q", "bl-conf"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

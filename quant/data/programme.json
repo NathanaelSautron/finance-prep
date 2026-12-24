@@ -1,267 +1,267 @@
 {
- "tracks": [
-  {
-   "id": "gestion-actifs",
-   "name": "Gestion d'actifs",
-   "order": [
-    1,
-    2,
-    3,
-    5,
-    4,
-    11,
-    9,
-    13
-   ]
-  },
-  {
-   "id": "derives",
-   "name": "Dérivés et structuration",
-   "order": [
-    1,
-    2,
-    6,
-    7,
-    8,
-    9
-   ]
-  },
-  {
-   "id": "data-ml",
-   "name": "Data et ML",
-   "order": [
-    1,
-    2,
-    3,
-    4,
-    11,
-    12,
-    13
-   ]
-  }
- ],
- "modules": [
-  {
-   "number": 1,
-   "id": "m01-outils",
-   "name": "Boîte à outils mathématique",
-   "level": "Socle",
-   "prerequisites": [],
-   "tracks": [
-    "gestion-actifs",
-    "derives",
-    "data-ml"
-   ],
-   "summary": "Algèbre linéaire, optimisation sous contrainte, développements de Taylor, intuition des processus aléatoires.",
-   "cfa": null,
-   "status": "publie",
-   "file": "m01-outils.json"
-  },
-  {
-   "number": 2,
-   "id": "m02-probas",
-   "name": "Probabilités et statistiques",
-   "level": "Socle",
-   "prerequisites": [
-    "m01-outils"
-   ],
-   "tracks": [
-    "gestion-actifs",
-    "derives",
-    "data-ml"
-   ],
-   "summary": "Lois usuelles, queues épaisses, estimation, maximum de vraisemblance, tests, bootstrap.",
-   "cfa": "T2 Quantitative Methods",
-   "status": "publie",
-   "file": "m02-probas.json"
-  },
-  {
-   "number": 3,
-   "id": "m03-econometrie",
-   "name": "Économétrie",
-   "level": "Intermédiaire",
-   "prerequisites": [
-    "m01-outils",
-    "m02-probas"
-   ],
-   "tracks": [
-    "gestion-actifs",
-    "data-ml"
-   ],
-   "summary": "MCO, hétéroscédasticité, autocorrélation, endogénéité, variables instrumentales, panel, inférence robuste.",
-   "cfa": "T2 Quantitative Methods",
-   "status": "pilote",
-   "file": "m03-econometrie.json"
-  },
-  {
-   "number": 4,
-   "id": "m04-series",
-   "name": "Séries temporelles",
-   "level": "Intermédiaire",
-   "prerequisites": [
-    "m03-econometrie"
-   ],
-   "tracks": [
-    "gestion-actifs",
-    "data-ml"
-   ],
-   "summary": "Stationnarité, ARMA, racine unitaire, cointégration, VAR, ARCH et GARCH.",
-   "cfa": null,
-   "status": "publie",
-   "file": "m04-series.json"
-  },
-  {
-   "number": 5,
-   "id": "m05-portefeuille",
-   "name": "Portefeuille et évaluation des actifs",
-   "level": "Intermédiaire",
-   "prerequisites": [
-    "m01-outils",
-    "m02-probas",
-    "m03-econometrie"
-   ],
-   "tracks": [
-    "gestion-actifs"
-   ],
-   "summary": "Markowitz, MEDAF, APT, Fama-French, Black-Litterman, mesure de performance.",
-   "cfa": "T10 Portfolio Management",
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 6,
-   "id": "m06-taux",
-   "name": "Taux et obligations",
-   "level": "Intermédiaire",
-   "prerequisites": [
-    "m01-outils"
-   ],
-   "tracks": [
-    "derives"
-   ],
-   "summary": "Courbe des taux, duration, convexité, modèles de taux, risque de crédit.",
-   "cfa": "T7 Fixed Income",
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 7,
-   "id": "m07-derives",
-   "name": "Dérivés",
-   "level": "Avancé",
-   "prerequisites": [
-    "m02-probas",
-    "m06-taux"
-   ],
-   "tracks": [
-    "derives"
-   ],
-   "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, mouvement brownien, Itô, Black-Scholes, grecques, volatilité implicite.",
-   "cfa": "T8 Derivatives",
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 8,
-   "id": "m08-numerique",
-   "name": "Méthodes numériques",
-   "level": "Avancé",
-   "prerequisites": [
-    "m07-derives"
-   ],
-   "tracks": [
-    "derives"
-   ],
-   "summary": "Monte-Carlo, réduction de variance, différences finies, calibration.",
-   "cfa": null,
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 9,
-   "id": "m09-risques",
-   "name": "Gestion des risques",
-   "level": "Avancé",
-   "prerequisites": [
-    "m02-probas",
-    "m04-series",
-    "m07-derives"
-   ],
-   "tracks": [
-    "gestion-actifs",
-    "derives"
-   ],
-   "summary": "VaR, Expected Shortfall, backtesting, stress tests, valeurs extrêmes, copules.",
-   "cfa": null,
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 10,
-   "id": "m10-modelisation",
-   "name": "Modélisation financière",
-   "level": "Intermédiaire",
-   "prerequisites": [],
-   "tracks": [
-    "gestion-actifs"
-   ],
-   "summary": "Trois états financiers liés, DCF, WACC, scénarios, sensibilités, LBO, bonnes pratiques Excel.",
-   "cfa": "T4 FSA · T5 Corporate Issuers",
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 11,
-   "id": "m11-strategies",
-   "name": "Stratégies quantitatives",
-   "level": "Avancé",
-   "prerequisites": [
-    "m03-econometrie",
-    "m04-series",
-    "m05-portefeuille"
-   ],
-   "tracks": [
-    "gestion-actifs",
-    "data-ml"
-   ],
-   "summary": "Facteurs, momentum, backtest honnête : surapprentissage, biais de survie, anticipation, coûts.",
-   "cfa": null,
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 12,
-   "id": "m12-ml",
-   "name": "Machine learning en finance",
-   "level": "Avancé",
-   "prerequisites": [
-    "m03-econometrie",
-    "m11-strategies"
-   ],
-   "tracks": [
-    "data-ml"
-   ],
-   "summary": "Régularisation, arbres, validation temporelle, fuite de données, interprétabilité.",
-   "cfa": null,
-   "status": "a-venir",
-   "file": null
-  },
-  {
-   "number": 13,
-   "id": "m13-recherche",
-   "name": "Méthode de recherche",
-   "level": "Intermédiaire",
-   "prerequisites": [
-    "m03-econometrie"
-   ],
-   "tracks": [
-    "gestion-actifs",
-    "data-ml"
-   ],
-   "summary": "Lire un article académique, répliquer un résultat, présenter une régression.",
-   "cfa": null,
-   "status": "a-venir",
-   "file": null
-  }
- ]
+  "tracks": [
+    {
+      "id": "gestion-actifs",
+      "name": "Gestion d'actifs",
+      "order": [
+        1,
+        2,
+        3,
+        5,
+        4,
+        11,
+        9,
+        13
+      ]
+    },
+    {
+      "id": "derives",
+      "name": "Dérivés et structuration",
+      "order": [
+        1,
+        2,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "data-ml",
+      "name": "Data et ML",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12,
+        13
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "number": 1,
+      "id": "m01-outils",
+      "name": "Boîte à outils mathématique",
+      "level": "Socle",
+      "prerequisites": [],
+      "tracks": [
+        "gestion-actifs",
+        "derives",
+        "data-ml"
+      ],
+      "summary": "Algèbre linéaire, optimisation sous contrainte, développements de Taylor, intuition des processus aléatoires.",
+      "cfa": null,
+      "status": "publie",
+      "file": "m01-outils.json"
+    },
+    {
+      "number": 2,
+      "id": "m02-probas",
+      "name": "Probabilités et statistiques",
+      "level": "Socle",
+      "prerequisites": [
+        "m01-outils"
+      ],
+      "tracks": [
+        "gestion-actifs",
+        "derives",
+        "data-ml"
+      ],
+      "summary": "Lois usuelles, queues épaisses, estimation, maximum de vraisemblance, tests, bootstrap.",
+      "cfa": "T2 Quantitative Methods",
+      "status": "publie",
+      "file": "m02-probas.json"
+    },
+    {
+      "number": 3,
+      "id": "m03-econometrie",
+      "name": "Économétrie",
+      "level": "Intermédiaire",
+      "prerequisites": [
+        "m01-outils",
+        "m02-probas"
+      ],
+      "tracks": [
+        "gestion-actifs",
+        "data-ml"
+      ],
+      "summary": "MCO, hétéroscédasticité, autocorrélation, endogénéité, variables instrumentales, panel, inférence robuste.",
+      "cfa": "T2 Quantitative Methods",
+      "status": "pilote",
+      "file": "m03-econometrie.json"
+    },
+    {
+      "number": 4,
+      "id": "m04-series",
+      "name": "Séries temporelles",
+      "level": "Intermédiaire",
+      "prerequisites": [
+        "m03-econometrie"
+      ],
+      "tracks": [
+        "gestion-actifs",
+        "data-ml"
+      ],
+      "summary": "Stationnarité, ARMA, racine unitaire, cointégration, VAR, ARCH et GARCH.",
+      "cfa": null,
+      "status": "publie",
+      "file": "m04-series.json"
+    },
+    {
+      "number": 5,
+      "id": "m05-portefeuille",
+      "name": "Portefeuille et évaluation des actifs",
+      "level": "Intermédiaire",
+      "prerequisites": [
+        "m01-outils",
+        "m02-probas",
+        "m03-econometrie"
+      ],
+      "tracks": [
+        "gestion-actifs"
+      ],
+      "summary": "Markowitz, MEDAF, APT, Fama-French, Black-Litterman, mesure de performance.",
+      "cfa": "T10 Portfolio Management",
+      "status": "pilote",
+      "file": "m05-portefeuille.json"
+    },
+    {
+      "number": 6,
+      "id": "m06-taux",
+      "name": "Taux et obligations",
+      "level": "Intermédiaire",
+      "prerequisites": [
+        "m01-outils"
+      ],
+      "tracks": [
+        "derives"
+      ],
+      "summary": "Courbe des taux, duration, convexité, modèles de taux, risque de crédit.",
+      "cfa": "T7 Fixed Income",
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 7,
+      "id": "m07-derives",
+      "name": "Dérivés",
+      "level": "Avancé",
+      "prerequisites": [
+        "m02-probas",
+        "m06-taux"
+      ],
+      "tracks": [
+        "derives"
+      ],
+      "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, mouvement brownien, Itô, Black-Scholes, grecques, volatilité implicite.",
+      "cfa": "T8 Derivatives",
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 8,
+      "id": "m08-numerique",
+      "name": "Méthodes numériques",
+      "level": "Avancé",
+      "prerequisites": [
+        "m07-derives"
+      ],
+      "tracks": [
+        "derives"
+      ],
+      "summary": "Monte-Carlo, réduction de variance, différences finies, calibration.",
+      "cfa": null,
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 9,
+      "id": "m09-risques",
+      "name": "Gestion des risques",
+      "level": "Avancé",
+      "prerequisites": [
+        "m02-probas",
+        "m04-series",
+        "m07-derives"
+      ],
+      "tracks": [
+        "gestion-actifs",
+        "derives"
+      ],
+      "summary": "VaR, Expected Shortfall, backtesting, stress tests, valeurs extrêmes, copules.",
+      "cfa": null,
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 10,
+      "id": "m10-modelisation",
+      "name": "Modélisation financière",
+      "level": "Intermédiaire",
+      "prerequisites": [],
+      "tracks": [
+        "gestion-actifs"
+      ],
+      "summary": "Trois états financiers liés, DCF, WACC, scénarios, sensibilités, LBO, bonnes pratiques Excel.",
+      "cfa": "T4 FSA · T5 Corporate Issuers",
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 11,
+      "id": "m11-strategies",
+      "name": "Stratégies quantitatives",
+      "level": "Avancé",
+      "prerequisites": [
+        "m03-econometrie",
+        "m04-series",
+        "m05-portefeuille"
+      ],
+      "tracks": [
+        "gestion-actifs",
+        "data-ml"
+      ],
+      "summary": "Facteurs, momentum, backtest honnête : surapprentissage, biais de survie, anticipation, coûts.",
+      "cfa": null,
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 12,
+      "id": "m12-ml",
+      "name": "Machine learning en finance",
+      "level": "Avancé",
+      "prerequisites": [
+        "m03-econometrie",
+        "m11-strategies"
+      ],
+      "tracks": [
+        "data-ml"
+      ],
+      "summary": "Régularisation, arbres, validation temporelle, fuite de données, interprétabilité.",
+      "cfa": null,
+      "status": "a-venir",
+      "file": null
+    },
+    {
+      "number": 13,
+      "id": "m13-recherche",
+      "name": "Méthode de recherche",
+      "level": "Intermédiaire",
+      "prerequisites": [
+        "m03-econometrie"
+      ],
+      "tracks": [
+        "gestion-actifs",
+        "data-ml"
+      ],
+      "summary": "Lire un article académique, répliquer un résultat, présenter une régression.",
+      "cfa": null,
+      "status": "a-venir",
+      "file": null
+    }
+  ]
 }
