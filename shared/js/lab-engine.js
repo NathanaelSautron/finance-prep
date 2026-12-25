@@ -878,7 +878,114 @@ function labVasicekCurve(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve };
+/* ---------- Helpers Black-Scholes pour les labos M7 ---------- */
+function bsNormPdf(x) { return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); }
+function bsNormCdf(x) {
+  const s = x < 0 ? -1 : 1;
+  const a = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return 0.5 * (1 + s * y);
+}
+function bsCall(S, K, r, sig, T) {
+  const sqT = Math.sqrt(T);
+  const d1 = (Math.log(S / K) + (r + 0.5 * sig * sig) * T) / (sig * sqT);
+  const d2 = d1 - sig * sqT;
+  const price = S * bsNormCdf(d1) - K * Math.exp(-r * T) * bsNormCdf(d2);
+  const delta = bsNormCdf(d1);
+  const gamma = bsNormPdf(d1) / (S * sig * sqT);
+  const vega = S * bsNormPdf(d1) * sqT;
+  const theta = -(S * bsNormPdf(d1) * sig) / (2 * sqT) - r * K * Math.exp(-r * T) * bsNormCdf(d2);
+  return { price, delta, gamma, vega, theta };
+}
+
+/* ---------- Labo : Prix Black-Scholes, valeur temps et grecques ---------- */
+function labBsPayoffPrice(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("bs-sig", "Volatilité σ (%)", 5, 60, 1, 20)}
+        ${slider("bs-T", "Maturité T (années)", 0.05, 3.0, 0.05, 1.0)}
+        ${slider("bs-r", "Taux sans risque r (%)", 0, 8, 0.5, 3)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="bs-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> prix Black-Scholes C(S) · <span class="qt-key" style="background:var(--chart-2)"></span> valeur intrinsèque max(S − 100, 0)</div>
+      </div>
+      <div class="qt-lab-plot" id="bs-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const K = 100;
+  function update() {
+    const sig = get("bs-sig") / 100, T = get("bs-T"), r = get("bs-r") / 100;
+    el.querySelector("#bs-sig-out").textContent = `${fr(sig * 100, 0)} %`;
+    el.querySelector("#bs-T-out").textContent = `${fr(T)} an${T > 1 ? "s" : ""}`;
+    el.querySelector("#bs-r-out").textContent = `${fr(r * 100, 1)} %`;
+    const ptsC = [], ptsPay = [];
+    for (let s = 60; s <= 140.001; s += 2) {
+      ptsC.push([s, bsCall(s, K, r, sig, T).price]);
+      ptsPay.push([s, Math.max(s - K, 0)]);
+    }
+    const atm = bsCall(K, K, r, sig, T);
+    el.querySelector("#bs-plot").innerHTML = curveSvg({
+      series: [{ pts: ptsC, color: "var(--chart-1)", width: 2.4 }, { pts: ptsPay, color: "var(--chart-2)", dash: true }],
+      marker: K,
+      xLabel: "prix du sous-jacent S (€)", yLabel: "prix du call (€)",
+      title: `Call européen Black-Scholes (K = 100, σ = ${fr(sig * 100, 0)} %, T = ${fr(T)} an)`
+    });
+    el.querySelector("#bs-out").innerHTML = `
+      <div>Prix ATM (S = 100) : <strong>${fr(atm.price)} €</strong> (valeur temps = ${fr(atm.price)} €)</div>
+      <div>Δ = <strong>${fr(atm.delta, 3)}</strong> · Γ = <strong>${fr(atm.gamma, 4)}</strong> · Vega (+1 pt) = <strong>${fr(atm.vega / 100, 2)} €</strong></div>
+      <div>Thêta annuel : <strong>${fr(atm.theta, 2)} €/an</strong> (${fr(atm.theta / 365, 3)} €/jour)</div>
+      <div class="fp-muted">Quand T diminue, la courbe se colle au payoff coudé ; la valeur temps est maximale à la monnaie (S = K).</div>`;
+  }
+  ["bs-sig", "bs-T", "bs-r"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Gamma et risque d'épingle (pin risk) ---------- */
+function labBsGamma(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("gm-T", "Maturité résiduelle T (années)", 0.05, 2.0, 0.05, 0.25)}
+        ${slider("gm-sig", "Volatilité σ (%)", 10, 50, 1, 20)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="gm-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> Gamma Γ(S) à maturité T · <span class="qt-key" style="background:var(--chart-2)"></span> référence T = 1 an</div>
+      </div>
+      <div class="qt-lab-plot" id="gm-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const K = 100, r = 0.03;
+  function update() {
+    const T = get("gm-T"), sig = get("gm-sig") / 100;
+    el.querySelector("#gm-T-out").textContent = `${fr(T)} an${T > 1 ? "s" : ""}`;
+    el.querySelector("#gm-sig-out").textContent = `${fr(sig * 100, 0)} %`;
+    const ptsCur = [], ptsRef = [];
+    for (let s = 70; s <= 130.001; s += 1.5) {
+      ptsCur.push([s, bsCall(s, K, r, sig, T).gamma]);
+      ptsRef.push([s, bsCall(s, K, r, sig, 1.0).gamma]);
+    }
+    const atm = bsCall(K, K, r, sig, T);
+    const atmRef = bsCall(K, K, r, sig, 1.0);
+    el.querySelector("#gm-plot").innerHTML = curveSvg({
+      series: [{ pts: ptsCur, color: "var(--chart-1)", width: 2.4 }, { pts: ptsRef, color: "var(--chart-2)", dash: true }],
+      marker: K,
+      xLabel: "prix du sous-jacent S (€)", yLabel: "Gamma Γ(S)",
+      title: `Profil de Gamma autour du strike K = 100 (T = ${fr(T)} an, σ = ${fr(sig * 100, 0)} %)`
+    });
+    el.querySelector("#gm-out").innerHTML = `
+      <div>Gamma ATM (T = ${fr(T)}) : <strong>${fr(atm.gamma, 4)}</strong> (vs ${fr(atmRef.gamma, 4)} à 1 an)</div>
+      <div>Variation de Δ pour ΔS = +1 € : <strong>+${fr(atm.gamma, 4)}</strong> · Thêta ATM : <strong>${fr(atm.theta, 2)} €/an</strong></div>
+      <div class="fp-muted">À l'approche de l'échéance (T → 0), le Gamma explose à la monnaie (pin risk) et tombe à zéro loin du strike.</div>`;
+  }
+  ["gm-T", "gm-sig"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
