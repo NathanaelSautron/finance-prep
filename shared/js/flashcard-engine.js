@@ -12,6 +12,7 @@ export function createFlashcardEngine({
   store,
   decks,
   defaultDeck = "review",
+  reviewFallback = true, // false : un paquet « À revoir » vide reste vide au lieu d'en ouvrir un autre
   onProgressChange,
   onOpenContext
 }) {
@@ -35,7 +36,7 @@ export function createFlashcardEngine({
     const state = store.get();
     const def = getDeckDef(ui.deck);
     let list = def.filter(cards, { state, modIdx: ui.modIdx, modules });
-    if (!list.length && ui.deck === "review") {
+    if (!list.length && ui.deck === "review" && reviewFallback) {
       // Fallback to first non-empty deck
       const fallback = decks.find(d => d.id !== "review" && d.filter(cards, { state, modIdx: ui.modIdx, modules }).length > 0);
       if (fallback) list = fallback.filter(cards, { state, modIdx: ui.modIdx, modules });
@@ -146,10 +147,18 @@ export function createFlashcardEngine({
 
         <div class="fp-row fp-wrap" style="gap:6px">
           ${decks.map(d => {
+            // Paquet `menu` : le filtre est lui-même un menu déroulant des modules.
+            if (d.menu) {
+              const active = ui.deck === d.id;
+              return `<select id="fc-mod-sel" class="fp-select fc-deck-menu ${active ? "is-active" : ""}" aria-label="${esc(d.label)}">
+                ${active ? "" : `<option value="" selected disabled hidden>${esc(d.label)}</option>`}
+                ${modules.map((m, idx) => `<option value="${idx}" ${active && idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} · ${esc(m.name)} (${d.filter(cards, { state, modIdx: idx, modules }).length})</option>`).join("")}
+              </select>`;
+            }
             const cnt = d.filter(cards, { state, modIdx: ui.modIdx, modules }).length;
             return `<button type="button" class="fc-deck-btn fp-btn fp-btn-sm ${ui.deck === d.id ? "fp-btn-primary" : ""}" data-deck="${esc(d.id)}">${esc(d.label)} <span class="tabular-nums" style="opacity:0.78">(${cnt})</span></button>`;
           }).join("")}
-          ${ui.deck === "mod" ? `
+          ${ui.deck === "mod" && !getDeckDef("mod").menu ? `
             <select id="fc-mod-sel" class="fp-select">
               ${modules.map((m, idx) => `<option value="${idx}" ${idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} · ${esc(m.name)}</option>`).join("")}
             </select>
@@ -169,8 +178,8 @@ export function createFlashcardEngine({
 
       ${!card ? `
         <div class="fp-card" style="text-align:center;padding:36px">
-          <div class="fp-h3">Aucune carte dans ce filtre</div>
-          <p class="fp-sub">Choisis un autre paquet pour continuer ta révision.</p>
+          <div class="fp-h3">${ui.deck === "review" ? "Aucune carte à revoir" : "Aucune carte dans ce filtre"}</div>
+          <p class="fp-sub">${ui.deck === "review" ? "Les cartes que tu notes « 1 · À revoir » apparaîtront ici." : "Choisis un autre paquet pour continuer ta révision."}</p>
         </div>
       ` : `
         <div style="max-width:740px;margin:0 auto;width:100%" class="fp-stack">
