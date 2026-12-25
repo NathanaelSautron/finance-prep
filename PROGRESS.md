@@ -34,6 +34,15 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 - **Page** (branche `claude/project-thread-dedihu`) : `shared/js/formula-sheet.js` et `shared/css/formulas.css`, chargés par `cfa/` seulement ; AMF et Quant gardent `formula-engine.js`. Menus topic et chapitre, recherche, détail repliable, impression compacte en deux colonnes. Champ optionnel `variants` (`label`, `latex`) sur une formule.
 - **Contrôle** : `npm run check` compile les variantes, refuse le LaTeX dans les champs en texte brut et teste menus, recherche et détail à 1280 et 390 px.
 
+| Topic | État des formules |
+|---|---|
+| T2 Quantitative Methods | **refait**, branche `claude/project-thread-dedihu-t2` (part de la branche de la page) : 113 fiches (70 nouvelles ; les 43 d'origine gardent leur identifiant) sur les 11 chapitres |
+| T3 à T10 | à faire ; T3 après la fusion des synthèses Economics, qui modifient le même fichier |
+
+- **verificateur-quant** (énoncés sans réponses) : 113 exemples recalculés, aucun écart avec le corrigé, aucune erreur trouvée dans les formules. 7 énoncés jugés incomplets et une vingtaine de remarques mineures, corrigés ; ces retouches de texte n'ont pas été revérifiées.
+- **controleur-originalite** (feuille contre le formulaire fourni, pas contre le livre, absent) : rien de grave ni de moyen ; 5 définitions trop proches, réécrites.
+- **Écartés** : exemples chiffrés du formulaire et fonctions de tableur.
+
 ## État des modules
 
 | # | Module | Niveau | État |
