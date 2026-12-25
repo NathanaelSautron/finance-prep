@@ -249,64 +249,224 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r20",
+      "title": "Formes juridiques et propriété"
+    },
+    {
+      "id": "r21",
+      "title": "Investisseurs et parties prenantes"
+    },
+    {
+      "id": "r22",
+      "title": "Gouvernance d'entreprise"
+    },
+    {
+      "id": "r23",
+      "title": "Fonds de roulement et liquidité"
+    },
+    {
+      "id": "r24",
+      "title": "Investissements et allocation du capital"
+    },
+    {
+      "id": "r25",
+      "title": "Structure du capital"
+    },
+    {
+      "id": "r26",
+      "title": "Modèles économiques"
+    }
+  ],
   "formulas": [
     {
-      "id": "cfa-fm-wacc",
-      "name": "Coût Moyen Pondéré du Capital (WACC)",
-      "tag": "Coût du capital",
-      "summary": "Taux d'actualisation de référence reflétant le coût marginal pondéré de la dette (après bouclier fiscal) et des fonds propres.",
-      "latex": "\\text{WACC} = w_d \\, r_d (1 - t) + w_p \\, r_p + w_e \\, r_e",
+      "id": "cfa-fm-cftax",
+      "group": "r20",
+      "name": "Double imposition des bénéfices (double taxation)",
+      "tag": "Fiscalité",
+      "summary": "Le bénéfice d'une société est taxé une fois chez elle, puis une seconde fois chez l'actionnaire quand il est versé.",
+      "latex": "\\text{Taux total} = \\frac{\\text{Impôt société} + \\text{Impôt sur dividendes}}{\\text{Bénéfice avant impôt}}",
       "vars": [
         {
-          "sym": "w_d, w_p, w_e",
-          "desc": "Pondérations cibles en valeur de marché (dette, préf., actions)"
+          "sym": "t",
+          "desc": "Taux d'impôt sur les sociétés"
         },
         {
-          "sym": "r_d(1-t)",
-          "desc": "Coût de la dette après économie d'impôt"
+          "sym": "t_d",
+          "desc": "Taux d'impôt sur les dividendes"
+        }
+      ],
+      "example": {
+        "given": "Bénéfice avant impôt de 800 000 €, impôt sur les sociétés de 25 %, impôt sur les dividendes de 30 %, 60 % du bénéfice net distribué. Taux total ? Et si l'entreprise était une société de personnes, imposée directement chez l'associé à 40 % ?",
+        "calcLatex": "200\\,000 + 0{,}30 \\times 360\\,000 = 308\\,000 \\qquad \\frac{308\\,000}{800\\,000} = 38{,}5\\% \\qquad 0{,}40 \\times 800\\,000 = 320\\,000",
+        "result": "38,5 %, contre 40 % en imposition directe."
+      },
+      "assumptions": [
+        "Bénéfices non distribués pas encore taxés chez l'actionnaire."
+      ],
+      "pitfall": "La double imposition ne frappe que la part distribuée. Avec 100 % de distribution, le taux total monterait ici à 47,5 %.",
+      "variants": [
+        {
+          "label": "Distribution totale",
+          "latex": "1 - (1 - t)(1 - t_d)"
+        },
+        {
+          "label": "Transparence fiscale (pass-through)",
+          "latex": "\\text{Bénéfice} \\times \\text{Taux personnel}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfindir",
+      "group": "r20",
+      "name": "Détention indirecte d'un actif (indirect ownership)",
+      "tag": "Propriété",
+      "summary": "Une part d'une part : les pourcentages se multiplient.",
+      "latex": "\\text{Part indirecte} = a \\times b",
+      "vars": [
+        {
+          "sym": "a",
+          "desc": "Part de l'investisseur dans l'entité intermédiaire"
+        },
+        {
+          "sym": "b",
+          "desc": "Part de cette entité dans l'actif"
+        }
+      ],
+      "example": {
+        "given": "Tu détiens 30 % d'une société en commandite, qui possède 45 % d'un parc éolien de 24 M€ sans dette. Part indirecte et valeur correspondante ?",
+        "calcLatex": "0{,}30 \\times 0{,}45 = 13{,}5\\% \\qquad 0{,}135 \\times 24 = 3{,}24",
+        "result": "13,5 %, soit 3,24 M€."
+      },
+      "assumptions": [
+        "Droits économiques proportionnels aux parts, aucune dette dans l'intermédiaire."
+      ],
+      "pitfall": "Une part économique n'est pas un pouvoir de décision : dans une commandite, l'associé commandité (general partner) dirige, même avec une petite part.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfecon",
+      "group": "r20",
+      "name": "Bénéfice économique pour les actionnaires (economic profit)",
+      "tag": "Création de valeur",
+      "summary": "Un bénéfice comptable positif ne suffit pas : il doit dépasser ce que les actionnaires exigent.",
+      "latex": "\\text{Bénéfice économique} = RN - r_e \\times CP",
+      "vars": [
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "CP",
+          "desc": "Capitaux propres"
         },
         {
           "sym": "r_e",
-          "desc": "Coût des fonds propres ordinaires (CAPM ou DDM)"
+          "desc": "Rendement exigé par les actionnaires"
         }
       ],
       "example": {
-        "given": "60 % equity (r_e = 10 %), 40 % dette (r_d = 5 %), taux d'impôt t = 25 %.",
-        "calcLatex": "\\text{WACC} = 0{,}60(10\\%) + 0{,}40(5\\%)(0{,}75) = 7{,}50\\%",
-        "result": "WACC = 7,50 %."
+        "given": "Résultat net de 14 M€, capitaux propres de 120 M€, rendement exigé de 10 %. L'entreprise crée-t-elle de la valeur ?",
+        "calcLatex": "\\frac{14}{120} = 11{,}7\\% > 10\\% \\qquad 14 - 0{,}10 \\times 120 = 2",
+        "result": "Oui : 11,7 % contre 10 % exigés, soit 2 M€ de bénéfice économique."
       },
-      "qcmIds": [
-        "cfa-t05-q1"
-      ]
+      "assumptions": [
+        "Capitaux propres de début de période."
+      ],
+      "pitfall": "Une entreprise peut afficher un bénéfice et détruire de la valeur : c'est le cas si son rendement reste sous le rendement exigé.",
+      "variants": [
+        {
+          "label": "Condition",
+          "latex": "\\frac{RN}{CP} > r_e"
+        }
+      ],
+      "qcmIds": []
     },
     {
-      "id": "cfa-fm-mm",
-      "name": "Modigliani-Miller Proposition I (avec impôts)",
-      "tag": "Structure du capital",
-      "summary": "En présence d'impôts sur les sociétés (sans coûts de détresse), la dette crée de la valeur à hauteur du bouclier fiscal.",
-      "latex": "V_L = V_U + t \\cdot D",
+      "id": "cfa-fm-cfroe",
+      "group": "r21",
+      "name": "Dette et rendement des actionnaires (leverage and ROE)",
+      "tag": "Financement",
+      "summary": "La dette amplifie le rendement des actionnaires, vers le haut comme vers le bas.",
+      "latex": "ROE = \\frac{\\text{Résultat opérationnel} - r_d \\times D}{E}",
       "vars": [
         {
-          "sym": "V_L",
-          "desc": "Valeur de l'entreprise endettée (Levered)"
+          "sym": "D",
+          "desc": "Dette"
         },
         {
-          "sym": "V_U",
-          "desc": "Valeur de l'entreprise non endettée (Unlevered)"
+          "sym": "E",
+          "desc": "Capitaux propres"
         },
         {
-          "sym": "t \\cdot D",
-          "desc": "Valeur actuelle du bouclier fiscal d'une dette perpétuelle D"
+          "sym": "r_d",
+          "desc": "Taux d'intérêt de la dette"
         }
       ],
       "example": {
-        "given": "Entreprise sans dette V_U = 500 M€, émission de dette permanente D = 100 M€, t = 25 %.",
-        "calcLatex": "V_L = 500 + 0{,}25(100) = 525\\text{ M€}",
-        "result": "V_L = 525 M€ (+25 M€ de bouclier fiscal)."
+        "given": "Actifs de 10 M€. Société A : aucun emprunt. Société B : 5,5 M€ empruntés à 6 %. Sans impôt, rendement des capitaux propres de chacune si le résultat opérationnel est de 1,1 M€ ? Et s'il tombe à 0,4 M€ ?",
+        "calcLatex": "\\frac{1{,}1}{10} = 11\\% \\ \\text{et}\\ \\frac{1{,}1 - 0{,}33}{4{,}5} = 17{,}1\\% \\qquad \\frac{0{,}4}{10} = 4\\% \\ \\text{et}\\ \\frac{0{,}4 - 0{,}33}{4{,}5} = 1{,}6\\%",
+        "result": "A : 11 %, puis 4 %. B : 17,1 %, puis 1,6 %."
       },
-      "qcmIds": [
-        "cfa-t05-q4"
-      ]
+      "assumptions": [
+        "Pas d'impôt."
+      ],
+      "pitfall": "Le point de bascule est simple : la dette aide les actionnaires seulement si l'actif rapporte plus que le taux d'intérêt.",
+      "variants": [
+        {
+          "label": "Rendement de l'actif avant intérêts (operating ROA)",
+          "latex": "\\frac{\\text{Résultat opérationnel}}{\\text{Actif total}}"
+        },
+        {
+          "label": "Taux d'intérêt payé",
+          "latex": "r_d = \\frac{\\text{Intérêts}}{D}"
+        },
+        {
+          "label": "Écrit avec le levier",
+          "latex": "ROE = ROA + (ROA - r_d)\\frac{D}{E}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfvote",
+      "group": "r22",
+      "name": "Droits de vote avec plusieurs classes d'actions (dual-class shares)",
+      "tag": "Gouvernance",
+      "summary": "Avec des actions à votes multiples, on peut peser bien plus que sa part du capital, parfois jusqu'au contrôle.",
+      "latex": "\\text{Part des votes} = \\frac{\\sum_i n_i\\, v_i}{\\sum_i N_i\\, v_i}",
+      "vars": [
+        {
+          "sym": "n_i",
+          "desc": "Actions de classe i détenues par l'actionnaire"
+        },
+        {
+          "sym": "N_i",
+          "desc": "Actions de classe i en circulation"
+        },
+        {
+          "sym": "v_i",
+          "desc": "Votes par action de classe i"
+        }
+      ],
+      "example": {
+        "given": "12 millions d'actions A à 10 votes et 50 millions d'actions B à 1 vote. Le fondateur détient 9 millions d'actions A. Part des votes et part du capital ?",
+        "calcLatex": "\\frac{9 \\times 10}{12 \\times 10 + 50 \\times 1} = 52{,}9\\% \\qquad \\frac{9}{62} = 14{,}5\\%",
+        "result": "52,9 % des votes avec 14,5 % du capital : il contrôle seul l'entreprise."
+      },
+      "assumptions": [
+        "Mêmes droits aux dividendes pour les deux classes."
+      ],
+      "pitfall": "Cet écart entre votes et capital est un signal de gouvernance : les autres actionnaires portent l'essentiel du risque avec un pouvoir de vote réduit.",
+      "variants": [
+        {
+          "label": "Part du capital",
+          "latex": "\\frac{\\sum_i n_i}{\\sum_i N_i}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-ccc",
@@ -329,13 +489,937 @@
         }
       ],
       "example": {
-        "given": "DIO = 45 jours, DSO = 35 jours, DPO = 30 jours.",
+        "given": "DIO = 45 jours, DSO = 35 jours, DPO = 30 jours. Cycle de conversion de trésorerie ?",
         "calcLatex": "\\text{CCC} = 45 + 35 - 30 = 50\\text{ jours}",
         "result": "50 jours à financer en besoin en fonds de roulement."
       },
       "qcmIds": [
         "cfa-t05-q2"
-      ]
+      ],
+      "group": "r23",
+      "variants": [
+        {
+          "label": "Cycle d'exploitation (operating cycle)",
+          "latex": "DIO + DSO"
+        },
+        {
+          "label": "Durée de stockage (DIO, ou DOH)",
+          "latex": "DIO = \\frac{\\text{Stocks}}{\\text{Coût des ventes} / 365}"
+        },
+        {
+          "label": "Délai clients",
+          "latex": "DSO = \\frac{\\text{Créances clients}}{\\text{Ventes} / 365}"
+        },
+        {
+          "label": "Délai fournisseurs",
+          "latex": "DPO = \\frac{\\text{Dettes fournisseurs}}{\\text{Coût des ventes} / 365}"
+        }
+      ],
+      "assumptions": [
+        "Soldes de fin de période ou moyens, selon l'énoncé.",
+        "Délai fournisseurs parfois calculé sur les achats.",
+        "Année de 365 jours, sauf indication contraire."
+      ],
+      "pitfall": "Payer plus tard réduit le cycle, mais peut coûter une remise ou abîmer la relation avec le fournisseur. Un cycle négatif veut dire que les fournisseurs financent l'activité."
+    },
+    {
+      "id": "cfa-fm-cfsupp",
+      "group": "r23",
+      "name": "Coût du crédit fournisseur (supplier financing)",
+      "tag": "Fonds de roulement",
+      "summary": "Renoncer à une remise pour paiement rapide, c'est emprunter, souvent cher.",
+      "latex": "TAE = \\left(1 + \\frac{d}{1 - d}\\right)^{\\frac{365}{P - D}} - 1",
+      "vars": [
+        {
+          "sym": "TAE",
+          "desc": "Taux annuel effectif (effective annual rate)"
+        },
+        {
+          "sym": "d",
+          "desc": "Remise pour paiement rapide"
+        },
+        {
+          "sym": "P",
+          "desc": "Délai de paiement complet, en jours"
+        },
+        {
+          "sym": "D",
+          "desc": "Délai donnant droit à la remise, en jours"
+        }
+      ],
+      "example": {
+        "given": "Conditions : 1,5 % de remise sous 15 jours, sinon paiement à 45 jours. Coût annuel si tu renonces à la remise ? Faut-il emprunter à 9 % pour en profiter ?",
+        "calcLatex": "\\left(1 + \\frac{0{,}015}{0{,}985}\\right)^{365/30} - 1 = 20{,}2\\%",
+        "result": "20,2 % par an : oui, emprunte à 9 % et prends la remise."
+      },
+      "assumptions": [
+        "Paiement le dernier jour de chaque délai.",
+        "Année de 365 jours."
+      ],
+      "pitfall": "La durée du crédit est P − D (30 jours), pas P. Et on divise par 1 − d, car tu empruntes le montant après remise.",
+      "variants": [
+        {
+          "label": "Durée du financement",
+          "latex": "P - D"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfnwc",
+      "group": "r23",
+      "name": "Fonds de roulement total et net (working capital)",
+      "tag": "Fonds de roulement",
+      "summary": "Ce que l'activité courante immobilise, avec ou sans la trésorerie et la dette courte.",
+      "latex": "\\text{Net} = (AC - \\text{Trésorerie}) - (PC - \\text{Dette courte})",
+      "vars": [
+        {
+          "sym": "AC",
+          "desc": "Actifs courants (current assets)"
+        },
+        {
+          "sym": "PC",
+          "desc": "Passifs courants (current liabilities)"
+        },
+        {
+          "sym": "\\text{Trésorerie}",
+          "desc": "Liquidités et titres de placement"
+        },
+        {
+          "sym": "\\text{Dette courte}",
+          "desc": "Emprunts à court terme et part courante de la dette longue"
+        }
+      ],
+      "example": {
+        "given": "Actifs courants de 46 M€, dont 9 M€ de liquidités et 3 M€ de titres. Passifs courants de 31 M€, dont 7 M€ de dette. Ventes de 125 M€. Fonds de roulement total et net, en montant et en pourcentage des ventes ?",
+        "calcLatex": "46 - 31 = 15 \\qquad (46 - 12) - (31 - 7) = 10 \\qquad \\frac{15}{125} = 12\\% \\ \\text{et}\\ \\frac{10}{125} = 8\\%",
+        "result": "Total : 15 M€, 12 % des ventes. Net : 10 M€, 8 %."
+      },
+      "assumptions": [
+        "Bilan de fin de période."
+      ],
+      "pitfall": "La version nette, proche du besoin en fonds de roulement français, isole l'exploitation : c'est elle qui montre ce que coûte la croissance en trésorerie.",
+      "variants": [
+        {
+          "label": "Fonds de roulement total (total working capital)",
+          "latex": "AC - PC"
+        },
+        {
+          "label": "Rapporté aux ventes",
+          "latex": "\\frac{\\text{Fonds de roulement}}{\\text{Ventes}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfcffo",
+      "group": "r23",
+      "name": "Flux d'exploitation et flux disponible (CFO, free cash flow)",
+      "tag": "Liquidité",
+      "summary": "La première source de liquidité : ce que l'activité encaisse vraiment.",
+      "latex": "FCF = CFO - \\text{Investissements}",
+      "vars": [
+        {
+          "sym": "CFO",
+          "desc": "Flux de trésorerie d'exploitation (cash flow from operations)"
+        },
+        {
+          "sym": "\\text{Investissements}",
+          "desc": "Achats d'actifs de long terme"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt sur les sociétés"
+        }
+      ],
+      "example": {
+        "given": "Encaissements clients de 96 M€, intérêts et dividendes reçus de 1 M€, paiements aux fournisseurs et salariés de 71 M€, impôts de 5 M€, intérêts versés de 4 M€, investissements de 11 M€. Flux d'exploitation, flux disponible, et version avant intérêts ?",
+        "calcLatex": "96 + 1 - 71 - 5 - 4 = 17 \\qquad 17 - 11 = 6 \\qquad 6 + 4 = 10",
+        "result": "17 M€, 6 M€ et 10 M€."
+      },
+      "assumptions": [
+        "Intérêts classés dans l'exploitation."
+      ],
+      "pitfall": "La version avant intérêts est simplifiée : elle ignore l'économie d'impôt. En analyse financière, on ajoute les intérêts multipliés par 1 − t.",
+      "variants": [
+        {
+          "label": "Flux d'exploitation, méthode directe",
+          "latex": "\\begin{aligned}CFO = {}& \\text{Clients} + \\text{Intérêts et dividendes reçus} \\\\ &- \\text{Fournisseurs et salariés} \\\\ &- \\text{Impôts} - \\text{Intérêts versés}\\end{aligned}"
+        },
+        {
+          "label": "Avant intérêts, version simplifiée",
+          "latex": "FCF + \\text{Intérêts versés}"
+        },
+        {
+          "label": "Flux disponible pour l'entreprise (FCFF)",
+          "latex": "FCF + \\text{Intérêts versés} \\times (1 - t)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfliq",
+      "group": "r23",
+      "name": "Ratios de liquidité (current, quick, cash ratio)",
+      "tag": "Liquidité",
+      "summary": "Trois filtres de plus en plus sévères sur ce qui peut payer les dettes à un an.",
+      "latex": "\\text{Générale} = \\frac{AC}{PC}",
+      "vars": [
+        {
+          "sym": "AC",
+          "desc": "Actifs courants (current assets)"
+        },
+        {
+          "sym": "PC",
+          "desc": "Passifs courants (current liabilities)"
+        }
+      ],
+      "example": {
+        "given": "Liquidités de 9 M€, titres de 3 M€, créances de 16 M€, stocks de 18 M€ ; passifs courants de 31 M€. Les trois ratios ?",
+        "calcLatex": "\\frac{46}{31} = 1{,}48 \\qquad \\frac{28}{31} = 0{,}90 \\qquad \\frac{12}{31} = 0{,}39",
+        "result": "1,48 ; 0,90 ; 0,39."
+      },
+      "assumptions": [
+        "Titres vendables rapidement sans perte notable."
+      ],
+      "pitfall": "Un ratio élevé n'est pas toujours bon signe : il peut venir de stocks invendus ou de clients qui paient tard. Regarde-le avec le cycle de conversion.",
+      "variants": [
+        {
+          "label": "Réduite (quick ratio)",
+          "latex": "\\frac{\\text{Liquidités} + \\text{Titres} + \\text{Créances}}{PC}"
+        },
+        {
+          "label": "Immédiate (cash ratio)",
+          "latex": "\\frac{\\text{Liquidités} + \\text{Titres}}{PC}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfliqd",
+      "group": "r23",
+      "name": "Produit net et coût de liquidation (liquidation cost)",
+      "tag": "Liquidité",
+      "summary": "Vendre vite coûte : compare ce que chaque source rapporte réellement.",
+      "latex": "\\text{Produit net} = \\sum_i JV_i\\,(1 - c_i)",
+      "vars": [
+        {
+          "sym": "JV_i",
+          "desc": "Juste valeur de l'actif i (fair value)"
+        },
+        {
+          "sym": "c_i",
+          "desc": "Coût de liquidation, en part de la juste valeur"
+        }
+      ],
+      "example": {
+        "given": "Sources disponibles : 3 M€ de titres (coût de 0,5 %), 6 M€ de créances à céder (4 %), 12 M€ d'immeubles (9 %). Produit net total et coût moyen de l'ensemble ?",
+        "calcLatex": "2{,}985 + 5{,}760 + 10{,}920 = 19{,}665 \\qquad \\frac{21 - 19{,}665}{21} = 6{,}4\\%",
+        "result": "19,665 M€ nets ; coût moyen de 6,4 %."
+      },
+      "assumptions": [
+        "Coûts indépendants entre les sources."
+      ],
+      "pitfall": "Commence par la source la moins chère. Vendre un actif nécessaire à l'activité règle la trésorerie d'aujourd'hui, mais fragilise celle de demain.",
+      "variants": [
+        {
+          "label": "Coût de liquidation",
+          "latex": "JV_i \\times c_i"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfnpv",
+      "group": "r24",
+      "name": "Valeur actuelle nette d'un projet (NPV)",
+      "tag": "Projets",
+      "summary": "Ce que le projet ajoute à la valeur de l'entreprise, en euros d'aujourd'hui.",
+      "latex": "VAN = \\sum_{t=0}^{T} \\frac{CF_t}{(1 + r)^t}",
+      "vars": [
+        {
+          "sym": "CF_t",
+          "desc": "Flux après impôt en année t ; le premier est négatif"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement que les investisseurs exigent, compte tenu du risque du projet"
+        }
+      ],
+      "example": {
+        "given": "Investissement de 120 M€, puis 35, 50 et 60 M€ après impôt sur trois ans. Rendement exigé de 9 %. Faut-il investir ?",
+        "calcLatex": "-120 + \\frac{35}{1{,}09} + \\frac{50}{1{,}09^2} + \\frac{60}{1{,}09^3} = 0{,}53",
+        "result": "VAN de +0,53 M€ : oui, de justesse."
+      },
+      "assumptions": [
+        "Flux en fin d'année, taux constant."
+      ],
+      "pitfall": "Compte les flux supplémentaires seulement : une dépense déjà faite (sunk cost) ne compte pas, une recette perdue ailleurs compte.",
+      "variants": [
+        {
+          "label": "Investir si",
+          "latex": "VAN \\ge 0"
+        },
+        {
+          "label": "Flux après impôt, hors effet des amortissements",
+          "latex": "CF_t = \\text{Flux brut}_t \\times (1 - t_{\\text{impôt}})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfirr",
+      "group": "r24",
+      "name": "Taux de rendement interne d'un projet (IRR)",
+      "tag": "Projets",
+      "summary": "Le taux qui ramène la valeur actuelle nette à zéro.",
+      "latex": "\\sum_{t=0}^{T} \\frac{CF_t}{(1 + TRI)^t} = 0",
+      "vars": [
+        {
+          "sym": "CF_t",
+          "desc": "Flux après impôt en année t"
+        },
+        {
+          "sym": "TRI",
+          "desc": "Taux de rendement interne"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement exigé"
+        }
+      ],
+      "example": {
+        "given": "Investissement de 100 M€, puis 60 M€ dans un an et 55 M€ dans deux ans, après impôt. Taux de rendement interne ? Décision avec un rendement exigé de 8 %, et VAN à ce taux ?",
+        "calcLatex": "\\frac{60}{1{,}10} + \\frac{55}{1{,}10^2} = 100 \\Rightarrow TRI = 10\\% \\qquad \\frac{60}{1{,}08} + \\frac{55}{1{,}08^2} - 100 = 2{,}71",
+        "result": "10 %, au-dessus de 8 % : investis ; VAN de +2,71 M€."
+      },
+      "assumptions": [
+        "Un seul changement de signe dans les flux.",
+        "Flux replacés au taux de rendement interne."
+      ],
+      "pitfall": "Entre deux projets qui s'excluent, le plus haut taux n'est pas forcément le meilleur : choisis la plus grande VAN.",
+      "variants": [
+        {
+          "label": "Investir si",
+          "latex": "TRI \\ge r"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfroic",
+      "group": "r24",
+      "name": "Rendement du capital investi (ROIC)",
+      "tag": "Projets",
+      "summary": "Ce que rapporte, après impôt, chaque euro confié par les actionnaires et les prêteurs.",
+      "latex": "ROIC = \\frac{(1 - t) \\times \\text{Résultat opérationnel}}{\\text{Capital investi moyen}}",
+      "vars": [
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt sur les sociétés"
+        },
+        {
+          "sym": "\\text{Capital investi}",
+          "desc": "Dette et capitaux propres"
+        }
+      ],
+      "example": {
+        "given": "Résultat opérationnel de 27 M€, impôt de 25 %, ventes de 225 M€. Capital investi de 140 M€ au début et de 160 M€ à la fin. Rendement du capital investi, et ses deux composantes ?",
+        "calcLatex": "\\frac{0{,}75 \\times 27}{150} = 13{,}5\\% \\qquad \\frac{20{,}25}{225} \\times \\frac{225}{150} = 9\\% \\times 1{,}5",
+        "result": "13,5 % : marge de 9 % et rotation de 1,5."
+      },
+      "assumptions": [
+        "Capital investi moyen de l'année."
+      ],
+      "pitfall": "Compare-le au coût moyen pondéré du capital : au-dessus, l'entreprise crée de la valeur. C'est une mesure comptable de toute l'entreprise, pas d'un projet précis.",
+      "variants": [
+        {
+          "label": "Marge et rotation",
+          "latex": "\\frac{\\text{Résultat après impôt}}{\\text{Ventes}} \\times \\frac{\\text{Ventes}}{\\text{Capital investi moyen}}"
+        },
+        {
+          "label": "Capital investi moyen",
+          "latex": "\\frac{(D + E)_{t-1} + (D + E)_t}{2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfprob",
+      "group": "r24",
+      "name": "Flux attendus quand un projet peut échouer (expected cash flow)",
+      "tag": "Options réelles",
+      "summary": "Pondère chaque issue par sa probabilité, étape après étape.",
+      "latex": "E[CF_t] = \\sum_i p_i\\, CF_{t,i}",
+      "vars": [
+        {
+          "sym": "p_i",
+          "desc": "Probabilité de l'issue i"
+        },
+        {
+          "sym": "CF_{t,i}",
+          "desc": "Flux de l'année t dans l'issue i"
+        }
+      ],
+      "example": {
+        "given": "Un parc de loisirs coûte 28 M€, payés aujourd'hui. L'autorisation d'ouvrir est obtenue avec 75 % de chances ; sinon, tout est perdu. Si elle l'est, la fréquentation est forte avec 60 % de chances (70 M€) ou faible (20 M€), somme reçue dans deux ans dans les deux cas. Rendement exigé de 8 %. Probabilité d'une forte fréquentation et VAN attendue ?",
+        "calcLatex": "0{,}75 \\times 0{,}60 = 45\\% \\qquad 0{,}75 \\times (0{,}60 \\times 70 + 0{,}40 \\times 20) = 37{,}5 \\qquad \\frac{37{,}5}{1{,}08^2} - 28 = 4{,}15",
+        "result": "45 % ; VAN attendue de +4,15 M€."
+      },
+      "assumptions": [
+        "Probabilités estimées, risque rémunéré par le taux exigé."
+      ],
+      "pitfall": "Les 60 % sont conditionnels à l'autorisation : multiplie 0,75 par 0,60, ne prends pas 0,60 seul. Et n'oublie pas l'issue où tout est perdu.",
+      "variants": [
+        {
+          "label": "Deux étapes",
+          "latex": "P(A \\cap B) = P(A)\\,P(B \\mid A)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfopt",
+      "group": "r24",
+      "name": "Valeur d'un projet avec option réelle (real option)",
+      "tag": "Options réelles",
+      "summary": "Le droit d'agrandir, d'attendre ou d'abandonner a un prix et une valeur.",
+      "latex": "VAN_{\\text{avec}} = VAN_{\\text{sans}} - \\text{Coût} + \\text{Valeur de l'option}",
+      "vars": [
+        {
+          "sym": "VAN_{\\text{sans}}",
+          "desc": "Valeur actuelle nette sans l'option"
+        },
+        {
+          "sym": "\\text{Coût}",
+          "desc": "Coût de l'option, en valeur actuelle"
+        }
+      ],
+      "example": {
+        "given": "Un projet a une VAN de −2,5 M€. Pour 1,2 M€ de plus, on peut prévoir un agrandissement : il servirait avec 40 % de chances et apporterait alors 11,5 M€, en valeur actuelle. Faut-il lancer le projet ?",
+        "calcLatex": "0{,}40 \\times 11{,}5 = 4{,}6 \\qquad -2{,}5 - 1{,}2 + 4{,}6 = 0{,}9",
+        "result": "Oui, avec l'option : VAN de +0,9 M€."
+      },
+      "assumptions": [
+        "Option exercée seulement si elle est favorable."
+      ],
+      "pitfall": "Une option a de la valeur parce que tu peux y renoncer : ne compte pas les scénarios où l'agrandissement perdrait de l'argent.",
+      "variants": [
+        {
+          "label": "Accepter le projet si",
+          "latex": "VAN_{\\text{avec}} \\ge 0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-wacc",
+      "name": "Coût Moyen Pondéré du Capital (WACC)",
+      "tag": "Coût du capital",
+      "summary": "Taux d'actualisation de référence reflétant le coût marginal pondéré de la dette (après bouclier fiscal) et des fonds propres.",
+      "latex": "\\text{WACC} = w_d \\, r_d (1 - t) + w_p \\, r_p + w_e \\, r_e",
+      "vars": [
+        {
+          "sym": "w_d, w_p, w_e",
+          "desc": "Pondérations cibles en valeur de marché (dette, préf., actions)"
+        },
+        {
+          "sym": "r_d(1-t)",
+          "desc": "Coût de la dette après économie d'impôt"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Coût des fonds propres ordinaires (CAPM ou DDM)"
+        },
+        {
+          "sym": "r_p",
+          "desc": "Coût des actions de préférence (preferred stock)"
+        },
+        {
+          "sym": "r_d",
+          "desc": "Coût de la dette avant impôt"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt sur les sociétés"
+        },
+        {
+          "sym": "CF_k",
+          "desc": "Flux après impôt de l'année k, avant paiement des intérêts"
+        }
+      ],
+      "example": {
+        "given": "60 % d'actions (coût de 10 %), 40 % de dette (5 % avant impôt), taux d'impôt de 25 %. Coût moyen pondéré du capital ?",
+        "calcLatex": "\\text{WACC} = 0{,}60(10\\%) + 0{,}40(5\\%)(0{,}75) = 7{,}50\\%",
+        "result": "WACC = 7,50 %."
+      },
+      "qcmIds": [
+        "cfa-t05-q1"
+      ],
+      "group": "r25",
+      "variants": [
+        {
+          "label": "Sans actions de préférence",
+          "latex": "w_d\\,r_d(1 - t) + w_e\\,r_e"
+        },
+        {
+          "label": "Coût de la dette après impôt",
+          "latex": "r_d(1 - t)"
+        },
+        {
+          "label": "Sans impôt",
+          "latex": "w_d\\,r_d + w_e\\,r_e"
+        },
+        {
+          "label": "Valeur de l'entreprise",
+          "latex": "V = \\sum_{k \\ge 1} \\frac{CF_k}{(1 + \\text{WACC})^k}"
+        }
+      ],
+      "assumptions": [
+        "Intérêts déductibles et bénéfice imposable suffisant.",
+        "Poids cibles, en valeur de marché."
+      ],
+      "pitfall": "Les dividendes privilégiés ne sont pas déductibles : pas de facteur 1 − t sur leur coût."
+    },
+    {
+      "id": "cfa-fm-cfw",
+      "group": "r25",
+      "name": "Poids de la dette et des actions (capital structure weights)",
+      "tag": "Structure",
+      "summary": "Passer du ratio dette sur actions aux poids du coût moyen pondéré du capital.",
+      "latex": "w_d = \\frac{D}{D + E} = \\frac{D/E}{1 + D/E}",
+      "vars": [
+        {
+          "sym": "D",
+          "desc": "Valeur de marché de la dette"
+        },
+        {
+          "sym": "E",
+          "desc": "Valeur de marché des actions"
+        },
+        {
+          "sym": "w_d, w_e",
+          "desc": "Poids de la dette et des actions"
+        }
+      ],
+      "example": {
+        "given": "Ratio dette sur actions de 0,60, dette à 6 % avant impôt, actions à 11 %, impôt de 25 %. Poids et coût moyen pondéré du capital ?",
+        "calcLatex": "\\frac{0{,}60}{1{,}60} = 37{,}5\\% \\qquad 0{,}375 \\times 4{,}5\\% + 0{,}625 \\times 11\\% = 8{,}56\\%",
+        "result": "37,5 % de dette, 62,5 % d'actions ; 8,56 %."
+      },
+      "assumptions": [
+        "Valeurs de marché de préférence aux valeurs comptables."
+      ],
+      "pitfall": "Un ratio dette sur actions de 0,60 ne veut pas dire 60 % de dette.",
+      "variants": [
+        {
+          "label": "Poids des actions",
+          "latex": "w_e = \\frac{E}{D + E} = 1 - w_d"
+        },
+        {
+          "label": "Valeur de marché des actions",
+          "latex": "E = \\text{Cours} \\times \\text{Nombre d'actions}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfint",
+      "group": "r25",
+      "name": "Intensité capitalistique (capital intensity)",
+      "tag": "Structure",
+      "summary": "Une rotation faible signale une activité gourmande en actifs, donc plus à financer.",
+      "latex": "\\text{Rotation} = \\frac{\\text{Ventes}}{\\text{Actif total}}",
+      "vars": [
+        {
+          "sym": "\\text{Capex}",
+          "desc": "Investissements de l'année (capital expenditures)"
+        }
+      ],
+      "example": {
+        "given": "Ventes de 150 M€, actif total de 120 M€, investissements de 12 M€, fonds de roulement net de 15 M€. Rotation de l'actif, investissements et fonds de roulement en pourcentage des ventes ?",
+        "calcLatex": "\\frac{150}{120} = 1{,}25 \\qquad \\frac{12}{150} = 8\\% \\qquad \\frac{15}{150} = 10\\%",
+        "result": "1,25 ; 8 % ; 10 %."
+      },
+      "assumptions": [
+        "Comparaison entre entreprises du même secteur."
+      ],
+      "pitfall": "Rotation élevée, intensité faible : les deux varient en sens inverse. Des actifs tangibles et faciles à revendre permettent en général plus de dette.",
+      "variants": [
+        {
+          "label": "Investissements sur ventes",
+          "latex": "\\frac{\\text{Capex}}{\\text{Ventes}}"
+        },
+        {
+          "label": "Fonds de roulement sur ventes",
+          "latex": "\\frac{\\text{Fonds de roulement net}}{\\text{Ventes}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfoplev",
+      "group": "r25",
+      "name": "Levier opérationnel (operating leverage)",
+      "tag": "Structure",
+      "summary": "Plus les coûts sont fixes, plus le résultat amplifie les variations des ventes.",
+      "latex": "\\text{Levier opérationnel} = \\frac{F}{F + V}",
+      "vars": [
+        {
+          "sym": "F",
+          "desc": "Coûts fixes (fixed costs)"
+        },
+        {
+          "sym": "V",
+          "desc": "Coûts variables (variable costs)"
+        }
+      ],
+      "example": {
+        "given": "Ventes de 90 M€, coûts fixes de 30 M€, coûts variables de 45 M€. Part de coûts fixes ? Variation du résultat opérationnel si les ventes augmentent de 10 % ?",
+        "calcLatex": "\\frac{30}{75} = 40\\% \\qquad 90 - 75 = 15 \\qquad 99 - 30 - 49{,}5 = 19{,}5 \\Rightarrow +30\\%",
+        "result": "40 % de coûts fixes ; résultat de 15 à 19,5 M€, soit +30 %."
+      },
+      "assumptions": [
+        "Coûts variables proportionnels aux ventes."
+      ],
+      "pitfall": "Un fort levier opérationnel laisse moins de place à la dette : les deux leviers se cumulent.",
+      "variants": [
+        {
+          "label": "Résultat opérationnel",
+          "latex": "\\text{Ventes} - F - V"
+        },
+        {
+          "label": "Sensibilité aux ventes (degree of operating leverage)",
+          "latex": "\\frac{\\text{Ventes} - V}{\\text{Ventes} - F - V}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfdebt",
+      "group": "r25",
+      "name": "Dette nette, levier financier et couverture des intérêts",
+      "tag": "Structure",
+      "summary": "Combien l'entreprise doit, comparé à ce qu'elle gagne et à ce qu'elle possède.",
+      "latex": "\\text{Dette nette} = \\text{Dette} - \\text{Liquidités} - \\text{Titres}",
+      "vars": [
+        {
+          "sym": "\\text{Titres}",
+          "desc": "Titres de placement négociables (marketable securities)"
+        },
+        {
+          "sym": "EBITDA",
+          "desc": "Résultat avant intérêts, impôts et amortissements"
+        },
+        {
+          "sym": "EBIT",
+          "desc": "Résultat avant intérêts et impôts"
+        }
+      ],
+      "example": {
+        "given": "Dette de 90 M€, liquidités de 14 M€, titres de 6 M€, capitaux propres de 140 M€. EBITDA de 28 M€, EBIT de 20 M€, intérêts de 4,5 M€. Dette nette, dette nette sur EBITDA, dette totale sur capitaux propres, couverture des intérêts ?",
+        "calcLatex": "90 - 14 - 6 = 70 \\qquad \\frac{70}{28} = 2{,}5 \\qquad \\frac{90}{140} = 0{,}64 \\qquad \\frac{20}{4{,}5} = 4{,}4",
+        "result": "70 M€ ; 2,5 fois ; 0,64 ; 4,4 fois."
+      },
+      "assumptions": [
+        "Dette totale : court et long terme."
+      ],
+      "pitfall": "Plus la couverture est élevée, plus l'entreprise est solide ; pour les ratios d'endettement, c'est l'inverse. Vérifie si l'énoncé parle de dette totale ou nette.",
+      "variants": [
+        {
+          "label": "Dette nette sur EBITDA",
+          "latex": "\\frac{\\text{Dette nette}}{EBITDA}"
+        },
+        {
+          "label": "Dette sur capitaux propres",
+          "latex": "\\frac{\\text{Dette}}{\\text{Capitaux propres}}"
+        },
+        {
+          "label": "Dette sur résultat opérationnel",
+          "latex": "\\frac{\\text{Dette totale ou nette}}{EBIT}"
+        },
+        {
+          "label": "Couverture des intérêts (interest coverage)",
+          "latex": "\\frac{EBIT}{\\text{Intérêts}}"
+        },
+        {
+          "label": "Levier financier, autre mesure",
+          "latex": "\\frac{EBIT}{EBIT - \\text{Intérêts}}"
+        },
+        {
+          "label": "Multiplicateur de capitaux propres (equity multiplier)",
+          "latex": "\\frac{\\text{Actif total}}{\\text{Capitaux propres}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfmm1",
+      "group": "r25",
+      "name": "Modigliani-Miller sans impôt : la valeur ne change pas (Proposition I)",
+      "tag": "Modigliani-Miller",
+      "summary": "Partager le même flux entre prêteurs et actionnaires ne crée rien.",
+      "latex": "V_L = V_U = \\frac{CF}{r_0}",
+      "vars": [
+        {
+          "sym": "V_L, V_U",
+          "desc": "Valeur avec dette, sans dette"
+        },
+        {
+          "sym": "CF",
+          "desc": "Flux opérationnel perpétuel"
+        },
+        {
+          "sym": "r_0",
+          "desc": "Coût du capital sans dette"
+        },
+        {
+          "sym": "r_e, r_d",
+          "desc": "Coûts des actions et de la dette"
+        }
+      ],
+      "example": {
+        "given": "Flux perpétuel de 36 M€ par an, coût du capital sans dette de 9 %. L'entreprise emprunte 150 M€ à 5 % pour racheter des actions ; le coût des actions passe à 11,4 %. Valeur sans dette ? Valeur avec dette, en additionnant les deux parts ?",
+        "calcLatex": "\\frac{36}{0{,}09} = 400 \\qquad \\frac{7{,}5}{0{,}05} + \\frac{36 - 7{,}5}{0{,}114} = 150 + 250 = 400",
+        "result": "400 M€ dans les deux cas."
+      },
+      "assumptions": [
+        "Marchés parfaits : ni impôts, ni frais, ni coûts de faillite.",
+        "Mêmes informations et même taux d'emprunt pour tous."
+      ],
+      "pitfall": "Ce résultat est un point de repère, pas une description du réel : il dit où chercher la valeur, dans les impôts et les coûts de détresse.",
+      "variants": [
+        {
+          "label": "Valeur par les deux flux",
+          "latex": "V_L = \\frac{r_d D}{r_d} + \\frac{CF - r_d D}{r_e}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfmm2",
+      "group": "r25",
+      "name": "Coût des actions et dette (Modigliani-Miller, Proposition II)",
+      "tag": "Modigliani-Miller",
+      "summary": "Plus il y a de dette, plus les actionnaires prennent de risque et plus ils exigent.",
+      "latex": "r_e = r_0 + (r_0 - r_d)(1 - t)\\frac{D}{E}",
+      "vars": [
+        {
+          "sym": "r_0",
+          "desc": "Coût du capital de l'entreprise sans dette"
+        },
+        {
+          "sym": "r_d",
+          "desc": "Coût de la dette avant impôt"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt sur les sociétés"
+        },
+        {
+          "sym": "D, E",
+          "desc": "Valeurs de marché de la dette et des actions"
+        },
+        {
+          "sym": "CF",
+          "desc": "Flux opérationnel perpétuel, avant impôt"
+        }
+      ],
+      "example": {
+        "given": "Flux perpétuel avant impôt de 36 M€, impôt de 25 %, coût du capital sans dette de 9 %, dette de 150 M€ à 5 %. Valeur sans dette, valeur avec dette, coût des actions et coût moyen pondéré du capital ?",
+        "calcLatex": "V_U = \\frac{27}{0{,}09} = 300 \\qquad V_L = 300 + 37{,}5 = 337{,}5 \\qquad r_e = 9 + 4 \\times 0{,}75 \\times \\frac{150}{187{,}5} = 11{,}4\\% \\qquad \\frac{27}{337{,}5} = 8{,}0\\%",
+        "result": "300 M€, 337,5 M€, 11,4 % et 8,0 %."
+      },
+      "assumptions": [
+        "Dette perpétuelle, pas de coûts de détresse."
+      ],
+      "pitfall": "Prends la valeur des actions après la dette (187,5 M€), pas 150 : D et E doivent venir de la même structure.",
+      "variants": [
+        {
+          "label": "Sans impôt",
+          "latex": "r_e = r_0 + (r_0 - r_d)\\frac{D}{E}"
+        },
+        {
+          "label": "Coût moyen pondéré, flux perpétuel",
+          "latex": "CMPC = \\frac{CF(1 - t)}{V_L}"
+        },
+        {
+          "label": "Valeur par les deux flux, avec impôt",
+          "latex": "V_L = \\frac{r_d D}{r_d} + \\frac{(CF - r_d D)(1 - t)}{r_e}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-mm",
+      "name": "Modigliani-Miller Proposition I (avec impôts)",
+      "tag": "Structure du capital",
+      "summary": "En présence d'impôts sur les sociétés (sans coûts de détresse), la dette crée de la valeur à hauteur du bouclier fiscal.",
+      "latex": "V_L = V_U + t \\cdot D",
+      "vars": [
+        {
+          "sym": "V_L",
+          "desc": "Valeur de l'entreprise endettée (Levered)"
+        },
+        {
+          "sym": "V_U",
+          "desc": "Valeur de l'entreprise non endettée (Unlevered)"
+        },
+        {
+          "sym": "t \\cdot D",
+          "desc": "Valeur actuelle du bouclier fiscal d'une dette perpétuelle D"
+        },
+        {
+          "sym": "CF, r_0",
+          "desc": "Flux perpétuel avant impôt et coût du capital sans dette"
+        }
+      ],
+      "example": {
+        "given": "Entreprise sans dette V_U = 500 M€, émission de dette permanente D = 100 M€, t = 25 %. Valeur avec dette ?",
+        "calcLatex": "V_L = 500 + 0{,}25(100) = 525\\text{ M€}",
+        "result": "V_L = 525 M€ (+25 M€ de bouclier fiscal)."
+      },
+      "qcmIds": [
+        "cfa-t05-q4"
+      ],
+      "group": "r25",
+      "variants": [
+        {
+          "label": "Sans impôt",
+          "latex": "V_L = V_U"
+        },
+        {
+          "label": "Valeur sans dette, flux perpétuel",
+          "latex": "V_U = \\frac{CF(1 - t)}{r_0}"
+        }
+      ],
+      "assumptions": [
+        "Dette permanente, intérêts déductibles.",
+        "Aucun coût de détresse financière."
+      ],
+      "pitfall": "Pris à la lettre, ce résultat conseille 100 % de dette. C'est la théorie du compromis (static trade-off) qui y ajoute les coûts de détresse."
+    },
+    {
+      "id": "cfa-fm-cfstat",
+      "group": "r25",
+      "name": "Théorie du compromis et structure optimale (static trade-off)",
+      "tag": "Structure",
+      "summary": "La dette économise de l'impôt, jusqu'au point où le risque de détresse coûte davantage.",
+      "latex": "V_L = V_U + tD - VA(\\text{Coûts de détresse})",
+      "vars": [
+        {
+          "sym": "V_U",
+          "desc": "Valeur sans dette"
+        },
+        {
+          "sym": "tD",
+          "desc": "Économie d'impôt liée à la dette (tax shield)"
+        },
+        {
+          "sym": "VA(\\cdot)",
+          "desc": "Valeur actuelle"
+        }
+      ],
+      "example": {
+        "given": "Valeur sans dette de 300 M€, impôt de 25 %. Avec 150 M€ de dette, les coûts de détresse valent 12 M€ aujourd'hui ; avec 200 M€, 31 M€. Quel niveau choisir ?",
+        "calcLatex": "300 + 37{,}5 - 12 = 325{,}5 \\qquad 300 + 50 - 31 = 319",
+        "result": "150 M€ de dette : 325,5 M€ contre 319 M€."
+      },
+      "assumptions": [
+        "Dette permanente."
+      ],
+      "pitfall": "La structure optimale maximise la valeur de l'entreprise, donc minimise le coût moyen pondéré du capital. Elle ne maximise ni le bénéfice par action ni l'économie d'impôt.",
+      "variants": [
+        {
+          "label": "À l'optimum",
+          "latex": "\\Delta(tD) = \\Delta VA(\\text{Coûts de détresse})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfunit",
+      "group": "r26",
+      "name": "Rentabilité par unité et seuil de rentabilité (unit economics)",
+      "tag": "Modèle économique",
+      "summary": "Ce que rapporte une unité de plus, et combien il en faut pour couvrir les coûts fixes.",
+      "latex": "Q^* = \\frac{F}{p - cv}",
+      "vars": [
+        {
+          "sym": "Q^*",
+          "desc": "Quantité au seuil de rentabilité (breakeven)"
+        },
+        {
+          "sym": "F",
+          "desc": "Coûts fixes"
+        },
+        {
+          "sym": "p",
+          "desc": "Prix par unité"
+        },
+        {
+          "sym": "cv",
+          "desc": "Coût variable par unité"
+        }
+      ],
+      "example": {
+        "given": "Abonnement à 29 € par mois, coût variable de 11 €, coûts fixes de 540 000 € par mois. Marge par abonné, nombre d'abonnés au seuil, résultat avec 45 000 abonnés ?",
+        "calcLatex": "29 - 11 = 18 \\qquad \\frac{540\\,000}{18} = 30\\,000 \\qquad 45\\,000 \\times 18 - 540\\,000 = 270\\,000",
+        "result": "18 € ; 30 000 abonnés ; +270 000 € par mois."
+      },
+      "assumptions": [
+        "Prix et coût variable constants."
+      ],
+      "pitfall": "Une marge par unité positive ne garantit pas un bénéfice : il faut encore atteindre le volume. Si elle est négative, la croissance creuse la perte.",
+      "variants": [
+        {
+          "label": "Revenu par unité",
+          "latex": "\\frac{\\text{Revenus}}{\\text{Unités}}"
+        },
+        {
+          "label": "Coût moyen par unité",
+          "latex": "\\frac{F}{\\text{Unités}} + cv"
+        },
+        {
+          "label": "Entreprise rentable si",
+          "latex": "\\text{Revenus} > F + \\text{Coûts variables}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cfbundle",
+      "group": "r26",
+      "name": "Offre groupée (bundling)",
+      "tag": "Modèle économique",
+      "summary": "Vendre plusieurs produits ensemble, moins cher que séparément.",
+      "latex": "\\text{Remise} = 1 - \\frac{P_{\\text{lot}}}{\\sum_i P_i}",
+      "vars": [
+        {
+          "sym": "P_{\\text{lot}}",
+          "desc": "Prix de l'offre groupée"
+        },
+        {
+          "sym": "P_i",
+          "desc": "Prix du produit i vendu seul"
+        }
+      ],
+      "example": {
+        "given": "Trois logiciels coûtent 18, 24 et 15 € par mois. L'offre groupée est à 45 €. Remise ? Pour un client qui n'aurait pris que les deux premiers, revenu gagné ou perdu ?",
+        "calcLatex": "1 - \\frac{45}{57} = 21\\% \\qquad 45 - (18 + 24) = 3",
+        "result": "21 % de remise ; +3 € de revenu avec ce client."
+      },
+      "assumptions": [
+        "Coût variable d'un produit ajouté négligeable."
+      ],
+      "pitfall": "Le lot est intéressant pour l'entreprise si les clients n'auraient pas tout acheté. Sinon, elle a seulement baissé son prix.",
+      "variants": [
+        {
+          "label": "Condition d'une offre groupée",
+          "latex": "P_{\\text{lot}} < \\sum_i P_i"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 636,

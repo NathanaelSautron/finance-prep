@@ -184,6 +184,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Hors formulaire** : `albase`, `alroll` et `alexpo` complètent le programme. Le rendement de renouvellement est rapporté ici au prix du contrat proche ; d'autres sources divisent par le contrat suivant.
 - **Livre non accessible** : originalité comparée au formulaire seulement.
 
+### 4.23 Formules CFA T5 (25/12/2026)
+- **`cfa-fm-cfcffo`** : le formulaire ajoute les intérêts bruts au flux disponible ; la fiche le signale comme version simplifiée et donne aussi la formule après impôt. Version attendue à l'examen à confirmer.
+- **Variantes** : sensibilité du résultat aux ventes et EBIT / (EBIT − intérêts) à confirmer sur la liste officielle.
+- **Livre non accessible** : le formulaire renvoie à des exemples du livre sans en donner les chiffres. Une ressemblance de scénario reste possible (`cfroe`, `cfopt`, `cfmm1`, `cfmm2`, `cfoplev`, `cfliqd`, `cftax`, `cfindir`).
+- **Retouches finales** de texte sur 3 fiches (`cfprob`, `wacc`, `cfcffo`) : non relues par le vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

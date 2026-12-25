@@ -76,7 +76,7 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | T10 Portfolio Construction | **refait**, branche `claude/project-thread-dedihu-t10` (part de celle de T6) : 34 fiches (30 nouvelles) sur les 6 chapitres, R87 à R92 |
 | T8 Derivatives | **refait**, branche `claude/project-thread-dedihu-t8` (part de celle de T10) : 36 fiches (33 nouvelles) sur les 10 chapitres, R70 à R79 |
 | T9 Alternative Investments | **refait**, branche `claude/project-thread-dedihu-t9` (part de celle de T8) : 19 fiches (17 nouvelles) sur 6 chapitres, R80 à R85 ; R86 n'a pas de formule |
-| T5 | à faire |
+| T5 Corporate Finance | **refait**, branche `claude/project-thread-dedihu-t5` (part de celle de T9) : 27 fiches (24 nouvelles) sur les 7 chapitres, R20 à R26 |
 
 - **verificateur-quant** (énoncés sans réponses) : 113 exemples recalculés, aucun écart avec le corrigé, aucune erreur trouvée dans les formules. 7 énoncés jugés incomplets et une vingtaine de remarques mineures, corrigés ; ces retouches de texte n'ont pas été revérifiées.
 - **controleur-originalite** (feuille contre le formulaire fourni, pas contre le livre, absent) : rien de grave ni de moyen ; 5 définitions trop proches, réécrites.
@@ -94,6 +94,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 - **T8, originalité** (contre le formulaire fourni) : aucun cas grave ; 1 exemple trop proche (`dvlever`) refait, 1 autre éloigné (`dvswapcf`).
 - **T9, verificateur-cfa** : 19 exemples recalculés sans les réponses, aucun écart. 4 remarques moyennes (dont une formule sans plancher, `aldeal`) et 6 mineures, corrigées ; les 13 fiches modifiées ont été recalculées, sans écart.
 - **T9, originalité** (contre le formulaire fourni) : aucun cas grave ; 4 exemples trop proches refaits, dont celui de la fiche d'origine `hffee`, et 2 mineurs.
+- **T5, verificateur-cfa** : 27 exemples recalculés sans les réponses, aucun écart, aucune formule fausse. 2 remarques moyennes et 10 mineures, traitées ; les 14 fiches modifiées ont été recalculées, sans écart. 3 précisions de texte ajoutées ensuite (`cfprob`, `wacc`, `cfcffo`) n'ont pas été relues.
+- **T5, originalité** (contre le formulaire fourni, sans exemple chiffré pour ce topic) : aucun cas grave ; scénario de `cfprob` changé par précaution, non recomparé.
 - **Technique** : `formulaChapters` donne les chapitres d'un topic qui n'a pas encore ses synthèses.
 - **Écartés** : exemples chiffrés du formulaire et fonctions de tableur.
 
