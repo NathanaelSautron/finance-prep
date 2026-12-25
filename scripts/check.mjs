@@ -227,6 +227,71 @@ async function checkPython(mods) {
   }
 }
 
+/* ---------- 6 bis. Contenu CFA (synthèses par chapitre) ---------- */
+async function checkCfa() {
+  section("CFA : synthèses, chapitres et formules");
+  const katex = require("katex");
+  const dir = path.join(ROOT, "cfa/data");
+  const ids = new Set();
+  let pages = 0;
+  let exprs = 0;
+  for (const f of (await readdir(dir)).filter(n => /^t\d+.*\.json$/.test(n)).sort()) {
+    const mod = await readJson(path.join(dir, f));
+    const where = `cfa/data/${f}`;
+    const tex = (src, displayMode, ctx) => {
+      exprs++;
+      // « € » s'affiche bien : seul ce symbole hors LaTeX est toléré.
+      try { katex.renderToString(src, { displayMode, throwOnError: true, strict: code => (code === "unknownSymbol" && /€/.test(src) ? "ignore" : "error") }); }
+      catch (e) { fail(`${where} ${ctx}`, `KaTeX : ${e.message.slice(0, 160)}`); }
+    };
+    const text = (src, ctx) => {
+      if (((src.match(/\$/g) || []).length) % 2) fail(`${where} ${ctx}`, `« $ » non fermé : ${src.slice(0, 80)}`);
+      const rest = src.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_, d, i) => { tex(d ?? i, d !== undefined, ctx); return "\u0000"; });
+      if (rest.split("\u0000").some(t => ((t.match(/\*\*/g) || []).length) % 2)) fail(`${where} ${ctx}`, `gras mal fermé : ${src.slice(0, 80)}`);
+    };
+    const block = (b, ctx) => {
+      if (b.k === "p" || b.k === "h") text(b.x, ctx);
+      else if (b.k === "ul") b.x.forEach(x => text(x, ctx));
+      else if (b.k === "table") {
+        if (b.rows.some(r => r.length !== b.head.length)) fail(`${where} ${ctx}`, `tableau irrégulier (${b.head.join(" / ")})`);
+        [...b.head, ...b.rows.flat()].forEach(x => text(x, ctx));
+      } else if (b.k === "box") { text(b.title, ctx); b.blocks.forEach(x => block(x, ctx)); }
+      else if (b.k === "fig") {
+        if (!b.title || !b.caption) fail(`${where} ${ctx}`, `figure ${b.id} sans titre ou légende`);
+        const pts = [...b.series.flatMap(x => x.points), ...(b.ghosts || []).flat()];
+        if (pts.some(([x, y]) => x < b.x.min || x > b.x.max || y < b.y.min || y > b.y.max)) fail(`${where} ${ctx}`, `figure ${b.id} : point hors des axes`);
+      } else fail(`${where} ${ctx}`, `bloc inconnu ${b.k}`);
+    };
+    for (const x of [...(mod.flashcards || []), ...(mod.calculations || []), ...(mod.formulas || [])]) {
+      if (ids.has(x.id)) fail(where, `identifiant en double ${x.id}`);
+      ids.add(x.id);
+    }
+    const rich = (mod.syntheses || []).filter(s => Array.isArray(s.sections));
+    const chapters = new Set(rich.map(s => s.id));
+    pages += (mod.syntheses || []).length;
+    if (chapters.size !== rich.length) fail(where, "identifiant de synthèse absent ou en double");
+    rich.forEach(s => {
+      s.key.forEach(k => text(k, s.id));
+      if (new Set(s.sections.map(x => x.id)).size !== s.sections.length) fail(`${where} ${s.id}`, "section en double");
+      s.sections.forEach(x => x.blocks.forEach(b => block(b, `${s.id}/${x.id}`)));
+    });
+    if (chapters.size) {
+      for (const k of ["flashcards", "calculations", "formulas", "maps"]) {
+        (mod[k] || []).forEach(x => { if (!chapters.has(x.group)) fail(where, `${k} : ${x.id || x.t} sans chapitre valide (${x.group})`); });
+      }
+      const subs = new Set((await readJson(path.join(dir, "qcm", f))).map(r => r[1]));
+      rich.forEach(s => { if (s.qcmSub && !subs.has(s.qcmSub)) fail(`${where} ${s.id}`, `aucun QCM pour « ${s.qcmSub} »`); });
+    }
+    (mod.formulas || []).forEach(x => {
+      tex(x.latex, true, x.id);
+      (x.vars || []).forEach(v => tex(v.sym, false, x.id));
+      if (x.example && x.example.calcLatex) tex(x.example.calcLatex, false, x.id);
+    });
+    (mod.calculations || []).forEach(x => x.steps.forEach(st => { if (st.latex) tex(st.latex, true, x.id); }));
+  }
+  console.log(`  ${pages} synthèses, ${exprs} expressions compilées`);
+}
+
 /* ---------- 7. Pages dans Chromium ---------- */
 async function checkPages() {
   section("Chargement des pages (Chromium)");
@@ -277,6 +342,27 @@ async function checkPages() {
             if (await page.locator(".katex-error").count()) errs.push("formule KaTeX en erreur à l'affichage");
           }
         }
+        if (p === "cfa/") {
+          // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
+          await page.locator(".ov-open-topic").nth(1).click();
+          const n = await page.locator("a[data-syn]").count();
+          if (!n) errs.push("aucune synthèse listée");
+          for (let i = 0; i < n; i++) {
+            const href = await page.locator("a[data-syn]").nth(i).getAttribute("href");
+            await page.locator("a[data-syn]").nth(i).click();
+            await page.waitForSelector(".syn-body", { timeout: 5000 });
+            const where = href.slice(1);
+            if ((await page.locator(".syn-body").innerText()).length < 400) errs.push(`${where} : page presque vide`);
+            if (await page.locator(".syn-body .katex-error").count()) errs.push(`${where} : formule KaTeX en erreur`);
+            const w = await page.evaluate(() => document.documentElement.scrollWidth);
+            if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`);
+            await page.goBack();
+            await page.waitForSelector("a[data-syn]", { timeout: 5000 });
+          }
+          await page.goto(`${base}cfa/#synthese/t01-ethics/s01`);
+          await page.reload({ waitUntil: "networkidle" });
+          if (!(await page.locator(".syn-body").count())) errs.push("un lien direct vers une synthèse ne l'ouvre pas");
+        }
         const sw = await page.evaluate(() => document.documentElement.scrollWidth);
         if (sw > vp.width + 1) errs.push(`débordement horizontal (${sw} px pour ${vp.width} px)`);
         errs.forEach(e => fail(`page /${p} (${vp.width} px)`, e));
@@ -297,6 +383,7 @@ checkSchema(programme, mods);
 checkIdsAndLinks(programme, mods);
 checkKatex(mods);
 if (!opt.file) {
+  await checkCfa();
   const allFiles = await walk(ROOT);
   await checkFrmTraces(allFiles);
   checkForbiddenFiles(allFiles);

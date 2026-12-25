@@ -1,0 +1,89 @@
+/* ============================================================
+   finance-prep · shared/css/synthesis.css
+   Pages de synthèse (une page par chapitre) et leurs figures SVG
+   ============================================================ */
+
+:root { --syn-1: #1a7f5e; --syn-2: #b7791f; --syn-3: #2f6fb0; }
+html[data-theme="dark"] { --syn-1: #1f9d73; --syn-2: #c98a1b; --syn-3: #3d8fd1; }
+
+/* Liste des chapitres */
+.syn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.syn-link { display: flex; flex-direction: column; gap: 8px; color: var(--fg); text-decoration: none; transition: border-color .15s; }
+.syn-link:hover, .syn-link:hover * { text-decoration: none; }
+.syn-link:hover { border-color: var(--primary); }
+.syn-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.syn-link .syn-sum { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
+.syn-link .syn-foot { margin-top: auto; padding-top: 8px; }
+
+/* Page */
+.syn-page { max-width: 1080px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.syn-body { min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.syn-toc { font-size: 13px; }
+.syn-toc ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; }
+.syn-toc li { margin-bottom: 6px; }
+.syn-toc button { all: unset; display: inline-block; vertical-align: top; cursor: pointer; color: var(--muted); }
+.syn-toc button:hover { color: var(--primary); text-decoration: underline; }
+.syn-toc button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (min-width: 1100px) {
+  .syn-page.has-toc { grid-template-columns: minmax(0, 1fr) 230px; gap: 36px; }
+  .syn-page.has-toc .syn-toc { order: 2; position: sticky; top: 84px; align-self: start; }
+}
+
+.syn-section { scroll-margin-top: 80px; }
+.syn-section > h2 { font-family: var(--font-display); font-size: 21px; line-height: 1.35; margin: 0 0 14px; }
+.syn-rich { font-size: 15.5px; line-height: 1.7; }
+.syn-rich p { margin: 0 0 14px; max-width: 72ch; }
+.syn-rich h3 { font-size: 16.5px; font-weight: 700; margin: 24px 0 10px; }
+.syn-rich ul { margin: 0 0 14px; padding-left: 22px; max-width: 72ch; }
+.syn-rich li { margin-bottom: 6px; }
+.syn-rich .fp-table { font-size: 14px; }
+.syn-rich .fp-table-wrap { margin: 0 0 18px; }
+.syn-rich .fp-table td, .syn-rich .fp-table th { vertical-align: top; line-height: 1.5; }
+.syn-rich .qt-math-block { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 0 0 14px; }
+.syn-rich p .katex, .syn-rich li .katex { white-space: normal; }
+.syn-rich > :last-child, .syn-box > :last-child { margin-bottom: 0; }
+
+.syn-rich .katex-display { margin: 0.35em 0; }
+
+.syn-key { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+.syn-key li { margin-bottom: 6px; }
+
+.syn-box { border: 1px solid var(--border); border-radius: var(--card-radius, 8px); padding: 14px 16px; margin: 0 0 18px; background: var(--card); }
+.syn-box-title { font-weight: 700; font-size: 14.5px; margin-bottom: 8px; line-height: 1.45; }
+.syn-box-tag { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.syn-box.is-piege { background: color-mix(in srgb, var(--warning) 9%, var(--card)); border-color: color-mix(in srgb, var(--warning) 40%, var(--border)); }
+.syn-box.is-piege .syn-box-tag { color: var(--warning); }
+
+.syn-formulas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.syn-formulas > div { min-width: 0; }
+.syn-formulas .fm-eq-box { overflow-x: auto; }
+.syn-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+
+/* Figures */
+.syn-fig { margin: 0 0 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--card-radius, 8px); padding: 14px 16px; }
+.syn-fig-title { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+.syn-fig-plot { position: relative; }
+.syn-fig svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.syn-fig svg text { font-family: var(--font-sans); fill: var(--muted); }
+.syn-fig svg text.lbl { fill: var(--fg); font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.syn-fig .grid { stroke: var(--border); stroke-width: 1; }
+.syn-fig .axis { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.syn-fig .ghost { stroke: var(--muted); stroke-width: 1; opacity: .35; fill: none; }
+.syn-fig .vline { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.syn-fig .cross { stroke: var(--fg); stroke-width: 1; opacity: .45; }
+.syn-fig-tip { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12.5px; line-height: 1.5; box-shadow: var(--card-shadow); white-space: nowrap; z-index: 2; }
+.syn-fig-tip[hidden] { display: none; }
+.syn-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; margin-bottom: 6px; }
+.syn-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.syn-legend svg { width: 20px; height: 10px; flex: none; }
+.syn-fig figcaption { font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 6px; max-width: 72ch; }
+.syn-fig details { font-size: 12.5px; margin-top: 6px; }
+.syn-fig summary { cursor: pointer; color: var(--muted); }
+.syn-fig details .fp-table-wrap { max-height: 220px; overflow: auto; margin-top: 6px; }
+
+@media print {
+  .syn-toc, .syn-fig details, .syn-fig-tip { display: none !important; }
+  .syn-page.has-toc { grid-template-columns: 1fr; }
+  .syn-box, .syn-fig, .fp-table-wrap { break-inside: avoid; }
+  .syn-section > h2, .syn-rich h3 { break-after: avoid; }
+}

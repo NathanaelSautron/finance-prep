@@ -10,8 +10,10 @@ import { renderLatexToHtml } from "./formula-engine.js";
 export function createCalcEngine({ store, onProgressChange }) {
   const revealedSteps = new Map(); // exId -> number of revealed steps
 
-  function renderCalculations(containerEl, mod) {
-    const list = (mod && mod.calculations) || [];
+  function renderCalculations(containerEl, mod, group = "") {
+    const all = (mod && mod.calculations) || [];
+    const list = group ? all.filter(ex => ex.group === group) : all;
+    const chapter = group ? (mod.syntheses || []).find(s => s.id === group) : null;
     const state = store.get();
     if (!list.length) {
       containerEl.innerHTML = `<div class="fp-card fp-sm fp-muted">Aucun exercice de calcul disponible pour ce topic.</div>`;
@@ -20,6 +22,7 @@ export function createCalcEngine({ store, onProgressChange }) {
 
     containerEl.innerHTML = `
       <div class="fp-stack">
+        ${chapter ? `<div class="fp-row-between fp-wrap"><span class="fp-sm">Chapitre : <strong>${esc(chapter.title)}</strong></span><button type="button" class="calc-all-chapters fp-btn fp-btn-sm">Voir les ${all.length} calculs</button></div>` : ""}
         ${list.map(ex => {
           const shown = revealedSteps.get(ex.id) || 0;
           const totalSteps = (ex.steps || []).length;
@@ -84,19 +87,21 @@ export function createCalcEngine({ store, onProgressChange }) {
       </div>
     `;
 
+    const allBtn = $(".calc-all-chapters", containerEl);
+    if (allBtn) allBtn.addEventListener("click", () => renderCalculations(containerEl, mod));
     $$(".calc-next-btn", containerEl).forEach(b => b.addEventListener("click", () => {
       const id = b.dataset.id;
       const cur = revealedSteps.get(id) || 0;
       revealedSteps.set(id, Math.min(Number(b.dataset.max), cur + 1));
-      renderCalculations(containerEl, mod);
+      renderCalculations(containerEl, mod, group);
     }));
     $$(".calc-all-btn", containerEl).forEach(b => b.addEventListener("click", () => {
       revealedSteps.set(b.dataset.id, Number(b.dataset.max));
-      renderCalculations(containerEl, mod);
+      renderCalculations(containerEl, mod, group);
     }));
     $$(".calc-reset-btn", containerEl).forEach(b => b.addEventListener("click", () => {
       revealedSteps.set(b.dataset.id, 0);
-      renderCalculations(containerEl, mod);
+      renderCalculations(containerEl, mod, group);
     }));
     $$(".calc-done-cb", containerEl).forEach(cb => cb.addEventListener("change", e => {
       const id = e.target.dataset.id;
@@ -104,7 +109,7 @@ export function createCalcEngine({ store, onProgressChange }) {
       else delete state.calcDone[id];
       store.save();
       if (onProgressChange) onProgressChange();
-      renderCalculations(containerEl, mod);
+      renderCalculations(containerEl, mod, group);
     }));
   }
 
