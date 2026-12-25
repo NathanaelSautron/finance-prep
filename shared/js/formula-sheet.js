@@ -25,8 +25,14 @@ function fitEquations(root) {
 
 export function createFormulaSheet({ modules, platformTitle, onLaunchLinkedQuiz }) {
   // Une seule fois : chaque fiche avec son topic, son chapitre et son texte de recherche.
+  // Un chapitre est une synthèse ou, tant qu'elle n'est pas écrite, un titre de `formulaChapters`.
+  const chapterLists = modules.map(mod => {
+    const list = (mod.syntheses || []).filter(s => s.id).map(s => ({ id: s.id, title: s.title, synthesis: true }));
+    (mod.formulaChapters || []).forEach(c => { if (!list.some(x => x.id === c.id)) list.push(c); });
+    return list;
+  });
   const entries = modules.flatMap((mod, m) => (mod.formulas || []).map(fm => {
-    const chapter = (mod.syntheses || []).find(s => s.id && s.id === fm.group) || null;
+    const chapter = chapterLists[m].find(c => c.id === fm.group) || null;
     return {
       fm, mod, m, chapter,
       text: norm([
@@ -38,8 +44,8 @@ export function createFormulaSheet({ modules, platformTitle, onLaunchLinkedQuiz 
   }));
   const byId = new Map(entries.map(e => [e.fm.id, e]));
   const topics = modules.map((mod, m) => ({ mod, m, count: entries.filter(e => e.m === m).length })).filter(t => t.count);
-  const chaptersOf = m => (modules[m].syntheses || [])
-    .map(s => ({ id: s.id, title: s.title, count: entries.filter(e => e.m === m && e.chapter === s).length }))
+  const chaptersOf = m => chapterLists[m]
+    .map(c => ({ ...c, count: entries.filter(e => e.chapter === c).length }))
     .filter(c => c.count);
 
   const ui = { topic: "all", chapter: "", query: "" };
@@ -109,7 +115,7 @@ export function createFormulaSheet({ modules, platformTitle, onLaunchLinkedQuiz 
         if (open) html += "</div>";
         if (e.m !== topic && showTopic) html += `<h2 class="fs-topic">${esc(codeOf(e.mod))} · ${esc(e.mod.name)}</h2>`;
         if (e.chapter) {
-          html += `<div class="fs-chapter"><h${head}>${esc(e.chapter.title)}</h${head}><a class="no-print" href="#synthese/${esc(e.mod.id)}/${esc(e.chapter.id)}">Lire la synthèse</a></div>`;
+          html += `<div class="fs-chapter"><h${head}>${esc(e.chapter.title)}</h${head}>${e.chapter.synthesis ? `<a class="no-print" href="#synthese/${esc(e.mod.id)}/${esc(e.chapter.id)}">Lire la synthèse</a>` : ""}</div>`;
         }
         html += `<div class="fs-grid">`;
         open = true;

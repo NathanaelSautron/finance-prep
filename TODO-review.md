@@ -144,6 +144,11 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Retouches après vérification** : énoncés, conditions et pièges reformulés à la demande du vérificateur, non revérifiés. Les nombres n'ont pas changé.
 - **Coquilles du formulaire non reprises** : exposant de la seconde somme du modèle à deux phases, moments d'ordre 3 et 4 sans division par n, probabilité totale notée comme une espérance.
 
+### 4.16 Formules CFA T7 (25/12/2026)
+- **FCF du crédit d'entreprise (`cfa-fm-ficorpcf`)** : la définition du formulaire fourni part du résultat net, retranche les intérêts nets payés et ne réintègre pas les amortissements. Elle est reprise avec un avertissement ; à confirmer dans le livre du programme.
+- **Convexité par les flux** : le formulaire signale un exposant −m dans le livre ; la fiche utilise (1 + r)², vérifié par dérivée seconde numérique.
+- **Livre non accessible** : originalité comparée au formulaire seulement. Variantes, conditions et pièges relus sans calcul pour la plupart.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

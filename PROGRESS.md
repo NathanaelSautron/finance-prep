@@ -37,10 +37,14 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | Topic | État des formules |
 |---|---|
 | T2 Quantitative Methods | **refait**, branche `claude/project-thread-dedihu-t2` (part de la branche de la page) : 113 fiches (70 nouvelles ; les 43 d'origine gardent leur identifiant) sur les 11 chapitres |
-| T3 à T10 | à faire ; T3 après la fusion des synthèses Economics, qui modifient le même fichier |
+| T7 Fixed Income | **refait**, branche `claude/project-thread-dedihu-t7` (part de celle de T2) : 66 fiches (62 nouvelles) sur 18 chapitres ; R55 n'a pas de formule |
+| T3 à T6, T8 à T10 | à faire ; T3 après la fusion des synthèses Economics, qui modifient le même fichier |
 
 - **verificateur-quant** (énoncés sans réponses) : 113 exemples recalculés, aucun écart avec le corrigé, aucune erreur trouvée dans les formules. 7 énoncés jugés incomplets et une vingtaine de remarques mineures, corrigés ; ces retouches de texte n'ont pas été revérifiées.
 - **controleur-originalite** (feuille contre le formulaire fourni, pas contre le livre, absent) : rien de grave ni de moyen ; 5 définitions trop proches, réécrites.
+- **T7, verificateur-quant** : 66 exemples recalculés sans les réponses, aucun écart. 7 remarques moyennes (énoncés incomplets ou données incohérentes) et une vingtaine de mineures, corrigées ; les 10 fiches les plus modifiées ont été recalculées une seconde fois.
+- **T7, controleur-originalite** (contre le formulaire fourni) : rien de grave ; 5 notes trop proches et 2 coïncidences de chiffres, réécrites.
+- **Technique** : `formulaChapters` donne les chapitres d'un topic qui n'a pas encore ses synthèses.
 - **Écartés** : exemples chiffrés du formulaire et fonctions de tableur.
 
 ## État des modules

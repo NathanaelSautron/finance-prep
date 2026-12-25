@@ -28,3 +28,5 @@ Dans un topic riche, chaque flashcard, calcul, formule et carte mentale porte `g
 `npm run check` contrôle ces règles, compile les formules et ouvre chaque synthèse de T2 dans un navigateur.
 
 Une formule peut porter `variants`, une liste de `{ "label", "latex" }` : formes équivalentes ou proches, affichées sous la formule principale. Les libellés, variables, hypothèses, exemples et pièges sont en texte brut, sans LaTeX.
+
+Tant qu'un topic n'a pas ses synthèses, `formulaChapters`, une liste de `{ "id", "title" }`, donne les chapitres de ses formules. Les identifiants suivent les readings (`r51`…) : une synthèse du même identifiant prend ensuite la place du titre.
