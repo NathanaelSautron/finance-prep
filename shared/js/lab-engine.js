@@ -774,7 +774,111 @@ function labBlViews(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews };
+/* ---------- Labo : Courbe zéro-coupon et taux forward (Nelson-Siegel) ---------- */
+function labYieldCurve(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("yc-b0", "Niveau long terme β₀ (%)", 1.0, 6.0, 0.25, 4.0)}
+        ${slider("yc-b1", "Pente β₁ (% : < 0 courbe normale, > 0 inversée)", -3.0, 3.0, 0.25, -1.5)}
+        ${slider("yc-b2", "Courbure β₂ (% : bosse à moyen terme)", -3.0, 3.0, 0.25, 1.0)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="yc-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> taux spot z(T) · <span class="qt-key" style="background:var(--chart-2)"></span> taux forward instantané f(0, T)</div>
+      </div>
+      <div class="qt-lab-plot" id="yc-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const tau = 2.0;
+  function spot(t, b0, b1, b2) {
+    const x = t / tau;
+    const f1 = (1 - Math.exp(-x)) / x;
+    const f2 = f1 - Math.exp(-x);
+    return b0 + b1 * f1 + b2 * f2;
+  }
+  function fwd(t, b0, b1, b2) {
+    const x = t / tau;
+    return b0 + b1 * Math.exp(-x) + b2 * x * Math.exp(-x);
+  }
+  function update() {
+    const b0 = get("yc-b0"), b1 = get("yc-b1"), b2 = get("yc-b2");
+    el.querySelector("#yc-b0-out").textContent = `${fr(b0)} %`;
+    el.querySelector("#yc-b1-out").textContent = `${fr(b1)} %`;
+    el.querySelector("#yc-b2-out").textContent = `${fr(b2)} %`;
+    const ptsSpot = [], ptsFwd = [];
+    for (let t = 0.5; t <= 20.001; t += 0.25) {
+      ptsSpot.push([t, spot(t, b0, b1, b2)]);
+      ptsFwd.push([t, fwd(t, b0, b1, b2)]);
+    }
+    const z2 = spot(2, b0, b1, b2), z10 = spot(10, b0, b1, b2);
+    const f10 = fwd(10, b0, b1, b2);
+    const slope = z10 - z2;
+    el.querySelector("#yc-plot").innerHTML = curveSvg({
+      series: [{ pts: ptsSpot, color: "var(--chart-1)", width: 2.4 }, { pts: ptsFwd, color: "var(--chart-2)", dash: true }],
+      xLabel: "maturité T (années)", yLabel: "taux annuel (%)",
+      title: `Courbe spot z(T) et forward f(0, T) (τ = 2 ans)`
+    });
+    el.querySelector("#yc-out").innerHTML = `
+      <div>Spot 2 ans : <strong>${fr(z2)} %</strong> · Spot 10 ans : <strong>${fr(z10)} %</strong></div>
+      <div>Pente 10A − 2A : <strong>${slope >= 0 ? "+" : ""}${fr(slope)} %</strong> · Forward à 10 ans : <strong>${fr(f10)} %</strong></div>
+      <div class="fp-muted">${slope >= 0 ? "Courbe croissante : le taux forward passe au-dessus du taux spot." : "Courbe inversée : le taux forward passe sous le taux spot."}</div>`;
+  }
+  ["yc-b0", "yc-b1", "yc-b2"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Modèle de Vasicek (courbe zéro-coupon) ---------- */
+function labVasicekCurve(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("vs-r0", "Taux court initial r₀ (%)", 0.0, 8.0, 0.25, 2.0)}
+        ${slider("vs-th", "Moyenne de long terme θ (%)", 1.0, 7.0, 0.25, 4.5)}
+        ${slider("vs-ka", "Vitesse de rappel κ (an⁻¹)", 0.15, 1.5, 0.05, 0.4)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="vs-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> taux zéro-coupon R(0, T) · <span class="qt-key" style="background:var(--chart-2)"></span> asymptote long terme R∞</div>
+      </div>
+      <div class="qt-lab-plot" id="vs-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const sigma = 0.01;
+  function vasicekRate(T, r0, theta, kappa) {
+    const B = (1 - Math.exp(-kappa * T)) / kappa;
+    const rInf = theta - (sigma * sigma) / (2 * kappa * kappa);
+    const lnA = (B - T) * rInf - (sigma * sigma * B * B) / (4 * kappa);
+    return -(lnA - B * r0) / T;
+  }
+  function update() {
+    const r0 = get("vs-r0") / 100, th = get("vs-th") / 100, ka = get("vs-ka");
+    el.querySelector("#vs-r0-out").textContent = `${fr(r0 * 100)} %`;
+    el.querySelector("#vs-th-out").textContent = `${fr(th * 100)} %`;
+    el.querySelector("#vs-ka-out").textContent = `${fr(ka)}`;
+    const rInf = th - (sigma * sigma) / (2 * ka * ka);
+    const pts = [];
+    for (let t = 0.25; t <= 20.001; t += 0.25) {
+      pts.push([t, vasicekRate(t, r0, th, ka) * 100]);
+    }
+    const r10 = vasicekRate(10, r0, th, ka);
+    const halfLife = Math.log(2) / ka;
+    const convAdj = (sigma * sigma) / (2 * ka * ka);
+    el.querySelector("#vs-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[0.25, rInf * 100], [20, rInf * 100]], color: "var(--chart-2)", dash: true }],
+      xLabel: "maturité T (années)", yLabel: "taux zéro-coupon R(0, T) (%)",
+      title: `Courbe Vasicek (r₀ = ${fr(r0 * 100)} %, θ = ${fr(th * 100)} %, κ = ${fr(ka)}, σ = 1,00 %)`
+    });
+    el.querySelector("#vs-out").innerHTML = `
+      <div>Taux 10 ans : <strong>${fr(r10 * 100)} %</strong> · Asymptote R∞ : <strong>${fr(rInf * 100)} %</strong></div>
+      <div>Demi-vie ln(2)/κ : <strong>${fr(halfLife)} ans</strong> · Effet convexité σ²/(2κ²) : <strong>${fr(convAdj * 10000, 1)} pb</strong></div>
+      <div class="fp-muted">Plus κ est élevé, plus la courbe rejoint vite l'asymptote R∞ ; l'ajustement de convexité abaisse toujours R∞ sous θ.</div>`;
+  }
+  ["vs-r0", "vs-th", "vs-ka"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
