@@ -273,34 +273,689 @@
   "qcm": [],
   "formulas": [
     {
-      "id": "cfa-fm-cirp",
-      "name": "Parité couverte des taux d'intérêt (Forward FX Rate)",
-      "tag": "Devises · FX",
-      "summary": "Détermine le taux de change à terme sans arbitrage à partir du cours spot et du différentiel de taux.",
-      "latex": "F_{P/B} = S_{P/B} \\times \\frac{1 + r_P}{1 + r_B}",
+      "id": "cfa-fm-ecprofit",
+      "group": "r12",
+      "name": "Profit économique et profit comptable (economic profit)",
+      "tag": "Entreprise",
+      "summary": "Le profit économique retire aussi ce que tu aurais gagné ailleurs.",
+      "latex": "\\pi_{\\text{éco}} = TR - \\text{coûts comptables} - \\text{coûts implicites}",
       "vars": [
         {
-          "sym": "S_{P/B}",
-          "desc": "Taux de change au comptant (Price / Base)"
+          "sym": "TR",
+          "desc": "Chiffre d'affaires (total revenue)"
         },
         {
-          "sym": "r_P",
-          "desc": "Taux d'intérêt de la devise de cotation (numérateur)"
-        },
-        {
-          "sym": "r_B",
-          "desc": "Taux d'intérêt de la devise de base (dénominateur)"
+          "sym": "\\text{coûts implicites}",
+          "desc": "Rémunération à laquelle les propriétaires renoncent : travail et capital"
         }
       ],
       "example": {
-        "given": "S = 1,1000 USD/EUR, r_USD = 4,5 %, r_EUR = 3,0 % (1 an).",
-        "calcLatex": "F = 1{,}1000 \\times \\frac{1{,}045}{1{,}030} = 1{,}1160\\text{ USD/EUR}",
-        "result": "1,1160 USD/EUR (l'EUR cote en report de +160 pips)."
+        "given": "Une gérante encaisse 640 000 € et paie 520 000 € de charges. Elle renonce à un salaire de 70 000 € et a placé 400 000 € qui rapporteraient 8 % ailleurs. Profit comptable et profit économique ?",
+        "calcLatex": "640000 - 520000 = 120000 \\qquad 70000 + 400000 \\times 8\\% = 102000 \\qquad 120000 - 102000 = 18000",
+        "result": "Profit comptable de 120 000 €, profit économique de 18 000 €."
       },
-      "qcmIds": [
-        "cfa-t03-q1"
+      "pitfall": "Un profit économique nul n'est pas une perte : le capital et le travail reçoivent leur rémunération normale.",
+      "variants": [
+        {
+          "label": "Profit comptable (accounting profit)",
+          "latex": "\\pi_{\\text{compta}} = TR - \\text{coûts comptables}"
+        }
       ],
-      "group": "r19"
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecrev",
+      "group": "r12",
+      "name": "Revenu total, moyen et marginal (TR, AR, MR)",
+      "tag": "Entreprise",
+      "summary": "À prix unique, le revenu moyen est le prix. Le revenu marginal ne l'égale qu'en concurrence parfaite.",
+      "latex": "TR = P \\times Q \\qquad AR = \\frac{TR}{Q} = P \\qquad MR = \\frac{\\Delta TR}{\\Delta Q}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix unitaire"
+        },
+        {
+          "sym": "Q",
+          "desc": "Quantité vendue"
+        },
+        {
+          "sym": "a,\\ b",
+          "desc": "Demande linéaire : a est le prix qui annule les ventes, b la baisse de prix par unité vendue en plus"
+        }
+      ],
+      "example": {
+        "given": "La demande adressée à l'entreprise est P = 60 − 0,5Q. Prix, revenu total et revenu marginal pour Q = 40 ?",
+        "calcLatex": "P = 60 - 0{,}5 \\times 40 = 40 \\qquad TR = 40 \\times 40 = 1600 \\qquad MR = 60 - 2 \\times 0{,}5 \\times 40 = 20",
+        "result": "Prix de 40 €, revenu total de 1 600 €, revenu marginal de 20 €."
+      },
+      "pitfall": "Avec une demande décroissante, le revenu marginal est inférieur au prix : la baisse de prix touche toutes les unités vendues.",
+      "variants": [
+        {
+          "label": "Concurrence parfaite",
+          "latex": "P = AR = MR"
+        },
+        {
+          "label": "Demande linéaire P = a − bQ",
+          "latex": "MR = a - 2bQ"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eccost",
+      "group": "r12",
+      "name": "Coûts total, moyens et marginal (TC, ATC, AVC, MC)",
+      "tag": "Entreprise",
+      "summary": "Le coût total réunit une part fixe et une part qui suit la quantité.",
+      "latex": "TC = TFC + TVC",
+      "vars": [
+        {
+          "sym": "TFC",
+          "desc": "Coûts fixes totaux"
+        },
+        {
+          "sym": "TVC",
+          "desc": "Coûts variables totaux"
+        },
+        {
+          "sym": "Q",
+          "desc": "Quantité produite, positive"
+        },
+        {
+          "sym": "K",
+          "desc": "Quantité de capital louée"
+        }
+      ],
+      "example": {
+        "given": "Un atelier loue 12 machines à 500 € chacune. Pour 1 000 pièces, ses coûts variables sont de 9 000 €. Pour 1 020 pièces, ils passent à 9 240 €. ATC et AVC à 1 000 pièces, puis coût marginal ?",
+        "calcLatex": "TFC = 12 \\times 500 = 6000 \\qquad ATC = \\frac{6000 + 9000}{1000} = 15 \\qquad AVC = \\frac{9000}{1000} = 9 \\qquad MC = \\frac{9240 - 9000}{20} = 12",
+        "result": "ATC de 15 €, AVC de 9 €, coût marginal de 12 € par pièce."
+      },
+      "assumptions": [
+        "Court terme : au moins un facteur est fixe. À long terme, tous les coûts sont variables."
+      ],
+      "pitfall": "Le coût marginal ignore les coûts fixes : ils ne changent pas avec une unité de plus.",
+      "variants": [
+        {
+          "label": "Coût total moyen",
+          "latex": "ATC = \\frac{TC}{Q}"
+        },
+        {
+          "label": "Coût variable moyen",
+          "latex": "AVC = \\frac{TVC}{Q}"
+        },
+        {
+          "label": "Coût marginal",
+          "latex": "MC = \\frac{\\Delta TC}{\\Delta Q}"
+        },
+        {
+          "label": "Coûts fixes liés au capital",
+          "latex": "TFC = K \\times \\text{loyer unitaire du capital}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecmrmc",
+      "group": "r12",
+      "name": "Quantité qui maximise le profit (MR = MC)",
+      "tag": "Entreprise",
+      "summary": "Produis tant qu'une unité de plus rapporte plus qu'elle ne coûte.",
+      "latex": "MR = MC",
+      "vars": [
+        {
+          "sym": "MR",
+          "desc": "Revenu marginal"
+        },
+        {
+          "sym": "MC",
+          "desc": "Coût marginal, stable ou croissant à cet endroit"
+        },
+        {
+          "sym": "\\pi",
+          "desc": "Profit"
+        }
+      ],
+      "example": {
+        "given": "Demande P = 80 − 2Q et coût total TC = 100 + 8Q + Q², donc MC = 8 + 2Q. Quantité, prix et profit ?",
+        "calcLatex": "80 - 4Q = 8 + 2Q \\Rightarrow Q = 12 \\qquad P = 80 - 2 \\times 12 = 56 \\qquad \\pi = 56 \\times 12 - (100 + 96 + 144) = 332",
+        "result": "12 unités vendues 56 €, pour un profit de 332 €."
+      },
+      "assumptions": [
+        "MC doit couper MR par en dessous : c'est le cas s'il est stable ou croissant face à un MR stable ou décroissant.",
+        "Il faut aussi que le prix couvre l'AVC à court terme."
+      ],
+      "pitfall": "MR = MC donne la quantité. Le prix se lit ensuite sur la demande, pas sur la courbe MR.",
+      "variants": [
+        {
+          "label": "Concurrence parfaite",
+          "latex": "P = MR = MC"
+        },
+        {
+          "label": "Profit à l'optimum",
+          "latex": "\\pi = (P - ATC) \\times Q"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecbe",
+      "group": "r12",
+      "name": "Seuil de rentabilité (breakeven)",
+      "tag": "Entreprise",
+      "summary": "Le point où le chiffre d'affaires couvre exactement tous les coûts.",
+      "latex": "TR = TC \\iff P = ATC",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix unitaire"
+        },
+        {
+          "sym": "ATC",
+          "desc": "Coût total moyen"
+        },
+        {
+          "sym": "AVC",
+          "desc": "Coût variable moyen"
+        },
+        {
+          "sym": "TFC",
+          "desc": "Coûts fixes totaux"
+        }
+      ],
+      "example": {
+        "given": "Prix de 10 €, coût variable de 7 € par unité quel que soit le volume, coûts fixes de 4 500 €. Quantité au seuil ?",
+        "calcLatex": "Q = \\frac{4500}{10 - 7} = 1500 \\qquad ATC = 7 + \\frac{4500}{1500} = 10",
+        "result": "1 500 unités ; le coût total moyen vaut alors 10 €, comme le prix."
+      },
+      "assumptions": [
+        "La variante en quantité suppose un prix et un AVC constants."
+      ],
+      "pitfall": "Le seuil ne dit pas où le profit est maximal : pour cela, compare MR et MC.",
+      "variants": [
+        {
+          "label": "Quantité au seuil, AVC constant",
+          "latex": "Q = \\frac{TFC}{P - AVC}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecshut",
+      "group": "r12",
+      "name": "Produire, s'arrêter ou partir (shutdown, exit)",
+      "tag": "Entreprise",
+      "summary": "À court terme, compare aux coûts variables. À long terme, à tous les coûts.",
+      "latex": "TR < TVC \\Rightarrow \\text{arrêt à court terme}",
+      "vars": [
+        {
+          "sym": "TR",
+          "desc": "Chiffre d'affaires"
+        },
+        {
+          "sym": "TVC",
+          "desc": "Coûts variables totaux"
+        },
+        {
+          "sym": "TC",
+          "desc": "Coût total"
+        }
+      ],
+      "example": {
+        "given": "Chiffre d'affaires de 90 k€, coûts variables de 75 k€, coûts fixes de 40 k€. Perte en produisant, perte en s'arrêtant, et décision ?",
+        "calcLatex": "90 - (75 + 40) = -25 \\qquad \\text{arrêt} : -40",
+        "result": "Produire perd 25 k€, s'arrêter en perd 40. L'entreprise continue à court terme et part à long terme si rien ne change."
+      },
+      "assumptions": [
+        "Les coûts fixes restent dus à court terme, même sans produire."
+      ],
+      "pitfall": "Une perte ne suffit pas à justifier l'arrêt : regarde d'abord si les coûts variables sont couverts.",
+      "variants": [
+        {
+          "label": "Pertes supportables quelque temps",
+          "latex": "TVC \\le TR < TC"
+        },
+        {
+          "label": "Activité durable",
+          "latex": "TR \\ge TC"
+        },
+        {
+          "label": "Par unité : arrêt à court terme",
+          "latex": "P < AVC"
+        },
+        {
+          "label": "Produire ou s'arrêter revient au même",
+          "latex": "P = AVC"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecmono",
+      "group": "r12",
+      "name": "Profit en concurrence monopolistique (monopolistic competition)",
+      "tag": "Structures de marché",
+      "summary": "Le profit de court terme attire des concurrents, qui le ramènent à zéro.",
+      "latex": "\\pi = (P_1 - ATC_1) \\times Q_1",
+      "vars": [
+        {
+          "sym": "Q_1",
+          "desc": "Quantité où MR = MC"
+        },
+        {
+          "sym": "P_1",
+          "desc": "Prix lu sur la demande pour cette quantité"
+        },
+        {
+          "sym": "ATC_1",
+          "desc": "Coût total moyen à cette quantité"
+        }
+      ],
+      "example": {
+        "given": "Une marque vend 300 unités à 24 €, pour un coût moyen de 19 €. Après l'arrivée de concurrents, elle vend à 18,50 €, soit son nouveau coût moyen. Profit avant et après ?",
+        "calcLatex": "(24 - 19) \\times 300 = 1500 \\qquad 18{,}50 - 18{,}50 = 0",
+        "result": "1 500 € à court terme, zéro à long terme."
+      },
+      "assumptions": [
+        "Entrée et sortie faciles, produits différenciés."
+      ],
+      "pitfall": "Même à profit nul, le prix reste supérieur au coût marginal, ce qui n'arrive pas en concurrence parfaite.",
+      "variants": [
+        {
+          "label": "Équilibre de long terme",
+          "latex": "P_1 = ATC_1 \\Rightarrow \\pi = 0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eccournot",
+      "group": "r12",
+      "name": "Oligopole de Cournot : quantités et prix",
+      "tag": "Structures de marché",
+      "summary": "Chaque entreprise choisit sa quantité en tenant celle de l'autre pour donnée.",
+      "latex": "q_1 = q_2 = \\frac{a - c}{3b} \\qquad P = a - b(q_1 + q_2)",
+      "vars": [
+        {
+          "sym": "a,\\ b",
+          "desc": "Demande du marché : P = a − bQ"
+        },
+        {
+          "sym": "c",
+          "desc": "Coût marginal constant, identique pour tous"
+        },
+        {
+          "sym": "q_1,\\ q_2",
+          "desc": "Quantités des deux entreprises"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre d'entreprises"
+        }
+      ],
+      "example": {
+        "given": "Demande P = 130 − 2Q, coût marginal de 10 €. Quantité totale et prix en duopole de Cournot, en monopole et en concurrence parfaite ?",
+        "calcLatex": "\\text{Cournot} : q = \\frac{120}{6} = 20,\\ Q = 40,\\ P = 50 \\qquad \\text{Monopole} : Q = \\frac{120}{4} = 30,\\ P = 70 \\qquad \\text{Concurrence} : Q = \\frac{120}{2} = 60,\\ P = 10",
+        "result": "Cournot : 40 unités à 50 €. Monopole : 30 à 70 €. Concurrence parfaite : 60 à 10 €."
+      },
+      "assumptions": [
+        "Demande linéaire, coûts identiques, décisions simultanées, aucun accord entre les entreprises."
+      ],
+      "pitfall": "Contrôle ton résultat : dès deux entreprises, le prix tombe entre celui de la concurrence et celui du monopole.",
+      "variants": [
+        {
+          "label": "Réaction de l'entreprise 1",
+          "latex": "q_1 = \\frac{a - c - b\\,q_2}{2b}"
+        },
+        {
+          "label": "Avec n entreprises",
+          "latex": "P = c + \\frac{a - c}{n + 1}"
+        },
+        {
+          "label": "Monopole",
+          "latex": "Q = \\frac{a - c}{2b}"
+        },
+        {
+          "label": "Concurrence parfaite",
+          "latex": "P = c \\qquad Q = \\frac{a - c}{b}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eckink",
+      "group": "r12",
+      "name": "Demande coudée (kinked demand curve)",
+      "tag": "Structures de marché",
+      "summary": "Les concurrents suivent tes baisses de prix, pas tes hausses.",
+      "latex": "D = \\begin{cases} D_{P\\uparrow} & \\text{si } P > P_0 \\\\ D_{P\\downarrow} & \\text{si } P < P_0 \\end{cases}",
+      "vars": [
+        {
+          "sym": "P_0",
+          "desc": "Prix en vigueur, où se trouve le coude"
+        },
+        {
+          "sym": "D_{P\\uparrow}",
+          "desc": "Demande après une hausse : très élastique"
+        },
+        {
+          "sym": "D_{P\\downarrow}",
+          "desc": "Demande après une baisse : peu élastique"
+        }
+      ],
+      "example": {
+        "given": "À 20 €, une entreprise vend 100 unités. À 21 €, elle n'en vend plus que 80. À 19 €, elle en vend 103. Revenu total à chaque prix ?",
+        "calcLatex": "20 \\times 100 = 2000 \\qquad 21 \\times 80 = 1680 \\qquad 19 \\times 103 = 1957",
+        "result": "2 000 €, 1 680 € et 1 957 € : s'écarter du prix en vigueur fait baisser le revenu dans les deux sens."
+      },
+      "pitfall": "Le modèle explique pourquoi le prix reste stable, pas comment il s'est fixé à ce niveau.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecleader",
+      "group": "r12",
+      "name": "Entreprise dominante (dominant firm)",
+      "tag": "Structures de marché",
+      "summary": "La meneuse fixe le prix sur la demande que les petites lui laissent.",
+      "latex": "MR_L = MC_L \\qquad Q_F = Q_T - Q_L",
+      "vars": [
+        {
+          "sym": "L",
+          "desc": "Entreprise meneuse (leader)"
+        },
+        {
+          "sym": "F",
+          "desc": "Petites entreprises, qui prennent le prix comme donné (followers)"
+        },
+        {
+          "sym": "Q_T",
+          "desc": "Demande totale, une fois le prix fixé"
+        }
+      ],
+      "example": {
+        "given": "Marché : Q = 200 − P. Offre des petites : Q = P − 20. Coût marginal de la meneuse : 30 €. Quantité de la meneuse, prix et quantité des petites ?",
+        "calcLatex": "Q_L = (200 - P) - (P - 20) = 220 - 2P \\Rightarrow P = 110 - 0{,}5\\,Q_L \\qquad 110 - Q_L = 30 \\Rightarrow Q_L = 80 \\qquad P = 110 - 40 = 70 \\qquad Q_F = 130 - 80 = 50",
+        "result": "La meneuse vend 80 unités à 70 € ; les petites en vendent 50."
+      },
+      "assumptions": [
+        "Les petites produisent jusqu'à ce que leur coût marginal atteigne le prix de la meneuse."
+      ],
+      "pitfall": "Le revenu marginal de la meneuse se calcule sur sa demande résiduelle, pas sur celle du marché.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eccr",
+      "group": "r12",
+      "name": "Ratio de concentration (concentration ratio)",
+      "tag": "Concentration",
+      "summary": "La part de marché cumulée des plus grandes entreprises.",
+      "latex": "CR_N = \\sum_{i=1}^{N} s_i",
+      "vars": [
+        {
+          "sym": "s_i",
+          "desc": "Part de marché de l'entreprise i"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre d'entreprises retenues, les plus grandes d'abord"
+        }
+      ],
+      "example": {
+        "given": "Un secteur vend 450 M€. Ses quatre premières entreprises vendent 120, 90, 60 et 45 M€. Ratios à trois et à quatre entreprises ?",
+        "calcLatex": "CR_3 = \\frac{120 + 90 + 60}{450} = 60\\% \\qquad CR_4 = \\frac{270 + 45}{450} = 70\\%",
+        "result": "60 % à trois entreprises, 70 % à quatre."
+      },
+      "pitfall": "Une fusion entre deux grandes entreprises peut à peine modifier ce ratio. Il ne dit rien non plus des barrières à l'entrée.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-echhi",
+      "group": "r12",
+      "name": "Indice de Herfindahl-Hirschman (HHI)",
+      "tag": "Concentration",
+      "summary": "Élever les parts au carré donne plus de poids aux grandes entreprises.",
+      "latex": "HHI = \\sum_{i=1}^{N} s_i^2",
+      "vars": [
+        {
+          "sym": "s_i",
+          "desc": "Part de marché, en proportion (0,30 et non 30)"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre d'entreprises retenues"
+        },
+        {
+          "sym": "M",
+          "desc": "Nombre d'entreprises de taille égale"
+        }
+      ],
+      "example": {
+        "given": "Parts de marché : 36 %, 28 %, 22 % et 14 %. HHI avant et après la fusion des deux plus petites ?",
+        "calcLatex": "0{,}36^2 + 0{,}28^2 + 0{,}22^2 + 0{,}14^2 = 0{,}276 \\qquad 0{,}36^2 + 0{,}28^2 + 0{,}36^2 = 0{,}3376",
+        "result": "0,276 avant la fusion, 0,338 après."
+      },
+      "pitfall": "Avec des parts en pourcentage, l'indice est 10 000 fois plus grand : 0,18 devient 1 800. Vérifie l'échelle de l'énoncé.",
+      "variants": [
+        {
+          "label": "Monopole",
+          "latex": "HHI = 1"
+        },
+        {
+          "label": "M entreprises égales",
+          "latex": "HHI = \\frac{1}{M}"
+        },
+        {
+          "label": "Effet d'une fusion entre A et B",
+          "latex": "\\Delta HHI = 2\\,s_A\\,s_B"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecdiff",
+      "group": "r13",
+      "name": "Indice de diffusion (diffusion index)",
+      "tag": "Cycle",
+      "summary": "La proportion des composantes qui progressent, sur une échelle de 0 à 100.",
+      "latex": "\\text{Indice} = 100 \\times \\frac{\\sum \\text{notes}}{\\text{nombre de composantes}}",
+      "vars": [
+        {
+          "sym": "\\text{notes}",
+          "desc": "1 si la composante monte, 0,5 si elle est stable, 0 si elle baisse"
+        }
+      ],
+      "example": {
+        "given": "Sur 10 composantes, 5 montent, 2 sont stables et 3 baissent. Valeur de l'indice ?",
+        "calcLatex": "100 \\times \\frac{5 \\times 1 + 2 \\times 0{,}5 + 3 \\times 0}{10} = 60",
+        "result": "60 : les hausses l'emportent sur les baisses."
+      },
+      "assumptions": [
+        "Au Conference Board, la note 0,5 couvre les variations mensuelles de 0,05 % au plus, à la hausse comme à la baisse."
+      ],
+      "pitfall": "L'indice mesure l'étendue du mouvement, pas son ampleur.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecbudget",
+      "group": "r14",
+      "name": "Solde budgétaire (budget balance)",
+      "tag": "Politique budgétaire",
+      "summary": "Recettes moins dépenses : négatif, c'est un déficit.",
+      "latex": "\\text{Solde} = \\text{recettes} - \\text{dépenses}",
+      "vars": [
+        {
+          "sym": "G",
+          "desc": "Achats de biens et services de l'État"
+        },
+        {
+          "sym": "T",
+          "desc": "Impôts directs et indirects"
+        },
+        {
+          "sym": "B",
+          "desc": "Transferts versés aux ménages"
+        }
+      ],
+      "example": {
+        "given": "L'État encaisse 410 Md€ d'impôts, achète pour 380 Md€ et verse 75 Md€ de transferts. Le PIB est de 1 500 Md€. Solde, en montant et en part du PIB ?",
+        "calcLatex": "410 - (380 + 75) = -45 \\qquad \\frac{-45}{1500} = -3\\%",
+        "result": "Déficit de 45 Md€, soit 3 % du PIB."
+      },
+      "pitfall": "Un excédent de 10 Md€ retire 10 à la demande globale ; un déficit de 10 lui en ajoute 10.",
+      "variants": [
+        {
+          "label": "Apport à la demande globale",
+          "latex": "G - T + B"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecfiscratio",
+      "group": "r14",
+      "name": "Ratios budgétaires rapportés au PIB (fiscal ratios)",
+      "tag": "Politique budgétaire",
+      "summary": "Diviser par le PIB permet de comparer des pays de tailles différentes.",
+      "latex": "\\text{Dette/PIB} = \\frac{\\text{dette publique}}{\\text{PIB}}",
+      "vars": [
+        {
+          "sym": "\\text{PIB}",
+          "desc": "Produit intérieur brut (GDP) de l'année"
+        }
+      ],
+      "example": {
+        "given": "PIB de 1 500 Md€, dette de 1 170, recettes de 410, intérêts versés de 33. Les trois ratios ?",
+        "calcLatex": "\\frac{1170}{1500} = 78\\% \\qquad \\frac{410}{1500} = 27{,}3\\% \\qquad \\frac{33}{1500} = 2{,}2\\%",
+        "result": "Dette : 78 % du PIB. Recettes : 27,3 %. Intérêts : 2,2 %."
+      },
+      "pitfall": "La dette est un stock, le PIB un flux annuel. Le ratio peut baisser sans remboursement, si le PIB nominal croît plus vite que la dette.",
+      "variants": [
+        {
+          "label": "Recettes sur PIB",
+          "latex": "\\frac{\\text{recettes publiques}}{\\text{PIB}}"
+        },
+        {
+          "label": "Intérêts sur PIB",
+          "latex": "\\frac{\\text{intérêts versés}}{\\text{PIB}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecdebt",
+      "group": "r14",
+      "name": "Dette publique et charge réelle (public debt)",
+      "tag": "Politique budgétaire",
+      "summary": "Chaque déficit s'ajoute à la dette existante.",
+      "latex": "\\text{Dette}_t = \\text{Dette}_{t-1} + \\text{déficit}_t",
+      "vars": [
+        {
+          "sym": "\\text{Dette}_t",
+          "desc": "Dette publique à la fin de l'année t"
+        },
+        {
+          "sym": "\\text{déficit}_t",
+          "desc": "Déficit de l'année ; un excédent se compte en négatif"
+        },
+        {
+          "sym": "r_{\\text{réel}}",
+          "desc": "Taux d'intérêt réel"
+        }
+      ],
+      "example": {
+        "given": "Dette de 1 170 Md€, déficit de 45 Md€ cette année, taux réel de 1,5 %. Dette finale, puis charge réelle annuelle sur cette dette finale ?",
+        "calcLatex": "1170 + 45 = 1215 \\qquad 1{,}5\\% \\times 1215 = 18{,}2",
+        "result": "Dette de 1 215 Md€ ; charge réelle de 18,2 Md€ par an."
+      },
+      "pitfall": "L'inflation non anticipée allège la charge réelle d'une dette à taux fixe. Une dette indexée n'en profite pas.",
+      "variants": [
+        {
+          "label": "Charge réelle de la dette",
+          "latex": "r_{\\text{réel}} \\times \\text{Dette}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecyd",
+      "group": "r14",
+      "name": "Impôts nets et revenu disponible (disposable income)",
+      "tag": "Politique budgétaire",
+      "summary": "Le revenu qu'il reste aux ménages après impôts et transferts.",
+      "latex": "YD = Y - NT = (1 - t)\\,Y",
+      "vars": [
+        {
+          "sym": "Y",
+          "desc": "Revenu national"
+        },
+        {
+          "sym": "NT",
+          "desc": "Impôts nets des transferts"
+        },
+        {
+          "sym": "T,\\ B",
+          "desc": "Impôts et transferts"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'imposition net"
+        }
+      ],
+      "example": {
+        "given": "Revenu national de 2 000 Md€, impôts de 620, transferts de 120. Impôts nets, taux net et revenu disponible ?",
+        "calcLatex": "NT = 620 - 120 = 500 \\qquad t = \\frac{500}{2000} = 25\\% \\qquad YD = 2000 - 500 = 1500",
+        "result": "Impôts nets de 500 Md€, taux net de 25 %, revenu disponible de 1 500 Md€."
+      },
+      "assumptions": [
+        "Les écritures avec t ne valent plus si l'impôt est forfaitaire : pars alors de Y − NT."
+      ],
+      "pitfall": "Le taux t est net des transferts : il est plus bas que le taux d'imposition brut.",
+      "variants": [
+        {
+          "label": "Impôts nets",
+          "latex": "NT = T - B = t\\,Y"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecmpc",
+      "group": "r14",
+      "name": "Propensions marginales à consommer et à épargner (MPC, MPS)",
+      "tag": "Politique budgétaire",
+      "summary": "Un euro de revenu disponible en plus est soit dépensé, soit épargné.",
+      "latex": "c + s = 1",
+      "vars": [
+        {
+          "sym": "c",
+          "desc": "Propension marginale à consommer (MPC)"
+        },
+        {
+          "sym": "s",
+          "desc": "Propension marginale à épargner (MPS)"
+        },
+        {
+          "sym": "YD",
+          "desc": "Revenu disponible"
+        }
+      ],
+      "example": {
+        "given": "Le revenu disponible d'un ménage augmente de 800 €. Il en dépense 680. MPC et MPS ?",
+        "calcLatex": "c = \\frac{680}{800} = 0{,}85 \\qquad s = 1 - 0{,}85 = 0{,}15",
+        "result": "MPC de 0,85 et MPS de 0,15."
+      },
+      "assumptions": [
+        "Chacune est comprise entre 0 et 1."
+      ],
+      "pitfall": "Elles portent sur le revenu disponible supplémentaire, pas sur le revenu total ni avant impôts.",
+      "variants": [
+        {
+          "label": "Définition de la MPC",
+          "latex": "c = \\frac{\\Delta \\text{consommation}}{\\Delta YD}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-fmult",
@@ -316,17 +971,502 @@
         {
           "sym": "t",
           "desc": "Taux marginal d'imposition sur le revenu"
+        },
+        {
+          "sym": "\\Delta G",
+          "desc": "Hausse initiale des dépenses publiques"
         }
       ],
       "example": {
-        "given": "MPC c = 0,80 et taux d'imposition t = 25 %.",
+        "given": "MPC c = 0,80 et taux d'imposition t = 25 %. Multiplicateur ?",
         "calcLatex": "k = \\frac{1}{1 - 0{,}80(1 - 0{,}25)} = \\frac{1}{0{,}40} = 2{,}50",
         "result": "Multiplicateur = 2,50×."
       },
       "qcmIds": [
         "cfa-t03-q2"
       ],
-      "group": "r14"
+      "group": "r14",
+      "variants": [
+        {
+          "label": "Sans impôt sur le revenu",
+          "latex": "k = \\frac{1}{1 - c}"
+        },
+        {
+          "label": "Somme des tours successifs",
+          "latex": "k = 1 + c(1 - t) + [c(1 - t)]^2 + \\dots"
+        },
+        {
+          "label": "Hausse maximale du revenu d'équilibre",
+          "latex": "\\Delta Y = k \\times \\Delta G"
+        }
+      ],
+      "assumptions": [
+        "Prix et taux d'intérêt inchangés, capacités de production disponibles."
+      ],
+      "pitfall": "Une baisse d'impôt a moins d'effet qu'une dépense du même montant : une partie est épargnée dès le premier tour."
+    },
+    {
+      "id": "cfa-fm-ecbal",
+      "group": "r14",
+      "name": "Multiplicateur de budget équilibré (balanced budget multiplier)",
+      "tag": "Politique budgétaire",
+      "summary": "Dépenser et taxer du même montant stimule quand même la demande.",
+      "latex": "\\Delta Y = \\frac{\\Delta G - c\\,\\Delta T}{1 - c} = \\Delta G \\quad \\text{si } \\Delta T = \\Delta G",
+      "vars": [
+        {
+          "sym": "\\Delta G",
+          "desc": "Hausse des dépenses publiques"
+        },
+        {
+          "sym": "\\Delta T",
+          "desc": "Hausse totale des impôts, une fois tous les effets passés"
+        },
+        {
+          "sym": "c",
+          "desc": "Propension marginale à consommer"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'imposition net proportionnel"
+        }
+      ],
+      "example": {
+        "given": "Dépenses et impôts forfaitaires montent tous deux de 60 Md€, sans impôt proportionnel au revenu. MPC de 0,75. Effet du premier tour, effet final et multiplicateur ?",
+        "calcLatex": "60 - 0{,}75 \\times 60 = 15 \\qquad \\frac{15}{1 - 0{,}75} = 60 \\qquad \\frac{60}{60} = 1",
+        "result": "+15 Md€ au premier tour, +60 Md€ au final : le multiplicateur vaut 1."
+      },
+      "assumptions": [
+        "Prix et taux d'intérêt inchangés."
+      ],
+      "pitfall": "Il vaut 1 si les impôts couvrent exactement la dépense à la fin. Avec un impôt forfaitaire du même montant ajouté à un impôt proportionnel, il est positif mais inférieur à 1.",
+      "variants": [
+        {
+          "label": "Effet du premier tour, impôt forfaitaire",
+          "latex": "\\Delta AD = \\Delta G - c\\,\\Delta T"
+        },
+        {
+          "label": "Impôt forfaitaire ajouté à un taux t",
+          "latex": "\\frac{1 - c}{1 - c(1 - t)}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecneutral",
+      "group": "r15",
+      "name": "Taux neutre (neutral rate)",
+      "tag": "Politique monétaire",
+      "summary": "Le taux directeur qui ne freine ni ne stimule l'économie.",
+      "latex": "\\text{Taux neutre} = g_{\\text{tendance}} + \\pi_{\\text{cible}}",
+      "vars": [
+        {
+          "sym": "g_{\\text{tendance}}",
+          "desc": "Croissance réelle tendancielle"
+        },
+        {
+          "sym": "\\pi_{\\text{cible}}",
+          "desc": "Inflation visée à long terme"
+        }
+      ],
+      "example": {
+        "given": "Croissance tendancielle de 1,6 %, cible d'inflation de 2 %, taux directeur de 4,25 %. Taux neutre et orientation de la politique ?",
+        "calcLatex": "1{,}6\\% + 2{,}0\\% = 3{,}6\\% \\qquad 4{,}25\\% - 3{,}6\\% = 0{,}65\\%",
+        "result": "Taux neutre de 3,6 %. Le taux directeur le dépasse de 0,65 point : la politique est restrictive."
+      },
+      "pitfall": "Un taux directeur en baisse peut rester restrictif : compare son niveau au taux neutre, pas sa direction.",
+      "variants": [
+        {
+          "label": "Politique restrictive",
+          "latex": "\\text{taux directeur} > \\text{taux neutre}"
+        },
+        {
+          "label": "Politique expansionniste",
+          "latex": "\\text{taux directeur} < \\text{taux neutre}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eccumul",
+      "group": "r15",
+      "name": "Multiplicateur budgétaire cumulé (cumulative multiplier)",
+      "tag": "Politique monétaire",
+      "summary": "L'effet total d'une relance sur le PIB réel, rapporté à sa taille.",
+      "latex": "\\text{Multiplicateur} = \\frac{\\text{effet cumulé sur le PIB réel}}{\\text{relance}}",
+      "vars": [
+        {
+          "sym": "\\text{effet cumulé sur le PIB réel}",
+          "desc": "Somme des effets sur deux ans, en % du PIB"
+        },
+        {
+          "sym": "\\text{relance}",
+          "desc": "Mesures budgétaires, en % du PIB"
+        }
+      ],
+      "example": {
+        "given": "Une relance de 1,5 % du PIB ajoute 1,3 % au PIB réel la première année et 0,8 % la seconde. Multiplicateur cumulé ?",
+        "calcLatex": "\\frac{1{,}3\\% + 0{,}8\\%}{1{,}5\\%} = 1{,}4",
+        "result": "1,4 : chaque euro de relance ajoute 1,40 € de PIB réel en deux ans."
+      },
+      "pitfall": "Il dépend de la banque centrale : il est plus fort si elle laisse ses taux inchangés, plus faible si elle les relève.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ectariff",
+      "group": "r17",
+      "name": "Droit de douane : prix et importations (tariff)",
+      "tag": "Commerce",
+      "summary": "Dans un petit pays, le prix intérieur monte du montant du droit.",
+      "latex": "P_1 = P^* + t",
+      "vars": [
+        {
+          "sym": "P^*",
+          "desc": "Prix mondial"
+        },
+        {
+          "sym": "t",
+          "desc": "Droit de douane par unité"
+        },
+        {
+          "sym": "P_1",
+          "desc": "Prix intérieur après le droit"
+        },
+        {
+          "sym": "S_0,\\ S_1",
+          "desc": "Production nationale avant et après"
+        },
+        {
+          "sym": "D_0,\\ D_1",
+          "desc": "Consommation nationale avant et après"
+        }
+      ],
+      "example": {
+        "given": "Prix mondial de 15 €, droit de 4 €. La production nationale passe de 36 à 52 unités, la consommation de 128 à 104. Prix et importations avant et après ?",
+        "calcLatex": "P_1 = 15 + 4 = 19 \\qquad 128 - 36 = 92 \\qquad 104 - 52 = 52",
+        "result": "Le prix passe de 15 à 19 €, les importations de 92 à 52 unités."
+      },
+      "assumptions": [
+        "Petit pays : ses achats ne changent pas le prix mondial."
+      ],
+      "pitfall": "Les importations baissent des deux côtés : on produit plus et on consomme moins.",
+      "variants": [
+        {
+          "label": "Importations avant",
+          "latex": "D_0 - S_0"
+        },
+        {
+          "label": "Importations après",
+          "latex": "D_1 - S_1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecwelf",
+      "group": "r17",
+      "name": "Droit de douane : gagnants et perdants (welfare effects)",
+      "tag": "Commerce",
+      "summary": "Les consommateurs perdent plus que producteurs et État ne gagnent.",
+      "latex": "\\Delta \\text{bien-être} = -(L_S + L_D)",
+      "vars": [
+        {
+          "sym": "L_S",
+          "desc": "Perte de production : produire ici coûte plus cher qu'importer"
+        },
+        {
+          "sym": "L_D",
+          "desc": "Perte de consommation : achats abandonnés"
+        },
+        {
+          "sym": "t",
+          "desc": "Droit de douane par unité"
+        },
+        {
+          "sym": "S_0,\\ S_1",
+          "desc": "Production nationale avant et après"
+        },
+        {
+          "sym": "D_0,\\ D_1",
+          "desc": "Consommation nationale avant et après"
+        }
+      ],
+      "example": {
+        "given": "Droit de 4 €. Production nationale : de 36 à 52 unités. Consommation : de 128 à 104. Effet sur les consommateurs, les producteurs, l'État et le pays ?",
+        "calcLatex": "4 \\times \\frac{128 + 104}{2} = 464 \\qquad 4 \\times \\frac{36 + 52}{2} = 176 \\qquad 4 \\times (104 - 52) = 208 \\qquad 464 - 176 - 208 = 80",
+        "result": "Consommateurs : −464 €. Producteurs : +176 €. État : +208 €. Perte sèche du pays : 80 €."
+      },
+      "assumptions": [
+        "Petit pays, courbes d'offre et de demande linéaires."
+      ],
+      "pitfall": "Un grand pays peut faire baisser le prix mondial : le résultat peut alors s'inverser pour lui.",
+      "variants": [
+        {
+          "label": "Consommateurs",
+          "latex": "-t \\times \\frac{D_0 + D_1}{2}"
+        },
+        {
+          "label": "Producteurs",
+          "latex": "+t \\times \\frac{S_0 + S_1}{2}"
+        },
+        {
+          "label": "Recettes de l'État",
+          "latex": "+t \\times (D_1 - S_1)"
+        },
+        {
+          "label": "Perte sèche (deadweight loss)",
+          "latex": "L_S + L_D = \\frac{t\\,(S_1 - S_0)}{2} + \\frac{t\\,(D_0 - D_1)}{2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecquota",
+      "group": "r17",
+      "name": "Quota et restriction volontaire d'exportation (quota, VER)",
+      "tag": "Commerce",
+      "summary": "Même effet sur le prix qu'un droit équivalent. Tout dépend de qui touche la rente.",
+      "latex": "R = (P_{\\text{quota}} - P^*) \\times \\text{volume importé}",
+      "vars": [
+        {
+          "sym": "R",
+          "desc": "Rente du quota (quota rent)"
+        },
+        {
+          "sym": "P_{\\text{quota}}",
+          "desc": "Prix intérieur sous quota"
+        },
+        {
+          "sym": "P^*",
+          "desc": "Prix mondial"
+        },
+        {
+          "sym": "L_S,\\ L_D",
+          "desc": "Pertes de production et de consommation, calculées comme pour un droit de douane"
+        }
+      ],
+      "example": {
+        "given": "Un quota de 52 unités fait passer le prix de 15 à 19 €. Les pertes de production et de consommation totalisent 80 €. Rente, puis perte du pays si la rente reste dans le pays ou part à l'étranger ?",
+        "calcLatex": "(19 - 15) \\times 52 = 208 \\qquad 80 + 208 = 288",
+        "result": "Rente de 208 €. Le pays perd 80 € s'il la garde, 288 € si elle part à l'étranger."
+      },
+      "assumptions": [
+        "Petit pays."
+      ],
+      "pitfall": "Avec une restriction volontaire (VER), la rente va à l'exportateur étranger : c'est le cas le plus coûteux pour le pays importateur.",
+      "variants": [
+        {
+          "label": "Rente gardée dans le pays",
+          "latex": "\\Delta \\text{bien-être} = -(L_S + L_D)"
+        },
+        {
+          "label": "Rente à l'étranger, dont VER",
+          "latex": "\\Delta \\text{bien-être} = -(L_S + L_D + R)"
+        },
+        {
+          "label": "Droit de douane de même effet",
+          "latex": "R = t \\times \\text{volume importé}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecsub",
+      "group": "r17",
+      "name": "Subvention à l'exportation (export subsidy)",
+      "tag": "Commerce",
+      "summary": "Les producteurs gagnent, les consommateurs et l'État paient.",
+      "latex": "P_1 = P_0 + s",
+      "vars": [
+        {
+          "sym": "s",
+          "desc": "Subvention par unité exportée"
+        },
+        {
+          "sym": "P_0",
+          "desc": "Prix intérieur avant, égal au prix mondial"
+        },
+        {
+          "sym": "P_1",
+          "desc": "Prix intérieur après"
+        },
+        {
+          "sym": "S_0,\\ S_1",
+          "desc": "Production nationale avant et après"
+        },
+        {
+          "sym": "D_0,\\ D_1",
+          "desc": "Consommation nationale avant et après"
+        }
+      ],
+      "example": {
+        "given": "Prix de 50 €, subvention de 4 €. La production passe de 300 à 320 unités, la consommation de 200 à 185. Prix, coût pour l'État et effet net pour le pays ?",
+        "calcLatex": "50 + 4 = 54 \\qquad 4 \\times (320 - 185) = 540 \\qquad -\\frac{4 \\times 20}{2} - \\frac{4 \\times 15}{2} = -70",
+        "result": "Prix de 54 €, coût de 540 € pour l'État, perte nette de 70 € pour le pays."
+      },
+      "assumptions": [
+        "Petit pays exportateur, courbes d'offre et de demande linéaires."
+      ],
+      "pitfall": "Le consommateur national paie aussi le prix majoré : l'exportation devient plus rentable que la vente locale.",
+      "variants": [
+        {
+          "label": "Coût pour l'État",
+          "latex": "s \\times (S_1 - D_1)"
+        },
+        {
+          "label": "Effet net pour le pays",
+          "latex": "-\\frac{s\\,(S_1 - S_0)}{2} - \\frac{s\\,(D_0 - D_1)}{2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecinv",
+      "group": "r18",
+      "name": "Inverser une cotation (inverse quote)",
+      "tag": "Devises",
+      "summary": "Pour changer de devise de base, prends l'inverse.",
+      "latex": "S_{B/P} = \\frac{1}{S_{P/B}}",
+      "vars": [
+        {
+          "sym": "S_{P/B}",
+          "desc": "Cours au comptant : unités de la devise de prix P pour une unité de la devise de base B"
+        },
+        {
+          "sym": "\\text{bid},\\ \\text{ask}",
+          "desc": "Cours acheteur et cours vendeur du teneur de marché"
+        }
+      ],
+      "example": {
+        "given": "Un courtier cote 7,4500 – 7,4560 DKK/EUR. Cotation en EUR/DKK, à six décimales ?",
+        "calcLatex": "\\text{bid} = \\frac{1}{7{,}4560} = 0{,}134120 \\qquad \\text{ask} = \\frac{1}{7{,}4500} = 0{,}134228",
+        "result": "0,134120 – 0,134228 EUR/DKK."
+      },
+      "pitfall": "En inversant, l'acheteur et le vendeur changent de place. Si ton bid dépasse ton ask, tu as oublié de les croiser.",
+      "variants": [
+        {
+          "label": "Nouveau cours acheteur",
+          "latex": "\\text{bid}_{B/P} = \\frac{1}{\\text{ask}_{P/B}}"
+        },
+        {
+          "label": "Nouveau cours vendeur",
+          "latex": "\\text{ask}_{B/P} = \\frac{1}{\\text{bid}_{P/B}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecfxchg",
+      "group": "r18",
+      "name": "Appréciation et dépréciation d'une devise",
+      "tag": "Devises",
+      "summary": "La variation du cours est celle de la devise de base.",
+      "latex": "\\%\\Delta_{\\text{base}} = \\frac{S_1}{S_0} - 1",
+      "vars": [
+        {
+          "sym": "S_0,\\ S_1",
+          "desc": "Cours P/B au début et à la fin"
+        },
+        {
+          "sym": "x",
+          "desc": "Variation de la devise de base, avec son signe"
+        }
+      ],
+      "example": {
+        "given": "Le cours passe de 1,1000 à 1,1660 USD/CHF. Variation du franc, puis du dollar ?",
+        "calcLatex": "\\frac{1{,}1660}{1{,}1000} - 1 = +6\\% \\qquad \\frac{1{,}1000}{1{,}1660} - 1 = -5{,}66\\%",
+        "result": "Le franc gagne 6 %, le dollar perd 5,66 %."
+      },
+      "assumptions": [
+        "Variation sur la période, non annualisée."
+      ],
+      "pitfall": "Les deux variations n'ont pas la même taille, sauf si le cours ne bouge pas : le point de départ du calcul diffère.",
+      "variants": [
+        {
+          "label": "Variation de la devise de prix",
+          "latex": "\\frac{S_0}{S_1} - 1 = \\frac{1}{1 + x} - 1"
+        },
+        {
+          "label": "Retrouver le cours de départ",
+          "latex": "S_0 = \\frac{S_1}{1 + x}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecreal",
+      "group": "r18",
+      "name": "Taux de change réel (real exchange rate)",
+      "tag": "Devises",
+      "summary": "Le cours corrigé des niveaux de prix des deux pays.",
+      "latex": "\\text{Réel}_{P/B} = S_{P/B} \\times \\frac{CPI_B}{CPI_P}",
+      "vars": [
+        {
+          "sym": "S_{P/B}",
+          "desc": "Cours au comptant : unités de la devise de prix P pour une unité de la devise de base B"
+        },
+        {
+          "sym": "CPI_B",
+          "desc": "Indice des prix du pays de la devise de base"
+        },
+        {
+          "sym": "CPI_P",
+          "desc": "Indice des prix du pays de la devise de prix"
+        }
+      ],
+      "example": {
+        "given": "Cours de 11,20 SEK/EUR. Depuis la même année de base (100), les prix sont à 118 en zone euro et à 125 en Suède. Taux réel ?",
+        "calcLatex": "11{,}20 \\times \\frac{118}{125} = 10{,}57",
+        "result": "10,57 SEK/EUR aux prix de l'année de base."
+      },
+      "assumptions": [
+        "Deux indices de même année de base."
+      ],
+      "pitfall": "L'indice de la devise de base va au numérateur. Quand le taux réel monte, les produits du pays de base deviennent relativement plus chers pour un résident du pays de prix.",
+      "variants": [
+        {
+          "label": "Prix étrangers convertis en devise de prix",
+          "latex": "S_{P/B} \\times CPI_B"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecrealchg",
+      "group": "r18",
+      "name": "Variation du taux de change réel",
+      "tag": "Devises",
+      "summary": "Le change nominal et l'écart d'inflation se combinent.",
+      "latex": "\\%\\Delta \\text{réel} = (1 + \\%\\Delta S) \\times \\frac{1 + \\pi_B}{1 + \\pi_P} - 1",
+      "vars": [
+        {
+          "sym": "\\%\\Delta S",
+          "desc": "Variation du cours nominal P/B"
+        },
+        {
+          "sym": "\\pi_B",
+          "desc": "Inflation du pays de la devise de base"
+        },
+        {
+          "sym": "\\pi_P",
+          "desc": "Inflation du pays de la devise de prix"
+        }
+      ],
+      "example": {
+        "given": "Le cours P/B monte de 3,5 %. Inflation de 3,2 % dans le pays de base et de 1,4 % dans le pays de prix. Variation réelle, exacte puis approchée ?",
+        "calcLatex": "1{,}035 \\times \\frac{1{,}032}{1{,}014} - 1 = 5{,}34\\% \\qquad 3{,}5\\% + 3{,}2\\% - 1{,}4\\% = 5{,}3\\%",
+        "result": "+5,34 % exactement, +5,3 % par l'approximation."
+      },
+      "assumptions": [
+        "L'approximation convient aux petites variations."
+      ],
+      "pitfall": "Une devise peut monter en nominal et baisser en réel, si l'inflation de l'autre pays est assez forte.",
+      "variants": [
+        {
+          "label": "Approximation",
+          "latex": "\\%\\Delta \\text{réel} \\approx \\%\\Delta S + \\pi_B - \\pi_P"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-bop",
@@ -349,7 +1489,7 @@
         }
       ],
       "example": {
-        "given": "Épargne privée S = 22 %, Investissement I = 20 %, Déficit public T − G = −5 % du PIB.",
+        "given": "Épargne privée S = 22 %, investissement I = 20 %, solde public T − G = −5 % du PIB. Solde commercial ?",
         "calcLatex": "X - M = (22\\% - 20\\%) + (-5\\%) = -3\\%\\text{ du PIB}",
         "result": "Déficit extérieur de −3 % du PIB (déficits jumeaux)."
       },
@@ -357,7 +1497,309 @@
         "cfa-t03-q5",
         "cfa-t03-q7"
       ],
-      "group": "r18"
+      "group": "r18",
+      "assumptions": [
+        "T est net des transferts."
+      ],
+      "pitfall": "Ce n'est pas une relation de cause à effet : l'identité est toujours vraie, mais elle ne dit pas quel terme a bougé en premier."
+    },
+    {
+      "id": "cfa-fm-eccross",
+      "group": "r19",
+      "name": "Cours croisé (cross-rate)",
+      "tag": "Change",
+      "summary": "Multiplie ou divise pour éliminer la devise commune.",
+      "latex": "\\frac{A}{C} = \\frac{A}{B} \\times \\frac{B}{C}",
+      "vars": [
+        {
+          "sym": "\\frac{A}{B}",
+          "desc": "Cours : unités de A pour une unité de B"
+        },
+        {
+          "sym": "B",
+          "desc": "Devise commune aux deux cotations"
+        },
+        {
+          "sym": "x,\\ y",
+          "desc": "Variations des cours A/B et B/C"
+        }
+      ],
+      "example": {
+        "given": "On a 18,50 MXN/USD, 1,1200 USD/EUR et 1,1600 USD/CHF. Cours MXN/EUR, puis CHF/EUR ?",
+        "calcLatex": "18{,}50 \\times 1{,}1200 = 20{,}72 \\qquad \\frac{1{,}1200}{1{,}1600} = 0{,}9655",
+        "result": "20,72 MXN/EUR et 0,9655 CHF/EUR."
+      },
+      "pitfall": "Écris les devises comme des fractions : si la devise commune ne s'élimine pas, inverse une des deux cotations.",
+      "variants": [
+        {
+          "label": "Devise commune au numérateur",
+          "latex": "\\frac{A}{C} = \\frac{B}{C} \\div \\frac{B}{A}"
+        },
+        {
+          "label": "Devise commune au dénominateur",
+          "latex": "\\frac{A}{C} = \\frac{A}{B} \\div \\frac{C}{B}"
+        },
+        {
+          "label": "Variation du cours croisé",
+          "latex": "(1 + x)(1 + y) - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-cirp",
+      "name": "Parité couverte des taux d'intérêt (Forward FX Rate)",
+      "tag": "Devises · FX",
+      "summary": "Détermine le taux de change à terme sans arbitrage à partir du cours spot et du différentiel de taux.",
+      "latex": "F_{P/B} = S_{P/B} \\times \\frac{1 + r_P}{1 + r_B}",
+      "vars": [
+        {
+          "sym": "S_{P/B}",
+          "desc": "Taux de change au comptant (Price / Base)"
+        },
+        {
+          "sym": "r_P",
+          "desc": "Taux d'intérêt de la devise de cotation (numérateur)"
+        },
+        {
+          "sym": "r_B",
+          "desc": "Taux d'intérêt de la devise de base (dénominateur)"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Fraction d'année : jours / 360 le plus souvent, jours / 365 pour la livre, entre autres"
+        }
+      ],
+      "example": {
+        "given": "S = 1,1000 USD/EUR, r_USD = 4,5 %, r_EUR = 3,0 % (1 an). Cours à terme ?",
+        "calcLatex": "F = 1{,}1000 \\times \\frac{1{,}045}{1{,}030} = 1{,}1160\\text{ USD/EUR}",
+        "result": "1,1160 USD/EUR (l'EUR cote en report de +160 pips)."
+      },
+      "qcmIds": [
+        "cfa-t03-q1"
+      ],
+      "group": "r19",
+      "variants": [
+        {
+          "label": "Durée inférieure à un an",
+          "latex": "F_{P/B} = S_{P/B} \\times \\frac{1 + r_P\\,\\tau}{1 + r_B\\,\\tau}"
+        },
+        {
+          "label": "Retrouver le comptant",
+          "latex": "S_{P/B} = F_{P/B} \\times \\frac{1 + r_B}{1 + r_P}"
+        },
+        {
+          "label": "Retrouver le taux de la devise de prix",
+          "latex": "r_P = \\frac{F_{P/B}}{S_{P/B}} \\times (1 + r_B) - 1"
+        }
+      ],
+      "assumptions": [
+        "Capitaux libres de circuler, taux sans risque de même durée."
+      ],
+      "pitfall": "Le taux de la devise de prix va au numérateur, comme la devise dans la cotation. La devise au taux le plus élevé cote en décote à terme."
+    },
+    {
+      "id": "cfa-fm-ecfwdpart",
+      "group": "r19",
+      "name": "Écart entre terme et comptant sur une durée donnée",
+      "tag": "Change",
+      "summary": "L'écart vient de la différence de taux, au prorata de la durée.",
+      "latex": "F_{P/B} - S_{P/B} = S_{P/B} \\times \\frac{(r_P - r_B)\\,\\tau}{1 + r_B\\,\\tau}",
+      "vars": [
+        {
+          "sym": "r_P,\\ r_B",
+          "desc": "Taux annuels des devises de prix et de base"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Fraction d'année"
+        }
+      ],
+      "example": {
+        "given": "Comptant de 1,4200 CAD/USD, taux de 3,8 % sur le CAD et de 2,5 % sur l'USD, base 360. Écart et cours à terme à 120 jours ?",
+        "calcLatex": "1{,}4200 \\times \\frac{0{,}013 \\times 120/360}{1 + 0{,}025 \\times 120/360} = 0{,}0061 \\qquad 1{,}4200 + 0{,}0061 = 1{,}4261",
+        "result": "Écart de 0,0061, soit environ 61 points ; cours à terme de 1,4261 CAD/USD."
+      },
+      "assumptions": [
+        "Taux monétaires simples, même base de jours pour les deux devises."
+      ],
+      "pitfall": "Applique la durée aux deux taux avant de diviser. Des taux annuels bruts surestiment l'écart.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecpoints",
+      "group": "r19",
+      "name": "Points de terme (forward points)",
+      "tag": "Change",
+      "summary": "L'écart entre terme et comptant, exprimé en unités de la dernière décimale cotée.",
+      "latex": "F = S + \\frac{\\text{points}}{k}",
+      "vars": [
+        {
+          "sym": "F,\\ S",
+          "desc": "Cours à terme et cours au comptant"
+        },
+        {
+          "sym": "k",
+          "desc": "10 000 pour une cotation à quatre décimales, 100 à deux décimales (yen)"
+        }
+      ],
+      "example": {
+        "given": "Comptant de 1,2540 USD/EUR avec −32,5 points, puis 155,30 JPY/USD avec −88 points. Les deux cours à terme ?",
+        "calcLatex": "1{,}2540 - \\frac{32{,}5}{10000} = 1{,}25075 \\qquad 155{,}30 - \\frac{88}{100} = 154{,}42",
+        "result": "1,25075 USD/EUR et 154,42 JPY/USD."
+      },
+      "pitfall": "Avec le yen, diviser par 10 000 au lieu de 100 donne un écart cent fois trop petit.",
+      "variants": [
+        {
+          "label": "Points à partir des cours",
+          "latex": "\\text{points} = k \\times (F - S)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecprem",
+      "group": "r19",
+      "name": "Prime ou décote à terme (forward premium, discount)",
+      "tag": "Change",
+      "summary": "Positive, la devise de base est en prime. Négative, elle est en décote.",
+      "latex": "\\text{Prime}_{\\text{base}} = \\frac{F_{P/B}}{S_{P/B}} - 1",
+      "vars": [
+        {
+          "sym": "F_{P/B}",
+          "desc": "Cours à terme"
+        },
+        {
+          "sym": "S_{P/B}",
+          "desc": "Cours au comptant"
+        },
+        {
+          "sym": "r_P,\\ r_B",
+          "desc": "Taux des devises de prix et de base sur la période"
+        }
+      ],
+      "example": {
+        "given": "Comptant de 1,2540 USD/EUR, terme de 1,25075. Prime ou décote de l'euro, puis du dollar ?",
+        "calcLatex": "\\frac{1{,}25075}{1{,}2540} - 1 = -0{,}259\\% \\qquad \\frac{1{,}2540}{1{,}25075} - 1 = +0{,}260\\%",
+        "result": "L'euro est en décote de 0,259 %, le dollar en prime de 0,260 %."
+      },
+      "assumptions": [
+        "Pourcentage sur la durée du contrat, non annualisé."
+      ],
+      "pitfall": "Une prime sur la devise de base signifie que son taux d'intérêt est le plus bas des deux.",
+      "variants": [
+        {
+          "label": "Pour la devise de prix",
+          "latex": "\\frac{S_{P/B}}{F_{P/B}} - 1"
+        },
+        {
+          "label": "À partir des taux",
+          "latex": "\\frac{r_P - r_B}{1 + r_B}"
+        },
+        {
+          "label": "Signe",
+          "latex": "F_{P/B} > S_{P/B} \\iff r_P > r_B"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecarbcirp",
+      "group": "r19",
+      "name": "Arbitrage de taux couvert (covered interest arbitrage)",
+      "tag": "Change",
+      "summary": "Si le placement couvert ne rapporte pas le taux local, il y a un gain sans risque.",
+      "latex": "R_{\\text{couvert}} = \\frac{F_{P/B}}{S_{P/B}} \\times (1 + r_B) - 1",
+      "vars": [
+        {
+          "sym": "R_{\\text{couvert}}",
+          "desc": "Rendement, en devise de prix, d'un placement en devise de base couvert à terme"
+        },
+        {
+          "sym": "r_P",
+          "desc": "Taux de la devise de prix"
+        },
+        {
+          "sym": "r_B",
+          "desc": "Taux de la devise de base"
+        }
+      ],
+      "example": {
+        "given": "Comptant de 1,2000 USD/EUR, terme à un an de 1,2300, taux de 5 % en dollars et de 3 % en euros. Rendement couvert et gain d'arbitrage par dollar emprunté ?",
+        "calcLatex": "\\frac{1{,}2300}{1{,}2000} \\times 1{,}03 - 1 = 5{,}575\\% \\qquad 5{,}575\\% - 5\\% = 0{,}575\\%",
+        "result": "5,575 % : emprunte des dollars, achète et place des euros, vends-les à terme. Gain de 0,575 % à un an."
+      },
+      "assumptions": [
+        "Ni frais ni risque de contrepartie."
+      ],
+      "pitfall": "Emprunte toujours la devise dont le coût est inférieur au rendement couvert de l'autre. Si le résultat est négatif, inverse toutes les opérations.",
+      "variants": [
+        {
+          "label": "Pas d'arbitrage",
+          "latex": "R_{\\text{couvert}} = r_P"
+        },
+        {
+          "label": "Emprunter P et placer en B",
+          "latex": "R_{\\text{couvert}} > r_P"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ectriang",
+      "group": "r19",
+      "name": "Arbitrage triangulaire (triangular arbitrage)",
+      "tag": "Change",
+      "summary": "Compare le cours croisé calculé au cours affiché : achète le moins cher, vends le plus cher.",
+      "latex": "\\text{Gain} = \\text{montant}_C \\times \\left[\\left(\\frac{A}{C}\\right)_{\\text{affiché}} - \\frac{A}{B} \\times \\frac{B}{C}\\right]",
+      "vars": [
+        {
+          "sym": "\\text{montant}_C",
+          "desc": "Montant traité dans la devise de base C"
+        },
+        {
+          "sym": "B",
+          "desc": "Devise intermédiaire"
+        }
+      ],
+      "example": {
+        "given": "On a 148,00 JPY/USD et 1,2700 USD/GBP, mais une banque achète la livre à 189,00 JPY/GBP. Cours calculé et gain en yens sur 250 000 livres ?",
+        "calcLatex": "148{,}00 \\times 1{,}2700 = 187{,}96 \\qquad 250000 \\times (189{,}00 - 187{,}96) = 260000",
+        "result": "Cours calculé de 187,96 JPY/GBP ; gain de 260 000 JPY."
+      },
+      "assumptions": [
+        "Opérations simultanées, sans frais ni écart entre cours acheteur et vendeur."
+      ],
+      "pitfall": "Le gain est exprimé dans la devise de prix, ici le yen. Si l'écart est négatif, fais le circuit dans l'autre sens.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ecfuture",
+      "group": "r19",
+      "name": "Le cours à terme vu comme prévision du comptant",
+      "tag": "Change",
+      "summary": "Si le terme annonçait le comptant futur, la devise au taux le plus élevé perdrait la différence.",
+      "latex": "\\%\\Delta S_{t+1} = \\frac{F_t}{S_t} - 1 = \\frac{r_P - r_B}{1 + r_B}",
+      "vars": [
+        {
+          "sym": "S_t,\\ F_t",
+          "desc": "Cours P/B au comptant et à terme aujourd'hui"
+        },
+        {
+          "sym": "\\%\\Delta S_{t+1}",
+          "desc": "Variation du comptant impliquée par le cours à terme"
+        }
+      ],
+      "example": {
+        "given": "Comptant de 3,4000 PLN/CHF, taux à un an de 6 % en zloty et de 2 % en franc. Variation impliquée du franc et cours implicite dans un an ?",
+        "calcLatex": "\\frac{0{,}06 - 0{,}02}{1{,}02} = 3{,}92\\% \\qquad 3{,}4000 \\times \\frac{1{,}06}{1{,}02} = 3{,}5333",
+        "result": "+3,92 % pour le franc, soit 3,5333 PLN/CHF."
+      },
+      "assumptions": [
+        "Suppose que le cours à terme égale le comptant attendu : c'est une hypothèse, pas un résultat d'arbitrage."
+      ],
+      "pitfall": "La devise au taux le plus élevé baisse souvent moins que ce calcul ne l'implique : ne t'en sers pas pour parier sur un cours.",
+      "qcmIds": []
     }
   ],
   "qcmCount": 727,

@@ -149,6 +149,11 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Convexité par les flux** : le formulaire signale un exposant −m dans le livre ; la fiche utilise (1 + r)², vérifié par dérivée seconde numérique.
 - **Livre non accessible** : originalité comparée au formulaire seulement. Variantes, conditions et pièges relus sans calcul pour la plupart.
 
+### 4.17 Formules CFA T3 (25/12/2026)
+- **Programme** : à confirmer que le profit économique, l'inversion des cours bid/ask et le multiplicateur budgétaire cumulé sont bien attendus à l'examen ; ils figurent dans le formulaire fourni.
+- **Livre non accessible** : originalité comparée au formulaire seulement. Résumés, conditions et pièges relus sans calcul.
+- **Retouches finales** (piège HHI, piège et condition de deux fiches budgétaires, lettres S et D du commerce) : non relues par le vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
