@@ -13,8 +13,9 @@ import { createQuizEngine } from "../shared/js/quiz-engine.js";
 import { createSimulatorEngine } from "../shared/js/simulator-engine.js";
 import { createFormulaEngine } from "../shared/js/formula-engine.js";
 import { createCalcEngine } from "../shared/js/calc-engine.js";
+import { createSynthesisEngine, parseSynthesisHash, synthesisHash } from "../shared/js/synthesis-engine.js";
 import {
-  $, $$, esc, shuffle, highlightFigures, buildSearchIndexFromModules, loadModuleJsonFiles, showToast
+  $, $$, esc, norm, shuffle, buildSearchIndexFromModules, loadModuleJsonFiles, showToast
 } from "../shared/js/utils.js";
 
 initTheme("cfa");
@@ -28,6 +29,7 @@ const store = createStore(
     qcmMissed: {},
     qcmByMod: {},
     calcDone: {},
+    synthRead: {},
     manualRates: Array(10).fill(null),
     mockExams: { m1: { a: "", c: "" }, m2: { a: "", c: "" } },
     quizHistory: [],
@@ -143,6 +145,8 @@ async function bootstrap() {
   let simEngine;
   let formulaEngine;
   let calcEngine;
+  let synthesisEngine;
+  let synthesisOpen = null;
   const c27Ui = { modIdx: 1 }; // Default T2 Quant (rich exhibits)
 
   function updateChrome() {
@@ -289,30 +293,7 @@ async function bootstrap() {
 
     const panel = $("#cfa-tab-panel", containerEl);
     if (activeTopicTab === "synthesis") {
-      const list = mod.syntheses || [];
-      panel.innerHTML = `
-        <div class="fp-row-between fp-wrap" style="gap:8px">
-          <span class="fp-xs fp-muted"><strong>${list.length}</strong> fiches Synthèse FR</span>
-        </div>
-        <div class="fp-stack-sm">
-          ${list.map((ch, idx) => `
-            <details class="fp-card fp-card-sm" ${idx < 2 ? "open" : ""}>
-              <summary style="cursor:pointer;font-size:14.5px;font-weight:700;user-select:none;color:var(--fg)">
-                <span class="fp-mono fp-xs" style="color:var(--primary);margin-right:8px">${String(idx + 1).padStart(2, "0")}</span>${esc(ch.title)}
-              </summary>
-              <div class="fp-stack-sm" style="margin-top:12px">
-                ${ch.summary ? `<p class="fp-sm" style="line-height:1.6;font-weight:500">${highlightFigures(ch.summary)}</p>` : ""}
-                ${ch.points && ch.points.length ? `
-                  <ul style="margin:0;padding-left:18px" class="fp-xs fp-muted fp-stack-sm">
-                    ${ch.points.map(pt => `<li style="line-height:1.55">${highlightFigures(pt)}</li>`).join("")}
-                  </ul>
-                ` : ""}
-                ${ch.example ? `<div class="fm-example">${highlightFigures(ch.example)}</div>` : ""}
-              </div>
-            </details>
-          `).join("")}
-        </div>
-      `;
+      synthesisEngine.renderList(panel, activeTopicIdx);
     } else if (activeTopicTab === "map") {
       mindMapEngine.render(panel, { m: activeTopicIdx, i: opts.i || 0, highlightId: opts.highlightId || null, embedded: true });
     } else if (activeTopicTab === "cases") {
@@ -320,11 +301,11 @@ async function bootstrap() {
     } else if (activeTopicTab === "comparison") {
       calcEngine.renderComparison(panel, mod);
     } else if (activeTopicTab === "calc") {
-      calcEngine.renderCalculations(panel, mod);
+      calcEngine.renderCalculations(panel, mod, opts.group);
     } else if (activeTopicTab === "formulas") {
       formulaEngine.renderModuleTab(panel, activeTopicIdx);
     } else if (activeTopicTab === "flashcards") {
-      flashcardEngine.render(panel, { deck: "mod", modIdx: activeTopicIdx, embedded: true });
+      flashcardEngine.render(panel, { deck: "mod", modIdx: activeTopicIdx, group: opts.group || "", embedded: true });
     } else if (activeTopicTab === "qcm") {
       const qCnt = mod.qcmCount || 0;
       const c27Cnt = mod.c27Count || 0;
@@ -426,6 +407,19 @@ async function bootstrap() {
   calcEngine = createCalcEngine({
     store,
     onProgressChange: updateChrome
+  });
+
+  synthesisEngine = createSynthesisEngine({
+    modules,
+    store,
+    onOpenTab: (m, tab, opts) => shell.setView("topics", { m, tab, ...opts }),
+    countQcm: (m, sub) => allQcm.filter(q => q.m === m && q.topicSub === sub).length,
+    onLaunchQcm: (m, s) => {
+      const state = store.get();
+      const pool = shuffle(allQcm.filter(q => q.m === m && q.topicSub === s.qcmSub && q.answerStatus !== "non_fournie"));
+      const ids = [...pool.filter(q => state.qcmMissed[q.id]), ...pool.filter(q => !state.qcmMissed[q.id] && !state.qcmSeen[q.id]), ...pool.filter(q => !state.qcmMissed[q.id] && state.qcmSeen[q.id])].slice(0, 20).map(q => q.id);
+      shell.setView("quiz", { autoMode: "ids", ids, label: `${modules[m].shortCode} · ${s.title}` });
+    }
   });
 
   flashcardEngine = createFlashcardEngine({
@@ -670,13 +664,23 @@ async function bootstrap() {
     views: ["overview", "topics", "flashcards", "quiz", "formulas", "stats"],
     shareConfig: {
       title: "CFA® Level I · finance-prep",
-      text: "Plateforme gratuite de révision CFA® Level I (programme 2027) : 10 topics, 108 synthèses FR, formules KaTeX imprimables, flashcards et 11 353 QCM.",
+      text: `Plateforme gratuite de révision CFA® Level I (programme 2027) : 10 topics, ${totalSyntheses} synthèses FR, formules KaTeX imprimables, flashcards et 11 353 QCM.`,
       url: CFA_CONFIG.canonicalUrl
     },
     searchSuggestions: CFA_CONFIG.searchSuggestions,
     disclaimerHtml: "CFA® et Chartered Financial Analyst® sont des marques déposées appartenant à CFA Institute. Cette plateforme est un projet pédagogique indépendant : elle n'est ni affiliée, ni sponsorisée, ni approuvée par CFA Institute.",
     onViewChange: (viewId, opts) => {
-      if (viewId === "overview") renderOverview($("#view-overview"));
+      const syn = viewId === "topics" && typeof opts.syn === "number";
+      // On quitte une page de synthèse : l'adresse redevient celle de la section.
+      if (!syn && window.location.hash.startsWith("#synthese/")) {
+        history.pushState(null, "", window.location.pathname + window.location.search);
+      }
+      synthesisOpen = syn ? { m: opts.m, s: opts.syn } : null;
+      if (syn) {
+        activeTopicIdx = opts.m;
+        activeTopicTab = "synthesis";
+        synthesisEngine.renderPage($("#view-topics"), opts.m, opts.syn);
+      } else if (viewId === "overview") renderOverview($("#view-overview"));
       else if (viewId === "topics") renderTopicWorkspace($("#view-topics"), opts);
       else if (viewId === "flashcards") flashcardEngine.render($("#view-flashcards"), opts);
       else if (viewId === "quiz") quizEngine.render($("#view-quiz"), opts);
@@ -685,6 +689,7 @@ async function bootstrap() {
     },
     onSearchSelect: hit => {
       if (hit.kind === "formula") shell.setView("formulas", { formulaId: hit.formulaId });
+      else if (hit.kind === "synthesis") window.location.hash = hit.hash;
       else if (hit.kind === "calc") shell.setView("topics", { m: hit.m, tab: "calc" });
       else shell.setView("topics", { m: hit.m, tab: "map", i: hit.i, highlightId: hit.nodeId });
     },
@@ -694,9 +699,29 @@ async function bootstrap() {
     }
   });
 
-  shell.setSearchIndex(buildSearchIndexFromModules(modules));
+  const synthesisHits = modules.flatMap((mod, m) => (mod.syntheses || []).flatMap((s, i) => {
+    const hit = { kind: "synthesis", m, i, hash: synthesisHash(mod, s, i), modName: mod.name, mapTitle: s.title, badge: "Synthèse" };
+    return [
+      { ...hit, text: s.title, normText: norm(`${s.title} ${s.titleEn || ""} ${s.summary || ""}`), path: ["Synthèses"] },
+      ...(s.sections || []).flatMap(x => [x.title, ...x.blocks.filter(b => b.k === "h").map(b => b.x.replace(/\*/g, ""))])
+        .map(t => ({ ...hit, text: t, normText: norm(t), path: [s.title] }))
+    ];
+  }));
+  shell.setSearchIndex([...synthesisHits, ...buildSearchIndexFromModules(modules)]);
   updateChrome();
-  shell.setView("overview");
+
+  // Chaque synthèse a son adresse : lien partageable, boutons Précédent / Suivant du navigateur.
+  const openFromHash = () => {
+    const target = parseSynthesisHash(window.location.hash, modules);
+    if (target) {
+      if (!synthesisOpen || synthesisOpen.m !== target.m || synthesisOpen.s !== target.s) shell.setView("topics", { m: target.m, syn: target.s });
+      return true;
+    }
+    if (synthesisOpen) shell.setView("topics", { m: synthesisOpen.m, tab: "synthesis" });
+    return false;
+  };
+  window.addEventListener("hashchange", openFromHash);
+  if (!openFromHash()) shell.setView("overview");
 }
 
 bootstrap();

@@ -83,7 +83,8 @@ export function createQuizEngine({
     return {
       ...item,
       context: `${mod.shortCode || `Module ${mod.number}`} · ${mod.name}`,
-      mapTitle: mp ? mp.t : (item.topicSub || mod.name),
+      // Une carte rattachée à un chapitre (`group`) ne dit pas de quel chapitre vient la question.
+      mapTitle: mp && !mp.group ? mp.t : (item.topicSub || mod.name),
       stem: item.q,
       choices: mixed.map(x => x.txt),
       choiceWhy: mixed.map(x => x.why),
