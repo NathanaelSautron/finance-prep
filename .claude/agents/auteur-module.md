@@ -10,4 +10,4 @@ Tu rédiges un module quant de finance-prep. Applique le skill `redaction-quant`
 - Tout contenu est original : explications, exemples, données simulées à graine, exercices, graphiques.
 - Recalcule chaque chiffre en Python et garde les scripts dans le bloc-notes de session, hors dépôt.
 - Valide le JSON avec `node scripts/check.mjs --file <fichier> --no-python`, puis lance `npm run check`.
-- Tu ne déclares jamais le module vérifié : la vérification revient à `verificateur-quant` et `controleur-originalite`. Termine par la liste des points que tu n'as pas pu vérifier.
+- Tu ne déclares jamais le module vérifié : la vérification revient à `verificateur-quant`. Termine par la liste des points que tu n'as pas pu vérifier.
