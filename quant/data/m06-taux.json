@@ -1,0 +1,1896 @@
+{
+  "id": "m06-taux",
+  "number": 6,
+  "shortCode": "M6",
+  "name": "Taux et obligations",
+  "level": "Intermédiaire",
+  "duration": "8 à 10 h",
+  "prerequisites": [
+    "m01-outils"
+  ],
+  "tracks": [
+    "derives"
+  ],
+  "status": "publie",
+  "summary": "Courbe des taux, duration, convexité, modèles de taux, risque de crédit.",
+  "objective": "À la fin du module, tu sais valoriser une obligation et convertir les conventions de taux, extraire une courbe zéro-coupon par bootstrapping et ses taux forward, mesurer et immuniser le risque de taux (duration, DV01, convexité, Key Rate Durations), valoriser un swap de taux (IRS) et un FRA, et modéliser les taux courts (Vasicek, CIR) ainsi que le risque de crédit (intensité, Merton, CDS).",
+  "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en finance obligataire et modélisation de taux ; toutes les données chiffrées sont fictives ou simulées, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
+  "why": {
+    "question": "Pourquoi le taux actuariel et la duration ne suffisent-ils pas à gérer un portefeuille de taux ?",
+    "text": "Une obligation à taux fixe semble simple : des flux connus actualisés à un taux unique, le taux actuariel (YTM). Pourtant, ce taux unique masque la forme de la courbe des taux, suppose le réinvestissement des coupons au même taux et ne dit rien des déformations non parallèles (pentification, aplatissement, courbure).\n\nEn pratique, les desks de taux et de crédit travaillent sur les facteurs d'actualisation zéro-coupon, les taux forward implicites, les *Key Rate Durations*, les swaps et les courbes de survie.\n\nCe module construit toute la boîte à outils des marchés de taux : de l'actualisation d'une obligation aux modèles stochastiques de taux court (Vasicek, CIR) et à la valorisation du risque de crédit (Merton, CDS)."
+  },
+  "cfaLink": {
+    "text": "Le CFA Level I (Fixed Income) introduit les caractéristiques des obligations, le taux actuariel, les taux spot et forward, la duration, la convexité et les bases du risque de crédit. Ce module formalise le bootstrapping, l'immunisation de Redington, les Key Rate Durations, la valorisation des swaps et FRA, les modèles affines de taux court (Vasicek, CIR) ainsi que le modèle de Merton et les CDS.",
+    "href": "../cfa/",
+    "label": "Revoir le topic Fixed Income (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-prix-rendement",
+      "title": "Prix d'une obligation, taux actuariel et conventions",
+      "intuition": "Une obligation est un échéancier de flux futurs certains (hors défaut) : son prix est la somme de ces flux actualisés. Lorsque les taux montent, les flux futurs valent moins aujourd'hui : le prix baisse toujours quand le rendement monte, mais de façon courbe (convexe) et non linéaire.",
+      "statement": "À une date de détachement de coupon, pour une obligation versant des flux $CF_k$ aux périodes $k = 1, \\dots, mT$ ($m$ paiements par an, taux actuariel annuel $y$) :\n\n$$P = \\sum_{k=1}^{mT} \\frac{CF_k}{(1 + y/m)^k}$$\n\n- **Taux actuariel (YTM, *Yield to Maturity*)** : unique taux $y$ qui égalise la somme des flux actualisés au prix de marché plein.\n- **Pied de coupon (*clean price*) vs prix plein (*dirty price*)** : le marché cote le prix pied de coupon, mais l'acheteur paie le prix plein :\n$$P_{\\text{plein}} = P_{\\text{pied}} + \\text{Coupon couru}, \\qquad \\text{Coupon couru} = C_{\\text{pér}} \\times \\frac{\\text{jours écoulés}}{\\text{jours de la période}}$$ (où $C_{\\text{pér}}$ est le coupon de la période).\n- **Conventions de capitalisation** : un taux nominal $y_m$ capitalisé $m$ fois par an équivaut à un taux effectif annuel $y_{\\text{eff}} = (1 + y_m/m)^m - 1$ et à un taux continu $y_c = \\ln(1 + y_{\\text{eff}})$.",
+      "proof": "La fonction $P(y) = \\sum_{k=1}^{mT} CF_k (1 + y/m)^{-k}$ vérifie, lorsque tous les flux $CF_k$ sont positifs (et au moins un strictement positif pour $k \\ge 1$), $P'(y) = -\\frac{1}{m}\\sum k\\,CF_k(1+y/m)^{-k-1} < 0$ et $P''(y) = \\frac{1}{m^2}\\sum k(k+1)\\,CF_k(1+y/m)^{-k-2} > 0$. La fonction $P$ est donc strictement décroissante et strictement convexe sur $]-m, +\\infty[$ : pour tout prix strictement positif, l'équation $P(y) = P_{\\text{marché}}$ admet une unique solution $y$.",
+      "example": "Obligation **fictive** de nominal $100$, coupon annuel $4\\,\\%$, maturité $3$ ans, taux actuariel $y = 5\\,\\%$ :\n$$P = \\frac{4}{1{,}05} + \\frac{4}{1{,}05^2} + \\frac{104}{1{,}05^3} = 3{,}8095 + 3{,}6281 + 89{,}8391 = 97{,}28$$\nComme $y > c$, elle cote sous le pair ($97{,}28 < 100$). Si $90$ jours se sont écoulés depuis le dernier coupon (base ACT/365), le coupon couru vaut $4 \\times 90/365 = 0{,}99$ et le prix plein atteint $98{,}26$. Un taux nominal de $6\\,\\%$ semi-annuel correspond à un taux effectif annuel de $(1{,}03)^2 - 1 = 6{,}09\\,\\%$ et à un taux continu de $\\ln(1{,}0609) = 5{,}91\\,\\%$.",
+      "limits": "Le YTM suppose implicitement que tous les coupons intermédiaires sont réinvestis au même taux $y$ jusqu'à l'échéance et que l'obligation est conservée jusqu'au remboursement sans défaut. Deux obligations de même maturité mais de coupons différents peuvent avoir des YTM différents sur une courbe des taux non plate (effet coupon).",
+      "check": {
+        "q": "Une obligation à taux fixe de nominal 100 paie un coupon annuel de 4 % et offre un taux actuariel (YTM) de 5 %. Comment cote-t-elle par rapport au pair, et pourquoi ?",
+        "o": [
+          "Au pair (100), car le nominal remboursé est 100",
+          "Au-dessus du pair (> 100), car le rendement dépasse le coupon",
+          "Sous le pair (< 100), car le marché exige 5 % alors que le coupon ne verse que 4 %",
+          "Impossible à savoir sans connaître la volatilité des taux"
+        ],
+        "a": 2,
+        "e": "Lorsque le taux actuariel exigé par le marché (5 %) dépasse le taux de coupon (4 %), l'obligation doit décoter sous le pair (97,28) pour offrir un gain en capital à l'échéance qui compense l'insuffisance de coupon.",
+        "oe": [
+          "Le nominal remboursé est 100, mais le prix aujourd'hui dépend de l'écart entre le coupon et le taux exigé par le marché.",
+          "Elle coterait au-dessus du pair seulement si le coupon (4 %) dépassait le YTM exigé.",
+          "",
+          "Pour une obligation sans option, le signe de l'écart au pair dépend uniquement de la comparaison entre coupon et YTM."
+        ]
+      },
+      "assumptions": [
+        "Flux futurs contractuels connus et positifs (obligation à taux fixe sans défaut ni option intégrée).",
+        "Réinvestissement de tous les coupons intermédiaires au taux actuariel y (hypothèse implicite du YTM).",
+        "Base de calcul de jours et fréquence de capitalisation cohérentes entre les titres comparés."
+      ]
+    },
+    {
+      "id": "s2-courbe-taux",
+      "title": "Courbe zéro-coupon, bootstrapping et taux forward",
+      "intuition": "Un euro reçu dans 1 an et un euro reçu dans 3 ans ne s'actualisent pas au même taux. La courbe zéro-coupon donne le prix exact aujourd'hui d'un euro payé à chaque maturité $T$, sans aucun bruit de coupon. Les taux forward mesurent quant à eux le taux marginal implicite entre deux dates futures.",
+      "statement": "- **Facteur d'actualisation** $P(0, T)$ : prix aujourd'hui d'un zéro-coupon payant $1$ à la date $T$. En capitalisation annuelle : $P(0, T) = (1 + z(T))^{-T}$ où $z(T)$ est le **taux spot** (zéro-coupon) de maturité $T$.\n- **Bootstrapping** : à partir d'obligations au pair (prix $= 1$, coupon annuel $c_T$ pour $T = 1, 2, \\dots$), on extrait récursivement $P(0, T)$ :\n$$P(0, T) = \\frac{1 - c_T \\sum_{i=1}^{T-1} P(0, i)}{1 + c_T}$$\n- **Taux forward implicite** $f(t_1, t_2)$ entre $t_1$ et $t_2$ ($t_2 > t_1$, capitalisation annuelle) :\n$$(1 + z(t_2))^{t_2} = (1 + z(t_1))^{t_1}(1 + f(t_1, t_2))^{t_2 - t_1} \\iff 1 + f(t_1, t_2) = \\left(\\frac{P(0, t_1)}{P(0, t_2)}\\right)^{\\frac{1}{t_2 - t_1}}$$\nEn taux continus ($P(0, T) = e^{-T z_c(T)}$), le taux forward instantané vérifie $f(0, T) = -\\frac{\\partial \\ln P(0, T)}{\\partial T} = z_c(T) + T\\,z_c'(T)$.",
+      "proof": "Par absence d'arbitrage, placer $1$ € jusqu'en $t_2$ au taux spot $z(t_2)$ doit rapporter exactement autant que placer $1$ € jusqu'en $t_1$ au taux $z(t_1)$ puis réinvestir le produit entre $t_1$ et $t_2$ au taux garanti dès aujourd'hui $f(t_1, t_2)$ (via l'achat d'un zéro-coupon $t_2$ et la vente à découvert de $P(0, t_2)/P(0, t_1)$ zéro-coupons $t_1$). L'égalité des flux en $t_2$ impose $(1+z(t_2))^{t_2} = (1+z(t_1))^{t_1}(1+f(t_1, t_2))^{t_2-t_1}$.",
+      "example": "Trois obligations **fictives** au pair à coupons annuels : 1 an ($3{,}0\\,\\%$), 2 ans ($3{,}5\\,\\%$) et 3 ans ($4{,}0\\,\\%$) :\n- $P(0,1) = 1/1{,}03 = 0{,}9709 \\Rightarrow z(1) = 3{,}00\\,\\%$.\n- $P(0,2) = (1 - 0{,}035 \\times 0{,}9709)/1{,}035 = 0{,}9334 \\Rightarrow z(2) = 3{,}51\\,\\%$, et $f(1, 2) = P(0,1)/P(0,2) - 1 = 4{,}02\\,\\%$.\n- $P(0,3) = (1 - 0{,}04 \\times (0{,}9709 + 0{,}9334))/1{,}04 = 0{,}8883 \\Rightarrow z(3) = 4{,}03\\,\\%$, et $f(2, 3) = P(0,2)/P(0,3) - 1 = 5{,}07\\,\\%$.\nLa courbe étant croissante, les taux forward dépassent les taux spot ($f(2,3) = 5{,}07\\,\\% > z(3) = 4{,}03\\,\\%$).",
+      "limits": "Un taux forward n'est pas une prévision non biaisée du taux spot futur : il intègre une **prime de terme** (prime de liquidité) et un effet de convexité. Par ailleurs, le bootstrapping simple nécessite une méthode d'interpolation (linéaire, splines, Nelson-Siegel) entre les maturités cotées, et peut créer des oscillations artificielles dans les taux forward si l'interpolation est mal choisie.",
+      "check": {
+        "q": "Si la courbe des taux zéro-coupon z(T) est strictement croissante avec la maturité T, comment se situe le taux forward instantané f(0, T) par rapport à z(T) ?",
+        "o": [
+          "Strictement en dessous de z(T)",
+          "Égal à z(T) pour tout T",
+          "Strictement au-dessus de z(T)",
+          "Égal au taux au pair de maturité T"
+        ],
+        "a": 2,
+        "e": "La relation f(0, T) = z(T) + T z'(T) montre que lorsque la courbe spot est strictement croissante (z'(T) > 0), le taux marginal f(0, T) est nécessairement supérieur au taux moyen z(T).",
+        "oe": [
+          "Le forward passe sous le spot uniquement lorsque la courbe spot est décroissante (inversée).",
+          "Le forward n'égale le spot que si la courbe est parfaitement plate (z'(T) = 0).",
+          "",
+          "Le taux au pair est une moyenne pondérée des taux spot, légèrement inférieur à z(T) sur une courbe croissante."
+        ]
+      },
+      "assumptions": [
+        "Absence d'arbitrage et liquidité suffisante aux maturités utilisées pour le bootstrapping.",
+        "Titres au pair de même qualité de crédit et sans distorsion fiscale ni option intégrée.",
+        "Interpolation lisse nécessaire entre maturités cotées pour éviter les oscillations des taux forward."
+      ]
+    },
+    {
+      "id": "s3-duration-convexite",
+      "title": "Duration, DV01 et convexité",
+      "intuition": "La duration de Macaulay est le centre de gravité temporel des flux actualisés d'une obligation. La duration modifiée traduit ce centre de gravité en sensibilité de prix face à un petit mouvement de taux, et la convexité corrige la courbure : elle joue toujours en faveur du détenteur d'une obligation classique sans option.",
+      "statement": "Pour une obligation de prix $P$ à coupons périodiques ($m$ périodes/an, taux actuariel $y$, flux $CF_k$ à la date $t_k = k/m$ en années) :\n\n- **Duration de Macaulay** (en années) : $D_{\\text{Mac}} = \\frac{1}{P}\\sum_{k=1}^{mT} t_k \\frac{CF_k}{(1 + y/m)^k}$\n- **Duration modifiée** : $D_{\\text{mod}} = -\\frac{1}{P}\\frac{dP}{dy} = \\frac{D_{\\text{Mac}}}{1 + y/m}$ (en capitalisation continue, $D_{\\text{mod}} = D_{\\text{Mac}}$)\n- **DV01** (*Dollar Value of 01*, sensibilité pour $1$ pb $= 10^{-4}$) : $\\text{DV01} = P \\times D_{\\text{mod}} \\times 10^{-4}$\n- **Convexité** : $C = \\frac{1}{P}\\frac{d^2 P}{dy^2} = \\frac{1}{P(1 + y/m)^2}\\sum_{k=1}^{mT} t_k\\left(t_k + \\frac{1}{m}\\right)\\frac{CF_k}{(1 + y/m)^k}$\n- **Développement de Taylor d'ordre 2** :\n$$\\frac{\\Delta P}{P} \\approx -D_{\\text{mod}}\\,\\Delta y + \\frac{1}{2}\\,C\\,(\\Delta y)^2$$",
+      "proof": "En dérivant $P(y) = \\sum_{k=1}^{mT} CF_k (1 + y/m)^{-k}$ par rapport à $y$, on obtient $P'(y) = -\\frac{1}{1+y/m}\\sum (k/m) CF_k (1+y/m)^{-k} = -\\frac{P \\cdot D_{\\text{Mac}}}{1 + y/m}$, d'où $D_{\\text{mod}} = D_{\\text{Mac}}/(1+y/m)$. Une seconde dérivation multiplie chaque terme par $-(k+1)/m \\cdot (1+y/m)^{-1} = -(t_k + 1/m)/(1+y/m)$, ce qui donne directement $C$. La formule de Taylor à l'ordre 2 autour de $y$ donne alors $\\Delta P/P \\approx (P'/P)\\Delta y + \\frac{1}{2}(P''/P)(\\Delta y)^2$.",
+      "example": "Reprenons l'obligation **fictive** de $3$ ans, coupon annuel $4\\,\\%$, $y = 5\\,\\%$ ($P = 97{,}28$) :\n- $D_{\\text{Mac}} = 2{,}88$ ans, $D_{\\text{mod}} = 2{,}8844 / 1{,}05 = 2{,}75$, $\\text{DV01} = 0{,}0267$ € pour $100$ € de nominal, $C = 10{,}33$.\n- Pour une hausse de taux $\\Delta y = +100$ pb ($+1\\,\\%$), le prix exact passe à $94{,}65$ ($-2{,}70\\,\\%$). L'approximation linéaire prévoit $-2{,}75\\,\\%$ (trop pessimiste), tandis que l'ordre 2 donne $-2{,}747\\,\\% + \\frac{1}{2}(10{,}326)(0{,}01)^2 = -2{,}70\\,\\%$ (erreur de $0{,}001$ point seulement).",
+      "limits": "La duration modifiée et la convexité analytique supposent des flux fixes indépendants du niveau des taux et un déplacement **parallèle** de la courbe. Pour une obligation avec option intégrée (ex. *callable* ou MBS), les flux changent avec les taux et la convexité peut devenir **négative** : il faut alors utiliser la duration et la convexité **effectives**, calculées par différences finies sur un modèle de valorisation.",
+      "check": {
+        "q": "À duration modifiée égale et même rendement, quel est l'effet d'une convexité plus élevée sur le prix d'une obligation sans option face à un grand choc de taux (à la hausse ou à la baisse) ?",
+        "o": [
+          "Elle amplifie la perte quand les taux montent et réduit le gain quand ils baissent",
+          "Elle réduit la perte quand les taux montent et amplifie le gain quand ils baissent",
+          "Elle n'a d'effet que lorsque les taux baissent",
+          "Elle rend le prix insensible aux mouvements de taux"
+        ],
+        "a": 1,
+        "e": "Le terme de convexité +(1/2) C (Δy)² est toujours positif dès que C > 0, quel que soit le signe de Δy : il amortit la baisse de prix en cas de hausse des taux et amplifie la hausse en cas de baisse des taux.",
+        "oe": [
+          "C'est l'effet d'une convexité négative (ex. obligation callable), pas d'une convexité positive.",
+          "",
+          "Comme (Δy)² > 0 quel que soit le signe de Δy, la convexité joue favorablement dans les deux sens.",
+          "La sensibilité de premier ordre (duration modifiée) reste bien présente."
+        ]
+      },
+      "assumptions": [
+        "Flux indépendants du niveau des taux (absence d'option de remboursement anticipé ou de remboursement modulable).",
+        "Choc parallèle de la courbe des taux (Δy identique sur toutes les maturités).",
+        "Choc modéré pour que le développement de Taylor d'ordre 2 reste précis."
+      ]
+    },
+    {
+      "id": "s4-immunisation-courbe",
+      "title": "Immunisation, déformations de courbe et Key Rate Durations",
+      "intuition": "Pour garantir qu'un portefeuille couvre un passif futur malgré les variations de taux, il ne suffit pas d'égaliser les valeurs présentes : il faut aussi égaliser les sensibilités de premier ordre (duration) et avoir au moins autant de courbure (convexité). En pratique, la courbe ne bouge pas en bloc : elle pivote et se tord, ce qui impose un suivi maturité par maturité.",
+      "statement": "- **Conditions d'immunisation de Redington** (pour un passif unique de valeur actuelle $V_L$, duration $D_L$, convexité $C_L$, face à un petit choc parallèle) :\n  1. $V_A = V_L$ (valeur présente de l'actif égale à celle du passif)\n  2. $D_A = D_L$ (durations modifiées identiques — équivalent aux durations de Macaulay à courbe plate et fréquence identique)\n  3. $C_A > C_L$ (convexité de l'actif strictement supérieure à celle du passif)\n- **Facteurs de déformation de la courbe** (Litterman et Scheinkman, 1991) : par analyse en composantes principales, trois facteurs expliquent l'essentiel de la variance des mouvements de taux : le **niveau** (choc quasi parallèle), la **pente** (pentification/aplatissement) et la **courbure** (papillon).\n- **Key Rate Duration (KRD)** : sensibilité du prix à un choc unitaire d'un seul taux clé $z(T_k)$ (les autres points clés restant fixes). La somme des KRD reproduit la duration effective parallèle : $\\sum_k \\text{KRD}_k = D_{\\text{eff}}$.",
+      "proof": "Notons $S(y) = V_A(y) - V_L(y)$ le surplus. Au point $y_0$, $V_A = V_L \\Rightarrow S(y_0) = 0$. L'égalité des durations modifiées donne $S'(y_0) = -V_A D_A + V_L D_L = 0$. Enfin, $S''(y_0) = V_A C_A - V_L C_L = V_L(C_A - C_L) > 0$. Le développement de Taylor $S(y_0 + \\Delta y) \\approx \\frac{1}{2} V_L (C_A - C_L)(\\Delta y)^2 > 0$ garantit que le surplus reste positif pour tout petit choc parallèle $\\Delta y \\neq 0$.",
+      "example": "Passif **fictif** : zéro-coupon de $1\\,000$ € à $5$ ans, taux plat $y = 4\\,\\%$ ($V_L = 821{,}93$ €, $D_{\\text{Mac}} = 5$, $C_L = 27{,}74$). On l'immunise avec deux zéro-coupons à $2$ ans et $10$ ans :\n- $2 w_1 + 10(1 - w_1) = 5 \\Rightarrow w_1 = 62{,}5\\,\\%$ ($2$ ans) et $w_2 = 37{,}5\\,\\%$ ($10$ ans).\n- Convexité du portefeuille (*barbell*) : $C_A = (0{,}625 \\times 2 \\times 3 + 0{,}375 \\times 10 \\times 11)/1{,}04^2 = 41{,}61 > 27{,}74$.\n- Sous un choc parallèle de $-100$ pb, $V_A = 863{,}22$ € $> V_L = 862{,}61$ € (surplus $+0{,}61$ €) ; sous $+100$ pb, $V_A = 784{,}06$ € $> V_L = 783{,}53$ € (surplus $+0{,}53$ €).",
+      "limits": "L'immunisation de Redington ne protège que contre un **petit choc parallèle** instantané : la duration dérive avec le passage du temps (rééquilibrage périodique coûteux) et un fort mouvement de pente ou de courbure peut mettre un portefeuille *barbell* en déficit face à un passif *bullet* de même duration. Il faut alors aligner les *Key Rate Durations*.",
+      "check": {
+        "q": "Un portefeuille barbell (2 ans et 10 ans) et un portefeuille bullet (5 ans) ont exactement la même valeur et la même duration. Si la courbe s'aplatit fortement (taux courts en hausse, taux longs en baisse) sans changement de niveau moyen, lequel surperforme en général ?",
+        "o": [
+          "Le bullet, car il concentre son exposition au milieu de la courbe",
+          "Le barbell, car son exposition longue gagne beaucoup quand le 10 ans baisse",
+          "Ils ont exactement la même performance puisque leurs durations sont égales",
+          "Aucun des deux ne varie de prix"
+        ],
+        "a": 1,
+        "e": "Le barbell porte une forte Key Rate Duration sur le 10 ans (qui gagne lorsque le taux long baisse) et une faible KRD sur le 2 ans (qui perd peu lorsque le taux court monte), ce qui le fait surperformer lors d'un aplatissement.",
+        "oe": [
+          "Le bullet est surtout sensible au 5 ans ; lors d'un aplatissement pur (2 ans monte, 10 ans baisse), le barbell profite davantage de la baisse du 10 ans.",
+          "",
+          "L'égalité des durations ne protège que contre un choc parallèle, pas contre un pivotement de la courbe.",
+          "Les taux 2 ans et 10 ans bougent en sens opposé, donc les deux portefeuilles varient différemment."
+        ]
+      },
+      "assumptions": [
+        "Immunisation de Redington : passif unique, petit choc parallèle instantané, rééquilibrage périodique ensuite.",
+        "Key Rate Durations : déformations locales triangulaires dont la somme reconstitue un choc parallèle."
+      ]
+    },
+    {
+      "id": "s5-swaps-fra",
+      "title": "Swaps de taux (IRS) et accords de taux futurs (FRA)",
+      "intuition": "Un swap de taux vanille échange un flux fixe contre un flux flottant indexé sur un taux de marché (Euribor, SOFR, €STR) sans échange de nominal. Il se valorise exactement comme la différence entre une obligation à taux fixe et une obligation à taux variable — et cette dernière vaut le pair à chaque date de révision.",
+      "statement": "- **Swap de taux (*Interest Rate Swap*, IRS)** de nominal $N$, maturité $T_n$, dates de paiement $T_1, \\dots, T_n$ (fractions d'année $\\delta_i$) et taux fixe $K$ :\n  - En cadre monocourbe (actualisation et projection sur la même courbe $P(0, T_i)$), la jambe flottante vaut $V_{\\text{flot}} = N(1 - P(0, T_n))$ (hors nominal) et la jambe fixe vaut $V_{\\text{fixe}} = N K \\sum_{i=1}^n \\delta_i P(0, T_i)$.\n  - Valeur pour le **receveur fixe** : $V_{\\text{rec}} = N(K - S_n)\\sum_{i=1}^n \\delta_i P(0, T_i)$.\n  - **Taux de swap au pair** $S_n$ (qui annule la valeur initiale du swap) :\n$$S_n = \\frac{1 - P(0, T_n)}{\\sum_{i=1}^n \\delta_i P(0, T_i)}$$\n- **FRA (*Forward Rate Agreement*)** sur $[t_1, t_2]$ (durée $\\delta = t_2 - t_1$) à taux garanti $K$ : sa valeur aujourd'hui pour l'emprunteur (qui paie $K$ et reçoit le taux flottant) vaut $V_{\\text{FRA}} = N\\,\\delta\\,(f_{\\text{simple}}(t_1, t_2) - K)\\,P(0, t_2)$, où $f_{\\text{simple}}(t_1, t_2) = \\frac{1}{\\delta}\\big(\\frac{P(0, t_1)}{P(0, t_2)} - 1\\big)$ est le taux forward linéaire (base monétaire) sur $[t_1, t_2]$.",
+      "proof": "Un *floater* de nominal $N$ payant le taux de la période $L(T_{i-1}, T_i)$ sans marge vaut exactement $N$ à chaque date de révision $T_{i-1}$ (car un flux $N(1 + \\delta_i L)$ actualisé à $1/(1 + \\delta_i L)$ vaut $N$). En ajoutant et retranchant le nominal $N$ à l'échéance $T_n$ aux deux jambes du swap, la jambe flottante plus $N$ vaut $N$ en $t=0$, donc les seuls flux flottants valent $N - N P(0, T_n)$. Égaliser $V_{\\text{fixe}} = N K \\sum \\delta_i P(0, T_i)$ à $N(1 - P(0, T_n))$ fournit immédiatement $S_n$.",
+      "example": "Sur la courbe **fictive** de l'étape 2 ($P(0,1)=0{,}9709$, $P(0,2)=0{,}9334$, $P(0,3)=0{,}8883$, $\\delta_i = 1$) :\n- Taux de swap 3 ans au pair : $S_3 = (1 - 0{,}8883)/(0{,}9709 + 0{,}9334 + 0{,}8883) = 4{,}00\\,\\%$ (identique au rendement de l'obligation au pair 3 ans).\n- Un swap receveur fixe à $K = 4{,}50\\,\\%$ sur $N = 10\\text{ M EUR}$ vaut $10\\,000\\,000 \\times (0{,}045 - 0{,}040) \\times 2{,}7925 = +139\\,626$ €.\n- Un FRA $1\\times 2$ emprunteur à $K = 3{,}80\\,\\%$ sur $10\\text{ M EUR}$ (avec $f(1,2) = 4{,}0201\\,\\%$) vaut $10\\,000\\,000 \\times (0{,}040201 - 0{,}0380) \\times 0{,}933352 = +20\\,543$ €.",
+      "limits": "Depuis la crise de 2008 et la réforme des indices de référence (€STR, SOFR), la pratique de marché est **multicourbe** : les flux des swaps collatéralisés sont actualisés sur la courbe OIS sans risque, distincte de la courbe de projection des taux interbancaires (Euribor). En outre, le règlement d'un FRA en $t_1$ (et non en $t_2$) impose d'actualiser le flux sur $[t_1, t_2]$ par $1 + \\delta L(t_1, t_2)$.",
+      "check": {
+        "q": "À une date de révision de coupon, quelle est la valeur de marché d'une obligation à taux variable (floater) sans risque de crédit ni marge fixe, payant exactement le taux de référence de la courbe ?",
+        "o": [
+          "Strictement inférieure au pair dès que la courbe est croissante",
+          "Égale au pair (100 % du nominal)",
+          "Proportionnelle à la maturité résiduelle",
+          "Strictement supérieure au pair si les taux ont monté"
+        ],
+        "a": 1,
+        "e": "À chaque date de révision, le coupon futur s'ajuste exactement au taux de marché de la période : en l'absence de marge de crédit, la valeur actualisée du floater revient exactement au pair (sa duration est donc proche du temps restant jusqu'à la prochaine révision).",
+        "oe": [
+          "La pente de la courbe n'empêche pas le floater de revenir au pair à chaque révision.",
+          "",
+          "La valeur au pair ne dépend pas de la maturité résiduelle tant qu'il n'y a pas de marge de crédit.",
+          "La hausse des taux s'accompagne d'une hausse égale du coupon futur, ce qui neutralise l'effet prix."
+        ]
+      },
+      "assumptions": [
+        "Cadre monocourbe sans risque de contrepartie : même courbe d'actualisation et de projection.",
+        "Dates de paiement des jambes fixe et flottante alignées ; pas de marge de crédit sur le floater."
+      ]
+    },
+    {
+      "id": "s6-modeles-taux",
+      "title": "Modèles de taux court : Vasicek et CIR",
+      "intuition": "Contrairement au prix d'une action, un taux d'intérêt ne dérive pas à l'infini : il oscille autour d'un niveau d'équilibre de long terme. Les modèles de Vasicek et de Cox-Ingersoll-Ross (CIR) traduisent ce retour à la moyenne par une équation différentielle stochastique qui engendre toute la courbe des taux de façon cohérente et sans arbitrage.",
+      "statement": "Sous la probabilité risque-neutre $\\mathbb Q$, la dynamique du taux court instantané $r_t$ s'écrit :\n\n- **Modèle de Vasicek (1977)** :\n$$dr_t = \\kappa(\\theta - r_t)\\,dt + \\sigma\\,dW_t^{\\mathbb Q}$$\n  $r_t$ suit une loi **gaussienne** (des taux négatifs sont possibles), de demi-vie $\\ln(2)/\\kappa$ et de variance stationnaire $\\sigma^2/(2\\kappa)$.\n- **Modèle de Cox-Ingersoll-Ross (CIR, 1985)** :\n$$dr_t = \\kappa(\\theta - r_t)\\,dt + \\sigma\\sqrt{r_t}\\,dW_t^{\\mathbb Q}$$\n  La volatilité $\\sigma\\sqrt{r_t}$ s'annule en $0$ ; si la **condition de Feller** $2\\kappa\\theta \\ge \\sigma^2$ est satisfaite (avec $r_0 > 0$), $r_t$ reste strictement positif presque sûrement.\n- **Structure par terme affine (Vasicek)** : le prix d'un zéro-coupon vaut $P(t, T) = A(\\tau)e^{-B(\\tau)r_t}$ (avec $\\tau = T - t$) :\n$$B(\\tau) = \\frac{1 - e^{-\\kappa\\tau}}{\\kappa}, \\qquad R_\\infty = \\theta - \\frac{\\sigma^2}{2\\kappa^2}, \\qquad \\ln A(\\tau) = (B(\\tau) - \\tau)R_\\infty - \\frac{\\sigma^2 B(\\tau)^2}{4\\kappa}$$",
+      "proof": "Dans Vasicek, $r_t$ est gaussien, donc l'intégrale $\\int_t^T r_s\\,ds$ est aussi gaussienne conditionnellement à $r_t$, de moyenne $m$ et variance $v$. L'espérance risque-neutre $P(t, T) = \\mathbb E^{\\mathbb Q}[e^{-\\int_t^T r_s\\,ds} \\mid r_t]$ vaut alors $\\exp(-m + \\frac{1}{2}v)$ par la fonction génératrice des moments d'une normale. En calculant $m = \\theta\\tau + (r_t - \\theta)B(\\tau)$ et $v = \\frac{\\sigma^2}{\\kappa^2}\\big(\\tau - B(\\tau) - \\frac{\\kappa}{2}B(\\tau)^2\\big)$, on retrouve exactement $P(t, T) = A(\\tau)e^{-B(\\tau)r_t}$ et l'asymptote $R_\\infty = \\theta - \\sigma^2/(2\\kappa^2) < \\theta$ (ajustement de convexité).",
+      "example": "Paramètres Vasicek **fictifs** : $r_0 = 2{,}0\\,\\%$, $\\theta = 4{,}5\\,\\%$, $\\kappa = 0{,}40$, $\\sigma = 1{,}5\\,\\%$ :\n- Demi-vie : $\\ln(2)/0{,}40 = 1{,}73$ ans ; asymptote long terme : $R_\\infty = 4{,}50\\,\\% - 0{,}015^2/(2 \\times 0{,}40^2) = 4{,}43\\,\\%$ ($7$ pb sous $\\theta$).\n- Taux zéro-coupon $R(0, T) = -\\ln P(0, T)/T$ : $2{,}44\\,\\%$ à $1$ an, $3{,}39\\,\\%$ à $5$ ans et $3{,}84\\,\\%$ à $10$ ans.\n- Dans CIR avec $\\kappa = 0{,}40$, $\\theta = 4{,}5\\,\\%$ et $\\sigma = 8\\,\\%$, on vérifie $2\\kappa\\theta = 0{,}0360 > \\sigma^2 = 0{,}0064$ : la condition de Feller est respectée.",
+      "limits": "Les modèles à un facteur et paramètres constants (Vasicek, CIR) ne reproduisent pas exactement la courbe zéro-coupon observée aujourd'hui sur le marché et impliquent une corrélation instantanée de $1$ entre tous les taux de la courbe (pas de twist indépendant). Pour coller à la courbe initiale, on utilise des modèles sans arbitrage à dérive dépendante du temps (Hull-White) ou des modèles multifactoriels.",
+      "check": {
+        "q": "Dans le modèle de Vasicek avec volatilité σ > 0, comment se situe le taux zéro-coupon asymptotique R∞ (quand la maturité T tend vers l'infini) par rapport à la moyenne de long terme θ ?",
+        "o": [
+          "Strictement au-dessus de θ",
+          "Strictement en dessous de θ, d'un écart égal à σ²/(2κ²)",
+          "Exactement égal à θ quelle que soit la volatilité",
+          "Égal au taux court initial r₀"
+        ],
+        "a": 1,
+        "e": "Par l'inégalité de Jensen (convexité de l'exponentielle dans E[exp(−∫r ds)]), la volatilité des taux augmente le prix des obligations très longues et abaisse donc leur rendement asymptotique : R∞ = θ − σ²/(2κ²) < θ.",
+        "oe": [
+          "L'ajustement de convexité est négatif (−σ²/(2κ²)), donc R∞ est sous θ, jamais au-dessus.",
+          "",
+          "R∞ n'égale θ que dans le cas déterministe σ = 0.",
+          "L'effet du taux court initial r₀ s'estompe quand T tend vers l'infini."
+        ]
+      },
+      "assumptions": [
+        "Dynamique du taux court sous la probabilité risque-neutre Q avec un seul facteur brownien et paramètres constants.",
+        "Dans CIR : r_0 > 0, κ > 0, θ > 0, σ > 0, et condition de Feller 2κθ ≥ σ² pour la positivité stricte."
+      ]
+    },
+    {
+      "id": "s7-risque-credit",
+      "title": "Risque de crédit : spread, intensité et modèle de Merton",
+      "intuition": "Une obligation d'entreprise offre un rendement supérieur à celui d'un État sans risque : cet écart (le spread de crédit) rémunère à la fois la perte attendue en cas de défaut et la prime de risque de crédit. Deux approches coexistent : modéliser le défaut comme un événement soudain (intensité) ou comme le passage des actifs de l'entreprise sous sa dette (Merton).",
+      "statement": "- **Approche à intensité (forme réduite)** : le défaut arrive au premier saut d'un processus d'intensité (taux de hasard) $\\lambda$. À intensité constante, la probabilité de survie jusqu'à $T$ vaut $Q(T) = e^{-\\lambda T}$ et le spread de crédit vérifie en première approximation :\n$$s \\approx \\lambda\\,(1 - R) = \\lambda \\times \\text{LGD}$$\n  où $R$ est le taux de recouvrement et $\\text{LGD} = 1 - R$ la perte en cas de défaut.\n- **Z-spread vs OAS** : le *Z-spread* est l'écart constant ajouté à la courbe zéro-coupon sans risque pour retrouver le prix de marché ; l'*OAS* (*Option-Adjusted Spread*) retire la valeur des options intégrées (*callable* / *putable*).\n- **Modèle structurel de Merton (1974)** : une entreprise d'actif $V_t$ (mouvement brownien géométrique de volatilité $\\sigma_V$) et de dette zéro-coupon de nominal $D$ à l'échéance $T$ fait défaut si $V_T < D$. À l'échéance :\n$$E_T = \\max(V_T - D, 0), \\qquad B_T = \\min(V_T, D) = D - \\max(D - V_T, 0)$$\n  Les capitaux propres sont un **call** européen sur $V$ de strike $D$ ; la dette risquée vaut une dette sans risque **moins un put** sur $V$. La probabilité risque-neutre de défaut est $PD_{\\mathbb Q} = \\Phi(-d_2)$, avec $d_1 = \\frac{\\ln(V_0/D) + (r + \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}$ et $d_2 = d_1 - \\sigma_V\\sqrt{T}$.",
+      "proof": "Sous la probabilité risque-neutre $\\mathbb Q$, une obligation zéro-coupon risquée avec recouvrement nul (pour simplifier) paie $1$ avec probabilité de survie $e^{-\\lambda T}$ et $0$ sinon, d'où $P_{\\text{risqué}}(0, T) = e^{-rT}e^{-\\lambda T} = e^{-(r+\\lambda)T}$ : le spread continu vaut exactement $\\lambda$. Avec un recouvrement $R$ versé proportionnellement à la valeur avant défaut (*Recovery of Market Value*), le taux d'actualisation effectif devient $r + \\lambda(1 - R)$, d'où $s = \\lambda(1 - R)$.",
+      "example": "- **Intensité** : avec $\\lambda = 2{,}0\\,\\%$/an et $R = 40\\,\\%$ ($\\text{LGD} = 60\\,\\%$), le spread approché vaut $s \\approx 0{,}02 \\times 0{,}60 = 1{,}20\\,\\%$ ($120$ pb). La probabilité de survie à $5$ ans est $e^{-0{,}10} = 90{,}48\\,\\%$ (probabilité cumulée de défaut $9{,}52\\,\\%$).\n- **Merton** (**fictif** : $V_0 = 100$, $D = 80$, $T = 1$ an, $r = 3\\,\\%$, $\\sigma_V = 25\\,\\%$) : $d_1 = 1{,}1376$, $d_2 = 0{,}8876$, capitaux propres $E_0 = 24{,}15$, dette risquée $B_0 = 75{,}85$ (rendement continu $5{,}32\\,\\%$, spread $232$ pb), et $PD_{\\mathbb Q} = \\Phi(-0{,}8876) = 18{,}74\\,\\%$.",
+      "limits": "Le modèle de Merton suppose une dette unique zéro-coupon, un défaut possible uniquement à l'échéance $T$ (pas de barrière avant $T$) et une diffusion continue sans sauts : il tend à **sous-estimer les spreads à court terme** (car une diffusion continue ne peut pas chuter brutalement en quelques jours). L'approche par intensité reproduit bien les spreads courts mais ne relie pas directement le défaut au bilan de l'entreprise.",
+      "check": {
+        "q": "Dans le modèle structurel de Merton (1974), comment s'interprète la dette risquée d'une entreprise par rapport à une dette sans risque de même nominal D et maturité T ?",
+        "o": [
+          "Dette sans risque plus un call sur les actifs de l'entreprise",
+          "Dette sans risque moins un put sur les actifs de l'entreprise de strike D",
+          "Uniquement un put sur les capitaux propres",
+          "Dette sans risque multipliée par le taux de recouvrement"
+        ],
+        "a": 1,
+        "e": "À l'échéance, les créanciers reçoivent min(V_T, D) = D − max(D − V_T, 0) : ils détiennent donc une dette sans risque et ont vendu aux actionnaires un put sur les actifs de l'entreprise (option de faire défaut).",
+        "oe": [
+          "Les créanciers ne détiennent pas un call sur les actifs : ce sont les actionnaires qui détiennent le call.",
+          "",
+          "Un put seul sur les capitaux propres ne décrit pas le flux min(V_T, D) de la dette.",
+          "La dette vaut min(V_T, D) à l'échéance, pas une fraction fixe R de la dette sans risque."
+        ]
+      },
+      "assumptions": [
+        "Forme réduite : défaut modélisé par un processus d'intensité λ indépendant des taux sans risque, recouvrement R connu.",
+        "Modèle de Merton : actif V_t log-normal sans sauts, dette unique zéro-coupon de nominal D, défaut possible uniquement à T."
+      ]
+    },
+    {
+      "id": "s8-cds-titrisation",
+      "title": "CDS, valorisation par survie et prime de risque de crédit",
+      "intuition": "Un *Credit Default Swap* (CDS) est une assurance contre le défaut d'un émetteur : l'acheteur de protection paie une prime périodique (le spread CDS) tant que l'émetteur survit, et reçoit la perte $(1 - R)$ en cas de défaut. Son prix isole le risque de crédit pur, mais reflète les probabilités risque-neutres du marché — nettement plus élevées que les fréquences historiques de défaut.",
+      "statement": "Pour un CDS de maturité $T_n$, paiements périodiques $\\delta_i$ aux dates $T_i$, taux de recouvrement $R$, courbe sans risque $P(0, T_i)$ et courbe de survie risque-neutre $Q(T_i)$ :\n\n- **Annuité risquée** (jambe de prime par unité de nominal et de spread $s$, hors coupon couru au défaut) : $A_{\\text{risq}} = \\sum_{i=1}^n \\delta_i\\,P(0, T_i)\\,Q(T_i)$ (en pratique de marché, $\\text{RPV01} = 10^{-4} A_{\\text{risq}}$ mesure la sensibilité pour $1$ pb)\n- **Jambe de protection** (en approchant le défaut sur chaque intervalle $[T_{i-1}, T_i]$ en $T_i$) : $V_{\\text{prot}} = (1 - R)\\sum_{i=1}^n P(0, T_i)\\big(Q(T_{i-1}) - Q(T_i)\\big)$\n- **Spread juste du CDS** (annulant la valeur initiale) :\n$$s_{\\text{CDS}} = \\frac{V_{\\text{prot}}}{A_{\\text{risq}}} \\approx \\lambda\\,(1 - R)$$\n- **Mesure risque-neutre $\\mathbb Q$ vs historique $\\mathbb P$** : les spreads de marché incorporent la prime de risque systématique et l'illiquidité, de sorte que $PD_{\\mathbb Q} > PD_{\\mathbb P}$ (souvent d'un facteur $2$ à $5$ sur les émetteurs *investment grade*).",
+      "proof": "À l'initiation, la valeur espérée actualisée sous $\\mathbb Q$ des primes versées $s_{\\text{CDS}} \\cdot A_{\\text{risq}}$ doit égaler la valeur espérée actualisée de la protection $V_{\\text{prot}}$. En temps continu (paiement continu de la prime et indemnisation à l'instant exact $\\tau$ du défaut), $A_{\\text{risq}} = \\int_0^T P(0, t) Q(t)\\,dt$ et $V_{\\text{prot}} = (1 - R)\\int_0^T P(0, t)(-Q'(t))\\,dt$. Lorsque l'intensité $\\lambda = -Q'(t)/Q(t)$ est constante, les deux intégrales se simplifient exactement et donnent $s_{\\text{CDS}} = \\lambda(1 - R)$.",
+      "example": "CDS **fictif** $5$ ans à paiements annuels en fin d'année, taux sans risque continu plat $r = 3\\,\\%$, intensité constante $\\lambda = 2\\,\\%$, recouvrement $R = 40\\,\\%$ :\n- Annuité risquée $A_{\\text{risq}} = \\sum_{t=1}^5 e^{-0{,}03 t} e^{-0{,}02 t} = 4{,}3143$.\n- Jambe de protection $= 0{,}60 \\sum_{t=1}^5 e^{-0{,}03 t}(e^{-0{,}02(t-1)} - e^{-0{,}02 t}) = 0{,}05229$.\n- Spread exact (paiements discrets sans coupon couru au défaut) : $s_{\\text{CDS}} = 0{,}05229 / 4{,}3143 = 121{,}2$ pb, très proche du triangle de crédit $\\lambda(1 - R) = 120{,}0$ pb.",
+      "limits": "En pratique, les CDS cotent avec un coupon standardisé ($100$ ou $500$ pb) et un paiement initial (*upfront*), incluent le coupon couru jusqu'à la date du défaut, et supposent un recouvrement conventionnel (souvent $40\\,\\%$ pour la dette senior). Le **risque de mauvaise direction (*wrong-way risk*)** survient lorsque la probabilité de défaut du vendeur de protection augmente en même temps que celle de l'émetteur de référence.",
+      "check": {
+        "q": "Pourquoi la probabilité de défaut implicite tirée du spread d'un CDS (PD_Q) est-elle systématiquement supérieure à la fréquence historique de défaut observée pour la même note de crédit (PD_P) ?",
+        "o": [
+          "Parce que les CDS utilisent toujours un taux de recouvrement égal à zéro",
+          "Parce que le spread de marché inclut, outre la perte attendue, une prime de risque systématique (aversion au risque en crise) et une prime de liquidité",
+          "Parce que la formule du triangle de crédit surestime toujours le spread d'un facteur 3",
+          "Parce que les taux sans risque sont négatifs"
+        ],
+        "a": 1,
+        "e": "Les défauts tendent à se concentrer en période de récession, quand la richesse marginale est la plus précieuse : les investisseurs exigent donc une prime de risque (et de liquidité) qui gonfle le spread, et donc la probabilité risque-neutre PD_Q au-dessus de PD_P.",
+        "oe": [
+          "Les CDS utilisent un taux de recouvrement non nul (souvent 40 % par convention pour la dette senior).",
+          "",
+          "Le triangle de crédit λ(1 − R) est une très bonne approximation du spread exact.",
+          "Le signe du taux sans risque n'explique pas l'écart entre PD_Q et PD_P."
+        ]
+      },
+      "assumptions": [
+        "Indépendance entre taux sans risque et défaut de l'émetteur ; taux de recouvrement R constant.",
+        "Absence de risque de contrepartie du vendeur de protection (pas de wrong-way risk dans la formule de base)."
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-yield-curve",
+      "type": "yield-curve",
+      "title": "Courbe zéro-coupon et taux forward implicites (Nelson-Siegel)",
+      "description": "Fais varier le niveau long terme β₀, la pente β₁ et la courbure β₂ d'une courbe fictive de Nelson-Siegel (τ = 2 ans) pour observer comment la courbe des taux forward instantanés f(0, T) amplifie les mouvements de la courbe spot z(T).",
+      "dataNote": "Courbe entièrement fictive générée par la paramétrisation analytique de Nelson-Siegel à trois facteurs.",
+      "takeaway": "Lorsque la courbe spot est croissante (β₁ < 0), le taux forward passe au-dessus du taux spot ; lorsqu'elle s'inverse (β₁ > 0), le forward passe en dessous. Une bosse de courbure β₂ se voit encore plus nettement sur la courbe forward."
+    },
+    {
+      "id": "lab-vasicek-curve",
+      "type": "vasicek-curve",
+      "title": "Modèle de Vasicek : retour à la moyenne et asymptote long terme",
+      "description": "Fais varier le taux court initial r₀, la moyenne de long terme θ et la vitesse de rappel κ (avec σ = 1,0 % fixe) sur une courbe fictive de Vasicek pour voir l'effet de la demi-vie et de l'ajustement de convexité.",
+      "dataNote": "Courbe zéro-coupon théorique calculée par la formule fermée de Vasicek sur des données entièrement fictives.",
+      "takeaway": "Plus κ est grand, plus la demi-vie ln(2)/κ est courte et plus la courbe rejoint vite son asymptote R∞. À cause de la convexité, R∞ = θ − σ²/(2κ²) reste toujours strictement inférieur à θ."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-bootstrap-forward",
+      "title": "Bootstrapping zéro-coupon, taux forward et taux de swap",
+      "context": "À partir de 4 obligations fictives au pair (maturités 1 à 4 ans, coupons annuels 2,5 %, 3,0 %, 3,4 %, 3,8 %), extrais par bootstrapping les facteurs d'actualisation P(0, T), les taux spot z(T) et les taux forward annuels f(T−1, T), puis calcule le taux de swap 4 ans au pair S_4.",
+      "dataNote": "Coupons au pair entièrement fictifs sur 4 maturités annuelles.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\npar_yields = np.array([0.025, 0.030, 0.034, 0.038])  # coupons annuels au pair (fictifs)\nT = np.arange(1, 5)\n\n# 1) Bootstrapping récursif des facteurs d'actualisation P(0, T)\nP = np.zeros(4)\nfor i in range(4):\n    P[i] = ___  # TODO : (1 - c_i * sum(P[:i])) / (1 + c_i)\n\n# 2) Taux spot z(T) en capitalisation annuelle\nz = ___  # TODO\n\n# 3) Taux forward annuels f(0,1), f(1,2), f(2,3), f(3,4)\nfwd = ___  # TODO\n\n# 4) Taux de swap 4 ans au pair S4 = (1 - P[3]) / sum(P)\nS4 = ___  # TODO\n\nprint('P   :', np.round(P, 5))\nprint('z % :', np.round(z * 100, 3))\nprint('f % :', np.round(fwd * 100, 3))\nprint(f'S4  : {S4 * 100:.4f} %')\n",
+      "solution": "import numpy as np\n\npar_yields = np.array([0.025, 0.030, 0.034, 0.038])  # coupons annuels au pair (fictifs)\nT = np.arange(1, 5)\n\n# 1) Bootstrapping récursif des facteurs d'actualisation P(0, T)\nP = np.zeros(4)\nfor i in range(4):\n    P[i] = (1.0 - par_yields[i] * np.sum(P[:i])) / (1.0 + par_yields[i])\n\n# 2) Taux spot z(T) en capitalisation annuelle\nz = (1.0 / P) ** (1.0 / T) - 1.0\n\n# 3) Taux forward annuels f(0,1), f(1,2), f(2,3), f(3,4)\nfwd = np.array([z[0]] + [P[i - 1] / P[i] - 1.0 for i in range(1, 4)])\n\n# 4) Taux de swap 4 ans au pair S4 = (1 - P[3]) / sum(P)\nS4 = (1.0 - P[-1]) / np.sum(P)\n\nprint('P   :', np.round(P, 5))\nprint('z % :', np.round(z * 100, 3))\nprint('f % :', np.round(fwd * 100, 3))\nprint(f'S4  : {S4 * 100:.4f} %')\n",
+      "tests": "assert np.allclose(P, [0.975610, 0.942458, 0.904048, 0.860077], atol=1e-4)\nassert np.allclose(z * 100, [2.500, 3.008, 3.420, 3.840], atol=0.01)\nassert np.allclose(fwd * 100, [2.500, 3.518, 4.249, 5.112], atol=0.01)\nassert abs(S4 - 0.038) < 1e-6\n",
+      "hints": [
+        "À l'étape i, utilise np.sum(P[:i]) pour la somme des facteurs d'actualisation précédents.",
+        "Le taux spot annuel vaut (1 / P)**(1 / T) - 1, et le forward entre i-1 et i vaut P[i-1] / P[i] - 1."
+      ],
+      "explain": "Le bootstrapping extrait $P(0, T) = [0{,}9756 ; 0{,}9425 ; 0{,}9040 ; 0{,}8601]$ et des taux spot $z = [2{,}50 ; 3{,}01 ; 3{,}42 ; 3{,}84]\\,\\%$. Comme la courbe est croissante, les taux forward annuels s'envolent jusqu'à $f(3, 4) = 5{,}11\\,\\%$. En cadre monocourbe, le taux de swap 4 ans au pair $S_4 = 3{,}80\\,\\%$ coïncide exactement avec le taux au pair obligataire."
+    },
+    {
+      "id": "py2-duration-immunisation",
+      "title": "Duration, convexité et immunisation d'un passif",
+      "context": "Calcule prix, duration de Macaulay, duration modifiée et convexité d'une obligation fictive 5 ans (coupon 4 %, YTM 4,5 %), compare l'ordre 1 et l'ordre 2 sur +100 pb, puis immunise un passif zéro-coupon de 1 000 € à 5 ans avec deux zéro-coupons (2 ans et 8 ans).",
+      "dataNote": "Obligation et passif entièrement fictifs sur courbe plate à 4,5 %.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nts = np.arange(1, 6, dtype=float)\ncfs = np.array([4.0, 4.0, 4.0, 4.0, 104.0])\ny = 0.045\n\n# 1) Prix, durations et convexité\npv = cfs / (1.0 + y) ** ts\nP = ___       # TODO\nd_mac = ___   # TODO\nd_mod = ___   # TODO\nconv = ___    # TODO\n\ndy = 0.01\nP_up = np.sum(cfs / (1.0 + y + dy) ** ts)\ndp_exact = (P_up - P) / P if P else 0.0\ndp_lin = -d_mod * dy\ndp_quad = -d_mod * dy + 0.5 * conv * dy ** 2\n\n# 2) Immunisation d'un passif de 1 000 EUR à 5 ans avec ZC 2A et ZC 8A\nVL = 1000.0 / (1.0 + y) ** 5\nw1 = ___  # TODO : poids du ZC 2 ans tel que 2*w1 + 8*(1 - w1) = 5\nw2 = 1.0 - w1\nN1 = (w1 * VL) * (1.0 + y) ** 2\nN2 = (w2 * VL) * (1.0 + y) ** 8\nsurplus_up = (N1 / (1 + y + dy) ** 2 + N2 / (1 + y + dy) ** 8) - 1000.0 / (1 + y + dy) ** 5\nsurplus_dn = (N1 / (1 + y - dy) ** 2 + N2 / (1 + y - dy) ** 8) - 1000.0 / (1 + y - dy) ** 5\n\nprint(f'P={P:.4f}, D_Mac={d_mac:.4f}, D_mod={d_mod:.4f}, C={conv:.4f}')\nprint(f'+100 pb : exact={dp_exact*100:.3f} %, lin={dp_lin*100:.3f} %, quad={dp_quad*100:.3f} %')\nprint(f'Immunisation (VL={VL:.2f} EUR) : surplus +100 pb = {surplus_up:+.2f} EUR, -100 pb = {surplus_dn:+.2f} EUR')\n",
+      "solution": "import numpy as np\n\nts = np.arange(1, 6, dtype=float)\ncfs = np.array([4.0, 4.0, 4.0, 4.0, 104.0])\ny = 0.045\n\n# 1) Prix, durations et convexité\npv = cfs / (1.0 + y) ** ts\nP = float(np.sum(pv))\nd_mac = float(np.sum(ts * pv) / P)\nd_mod = d_mac / (1.0 + y)\nconv = float(np.sum(ts * (ts + 1.0) * pv) / (P * (1.0 + y) ** 2))\n\ndy = 0.01\nP_up = float(np.sum(cfs / (1.0 + y + dy) ** ts))\ndp_exact = (P_up - P) / P\ndp_lin = -d_mod * dy\ndp_quad = -d_mod * dy + 0.5 * conv * dy ** 2\n\n# 2) Immunisation d'un passif de 1 000 EUR à 5 ans avec ZC 2A et ZC 8A\nVL = 1000.0 / (1.0 + y) ** 5\nw1 = (8.0 - 5.0) / (8.0 - 2.0)  # 0.5\nw2 = 1.0 - w1\nN1 = (w1 * VL) * (1.0 + y) ** 2\nN2 = (w2 * VL) * (1.0 + y) ** 8\nsurplus_up = (N1 / (1 + y + dy) ** 2 + N2 / (1 + y + dy) ** 8) - 1000.0 / (1 + y + dy) ** 5\nsurplus_dn = (N1 / (1 + y - dy) ** 2 + N2 / (1 + y - dy) ** 8) - 1000.0 / (1 + y - dy) ** 5\n\nprint(f'P={P:.4f}, D_Mac={d_mac:.4f}, D_mod={d_mod:.4f}, C={conv:.4f}')\nprint(f'+100 pb : exact={dp_exact*100:.3f} %, lin={dp_lin*100:.3f} %, quad={dp_quad*100:.3f} %')\nprint(f'Immunisation (VL={VL:.2f} EUR) : surplus +100 pb = {surplus_up:+.2f} EUR, -100 pb = {surplus_dn:+.2f} EUR')\n",
+      "tests": "assert abs(P - 97.8050) < 1e-3\nassert abs(d_mac - 4.6251) < 1e-3\nassert abs(d_mod - 4.4260) < 1e-3\nassert abs(conv - 24.7406) < 1e-2\nassert abs(dp_quad - dp_exact) < 5e-5\nassert abs(w1 - 0.5) < 1e-6\nassert surplus_up > 0.25 and surplus_dn > 0.25\n",
+      "hints": [
+        "D_Mac = sum(ts * pv) / P, D_mod = D_Mac / (1 + y), et C = sum(ts * (ts + 1) * pv) / (P * (1 + y)**2).",
+        "Résous 2*w1 + 8*(1 - w1) = 5 pour trouver le poids du zéro-coupon 2 ans."
+      ],
+      "explain": "L'obligation 5 ans 4 % vaut $97{,}81$ ($D_{\\text{Mac}} = 4{,}63$, $D_{\\text{mod}} = 4{,}43$, $C = 24{,}74$). Pour $+100$ pb, l'approximation d'ordre 2 ($-4{,}302\\,\\%$) colle presque exactement à la baisse réelle ($-4{,}305\\,\\%$), contre $-4{,}426\\,\\%$ en linéaire. Pour l'immunisation, le portefeuille 50/50 en zéro-coupons 2 ans et 8 ans a la même duration (5 ans) mais une convexité supérieure, générant un surplus positif dans les deux sens ($+0{,}31$ € à $+100$ pb et $+0{,}35$ € à $-100$ pb)."
+    },
+    {
+      "id": "py3-vasicek-credit",
+      "title": "Courbe de Vasicek et spread exact d'un CDS",
+      "context": "Implémente la formule fermée de Vasicek (r0 = 2 %, θ = 4,5 %, κ = 0,35, σ = 1,2 %) pour calculer la courbe zéro-coupon R(0, T) aux maturités 1, 2, 5, 10 et 20 ans ainsi que l'asymptote R∞, puis calcule le spread exact d'un CDS 5 ans à paiements annuels en fin d'année (r = 3 %, λ = 1,5 %, R = 40 %).",
+      "dataNote": "Paramètres Vasicek et crédit entièrement fictifs.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\n# 1) Courbe zéro-coupon de Vasicek (paramètres fictifs)\nr0, theta, kappa, sigma = 0.02, 0.045, 0.35, 0.012\nTs = np.array([1.0, 2.0, 5.0, 10.0, 20.0])\n\nr_inf = ___           # TODO : theta - sigma**2 / (2 * kappa**2)\nB = ___ # TODO : (1 - exp(-kappa * T)) / kappa\nlnA = np.zeros_like(Ts)\nR_vas = ___  # TODO : -(lnA - B * r0) / Ts\n\n# 2) Spread exact d'un CDS 5 ans (paiements annuels en fin d'année, sans coupon couru au défaut)\nr_c, lam, rec = 0.03, 0.015, 0.40\nts_cds = np.arange(1, 6, dtype=float)\ndf = np.exp(-r_c * ts_cds)\nq = np.exp(-lam * ts_cds)\nq_prev = np.exp(-lam * (ts_cds - 1.0))\n\nannuity = ___     # TODO : sum(df * q)\nprotection = ___  # TODO : (1 - rec) * sum(df * (q_prev - q))\ns_cds = protection / annuity if annuity else 0.0\ns_triangle = lam * (1.0 - rec)\n\nprint(f'Vasicek R_inf = {r_inf*100:.3f} %, R(T) % =', np.round(R_vas * 100, 3))\nprint(f'CDS 5A : spread exact = {s_cds*10000:.2f} pb, triangle = {s_triangle*10000:.1f} pb')\n",
+      "solution": "import numpy as np\n\n# 1) Courbe zéro-coupon de Vasicek (paramètres fictifs)\nr0, theta, kappa, sigma = 0.02, 0.045, 0.35, 0.012\nTs = np.array([1.0, 2.0, 5.0, 10.0, 20.0])\n\nr_inf = theta - sigma ** 2 / (2.0 * kappa ** 2)\nB = (1.0 - np.exp(-kappa * Ts)) / kappa\nlnA = (B - Ts) * r_inf - (sigma ** 2 * B ** 2) / (4.0 * kappa)\nR_vas = -(lnA - B * r0) / Ts\n\n# 2) Spread exact d'un CDS 5 ans (paiements annuels en fin d'année, sans coupon couru au défaut)\nr_c, lam, rec = 0.03, 0.015, 0.40\nts_cds = np.arange(1, 6, dtype=float)\ndf = np.exp(-r_c * ts_cds)\nq = np.exp(-lam * ts_cds)\nq_prev = np.exp(-lam * (ts_cds - 1.0))\n\nannuity = float(np.sum(df * q))\nprotection = float((1.0 - rec) * np.sum(df * (q_prev - q)))\ns_cds = protection / annuity\ns_triangle = lam * (1.0 - rec)\n\nprint(f'Vasicek R_inf = {r_inf*100:.3f} %, R(T) % =', np.round(R_vas * 100, 3))\nprint(f'CDS 5A : spread exact = {s_cds*10000:.2f} pb, triangle = {s_triangle*10000:.1f} pb')\n",
+      "tests": "assert abs(r_inf - 0.044412) < 1e-5\nassert np.allclose(R_vas * 100, [2.389, 2.696, 3.300, 3.773, 4.097], atol=0.01)\nassert abs(s_cds * 10000 - 90.68) < 0.1\nassert abs(s_triangle * 10000 - 90.0) < 1e-6\n",
+      "hints": [
+        "lnA = (B - Ts) * r_inf - (sigma**2 * B**2) / (4 * kappa), puis R_vas = -(lnA - B * r0) / Ts.",
+        "Pour le CDS, la jambe de prime vaut sum(df * q) et la protection (1 - rec) * sum(df * (q_prev - q))."
+      ],
+      "explain": "Dans Vasicek, la courbe zéro-coupon croît régulièrement de $2{,}39\\,\\%$ (1 an) à $4{,}10\\,\\%$ (20 ans) et converge vers $R_\\infty = 4{,}44\\,\\%$ (soit $6$ pb sous $\\theta = 4{,}50\\,\\%$). Pour le CDS 5 ans à paiements annuels, le spread exact vaut $90{,}68$ pb, très proche du triangle de crédit $\\lambda(1 - R) = 90{,}0$ pb (le léger écart provient de la discrétisation annuelle sans coupon couru au défaut)."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m06-calc1",
+      "category": "Obligations",
+      "title": "Prix d'une obligation, coupon couru et taux équivalents",
+      "prompt": "Une obligation fictive de nominal 100 € verse un coupon annuel de 4 % pendant 3 ans (YTM = 5 %), et 90 jours se sont écoulés depuis le dernier coupon (base ACT/365). Calcule le prix pied de coupon, le coupon couru, le prix plein, puis convertis 6 % semi-annuel en taux effectif annuel et en taux continu.",
+      "inputs": [
+        {
+          "label": "Obligation",
+          "value": "N = 100 €, c = 4 %, T = 3 ans, y = 5 %"
+        },
+        {
+          "label": "Jours courus",
+          "value": "90 / 365 (ACT/365)"
+        },
+        {
+          "label": "Taux nominal",
+          "value": "6,00 % semi-annuel (m = 2)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Prix pied de coupon",
+          "detail": "Somme des trois flux actualisés à 5 %.",
+          "latex": "P = \\frac{4}{1{,}05} + \\frac{4}{1{,}05^2} + \\frac{104}{1{,}05^3} = 97{,}28\\text{ EUR}"
+        },
+        {
+          "title": "Coupon couru et prix plein",
+          "detail": "Fraction de coupon courue ajoutée au pied de coupon.",
+          "latex": "\\text{AI} = 4 \\times \\frac{90}{365} = 0{,}99\\text{ EUR},\\quad P_{\\text{plein}} = 97{,}28 + 0{,}99 = 98{,}26\\text{ EUR}"
+        },
+        {
+          "title": "Conversions de 6 % semi-annuel",
+          "detail": "Passage au taux effectif annuel puis au taux continu.",
+          "latex": "y_{\\text{eff}} = (1{,}03)^2 - 1 = 6{,}09\\,\\%,\\quad y_c = \\ln(1{,}0609) = 5{,}91\\,\\%"
+        }
+      ],
+      "answer": "P = 97,28 € ; coupon couru = 0,99 € ; prix plein = 98,26 € ; y_eff = 6,09 % ; y_c = 5,91 %.",
+      "trap": "Ne pas confondre le prix coté (pied de coupon) avec le montant décaissé par l'acheteur (prix plein), ni additionner 3 % + 3 % sans capitalisation."
+    },
+    {
+      "id": "quant-m06-calc2",
+      "category": "Courbe des taux",
+      "title": "Bootstrapping zéro-coupon et taux forward",
+      "prompt": "Trois obligations fictives au pair à coupons annuels affichent 3,0 % (1 an), 3,5 % (2 ans) et 4,0 % (3 ans). Extrais les facteurs d'actualisation, les taux spot et les taux forward annuels f(1, 2) et f(2, 3).",
+      "inputs": [
+        {
+          "label": "Obligations au pair",
+          "value": "c₁ = 3,0 %, c₂ = 3,5 %, c₃ = 4,0 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Maturité 1 an",
+          "detail": "Premier facteur d'actualisation direct.",
+          "latex": "P(0,1) = \\frac{1}{1{,}03} = 0{,}9709,\\quad z(1) = 3{,}00\\,\\%"
+        },
+        {
+          "title": "Maturité 2 ans et forward f(1, 2)",
+          "detail": "Bootstrapping du facteur 2 ans puis ratio P(0,1)/P(0,2).",
+          "latex": "P(0,2) = \\frac{1 - 0{,}035 \\times 0{,}9709}{1{,}035} = 0{,}9334,\\quad z(2) = 3{,}51\\,\\%,\\quad f(1,2) = 4{,}02\\,\\%"
+        },
+        {
+          "title": "Maturité 3 ans et forward f(2, 3)",
+          "detail": "Bootstrapping du facteur 3 ans puis ratio P(0,2)/P(0,3).",
+          "latex": "P(0,3) = \\frac{1 - 0{,}04(0{,}9709 + 0{,}9334)}{1{,}04} = 0{,}8883,\\quad z(3) = 4{,}03\\,\\%,\\quad f(2,3) = 5{,}07\\,\\%"
+        }
+      ],
+      "answer": "z = (3,00 % ; 3,51 % ; 4,03 %) ; f(1, 2) = 4,02 % ; f(2, 3) = 5,07 %.",
+      "trap": "Utiliser le taux au pair 2 ans (3,50 %) comme taux spot 2 ans : l'écart reste petit ici mais grandit dès que la pente se raidit."
+    },
+    {
+      "id": "quant-m06-calc3",
+      "category": "Sensibilité",
+      "title": "Duration, DV01, convexité et choc de +100 pb",
+      "prompt": "Une obligation fictive 10 ans au pair (nominal 100 €, coupon annuel 5 %, YTM = 5 %) a D_Mac = 8,108 ans et C = 75,00. Calcule D_mod, le DV01 pour 100 € de nominal, et estime ΔP/P pour +100 pb à l'ordre 1 puis à l'ordre 2.",
+      "inputs": [
+        {
+          "label": "Obligation",
+          "value": "P = 100 €, y = 5 %, D_Mac = 8,108 ans, C = 75,00"
+        },
+        {
+          "label": "Choc de taux",
+          "value": "Δy = +100 pb (+0,01)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Duration modifiée et DV01",
+          "detail": "Division par (1 + y) puis multiplication par P × 10⁻⁴.",
+          "latex": "D_{\\text{mod}} = \\frac{8{,}1078}{1{,}05} = 7{,}722,\\quad \\text{DV01} = 100 \\times 7{,}722 \\times 10^{-4} = 0{,}0772\\text{ EUR}"
+        },
+        {
+          "title": "Approximation linéaire (ordre 1)",
+          "detail": "Produit −D_mod × Δy.",
+          "latex": "\\left(\\frac{\\Delta P}{P}\\right)_1 = -7{,}722 \\times 0{,}01 = -7{,}72\\,\\%"
+        },
+        {
+          "title": "Approximation quadratique (ordre 2)",
+          "detail": "Ajout du terme de convexité +(1/2) C (Δy)².",
+          "latex": "\\left(\\frac{\\Delta P}{P}\\right)_2 = -7{,}722\\,\\% + \\frac{1}{2}(75{,}00)(0{,}01)^2 = -7{,}35\\,\\%\\quad (\\text{exact : }-7{,}36\\,\\%)"
+        }
+      ],
+      "answer": "D_mod = 7,72 ; DV01 = 0,0772 € ; ordre 1 = −7,72 % ; ordre 2 = −7,35 % (exact −7,36 %).",
+      "trap": "Oublier le facteur 1/2 devant C (Δy)² ou entrer Δy = 1 au lieu de 0,01."
+    },
+    {
+      "id": "quant-m06-calc4",
+      "category": "Immunisation",
+      "title": "Immunisation d'un passif unique (Redington)",
+      "prompt": "Un passif zéro-coupon fictif de 1 000 € échoit dans 5 ans (courbe plate à y = 4 %). Calcule sa valeur actuelle, les poids w₁ et w₂ de deux zéro-coupons (2 ans et 10 ans) qui l'immunisent, et vérifie la condition de convexité.",
+      "inputs": [
+        {
+          "label": "Passif",
+          "value": "1 000 € à T = 5 ans, y = 4 %"
+        },
+        {
+          "label": "Actifs disponibles",
+          "value": "ZC 2 ans et ZC 10 ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Valeur actuelle du passif",
+          "detail": "Actualisation à 4 % sur 5 ans.",
+          "latex": "V_L = \\frac{1\\,000}{1{,}04^5} = 821{,}93\\text{ EUR}"
+        },
+        {
+          "title": "Poids immunisant la duration",
+          "detail": "Égalité 2 w₁ + 10(1 − w₁) = 5.",
+          "latex": "w_1 = \\frac{5}{8} = 62{,}5\\,\\%\\ (2\\text{ ans}),\\qquad w_2 = \\frac{3}{8} = 37{,}5\\,\\%\\ (10\\text{ ans})"
+        },
+        {
+          "title": "Comparaison des convexités",
+          "detail": "Convexité discrète d'un zéro-coupon : T(T+1)/(1+y)².",
+          "latex": "C_L = \\frac{5 \\times 6}{1{,}04^2} = 27{,}74 < C_A = \\frac{0{,}625(6) + 0{,}375(110)}{1{,}04^2} = 41{,}61"
+        }
+      ],
+      "answer": "V_L = 821,93 € ; w₁ = 62,5 % (2 ans), w₂ = 37,5 % (10 ans) ; C_A = 41,61 > C_L = 27,74.",
+      "trap": "Oublier de diviser par (1 + y)² dans la convexité discrète ou confondre poids en valeur de marché et poids en nominal."
+    },
+    {
+      "id": "quant-m06-calc5",
+      "category": "Swaps et FRA",
+      "title": "Valorisation d'un swap de taux (IRS) et d'un FRA",
+      "prompt": "À partir des facteurs d'actualisation P(0,1) = 0,970874, P(0,2) = 0,933352 et P(0,3) = 0,888299 (f(1,2) = 4,0201 %), calcule le taux de swap 3 ans au pair S₃, la valeur d'un swap receveur fixe à 4,50 % (N = 10 M€) et celle d'un FRA 1×2 emprunteur à 3,80 % (N = 10 M€).",
+      "inputs": [
+        {
+          "label": "Facteurs P(0, T)",
+          "value": "0,970874 ; 0,933352 ; 0,888299 (somme = 2,792525)"
+        },
+        {
+          "label": "Nominal",
+          "value": "N = 10 M€, δ = 1 an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Taux de swap 3 ans au pair",
+          "detail": "Rapport (1 − P(0,3)) / Σ P(0,i).",
+          "latex": "S_3 = \\frac{1 - 0{,}888299}{2{,}792525} = 4{,}00\\,\\%"
+        },
+        {
+          "title": "Valeur du swap receveur fixe à 4,50 %",
+          "detail": "Différentiel (K − S₃) multiplié par l'annuité et le nominal.",
+          "latex": "V_{\\text{rec}} = 10\\,000\\,000 \\times (0{,}045 - 0{,}040) \\times 2{,}792525 = +139\\,626\\text{ EUR}"
+        },
+        {
+          "title": "Valeur du FRA 1×2 emprunteur à 3,80 %",
+          "detail": "Différentiel (f(1,2) − K) actualisé par P(0,2).",
+          "latex": "V_{\\text{FRA}} = 10\\,000\\,000 \\times (0{,}040201 - 0{,}0380) \\times 0{,}933352 = +20\\,543\\text{ EUR}"
+        }
+      ],
+      "answer": "S₃ = 4,00 % ; V_swap = +139 626 € ; V_FRA = +20 543 €.",
+      "trap": "Inverser le signe du swap (un receveur fixe gagne si K > S₃) ou actualiser le FRA par P(0,1) au lieu de P(0,2)."
+    },
+    {
+      "id": "quant-m06-calc6",
+      "category": "Modèles de taux et crédit",
+      "title": "Vasicek, intensité de défaut et modèle de Merton",
+      "prompt": "Calcule la demi-vie et R∞ dans Vasicek (r₀ = 2 %, θ = 4,5 %, κ = 0,40, σ = 1,5 %), le spread approché et Q(5 ans) pour λ = 2 %, R = 40 %, puis E₀, B₀ et PD_Q dans Merton (V₀ = 100, D = 80, T = 1 an, r = 3 %, σ_V = 25 %).",
+      "inputs": [
+        {
+          "label": "Vasicek",
+          "value": "r₀ = 2 %, θ = 4,5 %, κ = 0,40, σ = 1,5 %"
+        },
+        {
+          "label": "Intensité",
+          "value": "λ = 2 %, R = 40 %"
+        },
+        {
+          "label": "Merton",
+          "value": "V₀ = 100, D = 80, T = 1, r = 3 %, σ_V = 25 % (Φ(1,1376) = 0,8724, Φ(0,8876) = 0,8126)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Vasicek : demi-vie et asymptote",
+          "detail": "ln(2)/κ et θ − σ²/(2κ²).",
+          "latex": "t_{1/2} = \\frac{\\ln 2}{0{,}40} = 1{,}73\\text{ ans},\\quad R_\\infty = 0{,}045 - \\frac{0{,}015^2}{2(0{,}40)^2} = 4{,}43\\,\\%"
+        },
+        {
+          "title": "Forme réduite : spread et survie à 5 ans",
+          "detail": "Triangle de crédit λ(1 − R) et survie exp(−5λ).",
+          "latex": "s \\approx 0{,}02 \\times 0{,}60 = 120\\text{ pb},\\quad Q(5) = e^{-0{,}10} = 90{,}48\\,\\%"
+        },
+        {
+          "title": "Modèle de Merton",
+          "detail": "Call sur V pour les capitaux propres, solde pour la dette, Φ(−d₂) pour PD_Q.",
+          "latex": "E_0 = 100(0{,}8724) - 80 e^{-0{,}03}(0{,}8126) = 24{,}15,\\quad B_0 = 75{,}85,\\quad PD_{\\mathbb Q} = 18{,}74\\,\\%"
+        }
+      ],
+      "answer": "Demi-vie = 1,73 ans, R∞ = 4,43 % ; s ≈ 120 pb, Q(5) = 90,48 % ; E₀ = 24,15, B₀ = 75,85, PD_Q = 18,74 %.",
+      "trap": "Oublier d'actualiser D par exp(−rT) dans Merton ou confondre Φ(d₂) (survie) et Φ(−d₂) (défaut)."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-prix-oblig",
+      "name": "Prix d'une obligation à taux fixe",
+      "tag": "Obligations",
+      "summary": "Actualisation des flux futurs au taux actuariel périodique.",
+      "latex": "P = \\sum_{k=1}^{mT} \\frac{CF_k}{(1 + y/m)^k}",
+      "vars": [
+        {
+          "sym": "CF_k",
+          "desc": "Flux versé à la période k (coupon, puis coupon + nominal)"
+        },
+        {
+          "sym": "y",
+          "desc": "Taux actuariel annuel (YTM)"
+        },
+        {
+          "sym": "m",
+          "desc": "Nombre de paiements par an"
+        }
+      ],
+      "assumptions": [
+        "Flux fixes certains (hors défaut), taux actuariel constant sur toutes les échéances."
+      ],
+      "example": {
+        "given": "Nominal 100 €, coupon annuel 4 %, T = 3 ans, y = 5 %.",
+        "calcLatex": "P = \\frac{4}{1{,}05} + \\frac{4}{1{,}05^2} + \\frac{104}{1{,}05^3}",
+        "result": "P = 97,28 €"
+      },
+      "pitfall": "Entre deux dates de coupon, le prix plein inclut le coupon couru alors que le marché cote le pied de coupon.",
+      "qcmIds": [
+        "quant-m06-q01",
+        "quant-m06-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-conv-taux",
+      "name": "Conversion de conventions de taux",
+      "tag": "Obligations",
+      "summary": "Équivalence entre taux nominal périodique, effectif annuel et continu.",
+      "latex": "1 + y_{\\text{eff}} = \\left(1 + \\frac{y_m}{m}\\right)^m = e^{y_c}",
+      "vars": [
+        {
+          "sym": "y_m",
+          "desc": "Taux nominal capitalisé m fois par an"
+        },
+        {
+          "sym": "y_{\\text{eff}}",
+          "desc": "Taux effectif annuel"
+        },
+        {
+          "sym": "y_c",
+          "desc": "Taux composé en continu"
+        }
+      ],
+      "assumptions": [
+        "Même horizon annuel et même convention de base de jours."
+      ],
+      "example": {
+        "given": "y_2 = 6,00 % (semi-annuel).",
+        "calcLatex": "y_{\\text{eff}} = (1{,}03)^2 - 1,\\quad y_c = \\ln(1{,}0609)",
+        "result": "y_eff = 6,09 %, y_c = 5,91 %"
+      },
+      "pitfall": "Comparer directement un taux semi-annuel (US) et un taux annuel (euro) sans conversion fausse l'écart de rendement.",
+      "qcmIds": [
+        "quant-m06-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-bootstrap-courbe",
+      "name": "Bootstrapping d'un facteur d'actualisation au pair",
+      "tag": "Courbe des taux",
+      "summary": "Extraction récursive des facteurs zéro-coupon à partir des obligations au pair.",
+      "latex": "P(0, T) = \\frac{1 - c_T \\sum_{i=1}^{T-1} P(0, i)}{1 + c_T}",
+      "vars": [
+        {
+          "sym": "P(0, T)",
+          "desc": "Facteur d'actualisation à maturité T"
+        },
+        {
+          "sym": "c_T",
+          "desc": "Taux de coupon annuel de l'obligation au pair de maturité T"
+        }
+      ],
+      "assumptions": [
+        "Obligations au pair à paiements annuels réguliers, sans risque de crédit ni biais fiscal."
+      ],
+      "example": {
+        "given": "c_1 = 3,0 %, c_2 = 3,5 % (P(0,1) = 0,9709).",
+        "calcLatex": "P(0,2) = \\frac{1 - 0{,}035 \\times 0{,}9709}{1{,}035}",
+        "result": "P(0,2) = 0,9334 (z_2 = 3,51 %)"
+      },
+      "pitfall": "Les petites erreurs sur les facteurs courts se propagent récursivement aux facteurs longs.",
+      "qcmIds": [
+        "quant-m06-q04",
+        "quant-m06-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-forward",
+      "name": "Taux forward implicite (discret et continu)",
+      "tag": "Courbe des taux",
+      "summary": "Taux marginal implicite garanti aujourd'hui entre deux dates futures.",
+      "latex": "1 + f(t_1, t_2) = \\left(\\frac{P(0, t_1)}{P(0, t_2)}\\right)^{\\frac{1}{t_2 - t_1}}, \\qquad f(0, T) = z_c(T) + T\\,z_c'(T)",
+      "vars": [
+        {
+          "sym": "f(t_1, t_2)",
+          "desc": "Taux forward annuel implicite entre t1 et t2"
+        },
+        {
+          "sym": "z_c(T)",
+          "desc": "Taux spot continu (−ln P(0, T) / T)"
+        }
+      ],
+      "assumptions": [
+        "Absence d'arbitrage et liquidité des zéro-coupons aux dates t1 et t2."
+      ],
+      "example": {
+        "given": "P(0,1) = 0,9709, P(0,2) = 0,9334.",
+        "calcLatex": "f(1,2) = \\frac{0{,}9709}{0{,}9334} - 1",
+        "result": "f(1,2) = 4,02 %"
+      },
+      "pitfall": "Un taux forward n'est pas l'espérance historique du taux futur : il incorpore la prime de terme et la convexité.",
+      "qcmIds": [
+        "quant-m06-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-dmac-dmod",
+      "name": "Duration de Macaulay et duration modifiée",
+      "tag": "Sensibilité",
+      "summary": "Centre de gravité temporel des flux et sensibilité relative au taux.",
+      "latex": "D_{\\text{Mac}} = \\frac{1}{P}\\sum_{k=1}^{mT} t_k\\frac{CF_k}{(1+y/m)^k}, \\qquad D_{\\text{mod}} = \\frac{D_{\\text{Mac}}}{1 + y/m}",
+      "vars": [
+        {
+          "sym": "D_{\\text{Mac}}",
+          "desc": "Duration de Macaulay en années"
+        },
+        {
+          "sym": "D_{\\text{mod}}",
+          "desc": "Sensibilité relative au taux actuariel (−P'/P)"
+        }
+      ],
+      "assumptions": [
+        "Flux indépendants des taux (sans option intégrée) et choc parallèle infinitésimal."
+      ],
+      "example": {
+        "given": "Obligation 3 ans 4 %, y = 5 % (D_Mac = 2,884 ans).",
+        "calcLatex": "D_{\\text{mod}} = \\frac{2{,}8844}{1{,}05}",
+        "result": "D_mod = 2,75"
+      },
+      "pitfall": "Oublier de diviser par (1 + y/m) en capitalisation discrète, ou appliquer la formule analytique à une obligation callable.",
+      "qcmIds": [
+        "quant-m06-q07",
+        "quant-m06-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-dv01",
+      "name": "DV01 (sensibilité en euros pour 1 pb)",
+      "tag": "Sensibilité",
+      "summary": "Variation absolue de valeur pour un choc parallèle de 1 point de base.",
+      "latex": "\\text{DV01} = P \\times D_{\\text{mod}} \\times 10^{-4}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Valeur de marché pleine de la position"
+        },
+        {
+          "sym": "D_{\\text{mod}}",
+          "desc": "Duration modifiée"
+        }
+      ],
+      "assumptions": [
+        "Choc parallèle de 1 point de base (0,01 %) ; additif sur un portefeuille."
+      ],
+      "example": {
+        "given": "P = 97,28 €, D_mod = 2,747.",
+        "calcLatex": "\\text{DV01} = 97{,}28 \\times 2{,}747 \\times 10^{-4}",
+        "result": "DV01 = 0,0267 € par 100 € de nominal"
+      },
+      "pitfall": "Calculer le DV01 sur le seul pied de coupon au lieu de la valeur de marché pleine totale.",
+      "qcmIds": [
+        "quant-m06-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-convexite",
+      "name": "Convexité et développement de Taylor d'ordre 2",
+      "tag": "Sensibilité",
+      "summary": "Correction de courbure pour les chocs de taux non infinitésimaux.",
+      "latex": "\\frac{\\Delta P}{P} \\approx -D_{\\text{mod}}\\,\\Delta y + \\frac{1}{2}\\,C\\,(\\Delta y)^2",
+      "vars": [
+        {
+          "sym": "C",
+          "desc": "Convexité (P''/P)"
+        },
+        {
+          "sym": "\\Delta y",
+          "desc": "Variation du taux actuariel (en décimal, ex. 0,01 pour +100 pb)"
+        }
+      ],
+      "assumptions": [
+        "Obligation sans option, choc parallèle modéré."
+      ],
+      "example": {
+        "given": "D_mod = 7,722, C = 75,00, Δy = +100 pb (+0,01).",
+        "calcLatex": "\\frac{\\Delta P}{P} \\approx -7{,}722(0{,}01) + \\frac{1}{2}(75{,}00)(0{,}01)^2",
+        "result": "ΔP/P ≈ −7,35 % (exact : −7,36 %)"
+      },
+      "pitfall": "Sur une obligation callable ou un MBS, la convexité peut devenir négative lorsque les taux baissent près du seuil de rappel.",
+      "qcmIds": [
+        "quant-m06-q10",
+        "quant-m06-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-redington",
+      "name": "Conditions d'immunisation de Redington",
+      "tag": "Immunisation",
+      "summary": "Conditions d'immunisation d'un passif unique contre un petit choc parallèle.",
+      "latex": "V_A = V_L, \\qquad D_A = D_L, \\qquad C_A > C_L",
+      "vars": [
+        {
+          "sym": "V_A, V_L",
+          "desc": "Valeurs présentes de l'actif et du passif"
+        },
+        {
+          "sym": "D_A, C_A",
+          "desc": "Duration et convexité du portefeuille d'actifs"
+        }
+      ],
+      "assumptions": [
+        "Choc parallèle unique et modéré sur la courbe des taux ; rééquilibrage ultérieur nécessaire."
+      ],
+      "example": {
+        "given": "Passif 5 ans (y = 4 %), ZC 2 ans et ZC 10 ans.",
+        "calcLatex": "w_1 = 62{,}5\\,\\%,\\quad w_2 = 37{,}5\\,\\%,\\quad C_A = 41{,}61 > C_L = 27{,}74",
+        "result": "Surplus positif pour ±100 pb"
+      },
+      "pitfall": "Ne protège pas contre une déformation non parallèle (pente ou courbure) : un barbell peut perdre face à un bullet en cas de pentification.",
+      "qcmIds": [
+        "quant-m06-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-krd",
+      "name": "Key Rate Duration (KRD)",
+      "tag": "Immunisation",
+      "summary": "Sensibilité locale à chaque maturité clé de la courbe des taux.",
+      "latex": "\\text{KRD}_k = -\\frac{1}{P}\\frac{\\partial P}{\\partial z(T_k)}, \\qquad \\sum_{k=1}^K \\text{KRD}_k = D_{\\text{eff}}",
+      "vars": [
+        {
+          "sym": "z(T_k)",
+          "desc": "Taux zéro-coupon au point clé T_k"
+        },
+        {
+          "sym": "D_{\\text{eff}}",
+          "desc": "Duration effective parallèle"
+        }
+      ],
+      "assumptions": [
+        "Déformation locale triangulaire autour de chaque point clé T_k, dont la somme reconstitue un choc parallèle."
+      ],
+      "example": {
+        "given": "Portefeuille 50 % ZC 2A + 50 % ZC 8A (y = 4,5 %).",
+        "calcLatex": "\\text{KRD}_2 = 0{,}96,\\quad \\text{KRD}_8 = 3{,}83,\\quad \\text{somme} = 4{,}78",
+        "result": "Somme = D_mod = 4,78"
+      },
+      "pitfall": "Deux portefeuilles de même duration globale mais de profils KRD différents n'ont pas le même risque de pente.",
+      "qcmIds": [
+        "quant-m06-q13",
+        "quant-m06-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-swap-par",
+      "name": "Taux de swap au pair (IRS monocourbe)",
+      "tag": "Swaps et FRA",
+      "summary": "Taux fixe qui annule la valeur initiale d'un swap vanille.",
+      "latex": "S_n = \\frac{1 - P(0, T_n)}{\\sum_{i=1}^n \\delta_i P(0, T_i)}",
+      "vars": [
+        {
+          "sym": "S_n",
+          "desc": "Taux fixe qui annule la valeur initiale du swap"
+        },
+        {
+          "sym": "\\delta_i",
+          "desc": "Fraction d'année de la période i"
+        }
+      ],
+      "assumptions": [
+        "Cadre monocourbe sans risque de contrepartie ; dates de paiement fixes et flottantes alignées."
+      ],
+      "example": {
+        "given": "P(0,1) = 0,9709, P(0,2) = 0,9334, P(0,3) = 0,8883, δ_i = 1.",
+        "calcLatex": "S_3 = \\frac{1 - 0{,}8883}{0{,}9709 + 0{,}9334 + 0{,}8883}",
+        "result": "S_3 = 4,00 %"
+      },
+      "pitfall": "En cadre multicourbe (post-2008), les taux forward Euribor ne sont plus tirés de la courbe OIS d'actualisation.",
+      "qcmIds": [
+        "quant-m06-q15",
+        "quant-m06-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-fra",
+      "name": "Valorisation d'un FRA (emprunteur)",
+      "tag": "Swaps et FRA",
+      "summary": "Valeur présente d'un accord de taux futur pour la contrepartie emprunteuse.",
+      "latex": "V_{\\text{FRA}} = N\\,\\delta\\,\\big(f(t_1, t_2) - K\\big)\\,P(0, t_2)",
+      "vars": [
+        {
+          "sym": "K",
+          "desc": "Taux fixe garanti par le contrat FRA"
+        },
+        {
+          "sym": "f(t_1, t_2)",
+          "desc": "Taux forward de marché sur [t1, t2]"
+        }
+      ],
+      "assumptions": [
+        "Cadre monocourbe ; f(t1, t2) est le taux forward linéaire (simple) (P(0,t1)/P(0,t2) − 1)/δ sur [t1, t2]."
+      ],
+      "example": {
+        "given": "N = 10 M€, δ = 1, K = 3,80 %, f(1,2) = 4,0201 %, P(0,2) = 0,933352.",
+        "calcLatex": "V_{\\text{FRA}} = 10^7 (0{,}040201 - 0{,}0380)(0{,}933352)",
+        "result": "V_FRA = +20 543 €"
+      },
+      "pitfall": "Actualiser le différentiel de taux avec P(0, t1) au lieu de P(0, t2) surestime la valeur présente du FRA.",
+      "qcmIds": [
+        "quant-m06-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-vasicek",
+      "name": "Prix zéro-coupon et asymptote dans Vasicek",
+      "tag": "Modèles de taux",
+      "summary": "Structure par terme affine gaussienne à retour à la moyenne.",
+      "latex": "P(t, T) = A(\\tau)e^{-B(\\tau)r_t}, \\quad B(\\tau) = \\frac{1 - e^{-\\kappa\\tau}}{\\kappa}, \\quad R_\\infty = \\theta - \\frac{\\sigma^2}{2\\kappa^2}",
+      "vars": [
+        {
+          "sym": "\\kappa, \\theta, \\sigma",
+          "desc": "Vitesse de rappel, niveau long terme et volatilité de r_t"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Maturité résiduelle T − t"
+        }
+      ],
+      "assumptions": [
+        "Dynamique risque-neutre gaussienne à paramètres constants."
+      ],
+      "example": {
+        "given": "r_0 = 2 %, θ = 4,5 %, κ = 0,40, σ = 1,5 %.",
+        "calcLatex": "R_\\infty = 0{,}045 - \\frac{0{,}015^2}{2(0{,}40)^2} = 4{,}43\\,\\%",
+        "result": "R_∞ = 4,43 %, R(0,10) = 3,84 %"
+      },
+      "pitfall": "Vasicek autorise des taux négatifs et ne recale pas exactement la courbe initiale sans fonction θ(t) (Hull-White).",
+      "qcmIds": [
+        "quant-m06-q18",
+        "quant-m06-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-cir-feller",
+      "name": "Dynamique CIR et condition de Feller",
+      "tag": "Modèles de taux",
+      "summary": "Modèle de taux court positif à volatilité proportionnelle à √r_t.",
+      "latex": "dr_t = \\kappa(\\theta - r_t)\\,dt + \\sigma\\sqrt{r_t}\\,dW_t^{\\mathbb Q}, \\qquad 2\\kappa\\theta \\ge \\sigma^2",
+      "vars": [
+        {
+          "sym": "r_t",
+          "desc": "Taux court instantané (positif si r_0 > 0)"
+        },
+        {
+          "sym": "\\sigma\\sqrt{r_t}",
+          "desc": "Volatilité proportionnelle à la racine du taux"
+        }
+      ],
+      "assumptions": [
+        "Paramètres strictement positifs, r_0 > 0."
+      ],
+      "example": {
+        "given": "κ = 0,40, θ = 4,5 %, σ = 8 %.",
+        "calcLatex": "2\\kappa\\theta = 0{,}0360 > \\sigma^2 = 0{,}0064",
+        "result": "Condition de Feller vérifiée"
+      },
+      "pitfall": "Si 2κθ < σ², le processus peut atteindre zéro (barrière réfléchissante) bien qu'il reste positif ou nul.",
+      "qcmIds": [
+        "quant-m06-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-merton",
+      "name": "Modèle structurel de Merton (1974)",
+      "tag": "Risque de crédit",
+      "summary": "Valorisation optionnelle des capitaux propres et de la dette risquée.",
+      "latex": "E_0 = V_0\\Phi(d_1) - De^{-rT}\\Phi(d_2), \\quad d_{1,2} = \\frac{\\ln(V_0/D) + (r \\pm \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}, \\quad PD_{\\mathbb Q} = \\Phi(-d_2)",
+      "vars": [
+        {
+          "sym": "V_0, \\sigma_V",
+          "desc": "Valeur et volatilité de l'actif économique de l'entreprise"
+        },
+        {
+          "sym": "D",
+          "desc": "Nominal de la dette zéro-coupon d'échéance T"
+        }
+      ],
+      "assumptions": [
+        "Actif log-normal sans sauts, dette unique zéro-coupon, défaut uniquement à T."
+      ],
+      "example": {
+        "given": "V_0 = 100, D = 80, T = 1 an, r = 3 %, σ_V = 25 %.",
+        "calcLatex": "d_1 = 1{,}1376,\\quad d_2 = 0{,}8876,\\quad E_0 = 24{,}15",
+        "result": "E_0 = 24,15, B_0 = 75,85, PD_Q = 18,74 %"
+      },
+      "pitfall": "Sous-estime les spreads courts faute de sauts et suppose V_0 et σ_V observables (en pratique inversés à partir de E_0 et σ_E).",
+      "qcmIds": [
+        "quant-m06-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-cds-triangle",
+      "name": "Spread CDS et triangle de crédit",
+      "tag": "Risque de crédit",
+      "summary": "Égalité entre jambe de protection et jambe de prime, approximation λ(1 − R).",
+      "latex": "s_{\\text{CDS}} = \\frac{(1 - R)\\sum P(0, T_i)(Q(T_{i-1}) - Q(T_i))}{\\sum \\delta_i P(0, T_i) Q(T_i)} \\approx \\lambda\\,(1 - R)",
+      "vars": [
+        {
+          "sym": "\\lambda",
+          "desc": "Intensité (taux de hasard) risque-neutre de défaut"
+        },
+        {
+          "sym": "R",
+          "desc": "Taux de recouvrement en cas de défaut (LGD = 1 − R)"
+        }
+      ],
+      "assumptions": [
+        "Intensité constante en temps continu pour l'égalité exacte s = λ(1 − R) ; indépendance taux-crédit."
+      ],
+      "example": {
+        "given": "r = 3 %, λ = 2 %, R = 40 %, maturité 5 ans.",
+        "calcLatex": "s_{\\text{CDS}} = \\frac{0{,}05229}{4{,}3143} = 121{,}2\\text{ pb}",
+        "result": "s_CDS = 121,2 pb (triangle : 120,0 pb)"
+      },
+      "pitfall": "Ne pas confondre l'intensité risque-neutre λ tirée du marché avec la fréquence historique de défaut.",
+      "qcmIds": [
+        "quant-m06-q21",
+        "quant-m06-q23",
+        "quant-m06-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m06-q01",
+      "num": false,
+      "topicSub": "Obligations",
+      "q": "Une obligation à taux fixe de nominal 100 paie un coupon annuel de 6 % et cote 104,50 (au-dessus du pair). Que peut-on dire de son taux actuariel (YTM) ?",
+      "o": [
+        "Il est strictement supérieur à 6 %",
+        "Il est exactement égal à 6 %",
+        "Il est strictement inférieur à 6 %",
+        "Il dépend de la base de calcul de jours uniquement"
+      ],
+      "a": 2,
+      "e": "Une obligation cote au-dessus du pair si et seulement si son coupon (6 %) est supérieur au taux actuariel exigé par le marché.",
+      "oe": [
+        "Si le YTM dépassait 6 %, l'obligation décoterait sous 100.",
+        "Un YTM égal au coupon donne exactement un prix au pair (100) à date de coupon.",
+        "",
+        "La base de jours ajuste le coupon couru, pas le signe de l'écart entre YTM et coupon."
+      ]
+    },
+    {
+      "id": "quant-m06-q02",
+      "num": false,
+      "topicSub": "Obligations",
+      "q": "Entre deux dates de versement de coupon, quel prix l'acheteur d'une obligation paie-t-il effectivement au vendeur ?",
+      "o": [
+        "Le prix pied de coupon (clean price) uniquement",
+        "Le prix plein (dirty price), égal au pied de coupon augmenté du coupon couru",
+        "Le prix pied de coupon diminué du coupon couru",
+        "Le nominal augmenté du taux actuariel"
+      ],
+      "a": 1,
+      "e": "Les écrans cotent le pied de coupon pour éviter le saut mécanique à la date de détachement, mais le règlement se fait au prix plein (pied de coupon + coupon couru).",
+      "oe": [
+        "Le vendeur a droit à la fraction de coupon courue depuis le dernier paiement.",
+        "",
+        "On ajoute le coupon couru au pied de coupon, on ne le retranche pas.",
+        "Le prix dépend de l'actualisation de tous les flux, pas seulement du nominal."
+      ]
+    },
+    {
+      "id": "quant-m06-q03",
+      "num": true,
+      "topicSub": "Obligations",
+      "q": "Quel est le taux effectif annuel équivalent à un taux nominal de 6,00 % capitalisé semi-annuellement ?",
+      "o": [
+        "5,91 %",
+        "6,00 %",
+        "6,09 %",
+        "6,18 %"
+      ],
+      "a": 2,
+      "e": "(1 + 0,06/2)² − 1 = 1,03² − 1 = 6,09 %.",
+      "oe": [
+        "5,91 % correspond au taux continu ln(1,0609), pas au taux effectif annuel.",
+        "6,00 % oublie la capitalisation des intérêts du premier semestre.",
+        "",
+        "6,18 % surestime la capitalisation semi-annuelle."
+      ]
+    },
+    {
+      "id": "quant-m06-q04",
+      "num": true,
+      "topicSub": "Courbe des taux",
+      "q": "Les facteurs d'actualisation à 1 an et 2 ans valent P(0,1) = 0,9709 et P(0,2) = 0,9334. Quel est approximativement le taux forward annuel f(1, 2) ?",
+      "o": [
+        "3,00 %",
+        "3,51 %",
+        "4,02 %",
+        "5,07 %"
+      ],
+      "a": 2,
+      "e": "f(1, 2) = P(0, 1) / P(0, 2) − 1 = 0,9709 / 0,9334 − 1 ≈ 4,02 %.",
+      "oe": [
+        "3,00 % est le taux spot 1 an z(1).",
+        "3,51 % est le taux spot 2 ans z(2).",
+        "",
+        "5,07 % correspond au forward de l'année suivante f(2, 3) dans l'exemple du cours."
+      ]
+    },
+    {
+      "id": "quant-m06-q05",
+      "num": false,
+      "topicSub": "Courbe des taux",
+      "q": "Lorsque la courbe des taux zéro-coupon est inversée (strictement décroissante avec T), comment se situe le taux forward instantané f(0, T) par rapport au taux spot z(T) ?",
+      "o": [
+        "Strictement au-dessus de z(T)",
+        "Strictement en dessous de z(T)",
+        "Toujours positif et égal à z(T)",
+        "Indépendant de la pente z'(T)"
+      ],
+      "a": 1,
+      "e": "Par f(0, T) = z(T) + T z'(T), si z'(T) < 0 alors f(0, T) < z(T).",
+      "oe": [
+        "C'est le cas d'une courbe croissante, pas inversée.",
+        "",
+        "Le forward n'égale le spot que si la courbe est localement plate (z'(T) = 0).",
+        "Le terme T z'(T) montre au contraire une forte dépendance à la pente."
+      ]
+    },
+    {
+      "id": "quant-m06-q06",
+      "num": false,
+      "topicSub": "Courbe des taux",
+      "q": "Sur une courbe zéro-coupon strictement croissante, comment se compare le taux au pair 3 ans c₃ au taux spot 3 ans z(3) ?",
+      "o": [
+        "c₃ est légèrement inférieur à z(3)",
+        "c₃ est strictement supérieur à z(3)",
+        "c₃ est toujours égal à z(3)",
+        "c₃ est égal au taux forward f(2, 3)"
+      ],
+      "a": 0,
+      "e": "Le taux au pair est une moyenne pondérée des taux spot de 1, 2 et 3 ans : comme z(1) < z(2) < z(3), les coupons intermédiaires actualisés à des taux plus bas abaissent légèrement c₃ sous z(3) (ex. 4,00 % vs 4,03 %).",
+      "oe": [
+        "",
+        "Cela ne se produit que sur une courbe inversée (décroissante).",
+        "Ils ne coïncident que si la courbe est parfaitement plate.",
+        "Le forward f(2, 3) est au-dessus de z(3), alors que c₃ est en dessous."
+      ]
+    },
+    {
+      "id": "quant-m06-q07",
+      "num": false,
+      "topicSub": "Sensibilité",
+      "q": "Quelle est la duration de Macaulay d'une obligation zéro-coupon de maturité résiduelle 7 ans ?",
+      "o": [
+        "7 / (1 + y) ans",
+        "Exactement 7 ans",
+        "3,5 ans",
+        "Cela dépend du niveau des taux y"
+      ],
+      "a": 1,
+      "e": "Tous les flux d'un zéro-coupon étant concentrés à l'échéance T = 7 ans, leur centre de gravité temporel vaut exactement T = 7 ans (en revanche, sa duration modifiée vaut 7/(1 + y/m)).",
+      "oe": [
+        "7/(1 + y) est la duration modifiée (en capitalisation annuelle), pas la duration de Macaulay.",
+        "",
+        "3,5 ans serait la moitié de la maturité, faux sans coupons intermédiaires.",
+        "La duration de Macaulay d'un zéro-coupon est indépendante de y."
+      ]
+    },
+    {
+      "id": "quant-m06-q08",
+      "num": false,
+      "topicSub": "Sensibilité",
+      "q": "Toutes choses égales par ailleurs (même maturité et même YTM), comment varie la duration d'une obligation à taux fixe lorsque son taux de coupon augmente ?",
+      "o": [
+        "Elle augmente, car les flux totaux sont plus grands",
+        "Elle diminue, car une plus grande part de la valeur est encaissée plus tôt",
+        "Elle reste strictement inchangée",
+        "Elle devient négative"
+      ],
+      "a": 1,
+      "e": "Des coupons plus élevés déplacent le centre de gravité temporel des flux actualisés vers le présent, ce qui réduit la duration.",
+      "oe": [
+        "La duration est une moyenne pondérée des dates : un flux plus tôt réduit la moyenne.",
+        "",
+        "Seul un zéro-coupon a une duration égale à sa maturité.",
+        "La duration d'une obligation classique à flux positifs est toujours positive."
+      ]
+    },
+    {
+      "id": "quant-m06-q09",
+      "num": true,
+      "topicSub": "Sensibilité",
+      "q": "Une position obligataire a une valeur de marché pleine de 5 M€ et une duration modifiée de 6,0. Quel est son DV01 ?",
+      "o": [
+        "300 €",
+        "3 000 €",
+        "30 000 €",
+        "6 000 €"
+      ],
+      "a": 1,
+      "e": "DV01 = P × D_mod × 10⁻⁴ = 5 000 000 × 6,0 × 0,0001 = 3 000 € par point de base.",
+      "oe": [
+        "300 € correspond à une erreur d'un facteur 10 (10⁻⁵ au lieu de 10⁻⁴).",
+        "",
+        "30 000 € correspond à un choc de 10 pb, pas 1 pb.",
+        "6 000 € correspondrait à une valeur de 10 M€."
+      ]
+    },
+    {
+      "id": "quant-m06-q10",
+      "num": true,
+      "topicSub": "Sensibilité",
+      "q": "Une obligation a D_mod = 8,0 et C = 80. Quelle est l'approximation d'ordre 2 de ΔP/P pour une hausse de taux de +100 pb (Δy = +0,01) ?",
+      "o": [
+        "−8,40 %",
+        "−8,00 %",
+        "−7,60 %",
+        "−7,20 %"
+      ],
+      "a": 2,
+      "e": "ΔP/P ≈ −8,0 × 0,01 + 0,5 × 80 × 0,01² = −8,00 % + 0,40 % = −7,60 %.",
+      "oe": [
+        "−8,40 % soustrait le terme de convexité au lieu de l'ajouter.",
+        "−8,00 % est l'approximation linéaire (ordre 1) uniquement.",
+        "",
+        "−7,20 % oublie le facteur 1/2 devant C (Δy)²."
+      ]
+    },
+    {
+      "id": "quant-m06-q11",
+      "num": false,
+      "topicSub": "Sensibilité",
+      "q": "Pourquoi une obligation remboursable par anticipation par l'émetteur (callable) peut-elle afficher une convexité négative quand les taux baissent ?",
+      "o": [
+        "Parce que son coupon devient négatif",
+        "Parce que le prix est plafonné autour du prix de rappel, l'émetteur ayant intérêt à refinancer sa dette moins cher",
+        "Parce que la duration de Macaulay d'une callable est toujours négative",
+        "Parce que le coupon couru est annulé"
+      ],
+      "a": 1,
+      "e": "Quand les taux baissent, l'option de rappel détenue par l'émetteur prend de la valeur et plafonne la hausse du prix de l'obligation, ce qui inverse la courbure (convexité négative).",
+      "oe": [
+        "Le taux de coupon contractuel ne devient pas négatif.",
+        "",
+        "La duration reste positive, mais elle se raccourcit lorsque les taux baissent.",
+        "Le coupon couru reste dû jusqu'à la date de rappel."
+      ]
+    },
+    {
+      "id": "quant-m06-q12",
+      "num": false,
+      "topicSub": "Immunisation",
+      "q": "Dans l'immunisation de Redington d'un passif unique, quelle condition complète V_A = V_L et D_A = D_L pour assurer un surplus positif sous un petit choc parallèle ?",
+      "o": [
+        "C_A = 0",
+        "C_A < C_L",
+        "C_A > C_L",
+        "Une duration modifiée inférieure à 1"
+      ],
+      "a": 2,
+      "e": "Le surplus vérifie S(y₀ + Δy) ≈ (1/2) V_L (C_A − C_L) (Δy)² : il faut donc C_A > C_L pour que la courbure joue en faveur de l'actif.",
+      "oe": [
+        "Une convexité nulle donne C_A − C_L < 0, donc un déficit sous choc.",
+        "Si C_A < C_L, tout choc parallèle crée un déficit (surplus négatif).",
+        "",
+        "La duration doit égaler celle du passif, quelle que soit sa valeur."
+      ]
+    },
+    {
+      "id": "quant-m06-q13",
+      "num": false,
+      "topicSub": "Immunisation",
+      "q": "À quoi est égale la somme des Key Rate Durations (KRD) d'un portefeuille sur l'ensemble des maturités clés de la courbe ?",
+      "o": [
+        "Toujours à 1",
+        "À la convexité totale du portefeuille",
+        "À la duration effective parallèle du portefeuille",
+        "À zéro pour un portefeuille immunisé"
+      ],
+      "a": 2,
+      "e": "Un choc simultané de +1 pb sur tous les points clés équivaut à un choc parallèle de +1 pb : la somme des KRD reproduit donc la duration effective parallèle.",
+      "oe": [
+        "Les KRD mesurent des sensibilités en années, pas des poids qui somment à 1.",
+        "Les KRD sont des dérivées premières, pas secondes.",
+        "",
+        "Un portefeuille immunisé a une somme de KRD égale à la duration du passif (pas zéro)."
+      ]
+    },
+    {
+      "id": "quant-m06-q14",
+      "num": false,
+      "topicSub": "Immunisation",
+      "q": "Selon l'analyse en composantes principales de Litterman et Scheinkman (1991), quels sont les trois facteurs dominants des déformations de la courbe des taux ?",
+      "o": [
+        "Inflation, PIB et taux de chômage",
+        "Niveau, pente et courbure",
+        "Duration, convexité et spread de crédit",
+        "Spot, forward et swap"
+      ],
+      "a": 1,
+      "e": "Trois composantes principales — niveau (translation quasi parallèle), pente (rotation) et courbure (papillon) — expliquent la très grande majorité de la variance des mouvements de courbe.",
+      "oe": [
+        "Ce sont des variables macroéconomiques, pas les composantes statistiques de la courbe.",
+        "",
+        "Ce sont des mesures de sensibilité ou d'écart, pas des facteurs de déformation.",
+        "Ce sont des représentations équivalentes de la courbe."
+      ]
+    },
+    {
+      "id": "quant-m06-q15",
+      "num": false,
+      "topicSub": "Swaps et FRA",
+      "q": "Un investisseur entre dans un swap de taux receveur fixe à K = 4,50 % pour 3 ans. Si la courbe monte ensuite et que le taux de swap 3 ans au pair passe à 5,00 %, que devient la valeur de sa position ?",
+      "o": [
+        "Positive, car le receveur fixe profite de la hausse des taux",
+        "Négative, car il reçoit 4,50 % alors que le marché offre désormais 5,00 %",
+        "Nulle, car un swap vaut toujours zéro",
+        "Égale au nominal du swap"
+      ],
+      "a": 1,
+      "e": "V_rec = N (K − S_n) Σ δ_i P(0, T_i) : quand S_n passe au-dessus de K (5,00 % > 4,50 %), le receveur fixe enregistre une perte (comme le détenteur d'une obligation à taux fixe quand les taux montent).",
+      "oe": [
+        "C'est le payeur fixe qui profite d'une hausse des taux.",
+        "",
+        "Un swap au pair vaut zéro uniquement à l'initiation.",
+        "Un swap n'échange pas le nominal ; sa valeur de marché est bien inférieure au nominal."
+      ]
+    },
+    {
+      "id": "quant-m06-q16",
+      "num": false,
+      "topicSub": "Swaps et FRA",
+      "q": "En cadre monocourbe (actualisation et projection sur la même courbe sans risque), comment se compare le taux de swap au pair S_n au taux de coupon d'une obligation sans risque au pair de même échéancier ?",
+      "o": [
+        "S_n est strictement supérieur au taux au pair obligataire",
+        "S_n est exactement égal au taux au pair obligataire",
+        "S_n est égal au taux spot z(T_n)",
+        "S_n est égal au taux forward final f(T_{n-1}, T_n)"
+      ],
+      "a": 1,
+      "e": "Les deux vérifient la même équation 1 = c Σ δ_i P(0, T_i) + P(0, T_n), donc S_n = (1 − P(0, T_n)) / Σ δ_i P(0, T_i) coïncide exactement avec le taux au pair obligataire.",
+      "oe": [
+        "Il n'y a pas d'écart en cadre monocourbe sans risque de crédit.",
+        "",
+        "S_n n'égale z(T_n) que si la courbe est plate.",
+        "Le taux forward final est différent du taux moyen pondéré S_n."
+      ]
+    },
+    {
+      "id": "quant-m06-q17",
+      "num": true,
+      "topicSub": "Swaps et FRA",
+      "q": "Un FRA 1×2 emprunteur garantit un taux fixe K = 3,80 % sur un nominal de 10 M€. Le taux forward de marché f(1, 2) vaut 4,02 % et P(0, 2) = 0,9334. Quelle est sa valeur actuelle ?",
+      "o": [
+        "Environ −20 500 €",
+        "Environ +20 500 €",
+        "Environ +22 000 €",
+        "Zéro"
+      ],
+      "a": 1,
+      "e": "V_FRA = 10 000 000 × (0,0402 − 0,0380) × 0,9334 ≈ +20 535 € (positif car l'emprunteur s'est bloqué à 3,80 % alors que le marché cote 4,02 %).",
+      "oe": [
+        "Le signe est positif pour l'emprunteur lorsque le taux forward dépasse K.",
+        "",
+        "+22 000 € oublie l'actualisation par P(0, 2).",
+        "Le FRA ne vaut zéro que lorsque K = f(1, 2)."
+      ]
+    },
+    {
+      "id": "quant-m06-q18",
+      "num": true,
+      "topicSub": "Modèles de taux",
+      "q": "Dans le modèle de Vasicek dr_t = κ(θ − r_t)dt + σ dW_t, quelle est la demi-vie d'un écart initial entre r₀ et θ lorsque κ = 0,40 an⁻¹ ?",
+      "o": [
+        "0,40 an",
+        "1,73 an",
+        "2,50 ans",
+        "4,50 ans"
+      ],
+      "a": 1,
+      "e": "L'espérance de l'écart décroît en e^(−κt) ; la demi-vie vaut ln(2)/κ = 0,6931 / 0,40 ≈ 1,73 an.",
+      "oe": [
+        "0,40 est κ lui-même, pas la demi-vie.",
+        "",
+        "2,50 ans est 1/κ (constante de temps), pas ln(2)/κ.",
+        "4,50 ans confond la demi-vie avec le niveau θ."
+      ]
+    },
+    {
+      "id": "quant-m06-q19",
+      "num": false,
+      "topicSub": "Modèles de taux",
+      "q": "Quelle propriété distingue fondamentalement le modèle CIR (dr_t = κ(θ − r_t)dt + σ√r_t dW_t) du modèle de Vasicek ?",
+      "o": [
+        "CIR possède deux facteurs aléatoires indépendants",
+        "CIR empêche les taux négatifs (et garantit r_t > 0 presque sûrement sous la condition de Feller 2κθ ≥ σ²)",
+        "CIR reproduit automatiquement n'importe quelle courbe initiale sans calibration",
+        "CIR a une volatilité de taux constante"
+      ],
+      "a": 1,
+      "e": "Le terme de diffusion σ√r_t s'annule quand r_t approche 0, ce qui maintient le taux positif ou nul (et strictement positif si 2κθ ≥ σ²), alors que Vasicek est gaussien et autorise les taux négatifs.",
+      "oe": [
+        "CIR est un modèle à un seul facteur (un seul mouvement brownien).",
+        "",
+        "Comme Vasicek, CIR à paramètres constants ne recale pas exactement la courbe initiale.",
+        "C'est Vasicek qui a une volatilité constante σ ; dans CIR, elle vaut σ√r_t."
+      ]
+    },
+    {
+      "id": "quant-m06-q20",
+      "num": false,
+      "topicSub": "Modèles de taux",
+      "q": "Quelle limite structurelle partagent les modèles à un facteur et paramètres constants (Vasicek et CIR) face au marché réel ?",
+      "o": [
+        "Ils ne possèdent pas de formule fermée pour les zéro-coupons",
+        "Ils ne permettent pas d'inverser la courbe des taux",
+        "Ils ne recalent pas exactement la courbe zéro-coupon initiale et imposent une corrélation instantanée de 1 entre toutes les maturités",
+        "Ils supposent une volatilité infinie"
+      ],
+      "a": 2,
+      "e": "Avec un seul facteur et 3 paramètres constants (κ, θ, σ), on ne peut ni reproduire exactement toute la courbe initiale (d'où Hull-White), ni déformer indépendamment le court et le long terme.",
+      "oe": [
+        "Vasicek et CIR disposent tous deux de formules fermées affines P = A e^(−B r).",
+        "Les deux peuvent produire une courbe inversée dès que r₀ > θ.",
+        "",
+        "Leur variance stationnaire est finie dès que κ > 0."
+      ]
+    },
+    {
+      "id": "quant-m06-q21",
+      "num": true,
+      "topicSub": "Risque de crédit",
+      "q": "Un émetteur a une intensité de défaut constante λ = 2,5 %/an et un taux de recouvrement attendu R = 40 %. Quel est l'ordre de grandeur de son spread de crédit selon le triangle de crédit ?",
+      "o": [
+        "100 pb",
+        "150 pb",
+        "250 pb",
+        "417 pb"
+      ],
+      "a": 1,
+      "e": "s ≈ λ (1 − R) = 0,025 × (1 − 0,40) = 0,015 = 150 pb.",
+      "oe": [
+        "100 pb multiplie λ par R (40 %) au lieu de LGD = 1 − R (60 %).",
+        "",
+        "250 pb suppose un recouvrement nul (R = 0).",
+        "417 pb divise λ par (1 − R) au lieu de multiplier."
+      ]
+    },
+    {
+      "id": "quant-m06-q22",
+      "num": false,
+      "topicSub": "Risque de crédit",
+      "q": "Dans le modèle de Merton (1974), quel est l'effet d'une hausse de la volatilité des actifs σ_V sur la valeur des capitaux propres E₀ et sur le spread de la dette ?",
+      "o": [
+        "E₀ baisse et le spread baisse",
+        "E₀ augmente et le spread augmente",
+        "E₀ augmente et le spread baisse",
+        "Ni E₀ ni le spread ne changent"
+      ],
+      "a": 1,
+      "e": "Les capitaux propres étant un call sur V (véga positif), une hausse de σ_V augmente E₀ et réduit donc B₀ = V₀ − E₀ : le prix de la dette baisse et son spread de crédit s'élargit (transfert de risque au détriment des créanciers).",
+      "oe": [
+        "La valeur d'une option (call) augmente avec la volatilité du sous-jacent.",
+        "",
+        "Puisque B₀ = V₀ − E₀, si E₀ monte à V₀ fixé, B₀ baisse et le spread monte.",
+        "La volatilité σ_V est un paramètre central du call et du put."
+      ]
+    },
+    {
+      "id": "quant-m06-q23",
+      "num": true,
+      "topicSub": "Risque de crédit",
+      "q": "À intensité de défaut constante λ = 2 %/an, quelle est la probabilité cumulée de défaut sur 5 ans (1 − Q(5)) ?",
+      "o": [
+        "2,00 %",
+        "9,52 %",
+        "10,00 %",
+        "90,48 %"
+      ],
+      "a": 1,
+      "e": "La survie vaut Q(5) = exp(−0,02 × 5) = exp(−0,10) = 90,48 %, donc la probabilité cumulée de défaut vaut 1 − 0,9048 = 9,52 %.",
+      "oe": [
+        "2,00 % est l'intensité annuelle, pas la probabilité cumulée sur 5 ans.",
+        "",
+        "10,00 % = 5 × 2 % néglige la survie décroissante (approximation linéaire λT).",
+        "90,48 % est la probabilité de survie Q(5), pas la probabilité de défaut."
+      ]
+    },
+    {
+      "id": "quant-m06-q24",
+      "num": false,
+      "topicSub": "Risque de crédit",
+      "q": "Qu'appelle-t-on le risque de mauvaise direction (wrong-way risk) sur un CDS ?",
+      "o": [
+        "Le risque que les taux sans risque montent pendant la vie du contrat",
+        "Le risque que la probabilité de défaut du vendeur de protection augmente en même temps que celle de l'émetteur de référence",
+        "Le risque de confondre le pied de coupon et le prix plein",
+        "Le risque que le taux de recouvrement dépasse 100 %"
+      ],
+      "a": 1,
+      "e": "Le wrong-way risk désigne la corrélation défavorable entre l'exposition (qui grimpe quand l'émetteur de référence se dégrade) et la qualité de crédit de la contrepartie qui vend la protection.",
+      "oe": [
+        "C'est un risque de taux, pas du wrong-way risk de crédit.",
+        "",
+        "C'est une erreur opérationnelle de cotation obligataire.",
+        "Un taux de recouvrement supérieur à 100 % n'a pas de sens économique standard."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m06-fc01",
+      "question": "Différence entre pied de coupon (clean price) et prix plein (dirty price) ?",
+      "expectation": "Cotation vs règlement",
+      "clues": [
+        "Coupon couru"
+      ],
+      "bullets": [
+        {
+          "text": "Pied de coupon : prix coté sur les écrans, sans les intérêts courus",
+          "depth": 0
+        },
+        {
+          "text": "Prix plein = pied de coupon + coupon couru : montant effectivement payé",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc02",
+      "question": "Quelle hypothèse cachée porte le taux actuariel (YTM) ?",
+      "expectation": "Réinvestissement des coupons",
+      "clues": [
+        "Même taux"
+      ],
+      "bullets": [
+        {
+          "text": "Absence de défaut et détention jusqu'à l'échéance",
+          "depth": 0
+        },
+        {
+          "text": "Réinvestissement de tous les coupons intermédiaires exactement au taux YTM",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc03",
+      "question": "Principe du bootstrapping d'une courbe zéro-coupon ?",
+      "expectation": "Extraction récursive de P(0, T)",
+      "clues": [
+        "Du court au long"
+      ],
+      "bullets": [
+        {
+          "text": "Partir des obligations au pair (ou swaps) de la maturité la plus courte à la plus longue",
+          "depth": 0
+        },
+        {
+          "text": "P(0, T) = (1 − c_T Σ P(0, i)) / (1 + c_T)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc04",
+      "question": "Relation entre taux spot z(T) et taux forward instantané f(0, T) ?",
+      "expectation": "Formule et position relative",
+      "clues": [
+        "z'(T)"
+      ],
+      "bullets": [
+        {
+          "text": "f(0, T) = z(T) + T z'(T)",
+          "depth": 0
+        },
+        {
+          "text": "Courbe croissante ⇒ f > z ; courbe inversée ⇒ f < z",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc05",
+      "question": "Lien entre duration de Macaulay et duration modifiée ?",
+      "expectation": "Formule et cas du zéro-coupon",
+      "clues": [
+        "1 + y/m"
+      ],
+      "bullets": [
+        {
+          "text": "D_mod = D_Mac / (1 + y/m) (égales en capitalisation continue)",
+          "depth": 0
+        },
+        {
+          "text": "Pour un zéro-coupon de maturité T : D_Mac = T exactement",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc06",
+      "question": "Définition du DV01 d'une position obligataire ?",
+      "expectation": "Formule en euros pour 1 pb",
+      "clues": [
+        "10⁻⁴"
+      ],
+      "bullets": [
+        {
+          "text": "DV01 = P × D_mod × 10⁻⁴ (sur la valeur de marché pleine)",
+          "depth": 0
+        },
+        {
+          "text": "Additif sur un portefeuille pour un choc parallèle de 1 pb",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc07",
+      "question": "Pourquoi la convexité positive est-elle toujours favorable au détenteur d'une obligation sans option ?",
+      "expectation": "Signe du terme d'ordre 2",
+      "clues": [
+        "(Δy)²"
+      ],
+      "bullets": [
+        {
+          "text": "Le terme +(1/2) C (Δy)² est toujours positif quel que soit le signe de Δy",
+          "depth": 0
+        },
+        {
+          "text": "Amortit la perte quand les taux montent et amplifie le gain quand ils baissent",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc08",
+      "question": "Quand observe-t-on une convexité négative ?",
+      "expectation": "Options intégrées",
+      "clues": [
+        "Callable / MBS"
+      ],
+      "bullets": [
+        {
+          "text": "Obligations remboursables par anticipation (callable) et MBS",
+          "depth": 0
+        },
+        {
+          "text": "Quand les taux baissent, le prix est plafonné autour du prix de rappel",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc09",
+      "question": "Les trois conditions d'immunisation de Redington ?",
+      "expectation": "Valeur, duration, convexité",
+      "clues": [
+        "V, D, C"
+      ],
+      "bullets": [
+        {
+          "text": "V_A = V_L (valeurs présentes égales)",
+          "depth": 0
+        },
+        {
+          "text": "D_A = D_L (durations égales)",
+          "depth": 0
+        },
+        {
+          "text": "C_A > C_L (convexité de l'actif supérieure à celle du passif)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc10",
+      "question": "Quels sont les trois facteurs de déformation de la courbe (Litterman-Scheinkman) ?",
+      "expectation": "ACP sur la courbe des taux",
+      "clues": [
+        "3 composantes"
+      ],
+      "bullets": [
+        {
+          "text": "Niveau (choc quasi parallèle)",
+          "depth": 0
+        },
+        {
+          "text": "Pente (pentification / aplatissement)",
+          "depth": 0
+        },
+        {
+          "text": "Courbure (papillon)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc11",
+      "question": "Pourquoi un floater sans marge de crédit vaut-il le pair à chaque date de révision ?",
+      "expectation": "Réindexation du coupon",
+      "clues": [
+        "100 %"
+      ],
+      "bullets": [
+        {
+          "text": "Son coupon futur s'ajuste exactement au taux de marché de la période",
+          "depth": 0
+        },
+        {
+          "text": "Sa duration reste proche du temps restant jusqu'à la prochaine révision",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc12",
+      "question": "Formule du taux de swap au pair S_n en cadre monocourbe ?",
+      "expectation": "Expression en fonction de P(0, T_i)",
+      "clues": [
+        "1 − P(0, T_n)"
+      ],
+      "bullets": [
+        {
+          "text": "S_n = (1 − P(0, T_n)) / Σ δ_i P(0, T_i)",
+          "depth": 0
+        },
+        {
+          "text": "Le receveur fixe gagne si les taux baissent (S_n < K) et perd s'ils montent",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc13",
+      "question": "Pourquoi l'asymptote long terme R∞ de Vasicek est-elle inférieure à θ ?",
+      "expectation": "Ajustement de convexité",
+      "clues": [
+        "σ²/(2κ²)"
+      ],
+      "bullets": [
+        {
+          "text": "R∞ = θ − σ²/(2κ²) < θ dès que σ > 0",
+          "depth": 0
+        },
+        {
+          "text": "Par inégalité de Jensen, la volatilité augmente le prix des obligations très longues et abaisse leur rendement",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc14",
+      "question": "Rôle de la condition de Feller 2κθ ≥ σ² dans le modèle CIR ?",
+      "expectation": "Positivité stricte du taux court",
+      "clues": [
+        "Barrière zéro"
+      ],
+      "bullets": [
+        {
+          "text": "Garantit que r_t (avec r_0 > 0) reste strictement positif presque sûrement",
+          "depth": 0
+        },
+        {
+          "text": "Si 2κθ < σ², le taux peut toucher 0 (barrière réfléchissante)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc15",
+      "question": "Interprétation optionnelle du modèle de Merton (1974) ?",
+      "expectation": "Call, put et PD_Q",
+      "clues": [
+        "V_T et D"
+      ],
+      "bullets": [
+        {
+          "text": "Capitaux propres = call sur les actifs V de strike D",
+          "depth": 0
+        },
+        {
+          "text": "Dette risquée = dette sans risque − put sur V de strike D",
+          "depth": 0
+        },
+        {
+          "text": "Probabilité risque-neutre de défaut : PD_Q = Φ(−d₂)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc16",
+      "question": "Triangle de crédit d'un CDS et différence entre PD_Q et PD_P ?",
+      "expectation": "Spread approché et prime de risque",
+      "clues": [
+        "λ(1 − R)"
+      ],
+      "bullets": [
+        {
+          "text": "s_CDS ≈ λ(1 − R)",
+          "depth": 0
+        },
+        {
+          "text": "PD_Q > PD_P car le spread rémunère aussi la prime de risque systématique et l'illiquidité",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Deux portefeuilles obligataires ont la même valeur de marché et la même duration modifiée : un bullet (5 ans) et un barbell (2 ans + 10 ans). Dans quels scénarios de courbe le barbell surperforme-t-il, et quel est son coût en régime calme ?",
+      "expected": [
+        "Le barbell possède une convexité plus élevée que le bullet (la convexité croît quadratiquement avec la maturité).",
+        "Il surperforme sous un grand choc parallèle dans les deux sens grâce à sa convexité supérieure.",
+        "Il surperforme lors d'un aplatissement de la courbe (taux courts en hausse, taux longs en baisse) grâce à sa forte KRD sur le 10 ans.",
+        "En contrepartie, sur une courbe normale croissante et calme, il offre généralement un rendement actuariel inférieur au bullet (coût de la convexité) et perd lors d'une pentification."
+      ],
+      "followups": [
+        "Comment neutraliser le risque de pente entre le portefeuille et le passif ?",
+        "Que se passe-t-il si la courbe s'inverse puis se repentifie brutalement ?"
+      ]
+    },
+    {
+      "question": "Comment valorisez-vous un swap de taux fixe contre flottant, et qu'est-ce qui change entre le cadre monocourbe et le cadre multicourbe ?",
+      "expected": [
+        "En cadre monocourbe, le swap s'analyse comme la différence entre une obligation fixe et un floater valant le pair : $S_n = (1 - P(0, T_n)) / \\sum \\delta_i P(0, T_i)$.",
+        "En pratique post-2008 (multicourbe), les flux d'un swap collatéralisé sont actualisés sur la courbe OIS (€STR / SOFR) mais les flux flottants indexés sur Euribor sont projetés sur la courbe forward Euribor correspondante.",
+        "Le floater ne vaut plus exactement le pair sur la courbe OIS, et le taux de swap vaut (à échéanciers fixe/flottant alignés) $S_n = (\\sum \\delta_i L_i P_{\\text{OIS}}(0, T_i)) / (\\sum \\delta_i P_{\\text{OIS}}(0, T_i))$, où $L_i$ est le taux forward Euribor projeté sur $[T_{i-1}, T_i]$."
+      ],
+      "followups": [
+        "Pourquoi le spread Euribor − OIS s'est-il écarté en 2008 ?",
+        "Quelle est la sensibilité d'un swap receveur fixe à la courbe de taux ?"
+      ]
+    },
+    {
+      "question": "Pourquoi le modèle de Merton sous-estime-t-il souvent les spreads de crédit à court terme, et comment l'approche par intensité contourne-t-elle ce problème ?",
+      "expected": [
+        "Dans Merton, l'actif $V_t$ suit une diffusion continue (mouvement brownien géométrique) : si $V_0$ est nettement au-dessus de $D$, la probabilité de tomber sous $D$ en quelques mois est quasiment nulle, ce qui écrase les spreads courts près de zéro.",
+        "L'approche à forme réduite modélise le défaut comme un saut soudain d'intensité $\\lambda_t > 0$, ce qui permet de calibrer des spreads courts non nuls et de valoriser directement les CDS.",
+        "On peut aussi enrichir les modèles structurels avec des sauts ou une barrière de défaut continue (Black-Cox)."
+      ],
+      "followups": [
+        "Comment estime-t-on $V_0$ et $\\sigma_V$ alors qu'ils ne sont pas directement observables sur le marché ?",
+        "Pourquoi $PD_{\\mathbb Q}$ tirée des CDS est-elle très supérieure à $PD_{\\mathbb P}$ ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "B. Tuckman et A. Serrat",
+      "title": "Fixed Income Securities: Tools for Today's Markets",
+      "edition": "Wiley, 3e ou 4e édition, 2012 / 2022",
+      "chapter": "ch. 1–5 (courbe, duration, convexité, KRD) et ch. 7–9 (modèles de taux)",
+      "note": "Référence de pratique quantitative sur les taux et obligations. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "J. C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "Pearson, 10e ou 11e édition, 2018 / 2022",
+      "chapter": "ch. 4 (taux d'intérêt), ch. 7 (swaps), ch. 24–25 (risque de crédit et CDS), ch. 31 (modèles de taux)",
+      "note": "Présentation claire des swaps, FRA, Vasicek/CIR, Merton et CDS. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "D. Brigo et F. Mercurio",
+      "title": "Interest Rate Models — Theory and Practice",
+      "edition": "Springer, 2e édition, 2006",
+      "chapter": "ch. 1 (notions de base), ch. 3 (Vasicek, CIR, Hull-White)",
+      "note": "Référence mathématique approfondie sur la modélisation de la courbe des taux. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "O. Vasicek",
+      "title": "An Equilibrium Characterization of the Term Structure",
+      "edition": "Journal of Financial Economics, vol. 5, no 2, 1977",
+      "chapter": "article entier (et Cox, Ingersoll et Ross, Econometrica, 1985)",
+      "note": "Articles fondateurs des modèles de taux court affines. Références citées de mémoire, non relues."
+    },
+    {
+      "author": "R. C. Merton",
+      "title": "On the Pricing of Corporate Debt: The Risk Structure of Interest Rates",
+      "edition": "Journal of Finance, vol. 29, no 2, 1974",
+      "chapter": "article entier",
+      "note": "Article fondateur de l'approche structurelle du risque de crédit. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "F. J. Fabozzi",
+      "title": "Fixed Income Mathematics",
+      "edition": "McGraw-Hill, 4e ou 5e édition",
+      "chapter": "chapitres sur prix/rendement, duration, convexité et immunisation",
+      "note": "Manuel de référence sur les calculs obligataires et conventions de marché. Référence citée de mémoire, non relue."
+    }
+  ]
+}
