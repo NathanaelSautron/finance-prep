@@ -93,6 +93,16 @@ Restent citées **de mémoire**, à confronter à l'original :
   - J. Gatheral, *The Volatility Surface: A Practitioner's Guide*, Wiley, 2006 (ch. 1–3) ;
   - E. G. Haug, *The Complete Guide to Option Pricing Formulas*, McGraw-Hill, 2e éd., 2007.
 
+### 4.11 Module M8 Méthodes numériques (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M8 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - P. Glasserman, *Monte Carlo Methods in Financial Engineering*, Springer, 2004 (ch. 1–2, 4–8) ;
+  - D. Tavella et C. Randall, *Pricing Financial Instruments: The Finite Difference Method*, Wiley, 2000 (ch. 2–5) ;
+  - F. A. Longstaff et E. S. Schwartz, « Valuing American Options by Simulation: A Simple Least-Squares Approach », *Review of Financial Studies*, 14(1), 2001 ;
+  - P. Carr et D. B. Madan, « Option Valuation Using the Fast Fourier Transform », *Journal of Computational Finance*, 2(4), 1999 (et Fang et Oosterlee, *SIAM J. Sci. Comput.*, 2008) ;
+  - P. E. Kloeden et E. Platen, *Numerical Solution of Stochastic Differential Equations*, Springer, 1992 (ch. 9–10) ;
+  - R. Cont et P. Tankov, *Financial Modelling with Jump Processes*, Chapman & Hall / CRC, 2004 (ch. 11–13).
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
