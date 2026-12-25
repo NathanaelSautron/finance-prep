@@ -246,7 +246,632 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r39",
+      "title": "Caractéristiques des actions"
+    },
+    {
+      "id": "r40",
+      "title": "Marchés étrangers et certificats de dépôt"
+    },
+    {
+      "id": "r41",
+      "title": "Émission et négociation"
+    },
+    {
+      "id": "r42",
+      "title": "Sources du rendement des actions"
+    },
+    {
+      "id": "r43",
+      "title": "Introduction à la valorisation"
+    },
+    {
+      "id": "r44",
+      "title": "Flux actualisés et modèles de croissance"
+    },
+    {
+      "id": "r45",
+      "title": "Valorisation par les multiples"
+    },
+    {
+      "id": "r46",
+      "title": "Prévisions pour la valorisation"
+    },
+    {
+      "id": "r47",
+      "title": "Analyse du secteur"
+    },
+    {
+      "id": "r48",
+      "title": "Analyse de l'entreprise"
+    },
+    {
+      "id": "r49",
+      "title": "Rapports d'analystes"
+    },
+    {
+      "id": "r50",
+      "title": "CAPM et modèles à facteurs"
+    }
+  ],
   "formulas": [
+    {
+      "id": "cfa-fm-eqissue",
+      "group": "r39",
+      "name": "Valeur comptable par action après une émission (book value per share)",
+      "tag": "Capital",
+      "summary": "Émettre au-dessus de la valeur comptable enrichit la valeur comptable de chaque action.",
+      "latex": "BVPS_1 = \\frac{CP_0 + n \\times P_{\\text{ém}}}{N_0 + n}",
+      "vars": [
+        {
+          "sym": "CP_0",
+          "desc": "Capitaux propres avant l'émission"
+        },
+        {
+          "sym": "N_0",
+          "desc": "Nombre d'actions avant l'émission"
+        },
+        {
+          "sym": "n",
+          "desc": "Actions nouvelles"
+        },
+        {
+          "sym": "P_{\\text{ém}}",
+          "desc": "Prix d'émission"
+        }
+      ],
+      "example": {
+        "given": "Capitaux propres de 90 M€ pour 10 millions d'actions. Émission de 2,5 millions d'actions à 14 €. Valeur comptable par action avant et après, et part conservée par un actionnaire à 100 % qui ne souscrit pas ?",
+        "calcLatex": "\\frac{90}{10} = 9 \\qquad \\frac{90 + 2{,}5 \\times 14}{10 + 2{,}5} = 10 \\qquad \\frac{10}{12{,}5} = 80\\%",
+        "result": "La valeur comptable passe de 9 à 10 € par action ; l'ancien actionnaire garde 80 %."
+      },
+      "assumptions": [
+        "Hors frais d'émission."
+      ],
+      "pitfall": "Cette hausse comptable ne dit rien du cours de bourse. Ce qui compte pour lui, c'est le prix d'émission comparé à la valeur réelle.",
+      "variants": [
+        {
+          "label": "Part conservée sans souscrire",
+          "latex": "\\frac{N_0}{N_0 + n}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqadr",
+      "group": "r40",
+      "name": "Certificat américain et cours de change implicite (ADR)",
+      "tag": "International",
+      "summary": "L'action et son certificat valent la même chose, une fois convertis.",
+      "latex": "S_{\\text{USD/loc}} = \\frac{P_{ADR} \\times k}{P_{\\text{loc}}}",
+      "vars": [
+        {
+          "sym": "P_{ADR}",
+          "desc": "Prix du certificat (American depositary receipt), en dollars"
+        },
+        {
+          "sym": "k",
+          "desc": "Nombre de certificats pour une action"
+        },
+        {
+          "sym": "P_{\\text{loc}}",
+          "desc": "Prix de l'action dans sa devise"
+        }
+      ],
+      "example": {
+        "given": "Une action cote 48 € à Paris. Quatre ADR représentent une action et cotent 13,20 USD chacun. Cours de change implicite ? Prix théorique de l'ADR si le marché cote 1,08 USD/EUR ?",
+        "calcLatex": "\\frac{13{,}20 \\times 4}{48} = 1{,}10 \\qquad \\frac{48 \\times 1{,}08}{4} = 12{,}96",
+        "result": "1,10 USD/EUR implicite ; prix théorique de 12,96 USD : l'ADR paraît cher."
+      },
+      "assumptions": [
+        "Cotations simultanées, sans frais de conversion."
+      ],
+      "pitfall": "Lis le rapport dans le bon sens : ici plusieurs ADR font une action. L'inverse existe aussi, avec k inférieur à 1.",
+      "variants": [
+        {
+          "label": "Prix théorique de l'ADR",
+          "latex": "P_{ADR} = \\frac{P_{\\text{loc}} \\times S_{\\text{USD/loc}}}{k}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqspread",
+      "group": "r41",
+      "name": "Fourchette de cotation et cours milieu (bid-ask spread, mid price)",
+      "tag": "Négociation",
+      "summary": "Ce que coûte un aller-retour immédiat.",
+      "latex": "\\text{Fourchette} = \\text{ask} - \\text{bid}",
+      "vars": [
+        {
+          "sym": "\\text{ask}",
+          "desc": "Meilleur prix auquel tu peux acheter : l'offre la plus basse"
+        },
+        {
+          "sym": "\\text{bid}",
+          "desc": "Meilleur prix auquel tu peux vendre : la demande la plus haute"
+        }
+      ],
+      "example": {
+        "given": "Le carnet affiche une demande à 24,36 € et une offre à 24,48 €. Fourchette, en euros et en pourcentage, et cours milieu ?",
+        "calcLatex": "24{,}48 - 24{,}36 = 0{,}12 \\qquad \\frac{0{,}12}{24{,}48} = 0{,}49\\% \\qquad \\frac{24{,}36 + 24{,}48}{2} = 24{,}42",
+        "result": "0,12 €, soit 0,49 % ; cours milieu de 24,42 €."
+      },
+      "pitfall": "Le pourcentage se calcule ici sur l'offre (ask). D'autres le rapportent au cours milieu : vérifie la base.",
+      "variants": [
+        {
+          "label": "En pourcentage",
+          "latex": "\\frac{\\text{ask} - \\text{bid}}{\\text{ask}}"
+        },
+        {
+          "label": "Cours milieu",
+          "latex": "\\frac{\\text{ask} + \\text{bid}}{2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqvwap",
+      "group": "r41",
+      "name": "Prix moyen pondéré par les volumes (VWAP)",
+      "tag": "Négociation",
+      "summary": "Le prix moyen payé par le marché sur une période : un repère pour juger une exécution.",
+      "latex": "VWAP = \\frac{\\sum_i P_i \\times V_i}{\\sum_i V_i}",
+      "vars": [
+        {
+          "sym": "P_i",
+          "desc": "Prix de la transaction i"
+        },
+        {
+          "sym": "V_i",
+          "desc": "Nombre d'actions échangées"
+        }
+      ],
+      "example": {
+        "given": "Trois transactions : 200 actions à 31,10 €, 500 à 31,30 € et 300 à 31,60 €. VWAP ? Un ordre d'achat exécuté à 31,42 € était-il bon ?",
+        "calcLatex": "\\frac{200 \\times 31{,}10 + 500 \\times 31{,}30 + 300 \\times 31{,}60}{1000} = 31{,}35",
+        "result": "31,35 € : l'achat à 31,42 € a coûté 0,07 € de plus que le marché."
+      },
+      "pitfall": "Pour un achat, fais mieux que le VWAP en payant moins. Pour une vente, en recevant plus.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqfloat",
+      "group": "r41",
+      "name": "Flottant et taux de rotation (market float, turnover ratio)",
+      "tag": "Négociation",
+      "summary": "La liquidité se mesure sur les actions qui peuvent vraiment changer de mains.",
+      "latex": "\\text{Rotation} = \\frac{\\text{volume quotidien moyen}}{\\text{flottant}}",
+      "vars": [
+        {
+          "sym": "\\text{flottant}",
+          "desc": "Actions en circulation moins actions bloquées ou non échangeables"
+        }
+      ],
+      "example": {
+        "given": "60 millions d'actions, dont 15 bloquées par la famille fondatrice. 1,35 million d'actions échangées en 5 séances. Flottant et rotation quotidienne ?",
+        "calcLatex": "60 - 15 = 45 \\qquad \\frac{1{,}35}{5} = 0{,}27 \\qquad \\frac{0{,}27}{45} = 0{,}6\\%",
+        "result": "45 millions d'actions de flottant, dont 0,6 % s'échange chaque jour."
+      },
+      "pitfall": "Diviser par toutes les actions sous-estime la rotation : ici, tu trouverais 0,45 %.",
+      "variants": [
+        {
+          "label": "Volume quotidien moyen",
+          "latex": "\\frac{\\sum \\text{volumes quotidiens}}{\\text{nombre de séances}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-margin",
+      "name": "Cours d'appel de marge (Margin Call Price) & Enterprise Value",
+      "tag": "Marchés & Multiples",
+      "summary": "Cours qui déclenche un appel de marge sur un achat à crédit, et rappel de la valeur d'entreprise (EV).",
+      "latex": "P_{\\text{call}} = P_0 \\cdot \\frac{1 - \\text{IM}}{1 - \\text{MM}} \\qquad;\\qquad \\text{EV} = \\text{MV}_{\\text{Equity}} + \\text{MV}_{\\text{Debt}} + \\text{Pref} - \\text{Cash}",
+      "vars": [
+        {
+          "sym": "\\text{IM}",
+          "desc": "Initial Margin (marge initiale déposée à l'achat)"
+        },
+        {
+          "sym": "\\text{MM}",
+          "desc": "Maintenance Margin (seuil minimal de fonds propres)"
+        },
+        {
+          "sym": "\\text{EV}",
+          "desc": "Enterprise Value (valeur économique nette de trésorerie)"
+        }
+      ],
+      "example": {
+        "given": "Achat à P0 = 60 €, IM = 50 %, MM = 30 %. Cours d’appel de marge ?",
+        "calcLatex": "P_{\\text{call}} = 60 \\times \\frac{1 - 0{,}50}{1 - 0{,}30} = 42{,}86\\text{ €}",
+        "result": "Appel de marge déclenché sous 42,86 €."
+      },
+      "qcmIds": [
+        "cfa-t06-q3",
+        "cfa-t06-q7"
+      ],
+      "group": "r41",
+      "variants": [
+        {
+          "label": "Vente à découvert (short sale)",
+          "latex": "P_{\\text{call}} = P_0 \\times \\frac{1 + \\text{IM}}{1 + \\text{MM}}"
+        },
+        {
+          "label": "Levier à l'achat",
+          "latex": "\\frac{1}{\\text{IM}}"
+        }
+      ],
+      "assumptions": [
+        "Intérêts, frais et dividendes ignorés."
+      ],
+      "pitfall": "Pour un achat à crédit, l'appel vient quand le cours baisse. Pour une vente à découvert, quand il monte."
+    },
+    {
+      "id": "cfa-fm-eqhpr",
+      "group": "r42",
+      "name": "Rendement d'une action sur la période (holding-period return)",
+      "tag": "Rendement",
+      "summary": "Variation du cours et dividende, rapportés au prix payé.",
+      "latex": "R = \\frac{P_1 - P_0 + D}{P_0}",
+      "vars": [
+        {
+          "sym": "P_0,\\ P_1",
+          "desc": "Cours au début et à la fin"
+        },
+        {
+          "sym": "D",
+          "desc": "Dividende par action"
+        },
+        {
+          "sym": "P_v",
+          "desc": "Cours du jour où le dividende est replacé en actions"
+        }
+      ],
+      "example": {
+        "given": "Action achetée 40 €, revendue 43 € un an plus tard. Dividende de 1,40 €, versé quand l'action cotait 42 €. Rendement sans, puis avec réinvestissement en actions ?",
+        "calcLatex": "\\frac{43 - 40 + 1{,}40}{40} = 11\\% \\qquad \\frac{43 \\times (1 + 1{,}40 / 42) - 40}{40} = 11{,}08\\%",
+        "result": "11 % sans réinvestissement, 11,08 % avec."
+      },
+      "assumptions": [
+        "La première formule ignore ce que rapporte le dividende entre son versement et la revente."
+      ],
+      "pitfall": "Réinvestir aide seulement si l'action rapporte davantage que zéro après le versement. Si elle baisse ensuite, l'effet s'inverse.",
+      "variants": [
+        {
+          "label": "Part du cours et part du dividende",
+          "latex": "R = \\frac{P_1 - P_0}{P_0} + \\frac{D}{P_0}"
+        },
+        {
+          "label": "Dividende réinvesti",
+          "latex": "R = \\frac{P_1 (1 + D / P_v) - P_0}{P_0}"
+        },
+        {
+          "label": "Actions gagnées par le réinvestissement",
+          "latex": "\\frac{D}{P_v}"
+        },
+        {
+          "label": "Enchaîner deux périodes",
+          "latex": "R = (1 + R_1)(1 + R_2) - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqbuyback",
+      "group": "r42",
+      "name": "Rachat d'actions (share repurchase)",
+      "tag": "Rendement",
+      "summary": "L'argent rendu réduit le nombre d'actions, donc le même bénéfice se partage entre moins de parts.",
+      "latex": "\\text{Actions rachetées} = \\frac{\\text{montant du rachat}}{\\text{prix de rachat}}",
+      "example": {
+        "given": "Une société consacre 27 M€ à des rachats à 45 €. Elle a 10 millions d'actions et gagne 23,5 M€. Actions rachetées, BPA avant et après, et rendement de cette distribution ?",
+        "calcLatex": "\\frac{27}{45} = 0{,}6 \\qquad \\frac{23{,}5}{10} = 2{,}35 \\qquad \\frac{23{,}5}{10 - 0{,}6} = 2{,}50 \\qquad \\frac{27}{10 \\times 45} = 6\\%",
+        "result": "600 000 actions rachetées ; le BPA passe de 2,35 à 2,50 € ; rendement de 6 %."
+      },
+      "assumptions": [
+        "Trésorerie excédentaire qui ne rapportait rien : le bénéfice ne change pas."
+      ],
+      "pitfall": "Un BPA qui monte grâce à un rachat ne prouve pas que l'entreprise gagne mieux sa vie.",
+      "variants": [
+        {
+          "label": "Rendement d'une distribution",
+          "latex": "\\frac{\\text{distribution par action}}{\\text{cours}}"
+        },
+        {
+          "label": "BPA après rachat",
+          "latex": "\\frac{RN}{N_0 - \\text{actions rachetées}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqsplit",
+      "group": "r42",
+      "name": "Division d'actions et détachement du dividende (stock split, ex-dividend)",
+      "tag": "Rendement",
+      "summary": "Le cours s'ajuste, la richesse de l'actionnaire ne bouge pas.",
+      "latex": "P_{\\text{après}} = \\frac{P_{\\text{avant}}}{X}",
+      "vars": [
+        {
+          "sym": "X",
+          "desc": "Actions nouvelles pour une ancienne (division X pour 1)"
+        },
+        {
+          "sym": "D",
+          "desc": "Dividende par action"
+        },
+        {
+          "sym": "M",
+          "desc": "Effet du marché sur le cours, en euros"
+        },
+        {
+          "sym": "\\varepsilon",
+          "desc": "Effet propre à l'entreprise, en euros"
+        }
+      ],
+      "example": {
+        "given": "Division 3 pour 1 d'une action à 126 €. Plus tard, l'action clôture à 42 €, puis détache 0,80 € le jour où le marché monte de 0,5 % et où une nouvelle propre à la société coûte 0,10 €. Cours après division, puis cours de clôture attendu (bêta de 1) ?",
+        "calcLatex": "\\frac{126}{3} = 42 \\qquad 42 - 0{,}80 + 42 \\times 0{,}5\\% - 0{,}10 = 41{,}31",
+        "result": "42 € après la division, 41,31 € le jour du détachement."
+      },
+      "assumptions": [
+        "Fiscalité ignorée."
+      ],
+      "pitfall": "Un cours qui baisse au détachement n'est pas une perte : le dividende est parti chez l'actionnaire.",
+      "variants": [
+        {
+          "label": "Regroupement 1 pour X (reverse split)",
+          "latex": "P_{\\text{après}} = P_{\\text{avant}} \\times X"
+        },
+        {
+          "label": "Variation le jour du détachement",
+          "latex": "\\Delta P = -D + M + \\varepsilon"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqonep",
+      "group": "r42",
+      "name": "Valeur d'une action détenue un an",
+      "tag": "Valorisation",
+      "summary": "Ce que tu recevras dans un an, ramené à aujourd'hui.",
+      "latex": "P_0 = \\frac{E(P_1) + E(D_1)}{1 + r_e}",
+      "vars": [
+        {
+          "sym": "E(P_1)",
+          "desc": "Cours attendu dans un an"
+        },
+        {
+          "sym": "E(D_1)",
+          "desc": "Dividende attendu dans un an"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Tu attends un cours de 52 € et un dividende de 2,50 € dans un an. Rendement exigé de 9 %. Prix maximal à payer ? Et sans dividende, pour le même cours attendu ?",
+        "calcLatex": "\\frac{52 + 2{,}50}{1{,}09} = 50 \\qquad \\frac{52}{1{,}09} = 47{,}71",
+        "result": "50 € ; 47,71 € si l'action ne verse rien."
+      },
+      "pitfall": "Payer plus que cette valeur ne garantit pas une perte, mais un rendement inférieur à celui que tu exiges.",
+      "variants": [
+        {
+          "label": "Rendement attendu au prix du marché",
+          "latex": "E(r) = \\frac{E(P_1) + E(D_1)}{P_0} - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqmultip",
+      "group": "r42",
+      "name": "Valeur d'une action détenue plusieurs années",
+      "tag": "Valorisation",
+      "summary": "Chaque dividende, puis le prix de revente, actualisés un par un.",
+      "latex": "P_0 = \\sum_{i=1}^{n} \\frac{D_i}{(1 + r_e)^i} + \\frac{E(P_n)}{(1 + r_e)^n}",
+      "vars": [
+        {
+          "sym": "D_i",
+          "desc": "Dividende attendu l'année i"
+        },
+        {
+          "sym": "E(P_n)",
+          "desc": "Prix de revente attendu"
+        },
+        {
+          "sym": "n",
+          "desc": "Durée de détention"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Dividende constant de 2 € pendant 3 ans, revente à 60 €, rendement exigé de 8 %. Valeur ?",
+        "calcLatex": "\\frac{2}{1{,}08} + \\frac{2}{1{,}08^2} + \\frac{2 + 60}{1{,}08^3} = 52{,}78",
+        "result": "52,78 €."
+      },
+      "pitfall": "Calculatrice : N = 3, I/Y = 8, PMT = 2, FV = 60. Cette saisie ne marche que si le dividende est constant.",
+      "variants": [
+        {
+          "label": "Dividendes croissants",
+          "latex": "D_i = D_0 (1 + g)^i"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqiv",
+      "group": "r43",
+      "name": "Valeur estimée, scénarios et potentiel (intrinsic value, expected return)",
+      "tag": "Valorisation",
+      "summary": "Pondère tes scénarios, puis compare au cours.",
+      "latex": "V_0 = \\sum_i p_i \\times V_i",
+      "vars": [
+        {
+          "sym": "p_i",
+          "desc": "Probabilité du scénario i ; la somme vaut 1"
+        },
+        {
+          "sym": "V_i",
+          "desc": "Valeur dans ce scénario"
+        },
+        {
+          "sym": "P_0",
+          "desc": "Cours actuel"
+        }
+      ],
+      "example": {
+        "given": "Trois scénarios : 66 € (25 %), 54 € (50 %) et 38 € (25 %). L'action cote 48 €. Valeur estimée et potentiel ?",
+        "calcLatex": "0{,}25 \\times 66 + 0{,}50 \\times 54 + 0{,}25 \\times 38 = 53 \\qquad \\frac{53 - 48}{48} = 10{,}4\\%",
+        "result": "53 €, soit un potentiel de 10,4 %."
+      },
+      "pitfall": "Le potentiel suppose que le cours rejoindra ton estimation. Rien ne dit quand.",
+      "variants": [
+        {
+          "label": "Potentiel",
+          "latex": "\\frac{V_0 - P_0}{P_0}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqbv",
+      "group": "r43",
+      "name": "Valeur comptable et price-to-book (P/B)",
+      "tag": "Valorisation",
+      "summary": "Ce que le marché paie pour un euro de capitaux propres au bilan.",
+      "latex": "P/B = \\frac{P_0}{BVPS}",
+      "vars": [
+        {
+          "sym": "BVPS",
+          "desc": "Valeur comptable par action (book value per share)"
+        },
+        {
+          "sym": "P_0",
+          "desc": "Cours de l'action"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre d'actions en circulation"
+        }
+      ],
+      "example": {
+        "given": "Capital de 50 M€, primes de 90, résultats accumulés de 130, actions propres de 30. 30 millions d'actions en circulation, à 20 €. Capitaux propres, BVPS et P/B ?",
+        "calcLatex": "50 + 90 + 130 - 30 = 240 \\qquad \\frac{240}{30} = 8 \\qquad \\frac{20}{8} = 2{,}5",
+        "result": "240 M€, soit 8 € par action ; P/B de 2,5."
+      },
+      "assumptions": [
+        "Capitaux propres ordinaires : retire les actions de préférence s'il y en a. Exemple sans autres éléments du résultat global."
+      ],
+      "pitfall": "Les marques et le savoir-faire créés en interne ne figurent pas au bilan : un P/B élevé n'est pas forcément un signe de cherté.",
+      "variants": [
+        {
+          "label": "Valeur comptable par action",
+          "latex": "BVPS = \\frac{\\text{actif} - \\text{dettes}}{N}"
+        },
+        {
+          "label": "Composition des capitaux propres",
+          "latex": "\\text{capital} + \\text{primes} + RE - \\text{actions propres}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqev",
+      "group": "r43",
+      "name": "Valeur d'entreprise et multiples (enterprise value)",
+      "tag": "Valorisation",
+      "summary": "Le prix de l'activité entière, quelle que soit la façon dont elle est financée.",
+      "latex": "EV = \\text{Cap.} + D + \\text{Préf.} - \\text{Tréso.}",
+      "vars": [
+        {
+          "sym": "\\text{Cap.}",
+          "desc": "Capitalisation boursière : cours × nombre d'actions"
+        },
+        {
+          "sym": "D",
+          "desc": "Dette au prix de marché"
+        },
+        {
+          "sym": "\\text{Préf.}",
+          "desc": "Actions de préférence au prix de marché"
+        },
+        {
+          "sym": "\\text{Tréso.}",
+          "desc": "Trésorerie et placements à court terme"
+        }
+      ],
+      "example": {
+        "given": "25 millions d'actions à 32 €, dette de 260 M€, préférentielles de 40, trésorerie de 100. EBITDA de 125 M€, CA de 500. EV et multiples ?",
+        "calcLatex": "25 \\times 32 = 800 \\qquad 800 + 260 + 40 - 100 = 1000 \\qquad \\frac{1000}{125} = 8 \\qquad \\frac{1000}{500} = 2",
+        "result": "EV de 1 000 M€, soit 8 fois l'EBITDA et 2 fois le chiffre d'affaires."
+      },
+      "assumptions": [
+        "Ajoute aussi les intérêts minoritaires, s'il y en a."
+      ],
+      "pitfall": "Un acheteur reprend la dette et récupère la trésorerie : d'où le plus et le moins.",
+      "variants": [
+        {
+          "label": "Multiples d'EV",
+          "latex": "\\frac{EV}{EBITDA} \\qquad \\frac{EV}{\\text{CA}}"
+        },
+        {
+          "label": "Multiple du résultat",
+          "latex": "P/E = \\frac{\\text{cours}}{\\text{BPA}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqri",
+      "group": "r43",
+      "name": "Résultat résiduel (residual income)",
+      "tag": "Valorisation",
+      "summary": "Un bénéfice ne crée de la valeur qu'au-delà de ce que les actionnaires exigent.",
+      "latex": "RI_t = E_t - r_e \\times BV_{t-1}",
+      "vars": [
+        {
+          "sym": "RI_t",
+          "desc": "Résultat résiduel par action"
+        },
+        {
+          "sym": "E_t",
+          "desc": "Bénéfice par action"
+        },
+        {
+          "sym": "BV_{t-1}",
+          "desc": "Valeur comptable par action au début de l'année"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Valeur comptable de 20 € par action, bénéfice de 2,60 € distribué en entier chaque année, rendement exigé de 10 %. Cours attendu de 23 € dans 2 ans. Résultat résiduel et valeur ?",
+        "calcLatex": "2{,}60 - 10\\% \\times 20 = 0{,}60 \\qquad 20 + \\frac{0{,}60}{1{,}10} + \\frac{0{,}60 + (23 - 20)}{1{,}10^2} = 23{,}52",
+        "result": "0,60 € par an ; valeur de 23,52 €."
+      },
+      "assumptions": [
+        "Tout le bénéfice et toutes les variations de capitaux propres passent par le compte de résultat."
+      ],
+      "pitfall": "Utilise la valeur comptable d'ouverture, pas celle de clôture. Ici elle ne bouge pas, car tout est distribué.",
+      "variants": [
+        {
+          "label": "Valeur de l'action",
+          "latex": "V_0 = BV_0 + \\sum_{i=1}^{n} \\frac{RI_i}{(1 + r_e)^i} + \\frac{P_n - BV_n}{(1 + r_e)^n}"
+        }
+      ],
+      "qcmIds": []
+    },
     {
       "id": "cfa-fm-ggm",
       "name": "Gordon Growth Model (DDM à croissance constante)",
@@ -265,41 +890,73 @@
         {
           "sym": "g",
           "desc": "Taux de croissance perpétuelle constant des dividendes"
+        },
+        {
+          "sym": "CF_1",
+          "desc": "Flux attendu dans un an : dividende ou FCFE par action"
         }
       ],
       "example": {
-        "given": "D0 = 2,00 €, g = 4 %, r = 9 %.",
+        "given": "D0 = 2,00 €, g = 4 %, r = 9 %. Valeur ?",
         "calcLatex": "V_0 = \\frac{2{,}00 \\times 1{,}04}{0{,}09 - 0{,}04} = \\frac{2{,}08}{0{,}05} = 41{,}60\\text{ €}",
         "result": "Valeur intrinsèque V0 = 41,60 €."
       },
       "qcmIds": [
         "cfa-t06-q1"
-      ]
-    },
-    {
-      "id": "cfa-fm-jpe",
-      "name": "Justified Leading P/E (P0 / E1)",
-      "tag": "Multiples",
-      "summary": "Relie le multiple de valorisation P/E aux fondamentaux : payout ratio, rendement exigé et croissance.",
-      "latex": "\\frac{P_0}{E_1} = \\frac{D_1 / E_1}{r - g} = \\frac{\\text{Payout Ratio}}{r - g}",
-      "vars": [
+      ],
+      "group": "r44",
+      "variants": [
         {
-          "sym": "D_1 / E_1",
-          "desc": "Taux de distribution attendu (payout ratio)"
+          "label": "Valeur dans n années",
+          "latex": "V_n = \\frac{D_{n+1}}{r - g} = V_0 (1 + g)^n"
         },
         {
-          "sym": "r - g",
-          "desc": "Écart entre rendement exigé et croissance"
+          "label": "Appliqué à tout flux",
+          "latex": "V_0 = \\frac{CF_1}{r - g}"
+        }
+      ],
+      "assumptions": [
+        "r supérieur à g, croissance constante pour toujours."
+      ],
+      "pitfall": "Le numérateur est le prochain flux, celui dans un an. Si l'énoncé donne le dividende qui vient d'être versé, fais-le croître d'une année."
+    },
+    {
+      "id": "cfa-fm-eqgimpl",
+      "group": "r44",
+      "name": "Croissance ou rendement implicite du cours (implied growth)",
+      "tag": "Valorisation",
+      "summary": "Au lieu de calculer un prix, lis ce que le prix suppose.",
+      "latex": "g_{\\text{impl}} = r_e - \\frac{D_1}{P_0}",
+      "vars": [
+        {
+          "sym": "P_0",
+          "desc": "Cours actuel"
+        },
+        {
+          "sym": "D_1",
+          "desc": "Dividende, ou flux, attendu dans un an"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
         }
       ],
       "example": {
-        "given": "Payout = 45 %, r = 10 %, g = 5 %.",
-        "calcLatex": "\\frac{P_0}{E_1} = \\frac{0{,}45}{0{,}10 - 0{,}05} = 9{,}0\\times",
-        "result": "Justified Leading P/E = 9,0×."
+        "given": "Action à 50 €, prochain dividende de 2 €, rendement exigé de 9 %. Croissance implicite ? Tu n'attends que 4 % : quel rendement obtiendrais-tu ?",
+        "calcLatex": "9\\% - \\frac{2}{50} = 5\\% \\qquad \\frac{2}{50} + 4\\% = 8\\%",
+        "result": "Le cours suppose 5 % de croissance. Avec 4 %, ton rendement ne serait que de 8 % : l'action est chère pour toi."
       },
-      "qcmIds": [
-        "cfa-t06-q2"
-      ]
+      "assumptions": [
+        "Croissance constante."
+      ],
+      "pitfall": "Une croissance implicite supérieure à celle de l'économie à long terme est difficile à justifier pour toujours.",
+      "variants": [
+        {
+          "label": "Rendement implicite",
+          "latex": "r_{\\text{impl}} = \\frac{D_1}{P_0} + g"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-sgr",
@@ -315,46 +972,1759 @@
         {
           "sym": "\\text{ROE}",
           "desc": "Rentabilité des capitaux propres (Return on Equity)"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "NOPAT",
+          "desc": "Résultat opérationnel après impôt"
+        },
+        {
+          "sym": "\\text{capital}_0",
+          "desc": "Valeur comptable de la dette et des capitaux propres à l'ouverture"
         }
       ],
       "example": {
-        "given": "ROE = 16 % et payout ratio = 25 % (donc b = 75 %).",
+        "given": "ROE = 16 % et payout ratio = 25 % (donc b = 75 %). Croissance durable ?",
         "calcLatex": "g = 0{,}75 \\times 16\\% = 12{,}0\\%",
         "result": "g = 12,0 % par an."
       },
       "qcmIds": [
         "cfa-t06-q6"
-      ]
+      ],
+      "group": "r44",
+      "variants": [
+        {
+          "label": "Croissance durable du FCFE",
+          "latex": "\\left(1 - \\frac{FCFE}{RN}\\right) \\times \\text{ROE}"
+        },
+        {
+          "label": "Croissance durable du FCFF",
+          "latex": "\\left(1 - \\frac{FCFF}{NOPAT}\\right) \\times \\frac{NOPAT}{\\text{capital}_0}"
+        }
+      ],
+      "assumptions": [
+        "ROE et taux de rétention stables. ROE calculé sur les capitaux propres d'ouverture."
+      ],
+      "pitfall": "Une entreprise peut croître plus vite un temps, en s'endettant ou en améliorant ses marges. Pas indéfiniment."
     },
     {
-      "id": "cfa-fm-margin",
-      "name": "Cours d'appel de marge (Margin Call Price) & Enterprise Value",
-      "tag": "Marchés & Multiples",
-      "summary": "Détermine le cours déclenchant un appel de marge sur un achat à découvert/levier, et la valeur d'entreprise EV.",
-      "latex": "P_{\\text{call}} = P_0 \\cdot \\frac{1 - \\text{IM}}{1 - \\text{MM}} \\qquad;\\qquad \\text{EV} = \\text{MV}_{\\text{Equity}} + \\text{MV}_{\\text{Debt}} + \\text{Pref} - \\text{Cash}",
+      "id": "cfa-fm-eqfcfe",
+      "group": "r44",
+      "name": "FCFE : les différentes routes (free cash flow to equity)",
+      "tag": "Flux",
+      "summary": "Quatre points de départ, un seul résultat.",
+      "latex": "FCFE = RN + D\\&A - \\text{Capex} - \\Delta BFR + \\Delta D",
       "vars": [
         {
-          "sym": "\\text{IM}",
-          "desc": "Initial Margin (marge initiale déposée à l'achat)"
+          "sym": "RN",
+          "desc": "Résultat net"
         },
         {
-          "sym": "\\text{MM}",
-          "desc": "Maintenance Margin (seuil minimal de fonds propres)"
+          "sym": "D\\&A",
+          "desc": "Amortissements et dépréciations"
         },
         {
-          "sym": "\\text{EV}",
-          "desc": "Enterprise Value (valeur économique nette de trésorerie)"
+          "sym": "\\Delta BFR",
+          "desc": "Variation du besoin en fonds de roulement"
+        },
+        {
+          "sym": "\\Delta D",
+          "desc": "Emprunts nouveaux moins remboursements"
+        },
+        {
+          "sym": "IN",
+          "desc": "Investissement net : Capex − D&A + ΔBFR"
+        },
+        {
+          "sym": "DR",
+          "desc": "Part de dette visée : dette / (dette + capitaux propres)"
         }
       ],
       "example": {
-        "given": "Achat à P0 = 60 €, IM = 50 %, MM = 30 %.",
-        "calcLatex": "P_{\\text{call}} = 60 \\times \\frac{1 - 0{,}50}{1 - 0{,}30} = 42{,}86\\text{ €}",
-        "result": "Appel de marge déclenché sous 42,86 €."
+        "given": "Résultat net de 60 M€, D&A de 25, capex de 45, BFR en hausse de 10, emprunt net de 12. La société vise 40 % de dette. FCFE par trois chemins ?",
+        "calcLatex": "60 + 25 - 45 - 10 + 12 = 42 \\qquad (60 + 25 - 10) - 45 + 12 = 42 \\qquad IN = 45 - 25 + 10 = 30 \\qquad 60 - (1 - 0{,}40) \\times 30 = 42",
+        "result": "42 M€ par les trois chemins."
+      },
+      "assumptions": [
+        "Version avec DR : l'entreprise finance chaque investissement net à sa structure visée. Depuis le CFO : intérêts payés classés en exploitation, sinon déduis-les."
+      ],
+      "pitfall": "Ajoute l'emprunt net, pas la dette totale. Et retire la hausse du BFR, sans la compter deux fois si tu pars du CFO.",
+      "variants": [
+        {
+          "label": "Depuis le CFO",
+          "latex": "CFO - \\text{Capex} + \\Delta D"
+        },
+        {
+          "label": "Emprunt net à structure visée",
+          "latex": "\\Delta D = DR \\times IN"
+        },
+        {
+          "label": "À structure de dette visée",
+          "latex": "RN - (1 - DR) \\times IN"
+        },
+        {
+          "label": "Par les emplois",
+          "latex": "\\Delta \\text{Tréso} + \\text{Div} + \\text{rachats} - \\text{émissions}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqfcff",
+      "group": "r44",
+      "name": "FCFF : les différentes routes (free cash flow to the firm)",
+      "tag": "Flux",
+      "summary": "Le flux avant de payer qui que ce soit, prêteurs compris.",
+      "latex": "FCFF = EBITDA(1 - t) + t\\,D\\&A - \\text{Capex} - \\Delta BFR",
+      "vars": [
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        },
+        {
+          "sym": "t\\,D\\&A",
+          "desc": "Économie d'impôt due aux amortissements"
+        },
+        {
+          "sym": "\\Delta BFR",
+          "desc": "Variation du besoin en fonds de roulement"
+        },
+        {
+          "sym": "I",
+          "desc": "Charge d'intérêts"
+        },
+        {
+          "sym": "\\Delta D",
+          "desc": "Emprunts nouveaux moins remboursements"
+        }
+      ],
+      "example": {
+        "given": "EBITDA de 130 M€, D&A de 25, taux de 25 %, capex de 45, BFR en hausse de 10. FCFF ? Vérifie avec un FCFE de 42, des intérêts de 25 et un emprunt net de 12.",
+        "calcLatex": "130 \\times 0{,}75 + 25 \\times 0{,}25 - 45 - 10 = 48{,}75 \\qquad 42 + 25 \\times 0{,}75 - 12 = 48{,}75",
+        "result": "48,75 M€ par les deux chemins."
+      },
+      "assumptions": [
+        "Depuis le CFO : intérêts payés classés en exploitation, comme en US GAAP."
+      ],
+      "pitfall": "Pour passer du FCFE au FCFF, on retire l'emprunt net : c'est de l'argent apporté par les prêteurs.",
+      "variants": [
+        {
+          "label": "Depuis le CFO",
+          "latex": "CFO + I(1 - t) - \\text{Capex}"
+        },
+        {
+          "label": "Depuis le FCFE",
+          "latex": "FCFE + I(1 - t) - \\Delta D"
+        },
+        {
+          "label": "Depuis le résultat opérationnel",
+          "latex": "EBIT(1 - t) + D\\&A - \\text{Capex} - \\Delta BFR"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqtwostage",
+      "group": "r44",
+      "name": "Modèle à deux étapes sur le FCFE (two-stage model)",
+      "tag": "Valorisation",
+      "summary": "Une phase rapide, puis une croissance de croisière.",
+      "latex": "V_0 = \\sum_{i=1}^{n} \\frac{F_0 (1 + g_s)^i}{(1 + r_e)^i} + \\frac{V_n}{(1 + r_e)^n}",
+      "vars": [
+        {
+          "sym": "F_0",
+          "desc": "Dernier FCFE (ou dividende) connu"
+        },
+        {
+          "sym": "g_s",
+          "desc": "Croissance de la première phase"
+        },
+        {
+          "sym": "g_l",
+          "desc": "Croissance de long terme"
+        },
+        {
+          "sym": "n",
+          "desc": "Durée de la première phase"
+        },
+        {
+          "sym": "V_n",
+          "desc": "Valeur terminale à la fin de la phase rapide"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "FCFE de 4 € par action, croissance de 15 % pendant 2 ans, puis de 3 %. Rendement exigé de 10 %. Valeur ?",
+        "calcLatex": "F_1 = 4{,}60 \\quad F_2 = 5{,}29 \\qquad V_2 = \\frac{5{,}29 \\times 1{,}03}{0{,}10 - 0{,}03} = 77{,}84 \\qquad \\frac{4{,}60}{1{,}10} + \\frac{5{,}29 + 77{,}84}{1{,}10^2} = 72{,}88",
+        "result": "72,88 €, dont 64,33 € viennent de la valeur terminale."
+      },
+      "assumptions": [
+        "Rendement exigé supérieur à la croissance de long terme."
+      ],
+      "pitfall": "La valeur terminale est datée de l'année n : actualise-la sur n années, pas n + 1.",
+      "variants": [
+        {
+          "label": "Valeur terminale",
+          "latex": "V_n = \\frac{F_n (1 + g_l)}{r_e - g_l}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqwacc",
+      "group": "r44",
+      "name": "Coût moyen pondéré du capital (WACC)",
+      "tag": "Taux",
+      "summary": "Le taux qui rémunère à la fois les prêteurs et les actionnaires.",
+      "latex": "WACC = \\frac{D}{D + E}\\, r_d (1 - t) + \\frac{E}{D + E}\\, r_e",
+      "vars": [
+        {
+          "sym": "D,\\ E",
+          "desc": "Dette et capitaux propres au prix de marché"
+        },
+        {
+          "sym": "r_d",
+          "desc": "Coût de la dette avant impôt"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Coût des capitaux propres"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        }
+      ],
+      "example": {
+        "given": "Dette de 300 M€ à 5 %, capitaux propres de 700 M€ au coût de 10 %, taux d'impôt de 20 %. WACC ?",
+        "calcLatex": "0{,}30 \\times 5\\% \\times 0{,}80 + 0{,}70 \\times 10\\% = 8{,}2\\%",
+        "result": "8,2 %."
+      },
+      "assumptions": [
+        "Intérêts déductibles et bénéfice suffisant pour en profiter."
+      ],
+      "pitfall": "Prends les valeurs de marché, pas celles du bilan. S'endetter ne fait pas baisser le WACC sans limite : le coût des capitaux propres monte avec le risque.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqfirmval",
+      "group": "r44",
+      "name": "Valoriser les capitaux propres par le FCFF ou le FCFE",
+      "tag": "Valorisation",
+      "summary": "Chaque flux a son taux. Avec le FCFF, il reste à retirer la dette.",
+      "latex": "V_{\\text{CP}} = \\sum_{i=1}^{n} \\frac{FCFF_i}{(1 + WACC)^i} + \\frac{V_n}{(1 + WACC)^n} - D",
+      "vars": [
+        {
+          "sym": "V_{\\text{CP}}",
+          "desc": "Valeur des capitaux propres"
+        },
+        {
+          "sym": "V_n",
+          "desc": "Valeur terminale de l'entreprise"
+        },
+        {
+          "sym": "P_n",
+          "desc": "Valeur terminale des capitaux propres"
+        },
+        {
+          "sym": "D",
+          "desc": "Dette au prix de marché"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "FCFF de 40 M€ l'an prochain, croissance perpétuelle de 3 %, WACC de 8 %, dette de 300 M€, 25 millions d'actions. Valeur de l'entreprise, des capitaux propres et de l'action ?",
+        "calcLatex": "\\frac{40}{0{,}08 - 0{,}03} = 800 \\qquad 800 - 300 = 500 \\qquad \\frac{500}{25} = 20",
+        "result": "800 M€ pour l'entreprise, 500 M€ pour les actionnaires, 20 € par action."
+      },
+      "assumptions": [
+        "Ni trésorerie excédentaire, ni actions de préférence, ni minoritaires : sinon, ajoute la première et retire les autres."
+      ],
+      "pitfall": "FCFF avec WACC, FCFE avec coût des capitaux propres. Mélanger les deux est l'erreur la plus fréquente.",
+      "variants": [
+        {
+          "label": "Croissance constante",
+          "latex": "V_{\\text{CP}} = \\frac{FCFF_1}{WACC - g} - D"
+        },
+        {
+          "label": "Par le FCFE",
+          "latex": "V_{\\text{CP}} = \\sum_{i=1}^{n} \\frac{FCFE_i}{(1 + r_e)^i} + \\frac{P_n}{(1 + r_e)^n}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqpref",
+      "group": "r44",
+      "name": "Valeur d'une action de préférence (preferred share)",
+      "tag": "Valorisation",
+      "summary": "Un dividende fixe : une rente, perpétuelle ou non.",
+      "latex": "V_0 = \\frac{D_p}{r_p}",
+      "vars": [
+        {
+          "sym": "D_p",
+          "desc": "Dividende préférentiel annuel"
+        },
+        {
+          "sym": "r_p",
+          "desc": "Rendement exigé sur l'action de préférence"
+        },
+        {
+          "sym": "FV",
+          "desc": "Valeur nominale remboursée"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre d'années avant remboursement"
+        }
+      ],
+      "example": {
+        "given": "Dividende de 4,50 €, rendement exigé de 6 %. Valeur si l'action est perpétuelle ? Et si elle est remboursée 80 € dans 5 ans ?",
+        "calcLatex": "\\frac{4{,}50}{0{,}06} = 75 \\qquad \\sum_{i=1}^{5} \\frac{4{,}50}{1{,}06^i} + \\frac{80}{1{,}06^5} = 78{,}74",
+        "result": "75 € si elle est perpétuelle, 78,74 € avec remboursement."
+      },
+      "assumptions": [
+        "Ni option de rachat ni conversion."
+      ],
+      "pitfall": "Quand les taux montent, elle baisse comme une obligation longue.",
+      "variants": [
+        {
+          "label": "Durée limitée",
+          "latex": "V_0 = \\sum_{i=1}^{n} \\frac{D_p}{(1 + r_p)^i} + \\frac{FV}{(1 + r_p)^n}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-jpe",
+      "name": "Justified Leading P/E (P0 / E1)",
+      "tag": "Multiples",
+      "summary": "Relie le multiple de valorisation P/E aux fondamentaux : payout ratio, rendement exigé et croissance.",
+      "latex": "\\frac{P_0}{E_1} = \\frac{D_1 / E_1}{r - g} = \\frac{\\text{Payout Ratio}}{r - g}",
+      "vars": [
+        {
+          "sym": "D_1 / E_1",
+          "desc": "Taux de distribution attendu (payout ratio)"
+        },
+        {
+          "sym": "r - g",
+          "desc": "Écart entre rendement exigé et croissance"
+        },
+        {
+          "sym": "E_0,\\ E_1",
+          "desc": "Bénéfice par action des 12 derniers mois et des 12 prochains"
+        }
+      ],
+      "example": {
+        "given": "Payout = 45 %, r = 10 %, g = 5 %. P/E justifié ?",
+        "calcLatex": "\\frac{P_0}{E_1} = \\frac{0{,}45}{0{,}10 - 0{,}05} = 9{,}0\\times",
+        "result": "Justified Leading P/E = 9,0×."
       },
       "qcmIds": [
-        "cfa-t06-q3",
-        "cfa-t06-q7"
-      ]
+        "cfa-t06-q2"
+      ],
+      "group": "r45",
+      "variants": [
+        {
+          "label": "Justified Trailing P/E",
+          "latex": "\\frac{P_0}{E_0} = \\frac{\\text{Payout Ratio} \\times (1 + g)}{r - g}"
+        }
+      ],
+      "assumptions": [
+        "r supérieur à g, distribution et croissance constantes."
+      ],
+      "pitfall": "Leading : bénéfice à venir. Trailing : bénéfice passé, donc un multiple plus élevé si l'entreprise croît."
+    },
+    {
+      "id": "cfa-fm-eqpb",
+      "group": "r45",
+      "name": "P/B justifié par le ROE (justified P/B)",
+      "tag": "Multiples",
+      "summary": "Au-dessus de 1, l'entreprise gagne plus que ce que ses actionnaires exigent.",
+      "latex": "\\frac{P_0}{BV_0} = \\frac{ROE - g}{r_e - g}",
+      "vars": [
+        {
+          "sym": "BV_0",
+          "desc": "Valeur comptable par action aujourd'hui"
+        },
+        {
+          "sym": "ROE",
+          "desc": "Bénéfice à venir rapporté aux capitaux propres d'aujourd'hui"
+        },
+        {
+          "sym": "g",
+          "desc": "Croissance durable des dividendes"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "ROE de 14 %, croissance de 5 %, rendement exigé de 11 %. P/B justifié et taux de distribution cohérent ?",
+        "calcLatex": "\\frac{14\\% - 5\\%}{11\\% - 5\\%} = 1{,}5 \\qquad 1 - \\frac{5\\%}{14\\%} = 64{,}3\\%",
+        "result": "P/B de 1,5, avec 64,3 % du bénéfice distribué."
+      },
+      "assumptions": [
+        "Croissance durable : g = ROE × (1 − distribution)."
+      ],
+      "pitfall": "Si le ROE égale le rendement exigé, le P/B vaut 1, quelle que soit la croissance (inférieure à ce rendement).",
+      "variants": [
+        {
+          "label": "À partir de la distribution",
+          "latex": "\\frac{P_0}{BV_0} = \\frac{ROE \\times \\text{distribution}}{r_e - g}"
+        },
+        {
+          "label": "À partir du dividende",
+          "latex": "\\frac{P_0}{BV_0} = \\frac{D_1 / BV_0}{r_e - g}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqps",
+      "group": "r45",
+      "name": "P/S justifié par la marge (justified P/S)",
+      "tag": "Multiples",
+      "summary": "Un euro de ventes vaut d'autant plus que la marge est forte.",
+      "latex": "\\frac{P_0}{S_0} = \\frac{m \\times \\text{distribution} \\times (1 + g)}{r_e - g}",
+      "vars": [
+        {
+          "sym": "S_0",
+          "desc": "Chiffre d'affaires par action, 12 derniers mois"
+        },
+        {
+          "sym": "m",
+          "desc": "Marge nette"
+        },
+        {
+          "sym": "\\text{distribution}",
+          "desc": "Part du bénéfice versée en dividendes"
+        },
+        {
+          "sym": "g",
+          "desc": "Croissance constante"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Marge nette de 8 %, distribution de 50 %, croissance de 4 %, rendement exigé de 10 %. P/S justifié et P/E correspondant ?",
+        "calcLatex": "\\frac{0{,}08 \\times 0{,}50 \\times 1{,}04}{0{,}10 - 0{,}04} = 0{,}693 \\qquad \\frac{0{,}693}{0{,}08} = 8{,}67",
+        "result": "P/S de 0,693 et P/E de 8,67."
+      },
+      "assumptions": [
+        "Marge, distribution et croissance constantes."
+      ],
+      "pitfall": "Deux entreprises au même P/S ne sont pas comparables si leurs marges diffèrent.",
+      "variants": [
+        {
+          "label": "Du P/S au P/E, sur 12 mois passés",
+          "latex": "P/E = \\frac{P/S}{m}"
+        },
+        {
+          "label": "Dividendes sur ventes",
+          "latex": "\\frac{\\text{Div}}{\\text{CA}} = m \\times \\text{distribution}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqpeg",
+      "group": "r45",
+      "name": "Ratio PEG (price/earnings-to-growth)",
+      "tag": "Multiples",
+      "summary": "Le P/E payé pour chaque point de croissance.",
+      "latex": "PEG = \\frac{P/E}{g \\text{ en \\%}}",
+      "vars": [
+        {
+          "sym": "g",
+          "desc": "Croissance attendue du bénéfice par action, écrite en points : 16 et non 0,16"
+        }
+      ],
+      "example": {
+        "given": "P/E de 24 et croissance attendue de 16 % pour A ; P/E de 14 et croissance de 7 % pour B. Les deux PEG ?",
+        "calcLatex": "\\frac{24}{16} = 1{,}5 \\qquad \\frac{14}{7} = 2{,}0",
+        "result": "1,5 pour A, 2,0 pour B : A est moins chère au regard de sa croissance."
+      },
+      "pitfall": "Le PEG ignore le risque et la durée de la croissance. Il suppose aussi, à tort, un lien proportionnel entre P/E et croissance.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqpvgo",
+      "group": "r45",
+      "name": "Valeur des opportunités de croissance (PVGO)",
+      "tag": "Multiples",
+      "summary": "Le prix d'une action sans croissance, plus ce que l'avenir ajoute.",
+      "latex": "P_0 = \\frac{E_1}{r_e} + PVGO",
+      "vars": [
+        {
+          "sym": "E_1",
+          "desc": "Bénéfice par action attendu"
+        },
+        {
+          "sym": "PVGO",
+          "desc": "Valeur actuelle des opportunités de croissance (present value of growth opportunities)"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Action à 60 €, bénéfice attendu de 4,50 €, rendement exigé de 10 %. Valeur sans croissance, PVGO et part du cours ?",
+        "calcLatex": "\\frac{4{,}50}{0{,}10} = 45 \\qquad 60 - 45 = 15 \\qquad \\frac{15}{60} = 25\\%",
+        "result": "45 € sans croissance, 15 € de PVGO, soit 25 % du cours."
+      },
+      "assumptions": [
+        "Le premier terme est une rente perpétuelle : rien n'est réinvesti, le dividende égale le bénéfice."
+      ],
+      "pitfall": "Croître ne suffit pas : si les projets rapportent moins que le rendement exigé, le PVGO est négatif.",
+      "variants": [
+        {
+          "label": "Rendement bénéficiaire (earnings yield)",
+          "latex": "\\frac{E_1}{P_0} = r_e \\left(1 - \\frac{PVGO}{P_0}\\right)"
+        },
+        {
+          "label": "Part de la croissance dans le cours",
+          "latex": "\\frac{PVGO}{P_0} = 1 - \\frac{E_1 / P_0}{r_e}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqevebitda",
+      "group": "r45",
+      "name": "EV/EBITDA justifié (justified EV/EBITDA)",
+      "tag": "Multiples",
+      "summary": "Impôt, investissement et besoin en fonds de roulement expliquent le multiple.",
+      "latex": "\\frac{EV}{EBITDA_1} = \\frac{(1 - t) + a\\,t - k - w}{WACC - g}",
+      "vars": [
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        },
+        {
+          "sym": "a",
+          "desc": "Amortissements / EBITDA"
+        },
+        {
+          "sym": "k",
+          "desc": "Capex / EBITDA"
+        },
+        {
+          "sym": "w",
+          "desc": "Variation du BFR / EBITDA"
+        },
+        {
+          "sym": "g",
+          "desc": "Croissance constante du FCFF"
+        }
+      ],
+      "example": {
+        "given": "Taux d'impôt de 25 %. En part de l'EBITDA : amortissements 20 %, capex 25 %, BFR 5 %. WACC de 9 %, croissance de 4 %. Multiple justifié ?",
+        "calcLatex": "\\frac{0{,}75 + 0{,}20 \\times 0{,}25 - 0{,}25 - 0{,}05}{0{,}09 - 0{,}04} = \\frac{0{,}50}{0{,}05} = 10",
+        "result": "10 fois l'EBITDA."
+      },
+      "assumptions": [
+        "Tous les ratios portent sur l'année à venir et restent stables."
+      ],
+      "pitfall": "Deux secteurs au même EBITDA méritent des multiples différents si l'un exige beaucoup d'investissements.",
+      "variants": [
+        {
+          "label": "Valeur d'entreprise",
+          "latex": "EV = \\frac{FCFF_1}{WACC - g}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqevbook",
+      "group": "r45",
+      "name": "EV sur capital comptable (EV-to-book, return on capital)",
+      "tag": "Multiples",
+      "summary": "La version du P/B pour toute l'entreprise, dette comprise.",
+      "latex": "\\frac{EV}{BV_{\\text{cap}}} = \\frac{ROC \\times (1 - RR)}{WACC - g}",
+      "vars": [
+        {
+          "sym": "BV_{\\text{cap}}",
+          "desc": "Valeur comptable du capital : dette et capitaux propres"
+        },
+        {
+          "sym": "ROC",
+          "desc": "Rendement du capital, après impôt (return on capital)"
+        },
+        {
+          "sym": "RR",
+          "desc": "Taux de réinvestissement : part de l'EBIT après impôt réinvestie"
+        },
+        {
+          "sym": "E,\\ D",
+          "desc": "Capitaux propres et dette"
+        }
+      ],
+      "example": {
+        "given": "ROC de 15 %, 40 % du résultat après impôt réinvesti, WACC de 9 %. Croissance durable et multiple justifié ?",
+        "calcLatex": "g = 15\\% \\times 40\\% = 6\\% \\qquad \\frac{15\\% \\times 0{,}60}{9\\% - 6\\%} = 3",
+        "result": "Croissance de 6 % ; l'entreprise vaut 3 fois son capital comptable."
+      },
+      "assumptions": [
+        "Croissance cohérente avec l'investissement : g = ROC × RR."
+      ],
+      "pitfall": "Investir davantage n'aide que si le ROC dépasse le WACC.",
+      "variants": [
+        {
+          "label": "Rendement du capital",
+          "latex": "ROC = \\frac{EBIT_1 (1 - t)}{BV_{\\text{cap}}}"
+        },
+        {
+          "label": "FCFF à venir",
+          "latex": "FCFF_1 = EBIT_1 (1 - t)(1 - RR)"
+        },
+        {
+          "label": "Multiple observé, trésorerie retirée",
+          "latex": "\\frac{E_{\\text{marché}} + D_{\\text{marché}} - \\text{Tréso}}{E_{\\text{bilan}} + D_{\\text{bilan}} - \\text{Tréso}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqpcf",
+      "group": "r45",
+      "name": "Multiples de flux justifiés (P/FCFE, EV/FCFF)",
+      "tag": "Multiples",
+      "summary": "À croissance constante, le multiple est l'inverse d'un écart de taux.",
+      "latex": "\\frac{P_0}{FCFE_1} = \\frac{1}{r_e - g}",
+      "vars": [
+        {
+          "sym": "FCFE_1",
+          "desc": "Flux attendu pour les actionnaires, par action"
+        },
+        {
+          "sym": "FCFF_1",
+          "desc": "Flux attendu pour l'entreprise"
+        },
+        {
+          "sym": "g",
+          "desc": "Croissance constante du flux concerné"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Rendement exigé de 10 %, WACC de 8 %, croissance de 4 % pour les deux flux. Les deux multiples ?",
+        "calcLatex": "\\frac{1}{0{,}10 - 0{,}04} = 16{,}7 \\qquad \\frac{1}{0{,}08 - 0{,}04} = 25",
+        "result": "16,7 fois le FCFE, 25 fois le FCFF."
+      },
+      "assumptions": [
+        "Flux de l'année à venir."
+      ],
+      "pitfall": "Plus l'écart de taux est mince, plus le multiple s'emballe : un demi-point change tout.",
+      "variants": [
+        {
+          "label": "Valeur par les comparables, multiple sur flux à venir",
+          "latex": "EV = FCFF_1 \\times \\text{multiple des comparables}"
+        },
+        {
+          "label": "EV sur FCFF",
+          "latex": "\\frac{EV}{FCFF_1} = \\frac{1}{WACC - g}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqdivy",
+      "group": "r45",
+      "name": "Rendement du dividende (dividend yield)",
+      "tag": "Multiples",
+      "summary": "L'inverse du modèle de Gordon : un prix lu à l'envers.",
+      "latex": "\\frac{D_0}{P_0} = \\frac{r_e - g}{1 + g}",
+      "vars": [
+        {
+          "sym": "D_0",
+          "desc": "Dividende des 12 derniers mois"
+        },
+        {
+          "sym": "D_1",
+          "desc": "Dividende des 12 prochains mois"
+        },
+        {
+          "sym": "g",
+          "desc": "Croissance constante du dividende"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Rendement exigé de 9 %, croissance de 3,5 %. Rendement du dividende passé et à venir ?",
+        "calcLatex": "\\frac{0{,}09 - 0{,}035}{1{,}035} = 5{,}31\\% \\qquad 9\\% - 3{,}5\\% = 5{,}5\\%",
+        "result": "5,31 % sur le dividende passé, 5,5 % sur le prochain."
+      },
+      "assumptions": [
+        "Dividende à croissance constante."
+      ],
+      "pitfall": "Un rendement très élevé annonce souvent une baisse du dividende, pas une bonne affaire.",
+      "variants": [
+        {
+          "label": "Dividende à venir",
+          "latex": "\\frac{D_1}{P_0} = r_e - g"
+        },
+        {
+          "label": "À partir du bénéfice",
+          "latex": "\\frac{D_0}{P_0} = \\text{distribution} \\times \\frac{E_0}{P_0}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqnormeps",
+      "group": "r45",
+      "name": "Bénéfice normalisé (normalized EPS)",
+      "tag": "Multiples",
+      "summary": "En creux de cycle, un P/E calculé sur le bénéfice du moment ne veut rien dire.",
+      "latex": "E_{\\text{norm}} = \\overline{ROE} \\times BVPS_0",
+      "vars": [
+        {
+          "sym": "\\overline{ROE}",
+          "desc": "ROE moyen sur un cycle complet"
+        },
+        {
+          "sym": "BVPS_0",
+          "desc": "Valeur comptable par action la plus récente"
+        }
+      ],
+      "example": {
+        "given": "Un sidérurgiste gagne 0,90 € par action en bas de cycle. Son ROE moyen est de 12 % et sa valeur comptable de 22 € par action. Cours de 39,60 €. P/E publié et normalisé ?",
+        "calcLatex": "\\frac{39{,}60}{0{,}90} = 44 \\qquad 12\\% \\times 22 = 2{,}64 \\qquad \\frac{39{,}60}{2{,}64} = 15",
+        "result": "44 sur le bénéfice publié, 15 sur le bénéfice normalisé."
+      },
+      "assumptions": [
+        "Activité comparable à celle du passé."
+      ],
+      "pitfall": "La moyenne simple des bénéfices passés ignore que l'entreprise a grandi. Le ROE moyen en tient compte.",
+      "variants": [
+        {
+          "label": "Moyenne historique",
+          "latex": "E_{\\text{norm}} = \\frac{1}{n} \\sum_{i=1}^{n} E_i"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqtvm",
+      "group": "r45",
+      "name": "Valeur terminale par un multiple (exit multiple)",
+      "tag": "Valorisation",
+      "summary": "Des flux prévus année par année, puis une revente au multiple du secteur.",
+      "latex": "V_0 = \\sum_{i=1}^{n} \\frac{F_i}{(1 + r_e)^i} + \\frac{F_n \\times \\text{multiple}}{(1 + r_e)^n}",
+      "vars": [
+        {
+          "sym": "F_i",
+          "desc": "FCFE de l'année i, par action"
+        },
+        {
+          "sym": "\\text{multiple}",
+          "desc": "P/FCFE attendu à la date n, calculé sur le flux de l'année n"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "FCFE par action de 5,00, 5,50 puis 6,00 €. Revente la troisième année à 14 fois le FCFE. Rendement exigé de 9 %. Valeur ?",
+        "calcLatex": "6{,}00 \\times 14 = 84 \\qquad \\frac{5}{1{,}09} + \\frac{5{,}50}{1{,}09^2} + \\frac{6 + 84}{1{,}09^3} = 78{,}71",
+        "result": "78,71 €."
+      },
+      "assumptions": [
+        "Multiple appliqué au flux de la même année que dans l'échantillon de comparables."
+      ],
+      "pitfall": "Un multiple calculé sur le flux à venir s'applique au flux de l'année n + 1, pas de l'année n.",
+      "variants": [
+        {
+          "label": "Croissance implicite d'un multiple k",
+          "latex": "g = \\frac{k\\,r_e - 1}{k + 1}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqpeer",
+      "group": "r45",
+      "name": "Multiple moyen d'un groupe à plusieurs activités (peer multiple)",
+      "tag": "Multiples",
+      "summary": "Chaque activité a ses comparables. Le multiple du groupe est leur moyenne pondérée.",
+      "latex": "M = \\sum_i w_i \\times M_i",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Poids de l'activité i dans l'EBITDA du groupe"
+        },
+        {
+          "sym": "M_i",
+          "desc": "EV/EBITDA moyen des comparables de l'activité i"
+        }
+      ],
+      "example": {
+        "given": "L'EBITDA vient pour 50 % de la distribution (multiple de 8), pour 30 % des services (11) et pour 20 % du logiciel (17). EBITDA total de 60 M€. Multiple et valeur d'entreprise ?",
+        "calcLatex": "0{,}50 \\times 8 + 0{,}30 \\times 11 + 0{,}20 \\times 17 = 10{,}7 \\qquad 60 \\times 10{,}7 = 642",
+        "result": "10,7 fois l'EBITDA, soit une EV de 642 M€."
+      },
+      "assumptions": [
+        "Pondération par l'EBITDA, puisque le multiple porte sur l'EBITDA."
+      ],
+      "pitfall": "Pondérer par le chiffre d'affaires donnerait trop de poids à l'activité à faible marge. Si son multiple est élevé, le groupe serait surévalué.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqreg",
+      "group": "r45",
+      "name": "Multiple expliqué par une régression (cross-sectional regression)",
+      "tag": "Multiples",
+      "summary": "La régression dit quel P/B méritent les fondamentaux de l'entreprise.",
+      "latex": "\\widehat{P/B} = b_0 + b_1 ROE + b_2\\, g + b_3\\, r_e",
+      "vars": [
+        {
+          "sym": "b_0",
+          "desc": "Constante estimée sur l'échantillon"
+        },
+        {
+          "sym": "b_1,\\ b_2,\\ b_3",
+          "desc": "Coefficients estimés sur l'échantillon"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Coefficients estimés : 0,4 ; 9 pour le ROE ; 6 pour g ; −5 pour le rendement exigé. Entreprise : ROE 15 %, croissance 4 %, rendement exigé 9 %, P/B observé de 1,30. P/B prédit, et écart du P/B observé au prédit ?",
+        "calcLatex": "0{,}4 + 9 \\times 0{,}15 + 6 \\times 0{,}04 - 5 \\times 0{,}09 = 1{,}54 \\qquad \\frac{1{,}30}{1{,}54} - 1 = -15{,}6\\%",
+        "result": "P/B prédit de 1,54 : l'action se traite 15,6 % en dessous."
+      },
+      "assumptions": [
+        "Relation linéaire et stable dans l'échantillon."
+      ],
+      "pitfall": "L'écart peut venir d'une variable oubliée, pas seulement d'une erreur du marché.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqproj",
+      "group": "r46",
+      "name": "Du chiffre d'affaires prévu au FCFF (NOPAT forecast)",
+      "tag": "Prévision",
+      "summary": "Deux étages : le résultat après impôt, puis l'investissement.",
+      "latex": "FCFF = NOPAT - \\text{investissement net}",
+      "vars": [
+        {
+          "sym": "NOPAT",
+          "desc": "Résultat opérationnel après impôt (net operating profit after tax)"
+        },
+        {
+          "sym": "\\text{investissement net}",
+          "desc": "Hausse du BFR plus hausse des actifs de long terme nets"
+        },
+        {
+          "sym": "\\text{SG\\&A}",
+          "desc": "Frais commerciaux et administratifs"
+        },
+        {
+          "sym": "D\\&A",
+          "desc": "Amortissements et dépréciations"
+        }
+      ],
+      "example": {
+        "given": "CA prévu de 500 M€, coût des ventes de 290, frais commerciaux et administratifs de 90, D&A de 30, taux de 25 %. BFR +8, actifs de long terme nets +22. NOPAT et FCFF ?",
+        "calcLatex": "(500 - 290 - 90 - 30) \\times 0{,}75 = 67{,}5 \\qquad 67{,}5 - (8 + 22) = 37{,}5",
+        "result": "NOPAT de 67,5 M€, FCFF de 37,5 M€."
+      },
+      "assumptions": [
+        "Coût des ventes hors amortissements."
+      ],
+      "pitfall": "Avec des actifs nets, n'ajoute pas les amortissements : leur effet est déjà dans la variation nette.",
+      "variants": [
+        {
+          "label": "NOPAT",
+          "latex": "(\\text{CA} - CDV - \\text{SG\\&A} - D\\&A)(1 - t)"
+        },
+        {
+          "label": "Résultat net prévu",
+          "latex": "RN = (EBIT - \\text{intérêts nets})(1 - t)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqbottom",
+      "group": "r46",
+      "name": "Chiffre d'affaires par marché (bottom-up forecast)",
+      "tag": "Prévision",
+      "summary": "On additionne des marchés, au lieu de prolonger une courbe.",
+      "latex": "\\text{CA} = \\sum_i Q_i \\times p_i",
+      "vars": [
+        {
+          "sym": "Q_i",
+          "desc": "Unités vendues sur le marché i"
+        },
+        {
+          "sym": "p_i",
+          "desc": "Chiffre d'affaires par unité"
+        }
+      ],
+      "example": {
+        "given": "Un équipementier prévoit 120 000 casques à 80 € et 45 000 selles à 200 €. Chiffre d'affaires ? Le marché pèse 124 M€ : quelle part cela suppose-t-il ?",
+        "calcLatex": "120000 \\times 80 + 45000 \\times 200 = 18600000 \\qquad \\frac{18{,}6}{124} = 15\\%",
+        "result": "18,6 M€, soit 15 % du marché."
+      },
+      "pitfall": "Contrôle toujours la part de marché implicite : c'est là qu'une prévision trop optimiste se voit.",
+      "variants": [
+        {
+          "label": "Part de marché implicite",
+          "latex": "\\frac{\\text{CA prévu}}{\\text{taille du marché}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqexpreg",
+      "group": "r46",
+      "name": "Prévoir une charge ou un actif par régression",
+      "tag": "Prévision",
+      "summary": "La droite sépare ce qui bouge avec les ventes et ce qui avance tout seul.",
+      "latex": "\\Delta \\text{charge}_t = a + b \\times \\Delta \\text{CA}_t",
+      "vars": [
+        {
+          "sym": "a",
+          "desc": "Hausse de la charge quand les ventes ne bougent pas"
+        },
+        {
+          "sym": "b",
+          "desc": "Avec b = 0,12, vendre 1 € de plus ajoute 12 centimes de frais"
+        }
+      ],
+      "example": {
+        "given": "Estimation sur dix ans : a = 1,2 M€ et b = 0,12. Les ventes augmenteront de 40 M€. Frais actuels de 90 M€. Frais prévus ?",
+        "calcLatex": "1{,}2 + 0{,}12 \\times 40 = 6{,}0 \\qquad 90 + 6 = 96",
+        "result": "96 M€, en hausse de 6 M€."
+      },
+      "assumptions": [
+        "Relation passée stable, et prévision dans la plage de ventes observée."
+      ],
+      "pitfall": "Ne mélange pas les deux versions : en pourcentage, a est en points et b compare deux variations. Leurs valeurs changent.",
+      "variants": [
+        {
+          "label": "Version en pourcentage, pour un actif",
+          "latex": "\\%\\Delta \\text{actif}_t = a + b \\times \\%\\Delta \\text{CA}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqefn",
+      "group": "r46",
+      "name": "Besoin de financement externe (external financing needs)",
+      "tag": "Prévision",
+      "summary": "Ce que la croissance exige et que l'entreprise ne finance pas seule.",
+      "latex": "EFN = \\Delta A_{\\text{expl}} - \\Delta P_{\\text{hors dette}} - \\Delta RE",
+      "vars": [
+        {
+          "sym": "\\Delta A_{\\text{expl}}",
+          "desc": "Hausse des actifs d'exploitation"
+        },
+        {
+          "sym": "\\Delta P_{\\text{hors dette}}",
+          "desc": "Hausse des passifs non financiers : fournisseurs, charges à payer"
+        },
+        {
+          "sym": "\\Delta RE",
+          "desc": "Bénéfice conservé dans l'année"
+        }
+      ],
+      "example": {
+        "given": "Actifs d'exploitation en hausse de 64 M€, passifs non financiers de 18. Résultat prévu de 40 M€, distribué à 35 %. Besoin externe ?",
+        "calcLatex": "40 \\times (1 - 0{,}35) = 26 \\qquad 64 - 18 - 26 = 20",
+        "result": "20 M€ à trouver, par emprunt ou émission d'actions."
+      },
+      "pitfall": "Un résultat négatif signale un excédent : l'entreprise peut rembourser ou distribuer.",
+      "variants": [
+        {
+          "label": "Bénéfice conservé",
+          "latex": "\\Delta RE = RN - \\text{Div}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqtvsgr",
+      "group": "r46",
+      "name": "Valeur terminale avec croissance durable du FCFF",
+      "tag": "Prévision",
+      "summary": "La croissance finale découle de ce que l'entreprise réinvestit et rapporte.",
+      "latex": "V_n = \\frac{FCFF_n (1 + g)}{WACC - g}",
+      "vars": [
+        {
+          "sym": "g",
+          "desc": "Croissance durable du FCFF"
+        },
+        {
+          "sym": "NOPAT_n",
+          "desc": "Résultat opérationnel après impôt de l'année n"
+        },
+        {
+          "sym": "\\text{Cap}_{n-1}",
+          "desc": "Capital comptable, dette et capitaux propres, à l'ouverture de l'année n"
+        },
+        {
+          "sym": "ROIC",
+          "desc": "NOPAT rapporté au capital d'ouverture"
+        }
+      ],
+      "example": {
+        "given": "Dernière année prévue : FCFF de 36 M€, NOPAT de 60, capital d'ouverture de 480. WACC de 9 %. Croissance durable et valeur terminale ?",
+        "calcLatex": "\\left(1 - \\frac{36}{60}\\right) \\times \\frac{60}{480} = 5\\% \\qquad \\frac{36 \\times 1{,}05}{0{,}09 - 0{,}05} = 945",
+        "result": "Croissance de 5 % ; valeur terminale de 945 M€."
+      },
+      "assumptions": [
+        "WACC supérieur à la croissance."
+      ],
+      "pitfall": "Si tu abaisses g, recalcule aussi le FCFF : croître moins demande moins d'investissement.",
+      "variants": [
+        {
+          "label": "FCFF cohérent avec g",
+          "latex": "FCFF_n = NOPAT_n \\times \\left(1 - \\frac{g}{ROIC}\\right)"
+        },
+        {
+          "label": "Croissance durable",
+          "latex": "g = \\left(1 - \\frac{FCFF_n}{NOPAT_n}\\right) \\times \\frac{NOPAT_n}{\\text{Cap}_{n-1}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqvc",
+      "group": "r46",
+      "name": "Valoriser une jeune entreprise (early-stage valuation)",
+      "tag": "Capital-risque",
+      "summary": "Pas de bénéfice : on part d'une revente future et on exige un rendement élevé.",
+      "latex": "V_0 = \\frac{\\text{CA}_n \\times P/S}{(1 + r)^n}",
+      "vars": [
+        {
+          "sym": "\\text{CA}_n",
+          "desc": "Chiffre d'affaires attendu à la sortie"
+        },
+        {
+          "sym": "P/S",
+          "desc": "Multiple de chiffre d'affaires attendu à la sortie"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement annuel exigé (IRR visé)"
+        },
+        {
+          "sym": "n",
+          "desc": "Années avant la sortie"
+        },
+        {
+          "sym": "ROI",
+          "desc": "Multiple de la mise attendu"
+        }
+      ],
+      "example": {
+        "given": "CA attendu de 60 M€ dans 5 ans, revente à 3 fois le CA, rendement exigé de 35 % par an. Multiple de la mise et valeur aujourd'hui ?",
+        "calcLatex": "60 \\times 3 = 180 \\qquad 1{,}35^5 = 4{,}484 \\qquad \\frac{180}{4{,}484} = 40{,}1",
+        "result": "L'investisseur vise 4,48 fois sa mise ; valeur de 40,1 M€."
+      },
+      "assumptions": [
+        "Ni dividende ni nouvelle levée de fonds avant la sortie. La valeur obtenue s'entend après l'apport du jour (post-money)."
+      ],
+      "pitfall": "Une levée intermédiaire dilue l'investisseur : il faut alors viser un multiple plus élevé.",
+      "variants": [
+        {
+          "label": "Multiple de la mise",
+          "latex": "ROI = (1 + r)^n"
+        },
+        {
+          "label": "Valeur à partir du multiple",
+          "latex": "V_0 = \\frac{\\text{CA}_n \\times P/S}{ROI}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqpremoney",
+      "group": "r46",
+      "name": "Valorisation avant et après l'investissement (pre-money, post-money)",
+      "tag": "Capital-risque",
+      "summary": "L'argent versé entre dans l'entreprise : il compte dans la valeur d'après.",
+      "latex": "V_{\\text{avant}} = V_{\\text{après}} - I",
+      "vars": [
+        {
+          "sym": "V_{\\text{avant}},\\ V_{\\text{après}}",
+          "desc": "Valeur avant et après l'apport (pre-money, post-money)"
+        },
+        {
+          "sym": "I",
+          "desc": "Capitaux nouveaux"
+        }
+      ],
+      "example": {
+        "given": "Un fonds apporte 6 M€ sur la base d'une valeur de 25 M€ après l'opération. Valeur avant et part du fonds ?",
+        "calcLatex": "25 - 6 = 19 \\qquad \\frac{6}{25} = 24\\%",
+        "result": "19 M€ avant l'apport ; le fonds détient 24 %."
+      },
+      "assumptions": [
+        "Apport entièrement en actions nouvelles."
+      ],
+      "pitfall": "Diviser par la valeur d'avant donnerait 31,6 % : c'est faux, le dénominateur est la valeur d'après.",
+      "variants": [
+        {
+          "label": "Part du nouvel investisseur",
+          "latex": "\\frac{I}{V_{\\text{après}}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqdistress",
+      "group": "r46",
+      "name": "Valeur avec risque de défaillance (financial distress)",
+      "tag": "Prévision",
+      "summary": "Deux issues possibles : l'entreprise continue, ou elle est vendue dans l'urgence.",
+      "latex": "V_0 = V_{\\text{cont}} \\times (1 - p) + V_{\\text{déf}} \\times p",
+      "vars": [
+        {
+          "sym": "V_{\\text{cont}}",
+          "desc": "Valeur si l'activité continue (going concern)"
+        },
+        {
+          "sym": "V_{\\text{déf}}",
+          "desc": "Valeur de cession en cas de défaillance"
+        },
+        {
+          "sym": "p",
+          "desc": "Probabilité de défaillance"
+        }
+      ],
+      "example": {
+        "given": "Valeur de 400 M€ si l'activité continue, de 120 M€ en vente forcée. Probabilité de défaillance de 15 %. Valeur ?",
+        "calcLatex": "400 \\times 0{,}85 + 120 \\times 0{,}15 = 358",
+        "result": "358 M€."
+      },
+      "pitfall": "N'augmente pas en plus le taux d'actualisation pour ce même risque : tu le compterais deux fois.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqhhi",
+      "group": "r47",
+      "name": "Part de marché et concentration en points (market share, HHI)",
+      "tag": "Secteur",
+      "summary": "Même indice qu'en économie, avec des parts écrites en points de pourcentage.",
+      "latex": "HHI = \\sum_i s_i^2",
+      "vars": [
+        {
+          "sym": "s_i",
+          "desc": "Part de marché, écrite en points : un monopole atteint ainsi 10 000"
+        }
+      ],
+      "example": {
+        "given": "Un groupe vend pour 6,3 Md€ sur un marché de 17,5 Md€. Ses rivaux ont 24, 18, 14 et 8 % du marché. Part du groupe, HHI, puis HHI si les deux plus petits fusionnent ?",
+        "calcLatex": "\\frac{6{,}3}{17{,}5} = 36\\% \\qquad 36^2 + 24^2 + 18^2 + 14^2 + 8^2 = 2456 \\qquad 2456 + 2 \\times 14 \\times 8 = 2680",
+        "result": "36 % de part ; HHI de 2 456, puis 2 680 après la fusion."
+      },
+      "pitfall": "Définis d'abord le marché. Une part de 36 % dans un pays peut n'être que de 2 % dans le monde.",
+      "variants": [
+        {
+          "label": "Part de marché",
+          "latex": "s_i = \\frac{\\text{CA}_i}{\\text{CA du secteur}} \\times 100"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqload",
+      "group": "r48",
+      "name": "Taux de remplissage d'une compagnie aérienne (load factor)",
+      "tag": "Entreprise",
+      "summary": "La part des sièges-kilomètres offerts qui ont vraiment été vendus.",
+      "latex": "\\text{Remplissage} = \\frac{RPK}{ASK}",
+      "vars": [
+        {
+          "sym": "RPK",
+          "desc": "Passagers payants × kilomètres parcourus (revenue passenger kilometers)"
+        },
+        {
+          "sym": "ASK",
+          "desc": "Sièges offerts × kilomètres parcourus (available seat kilometers)"
+        }
+      ],
+      "example": {
+        "given": "Un avion de 200 sièges fait 1 000 km avec 164 passagers payants. Remplissage ?",
+        "calcLatex": "\\frac{164 \\times 1000}{200 \\times 1000} = 82\\%",
+        "result": "82 %."
+      },
+      "pitfall": "Remplir l'avion ne suffit pas : un taux élevé obtenu en bradant les billets peut faire perdre de l'argent.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqroic",
+      "group": "r48",
+      "name": "ROIC et capital investi moyen (return on invested capital)",
+      "tag": "Entreprise",
+      "summary": "Le rendement de l'activité, avant de savoir qui l'a financée.",
+      "latex": "ROIC = \\frac{NOPAT}{\\text{capital investi moyen}}",
+      "vars": [
+        {
+          "sym": "NOPAT",
+          "desc": "Résultat opérationnel après impôt"
+        },
+        {
+          "sym": "\\text{capital investi}",
+          "desc": "Passifs de long terme plus capitaux propres"
+        }
+      ],
+      "example": {
+        "given": "Résultat opérationnel de 84 M€, taux de 25 %. Capital investi de 400 M€ à l'ouverture et de 440 à la clôture. ROIC ?",
+        "calcLatex": "84 \\times 0{,}75 = 63 \\qquad \\frac{63}{(400 + 440) / 2} = 15\\%",
+        "result": "15 %."
+      },
+      "assumptions": [
+        "Certains retiennent la dette financière seulement, au lieu de tous les passifs de long terme : garde la même définition partout."
+      ],
+      "pitfall": "Un ROIC supérieur au WACC signale un avantage concurrentiel, s'il dure plusieurs années.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqdfl",
+      "group": "r48",
+      "name": "Levier opérationnel et financier (operating, financial leverage)",
+      "tag": "Entreprise",
+      "summary": "Coûts fixes et intérêts amplifient les variations, dans les deux sens.",
+      "latex": "DFL = \\frac{\\%\\Delta RN}{\\%\\Delta EBIT}",
+      "vars": [
+        {
+          "sym": "DFL",
+          "desc": "Degré de levier financier (degree of financial leverage)"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "I",
+          "desc": "Intérêts"
+        },
+        {
+          "sym": "Q",
+          "desc": "Quantité vendue"
+        },
+        {
+          "sym": "p,\\ v",
+          "desc": "Prix et coût variable unitaires"
+        },
+        {
+          "sym": "CF",
+          "desc": "Coûts fixes d'exploitation"
+        }
+      ],
+      "example": {
+        "given": "Résultat opérationnel de 80 M€, intérêts de 20, taux d'impôt constant de 25 %. Le résultat opérationnel monte de 15 %. DFL et hausse du résultat net ?",
+        "calcLatex": "\\frac{80}{80 - 20} = 1{,}33 \\qquad 15\\% \\times 1{,}33 = 20\\%",
+        "result": "DFL de 1,33 ; le résultat net monte de 20 %."
+      },
+      "assumptions": [
+        "Intérêts et taux d'impôt inchangés."
+      ],
+      "pitfall": "Le DFL dépend du point de départ : plus l'EBIT est proche des intérêts, plus il explose.",
+      "variants": [
+        {
+          "label": "À partir des intérêts",
+          "latex": "DFL = \\frac{EBIT}{EBIT - I}"
+        },
+        {
+          "label": "Levier opérationnel (DOL)",
+          "latex": "DOL = \\frac{Q(p - v)}{Q(p - v) - CF}"
+        },
+        {
+          "label": "Résultat opérationnel",
+          "latex": "EBIT = Q(p - v) - CF"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqtarget",
+      "group": "r49",
+      "name": "Objectif de cours et potentiel (target price)",
+      "tag": "Rapport",
+      "summary": "Le potentiel annoncé par un analyste, avec ou sans dividende.",
+      "latex": "\\text{Potentiel} = \\frac{P_{\\text{cible}} - P_0}{P_0}",
+      "vars": [
+        {
+          "sym": "P_{\\text{cible}}",
+          "desc": "Objectif de cours à un an"
+        },
+        {
+          "sym": "P_0",
+          "desc": "Cours actuel"
+        },
+        {
+          "sym": "D_1",
+          "desc": "Dividende attendu sur l'année"
+        }
+      ],
+      "example": {
+        "given": "Objectif de 57,50 €, cours de 50 €, dividende attendu de 1,50 €. Potentiel du cours et rendement total attendu ?",
+        "calcLatex": "\\frac{57{,}50 - 50}{50} = 15\\% \\qquad \\frac{57{,}50 - 50 + 1{,}50}{50} = 18\\%",
+        "result": "15 % sur le cours, 18 % dividende compris."
+      },
+      "pitfall": "Un objectif de cours est daté : compare-le au rendement exigé sur la même durée, pas à zéro.",
+      "variants": [
+        {
+          "label": "Rendement total attendu",
+          "latex": "\\frac{P_{\\text{cible}} - P_0 + D_1}{P_0}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqimplg",
+      "group": "r49",
+      "name": "Croissance de long terme implicite du cours (market-implied growth)",
+      "tag": "Rapport",
+      "summary": "Avec tes propres prévisions à court terme, que suppose le cours pour la suite ?",
+      "latex": "g_l = r_e - \\frac{F_{n+1}}{V_n}",
+      "vars": [
+        {
+          "sym": "F_i",
+          "desc": "FCFE par action prévu l'année i"
+        },
+        {
+          "sym": "V_n",
+          "desc": "Valeur que le cours suppose à la date n"
+        },
+        {
+          "sym": "P_0",
+          "desc": "Cours actuel"
+        },
+        {
+          "sym": "r_e",
+          "desc": "Rendement exigé par les actionnaires (required return on equity)"
+        }
+      ],
+      "example": {
+        "given": "Cours de 80 €. FCFE par action prévus : 3,00, 3,50 puis 4,00 €. Rendement exigé de 10 %. À partir de la troisième année, le FCFE croît à taux constant : 4,00 € est le premier flux de cette phase, donc n = 2. Croissance implicite ?",
+        "calcLatex": "V_2 = 80 \\times 1{,}10^2 - 3{,}00 \\times 1{,}10 - 3{,}50 = 90 \\qquad 10\\% - \\frac{4{,}00}{90} = 5{,}56\\%",
+        "result": "5,56 % par an, pour toujours : c'est beaucoup."
+      },
+      "assumptions": [
+        "Le flux de l'année n + 1 est connu et croît ensuite à taux constant. Dans la variante, la croissance constante commence dès l'année n."
+      ],
+      "pitfall": "Le flux de l'année n + 1 sert dans la valeur finale. Ne le retire pas aussi du cours.",
+      "variants": [
+        {
+          "label": "Si seul le flux de l'année n est connu",
+          "latex": "g_l = \\frac{V_n r_e - F_n}{V_n + F_n}"
+        },
+        {
+          "label": "Valeur implicite à la date n",
+          "latex": "V_n = (1 + r_e)^n \\left(P_0 - \\sum_{i=1}^{n} \\frac{F_i}{(1 + r_e)^i}\\right)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqreinv",
+      "group": "r49",
+      "name": "Taux de réinvestissement et croissance du FCFE (equity reinvestment rate)",
+      "tag": "Rapport",
+      "summary": "La part du bénéfice que les actionnaires laissent travailler, fois ce qu'elle rapporte.",
+      "latex": "g = RR_e \\times ROE",
+      "vars": [
+        {
+          "sym": "RR_e",
+          "desc": "Taux de réinvestissement des actionnaires"
+        },
+        {
+          "sym": "ROE",
+          "desc": "Rendement des capitaux propres"
+        },
+        {
+          "sym": "IN",
+          "desc": "Investissement net"
+        },
+        {
+          "sym": "\\Delta D",
+          "desc": "Emprunt net"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        }
+      ],
+      "example": {
+        "given": "Résultat net de 60 M€, investissement net de 30, emprunt net de 12, ROE de 15 %. FCFE, taux de réinvestissement et croissance ?",
+        "calcLatex": "60 - 30 + 12 = 42 \\qquad \\frac{30 - 12}{60} = 30\\% \\qquad 30\\% \\times 15\\% = 4{,}5\\%",
+        "result": "FCFE de 42 M€, réinvestissement de 30 %, croissance de 4,5 %."
+      },
+      "assumptions": [
+        "ROE et taux de réinvestissement stables."
+      ],
+      "pitfall": "Emprunter davantage baisse ce taux et gonfle le FCFE, mais augmente aussi le risque, donc le rendement exigé.",
+      "variants": [
+        {
+          "label": "Taux de réinvestissement",
+          "latex": "RR_e = \\frac{IN - \\Delta D}{RN} = 1 - \\frac{FCFE}{RN}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqcapm",
+      "group": "r50",
+      "name": "CAPM et droite de marché des titres (security market line)",
+      "tag": "Taux exigé",
+      "summary": "Seul le risque de marché est rémunéré.",
+      "latex": "E(r_i) = r_f + \\beta_i \\left[E(r_m) - r_f\\right]",
+      "vars": [
+        {
+          "sym": "r_f",
+          "desc": "Taux sans risque"
+        },
+        {
+          "sym": "\\beta_i",
+          "desc": "Sensibilité du titre au marché"
+        },
+        {
+          "sym": "E(r_m)",
+          "desc": "Rendement attendu du marché"
+        },
+        {
+          "sym": "E(r_m) - r_f",
+          "desc": "Prime de risque du marché"
+        }
+      ],
+      "example": {
+        "given": "Taux sans risque de 3 %, rendement attendu du marché de 8 %, bêta de 1,2. Rendement exigé ? Ta prévision est de 10 % : acheter ou vendre ?",
+        "calcLatex": "3\\% + 1{,}2 \\times (8\\% - 3\\%) = 9\\% \\qquad 10\\% - 9\\% = +1\\%",
+        "result": "9 % exigés. Ta prévision dépasse de 1 point : le titre est sous-évalué, au-dessus de la droite."
+      },
+      "assumptions": [
+        "Investisseurs diversifiés, mêmes anticipations, ni frais ni impôts."
+      ],
+      "pitfall": "Multiplie le bêta par la prime de risque, pas par le rendement du marché. Vérifie ce que donne l'énoncé.",
+      "variants": [
+        {
+          "label": "Écart à la droite (alpha)",
+          "latex": "\\alpha_i = \\text{prévision} - E(r_i)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqbeta",
+      "group": "r50",
+      "name": "Bêta d'un titre (beta)",
+      "tag": "Taux exigé",
+      "summary": "La part du risque du titre qui vient du marché, à l'échelle du marché.",
+      "latex": "\\beta_i = \\frac{\\text{Cov}(r_i, r_m)}{\\sigma_m^2} = \\rho_{i,m} \\frac{\\sigma_i}{\\sigma_m}",
+      "vars": [
+        {
+          "sym": "\\rho_{i,m}",
+          "desc": "Corrélation entre le titre et le marché"
+        },
+        {
+          "sym": "\\sigma_i,\\ \\sigma_m",
+          "desc": "Écarts-types du titre et du marché"
+        }
+      ],
+      "example": {
+        "given": "Corrélation de 0,60, écart-type de 28 % pour le titre et de 16 % pour le marché. Bêta, par les deux formules ?",
+        "calcLatex": "0{,}60 \\times \\frac{28\\%}{16\\%} = 1{,}05 \\qquad \\text{Cov} = 0{,}60 \\times 0{,}28 \\times 0{,}16 = 0{,}02688 \\qquad \\frac{0{,}02688}{0{,}16^2} = 1{,}05",
+        "result": "1,05."
+      },
+      "pitfall": "Un titre très volatil peut avoir un petit bêta, si sa corrélation avec le marché est faible.",
+      "variants": [
+        {
+          "label": "Corrélation déduite du bêta",
+          "latex": "\\rho_{i,m} = \\beta_i \\frac{\\sigma_m}{\\sigma_i}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqadjbeta",
+      "group": "r50",
+      "name": "Bêta ajusté (adjusted beta)",
+      "tag": "Taux exigé",
+      "summary": "Les bêtas estimés tendent à se rapprocher de 1 : autant l'anticiper.",
+      "latex": "\\beta_{\\text{aj}} = w \\times \\beta_{\\text{brut}} + (1 - w) \\times 1",
+      "vars": [
+        {
+          "sym": "\\beta_{\\text{brut}}",
+          "desc": "Bêta estimé par régression (raw beta)"
+        },
+        {
+          "sym": "w",
+          "desc": "Poids donné à l'estimation, souvent 2/3"
+        }
+      ],
+      "example": {
+        "given": "Bêta estimé de 1,35 pour un titre et de 0,60 pour un autre. Poids de 2/3. Bêtas ajustés ?",
+        "calcLatex": "\\frac{2}{3} \\times 1{,}35 + \\frac{1}{3} = 1{,}233 \\qquad \\frac{2}{3} \\times 0{,}60 + \\frac{1}{3} = 0{,}733",
+        "result": "1,233 et 0,733 : l'un baisse, l'autre monte."
+      },
+      "pitfall": "Avec un poids de 2/3, le résultat reste plus près du bêta brut que de 1. Si 0,60 devient 0,87 au lieu de 0,73, tu as inversé les poids.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqregr",
+      "group": "r50",
+      "name": "Estimer le bêta : CAPM en excès et modèle de marché (market model)",
+      "tag": "Taux exigé",
+      "summary": "Deux régressions, presque le même bêta, mais deux constantes différentes.",
+      "latex": "r_{i,t} - r_{f,t} = \\alpha_i + \\beta_i (r_{m,t} - r_{f,t}) + \\varepsilon_{i,t}",
+      "vars": [
+        {
+          "sym": "\\alpha_i",
+          "desc": "Constante : rendement non expliqué par le marché"
+        },
+        {
+          "sym": "\\beta_i",
+          "desc": "Pente : le bêta"
+        },
+        {
+          "sym": "\\varepsilon_{i,t}",
+          "desc": "Résidu : part propre au titre ce mois-là"
+        }
+      ],
+      "example": {
+        "given": "Régression en excès : alpha de 0,2 % par mois, bêta de 1,1. Ce mois-ci, le marché fait 1,5 % de plus que le taux sans risque, le titre 2,4 % de plus. Rendement en excès prédit et résidu ?",
+        "calcLatex": "0{,}2\\% + 1{,}1 \\times 1{,}5\\% = 1{,}85\\% \\qquad 2{,}4\\% - 1{,}85\\% = 0{,}55\\%",
+        "result": "1,85 % prédit, résidu de 0,55 %."
+      },
+      "assumptions": [
+        "Bêta stable sur la période d'estimation."
+      ],
+      "pitfall": "La constante du modèle de marché n'est pas l'alpha du CAPM : elle contient aussi une part du taux sans risque.",
+      "variants": [
+        {
+          "label": "Modèle de marché",
+          "latex": "r_{i,t} = a_i + \\beta_i r_{m,t} + \\varepsilon_{i,t}"
+        },
+        {
+          "label": "Lien si le taux sans risque est constant",
+          "latex": "a_i = \\alpha_i + r_f (1 - \\beta_i)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqlever",
+      "group": "r50",
+      "name": "Désendetter puis réendetter un bêta (unlever, relever)",
+      "tag": "Taux exigé",
+      "summary": "On retire la dette des comparables, puis on ajoute celle de l'entreprise.",
+      "latex": "\\beta_u = \\frac{\\beta_L}{1 + (1 - t) \\frac{D}{E}}",
+      "vars": [
+        {
+          "sym": "\\beta_u",
+          "desc": "Bêta sans dette, propre à l'activité (unlevered)"
+        },
+        {
+          "sym": "\\beta_L",
+          "desc": "Bêta observé, avec dette (levered)"
+        },
+        {
+          "sym": "D/E",
+          "desc": "Dette sur capitaux propres, au prix de marché"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        }
+      ],
+      "example": {
+        "given": "Comparables : bêta moyen de 1,26, D/E de 0,50, taux d'impôt de 20 %. Ton entreprise : D/E de 1,00, taux de 25 %. Bêta de l'activité, puis bêta de l'entreprise ?",
+        "calcLatex": "\\frac{1{,}26}{1 + 0{,}80 \\times 0{,}50} = 0{,}90 \\qquad 0{,}90 \\times (1 + 0{,}75 \\times 1{,}00) = 1{,}575",
+        "result": "0,90 pour l'activité, 1,575 pour l'entreprise."
+      },
+      "assumptions": [
+        "Bêta de la dette supposé nul."
+      ],
+      "pitfall": "À chaque étape, prends la dette et le taux de la bonne entreprise : comparables d'abord, la tienne ensuite.",
+      "variants": [
+        {
+          "label": "Réendetter",
+          "latex": "\\beta_L = \\beta_u \\left[1 + (1 - t) \\frac{D}{E}\\right]"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqcrp",
+      "group": "r50",
+      "name": "Prime de risque pays (country risk premium)",
+      "tag": "Taux exigé",
+      "summary": "Un marché émergent demande une prime en plus, estimée à partir de sa dette publique.",
+      "latex": "CRP = \\text{spread souverain} \\times \\frac{\\sigma_{\\text{actions}}}{\\sigma_{\\text{oblig}}}",
+      "vars": [
+        {
+          "sym": "CRP",
+          "desc": "Prime de risque pays"
+        },
+        {
+          "sym": "\\text{spread souverain}",
+          "desc": "Écart de rendement avec l'emprunt d'un pays développé, même devise et même durée"
+        },
+        {
+          "sym": "\\sigma_{\\text{actions}},\\ \\sigma_{\\text{oblig}}",
+          "desc": "Écarts-types annuels des marchés locaux"
+        },
+        {
+          "sym": "MRP",
+          "desc": "Prime de risque d'un marché développé"
+        }
+      ],
+      "example": {
+        "given": "Écart souverain de 2,4 %, volatilité de 24 % pour les actions et de 16 % pour les obligations. Taux sans risque de 3 %, prime développée de 5 %, bêta de 1,1 appliqué aux deux primes. CRP et rendement exigé ?",
+        "calcLatex": "2{,}4\\% \\times \\frac{24\\%}{16\\%} = 3{,}6\\% \\qquad 3\\% + 1{,}1 \\times (5\\% + 3{,}6\\%) = 12{,}46\\%",
+        "result": "Prime pays de 3,6 % ; rendement exigé de 12,46 %."
+      },
+      "pitfall": "Dans cette version, le bêta multiplie aussi la prime pays. D'autres l'ajoutent telle quelle : lis bien l'énoncé.",
+      "variants": [
+        {
+          "label": "Rendement exigé",
+          "latex": "E(r_i) = r_f + \\beta_i (MRP + CRP)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqimrp",
+      "group": "r50",
+      "name": "Prime de risque implicite du marché (implied market risk premium)",
+      "tag": "Taux exigé",
+      "summary": "Le modèle de Gordon, appliqué à l'indice entier.",
+      "latex": "E(r_m) = \\frac{D_{1,m}}{P_{0,m}} + g_m",
+      "vars": [
+        {
+          "sym": "D_{1,m}",
+          "desc": "Total des dividendes que l'indice devrait verser en un an, en points"
+        },
+        {
+          "sym": "P_{0,m}",
+          "desc": "Niveau actuel de l'indice"
+        },
+        {
+          "sym": "g_m",
+          "desc": "Croissance de long terme des dividendes de l'indice"
+        }
+      ],
+      "example": {
+        "given": "Indice à 4 000 points, dividendes attendus de 120 points, croissance de 5,5 %, taux sans risque de 3,2 %. Rendement attendu et prime implicite ?",
+        "calcLatex": "\\frac{120}{4000} + 5{,}5\\% = 8{,}5\\% \\qquad 8{,}5\\% - 3{,}2\\% = 5{,}3\\%",
+        "result": "8,5 % attendus, soit une prime de 5,3 %."
+      },
+      "assumptions": [
+        "Croissance constante des dividendes de l'indice."
+      ],
+      "pitfall": "Le résultat bouge point pour point avec la croissance supposée : annonce toujours ton hypothèse.",
+      "variants": [
+        {
+          "label": "Prime implicite",
+          "latex": "MRP = E(r_m) - r_f"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqapt",
+      "group": "r50",
+      "name": "Modèle à plusieurs facteurs (arbitrage pricing theory)",
+      "tag": "Taux exigé",
+      "summary": "Plusieurs risques, chacun avec sa prime et sa sensibilité.",
+      "latex": "E(r_i) = r_f + \\sum_{k=1}^{K} \\beta_{i,k}\\, \\lambda_k",
+      "vars": [
+        {
+          "sym": "\\beta_{i,k}",
+          "desc": "Sensibilité du titre au facteur k"
+        },
+        {
+          "sym": "\\lambda_k",
+          "desc": "Prime de risque du facteur k"
+        },
+        {
+          "sym": "K",
+          "desc": "Nombre de facteurs"
+        }
+      ],
+      "example": {
+        "given": "Taux sans risque de 2,5 %. Croissance : bêta de 0,8, prime de 4 %. Inflation : bêta de 1,5, prime de 1,2 %. Rendement attendu ?",
+        "calcLatex": "2{,}5\\% + 0{,}8 \\times 4\\% + 1{,}5 \\times 1{,}2\\% = 7{,}5\\%",
+        "result": "7,5 %."
+      },
+      "assumptions": [
+        "Pas d'arbitrage possible, portefeuilles bien diversifiés."
+      ],
+      "pitfall": "La théorie ne dit ni quels facteurs choisir, ni combien. Le CAPM en est un cas particulier, avec le marché pour seul facteur.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-eqfourf",
+      "group": "r50",
+      "name": "Modèle à quatre facteurs (Fama-French et momentum)",
+      "tag": "Taux exigé",
+      "summary": "Le marché, la taille, la valorisation et la tendance récente.",
+      "latex": "E(r_i) = r_f + \\beta_M\\,MKT + \\beta_S\\,SMB + \\beta_V\\,HML + \\beta_U\\,UMD",
+      "vars": [
+        {
+          "sym": "MKT",
+          "desc": "Prime du marché : rendement du marché moins taux sans risque"
+        },
+        {
+          "sym": "SMB",
+          "desc": "Prime de taille : petites moins grandes (small minus big)"
+        },
+        {
+          "sym": "HML",
+          "desc": "Prime de valorisation : décotées moins chères (high minus low)"
+        },
+        {
+          "sym": "UMD",
+          "desc": "Prime de tendance : gagnantes récentes moins perdantes (up minus down)"
+        }
+      ],
+      "example": {
+        "given": "Taux sans risque de 3 %. Primes : marché 5 %, SMB 2 %, HML 3 %, UMD 4 %. Bêtas : 1,1 ; 0,4 ; −0,3 ; 0,2. Rendement attendu à quatre, puis à trois facteurs ?",
+        "calcLatex": "3 + 1{,}1 \\times 5 + 0{,}4 \\times 2 - 0{,}3 \\times 3 + 0{,}2 \\times 4 = 9{,}2 \\qquad 9{,}2 - 0{,}2 \\times 4 = 8{,}4",
+        "result": "9,2 % avec quatre facteurs, 8,4 % sans la tendance."
+      },
+      "assumptions": [
+        "Mêmes bêtas supposés dans les deux versions. En pratique, on les réestime."
+      ],
+      "pitfall": "Un bêta HML négatif désigne une valeur de croissance, pas une erreur.",
+      "variants": [
+        {
+          "label": "Trois facteurs, sans tendance",
+          "latex": "r_f + \\beta_M\\,MKT + \\beta_S\\,SMB + \\beta_V\\,HML"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 1087,
