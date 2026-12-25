@@ -25,7 +25,7 @@ Elles sont dans `CLAUDE.md` et s'appliquent à tout agent. Les plus importantes 
 | Hook `validate-quant` | valide chaque JSON de `quant/data/` | après chaque modification : `node scripts/check.mjs --file quant/data/mNN-<slug>.json --no-python` |
 | Hook `stop-check` | relance `npm run check` en fin de session | lancer `npm run check` avant de déclarer une étape terminée |
 | Skills `.claude/skills/*/SKILL.md` | procédures | ce sont des fichiers Markdown ordinaires : les lire et les suivre (`module-quant` pour produire un module, `redaction-quant` pour le style et les notations, `audit-module` pour la liste de contrôle) |
-| Sous-agents `.claude/agents/*.md` | rôles séparés (lecteur, auteur, vérificateur, contrôleur d'originalité, testeur) | ouvrir une **conversation d'agent séparée** par rôle, avec le contenu du fichier du rôle comme consigne |
+| Sous-agents `.claude/agents/*.md` | rôles séparés (lecteur, auteur, vérificateur, testeur) | ouvrir une **conversation d'agent séparée** par rôle, avec le contenu du fichier du rôle comme consigne |
 
 ## 3. Installation (Windows)
 
@@ -142,7 +142,7 @@ Le script écrit hors du dépôt, dans `../finance-verif/<id>/`, trois fichiers 
 | `partie2.md` | texte du cours, pour la relecture de rigueur | le vérificateur, seulement après qu'il a écrit ses réponses |
 | `cle.json` | corrigé privé | toi, pour comparer ; jamais le vérificateur |
 
-Pour le contrôle d'originalité, ouvre une autre conversation avec le rôle `.claude/agents/controleur-originalite.md`. Elle compare le JSON du module aux livres, en lecture seule. Corrige chaque écart et note-le dans `PROGRESS.md`.
+Il n'y a plus de rôle dédié au contrôle d'originalité (retiré le 25/12/2026). L'auteur reste tenu aux règles sur les droits de `CLAUDE.md`.
 
 Rédaction : un générateur Python a servi à écrire les JSON, mais il n'est pas dans le dépôt. **Le JSON est la source de vérité** : on le modifie directement. Le schéma est dans `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`. Pour ajouter un labo, il faut un nouveau type dans `shared/js/lab-engine.js`, en SVG natif et avec des données simulées à graine.
 

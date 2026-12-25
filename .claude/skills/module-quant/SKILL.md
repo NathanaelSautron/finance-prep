@@ -44,8 +44,7 @@ Le hook PostToolUse valide déjà chaque écriture dans `quant/data/`. Le hook S
 1. Produis dans le scratchpad une **feuille d'énoncés sans réponses** : QCM (options mélangées), questions de contrôle, calculs, exemples de formules. Garde le corrigé à part, hors de portée du vérificateur.
 2. Envoie la feuille seule au sous-agent `verificateur-quant`. Il résout, recalcule en Python (SymPy, NumPy, statsmodels) et signale les ambiguïtés et les hypothèses manquantes.
 3. Compare ses réponses au corrigé par script. Tout écart est corrigé ou tranché par écrit dans `PROGRESS.md`.
-4. Le sous-agent `controleur-originalite` compare le module aux sources (lecture seule). Sans accès aux livres, note dans `PROGRESS.md` que ce contrôle n'a pas pu être fait.
-5. Le sous-agent `testeur-interface` charge la page du module à 1280 et 390 px : onglets, labo, exercice Python, QCM, mode sombre, console sans erreur.
+4. Le sous-agent `testeur-interface` charge la page du module à 1280 et 390 px : onglets, labo, exercice Python, QCM, mode sombre, console sans erreur.
 
 ## 6. Livraison
 
