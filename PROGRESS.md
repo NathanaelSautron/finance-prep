@@ -18,7 +18,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 |---|---|
 | T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 113 formules, 9 figures |
 | T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T1, T4 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (formules T5 déjà fusionnées, PR #28) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T1, T4, T6 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -40,7 +41,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 113 | 998 | 217 |
 | T3 Economics | 6–9 % | 8 | 6 | 2 | 3 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 28 | 8 | 3 | 4 | 1071 | 31 |
-| T5 Corporate Finance | 6–9 % | 12 | 6 | 2 | 3 | 636 | 30 |
+| T5 Corporate Finance | 6–9 % | 7 | 6 | 2 | 3 | 636 | 30 |
 | T6 Equities | 11–14 % | 20 | 8 | 3 | 4 | 1087 | 122 |
 | T7 Fixed Income | 11–14 % | 3 | 8 | 3 | 4 | 1701 | 124 |
 | T8 Derivatives and Risk Management | 6–9 % | 2 | 6 | 3 | 3 | 908 | 290 |
@@ -58,6 +59,16 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Écarts assumés avec les notes** : Cournot et Stackelberg présentés en quantités (la version en prix est signalée) ; cibles de la Fed et de la Banque du Japon à 2 % ; réserves obligatoires américaines à 0 % depuis mars 2020.
 - **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
 - **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
+
+### T5 Corporate Finance (25/12/2026)
+
+- **Fait** : 7 synthèses, une par reading, à la place des 12 anciennes, plus courtes. Les 6 flashcards et 2 calculs gardent identifiant et contenu ; ils ont reçu un `group`. `formulaChapters` est retiré : les 27 formules se rattachent aux synthèses.
+- **Sources** : notes fournies par l'utilisateur, hors dépôt, utilisées pour le périmètre seulement. Exemples et chiffres originaux, données fictives ou simulées.
+- **verificateur-cfa** : 31 énoncés, puis 8 après réécriture, recalculés sans les réponses ; aucun écart. Deux relectures des notions : 10 remarques moyennes, puis 3, toutes corrigées.
+- **Complétude et originalité** (lecteur-sources) : premier passage, 19 reprises graves, réécrites, et 9 oublis importants, comblés. Second passage : aucune grave, 4 moyennes, réécrites ensuite. Les toutes dernières retouches n'ont pas été relues par un tiers.
+- **Écarts assumés avec les notes** : le capital investi du ROIC n'est pas dit « hors fonds de roulement » ; coûts d'opportunité et coûts de financement ajoutés aux règles sur les flux ; chaîne de valeur découpée comme chez Porter ; poids du WACC en valeurs de marché.
+- **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T5.
+- **Prochaine étape** : relecture par l'utilisateur.
 
 ## Refonte des formules CFA (demande du 25/12/2026)
 
