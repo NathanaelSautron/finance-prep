@@ -1,0 +1,1845 @@
+{
+  "id": "m07-derives",
+  "number": 7,
+  "shortCode": "M7",
+  "name": "Dérivés",
+  "level": "Avancé",
+  "duration": "10 à 12 h",
+  "prerequisites": [
+    "m02-probas",
+    "m06-taux"
+  ],
+  "tracks": [
+    "derives"
+  ],
+  "status": "publie",
+  "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, mouvement brownien, Itô, Black-Scholes, grecques, volatilité implicite.",
+  "objective": "À la fin du module, tu sais valoriser un contrat forward et appliquer la parité call-put, répliquer une option dans un arbre binomial (européenne et américaine), formuler la valorisation sous probabilité risque-neutre, appliquer le lemme d'Itô au mouvement brownien géométrique, utiliser l'EDP et la formule de Black-Scholes, piloter les grecques (Delta, Gamma, Vega, Thêta) et interpréter une surface de volatilité implicite ainsi que les principales options exotiques.",
+  "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en finance des dérivés et calcul stochastique ; toutes les données chiffrées sont fictives ou simulées, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
+  "why": {
+    "question": "Pourquoi le prix d'une option ne dépend-il pas du rendement espéré de l'action ?",
+    "text": "Intuitivement, un call sur une action qui devrait grimper de $+15\\,\\%$ par an devrait valoir beaucoup plus cher qu'un call sur une action qui ne croît que de $+3\\,\\%$. Pourtant, dans un arbre binomial comme dans le modèle de Black-Scholes, le rendement espéré historique $\\mu$ disparaît totalement de la formule de prix.\n\nLa raison est au cœur de toute la finance des dérivés : le prix d'un produit dérivé n'est pas une espérance subjective, mais le **coût de sa réplication dynamique** sans arbitrage. Et ce coût ne dépend que du taux sans risque et de la volatilité.\n\nCe module déroule toute cette logique : du non-arbitrage élémentaire et de l'arbre binomial jusqu'au lemme d'Itô, Black-Scholes, les grecques, le smile de volatilité et les options exotiques."
+  },
+  "cfaLink": {
+    "text": "Le CFA Level I (Derivatives) présente les contrats forwards/futures, la parité call-put et un arbre binomial à une période. Ce module approfondit la mesure risque-neutre, le mouvement brownien, le lemme d'Itô, l'EDP et les formules de Black-Scholes-Merton, l'arbitrage gamma-thêta, la volatilité implicite (smile/skew) et les options exotiques.",
+    "href": "../cfa/",
+    "label": "Revoir le topic Derivatives (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-non-arbitrage-parite",
+      "title": "Non-arbitrage, forwards et parité call-put",
+      "intuition": "Deux portefeuilles qui donnent exactement le même flux final dans tous les états du monde doivent avoir le même prix aujourd'hui — sinon on peut réaliser un profit certain sans mise de fonds initiale. Ce principe d'absence d'opportunité d'arbitrage (AOA) fixe le prix des forwards et relie rigidement calls et puts de même strike et maturité.",
+      "statement": "Pour un sous-jacent de prix spot $S_0$, de taux de dividende continu $q$ et un taux sans risque continu constant $r$ :\n\n- **Prix forward** (échéance $T$) : $F_0 = S_0 e^{(r - q)T}$ (hors coûts de stockage et *convenience yield*).\n- **Payoffs d'options européennes** de strike $K$ : Call $= \\max(S_T - K, 0)$, Put $= \\max(K - S_T, 0)$.\n- **Parité call-put** (options européennes de même sous-jacent, même strike $K$, même maturité $T$) :\n$$C_0 - P_0 = S_0 e^{-qT} - K e^{-rT}$$\n- **Options américaines** ($q = 0$, $r \\ge 0$) : un call américain sur une action **sans dividende** n'est jamais exercé de manière optimale avant l'échéance ($C_{\\text{am}} = C_{\\text{eu}}$), alors qu'un put américain peut l'être dès que $r > 0$ ($P_{\\text{am}} \\ge P_{\\text{eu}}$).",
+      "assumptions": [
+        "Marchés sans friction (pas de coûts de transaction, pas de contraintes de vente à découvert, taux d'emprunt et de prêt égaux à r).",
+        "Absence d'opportunité d'arbitrage et dividende continu q connu.",
+        "Options européennes pour l'égalité stricte de la parité call-put."
+      ],
+      "proof": "Considérons deux portefeuilles en $t=0$ : (A) un call européen $C_0$ plus $K e^{-rT}$ placés au taux sans risque ; (B) un put européen $P_0$ plus $e^{-qT}$ unités du sous-jacent (dividendes réinvestis, donnant exactement $1$ unité en $T$). En $T$, le portefeuille (A) vaut $\\max(S_T - K, 0) + K = \\max(S_T, K)$, et le portefeuille (B) vaut $\\max(K - S_T, 0) + S_T = \\max(S_T, K)$. Par absence d'arbitrage, leurs valeurs initiales sont égales : $C_0 + K e^{-rT} = P_0 + S_0 e^{-qT}$. Pour un call américain sans dividende ($q=0, r\\ge 0$), $C_{\\text{am}} \\ge C_{\\text{eu}} = P_{\\text{eu}} + S_0 - K e^{-rT} > S_0 - K$ tant que $P_{\\text{eu}} > 0$ ou $r > 0$ : le garder vivant vaut toujours plus que l'exercer immédiatement.",
+      "example": "Action **fictive** $S_0 = 100$ €, $r = 4\\,\\%$, $q = 1\\,\\%$, $T = 1$ an, $K = 100$ € :\n- Prix forward : $F_0 = 100 e^{0{,}04 - 0{,}01} = 103{,}05$ €.\n- Si le call européen cote $C_0 = 9{,}20$ €, la parité call-put impose :\n$$P_0 = C_0 - S_0 e^{-0{,}01} + K e^{-0{,}04} = 9{,}20 - 99{,}005 + 96{,}079 = 6{,}27\\text{ EUR}$$",
+      "limits": "La parité call-put ne tient pas sous forme d'égalité pour les options **américaines** (elle devient un encadrement). Sur des actions difficiles à emprunter (*hard-to-borrow*), le coût de prêt de titres (*repo* / *borrow fee*) modifie $F_0$ et rompt la parité apparente.",
+      "check": {
+        "q": "Une action sans dividende (q = 0) cote S₀ = 100 €, le taux sans risque vaut r = 4 % > 0. Est-il parfois optimal d'exercer un call américain avant l'échéance ?",
+        "o": [
+          "Oui, dès que le call est profondément dans la monnaie",
+          "Oui, lorsque la volatilité est élevée",
+          "Non, jamais : la valeur de continuation dépasse toujours la valeur intrinsèque S − K",
+          "Oui, uniquement si le taux sans risque est positif"
+        ],
+        "a": 2,
+        "e": "Avec q = 0 et r ≥ 0, C_am ≥ C_eu = P_eu + S − K e^(−rT) > S − K : exercer tôt ferait perdre à la fois la valeur temps (assurance à la baisse) et les intérêts sur le strike K.",
+        "oe": [
+          "Même profondément dans la monnaie, on perd au minimum les intérêts K(1 − e^(−rT)) en exerçant tôt.",
+          "Une volatilité élevée augmente au contraire la valeur temps et décourage encore plus l'exercice anticipé.",
+          "",
+          "Un taux sans risque positif rend le report du paiement de K encore plus avantageux."
+        ]
+      }
+    },
+    {
+      "id": "s2-arbre-binomial",
+      "title": "Arbre binomial et valorisation par réplication",
+      "intuition": "Dans un monde simplifié où l'action ne peut prendre que deux valeurs au pas suivant (hausse $u$ ou baisse $d$), on peut fabriquer exactement le payoff de n'importe quelle option en combinant $\\Delta$ actions et un prêt/emprunt sans risque. Le prix de l'option est alors simplement le coût de ce portefeuille de réplication — sans jamais utiliser les probabilités réelles de hausse ou de baisse.",
+      "statement": "Sur une période $\\Delta t$, le sous-jacent passe de $S_0$ à $S_u = u S_0$ ou $S_d = d S_0$, avec la condition de non-arbitrage $d < e^{r\\Delta t} < u$ :\n\n- **Portefeuille de réplication** d'un dérivé de payoffs $(V_u, V_d)$ :\n$$\\Delta = \\frac{V_u - V_d}{S_u - S_d}, \\qquad B = e^{-r\\Delta t}(V_u - \\Delta S_u), \\qquad V_0 = \\Delta S_0 + B$$\n- **Formule risque-neutre équivalente** :\n$$V_0 = e^{-r\\Delta t}\\big(p^* V_u + (1 - p^*) V_d\\big), \\qquad p^* = \\frac{e^{r\\Delta t} - d}{u - d} \\in ]0, 1[$$\n- **Paramétrisation Cox-Ross-Rubinstein (CRR)** à $N$ pas ($\\Delta t = T/N$) : $u = e^{\\sigma\\sqrt{\\Delta t}}$, $d = 1/u$. Pour une **option américaine**, on compare à chaque nœud la valeur de continuation à la valeur d'exercice immédiat : $V_n = \\max\\big(h(S_n),\\,e^{-r\\Delta t}(p^* V_u + (1-p^*)V_d)\\big)$.",
+      "assumptions": [
+        "Condition de non-arbitrage d < exp(r Δt) < u à chaque pas.",
+        "Possibilité de rééquilibrer sans frais le portefeuille (Δ, B) à chaque nœud de l'arbre."
+      ],
+      "proof": "On cherche $(\\Delta, B)$ tel que $\\Delta S_u + B e^{r\\Delta t} = V_u$ et $\\Delta S_d + B e^{r\\Delta t} = V_d$. En soustrayant les deux équations, $\\Delta = (V_u - V_d)/(S_u - S_d)$. En reportant dans $V_0 = \\Delta S_0 + B = \\Delta S_0 + e^{-r\\Delta t}(V_u - \\Delta S_u)$ et en regroupant les coefficients de $V_u$ et $V_d$, on obtient exactement $V_0 = e^{-r\\Delta t}(p^* V_u + (1 - p^*) V_d)$ avec $p^* = (e^{r\\Delta t} - d)/(u - d)$.",
+      "example": "Arbre **fictif** à une période : $S_0 = 100$ €, $K = 100$ €, $u = 1{,}20$, $d = 0{,}85$, $r = 5\\,\\%$, $\\Delta t = 1$ an :\n- $S_u = 120$, $S_d = 85$ ; call $C_u = 20$, $C_d = 0$.\n- $\\Delta = (20 - 0)/(120 - 85) = 4/7 \\approx 0{,}5714$ ; $p^* = (e^{0{,}05} - 0{,}85)/(1{,}20 - 0{,}85) = 0{,}5751$.\n- Prix du call : $C_0 = e^{-0{,}05}(0{,}5751 \\times 20 + 0{,}4249 \\times 0) = 10{,}94$ € (répliqué en achetant $0{,}5714$ action et en empruntant $46{,}20$ € au taux sans risque).",
+      "limits": "Un arbre binomial converge en $O(1/N)$ vers Black-Scholes mais présente des oscillations pair/impair autour du strike et devient lent en grande dimension (options sur panier de plusieurs actifs, où l'on préfère Monte-Carlo).",
+      "check": {
+        "q": "Dans un arbre binomial à une période (d < exp(r Δt) < u), que devient le prix d'un call si la probabilité réelle (historique) de hausse passe de 50 % à 80 %, toutes choses égales par ailleurs ?",
+        "o": [
+          "Il augmente fortement car le call finit plus souvent dans la monnaie",
+          "Il baisse car le marché exige une prime de risque plus élevée",
+          "Il reste strictement inchangé, car le coût de réplication ne dépend que de u, d et r",
+          "Il dépend alors uniquement de la variance réelle"
+        ],
+        "a": 2,
+        "e": "Le portefeuille de réplication (Δ, B) et la probabilité risque-neutre p* = (e^(rΔt) − d)/(u − d) ne font intervenir nulle part la probabilité historique réelle : le prix d'arbitrage est inchangé.",
+        "oe": [
+          "La probabilité réelle n'entre pas dans l'équation de réplication.",
+          "Le prix est fixé par arbitrage, pas par aversion au risque subjective.",
+          "",
+          "La variance réelle dépend de la probabilité réelle ; seuls les sauts u et d comptent ici."
+        ]
+      }
+    },
+    {
+      "id": "s3-risque-neutre-martingale",
+      "title": "Probabilité risque-neutre et théorèmes fondamentaux",
+      "intuition": "La probabilité risque-neutre $\\mathbb Q$ n'est pas une hypothèse psychologique selon laquelle les investisseurs seraient indifférents au risque : c'est un outil mathématique qui intègre la prime de risque dans les probabilités afin que tout actif actualisé au taux sans risque se comporte comme un jeu équitable (une martingale).",
+      "statement": "- **Premier théorème fondamental de l'évaluation d'actifs** : un marché est sans opportunité d'arbitrage (au sens strict NFLVR en temps continu) si et seulement s'il existe au moins une **mesure martingale locale équivalente** $\\mathbb Q \\sim \\mathbb P$ (vraie martingale dans le cadre Black-Scholes) telle que le prix actualisé $\\tilde S_t = e^{-rt} S_t$ (avec dividendes réinvestis) soit une $\\mathbb Q$-martingale :\n$$\\mathbb E^{\\mathbb Q}[\\tilde S_T \\mid \\mathcal F_t] = \\tilde S_t \\iff \\mathbb E^{\\mathbb Q}[S_T \\mid \\mathcal F_t] = S_t e^{r(T - t)}$$\n- **Second théorème fondamental** : un marché sans arbitrage est **complet** (tout flux contingent est réplicable) si et seulement si la mesure martingale équivalente $\\mathbb Q$ est **unique**.\n- **Formule générale de valorisation** d'un flux contingent $H_T$ : $V_t = e^{-r(T - t)}\\mathbb E^{\\mathbb Q}[H_T \\mid \\mathcal F_t]$.\n- **Changement de numéraire** : avec un autre actif strictement positif $N_t$ comme numéraire (ex. zéro-coupon $P(t, T)$ pour la mesure $T$-forward $\\mathbb Q^T$), $V_t / N_t = \\mathbb E^{\\mathbb Q^N}[H_T / N_T \\mid \\mathcal F_t]$.",
+      "assumptions": [
+        "Absence d'arbitrage (NFLVR) et taux sans risque constant r (ou compte monétaire B_t en général).",
+        "Unicité de Q uniquement en marché complet (sinon l'intervalle des prix sans arbitrage est non réduit à un point)."
+      ],
+      "proof": "Si un flux $H_T$ est répliqué par un portefeuille autofinancé de valeur $V_t$, alors le processus actualisé $\\tilde V_t = e^{-rt} V_t$ est une intégrale stochastique par rapport à la martingale $\\tilde S_t$, donc (sous conditions d'intégrabilité) une $\\mathbb Q$-martingale. Ainsi $\\tilde V_t = \\mathbb E^{\\mathbb Q}[\\tilde V_T \\mid \\mathcal F_t] = \\mathbb E^{\\mathbb Q}[e^{-rT} H_T \\mid \\mathcal F_t]$, ce qui donne $V_t = e^{-r(T - t)}\\mathbb E^{\\mathbb Q}[H_T \\mid \\mathcal F_t]$.",
+      "example": "Dans l'arbre binomial de l'étape 2 ($S_0 = 100$, $u = 1{,}20$, $d = 0{,}85$, $r = 5\\,\\%$, $p^* = 0{,}5751$) :\n$$\\mathbb E^{\\mathbb Q}[S_1] = 0{,}5751 \\times 120 + 0{,}4249 \\times 85 = 105{,}13 = 100\\,e^{0{,}05}$$\nSous $\\mathbb Q$, le rendement espéré de l'action est exactement le taux sans risque $r = 5\\,\\%$, quel que soit son rendement espéré historique $\\mu$.",
+      "limits": "En marché **incomplet** (sauts non couvrables, volatilité stochastique sans options liquides pour la couvrir, coûts de transaction), la mesure $\\mathbb Q$ n'est plus unique : le marché sélectionne une mesure $\\mathbb Q$ via la calibration sur les prix d'options liquides observés.",
+      "check": {
+        "q": "Que garantit le second théorème fondamental de l'évaluation d'actifs dans un marché sans arbitrage ?",
+        "o": [
+          "Que tous les actifs ont le même rendement historique μ",
+          "Que le marché est complet si et seulement si la mesure martingale équivalente Q est unique",
+          "Que la volatilité est nécessairement constante",
+          "Que la probabilité Q est égale à la probabilité historique P"
+        ],
+        "a": 1,
+        "e": "Le premier théorème relie absence d'arbitrage et existence de Q ; le second relie complétude du marché (réplicabilité de tout payoff) et unicité de Q.",
+        "oe": [
+          "Sous P, chaque actif conserve sa propre prime de risque et son propre μ.",
+          "",
+          "Un marché à volatilité locale déterministe σ(t, S) est complet sans que σ soit constante.",
+          "Q diffère de P dès que la prime de risque de marché est non nulle."
+        ]
+      }
+    },
+    {
+      "id": "s4-brownien-ito",
+      "title": "Mouvement brownien et lemme d'Itô",
+      "intuition": "Le mouvement brownien est la limite continue d'une marche aléatoire : sa trajectoire est continue partout mais si agitée qu'elle n'est dérivable nulle part. À cause de cette agitation, les carrés des petits pas $(dW_t)^2$ ne sont pas négligeables — ils valent $dt$ — ce qui ajoute un terme de dérivée seconde dans la règle de dérivation (le lemme d'Itô).",
+      "statement": "- **Mouvement brownien standard** $(W_t)_{t \\ge 0}$ : $W_0 = 0$, accroissements indépendants et stationnaires $W_{t+\\Delta t} - W_t \\sim \\mathcal N(0, \\Delta t)$, trajectoires continues presque sûrement. Règles formelles : $(dW_t)^2 = dt$, $dW_t\\,dt = 0$, $(dt)^2 = 0$.\n- **Lemme d'Itô** : si $dX_t = a_t\\,dt + b_t\\,dW_t$ et $f(t, x)$ est $C^{1,2}$, alors :\n$$df(t, X_t) = \\left(\\frac{\\partial f}{\\partial t} + a_t\\frac{\\partial f}{\\partial x} + \\frac{1}{2}b_t^2\\frac{\\partial^2 f}{\\partial x^2}\\right)dt + b_t\\frac{\\partial f}{\\partial x}\\,dW_t$$\n- **Mouvement brownien géométrique (MBG)** : $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$. Par le lemme d'Itô appliqué à $f(S) = \\ln S$ :\n$$d(\\ln S_t) = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t \\implies S_T = S_0\\exp\\!\\left(\\left(\\mu - \\frac{1}{2}\\sigma^2\\right)T + \\sigma W_T\\right)$$",
+      "assumptions": [
+        "Processus d'Itô continu (sans sauts) et fonction f de classe C^{1,2}.",
+        "Dans le MBG : μ et σ constants, S_0 > 0 (garantissant S_t > 0 presque sûrement)."
+      ],
+      "proof": "Un développement de Taylor d'ordre 2 donne $df \\approx f_t\\,dt + f_x\\,dX_t + \\frac{1}{2}f_{xx}(dX_t)^2$. Comme $(dX_t)^2 = b_t^2(dW_t)^2 + o(dt) = b_t^2\\,dt$ (la variation quadratique de $W$ sur $[0, T]$ vaut $T$ en moyenne quadratique), le terme $\\frac{1}{2}b_t^2 f_{xx}\\,dt$ survit au premier ordre en $dt$. Pour $f(S) = \\ln S$, $f'(S) = 1/S$ et $f''(S) = -1/S^2$, d'où $d(\\ln S_t) = \\frac{1}{S_t}(\\mu S_t\\,dt + \\sigma S_t\\,dW_t) - \\frac{1}{2 S_t^2}\\sigma^2 S_t^2\\,dt = (\\mu - \\frac{1}{2}\\sigma^2)\\,dt + \\sigma\\,dW_t$.",
+      "example": "MBG **fictif** : $S_0 = 100$ €, $\\mu = 8\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an :\n- Dérive du logarithme : $\\mu - \\frac{1}{2}\\sigma^2 = 8\\,\\% - 2\\,\\% = 6{,}0\\,\\%$.\n- Espérance : $\\mathbb E[S_1] = 100\\,e^{0{,}08} = 108{,}33$ €, alors que la **médiane** vaut $100\\,e^{0{,}06} = 106{,}18$ € (asymétrie à droite de la loi log-normale).",
+      "limits": "Le MBG suppose une volatilité constante et des rendements logarithmiques gaussiens sans sauts : il sous-estime fortement la probabilité des krachs brutaux (queues épaisses) et ignore le regroupement de volatilité.",
+      "check": {
+        "q": "Pour un actif suivant dS_t = μ S_t dt + σ S_t dW_t (avec σ > 0), quelle est la dérive de ln(S_t) ?",
+        "o": [
+          "μ",
+          "μ + (1/2) σ²",
+          "μ − (1/2) σ²",
+          "μ − σ²"
+        ],
+        "a": 2,
+        "e": "Par le lemme d'Itô appliqué à f(S) = ln S (où f''(S) = −1/S²), le terme de convexité vaut −(1/2) σ², donnant une dérive de μ − (1/2) σ² (phénomène de « volatility drag »).",
+        "oe": [
+          "μ serait le résultat d'un calcul différentiel classique oubliant (dW_t)² = dt.",
+          "Le signe est négatif car la fonction ln est concave (f'' < 0).",
+          "",
+          "Le facteur 1/2 vient du développement de Taylor d'ordre 2."
+        ]
+      }
+    },
+    {
+      "id": "s5-black-scholes",
+      "title": "EDP et formule de Black-Scholes-Merton",
+      "intuition": "En temps continu, on peut rééquilibrer à chaque instant un portefeuille combinant une option et $-\\Delta$ actions de manière à annuler totalement l'aléa $dW_t$. Un portefeuille sans risque doit rapporter exactement le taux sans risque $r$ : cette condition fournit l'équation aux dérivées partielles (EDP) de Black-Scholes, dont la solution donne les célèbres formules fermées.",
+      "statement": "Pour un sous-jacent suivant $dS_t = (r - q)S_t\\,dt + \\sigma S_t\\,dW_t^{\\mathbb Q}$ sous $\\mathbb Q$, le prix $V(t, S)$ d'une option européenne vérifie l'**EDP de Black-Scholes-Merton** :\n$$\\frac{\\partial V}{\\partial t} + \\frac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 V}{\\partial S^2} + (r - q)S\\frac{\\partial V}{\\partial S} - r V = 0$$\n\n**Formules fermées** (maturité résiduelle $T$, $\\Phi$ fonction de répartition normale centrée réduite) :\n$$C = S e^{-qT}\\Phi(d_1) - K e^{-rT}\\Phi(d_2), \\qquad P = K e^{-rT}\\Phi(-d_2) - S e^{-qT}\\Phi(-d_1)$$\n$$d_1 = \\frac{\\ln(S/K) + (r - q + \\frac{1}{2}\\sigma^2)T}{\\sigma\\sqrt{T}}, \\qquad d_2 = d_1 - \\sigma\\sqrt{T}$$\n$\\Phi(d_2)$ est la probabilité risque-neutre d'exercice du call ($\\mathbb Q(S_T > K)$) ; $e^{-qT}\\Phi(d_1)$ est son Delta.",
+      "assumptions": [
+        "Sous-jacent MBG à volatilité σ constante, taux sans risque r et taux de dividende q constants.",
+        "Couverture en temps continu sans coûts de transaction, sans sauts, sans contrainte de vente à découvert.",
+        "Option européenne (exercice uniquement à l'échéance T)."
+      ],
+      "proof": "Formons un portefeuille autofinancé $\\Pi_t = V(t, S_t) - \\Delta_t S_t$ (avec $q=0$ et $\\Delta_t$ figé sur $[t, t+dt]$). Par Itô, $d\\Pi_t = (V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS})\\,dt + (V_S - \\Delta_t)\\,dS_t$. Le choix $\\Delta_t = V_S$ élimine le terme aléatoire $dW_t$ ; par absence d'arbitrage, $d\\Pi_t = r\\Pi_t\\,dt = r(V - S V_S)\\,dt$, d'où l'EDP $V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS} + r S V_S - r V = 0$ (indépendante de $\\mu$). L'évaluation directe de $e^{-rT}\\mathbb E^{\\mathbb Q}[\\max(S_T - K, 0)]$ avec $\\ln S_T$ gaussien fournit la formule fermée.",
+      "example": "Call et put européens **fictifs** : $S = 100$ €, $K = 100$ €, $r = 5\\,\\%$, $q = 0$, $\\sigma = 20\\,\\%$, $T = 1$ an :\n- $d_1 = (0 + 0{,}05 + 0{,}02)/0{,}20 = 0{,}3500$, $d_2 = 0{,}1500$.\n- $\\Phi(d_1) = 0{,}6368$, $\\Phi(d_2) = 0{,}5596$.\n- Call : $C = 100(0{,}6368) - 100 e^{-0{,}05}(0{,}5596) = 10{,}45$ € ; Put : $P = 5{,}57$ € (vérifie $C - P = 4{,}88 = 100 - 100 e^{-0{,}05}$).",
+      "limits": "En pratique, les marchés présentent des sauts, des coûts de transaction (empêchant la réplication continue) et une volatilité non constante (smile/skew). La formule reste néanmoins le langage universel de cotation des options via la volatilité implicite.",
+      "check": {
+        "q": "Dans la formule de Black-Scholes pour un call européen (q = 0), que représente exactement le terme Φ(d₂) ?",
+        "o": [
+          "Le Delta du call",
+          "La probabilité risque-neutre que le call finisse dans la monnaie (S_T > K)",
+          "La probabilité historique (sous P) que le call finisse dans la monnaie",
+          "Le ratio de couverture en obligations"
+        ],
+        "a": 1,
+        "e": "Sous Q, ln(S_T/K) = ln(S/K) + (r − σ²/2)T + σ√T Z > 0 équivaut à Z > −d₂, dont la probabilité vaut Φ(d₂).",
+        "oe": [
+          "Le Delta du call vaut Φ(d₁) (avec q = 0), pas Φ(d₂).",
+          "",
+          "Sous la mesure historique P, il faudrait remplacer r par le rendement espéré μ.",
+          "Φ(d₂) est une probabilité entre 0 et 1, pas un nombre d'obligations (le montant emprunté est K e^(−rT) Φ(d₂))."
+        ]
+      }
+    },
+    {
+      "id": "s6-grecques-couverture",
+      "title": "Grecques, couverture delta et arbitrage gamma-thêta",
+      "intuition": "Les grecques mesurent la sensibilité d'une option à chaque paramètre de marché : direction du sous-jacent (Delta), courbure (Gamma), volatilité (Vega), écoulement du temps (Thêta) et taux (Rhô). Couvrir en Delta ne suffit pas : un portefeuille acheteur de Gamma gagne sur les grands mouvements du marché mais paie un loyer quotidien en Thêta.",
+      "statement": "Pour un call européen Black-Scholes ($q = 0$, $\\phi$ densité normale standard) :\n- **Delta** : $\\Delta_C = \\frac{\\partial C}{\\partial S} = \\Phi(d_1) \\in ]0, 1[$ (put : $\\Delta_P = \\Phi(d_1) - 1 \\in ]-1, 0[$).\n- **Gamma** (identique pour call et put) : $\\Gamma = \\frac{\\partial^2 C}{\\partial S^2} = \\frac{\\phi(d_1)}{S\\sigma\\sqrt{T}} > 0$.\n- **Vega** (identique pour call et put) : $\\mathcal V = \\frac{\\partial C}{\\partial \\sigma} = S\\phi(d_1)\\sqrt{T} > 0$.\n- **Thêta** : $\\Theta_C = \\frac{\\partial C}{\\partial t} = -\\frac{S\\phi(d_1)\\sigma}{2\\sqrt{T}} - r K e^{-rT}\\Phi(d_2)$ (négatif pour un call long avec $q = 0, r \\ge 0$).\n- **Rhô** : $\\rho_C = \\frac{\\partial C}{\\partial r} = K T e^{-rT}\\Phi(d_2) > 0$.\n\n**Arbitrage Gamma–Thêta** : pour un portefeuille delta-neutre ($\\Delta_\\Pi = 0$, $q = 0$), l'EDP impose $\\Theta_\\Pi + \\frac{1}{2}\\sigma^2 S^2 \\Gamma_\\Pi = r\\Pi$. Sur un pas discret $\\Delta t$, le P&L d'une position couverte en delta à la volatilité implicite $\\sigma_{\\text{imp}}$ vaut approximativement :\n$$\\text{P\\&L} \\approx \\frac{1}{2}\\Gamma S^2\\big((\\Delta S/S)^2 - \\sigma_{\\text{imp}}^2\\Delta t\\big)$$",
+      "assumptions": [
+        "Cadre Black-Scholes (paramètres constants, $q = 0$ pour les formules explicites ci-dessus).",
+        "Portefeuille autofinancé rebalancé fréquemment en delta-neutre (financement au taux r inclus dans la formule de P&L ; termes d'ordre supérieur négligés)."
+      ],
+      "proof": "L'égalité $\\Gamma_C = \\Gamma_P$ et $\\mathcal V_C = \\mathcal V_P$ découle immédiatement de la parité call-put $C - P = S - K e^{-rT}$ : en dérivant une fois par rapport à $S$, $\\Delta_C - \\Delta_P = 1$ ; en dérivant deux fois par rapport à $S$ (ou une fois par rapport à $\\sigma$), les termes $S - K e^{-rT}$ s'annulent. Pour le P&L de couverture, le développement de Taylor donne $d\\Pi \\approx \\Theta_\\Pi\\,dt + \\frac{1}{2}\\Gamma(\\Delta S)^2$. En substituant $\\Theta_\\Pi = r\\Pi - \\frac{1}{2}\\sigma_{\\text{imp}}^2 S^2 \\Gamma$, le P&L excédentaire (portefeuille autofinancé) vaut directement $d\\Pi - r\\Pi\\,dt \\approx \\frac{1}{2}\\Gamma S^2\\big((\\Delta S/S)^2 - \\sigma_{\\text{imp}}^2\\Delta t\\big)$.",
+      "example": "Sur le call ATM **fictif** de l'étape 5 ($S = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $\\phi(d_1) = 0{,}3752$) :\n- $\\Delta_C = 0{,}6368$, $\\Delta_P = -0{,}3632$, $\\Gamma = 0{,}01876$, $\\mathcal V = 37{,}52$ ($+0{,}38$ € par point de volatilité), $\\Theta_C = -6{,}41$ €/an ($-0{,}0255$ € pour $\\Delta t = 1/252$), $\\rho_C = 53{,}23$.\n- Seuil de mouvement journalier ($S\\sigma\\sqrt{1/252}$) : $1{,}26$ €. Si l'action bouge de $\\Delta S = +2{,}00$ € en un jour, le gain de convexité $+\\frac{1}{2}\\Gamma(\\Delta S)^2 = +0{,}0375$ € dépasse le coût de thêta $-0{,}0255$ € (solde $+0{,}0121$ € hors intérêts sur le cash de couverture, soit $+0{,}0226$ € en incluant les $+0{,}0106$ € d'intérêts journaliers du portefeuille autofinancé).",
+      "limits": "Proche de l'échéance ($T \\to 0$) et à la monnaie ($S \\approx K$), le Gamma explose en $1/\\sqrt{T}$ et le Delta saute brutalement entre $0$ et $1$ : c'est le **risque d'épingle (*pin risk*)**, qui rend la couverture delta très coûteuse et instable.",
+      "check": {
+        "q": "Vous achetez un call couvert en delta (position longue Gamma, courte Thêta) à une volatilité implicite de 20 %. Dans quel cas votre stratégie de couverture dynamique génère-t-elle un gain net ?",
+        "o": [
+          "Si la volatilité réalisée par le sous-jacent est inférieure à 20 %",
+          "Si la volatilité réalisée par le sous-jacent est supérieure à 20 %",
+          "Uniquement si l'action monte fortement",
+          "Jamais, car le Thêta est toujours négatif"
+        ],
+        "a": 1,
+        "e": "Une position longue Gamma gagne proportionnellement à (σ_réal² − σ_imp²) : elle est gagnante dès que la volatilité réalisée dépasse la volatilité implicite payée (20 %), quelle que soit la direction du mouvement.",
+        "oe": [
+          "Si la volatilité réalisée est inférieure à 20 %, le coût du Thêta dépasse les gains de Gamma.",
+          "",
+          "Grâce au Gamma positif et à la neutralité en Delta, un grand mouvement à la baisse rapporte autant qu'à la hausse.",
+          "Le gain de Gamma compense largement le Thêta lorsque le sous-jacent bouge plus que prévu."
+        ]
+      }
+    },
+    {
+      "id": "s7-volatilite-implicite",
+      "title": "Volatilité implicite, smile, skew et surface de volatilité",
+      "intuition": "Dans Black-Scholes, tous les paramètres sont observables sauf la volatilité $\\sigma$. Comme le prix d'une option croît strictement avec $\\sigma$, on peut inverser la formule à partir du prix de marché pour lire la « volatilité implicite » : si le modèle était exact, elle serait identique pour tous les strikes et toutes les maturités — en réalité, elle dessine une surface courbée qui trahit les peurs du marché.",
+      "statement": "- **Volatilité implicite** $\\sigma_{\\text{imp}}(K, T)$ : unique valeur $\\sigma > 0$ telle que $C_{\\text{BS}}(S_0, K, r, q, T, \\sigma) = C_{\\text{marché}}$ (trouvée numériquement par Newton-Raphson : $\\sigma_{n+1} = \\sigma_n - \\frac{C_{\\text{BS}}(\\sigma_n) - C_{\\text{marché}}}{\\mathcal V(\\sigma_n)}$).\n- **Smile et skew** :\n  - Sur les **indices actions**, on observe un **skew négatif** : $\\sigma_{\\text{imp}}$ est nettement plus élevée pour les strikes bas (puts hors de la monnaie) que pour les strikes hauts, reflétant la demande de protection contre les krachs (queues gauches épaisses) et l'effet de levier (quand l'action baisse, la volatilité monte).\n  - Sur les **changes (FX)**, on observe souvent un **smile** quasi symétrique (queues épaisses des deux côtés).\n- **Surface de volatilité** : $\\sigma_{\\text{imp}}(K, T)$ varie aussi avec la maturité $T$ (**structure par terme**). Pour la reproduire sans arbitrage, on dépasse Black-Scholes via la **volatilité locale** (Dupire, $\\sigma_{\\text{loc}}(t, S)$) ou la **volatilité stochastique** (Heston, SABR).",
+      "assumptions": [
+        "Prix de marché compris strictement entre la borne d'arbitrage inférieure (valeur intrinsèque actualisée) et la borne supérieure.",
+        "Absence d'arbitrage statique sur la surface (pas d'arbitrage calendaire ni papillon : densité risque-neutre positive)."
+      ],
+      "proof": "Pour toute option européenne vanille de maturité $T > 0$, $\\frac{\\partial C_{\\text{BS}}}{\\partial \\sigma} = \\mathcal V = S e^{-qT}\\phi(d_1)\\sqrt{T} > 0$ sur $]0, +\\infty[$. La fonction $\\sigma \\mapsto C_{\\text{BS}}(\\sigma)$ est donc continue et strictement croissante, de limite $\\max(S e^{-qT} - K e^{-rT}, 0)$ en $0^+$ et $S e^{-qT}$ en $+\\infty$ : par le théorème des valeurs intermédiaires, tout prix de marché sans arbitrage admet une unique volatilité implicite $\\sigma_{\\text{imp}} > 0$.",
+      "example": "Surface **fictive** d'options sur indice ($S_0 = 100$, $r = 3\\,\\%$, $T = 6$ mois) :\n- Pour les strikes $K = 85 ; 92{,}5 ; 100 ; 107{,}5 ; 115$, les prix de calls $[17{,}92 ; 11{,}61 ; 6{,}37 ; 2{,}79 ; 0{,}99]$ donnent par inversion Newton-Raphson des volatilités implicites décroissantes : $27\\,\\%$, $23\\,\\%$, $20\\,\\%$, $18\\,\\%$, $17\\,\\%$ — soit un *skew* marqué de $+10$ points entre $K=85$ et $K=115$.",
+      "limits": "La volatilité locale (Dupire) recale exactement la surface vanille du jour mais produit souvent une dynamique future du smile trop plate ; les modèles à volatilité stochastique (Heston) capturent mieux la dynamique mais ne recalibrent pas toujours parfaitement les maturités très courtes sans ajout de sauts ou de composante locale (SLV).",
+      "check": {
+        "q": "Pourquoi la volatilité implicite des puts hors de la monnaie (strikes bas) sur indices actions est-elle généralement beaucoup plus élevée que celle des calls hors de la monnaie (strikes hauts) ?",
+        "o": [
+          "Parce que le Vega des puts est négatif",
+          "Parce que le marché anticipe des queues gauches épaisses (risque de krach) et une corrélation négative entre prix et volatilité (skew)",
+          "Parce que la parité call-put impose deux volatilités implicites différentes pour un call et un put de même strike",
+          "Parce que les taux d'intérêt sont plus élevés pour les strikes bas"
+        ],
+        "a": 1,
+        "e": "Le skew négatif sur actions reflète l'aversion aux krachs (demande de protection par puts OTM, distribution à queue gauche épaisse) et l'effet de levier (corrélation négative rendements/volatilité).",
+        "oe": [
+          "Le Vega d'un put long est strictement positif et égal à celui du call de même strike.",
+          "",
+          "Au contraire, la parité call-put impose la même volatilité implicite au call et au put européens de même strike et même maturité.",
+          "Le taux sans risque ne dépend pas du strike K."
+        ]
+      }
+    },
+    {
+      "id": "s8-options-exotiques",
+      "title": "Options exotiques et structuration de base",
+      "intuition": "Pour réduire le coût d'une couverture ou cibler un scénario précis, les marchés construisent des options dont le payoff dépend de toute la trajectoire du sous-jacent (barrières, moyennes, extremums) ou présente une discontinuité (digitales). Ces produits sont souvent moins chers qu'une vanille, mais peuvent générer des risques de couverture extrêmes.",
+      "statement": "- **Options à barrière** (*knock-in* / *knock-out*, barrière $H$) : s'activent ou se désactivent si $S_t$ touche $H$ avant $T$. Parité exacte (même strike, même barrière, même maturité, sans rebate) :\n$$V_{\\text{Knock-In}} + V_{\\text{Knock-Out}} = V_{\\text{Vanille}}$$\n- **Options asiatiques** : payoff basé sur la moyenne $A_T$ du sous-jacent (arithmétique ou géométrique), ex. $\\max(A_T - K, 0)$. Le lissage réduit la volatilité effective (pour une moyenne géométrique continue sous MBG, $\\sigma_A = \\sigma/\\sqrt{3}$), rendant l'option **moins chère** qu'une vanille correspondante.\n- **Options digitales (binaires)** : versent un montant fixe $M$ si $S_T > K$ (call *cash-or-nothing*). Sous Black-Scholes ($q=0$) : $V_{\\text{dig}} = M e^{-rT}\\Phi(d_2)$. Se réplique approximativement par un **call spread** très étroit de largeur $\\varepsilon$ : $\\frac{M}{\\varepsilon}\\big(C(K - \\varepsilon/2) - C(K + \\varepsilon/2)\\big)$.\n- **Options lookback** : payoff dépendant du minimum ou du maximum atteint sur $[0, T]$ (très chères car elles offrent le meilleur point d'entrée ou de sortie rétrospectivement).",
+      "assumptions": [
+        "Parité in + out = vanille valable à mêmes strike, barrière, maturité, fréquence d'observation et sans rebate.",
+        "Formule digitale sous cadre Black-Scholes ; en présence de skew, le prix d'une digitale dépend de la pente ∂σ_imp/∂K."
+      ],
+      "proof": "Pour la parité des barrières, sur chaque trajectoire possible de $(S_t)_{t \\in [0, T]}$, deux cas s'excluent mutuellement : soit la barrière $H$ est touchée (alors le *knock-out* paie $0$ et le *knock-in* paie le payoff vanille), soit elle n'est jamais touchée (alors le *knock-out* paie le payoff vanille et le *knock-in* paie $0$). Dans tous les états du monde, la somme des deux payoffs égale exactement le payoff vanille : par absence d'arbitrage, $V_{\\text{KI}} + V_{\\text{KO}} = V_{\\text{Vanille}}$.",
+      "example": "Sur le sous-jacent **fictif** de l'étape 5 ($S = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $\\Phi(d_2) = 0{,}5596$) :\n- Un call digital payant $100$ € si $S_T > 100$ vaut $100 e^{-0{,}05}(0{,}5596) = 53{,}23$ €.\n- Une option asiatique géométrique continue subit une volatilité effective de $\\sigma/\\sqrt{3} = 20\\,\\%/\\sqrt{3} = 11{,}55\\,\\%$ au lieu de $20\\,\\%$, ce qui abaisse fortement sa prime.",
+      "limits": "Les options digitales et *knock-out* près de la barrière présentent une discontinuité du payoff : leur Gamma et leur Delta deviennent gigantesques et changent de signe brutalement près de la barrière ou du strike à maturité (on les couvre en pratique par un *overhedge* de type call spread). De plus, le prix d'une digitale est très sensible au **skew** ($-M\\,\\mathcal V \\frac{\\partial \\sigma_{\\text{imp}}}{\\partial K}$).",
+      "check": {
+        "q": "À même strike K, même maturité T et même sous-jacent (sans dividende), pourquoi un call asiatique est-il généralement moins cher qu'un call européen vanille ?",
+        "o": [
+          "Parce qu'il peut être exercé avant l'échéance",
+          "Parce que la moyenne des prix sur la période a une volatilité plus faible que le prix terminal S_T",
+          "Parce que son taux sans risque d'actualisation est plus élevé",
+          "Parce qu'il comporte toujours une barrière désactivante"
+        ],
+        "a": 1,
+        "e": "Prendre la moyenne du sous-jacent au fil du temps lisse les fluctuations aléatoires (pour une moyenne géométrique continue, la volatilité est divisée par √3), ce qui réduit la valeur d'option.",
+        "oe": [
+          "L'exercice anticipé augmente la valeur (option américaine), il ne la réduit pas.",
+          "",
+          "Le taux sans risque d'actualisation est le même pour tous les produits de maturité T.",
+          "Une option asiatique standard n'a pas de barrière désactivante."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-bs-payoff-price",
+      "type": "bs-payoff-price",
+      "title": "Prix Black-Scholes, valeur temps et grecques d'un call",
+      "description": "Fais varier la volatilité σ, la maturité T et le taux sans risque r d'un call européen fictif (strike K = 100 €) pour observer l'écart entre le prix Black-Scholes et la valeur intrinsèque max(S − 100, 0).",
+      "dataNote": "Courbe théorique calculée par la formule de Black-Scholes sur des données entièrement fictives.",
+      "takeaway": "La valeur temps (écart entre le prix et le payoff coudé) est maximale à la monnaie (S = K) et croît avec la volatilité σ et la maturité T. Quand T tend vers 0, la courbe vient se coller au payoff."
+    },
+    {
+      "id": "lab-bs-gamma",
+      "type": "bs-gamma",
+      "title": "Profil de Gamma et risque d'épingle (pin risk)",
+      "description": "Fais varier la maturité résiduelle T et la volatilité σ d'une option européenne fictive (K = 100 €, r = 3 %) pour voir le pic de Gamma se concentrer et exploser autour du strike à l'approche de l'échéance.",
+      "dataNote": "Profil théorique du Gamma Black-Scholes calculé sur des données entièrement fictives.",
+      "takeaway": "À maturité courte (T → 0), le Gamma explose à la monnaie (en 1/√T) et s'effondre ailleurs : un vendeur d'option ATM subit un pin risk majeur, tandis que l'acheteur paie un Thêta très élevé."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-binomial-crr",
+      "title": "Arbre binomial CRR : options européenne et américaine",
+      "context": "Implémente un arbre binomial Cox-Ross-Rubinstein à N = 100 pas sur une action fictive (S₀ = 100, K = 100, r = 5 %, σ = 20 %, T = 1 an) pour valoriser un call européen, un put européen et un put américain, et mesurer la prime d'exercice anticipé.",
+      "dataNote": "Paramètres entièrement fictifs.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nS0, K, r, sigma, T, N = 100.0, 100.0, 0.05, 0.20, 1.0, 100\ndt = T / N\n\n# 1) Paramètres CRR et probabilité risque-neutre\nu = ___  # TODO : exp(sigma * sqrt(dt))\nd = ___  # TODO : 1 / u\np = ___  # TODO : (exp(r * dt) - d) / (u - d)\ndisc = np.exp(-r * dt)\n\n# 2) Payoffs terminaux à l'étape N\nST = S0 * (u ** np.arange(N, -1, -1)) * (d ** np.arange(0, N + 1))\nVc = np.maximum(ST - K, 0.0)\nVp_eu = np.maximum(K - ST, 0.0)\nVp_am = Vp_eu.copy()\n\n# 3) Remontée rétrograde de l'arbre\nfor n in range(N - 1, -1, -1):\n    Vc = ___  # TODO : actualisation de l'espérance risque-neutre\n    Vp_eu = ___  # TODO\n    Sn = S0 * (u ** np.arange(n, -1, -1)) * (d ** np.arange(0, n + 1))\n    Vp_am = ___  # TODO : max(exercice immédiat, continuation)\n\nC_eu, P_eu, P_am = float(Vc[0]), float(Vp_eu[0]), float(Vp_am[0])\nprime_am = P_am - P_eu\nprint(f'C_eu = {C_eu:.4f}, P_eu = {P_eu:.4f}, P_am = {P_am:.4f}, prime exercice anticipé = {prime_am:.4f}')\n",
+      "solution": "import numpy as np\n\nS0, K, r, sigma, T, N = 100.0, 100.0, 0.05, 0.20, 1.0, 100\ndt = T / N\n\n# 1) Paramètres CRR et probabilité risque-neutre\nu = np.exp(sigma * np.sqrt(dt))\nd = 1.0 / u\np = (np.exp(r * dt) - d) / (u - d)\ndisc = np.exp(-r * dt)\n\n# 2) Payoffs terminaux à l'étape N\nST = S0 * (u ** np.arange(N, -1, -1)) * (d ** np.arange(0, N + 1))\nVc = np.maximum(ST - K, 0.0)\nVp_eu = np.maximum(K - ST, 0.0)\nVp_am = Vp_eu.copy()\n\n# 3) Remontée rétrograde de l'arbre\nfor n in range(N - 1, -1, -1):\n    Vc = disc * (p * Vc[:-1] + (1.0 - p) * Vc[1:])\n    Vp_eu = disc * (p * Vp_eu[:-1] + (1.0 - p) * Vp_eu[1:])\n    Sn = S0 * (u ** np.arange(n, -1, -1)) * (d ** np.arange(0, n + 1))\n    Vp_am = np.maximum(K - Sn, disc * (p * Vp_am[:-1] + (1.0 - p) * Vp_am[1:]))\n\nC_eu, P_eu, P_am = float(Vc[0]), float(Vp_eu[0]), float(Vp_am[0])\nprime_am = P_am - P_eu\nprint(f'C_eu = {C_eu:.4f}, P_eu = {P_eu:.4f}, P_am = {P_am:.4f}, prime exercice anticipé = {prime_am:.4f}')\n",
+      "tests": "assert abs(C_eu - 10.4306) < 1e-3\nassert abs(P_eu - 5.5536) < 1e-3\nassert abs((C_eu - P_eu) - (S0 - K * np.exp(-r * T))) < 1e-6\nassert abs(P_am - 6.0824) < 1e-3\nassert prime_am > 0.50\n",
+      "hints": [
+        "À l'étape n, les nœuds enfants de chaque nœud sont V[:-1] (hausse) et V[1:] (baisse).",
+        "Pour le put américain, prends np.maximum(K - Sn, disc * (p * Vp_am[:-1] + (1 - p) * Vp_am[1:]))."
+      ],
+      "explain": "À $N = 100$ pas, l'arbre CRR donne $C_{\\text{eu}} = 10{,}4306$ € et $P_{\\text{eu}} = 5{,}5536$ € (déjà à $0{,}02$ € de Black-Scholes : $10{,}4506$ € et $5{,}5735$ €) et vérifie exactement la parité call-put. Le put américain vaut $6{,}0824$ €, soit une prime d'exercice anticipé de $+0{,}53$ € liée aux intérêts récupérables sur le strike $K$."
+    },
+    {
+      "id": "py2-black-scholes-greeks",
+      "title": "Black-Scholes, grecques et vérification de l'EDP",
+      "context": "Calcule les prix Black-Scholes d'un call et d'un put européens fictifs (S = 100, K = 100, r = 5 %, σ = 20 %, T = 1 an), leurs grecques analytiques (Delta, Gamma, Vega, Thêta, Rhô) et vérifie numériquement que l'EDP de Black-Scholes est satisfaite à la précision machine.",
+      "dataNote": "Paramètres d'option entièrement fictifs.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\nS, K, r, sigma, T = 100.0, 100.0, 0.05, 0.20, 1.0\nsqT = np.sqrt(T)\n\n# 1) d1, d2 et prix call / put\nd1 = ___  # TODO\nd2 = ___  # TODO\nC = ___   # TODO\nP = ___   # TODO\n\n# 2) Grecques analytiques du call\ndelta_c = ___  # TODO\ngamma = ___    # TODO\nvega = ___     # TODO\ntheta_c = ___  # TODO\nrho_c = ___    # TODO\n\n# 3) Résidu de l'EDP : Theta + r*S*Delta + 0.5*sigma^2*S^2*Gamma - r*C\npde_res = theta_c + r * S * delta_c + 0.5 * sigma ** 2 * S ** 2 * gamma - r * C\n\nprint(f'C={C:.4f}, P={P:.4f}, Delta={delta_c:.4f}, Gamma={gamma:.5f}, Vega={vega:.2f}, Theta={theta_c:.4f}')\nprint(f'Résidu EDP = {pde_res:.2e}')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\nS, K, r, sigma, T = 100.0, 100.0, 0.05, 0.20, 1.0\nsqT = np.sqrt(T)\n\n# 1) d1, d2 et prix call / put\nd1 = (np.log(S / K) + (r + 0.5 * sigma ** 2) * T) / (sigma * sqT)\nd2 = d1 - sigma * sqT\nC = S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)\nP = K * np.exp(-r * T) * norm.cdf(-d2) - S * norm.cdf(-d1)\n\n# 2) Grecques analytiques du call\ndelta_c = norm.cdf(d1)\ngamma = norm.pdf(d1) / (S * sigma * sqT)\nvega = S * norm.pdf(d1) * sqT\ntheta_c = -(S * norm.pdf(d1) * sigma) / (2.0 * sqT) - r * K * np.exp(-r * T) * norm.cdf(d2)\nrho_c = K * T * np.exp(-r * T) * norm.cdf(d2)\n\n# 3) Résidu de l'EDP : Theta + r*S*Delta + 0.5*sigma^2*S^2*Gamma - r*C\npde_res = theta_c + r * S * delta_c + 0.5 * sigma ** 2 * S ** 2 * gamma - r * C\n\nprint(f'C={C:.4f}, P={P:.4f}, Delta={delta_c:.4f}, Gamma={gamma:.5f}, Vega={vega:.2f}, Theta={theta_c:.4f}')\nprint(f'Résidu EDP = {pde_res:.2e}')\n",
+      "tests": "assert abs(C - 10.4506) < 1e-3\nassert abs(P - 5.5735) < 1e-3\nassert abs(delta_c - 0.6368) < 1e-3\nassert abs(gamma - 0.01876) < 1e-4\nassert abs(vega - 37.524) < 1e-2\nassert abs(theta_c - (-6.4140)) < 1e-3\nassert abs(pde_res) < 1e-12\n",
+      "hints": [
+        "Utilise norm.cdf(d1) pour Φ(d1) et norm.pdf(d1) pour la densité φ(d1).",
+        "Vérifie le signe négatif des deux termes de theta_c."
+      ],
+      "explain": "On retrouve $C = 10{,}4506$ €, $P = 5{,}5735$ €, $\\Delta = 0{,}6368$, $\\Gamma = 0{,}01876$, $\\mathcal V = 37{,}52$ et $\\Theta = -6{,}4140$ €/an. Le résidu de l'EDP de Black-Scholes vaut $0$ à la précision machine ($\\approx 10^{-16}$), confirmant l'identité exacte entre Thêta, Gamma et le coût de financement."
+    },
+    {
+      "id": "py3-implied-vol-skew",
+      "title": "Volatilité implicite par Newton-Raphson et skew",
+      "context": "Inverse la formule de Black-Scholes par Newton-Raphson (à l'aide du Vega) pour retrouver la volatilité implicite de 5 calls fictifs de maturité 6 mois (S = 100, r = 3 %) et mesure la pente du skew entre les strikes 85 et 115.",
+      "dataNote": "Prix de marché de 5 calls entièrement fictifs générés pour illustrer un skew actions.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\nS, r, T = 100.0, 0.03, 0.5\nKs = np.array([85.0, 92.5, 100.0, 107.5, 115.0])\nmkt_prices = np.array([17.9215, 11.6140, 6.3710, 2.7943, 0.9901])\n\ndef bs_call_vega(S, K, r, sig, T):\n    sq = np.sqrt(T)\n    d1 = (np.log(S / K) + (r + 0.5 * sig ** 2) * T) / (sig * sq)\n    d2 = d1 - sig * sq\n    price = S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)\n    vega = S * norm.pdf(d1) * sq\n    return price, vega\n\n# Inversion par Newton-Raphson pour chaque strike\nivs = np.zeros(len(Ks))\nfor i, (K, p_mkt) in enumerate(zip(Ks, mkt_prices)):\n    sig = 0.25\n    for _ in range(20):\n        price, vega = bs_call_vega(S, K, r, sig, T)\n        diff = price - p_mkt\n        if abs(diff) < 1e-10:\n            break\n        sig = ___  # TODO : mise à jour de Newton-Raphson\n    ivs[i] = sig\n\nskew_pts = ___  # TODO : (ivs[0] - ivs[-1]) * 100\nprint('Vols implicites (%) :', np.round(ivs * 100, 2))\nprint(f'Skew (85 − 115) : {skew_pts:.2f} points de vol')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\nS, r, T = 100.0, 0.03, 0.5\nKs = np.array([85.0, 92.5, 100.0, 107.5, 115.0])\nmkt_prices = np.array([17.9215, 11.6140, 6.3710, 2.7943, 0.9901])\n\ndef bs_call_vega(S, K, r, sig, T):\n    sq = np.sqrt(T)\n    d1 = (np.log(S / K) + (r + 0.5 * sig ** 2) * T) / (sig * sq)\n    d2 = d1 - sig * sq\n    price = S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)\n    vega = S * norm.pdf(d1) * sq\n    return price, vega\n\n# Inversion par Newton-Raphson pour chaque strike\nivs = np.zeros(len(Ks))\nfor i, (K, p_mkt) in enumerate(zip(Ks, mkt_prices)):\n    sig = 0.25\n    for _ in range(20):\n        price, vega = bs_call_vega(S, K, r, sig, T)\n        diff = price - p_mkt\n        if abs(diff) < 1e-10:\n            break\n        sig = sig - diff / vega\n    ivs[i] = sig\n\nskew_pts = float((ivs[0] - ivs[-1]) * 100.0)\nprint('Vols implicites (%) :', np.round(ivs * 100, 2))\nprint(f'Skew (85 − 115) : {skew_pts:.2f} points de vol')\n",
+      "tests": "assert np.allclose(ivs * 100, [27.0, 23.0, 20.0, 18.0, 17.0], atol=0.05)\nassert abs(skew_pts - 10.0) < 0.1\n",
+      "hints": [
+        "La dérivée du prix par rapport à σ est exactement Vega : sig = sig - diff / vega.",
+        "Le skew entre K = 85 et K = 115 en points de volatilité vaut (ivs[0] - ivs[-1]) * 100."
+      ],
+      "explain": "Comme le Vega est strictement positif, Newton-Raphson converge en quelques itérations et retrouve exactement la courbe décroissante $[27{,}0 ; 23{,}0 ; 20{,}0 ; 18{,}0 ; 17{,}0]\\,\\%$, soit un *skew* négatif typique des indices actions de $10{,}0$ points entre les strikes $85$ et $115$."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m07-calc1",
+      "category": "Non-arbitrage",
+      "title": "Prix forward et parité call-put",
+      "prompt": "Une action fictive cote S₀ = 100 €, verse un dividende continu q = 1 %, avec r = 4 % et T = 1 an. Un call européen de strike K = 100 € cote 9,20 €. Calcule le prix forward F₀ et le prix du put européen correspondant P₀.",
+      "inputs": [
+        {
+          "label": "Sous-jacent",
+          "value": "S₀ = 100 €, q = 1 %, r = 4 %, T = 1 an"
+        },
+        {
+          "label": "Option",
+          "value": "K = 100 €, C₀ = 9,20 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Prix forward sans arbitrage",
+          "detail": "Capitalisation au taux net (r − q).",
+          "latex": "F_0 = 100\\,e^{0{,}04 - 0{,}01} = 103{,}05\\text{ EUR}"
+        },
+        {
+          "title": "Parité call-put",
+          "detail": "P₀ = C₀ − S₀ e^(−qT) + K e^(−rT).",
+          "latex": "P_0 = 9{,}20 - 100\\,e^{-0{,}01} + 100\\,e^{-0{,}04} = 9{,}20 - 99{,}005 + 96{,}079 = 6{,}27\\text{ EUR}"
+        }
+      ],
+      "answer": "F₀ = 103,05 € ; P₀ = 6,27 €.",
+      "trap": "Oublier d'actualiser le dividende sur S₀ ou inverser le signe de C − P = S e^(−qT) − K e^(−rT)."
+    },
+    {
+      "id": "quant-m07-calc2",
+      "category": "Arbre binomial",
+      "title": "Valorisation d'un call dans un arbre binomial à 1 période",
+      "prompt": "Pour une action fictive (S₀ = 100 €, K = 100 €, u = 1,20, d = 0,85, r = 5 % continu, Δt = 1 an), calcule le Delta de réplication, la probabilité risque-neutre p* et le prix du call C₀.",
+      "inputs": [
+        {
+          "label": "Arbre",
+          "value": "S₀ = 100 €, S_u = 120 €, S_d = 85 €, r = 5 %"
+        },
+        {
+          "label": "Payoffs du call",
+          "value": "C_u = 20 €, C_d = 0 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Delta de réplication",
+          "detail": "Rapport (C_u − C_d) / (S_u − S_d).",
+          "latex": "\\Delta = \\frac{20 - 0}{120 - 85} = \\frac{4}{7} \\approx 0{,}5714"
+        },
+        {
+          "title": "Probabilité risque-neutre p*",
+          "detail": "(e^(rΔt) − d) / (u − d).",
+          "latex": "p^* = \\frac{e^{0{,}05} - 0{,}85}{1{,}20 - 0{,}85} = \\frac{0{,}20127}{0{,}35} = 0{,}5751"
+        },
+        {
+          "title": "Prix du call C₀",
+          "detail": "Espérance actualisée sous Q.",
+          "latex": "C_0 = e^{-0{,}05}(0{,}5751 \\times 20) = 10{,}94\\text{ EUR}"
+        }
+      ],
+      "answer": "Δ = 0,5714 ; p* = 0,5751 ; C₀ = 10,94 €.",
+      "trap": "Utiliser 1 + r au lieu de e^r quand le taux est donné en continu, ou oublier d'actualiser l'espérance risque-neutre."
+    },
+    {
+      "id": "quant-m07-calc3",
+      "category": "Calcul stochastique",
+      "title": "Espérance vs médiane d'un mouvement brownien géométrique",
+      "prompt": "Une action fictive suit un MBG avec S₀ = 100 €, μ = 8 %, σ = 20 % sur T = 1 an. Calcule la dérive du logarithme, l'espérance E[S₁] et la médiane de S₁.",
+      "inputs": [
+        {
+          "label": "Paramètres MBG",
+          "value": "S₀ = 100 €, μ = 8 %, σ = 20 %, T = 1 an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Dérive logarithmique (lemme d'Itô)",
+          "detail": "Retrait du terme de convexité (1/2) σ².",
+          "latex": "\\mu - \\frac{1}{2}\\sigma^2 = 0{,}08 - \\frac{1}{2}(0{,}20)^2 = 0{,}06 = 6{,}0\\,\\%"
+        },
+        {
+          "title": "Espérance et médiane de S₁",
+          "detail": "E[S₁] = S₀ e^(μT) et médiane = S₀ e^((μ − σ²/2)T).",
+          "latex": "\\mathbb E[S_1] = 100\\,e^{0{,}08} = 108{,}33\\text{ EUR},\\qquad \\text{Médiane}(S_1) = 100\\,e^{0{,}06} = 106{,}18\\text{ EUR}"
+        }
+      ],
+      "answer": "Dérive log = 6,0 % ; E[S₁] = 108,33 € ; médiane = 106,18 €.",
+      "trap": "Croire que la médiane d'une loi log-normale vaut S₀ e^(μT) : le terme −σ²/2 d'Itô la place toujours sous la moyenne."
+    },
+    {
+      "id": "quant-m07-calc4",
+      "category": "Black-Scholes",
+      "title": "Valorisation d'un call et d'un put par Black-Scholes",
+      "prompt": "Calcule d₁, d₂, le prix du call C et du put P européens pour S = 100 €, K = 100 €, r = 5 %, q = 0, σ = 20 %, T = 1 an (Φ(0,35) = 0,6368, Φ(0,15) = 0,5596).",
+      "inputs": [
+        {
+          "label": "Paramètres",
+          "value": "S = K = 100 €, r = 5 %, σ = 20 %, T = 1 an"
+        },
+        {
+          "label": "Table normale",
+          "value": "Φ(0,35) = 0,6368, Φ(0,15) = 0,5596"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Calcul de d₁ et d₂",
+          "detail": "ln(S/K) = 0 car l'option est à la monnaie.",
+          "latex": "d_1 = \\frac{0 + (0{,}05 + 0{,}02)}{0{,}20} = 0{,}35,\\qquad d_2 = 0{,}35 - 0{,}20 = 0{,}15"
+        },
+        {
+          "title": "Prix du call et du put",
+          "detail": "Formule de Black-Scholes puis parité call-put.",
+          "latex": "C = 100(0{,}6368) - 100 e^{-0{,}05}(0{,}5596) = 10{,}45\\text{ EUR},\\quad P = C - 100 + 100 e^{-0{,}05} = 5{,}57\\text{ EUR}"
+        }
+      ],
+      "answer": "d₁ = 0,35 ; d₂ = 0,15 ; C = 10,45 € ; P = 5,57 €.",
+      "trap": "Oublier le facteur d'actualisation e^(−rT) devant K Φ(d₂) ou mettre −σ²/2 au lieu de +σ²/2 dans d₁."
+    },
+    {
+      "id": "quant-m07-calc5",
+      "category": "Grecques",
+      "title": "Grecques ATM et P&L de delta-hedging sur un jour",
+      "prompt": "Pour le call ATM précédent (S = K = 100 €, r = 5 %, σ = 20 %, T = 1 an, φ(d₁) = 0,3752, Φ(d₂) = 0,5596), calcule Gamma, Vega (par point de vol), Thêta annuel et estime l'effet Gamma + Thêta sur 1 jour (Δt = 1/252) si l'action monte de +2 €.",
+      "inputs": [
+        {
+          "label": "Paramètres",
+          "value": "S = 100 €, σ = 20 %, T = 1, φ(0,35) = 0,3752"
+        },
+        {
+          "label": "Scénario",
+          "value": "Δt = 1/252, ΔS = +2 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Gamma et Vega",
+          "detail": "Γ = φ(d₁)/(S σ √T) et Vega = S φ(d₁) √T.",
+          "latex": "\\Gamma = \\frac{0{,}3752}{100 \\times 0{,}20} = 0{,}01876,\\qquad \\mathcal V = 37{,}52\\ (0{,}38\\text{ EUR / pt de vol})"
+        },
+        {
+          "title": "Thêta annuel et journalier",
+          "detail": "Somme du terme de volatilité et du terme de taux.",
+          "latex": "\\Theta_C = -\\frac{100(0{,}3752)(0{,}20)}{2} - 0{,}05(100)e^{-0{,}05}(0{,}5596) = -6{,}41\\text{ EUR/an}"
+        },
+        {
+          "title": "Bilan Gamma + Thêta sur 1 jour (ΔS = +2 €)",
+          "detail": "+(1/2) Γ (ΔS)² + Θ Δt.",
+          "latex": "+\\frac{1}{2}(0{,}01876)(2)^2 - \\frac{6{,}414}{252} = +0{,}0375 - 0{,}0255 = +0{,}0121\\text{ EUR}"
+        }
+      ],
+      "answer": "Γ = 0,01876 ; Vega = 0,38 €/pt ; Θ = −6,41 €/an ; effet Gamma + Thêta ≈ +0,012 €.",
+      "trap": "Oublier de diviser Vega par 100 pour lire l'impact d'un point de volatilité (+1 %), ou négliger le facteur 1/2 devant Γ (ΔS)²."
+    },
+    {
+      "id": "quant-m07-calc6",
+      "category": "Exotiques",
+      "title": "Call digital et volatilité effective d'une option asiatique",
+      "prompt": "Sur le même sous-jacent (S = K = 100 €, r = 5 %, σ = 20 %, T = 1 an, Φ(d₂) = 0,5596), calcule le prix d'un call digital payant 100 € si S_T > 100, puis la volatilité effective d'une option asiatique géométrique continue.",
+      "inputs": [
+        {
+          "label": "Paramètres",
+          "value": "M = 100 €, r = 5 %, σ = 20 %, T = 1, Φ(d₂) = 0,5596"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Prix du call digital (cash-or-nothing)",
+          "detail": "Montant M actualisé multiplié par la probabilité risque-neutre Φ(d₂).",
+          "latex": "V_{\\text{dig}} = 100\\,e^{-0{,}05}(0{,}5596) = 53{,}23\\text{ EUR}"
+        },
+        {
+          "title": "Volatilité effective de l'asiatique géométrique continue",
+          "detail": "Division de σ par √3 due au lissage temporel.",
+          "latex": "\\sigma_A = \\frac{20\\,\\%}{\\sqrt{3}} = 11{,}55\\,\\%"
+        }
+      ],
+      "answer": "V_dig = 53,23 € ; σ_A = 11,55 %.",
+      "trap": "Utiliser Φ(d₁) au lieu de Φ(d₂) dans le call digital cash-or-nothing, ou oublier l'actualisation e^(−rT)."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-forward-eq",
+      "name": "Prix forward sans arbitrage (cash-and-carry)",
+      "tag": "Non-arbitrage",
+      "summary": "Prix à terme d'un actif financier versant un dividende continu q.",
+      "latex": "F_0 = S_0\\,e^{(r - q)T}",
+      "vars": [
+        {
+          "sym": "S_0",
+          "desc": "Prix spot actuel du sous-jacent"
+        },
+        {
+          "sym": "r, q",
+          "desc": "Taux sans risque et taux de dividende continus"
+        }
+      ],
+      "assumptions": [
+        "Absence d'arbitrage, pas de coûts de stockage ni de contrainte de vente à découvert."
+      ],
+      "example": {
+        "given": "S_0 = 100 €, r = 4 %, q = 1 %, T = 1 an.",
+        "calcLatex": "F_0 = 100\\,e^{0{,}03}",
+        "result": "F_0 = 103,05 €"
+      },
+      "pitfall": "Confondre le prix forward F_0 (fixé à l'initiation) avec la valeur du contrat forward (nulle à l'initiation).",
+      "qcmIds": [
+        "quant-m07-q01"
+      ]
+    },
+    {
+      "id": "quant-fm-parite-cp",
+      "name": "Parité call-put européenne",
+      "tag": "Non-arbitrage",
+      "summary": "Relation d'arbitrage entre call et put européens de même strike et maturité.",
+      "latex": "C_0 - P_0 = S_0 e^{-qT} - K e^{-rT}",
+      "vars": [
+        {
+          "sym": "C_0, P_0",
+          "desc": "Prix du call et du put européens"
+        },
+        {
+          "sym": "K",
+          "desc": "Prix d'exercice (strike) commun"
+        }
+      ],
+      "assumptions": [
+        "Options européennes de même sous-jacent, même strike K et même maturité T ; marchés sans friction."
+      ],
+      "example": {
+        "given": "S_0 = K = 100 €, r = 4 %, q = 1 %, T = 1, C_0 = 9,20 €.",
+        "calcLatex": "P_0 = 9{,}20 - 100 e^{-0{,}01} + 100 e^{-0{,}04}",
+        "result": "P_0 = 6,27 €"
+      },
+      "pitfall": "Appliquer la parité sous forme d'égalité à des options américaines (elle ne vaut que comme encadrement).",
+      "qcmIds": [
+        "quant-m07-q02",
+        "quant-m07-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-binomial-p",
+      "name": "Probabilité risque-neutre et valorisation binomiale",
+      "tag": "Arbre binomial",
+      "summary": "Prix par réplication dans un arbre à une période (d < e^(rΔt) < u).",
+      "latex": "p^* = \\frac{e^{r\\Delta t} - d}{u - d}, \\qquad V_0 = e^{-r\\Delta t}\\big(p^* V_u + (1 - p^*) V_d\\big)",
+      "vars": [
+        {
+          "sym": "u, d",
+          "desc": "Facteurs multiplicatifs de hausse et de baisse"
+        },
+        {
+          "sym": "p^*",
+          "desc": "Probabilité risque-neutre de hausse"
+        }
+      ],
+      "assumptions": [
+        "Condition de non-arbitrage d < exp(r Δt) < u ; réplication sans frais."
+      ],
+      "example": {
+        "given": "S_0 = K = 100, u = 1,20, d = 0,85, r = 5 %, Δt = 1.",
+        "calcLatex": "p^* = \\frac{e^{0{,}05} - 0{,}85}{0{,}35} = 0{,}5751,\\quad C_0 = e^{-0{,}05}(0{,}5751 \\times 20)",
+        "result": "C_0 = 10,94 €"
+      },
+      "pitfall": "Utiliser la probabilité réelle historique de hausse au lieu de p*.",
+      "qcmIds": [
+        "quant-m07-q04",
+        "quant-m07-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-crr",
+      "name": "Paramétrisation Cox-Ross-Rubinstein (CRR)",
+      "tag": "Arbre binomial",
+      "summary": "Calibrage d'un arbre binomial sur la volatilité σ pour converger vers Black-Scholes.",
+      "latex": "u = e^{\\sigma\\sqrt{\\Delta t}}, \\qquad d = \\frac{1}{u} = e^{-\\sigma\\sqrt{\\Delta t}}",
+      "vars": [
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité annualisée du sous-jacent"
+        },
+        {
+          "sym": "\\Delta t",
+          "desc": "Pas de temps T / N"
+        }
+      ],
+      "assumptions": [
+        "Sous-jacent log-normal ; N suffisamment grand pour limiter les oscillations."
+      ],
+      "example": {
+        "given": "S_0 = K = 100, r = 5 %, σ = 20 %, T = 1, N = 100 pas.",
+        "calcLatex": "u = e^{0{,}02} = 1{,}0202,\\quad d = 0{,}9802",
+        "result": "C_eu = 10,43 €, P_am = 6,08 €"
+      },
+      "pitfall": "Oublier de comparer à chaque nœud la continuation et l'exercice immédiat pour une option américaine.",
+      "qcmIds": [
+        "quant-m07-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-risque-neutre",
+      "name": "Valorisation risque-neutre (martingale)",
+      "tag": "Mesure Q",
+      "summary": "Tout prix d'actif actualisé est une martingale sous la mesure risque-neutre Q.",
+      "latex": "V_t = e^{-r(T - t)}\\,\\mathbb E^{\\mathbb Q}[H_T \\mid \\mathcal F_t]",
+      "vars": [
+        {
+          "sym": "\\mathbb Q",
+          "desc": "Mesure martingale équivalente"
+        },
+        {
+          "sym": "H_T",
+          "desc": "Payoff du dérivé à l'échéance T"
+        }
+      ],
+      "assumptions": [
+        "Absence d'arbitrage (existence de Q) ; marché complet pour l'unicité de Q."
+      ],
+      "example": {
+        "given": "Arbre 1 période (S_0 = 100, u = 1,20, d = 0,85, r = 5 %).",
+        "calcLatex": "\\mathbb E^{\\mathbb Q}[S_1] = 0{,}5751(120) + 0{,}4249(85) = 105{,}13 = 100 e^{0{,}05}",
+        "result": "Rendement espéré sous Q = r"
+      },
+      "pitfall": "Actualiser une espérance calculée sous la probabilité historique P au taux sans risque r.",
+      "qcmIds": [
+        "quant-m07-q07",
+        "quant-m07-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-ito",
+      "name": "Lemme d'Itô",
+      "tag": "Calcul stochastique",
+      "summary": "Règle de dérivation d'une fonction f(t, X_t) d'un processus d'Itô.",
+      "latex": "df(t, X_t) = \\left(f_t + a_t f_x + \\frac{1}{2}b_t^2 f_{xx}\\right)dt + b_t f_x\\,dW_t",
+      "vars": [
+        {
+          "sym": "a_t, b_t",
+          "desc": "Dérive et diffusion de dX_t = a_t dt + b_t dW_t"
+        },
+        {
+          "sym": "\\frac{1}{2}b_t^2 f_{xx}",
+          "desc": "Terme de convexité issu de (dW_t)² = dt"
+        }
+      ],
+      "assumptions": [
+        "Processus d'Itô continu sans sauts, fonction f de classe C^{1,2}."
+      ],
+      "example": {
+        "given": "f(S) = ln S avec dS_t = μ S_t dt + σ S_t dW_t (μ = 8 %, σ = 20 %).",
+        "calcLatex": "d(\\ln S_t) = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t",
+        "result": "Dérive log = 6,0 % (médiane 106,18 < moyenne 108,33)"
+      },
+      "pitfall": "Oublier le terme du second ordre (1/2) b² f_xx, comme en calcul différentiel déterministe.",
+      "qcmIds": [
+        "quant-m07-q09",
+        "quant-m07-q10"
+      ]
+    },
+    {
+      "id": "quant-fm-mbg",
+      "name": "Solution du mouvement brownien géométrique",
+      "tag": "Calcul stochastique",
+      "summary": "Distribution log-normale du prix d'un actif sous volatilité constante.",
+      "latex": "S_T = S_0\\exp\\!\\left(\\left(\\mu - \\frac{1}{2}\\sigma^2\\right)T + \\sigma W_T\\right)",
+      "vars": [
+        {
+          "sym": "\\mu, \\sigma",
+          "desc": "Dérive et volatilité constantes"
+        },
+        {
+          "sym": "W_T",
+          "desc": "Mouvement brownien à la date T, de loi N(0, T)"
+        }
+      ],
+      "assumptions": [
+        "μ et σ constants, trajectoires continues sans sauts, S_0 > 0."
+      ],
+      "example": {
+        "given": "S_0 = 100 €, μ = 8 %, σ = 20 %, T = 1 an.",
+        "calcLatex": "\\mathbb E[S_1] = 100 e^{0{,}08},\\quad \\text{Médiane} = 100 e^{0{,}06}",
+        "result": "Moyenne = 108,33 €, médiane = 106,18 €"
+      },
+      "pitfall": "Confondre l'espérance de ln(S_T/S_0) (qui vaut (μ − σ²/2)T) avec ln(E[S_T/S_0]) (qui vaut μT).",
+      "qcmIds": [
+        "quant-m07-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-edp-bs",
+      "name": "EDP de Black-Scholes-Merton",
+      "tag": "Black-Scholes",
+      "summary": "Équation aux dérivées partielles vérifiée par tout produit dérivé européen sans arbitrage.",
+      "latex": "\\frac{\\partial V}{\\partial t} + \\frac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 V}{\\partial S^2} + (r - q)S\\frac{\\partial V}{\\partial S} - r V = 0",
+      "vars": [
+        {
+          "sym": "V(t, S)",
+          "desc": "Prix du dérivé à la date t pour un spot S"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité constante du sous-jacent"
+        }
+      ],
+      "assumptions": [
+        "Sous-jacent MBG, couverture continue sans frais, r, q, σ constants."
+      ],
+      "example": {
+        "given": "Call ATM (S = K = 100, r = 5 %, q = 0, σ = 20 %, T = 1).",
+        "calcLatex": "-6{,}414 + 0{,}05(100)(0{,}6368) + \\frac{1}{2}(0{,}04)(100^2)(0{,}01876) - 0{,}05(10{,}4506) = 0",
+        "result": "Résidu exact = 0"
+      },
+      "pitfall": "Chercher le rendement espéré historique μ dans l'EDP : il s'élimine par la couverture delta.",
+      "qcmIds": [
+        "quant-m07-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-bs-call-put",
+      "name": "Formules fermées de Black-Scholes-Merton",
+      "tag": "Black-Scholes",
+      "summary": "Prix analytiques d'un call et d'un put européens.",
+      "latex": "C = S e^{-qT}\\Phi(d_1) - K e^{-rT}\\Phi(d_2), \\qquad d_{1,2} = \\frac{\\ln(S/K) + (r - q \\pm \\frac{1}{2}\\sigma^2)T}{\\sigma\\sqrt{T}}",
+      "vars": [
+        {
+          "sym": "\\Phi(d_1)",
+          "desc": "Delta du call (pour q = 0)"
+        },
+        {
+          "sym": "\\Phi(d_2)",
+          "desc": "Probabilité risque-neutre que S_T > K"
+        }
+      ],
+      "assumptions": [
+        "Option européenne, MBG à paramètres constants."
+      ],
+      "example": {
+        "given": "S = K = 100 €, r = 5 %, q = 0, σ = 20 %, T = 1 an.",
+        "calcLatex": "d_1 = 0{,}35,\\quad d_2 = 0{,}15,\\quad C = 100(0{,}6368) - 100 e^{-0{,}05}(0{,}5596)",
+        "result": "C = 10,45 €, P = 5,57 €"
+      },
+      "pitfall": "Confondre Φ(d_1) (Delta) et Φ(d_2) (probabilité risque-neutre d'exercice).",
+      "qcmIds": [
+        "quant-m07-q13",
+        "quant-m07-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-bs-delta-gamma",
+      "name": "Delta et Gamma (Black-Scholes, q = 0)",
+      "tag": "Grecques",
+      "summary": "Sensibilités première et seconde du prix d'une option au spot S.",
+      "latex": "\\Delta_C = \\Phi(d_1), \\qquad \\Delta_P = \\Phi(d_1) - 1, \\qquad \\Gamma = \\frac{\\phi(d_1)}{S\\sigma\\sqrt{T}}",
+      "vars": [
+        {
+          "sym": "\\Delta",
+          "desc": "Ratio de couverture en nombre d'actions"
+        },
+        {
+          "sym": "\\Gamma",
+          "desc": "Variation du Delta pour un mouvement unitaire du spot"
+        }
+      ],
+      "assumptions": [
+        "Option européenne Black-Scholes, q = 0 ; Gamma identique pour call et put."
+      ],
+      "example": {
+        "given": "Call ATM (S = K = 100, r = 5 %, σ = 20 %, T = 1).",
+        "calcLatex": "\\Delta_C = 0{,}6368,\\quad \\Delta_P = -0{,}3632,\\quad \\Gamma = \\frac{0{,}3752}{20}",
+        "result": "Γ = 0,01876"
+      },
+      "pitfall": "Oublier que le Gamma ATM explose en 1/√T quand T → 0 (pin risk).",
+      "qcmIds": [
+        "quant-m07-q15",
+        "quant-m07-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-vega-theta",
+      "name": "Vega et Thêta (Black-Scholes, q = 0)",
+      "tag": "Grecques",
+      "summary": "Sensibilités à la volatilité et au passage du temps.",
+      "latex": "\\mathcal V = S\\phi(d_1)\\sqrt{T}, \\qquad \\Theta_C = -\\frac{S\\phi(d_1)\\sigma}{2\\sqrt{T}} - r K e^{-rT}\\Phi(d_2)",
+      "vars": [
+        {
+          "sym": "\\mathcal V",
+          "desc": "Sensibilité à σ (diviser par 100 pour +1 point de vol)"
+        },
+        {
+          "sym": "\\Theta_C",
+          "desc": "Érosion temporelle par an (diviser par 252 ou 365 par jour)"
+        }
+      ],
+      "assumptions": [
+        "Option européenne Black-Scholes, q = 0 ; Vega identique pour call et put."
+      ],
+      "example": {
+        "given": "Call ATM (S = K = 100, r = 5 %, σ = 20 %, T = 1).",
+        "calcLatex": "\\mathcal V = 37{,}52,\\qquad \\Theta_C = -6{,}41\\text{ EUR/an}",
+        "result": "Vega = 0,38 €/pt, Thêta = −0,0255 €/jour ouvré"
+      },
+      "pitfall": "Oublier que le Vega est maximal pour des maturités longues (√T), à l'inverse du Gamma (1/√T).",
+      "qcmIds": [
+        "quant-m07-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-gamma-theta",
+      "name": "Arbitrage Gamma–Thêta et P&L de delta-hedging",
+      "tag": "Grecques",
+      "summary": "Lien entre volatilité réalisée et volatilité implicite d'une position couverte en delta.",
+      "latex": "\\text{P\\&L} \\approx \\frac{1}{2}\\Gamma S^2\\big((\\Delta S/S)^2 - \\sigma_{\\text{imp}}^2\\Delta t\\big)",
+      "vars": [
+        {
+          "sym": "\\Delta S / S",
+          "desc": "Rendement réalisé sur le pas Δt"
+        },
+        {
+          "sym": "\\sigma_{\\text{imp}}",
+          "desc": "Volatilité implicite payée pour l'option"
+        }
+      ],
+      "assumptions": [
+        "Portefeuille delta-neutre rebalancé sur pas court Δt, q = 0, termes d'ordre supérieur négligés."
+      ],
+      "example": {
+        "given": "Call ATM (S = 100, Γ = 0,01876, σ_imp = 20 %), Δt = 1/252, ΔS = +2 €.",
+        "calcLatex": "\\text{Seuil } S\\sigma\\sqrt{\\Delta t} = 1{,}26\\text{ EUR} < 2\\text{ EUR}",
+        "result": "Gain Gamma (+0,0375) > coût Thêta (−0,0255)"
+      },
+      "pitfall": "Croire qu'une position longue Gamma perd systématiquement à cause du Thêta négatif.",
+      "qcmIds": [
+        "quant-m07-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-newton-iv",
+      "name": "Inversion de volatilité implicite (Newton-Raphson)",
+      "tag": "Volatilité implicite",
+      "summary": "Algorithme itératif utilisant le Vega pour extraire σ_imp d'un prix de marché.",
+      "latex": "\\sigma_{n+1} = \\sigma_n - \\frac{C_{\\text{BS}}(\\sigma_n) - C_{\\text{marché}}}{\\mathcal V(\\sigma_n)}",
+      "vars": [
+        {
+          "sym": "C_{\\text{BS}}(\\sigma_n)",
+          "desc": "Prix théorique à l'itération n"
+        },
+        {
+          "sym": "\\mathcal V(\\sigma_n)",
+          "desc": "Vega analytique strictement positif"
+        }
+      ],
+      "assumptions": [
+        "Prix de marché sans arbitrage ; Vega non nul (loin des options très profondément OTM/ITM où une bissection sécurise la convergence)."
+      ],
+      "example": {
+        "given": "Call K = 85, S = 100, r = 3 %, T = 0,5, prix = 17,9215 €.",
+        "calcLatex": "\\sigma_0 = 25\\,\\% \\longrightarrow \\sigma_{\\text{imp}} = 27{,}00\\,\\%",
+        "result": "Convergence en quelques itérations"
+      },
+      "pitfall": "Sur des options très hors de la monnaie où Vega ≈ 0, Newton-Raphson peut diverger sans bornage (méthode de Brent).",
+      "qcmIds": [
+        "quant-m07-q19",
+        "quant-m07-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-barriere-parite",
+      "name": "Parité des options à barrière (In + Out)",
+      "tag": "Exotiques",
+      "summary": "Décomposition d'une option vanille en une barrière activante et une barrière désactivante.",
+      "latex": "V_{\\text{Knock-In}} + V_{\\text{Knock-Out}} = V_{\\text{Vanille}}",
+      "vars": [
+        {
+          "sym": "V_{\\text{Knock-In}}",
+          "desc": "Option activée si la barrière H est touchée"
+        },
+        {
+          "sym": "V_{\\text{Knock-Out}}",
+          "desc": "Option annulée si la barrière H est touchée"
+        }
+      ],
+      "assumptions": [
+        "Mêmes strike, barrière H, maturité, fréquence d'observation et absence de rebate."
+      ],
+      "example": {
+        "given": "Call vanille = 10,45 €, call down-and-out = 7,10 €.",
+        "calcLatex": "V_{\\text{down-and-in}} = 10{,}45 - 7{,}10",
+        "result": "V_KI = 3,35 €"
+      },
+      "pitfall": "Oublier qu'une barrière discrète (observée en clôture) n'a pas le même prix qu'une barrière continue.",
+      "qcmIds": [
+        "quant-m07-q21",
+        "quant-m07-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-digitale-asiatique",
+      "name": "Option digitale (cash-or-nothing) et asiatique géométrique",
+      "tag": "Exotiques",
+      "summary": "Valorisation d'un call binaire et réduction de volatilité par moyennage continu.",
+      "latex": "V_{\\text{dig}} = M e^{-rT}\\Phi(d_2), \\qquad \\sigma_A = \\frac{\\sigma}{\\sqrt{3}}",
+      "vars": [
+        {
+          "sym": "M",
+          "desc": "Montant fixe versé si S_T > K"
+        },
+        {
+          "sym": "\\sigma_A",
+          "desc": "Volatilité effective de la moyenne géométrique continue"
+        }
+      ],
+      "assumptions": [
+        "Cadre Black-Scholes sans skew pour V_dig ; moyenne géométrique continue pour σ/√3."
+      ],
+      "example": {
+        "given": "M = 100 €, r = 5 %, σ = 20 %, T = 1, Φ(d_2) = 0,5596.",
+        "calcLatex": "V_{\\text{dig}} = 100 e^{-0{,}05}(0{,}5596) = 53{,}23\\text{ EUR},\\quad \\sigma_A = 11{,}55\\,\\%",
+        "result": "V_dig = 53,23 €, σ_A = 11,55 %"
+      },
+      "pitfall": "Oublier l'ajustement de skew (−M × Vega × ∂σ_imp/∂K) lors du pricing réel d'une option digitale.",
+      "qcmIds": [
+        "quant-m07-q23",
+        "quant-m07-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m07-q01",
+      "num": true,
+      "topicSub": "Non-arbitrage",
+      "q": "Une action cote S₀ = 100 €, verse un dividende continu q = 1 %, et le taux sans risque continu vaut r = 4 %. Quel est son prix forward sans arbitrage à T = 1 an ?",
+      "o": [
+        "97,04 €",
+        "103,05 €",
+        "104,08 €",
+        "105,13 €"
+      ],
+      "a": 1,
+      "e": "F₀ = S₀ e^((r − q)T) = 100 × e^(0,03) ≈ 103,05 €.",
+      "oe": [
+        "97,04 € inverse le signe de (r − q).",
+        "",
+        "104,08 € oublie le taux de dividende q = 1 %.",
+        "105,13 € additionne r + q au lieu de retrancher q."
+      ]
+    },
+    {
+      "id": "quant-m07-q02",
+      "num": true,
+      "topicSub": "Non-arbitrage",
+      "q": "Pour S₀ = 100 €, K = 100 €, r = 4 %, q = 1 %, T = 1 an, un call européen cote 9,20 €. Quel est le prix du put européen de même strike et maturité ?",
+      "o": [
+        "6,27 €",
+        "9,20 €",
+        "12,13 €",
+        "5,28 €"
+      ],
+      "a": 0,
+      "e": "Par la parité call-put : P₀ = C₀ − S₀ e^(−0,01) + K e^(−0,04) = 9,20 − 99,005 + 96,079 ≈ 6,27 €.",
+      "oe": [
+        "",
+        "Call et put ATM ne valent pas le même prix dès que r ≠ q.",
+        "12,13 € inverse le signe de S e^(−qT) − K e^(−rT).",
+        "5,28 € oublie le dividende q = 1 %."
+      ]
+    },
+    {
+      "id": "quant-m07-q03",
+      "num": false,
+      "topicSub": "Non-arbitrage",
+      "q": "Sur une action sans dividende (q = 0) avec un taux sans risque r > 0, laquelle de ces affirmations est vraie ?",
+      "o": [
+        "Un call américain vaut strictement plus qu'un call européen",
+        "Un call américain vaut exactement autant qu'un call européen, alors qu'un put américain peut valoir plus qu'un put européen",
+        "Un put américain vaut toujours exactement autant qu'un put européen",
+        "Ni le call ni le put américains ne sont jamais exercés avant l'échéance"
+      ],
+      "a": 1,
+      "e": "Sans dividende et avec r > 0, l'exercice anticipé d'un call n'est jamais optimal (C_am = C_eu), tandis qu'un put profondément dans la monnaie peut être exercé tôt pour placer le strike K au taux r.",
+      "oe": [
+        "C'est faux sans dividende : la valeur de continuation dépasse toujours S − K.",
+        "",
+        "Pour un put très dans la monnaie (S proche de 0), recevoir K immédiatement vaut plus que K e^(−rT).",
+        "Le put américain peut parfaitement être exercé avant T."
+      ]
+    },
+    {
+      "id": "quant-m07-q04",
+      "num": false,
+      "topicSub": "Arbre binomial",
+      "q": "Dans un arbre binomial à une période (facteurs u et d, taux continu r sur Δt), quelle condition garantit l'absence d'opportunité d'arbitrage ?",
+      "o": [
+        "u < e^(rΔt) < d",
+        "d < e^(rΔt) < u",
+        "u + d = 2",
+        "p* > 0,5"
+      ],
+      "a": 1,
+      "e": "Si e^(rΔt) ≤ d ou e^(rΔt) ≥ u, l'action domine le taux sans risque (ou inversement) dans tous les états du monde, créant un arbitrage immédiat.",
+      "oe": [
+        "Par convention u > d, donc u < d est impossible.",
+        "",
+        "u + d = 2 n'est pas nécessaire (ex. CRR a u = 1/d).",
+        "p* doit simplement appartenir à ]0, 1[, pas dépasser 0,5."
+      ]
+    },
+    {
+      "id": "quant-m07-q05",
+      "num": true,
+      "topicSub": "Arbre binomial",
+      "q": "Dans un arbre 1 période (S₀ = 100, S_u = 120, S_d = 85), un call de strike K = 100 paie C_u = 20 et C_d = 0. Quel est le Delta du portefeuille de réplication ?",
+      "o": [
+        "0,200",
+        "0,500",
+        "0,571",
+        "0,800"
+      ],
+      "a": 2,
+      "e": "Δ = (C_u − C_d) / (S_u − S_d) = (20 − 0) / (120 − 85) = 20 / 35 = 4/7 ≈ 0,5714.",
+      "oe": [
+        "0,200 divise C_u par S₀ au lieu de (S_u − S_d).",
+        "0,500 supposerait un arbre symétrique S_u = 120, S_d = 80.",
+        "",
+        "0,800 est une surestimation sans lien avec le ratio de réplication."
+      ]
+    },
+    {
+      "id": "quant-m07-q06",
+      "num": false,
+      "topicSub": "Arbre binomial",
+      "q": "Comment valorise-t-on une option américaine à chaque nœud d'un arbre binomial lors de la remontée rétrograde ?",
+      "o": [
+        "En prenant uniquement l'espérance actualisée des nœuds suivants",
+        "En prenant le maximum entre la valeur d'exercice immédiat et la valeur de continuation actualisée",
+        "En prenant le minimum entre l'exercice immédiat et la continuation",
+        "En ajoutant simplement le taux sans risque au prix européen"
+      ],
+      "a": 1,
+      "e": "Le détenteur d'une option américaine choisit à chaque nœud ce qui maximise sa richesse : exercer tout de suite (payoff intrinsèque) ou garder l'option vivante (continuation).",
+      "oe": [
+        "Cela correspond à une option européenne uniquement.",
+        "",
+        "Le détenteur choisit le maximum, jamais le minimum.",
+        "La prime d'exercice anticipé dépend de S, K, r, σ et T, pas d'une simple addition de r."
+      ]
+    },
+    {
+      "id": "quant-m07-q07",
+      "num": false,
+      "topicSub": "Mesure Q",
+      "q": "Sous la probabilité risque-neutre Q (sans dividende, taux sans risque r constant), quel est le rendement espéré instantané de n'importe quel actif risqué ?",
+      "o": [
+        "Son rendement espéré historique μ",
+        "Zéro",
+        "Le taux sans risque r",
+        "r + (1/2) σ²"
+      ],
+      "a": 2,
+      "e": "Par définition de la mesure martingale équivalente Q, le prix actualisé e^(−rt) S_t est une martingale, donc E^Q[S_T | F_t] = S_t e^(r(T − t)).",
+      "oe": [
+        "μ est le rendement espéré sous la mesure historique P, pas sous Q.",
+        "C'est le prix actualisé e^(−rt) S_t qui a une dérive nulle, pas S_t.",
+        "",
+        "La dérive de S_t sous Q est r ; celle de ln(S_t) est r − (1/2) σ²."
+      ]
+    },
+    {
+      "id": "quant-m07-q08",
+      "num": false,
+      "topicSub": "Mesure Q",
+      "q": "Que signifie un marché « incomplet » au regard des théorèmes fondamentaux de l'évaluation d'actifs ?",
+      "o": [
+        "Il existe nécessairement des arbitrages",
+        "Il n'existe aucune mesure risque-neutre Q",
+        "Certains risques ne sont pas réplicables et il existe une infinité de mesures martingales équivalentes Q",
+        "Les prix d'options sont tous nuls"
+      ],
+      "a": 2,
+      "e": "Par le second théorème fondamental, un marché sans arbitrage est incomplet si et seulement si Q n'est pas unique (ex. sauts ou volatilité stochastique non couverts).",
+      "oe": [
+        "Un marché incomplet peut parfaitement être sans arbitrage.",
+        "L'inexistence de Q correspond à la présence d'arbitrages (premier théorème).",
+        "",
+        "Les dérivés conservent des prix positifs, encadrés ou fixés par calibration de marché."
+      ]
+    },
+    {
+      "id": "quant-m07-q09",
+      "num": false,
+      "topicSub": "Calcul stochastique",
+      "q": "Quelle est la variation quadratique d'un mouvement brownien standard W_t sur l'intervalle [0, T] ?",
+      "o": [
+        "0",
+        "√T",
+        "T",
+        "T²"
+      ],
+      "a": 2,
+      "e": "La somme des carrés des accroissements Σ (ΔW_i)² converge en probabilité vers T (règle formelle (dW_t)² = dt), ce qui est à l'origine du terme d'ordre 2 dans le lemme d'Itô.",
+      "oe": [
+        "Une fonction dérivable a une variation quadratique nulle, mais le brownien est trop irrégulier.",
+        "√T est l'écart-type de W_T, pas la variation quadratique.",
+        "",
+        "La variance de W_T vaut T, pas T²."
+      ]
+    },
+    {
+      "id": "quant-m07-q10",
+      "num": false,
+      "topicSub": "Calcul stochastique",
+      "q": "En appliquant le lemme d'Itô à f(W_t) = W_t², que vaut d(W_t²) ?",
+      "o": [
+        "2 W_t dW_t",
+        "2 W_t dW_t + dt",
+        "2 W_t dW_t − dt",
+        "W_t dW_t + (1/2) dt"
+      ],
+      "a": 1,
+      "e": "Avec f'(x) = 2x et f''(x) = 2, le lemme d'Itô donne d(W_t²) = 2 W_t dW_t + (1/2)(2) dt = 2 W_t dW_t + dt (d'où W_t² − t est une martingale).",
+      "oe": [
+        "Oublie le terme (1/2) f''(W_t) dt = dt.",
+        "",
+        "Le signe est positif car f''(x) = +2 > 0.",
+        "Divise à tort l'ensemble par 2."
+      ]
+    },
+    {
+      "id": "quant-m07-q11",
+      "num": true,
+      "topicSub": "Calcul stochastique",
+      "q": "Une action suit un MBG avec S₀ = 100 €, μ = 8 % et σ = 20 %. Quelle est la médiane de S₁ à T = 1 an ?",
+      "o": [
+        "108,33 €",
+        "106,18 €",
+        "104,08 €",
+        "100,00 €"
+      ],
+      "a": 1,
+      "e": "La médiane de S₁ vaut S₀ exp((μ − σ²/2)T) = 100 × exp(0,08 − 0,02) = 100 × exp(0,06) ≈ 106,18 €.",
+      "oe": [
+        "108,33 € = 100 exp(0,08) est la moyenne E[S₁], pas la médiane.",
+        "",
+        "104,08 € retranche σ² entier (0,04) au lieu de (1/2) σ² (0,02).",
+        "100,00 € suppose une dérive logarithmique nulle."
+      ]
+    },
+    {
+      "id": "quant-m07-q12",
+      "num": false,
+      "topicSub": "Black-Scholes",
+      "q": "Pourquoi le rendement espéré historique μ de l'action n'apparaît-il pas dans l'EDP de Black-Scholes ?",
+      "o": [
+        "Parce que Black-Scholes suppose μ = 0",
+        "Parce que le portefeuille delta-neutre Π = V − V_S S élimine le terme en dS_t (et donc à la fois μ et dW_t)",
+        "Parce que μ est remplacé par la volatilité σ",
+        "Parce que l'EDP ne s'applique qu'aux obligations"
+      ],
+      "a": 1,
+      "e": "En choisissant Δ = ∂V/∂S, le terme (∂V/∂S − Δ) dS_t s'annule identiquement : l'aléa et la dérive historique μ disparaissent simultanément de dΠ_t.",
+      "oe": [
+        "μ peut être quelconque dans le modèle.",
+        "",
+        "σ mesure la dispersion, pas la dérive.",
+        "L'EDP s'applique à tout produit dérivé européen sur le sous-jacent S."
+      ]
+    },
+    {
+      "id": "quant-m07-q13",
+      "num": false,
+      "topicSub": "Black-Scholes",
+      "q": "Dans la formule de Black-Scholes (q = 0), comment se comparent d₁ et d₂ pour σ > 0 et T > 0 ?",
+      "o": [
+        "d₁ = d₂",
+        "d₁ = d₂ + σ√T (donc d₁ > d₂)",
+        "d₁ = d₂ − σ√T (donc d₁ < d₂)",
+        "d₁ = d₂ × σ√T"
+      ],
+      "a": 1,
+      "e": "Par définition, d₂ = d₁ − σ√T, donc d₁ = d₂ + σ√T > d₂ (ce qui explique que le Delta Φ(d₁) dépasse toujours la probabilité risque-neutre d'exercice Φ(d₂)).",
+      "oe": [
+        "Ils ne coïncident que si σ = 0 ou T = 0.",
+        "",
+        "C'est le signe inverse.",
+        "La relation entre d₁ et d₂ est additive, pas multiplicative."
+      ]
+    },
+    {
+      "id": "quant-m07-q14",
+      "num": false,
+      "topicSub": "Black-Scholes",
+      "q": "Que devient le prix d'un call européen Black-Scholes lorsque la volatilité σ augmente (toutes choses égales par ailleurs) ?",
+      "o": [
+        "Il augmente, car le Vega est strictement positif",
+        "Il diminue, car le risque est plus grand",
+        "Il reste inchangé si l'option est à la monnaie",
+        "Il augmente pour un call mais baisse pour un put"
+      ],
+      "a": 0,
+      "e": "La convexité du payoff max(S_T − K, 0) (perte plafonnée à la prime, gain illimité) rend le Vega strictement positif pour les calls comme pour les puts européens.",
+      "oe": [
+        "",
+        "Contrairement à une action, plus de volatilité augmente la valeur d'une option vanille.",
+        "C'est précisément à la monnaie que le Vega est maximal.",
+        "Le Vega d'un put européen est exactement égal à celui du call de même strike et maturité."
+      ]
+    },
+    {
+      "id": "quant-m07-q15",
+      "num": true,
+      "topicSub": "Grecques",
+      "q": "Un call européen sans dividende a un Delta de +0,64. Quel est le Delta du put européen de même strike et même maturité ?",
+      "o": [
+        "+0,64",
+        "−0,64",
+        "−0,36",
+        "+0,36"
+      ],
+      "a": 2,
+      "e": "Par la parité call-put (q = 0), Δ_P = Δ_C − 1 = 0,64 − 1 = −0,36.",
+      "oe": [
+        "Le Delta d'un put est négatif (le put gagne quand le spot baisse).",
+        "−0,64 supposerait Δ_C = 0,36.",
+        "",
+        "Le signe est négatif pour un put."
+      ]
+    },
+    {
+      "id": "quant-m07-q16",
+      "num": false,
+      "topicSub": "Grecques",
+      "q": "Pour quelle position sur le sous-jacent et quelle maturité résiduelle le Gamma d'une option européenne est-il le plus élevé ?",
+      "o": [
+        "Profondément hors de la monnaie et maturité longue",
+        "À la monnaie (S ≈ K) et maturité très courte (T → 0)",
+        "Profondément dans la monnaie et maturité longue",
+        "Le Gamma est constant quels que soient S et T"
+      ],
+      "a": 1,
+      "e": "Γ = φ(d₁) / (S σ √T) est maximal autour du strike (où φ(d₁) culmine) et diverge en 1/√T quand T → 0 (pin risk).",
+      "oe": [
+        "Loin du strike, φ(d₁) tend vers 0, donc le Gamma est quasi nul.",
+        "",
+        "Loin dans la monnaie, Δ ≈ 1 est presque constant, donc Γ ≈ 0.",
+        "Le Gamma varie fortement avec S et T."
+      ]
+    },
+    {
+      "id": "quant-m07-q17",
+      "num": false,
+      "topicSub": "Grecques",
+      "q": "Comment se comportent respectivement le Gamma et le Vega d'une option ATM lorsque la maturité T augmente ?",
+      "o": [
+        "Les deux augmentent avec T",
+        "Les deux diminuent avec T",
+        "Le Gamma diminue (en 1/√T) tandis que le Vega augmente (en √T)",
+        "Le Gamma augmente tandis que le Vega diminue"
+      ],
+      "a": 2,
+      "e": "Γ ∝ 1/√T (risque de court terme) alors que Vega ∝ √T (une option longue est bien plus sensible à la volatilité).",
+      "oe": [
+        "Le Gamma diminue quand la maturité s'allonge.",
+        "Le Vega augmente avec la maturité (en √T).",
+        "",
+        "C'est exactement l'inverse."
+      ]
+    },
+    {
+      "id": "quant-m07-q18",
+      "num": true,
+      "topicSub": "Grecques",
+      "q": "Une option ATM sur S = 100 € cote à σ_imp = 20 % (annualisée sur 252 jours ouvrés). Quel est l'ordre de grandeur du mouvement journalier |ΔS| au-delà duquel une position longue Gamma couverte en delta commence à gagner (hors taux) ?",
+      "o": [
+        "0,20 €",
+        "1,26 €",
+        "2,00 €",
+        "20,00 €"
+      ],
+      "a": 1,
+      "e": "Le point mort journalier vaut S σ_imp √(1/252) = 100 × 0,20 / √252 ≈ 1,26 €.",
+      "oe": [
+        "0,20 € oublie le facteur S / √252.",
+        "",
+        "2,00 € correspondrait à une volatilité implicite d'environ 32 %.",
+        "20,00 € est l'écart-type annuel S σ, pas journalier."
+      ]
+    },
+    {
+      "id": "quant-m07-q19",
+      "num": false,
+      "topicSub": "Volatilité implicite",
+      "q": "Pourquoi la volatilité implicite d'une option européenne (dont le prix respecte les bornes d'arbitrage) est-elle unique ?",
+      "o": [
+        "Parce que le prix Black-Scholes est une fonction linéaire de σ",
+        "Parce que le Vega (∂C/∂σ) est strictement positif pour tout σ > 0",
+        "Parce que la parité call-put fixe σ directement",
+        "Parce que le Gamma est positif"
+      ],
+      "a": 1,
+      "e": "Vega > 0 implique que σ ↦ C_BS(σ) est strictement croissante et continue entre les bornes d'arbitrage, ce qui assure l'unicité de l'inverse.",
+      "oe": [
+        "Le prix n'est linéaire en σ qu'approximativement à la monnaie.",
+        "",
+        "La parité call-put est indépendante de σ.",
+        "Le Gamma est la dérivée seconde par rapport à S, pas la dérivée par rapport à σ."
+      ]
+    },
+    {
+      "id": "quant-m07-q20",
+      "num": false,
+      "topicSub": "Volatilité implicite",
+      "q": "Qu'apporte un modèle à volatilité locale (Dupire) ou à volatilité stochastique (Heston) par rapport à Black-Scholes ?",
+      "o": [
+        "Il supprime le besoin de taux sans risque",
+        "Il permet de reproduire le smile et le skew observés sur le marché des options vanilles",
+        "Il garantit des prix d'options toujours plus bas",
+        "Il impose une distribution log-normale des rendements"
+      ],
+      "a": 1,
+      "e": "Black-Scholes à σ constante génère une surface plate ; la volatilité locale ou stochastique permet de calibrer le smile/skew observé.",
+      "oe": [
+        "Le taux sans risque reste nécessaire à l'actualisation.",
+        "",
+        "Selon le strike et le skew, les prix peuvent être plus élevés (puts OTM) ou plus bas.",
+        "Justement, ces modèles s'écartent de la loi log-normale pour générer des queues épaisses et de l'asymétrie."
+      ]
+    },
+    {
+      "id": "quant-m07-q21",
+      "num": true,
+      "topicSub": "Exotiques",
+      "q": "Un call européen vanille vaut 10,45 € et le call down-and-out correspondant (mêmes strike, barrière, maturité, sans rebate) vaut 7,10 €. Que vaut le call down-and-in ?",
+      "o": [
+        "3,35 €",
+        "7,10 €",
+        "10,45 €",
+        "17,55 €"
+      ],
+      "a": 0,
+      "e": "Par la parité V_KI + V_KO = V_Vanille, V_KI = 10,45 − 7,10 = 3,35 €.",
+      "oe": [
+        "",
+        "7,10 € est le prix du knock-out, pas du knock-in.",
+        "10,45 € est le prix de la vanille entière.",
+        "17,55 € additionne les deux prix au lieu de soustraire."
+      ]
+    },
+    {
+      "id": "quant-m07-q22",
+      "num": false,
+      "topicSub": "Exotiques",
+      "q": "Par rapport à une option vanille de même strike et maturité, une option à barrière knock-out (sans rebate) est :",
+      "o": [
+        "Toujours plus chère ou égale",
+        "Toujours moins chère ou égale",
+        "Toujours de même prix",
+        "Sans aucun risque de Gamma près de la barrière"
+      ],
+      "a": 1,
+      "e": "Puisque V_KO = V_Vanille − V_KI et que V_KI ≥ 0, le knock-out ne peut jamais valoir plus que la vanille (il peut s'annuler si la barrière est touchée).",
+      "oe": [
+        "Le risque de désactivation réduit nécessairement le prix.",
+        "",
+        "Ils ne sont égaux que si la barrière a une probabilité nulle d'être touchée.",
+        "Au contraire, la discontinuité à la barrière crée un risque de Gamma très élevé."
+      ]
+    },
+    {
+      "id": "quant-m07-q23",
+      "num": true,
+      "topicSub": "Exotiques",
+      "q": "Sous Black-Scholes (S = K = 100 €, r = 5 %, σ = 20 %, T = 1 an, Φ(d₂) = 0,5596), quel est le prix d'un call digital payant 100 € si S_T > 100 ?",
+      "o": [
+        "55,96 €",
+        "53,23 €",
+        "63,68 €",
+        "10,45 €"
+      ],
+      "a": 1,
+      "e": "V_dig = M e^(−rT) Φ(d₂) = 100 × e^(−0,05) × 0,5596 ≈ 53,23 €.",
+      "oe": [
+        "55,96 € oublie l'actualisation par e^(−rT).",
+        "",
+        "63,68 € utilise Φ(d₁) sans actualisation.",
+        "10,45 € est le prix du call vanille, pas du call digital payant 100 €."
+      ]
+    },
+    {
+      "id": "quant-m07-q24",
+      "num": false,
+      "topicSub": "Exotiques",
+      "q": "Comment réplique-t-on approximativement un call digital de strike K payant M euros à l'aide d'options vanilles ?",
+      "o": [
+        "Par un straddle centré en K",
+        "Par un call spread très étroit : acheter M/ε calls de strike K − ε/2 et vendre M/ε calls de strike K + ε/2",
+        "Par un seul call de strike K",
+        "Par un contrat forward de strike K"
+      ],
+      "a": 1,
+      "e": "Un call spread de largeur ε et de nominal M/ε vaut 0 sous K − ε/2, monte linéairement jusqu'à M sur [K − ε/2, K + ε/2], puis reste constant à M : quand ε → 0, il converge vers le payoff digital (et met en évidence sa sensibilité au skew).",
+      "oe": [
+        "Un straddle a un payoff en V illimité des deux côtés.",
+        "",
+        "Un seul call a un payoff linéaire illimité au-dessus de K.",
+        "Un forward a un payoff linéaire positif ou négatif."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m07-fc01",
+      "question": "Formule du prix forward sans arbitrage avec dividende continu q ?",
+      "expectation": "Cash-and-carry",
+      "clues": [
+        "r − q"
+      ],
+      "bullets": [
+        {
+          "text": "F_0 = S_0 exp((r − q) T)",
+          "depth": 0
+        },
+        {
+          "text": "La valeur initiale du contrat forward est nulle ; son prix d'exercice est F_0",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc02",
+      "question": "Parité call-put européenne avec dividende continu q ?",
+      "expectation": "Égalité d'arbitrage",
+      "clues": [
+        "C − P"
+      ],
+      "bullets": [
+        {
+          "text": "C_0 − P_0 = S_0 e^(−qT) − K e^(−rT)",
+          "depth": 0
+        },
+        {
+          "text": "Uniquement pour des options européennes de même strike K et même maturité T",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc03",
+      "question": "Pourquoi n'exerce-t-on jamais un call américain sur action sans dividende avant T (r ≥ 0) ?",
+      "expectation": "Valeur de continuation > S − K",
+      "clues": [
+        "Valeur temps + intérêts sur K"
+      ],
+      "bullets": [
+        {
+          "text": "C_am ≥ C_eu = P_eu + S − K e^(−rT) > S − K",
+          "depth": 0
+        },
+        {
+          "text": "Exercer tôt ferait perdre la valeur temps et les intérêts sur le strike K",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc04",
+      "question": "Condition de non-arbitrage et probabilité risque-neutre dans un arbre binomial ?",
+      "expectation": "Encadrement et formule de p*",
+      "clues": [
+        "d < e^(rΔt) < u"
+      ],
+      "bullets": [
+        {
+          "text": "Non-arbitrage : d < e^(rΔt) < u",
+          "depth": 0
+        },
+        {
+          "text": "p* = (e^(rΔt) − d) / (u − d) ; indépendant des probabilités réelles",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc05",
+      "question": "Paramètres u et d de l'arbre Cox-Ross-Rubinstein (CRR) ?",
+      "expectation": "Calibrage sur σ",
+      "clues": [
+        "√Δt"
+      ],
+      "bullets": [
+        {
+          "text": "u = exp(σ √Δt), d = 1 / u = exp(−σ √Δt)",
+          "depth": 0
+        },
+        {
+          "text": "Converge vers Black-Scholes quand le nombre de pas N → ∞",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc06",
+      "question": "Énoncé des deux théorèmes fondamentaux de l'évaluation d'actifs ?",
+      "expectation": "Existence et unicité de Q",
+      "clues": [
+        "Arbitrage / Complétude"
+      ],
+      "bullets": [
+        {
+          "text": "1er théorème : absence d'arbitrage ⇔ existence d'une mesure martingale équivalente Q",
+          "depth": 0
+        },
+        {
+          "text": "2e théorème : marché complet ⇔ unicité de Q",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc07",
+      "question": "Règles formelles du mouvement brownien et lemme d'Itô ?",
+      "expectation": "(dW_t)² = dt et terme d'ordre 2",
+      "clues": [
+        "(1/2) b² f_xx"
+      ],
+      "bullets": [
+        {
+          "text": "(dW_t)² = dt, dW_t dt = 0, (dt)² = 0",
+          "depth": 0
+        },
+        {
+          "text": "df(t, X_t) = (f_t + a f_x + (1/2) b² f_xx) dt + b f_x dW_t",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc08",
+      "question": "Dérive de ln(S_t) pour un mouvement brownien géométrique ?",
+      "expectation": "Effet de convexité (volatility drag)",
+      "clues": [
+        "−(1/2) σ²"
+      ],
+      "bullets": [
+        {
+          "text": "d(ln S_t) = (μ − (1/2) σ²) dt + σ dW_t",
+          "depth": 0
+        },
+        {
+          "text": "La médiane S_0 exp((μ − σ²/2)T) est toujours inférieure à la moyenne S_0 exp(μT)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc09",
+      "question": "Équation aux dérivées partielles (EDP) de Black-Scholes-Merton ?",
+      "expectation": "EDP sans μ",
+      "clues": [
+        "V_t, V_S, V_SS"
+      ],
+      "bullets": [
+        {
+          "text": "∂V/∂t + (1/2) σ² S² ∂²V/∂S² + (r − q) S ∂V/∂S − r V = 0",
+          "depth": 0
+        },
+        {
+          "text": "Indépendante du rendement espéré historique μ grâce à la couverture delta",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc10",
+      "question": "Interprétation de Φ(d₁) et Φ(d₂) dans Black-Scholes (q = 0) ?",
+      "expectation": "Delta vs probabilité d'exercice",
+      "clues": [
+        "d₁ > d₂"
+      ],
+      "bullets": [
+        {
+          "text": "Φ(d₁) = Delta du call (ratio de couverture en actions)",
+          "depth": 0
+        },
+        {
+          "text": "Φ(d₂) = probabilité risque-neutre Q(S_T > K) que le call soit exercé",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc11",
+      "question": "Quelles grecques sont identiques pour un call et un put européens de même strike et maturité ?",
+      "expectation": "Gamma et Vega",
+      "clues": [
+        "Parité call-put"
+      ],
+      "bullets": [
+        {
+          "text": "Gamma (Γ_C = Γ_P) et Vega (V_C = V_P) sont strictement identiques",
+          "depth": 0
+        },
+        {
+          "text": "Delta diffère de 1 (Δ_P = Δ_C − 1 pour q = 0)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc12",
+      "question": "Relation entre Gamma, Thêta et volatilité réalisée en delta-hedging ?",
+      "expectation": "Arbitrage Gamma–Thêta",
+      "clues": [
+        "σ_réal² − σ_imp²"
+      ],
+      "bullets": [
+        {
+          "text": "P&L ≈ (1/2) Γ S² ((ΔS/S)² − σ_imp² Δt)",
+          "depth": 0
+        },
+        {
+          "text": "Long Gamma gagne si la volatilité réalisée dépasse la volatilité implicite payée",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc13",
+      "question": "Qu'est-ce que le risque d'épingle (pin risk) ?",
+      "expectation": "Explosion du Gamma ATM à T → 0",
+      "clues": [
+        "1 / √T"
+      ],
+      "bullets": [
+        {
+          "text": "À l'approche de l'échéance autour de S ≈ K, le Gamma diverge en 1/√T",
+          "depth": 0
+        },
+        {
+          "text": "Le Delta oscille brutalement entre 0 et 1, rendant la couverture très instable",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc14",
+      "question": "Pourquoi observe-t-on un skew de volatilité négatif sur les indices actions ?",
+      "expectation": "Krachs et effet de levier",
+      "clues": [
+        "Puts OTM chers"
+      ],
+      "bullets": [
+        {
+          "text": "Forte demande de protection à la baisse (queues gauches épaisses / risque de krach)",
+          "depth": 0
+        },
+        {
+          "text": "Effet de levier : la volatilité tend à grimper quand le marché baisse",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc15",
+      "question": "Parité des options à barrière et effet du lissage d'une asiatique ?",
+      "expectation": "In + Out = Vanille et σ/√3",
+      "clues": [
+        "Exotiques"
+      ],
+      "bullets": [
+        {
+          "text": "V_Knock-In + V_Knock-Out = V_Vanille (sans rebate)",
+          "depth": 0
+        },
+        {
+          "text": "Une asiatique est moins chère qu'une vanille car la moyenne réduit la volatilité (σ/√3 en géométrique continue)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc16",
+      "question": "Prix d'un call digital cash-or-nothing et réplication pratique ?",
+      "expectation": "M e^(−rT) Φ(d₂) et call spread",
+      "clues": [
+        "Skew"
+      ],
+      "bullets": [
+        {
+          "text": "Sous Black-Scholes : V_dig = M e^(−rT) Φ(d₂)",
+          "depth": 0
+        },
+        {
+          "text": "Répliqué par un call spread étroit (sensible à la pente du skew −M × Vega × ∂σ_imp/∂K)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Un client vous demande pourquoi le prix d'un call ne monte pas si vous pensez que l'action va gagner +20 % cette année. Comment lui répondez-vous clairement ?",
+      "expected": [
+        "Le prix d'une option est son coût de réplication dynamique par arbitrage, pas une espérance subjective.",
+        "Dans un arbre binomial comme dans Black-Scholes, le portefeuille delta-neutre (option moins Δ actions) élimine l'exposition directionnelle et donc à la fois l'aléa dW_t et la dérive historique μ.",
+        "Une anticipation haussière est déjà intégrée dans le prix spot S₀ aujourd'hui ; ce qui fait bouger le call à S₀ fixé, c'est la volatilité attendue σ et le taux sans risque r."
+      ],
+      "followups": [
+        "Dans quel cas μ recommence-t-il à importer pour un trader d'options ?",
+        "Que change la présence de coûts de transaction ou de sauts non couvrables ?"
+      ]
+    },
+    {
+      "question": "Vous êtes vendeur d'un call ATM qui expire demain matin. Quel est votre principal risque et comment évoluent vos grecques ?",
+      "expected": [
+        "Risque principal : le risque d'épingle (pin risk) — à S ≈ K et T → 0, le Gamma diverge en $1/\\sqrt{T}$ et est fortement négatif (short Gamma).",
+        "Le Delta saute brutalement entre 0 et 1 autour du strike, ce qui oblige à acheter haut et vendre bas en couverture dynamique (coûts de rebalancement élevés).",
+        "En contrepartie, le Thêta est très positif, mais un seul saut ou gap d'ouverture peut effacer tout le gain de Thêta."
+      ],
+      "followups": [
+        "Comment évolue le Vega à la veille de l'échéance ?",
+        "Quelle différence si vous aviez vendu un call digital plutôt qu'un call vanille ?"
+      ]
+    },
+    {
+      "question": "Comment valorisez-vous un call digital en présence d'un skew de volatilité négatif sur actions : vaut-il plus ou moins cher que la formule Black-Scholes à volatilité plate σ_imp(K) (sans skew) ?",
+      "expected": [
+        "On approxime le call digital de strike K par un call spread étroit : $V_{\\text{dig}} = -M\\,\\frac{\\partial C(K, \\sigma_{\\text{imp}}(K))}{\\partial K}$.",
+        "Par dérivation composée : $V_{\\text{dig}} = V_{\\text{dig}}^{\\text{BS}} - M\\,\\mathcal V\\,\\frac{\\partial \\sigma_{\\text{imp}}}{\\partial K}$.",
+        "Comme le skew actions est négatif ($\\partial \\sigma_{\\text{imp}}/\\partial K < 0$) et le Vega positif, le terme correctif $-M\\mathcal V (\\partial \\sigma_{\\text{imp}}/\\partial K)$ est **positif** : le call digital vaut **plus cher** que le prix Black-Scholes sans skew."
+      ],
+      "followups": [
+        "Que se passe-t-il pour un put digital dans le même contexte de skew négatif ?",
+        "Pourquoi les desks utilisent-ils un call spread de largeur finie (overhedge) pour couvrir une digitale ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "J. C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "Pearson, 10e ou 11e édition, 2018 / 2022",
+      "chapter": "ch. 5, 11–15, 19–20, 26 (forwards, parité, arbres, Black-Scholes, grecques, smile, exotiques)",
+      "note": "Référence standard sur les produits dérivés. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "S. E. Shreve",
+      "title": "Stochastic Calculus for Finance I & II",
+      "edition": "Springer, 2004",
+      "chapter": "vol. I (modèle binomial) ; vol. II, ch. 3–5 (brownien, Itô, Black-Scholes, Girsanov)",
+      "note": "Présentation mathématique rigoureuse du calcul stochastique en finance. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "T. Björk",
+      "title": "Arbitrage Theory in Continuous Time",
+      "edition": "Oxford University Press, 4e édition, 2019",
+      "chapter": "ch. 4–10 (Itô, Black-Scholes, théorèmes fondamentaux, changement de numéraire)",
+      "note": "Référence claire sur la théorie de l'arbitrage et les mesures martingales. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "F. Black et M. Scholes",
+      "title": "The Pricing of Options and Corporate Liabilities",
+      "edition": "Journal of Political Economy, vol. 81, no 3, 1973 (et R. C. Merton, Bell Journal, 1973)",
+      "chapter": "articles entiers",
+      "note": "Articles fondateurs de l'EDP et de la formule de Black-Scholes-Merton. Références citées de mémoire, non relues."
+    },
+    {
+      "author": "J. Gatheral",
+      "title": "The Volatility Surface: A Practitioner's Guide",
+      "edition": "Wiley, 2006",
+      "chapter": "ch. 1–3 (volatilité locale de Dupire, volatilité stochastique de Heston, skew)",
+      "note": "Référence de pratique sur le smile, le skew et les modèles post-Black-Scholes. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "E. G. Haug",
+      "title": "The Complete Guide to Option Pricing Formulas",
+      "edition": "McGraw-Hill, 2e édition, 2007",
+      "chapter": "chapitres sur vanilles, grecques, barrières, asiatiques et digitales",
+      "note": "Formulaire de référence sur les options vanilles et exotiques. Référence citée de mémoire, non relue."
+    }
+  ]
+}
