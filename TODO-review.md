@@ -209,3 +209,10 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Faits cités de mémoire, non relus à la source** : cible de 2 % de la Fed depuis janvier 2012, union douanière UE-Turquie, entrée en vigueur de l'ACEUM (USMCA) en 2020.
 - **Dernières retouches** de texte (R12 à R19) : non relues par un second vérificateur.
 - **KaTeX par CDN** : testé avec une copie locale seulement ; à regarder en ligne.
+
+## 6. CFA T5 Corporate Finance, synthèses : doutes (25/12/2026)
+
+- **Programme** : liste officielle non consultée. À confirmer : nombre de types d'options réelles (quatre ou cinq), capital investi du ROIC (dette courte ou non), découpage des activités de Porter attendu à l'examen.
+- **Faits cités de mémoire, non relus à la source** : position critique de CFA Institute sur les actions à votes multiples, plafonds de déduction des intérêts, règles américaines des LLP, cotations directes avec émission d'actions nouvelles.
+- **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
+- **Dernières retouches** de texte (R20 à R26) : non relues par un second vérificateur.
