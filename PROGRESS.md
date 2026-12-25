@@ -75,7 +75,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | T6 Equities | **refait**, branche `claude/project-thread-dedihu-t6` (part de celle de T4) : 61 fiches (57 nouvelles) sur les 12 chapitres, R39 à R50 |
 | T10 Portfolio Construction | **refait**, branche `claude/project-thread-dedihu-t10` (part de celle de T6) : 34 fiches (30 nouvelles) sur les 6 chapitres, R87 à R92 |
 | T8 Derivatives | **refait**, branche `claude/project-thread-dedihu-t8` (part de celle de T10) : 36 fiches (33 nouvelles) sur les 10 chapitres, R70 à R79 |
-| T5, T9 | à faire |
+| T9 Alternative Investments | **refait**, branche `claude/project-thread-dedihu-t9` (part de celle de T8) : 19 fiches (17 nouvelles) sur 6 chapitres, R80 à R85 ; R86 n'a pas de formule |
+| T5 | à faire |
 
 - **verificateur-quant** (énoncés sans réponses) : 113 exemples recalculés, aucun écart avec le corrigé, aucune erreur trouvée dans les formules. 7 énoncés jugés incomplets et une vingtaine de remarques mineures, corrigés ; ces retouches de texte n'ont pas été revérifiées.
 - **controleur-originalite** (feuille contre le formulaire fourni, pas contre le livre, absent) : rien de grave ni de moyen ; 5 définitions trop proches, réécrites.
@@ -91,6 +92,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 - **T10, originalité** (contre le formulaire fourni) : aucun cas grave ; le scénario international (3 fiches) était trop proche et a été refait, avec 4 autres exemples.
 - **T8, verificateur-cfa** : 36 exemples recalculés sans les réponses, aucun écart, aucune formule fausse. 6 remarques moyennes et 8 mineures, corrigées pour l'essentiel ; les 15 fiches modifiées ont été recalculées, sans écart.
 - **T8, originalité** (contre le formulaire fourni) : aucun cas grave ; 1 exemple trop proche (`dvlever`) refait, 1 autre éloigné (`dvswapcf`).
+- **T9, verificateur-cfa** : 19 exemples recalculés sans les réponses, aucun écart. 4 remarques moyennes (dont une formule sans plancher, `aldeal`) et 6 mineures, corrigées ; les 13 fiches modifiées ont été recalculées, sans écart.
+- **T9, originalité** (contre le formulaire fourni) : aucun cas grave ; 4 exemples trop proches refaits, dont celui de la fiche d'origine `hffee`, et 2 mineurs.
 - **Technique** : `formulaChapters` donne les chapitres d'un topic qui n'a pas encore ses synthèses.
 - **Écartés** : exemples chiffrés du formulaire et fonctions de tableur.
 
