@@ -18,6 +18,7 @@ export function createFlashcardEngine({
   const ui = {
     deck: defaultDeck,
     modIdx: 0,
+    group: "",
     queue: [],
     pos: 0,
     flipped: false,
@@ -39,6 +40,7 @@ export function createFlashcardEngine({
       const fallback = decks.find(d => d.id !== "review" && d.filter(cards, { state, modIdx: ui.modIdx, modules }).length > 0);
       if (fallback) list = fallback.filter(cards, { state, modIdx: ui.modIdx, modules });
     }
+    if (ui.embedded && ui.group) list = list.filter(c => c.group === ui.group);
     const needReview = shuffle(list.filter(c => state.fcRating[c.id] === 1));
     const unseen = shuffle(list.filter(c => !state.fcRating[c.id]));
     const medium = shuffle(list.filter(c => state.fcRating[c.id] === 2));
@@ -106,6 +108,10 @@ export function createFlashcardEngine({
       ui.modIdx = opts.modIdx;
       needRebuild = true;
     }
+    if (typeof opts.group === "string") {
+      ui.group = opts.group;
+      needRebuild = true;
+    }
     if (needRebuild || !ui.queue.length) {
       buildQueue();
     }
@@ -115,6 +121,9 @@ export function createFlashcardEngine({
     const masteredCount = cards.filter(c => state.fcRating[c.id] === 3).length;
     const reviewCount = cards.filter(c => state.fcRating[c.id] === 1).length;
     const card = ui.queue[ui.pos];
+    // Chapitres du topic : seulement si ses cartes sont rattachées à une synthèse (champ `group`).
+    const mod = modules[ui.modIdx];
+    const chapters = ui.embedded && mod ? (mod.syntheses || []).filter(s => s.id && (mod.flashcards || []).some(c => c.group === s.id)) : [];
 
     containerEl.innerHTML = `
       ${!ui.embedded ? `
@@ -148,7 +157,12 @@ export function createFlashcardEngine({
         </div>
       ` : `
         <div class="fp-row-between fp-wrap">
-          <span class="fp-xs fp-muted">${ui.queue.length} flashcards dans ce module · <kbd class="fp-mono">Espace</kbd> retourner · <kbd class="fp-mono">H</kbd> indice · <kbd class="fp-mono">1/2/3</kbd> noter</span>
+          ${chapters.length ? `
+            <select id="fc-group-sel" class="fp-select" aria-label="Chapitre" style="max-width:100%">
+              <option value="">Tous les chapitres</option>
+              ${chapters.map((s, i) => `<option value="${esc(s.id)}" ${s.id === ui.group ? "selected" : ""}>${i + 1}. ${esc(s.title)}</option>`).join("")}
+            </select>` : ""}
+          <span class="fp-xs fp-muted">${ui.queue.length} flashcards · <kbd class="fp-mono">Espace</kbd> retourner · <kbd class="fp-mono">H</kbd> indice · <kbd class="fp-mono">1/2/3</kbd> noter</span>
           <button type="button" id="fc-reshuffle" class="fp-btn fp-btn-sm">Mélanger</button>
         </div>
       `}
@@ -241,6 +255,8 @@ export function createFlashcardEngine({
         render(containerEl, { deck: "mod", modIdx: Number(e.target.value), embedded: ui.embedded });
       });
     }
+    const groupSel = $("#fc-group-sel", containerEl);
+    if (groupSel) groupSel.addEventListener("change", e => render(containerEl, { group: e.target.value, embedded: true }));
     const shuf = $("#fc-reshuffle", containerEl);
     if (shuf) shuf.addEventListener("click", () => { buildQueue(); rerender(); });
 

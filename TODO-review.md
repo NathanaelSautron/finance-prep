@@ -20,6 +20,11 @@ Ce fichier recense tout point de programme, de convention de calcul ou d'interpr
 - **Financial Statement Analysis (`t04-fsa.json`)** : les différences **IFRS vs US GAAP** (notamment LIFO interdit en IFRS, classement des intérêts/dividendes dans le tableau des flux de trésorerie, reprise de dépréciation d'actifs immobilisés) doivent être relues au regard des mises à jour IFRS 18 (présentation du compte de résultat applicable à partir de 2027).
 - **AMF — Banque QCM (`amf/data/m02.json` à `m12.json`)** : les 214 QCM du Module 1 proviennent directement de la colonne D de la banque Excel fournie ; les 971 QCM issus de l'Excel sur M2–M12 avaient une colonne réponse vide et ont été validés par croisement avec les 38 cartes mentales et le cadre réglementaire AMF. Une relecture ponctuelle au fil des sessions d'entraînement reste recommandée.
 
+## 3 bis. CFA T2 Quantitative Methods (25/12/2026)
+- **Sources non citées sur le site** : les pages ne portent pas de rubrique « Pour aller plus loin », car aucun livre n'a été lu directement (seulement des fiches personnelles). À compléter si une référence est choisie.
+- **Originalité** : comparer aux parties anglaises des fiches si l'on veut un contrôle complet.
+- **Autres topics** : les anciennes synthèses de T1 et T3 à T10 gardent des traces d'extraction de PDF. À refaire topic par topic.
+
 ## 4. Finance quantitative (section `quant/`, pilote)
 
 ### 4.1 Références du module M3 Économétrie (relues le 20/12/2026)

@@ -1,6 +1,6 @@
-# PROGRESS : section Finance quantitative
+# PROGRESS : finance-prep
 
-Dernière mise à jour : 23 décembre 2026, phase 3 (module M4).
+Dernière mise à jour : 25 décembre 2026, refonte CFA, topic T2 Quantitative Methods.
 
 ## Où en est-on
 
@@ -9,6 +9,23 @@ Dernière mise à jour : 23 décembre 2026, phase 3 (module M4).
 - **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques publiés et fusionnés dans `main` (PR #5 et #6). M4 Séries temporelles rédigé, vérifié et publié sur la branche `quant-m04-series`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
 - **Prochaine étape** : M5 Portefeuille et évaluation des actifs (après relecture et fusion de la PR de M4).
+
+## Refonte CFA topic par topic (demande du 25/12/2026)
+
+L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, cartes mentales, flashcards, calculs, formules. **Une synthèse n'est plus un menu déroulant, mais une page entière** avec son adresse (format et règles : `docs/synthese-cfa.md`).
+
+| Topic | État |
+|---|---|
+| T2 Quantitative Methods | **refondu**, branche `cfa-quant-syntheses` : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 43 formules, 9 figures |
+| T1, T3 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+
+- **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
+- **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
+- **verificateur-quant** (énoncés sans réponses) : 76 énoncés recalculés, puis 23 après réécriture des exemples ; aucun écart de calcul. Un énoncé de la première feuille était ambigu (taux effectif de 6 % affiché) ; il est confirmé dans la seconde. Les derniers ajustements (indice à quatre titres, T-bill à 120 jours) n'ont été recalculés que par script de l'auteur.
+- **controleur-originalite** : premier passage non validé (12 reprises graves, une vingtaine de moyennes). Les 12 graves et la plupart des moyennes ont été réécrites. Second passage : 1 grave et 4 moyennes restantes, corrigées ensuite comme demandé, sans troisième passage. La partie anglaise des fiches n'a pas été comparée en détail.
+- **Écarts assumés avec les fiches** : s² est sans biais, mais pas s ; 2y1y se lit « départ, puis durée » ; sous le modèle lognormal, exp(ln S₀ + (μ − σ²/2)T) est la médiane, pas la moyenne ; Cholesky est une factorisation, pas une copule ; le nombre de covariances croît comme le carré de n.
+- **Technique** : `shared/js/synthesis-engine.js`, `shared/css/synthesis.css` ; champ `group` (chapitre) sur les cartes, calculs, formules et flashcards ; clé `synthRead` ajoutée dans `fp_cfa_v1` sans toucher au reste ; `npm run check` contrôle les données CFA et ouvre chaque page de T2.
+- **Prochaine étape** : relecture par l'utilisateur, puis un autre topic au choix.
 
 ## État des modules
 
@@ -167,3 +184,4 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 - **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
 - **Phase 0** : audit et rapport de cadrage ; branche `archive-frm`.
+- 25/12/2026 : refonte CFA T2 (synthèses en pages entières, cartes mentales, flashcards, calculs, formules), branche `cfa-quant-syntheses`.
