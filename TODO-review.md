@@ -159,3 +159,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - Exemple de test de Kupiec : la statistique annoncée (14,1) est fausse ; le recalcul donne **12,96**.
 - Exemple CAPM : l'énoncé « données » est tronqué.
 - Tout contenu FRM recyclé (GARCH, VaR, Merton, Black-Scholes) repasse par `verificateur-quant`.
+
+## 5. CFA T3 Economics : doutes (25/12/2026)
+
+- **Cournot et Stackelberg** : présentés en quantités, forme standard ; les notes les racontent en prix. À confronter au programme officiel.
+- **Mesure du cycle** : les notes disent que le cycle du taux de croissance est la mesure préférée ; la page officielle consultée ne le précise pas.
+- **Classement des soutiens budgétaires** : l'ordre des deux derniers varie selon les études ; la fiche le dit.
+- **Faits cités de mémoire, non relus à la source** : cible de 2 % de la Fed depuis janvier 2012, union douanière UE-Turquie, entrée en vigueur de l'ACEUM (USMCA) en 2020.
+- **Dernières retouches** de texte (R12 à R19) : non relues par un second vérificateur.
+- **KaTeX par CDN** : testé avec une copie locale seulement ; à regarder en ligne.

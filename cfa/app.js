@@ -427,11 +427,11 @@ async function bootstrap() {
     cards: allFlashcards,
     store,
     defaultDeck: "all",
+    reviewFallback: false,
     decks: [
       { id: "review", label: "À revoir", filter: (cs, { state }) => cs.filter(c => state.fcRating[c.id] === 1) },
-      { id: "ethics", label: "Ethics (T1)", filter: cs => cs.filter(c => c.m === 0) },
       { id: "nums", label: "Chiffres & formules", filter: cs => cs.filter(c => c.hasNum) },
-      { id: "mod", label: "Par topic", filter: (cs, { modIdx }) => cs.filter(c => c.m === modIdx) },
+      { id: "mod", label: "Par topic", menu: true, filter: (cs, { modIdx }) => cs.filter(c => c.m === modIdx) },
       { id: "all", label: "Toutes", filter: cs => cs }
     ],
     onProgressChange: updateChrome,

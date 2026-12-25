@@ -87,3 +87,6 @@ html[data-theme="dark"] { --syn-1: #1f9d73; --syn-2: #c98a1b; --syn-3: #3d8fd1; 
   .syn-box, .syn-fig, .fp-table-wrap { break-inside: avoid; }
   .syn-section > h2, .syn-rich h3 { break-after: avoid; }
 }
+
+/* KaTeX place une copie MathML en position absolue : sans ce repère, celle d'un tableau large élargit la page sur téléphone. */
+.syn-rich .fp-table-wrap, .syn-rich .qt-math-block { position: relative; }

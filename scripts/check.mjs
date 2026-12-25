@@ -279,7 +279,8 @@ async function checkCfa() {
     if (mod.formulaChapters) (mod.formulas || []).forEach(x => { if (!fmChapters.has(x.group)) fail(where, `formule ${x.id} sans chapitre valide (${x.group})`); });
     if (chapters.size) {
       for (const k of ["flashcards", "calculations", "formulas", "maps"]) {
-        (mod[k] || []).forEach(x => { if (!chapters.has(x.group)) fail(where, `${k} : ${x.id || x.t} sans chapitre valide (${x.group})`); });
+        // Une carte mentale sans « group » couvre tout le topic : elle n'est liée à aucune page.
+        (mod[k] || []).filter(x => k !== "maps" || x.group).forEach(x => { if (!chapters.has(x.group)) fail(where, `${k} : ${x.id || x.t} sans chapitre valide (${x.group})`); });
       }
       const subs = new Set((await readJson(path.join(dir, "qcm", f))).map(r => r[1]));
       rich.forEach(s => { if (s.qcmSub && !subs.has(s.qcmSub)) fail(`${where} ${s.id}`, `aucun QCM pour « ${s.qcmSub} »`); });
@@ -353,20 +354,25 @@ async function checkPages() {
         }
         if (p === "cfa/") {
           // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
-          await page.locator(".ov-open-topic").nth(1).click();
-          const n = await page.locator("a[data-syn]").count();
-          if (!n) errs.push("aucune synthèse listée");
-          for (let i = 0; i < n; i++) {
-            const href = await page.locator("a[data-syn]").nth(i).getAttribute("href");
-            await page.locator("a[data-syn]").nth(i).click();
-            await page.waitForSelector(".syn-body", { timeout: 5000 });
-            const where = href.slice(1);
-            if ((await page.locator(".syn-body").innerText()).length < 400) errs.push(`${where} : page presque vide`);
-            if (await page.locator(".syn-body .katex-error").count()) errs.push(`${where} : formule KaTeX en erreur`);
-            const w = await page.evaluate(() => document.documentElement.scrollWidth);
-            if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`);
-            await page.goBack();
+          for (const topic of ["t02-quant", "t03-econ"]) {
+            await page.goto(`${base}cfa/#synthese/${topic}/${topic === "t02-quant" ? "r01" : "r12"}`);
+            await page.reload({ waitUntil: "networkidle" });
+            await page.locator(".syn-back").click();
             await page.waitForSelector("a[data-syn]", { timeout: 5000 });
+            const n = await page.locator("a[data-syn]").count();
+            if (!n) errs.push("aucune synthèse listée");
+            for (let i = 0; i < n; i++) {
+              const href = await page.locator("a[data-syn]").nth(i).getAttribute("href");
+              await page.locator("a[data-syn]").nth(i).click();
+              await page.waitForSelector(".syn-body", { timeout: 5000 });
+              const where = href.slice(1);
+              if ((await page.locator(".syn-body").innerText()).length < 400) errs.push(`${where} : page presque vide`);
+              if (await page.locator(".syn-body .katex-error").count()) errs.push(`${where} : formule KaTeX en erreur`);
+              const w = await page.evaluate(() => document.documentElement.scrollWidth);
+              if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`);
+              await page.goBack();
+              await page.waitForSelector("a[data-syn]", { timeout: 5000 });
+            }
           }
           // Formulaire : filtres, recherche, fiche repliable.
           await page.evaluate(() => document.querySelector('[data-view="formulas"]').click());

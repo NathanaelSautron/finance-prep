@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 25 décembre 2026, phase 3 (module M11 + réunion CFA T2 et M5–M10 dans `main`).
+Dernière mise à jour : 25 décembre 2026, priorité CFA : consignes, agents et skill `topic-cfa`.
 
 ## Où en est-on
 
@@ -8,7 +8,7 @@ Dernière mise à jour : 25 décembre 2026, phase 3 (module M11 + réunion CFA T
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
 - **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives rédigé, vérifié et publié sur la branche `quant-m11-strategies` (PR #16).
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M12 Machine learning pour la finance.
+- **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant est en pause : M5 à M10 sont fusionnés (PR #15), M12 attendra.
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 
@@ -16,8 +16,9 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 
 | Topic | État |
 |---|---|
-| T2 Quantitative Methods | **refondu**, branche `cfa-quant-syntheses` : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 43 formules, 9 figures |
-| T1, T3 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 43 formules, 9 figures |
+| T3 Economics | **synthèses refaites**, branche `claude/project-thread-kr1m3r` : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T1, T4 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -25,7 +26,38 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **controleur-originalite** : premier passage non validé (12 reprises graves, une vingtaine de moyennes). Les 12 graves et la plupart des moyennes ont été réécrites. Second passage : 1 grave et 4 moyennes restantes, corrigées ensuite comme demandé, sans troisième passage. La partie anglaise des fiches n'a pas été comparée en détail.
 - **Écarts assumés avec les fiches** : s² est sans biais, mais pas s ; 2y1y se lit « départ, puis durée » ; sous le modèle lognormal, exp(ln S₀ + (μ − σ²/2)T) est la médiane, pas la moyenne ; Cholesky est une factorisation, pas une copule ; le nombre de covariances croît comme le carré de n.
 - **Technique** : `shared/js/synthesis-engine.js`, `shared/css/synthesis.css` ; champ `group` (chapitre) sur les cartes, calculs, formules et flashcards ; clé `synthRead` ajoutée dans `fp_cfa_v1` sans toucher au reste ; `npm run check` contrôle les données CFA et ouvre chaque page de T2.
-- **Prochaine étape** : relecture par l'utilisateur, puis un autre topic au choix.
+- **Filtres des flashcards** (25/12/2026, branche `claude/project-thread-na9iqj`) : quatre filtres, À revoir, Chiffres & formules, Par topic (menu déroulant avec le nombre de cartes), Toutes. Le filtre Ethics (T1) est retiré, ses cartes sont dans le menu. « À revoir » vide affiche un message au lieu d'ouvrir un autre paquet. Moteur commun : options `menu` (paquet) et `reviewFallback`, utilisées par CFA seulement ; quant est inchangé.
+- **Reste sur T2** : QCM originaux, chapitre par chapitre.
+- **Prochaine étape** : finir T2 (choix de l'utilisateur, 25/12/2026), puis un autre topic. Proposition : T7 Fixed Income.
+
+### État mesuré de la partie CFA (25/12/2026)
+
+« Suspects » : QCM contenant au moins un caractère parasite (comptage automatique, à confirmer à la lecture).
+
+| Topic | Poids | Synthèses | Flashcards | Calculs | Formules | QCM | Suspects |
+|---|---|---|---|---|---|---|---|
+| T1 Ethical and Professional Standards | 10–15 % | 3 | 8 | 0 | 0 | 907 | 0 |
+| T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 43 | 998 | 217 |
+| T3 Economics | 6–9 % | 15 | 6 | 2 | 3 | 727 | 37 |
+| T4 Financial Statement Analysis | 11–14 % | 28 | 8 | 3 | 4 | 1071 | 31 |
+| T5 Corporate Finance | 6–9 % | 12 | 6 | 2 | 3 | 636 | 30 |
+| T6 Equities | 11–14 % | 20 | 8 | 3 | 4 | 1087 | 122 |
+| T7 Fixed Income | 11–14 % | 3 | 8 | 3 | 4 | 1701 | 124 |
+| T8 Derivatives and Risk Management | 6–9 % | 2 | 6 | 3 | 3 | 908 | 290 |
+| T9 Alternative Investments | 6–9 % | 2 | 6 | 0 | 2 | 638 | 18 |
+| T10 Portfolio Construction | 8–12 % | 2 | 8 | 2 | 4 | 547 | 56 |
+
+Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+
+### T3 Economics (25/12/2026)
+
+- **Fait** : 8 synthèses, une par reading, à la place des 15 anciennes, plus courtes. Les 6 flashcards, 2 calculs et 3 formules existants gardent leur identifiant et leur contenu ; ils ont seulement reçu un `group` (chapitre). Les QCM ne sont pas modifiés.
+- **Sources** : notes fournies par l'utilisateur, hors dépôt, utilisées pour le périmètre seulement. Exemples et chiffres originaux, données fictives ou simulées.
+- **verificateur-quant** : énoncés recalculés sans les réponses, aucun écart de calcul. Après réécriture, seconde relecture indépendante : aucune erreur de calcul, 4 remarques moyennes et une dizaine de mineures. Elles sont corrigées, sauf quelques proximités mineures (vocabulaire, chiffres attribués à la Banque mondiale) ; ces dernières retouches n'ont pas été relues par un tiers.
+- **Originalité** : premier passage, 2 reprises graves et plusieurs moyennes, réécrites. Second passage : une moyenne, réécrite ensuite.
+- **Écarts assumés avec les notes** : Cournot et Stackelberg présentés en quantités (la version en prix est signalée) ; cibles de la Fed et de la Banque du Japon à 2 % ; réserves obligatoires américaines à 0 % depuis mars 2020.
+- **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
+- **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
 
 ## Refonte des formules CFA (demande du 25/12/2026)
 
@@ -327,4 +359,6 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 - **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
 - **Phase 0** : audit et rapport de cadrage ; branche `archive-frm`.
+- 25/12/2026 : priorité donnée au CFA ; skill `topic-cfa` ; agents `auteur-cfa`, `redacteur-qcm`, `verificateur-cfa`, `concepteur-interface` ; agents communs étendus au CFA. Agent `controleur-originalite` retiré à la demande de l'utilisateur ; les règles sur les droits restent en vigueur. Aucun contenu du site modifié.
 - 25/12/2026 : refonte CFA T2 (synthèses en pages entières, cartes mentales, flashcards, calculs, formules), branche `cfa-quant-syntheses`.
+- 25/12/2026 : filtres des flashcards CFA réduits à quatre, avec menu déroulant par topic ; testés à 1280 et 390 px, en clair et en sombre.
