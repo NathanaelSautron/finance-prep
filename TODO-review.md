@@ -216,3 +216,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Faits cités de mémoire, non relus à la source** : position critique de CFA Institute sur les actions à votes multiples, plafonds de déduction des intérêts, règles américaines des LLP, cotations directes avec émission d'actions nouvelles.
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** de texte (R20 à R26) : non relues par un second vérificateur.
+
+## 7. CFA T4 Financial Statement Analysis, synthèses : doutes (25/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée. À confirmer : IAS 7 ou IFRS 18 pour le classement des intérêts et dividendes ; dettes de location exclues de la dette totale (R37) ; niveau de détail attendu sur les retraites, le bailleur et les notes annexes (R34).
+- **Règles citées de mémoire, non relues dans les normes** : charges par secteur aux États-Unis (R27), seuil d'audit du contrôle interne (R27), plafonnement de l'actif net de retraite en IFRS (R34), scissions et activités abandonnées (R33), formulaires SEC secondaires (R27).
+- **Seuils indicatifs** (ratios, secteurs) : ordres de grandeur pédagogiques, sans source chiffrée.
+- **Vocabulaire** : « conservatisme » et « ancrage » de l'analyste rapprochés dans R38.
+- **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
+- **Dernières retouches** (R28, R29, R31, R32, R35, R36) : non relues par un second vérificateur ; les réécritures du second passage n'ont pas été recomparées aux notes.
