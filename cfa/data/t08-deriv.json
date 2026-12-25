@@ -227,7 +227,503 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r70",
+      "title": "Instruments dérivés et marchés"
+    },
+    {
+      "id": "r71",
+      "title": "Engagements à terme et options : caractéristiques"
+    },
+    {
+      "id": "r72",
+      "title": "Avantages, risques et usages"
+    },
+    {
+      "id": "r73",
+      "title": "Arbitrage, réplication et coût de portage"
+    },
+    {
+      "id": "r74",
+      "title": "Prix et valeur des forwards"
+    },
+    {
+      "id": "r75",
+      "title": "Prix et valeur des futures"
+    },
+    {
+      "id": "r76",
+      "title": "Swaps de taux et autres swaps"
+    },
+    {
+      "id": "r77",
+      "title": "Prix et valeur des options"
+    },
+    {
+      "id": "r78",
+      "title": "Parité put-call"
+    },
+    {
+      "id": "r79",
+      "title": "Modèle binomial à une période"
+    }
+  ],
   "formulas": [
+    {
+      "id": "cfa-fm-dvnot",
+      "group": "r70",
+      "name": "Montant notionnel et nombre de contrats (notional)",
+      "tag": "Contrats",
+      "summary": "Ce que tu contrôles vraiment avec un contrat, bien plus que ce que tu déposes.",
+      "latex": "\\text{Notionnel} = \\text{Multiplicateur} \\times \\text{Prix à terme}",
+      "vars": [
+        {
+          "sym": "\\text{Multiplicateur}",
+          "desc": "Taille du contrat : unités livrées ou euros par point"
+        }
+      ],
+      "example": {
+        "given": "Un contrat à terme sur indice vaut 10 € par point et cote 4 850. Notionnel d'un contrat ? Combien en vendre pour couvrir un portefeuille de 1,94 M€ qui suit l'indice ?",
+        "calcLatex": "10 \\times 4\\,850 = 48\\,500 \\qquad \\frac{1\\,940\\,000}{48\\,500} = 40",
+        "result": "48 500 € par contrat ; 40 contrats à vendre."
+      },
+      "assumptions": [
+        "Le portefeuille varie comme l'indice (bêta de 1)."
+      ],
+      "pitfall": "Le notionnel sert à calculer les flux. Il n'est ni la valeur du contrat, ni la somme que tu risques de perdre avec une option.",
+      "variants": [
+        {
+          "label": "Nombre de contrats",
+          "latex": "\\frac{\\text{Valeur à couvrir}}{\\text{Notionnel d'un contrat}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfwd",
+      "group": "r71",
+      "name": "Gain d'un contrat à terme à l'échéance (forward payoff)",
+      "tag": "Forwards",
+      "summary": "L'acheteur gagne si le prix final dépasse le prix convenu ; le vendeur, l'inverse.",
+      "latex": "\\text{Acheteur} : S_T - F_0(T)",
+      "vars": [
+        {
+          "sym": "S_T",
+          "desc": "Prix du sous-jacent à l'échéance (spot price)"
+        },
+        {
+          "sym": "F_0(T)",
+          "desc": "Prix à terme convenu au départ (forward price)"
+        }
+      ],
+      "example": {
+        "given": "Tu achètes à terme 2 000 barils à 78 USD. À l'échéance, le baril vaut 71 USD. Résultat pour toi, puis pour le vendeur ?",
+        "calcLatex": "(71 - 78) \\times 2\\,000 = -14\\,000",
+        "result": "Tu perds 14 000 USD ; le vendeur gagne 14 000 USD."
+      },
+      "assumptions": [
+        "Aucun paiement au départ.",
+        "Les deux parties tiennent parole."
+      ],
+      "pitfall": "Un engagement à terme oblige les deux parties : contrairement à une option, la perte de l'acheteur n'est pas limitée à une prime.",
+      "variants": [
+        {
+          "label": "Vendeur (short)",
+          "latex": "F_0(T) - S_T"
+        },
+        {
+          "label": "Achat au comptant, pour comparer",
+          "latex": "S_T - S_0"
+        },
+        {
+          "label": "Résultat nul",
+          "latex": "S_T = F_0(T)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvmtm",
+      "group": "r71",
+      "name": "Appels de marge quotidiens d'un contrat futures (mark-to-market)",
+      "tag": "Futures",
+      "summary": "Chaque soir, le gain ou la perte du jour passe sur le compte de marge.",
+      "latex": "\\text{Gain du jour} = [f_t(T) - f_{t-1}(T)] \\times \\text{Taille}",
+      "vars": [
+        {
+          "sym": "f_t(T)",
+          "desc": "Cours du futures au jour t"
+        },
+        {
+          "sym": "\\text{Taille}",
+          "desc": "Nombre d'unités par contrat"
+        }
+      ],
+      "example": {
+        "given": "Achat d'un contrat de 500 unités à 42 €. Marge initiale de 2 100 €, marge de maintien de 1 600 €. Le cours tombe à 40,50 € le premier jour, puis remonte à 41,20 €. Versement demandé après le premier jour ? Solde au soir du second ?",
+        "calcLatex": "2\\,100 - 1{,}50 \\times 500 = 1\\,350 < 1\\,600 \\qquad 2\\,100 - 1\\,350 = 750 \\qquad 2\\,100 + 0{,}70 \\times 500 = 2\\,450",
+        "result": "Appel de marge de 750 € ; solde de 2 450 €."
+      },
+      "assumptions": [
+        "Versement effectué avant la séance suivante."
+      ],
+      "pitfall": "Sous la marge de maintien, il faut remonter jusqu'à la marge initiale, pas seulement au seuil de maintien.",
+      "variants": [
+        {
+          "label": "Variation cumulée jusqu'à l'échéance",
+          "latex": "f_T(T) - f_0(T)"
+        },
+        {
+          "label": "Convergence à l'échéance",
+          "latex": "f_T(T) = S_T"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvswapcf",
+      "group": "r71",
+      "name": "Flux net d'un swap de taux (net payment)",
+      "tag": "Swaps",
+      "summary": "Les deux jambes se compensent : seule la différence est versée.",
+      "latex": "\\text{Net reçu} = (MRR - s) \\times N \\times \\text{Période}",
+      "vars": [
+        {
+          "sym": "MRR",
+          "desc": "Taux variable de référence (market reference rate)"
+        },
+        {
+          "sym": "s",
+          "desc": "Taux fixe du swap"
+        },
+        {
+          "sym": "N",
+          "desc": "Notionnel"
+        },
+        {
+          "sym": "\\text{Période}",
+          "desc": "Fraction d'année, par exemple 0,25 pour un trimestre"
+        }
+      ],
+      "example": {
+        "given": "Swap de 50 M€, paiements trimestriels, taux fixe de 3,1 %. Le taux variable du trimestre est de 3,5 %. Que verse ou reçoit le payeur du taux fixe ?",
+        "calcLatex": "(0{,}035 - 0{,}031) \\times 50\\,000\\,000 \\times 0{,}25 = 50\\,000",
+        "result": "Il reçoit 50 000 €."
+      },
+      "assumptions": [
+        "Même base de calcul des intérêts pour les deux jambes.",
+        "Formule écrite pour le payeur du taux fixe."
+      ],
+      "pitfall": "Le notionnel n'est pas échangé dans un swap de taux. Et n'oublie pas la fraction d'année.",
+      "variants": [
+        {
+          "label": "Jambe fixe",
+          "latex": "s \\times N \\times \\text{Période}"
+        },
+        {
+          "label": "Jambe variable",
+          "latex": "MRR \\times N \\times \\text{Période}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvcall",
+      "group": "r71",
+      "name": "Option d'achat à l'échéance (call payoff, profit)",
+      "tag": "Options",
+      "summary": "Le droit d'acheter : perte limitée à la prime, gain sans plafond.",
+      "latex": "c_T = \\max(0,\\, S_T - X) \\qquad \\Pi = c_T - c_0",
+      "vars": [
+        {
+          "sym": "S_T",
+          "desc": "Prix du sous-jacent à l'échéance (spot price)"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        },
+        {
+          "sym": "c_0",
+          "desc": "Prime payée au départ (premium)"
+        },
+        {
+          "sym": "\\Pi",
+          "desc": "Profit de l'acheteur"
+        }
+      ],
+      "example": {
+        "given": "Call de prix d'exercice 60 €, acheté 3,50 €. L'action finit à 68 €. Valeur à l'échéance, profit de l'acheteur, point mort ?",
+        "calcLatex": "\\max(0,\\ 68 - 60) = 8 \\qquad 8 - 3{,}50 = 4{,}50 \\qquad 60 + 3{,}50 = 63{,}50",
+        "result": "8 €, profit de 4,50 €, point mort à 63,50 €."
+      },
+      "assumptions": [
+        "Valeur temps de l'argent ignorée dans le profit."
+      ],
+      "pitfall": "Entre 60 et 63,50 €, on exerce quand même : cela réduit la perte. Le profit et la valeur à l'échéance sont deux choses différentes.",
+      "variants": [
+        {
+          "label": "Point mort (breakeven)",
+          "latex": "S_T = X + c_0"
+        },
+        {
+          "label": "Vendeur, valeur",
+          "latex": "-\\max(0,\\, S_T - X)"
+        },
+        {
+          "label": "Vendeur, profit",
+          "latex": "c_0 - \\max(0,\\, S_T - X)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvput",
+      "group": "r71",
+      "name": "Option de vente à l'échéance (put payoff, profit)",
+      "tag": "Options",
+      "summary": "Le droit de vendre : une assurance contre la baisse.",
+      "latex": "p_T = \\max(0,\\, X - S_T) \\qquad \\Pi = p_T - p_0",
+      "vars": [
+        {
+          "sym": "S_T",
+          "desc": "Prix du sous-jacent à l'échéance (spot price)"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        },
+        {
+          "sym": "p_0",
+          "desc": "Prime payée au départ (premium)"
+        },
+        {
+          "sym": "\\Pi",
+          "desc": "Profit de l'acheteur"
+        }
+      ],
+      "example": {
+        "given": "Put de prix d'exercice 45 €, acheté 2,80 €. L'action finit à 39 €. Valeur à l'échéance, profit de l'acheteur, gain maximal possible ?",
+        "calcLatex": "\\max(0,\\ 45 - 39) = 6 \\qquad 6 - 2{,}80 = 3{,}20 \\qquad 45 - 2{,}80 = 42{,}20",
+        "result": "6 €, profit de 3,20 €, gain maximal de 42,20 € si l'action tombe à zéro."
+      },
+      "assumptions": [
+        "Valeur temps de l'argent ignorée dans le profit."
+      ],
+      "pitfall": "Vendre un put, c'est parier que le cours ne baissera pas : gain plafonné à la prime, perte qui peut atteindre X − p₀.",
+      "variants": [
+        {
+          "label": "Point mort (breakeven)",
+          "latex": "S_T = X - p_0"
+        },
+        {
+          "label": "Vendeur, valeur",
+          "latex": "-\\max(0,\\, X - S_T)"
+        },
+        {
+          "label": "Vendeur, profit",
+          "latex": "p_0 - \\max(0,\\, X - S_T)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvcmp",
+      "group": "r71",
+      "name": "Contrat à terme ou option : où les profits se croisent",
+      "tag": "Options",
+      "summary": "Même vue sur le marché, deux instruments : le point de bascule dépend de la prime.",
+      "latex": "\\text{Forward} = \\text{Call} \\quad \\text{si} \\quad S_T = F_0(T) - c_0",
+      "vars": [
+        {
+          "sym": "c_0, p_0",
+          "desc": "Primes du call et du put, de prix d'exercice X égal au prix à terme"
+        },
+        {
+          "sym": "S_T",
+          "desc": "Prix du sous-jacent à l'échéance (spot price)"
+        }
+      ],
+      "example": {
+        "given": "Prix à terme et prix d'exercice de 90 €. Call et put valent 5 € chacun. Jusqu'à quel cours final l'acheteur du call fait-il mieux que l'acheteur à terme ? Et au-dessus de quel cours l'acheteur à terme fait-il mieux que le vendeur du put ?",
+        "calcLatex": "90 - 5 = 85 \\qquad 90 + 5 = 95",
+        "result": "Le call fait mieux sous 85 € ; l'achat à terme bat la vente de put au-dessus de 95 €."
+      },
+      "assumptions": [
+        "Prix d'exercice égal au prix à terme.",
+        "Valeur temps de l'argent ignorée."
+      ],
+      "pitfall": "Au-dessus de 85 €, l'achat à terme gagne toujours plus que le call, d'un montant qui atteint la prime entière au-delà de 90 €.",
+      "variants": [
+        {
+          "label": "Achat à terme et vente de put",
+          "latex": "S_T = F_0(T) + p_0"
+        },
+        {
+          "label": "Vente à terme et achat de put",
+          "latex": "S_T = F_0(T) + p_0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvcds",
+      "group": "r71",
+      "name": "Dérivé de crédit : variation de valeur et indemnité (CDS)",
+      "tag": "Crédit",
+      "summary": "Une assurance contre le défaut, qui prend de la valeur quand l'écart de crédit s'élargit.",
+      "latex": "\\Delta V \\approx \\Delta\\text{Écart} \\times N \\times \\text{Dur}_{\\text{eff}}",
+      "vars": [
+        {
+          "sym": "\\Delta\\text{Écart}",
+          "desc": "Variation de l'écart de crédit (CDS spread)"
+        },
+        {
+          "sym": "N",
+          "desc": "Notionnel"
+        },
+        {
+          "sym": "\\text{Dur}_{\\text{eff}}",
+          "desc": "Duration effective du CDS restant"
+        }
+      ],
+      "example": {
+        "given": "Tu achètes une protection sur 20 M€, duration effective de 4,2. L'écart passe de 110 à 160 points de base. Gain latent ? Puis indemnité en cas de défaut, si le taux de recouvrement est de 35 % ?",
+        "calcLatex": "0{,}0050 \\times 20\\,000\\,000 \\times 4{,}2 = 420\\,000 \\qquad (1 - 0{,}35) \\times 20 = 13",
+        "result": "Gain latent d'environ 420 000 € ; indemnité d'environ 13 M€."
+      },
+      "assumptions": [
+        "Petite variation de l'écart.",
+        "Point de vue de l'acheteur de protection ; signe opposé pour le vendeur."
+      ],
+      "pitfall": "L'acheteur de protection est vendeur du risque de crédit : il gagne quand la situation de l'emprunteur se dégrade.",
+      "variants": [
+        {
+          "label": "Indemnité en cas de défaut",
+          "latex": "LGD \\times N"
+        },
+        {
+          "label": "Perte en cas de défaut (loss given default)",
+          "latex": "LGD = 1 - \\text{Taux de recouvrement}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvlever",
+      "group": "r72",
+      "name": "Effet de levier d'un contrat futures (leverage)",
+      "tag": "Risques",
+      "summary": "La marge est petite, le notionnel est grand : les variations sont multipliées.",
+      "latex": "R_{\\text{marge}} = \\frac{f_1 - f_0}{\\text{Marge par unité}}",
+      "vars": [
+        {
+          "sym": "f_0, f_1",
+          "desc": "Cours du futures à l'achat, puis à la revente"
+        },
+        {
+          "sym": "\\text{Marge par unité}",
+          "desc": "Marge initiale divisée par la taille du contrat"
+        },
+        {
+          "sym": "r,\\ \\text{Période}",
+          "desc": "Taux sans risque annuel et fraction d'année"
+        }
+      ],
+      "example": {
+        "given": "Contrat de 100 unités à 64 €, marge initiale de 640 €. Le cours monte de 3 %. Rendement sur la marge ? Et quelle baisse du cours efface la moitié de cette marge ?",
+        "calcLatex": "\\frac{6\\,400 \\times 3\\%}{640} = 30\\% \\qquad \\frac{320}{6\\,400} = 5\\%",
+        "result": "+30 % sur la marge ; une baisse de 5 % en efface la moitié."
+      },
+      "assumptions": [
+        "Aucun appel de marge entre-temps, marge non rémunérée."
+      ],
+      "pitfall": "La perte n'est pas plafonnée à la marge : au-delà, tu dois encore verser.",
+      "variants": [
+        {
+          "label": "Levier",
+          "latex": "\\frac{\\text{Notionnel}}{\\text{Marge}}"
+        },
+        {
+          "label": "Coût d'opportunité de la marge, intérêts simples",
+          "latex": "\\text{Marge} \\times r \\times \\text{Période}"
+        },
+        {
+          "label": "Rendement avec levier",
+          "latex": "\\text{Levier} \\times \\text{Variation du cours}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvbase",
+      "group": "r72",
+      "name": "Risque de base et prix obtenu avec une couverture (basis risk)",
+      "tag": "Risques",
+      "summary": "La couverture supprime le risque de prix, mais laisse celui de l'écart entre comptant et futures.",
+      "latex": "\\text{Prix obtenu} = S_1 + (f_0 - f_1) = f_0 + b_1",
+      "vars": [
+        {
+          "sym": "b_1",
+          "desc": "Base au dénouement, S₁ − f₁ (basis)"
+        },
+        {
+          "sym": "f_0, f_1",
+          "desc": "Cours du futures au départ et au dénouement"
+        },
+        {
+          "sym": "S_1",
+          "desc": "Prix de vente au comptant"
+        }
+      ],
+      "example": {
+        "given": "Un producteur de blé vend des futures à 210 €/t. Trois mois plus tard, il vend sa récolte 188 €/t et rachète ses futures à 193 €/t. Prix réellement obtenu ?",
+        "calcLatex": "188 + (210 - 193) = 205 \\qquad 210 + (188 - 193) = 205",
+        "result": "205 €/t."
+      },
+      "assumptions": [
+        "Quantité couverte égale à la quantité vendue."
+      ],
+      "pitfall": "La base s'écarte quand l'échéance, le lieu ou la qualité diffèrent. À l'échéance, pour le même actif, elle tombe à zéro.",
+      "variants": [
+        {
+          "label": "Base",
+          "latex": "b_t = S_t - f_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvlaw",
+      "group": "r73",
+      "name": "Loi du prix unique et arbitrage (law of one price)",
+      "tag": "Arbitrage",
+      "summary": "Deux actifs aux mêmes flux futurs doivent coûter le même prix aujourd'hui.",
+      "latex": "S_T^A = S_T^B \\quad \\Rightarrow \\quad S_0^A = S_0^B",
+      "vars": [
+        {
+          "sym": "S_0^A, S_0^B",
+          "desc": "Prix actuels des deux actifs"
+        }
+      ],
+      "example": {
+        "given": "Deux titres sans risque versent chacun 100 € dans un an. A cote 95,20 €, B 95,90 €. Quel arbitrage sur 10 000 titres, et quel gain ?",
+        "calcLatex": "(95{,}90 - 95{,}20) \\times 10\\,000 = 7\\,000 \\qquad \\text{dans un an} : 100 - 100 = 0",
+        "result": "Vends B à découvert et achète A : 7 000 € tout de suite, sans flux ensuite."
+      },
+      "assumptions": [
+        "Vente à découvert possible, sans frais ni risque de défaut."
+      ],
+      "pitfall": "Un arbitrage ne demande ni mise de fonds ni risque. Un écart de prix entre deux actifs seulement ressemblants n'en est pas un.",
+      "variants": [
+        {
+          "label": "Prix d'un actif au flux final certain",
+          "latex": "S_0 = \\frac{S_T}{(1 + r)^T}"
+        }
+      ],
+      "qcmIds": []
+    },
     {
       "id": "cfa-fm-fwdprice",
       "name": "Prix Forward sans arbitrage (Cost-of-Carry)",
@@ -246,16 +742,751 @@
         {
           "sym": "\\text{PV}(\\text{Coûts})",
           "desc": "Valeur actuelle des coûts de stockage / assurance"
+        },
+        {
+          "sym": "PV_0(I), PV_0(C)",
+          "desc": "Valeurs actuelles des revenus et des coûts"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux sans risque annuel (risk-free rate)"
+        },
+        {
+          "sym": "T",
+          "desc": "Durée jusqu'à l'échéance, en années"
         }
       ],
       "example": {
-        "given": "S0 = 100 €, PV(dividendes) = 2 €, r = 5 %, T = 1 an.",
+        "given": "S0 = 100 €, PV(dividendes) = 2 €, r = 5 %, T = 1 an. Prix à terme ?",
         "calcLatex": "F_0(1) = (100 - 2) \\times 1{,}05 = 102{,}90\\text{ €}",
         "result": "Prix forward = 102,90 €."
       },
       "qcmIds": [
         "cfa-t08-q1"
-      ]
+      ],
+      "group": "r73",
+      "variants": [
+        {
+          "label": "Sans revenu ni coût",
+          "latex": "F_0(T) = S_0(1 + r)^T"
+        },
+        {
+          "label": "Revenus seuls",
+          "latex": "F_0(T) = [S_0 - PV_0(I)](1 + r)^T"
+        },
+        {
+          "label": "Coûts seuls",
+          "latex": "F_0(T) = [S_0 + PV_0(C)](1 + r)^T"
+        },
+        {
+          "label": "En temps continu, sans revenu ni coût",
+          "latex": "F_0(T) = S_0 e^{rT}"
+        },
+        {
+          "label": "Prix à terme supérieur au comptant",
+          "latex": "\\text{financement} + \\text{coûts} > \\text{avantages}"
+        },
+        {
+          "label": "Prix à terme inférieur au comptant",
+          "latex": "\\text{financement} + \\text{coûts} < \\text{avantages}"
+        }
+      ],
+      "assumptions": [
+        "Coûts et revenus connus d'avance.",
+        "Emprunt et prêt au taux sans risque, vente à découvert possible."
+      ],
+      "pitfall": "Le prix à terme n'est pas une prévision du prix futur : il vient seulement du comptant, du taux et du portage."
+    },
+    {
+      "id": "cfa-fm-dvarb",
+      "group": "r73",
+      "name": "Arbitrage comptant-terme (cash and carry)",
+      "tag": "Arbitrage",
+      "summary": "Si le prix à terme s'écarte du coût de portage, on achète le moins cher des deux et on vend l'autre.",
+      "latex": "\\text{Gain à l'échéance} = F_{\\text{marché}} - S_0(1 + r)^T",
+      "vars": [
+        {
+          "sym": "F_{\\text{marché}}",
+          "desc": "Prix à terme coté"
+        },
+        {
+          "sym": "S_0",
+          "desc": "Prix au comptant"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux sans risque annuel (risk-free rate)"
+        }
+      ],
+      "example": {
+        "given": "Un actif sans revenu cote 80 €. Taux de 4 %, échéance dans six mois. Le marché cote 83 € à terme. Prix à terme théorique ? Arbitrage et gain par unité ?",
+        "calcLatex": "80 \\times 1{,}04^{0{,}5} = 81{,}58 \\qquad 83 - 81{,}58 = 1{,}42",
+        "result": "81,58 € : emprunte 80 €, achète l'actif, vends-le à terme ; 1,42 € de gain à l'échéance."
+      },
+      "assumptions": [
+        "Aucun coût de transaction ni de stockage."
+      ],
+      "pitfall": "Prix à terme trop haut : on achète le comptant. Trop bas : on le vend à découvert, on place le produit et on achète à terme.",
+      "variants": [
+        {
+          "label": "Achat comptant, vente à terme (cash and carry)",
+          "latex": "F_{\\text{marché}} > S_0(1 + r)^T"
+        },
+        {
+          "label": "Opération inverse (reverse cash and carry)",
+          "latex": "F_{\\text{marché}} < S_0(1 + r)^T"
+        },
+        {
+          "label": "Gain de l'opération inverse",
+          "latex": "S_0(1 + r)^T - F_{\\text{marché}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvcarryc",
+      "group": "r73",
+      "name": "Prix à terme avec un portage en taux continu (cost of carry)",
+      "tag": "Portage",
+      "summary": "Coûts et avantages exprimés en pourcentage s'ajoutent au taux, ou s'en retranchent.",
+      "latex": "F_0(T) = S_0\\, e^{(r + c - i)T}",
+      "vars": [
+        {
+          "sym": "r",
+          "desc": "Taux sans risque annuel (risk-free rate)"
+        },
+        {
+          "sym": "c",
+          "desc": "Coûts de détention, en taux annuel (stockage, assurance)"
+        },
+        {
+          "sym": "i",
+          "desc": "Avantages, en taux annuel (dividendes, rendement de commodité ou convenience yield)"
+        }
+      ],
+      "example": {
+        "given": "Matière première à 1 500 €. Taux de 3,5 %, coûts de 0,4 %, avantages de 1,9 % par an, le tout en taux continus. Prix à terme à neuf mois ?",
+        "calcLatex": "1\\,500 \\times e^{(0{,}035 + 0{,}004 - 0{,}019) \\times 0{,}75} = 1\\,500 \\times e^{0{,}015} = 1\\,522{,}67",
+        "result": "1 522,67 €."
+      },
+      "assumptions": [
+        "Taux constants et composés en continu."
+      ],
+      "pitfall": "Si les avantages dépassent le taux et les coûts, le prix à terme passe sous le comptant.",
+      "variants": [
+        {
+          "label": "Avantages seuls",
+          "latex": "F_0(T) = S_0\\, e^{(r - i)T}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfxfwd",
+      "group": "r73",
+      "name": "Change à terme (currency forward)",
+      "tag": "Devises",
+      "summary": "L'écart entre les taux des deux pays fixe l'écart entre comptant et terme.",
+      "latex": "F_{0,f/d}(T) = S_{0,f/d}\\; e^{(r_f - r_d)T}",
+      "vars": [
+        {
+          "sym": "S_{0,f/d}",
+          "desc": "Unités de devise étrangère pour une unité de devise nationale"
+        },
+        {
+          "sym": "r_f",
+          "desc": "Taux de la devise étrangère, ou devise de cotation"
+        },
+        {
+          "sym": "r_d",
+          "desc": "Taux de la devise nationale, ou devise de base"
+        }
+      ],
+      "example": {
+        "given": "Un euro vaut 1,0900 dollar. Taux continus : 4,2 % en dollars, 2,5 % en euros. Cours à terme à six mois ?",
+        "calcLatex": "1{,}0900 \\times e^{(0{,}042 - 0{,}025) \\times 0{,}5} = 1{,}0900 \\times e^{0{,}0085} = 1{,}0993",
+        "result": "1,0993 dollar pour un euro : l'euro cote plus cher à terme."
+      },
+      "assumptions": [
+        "Taux continus, même durée que le contrat."
+      ],
+      "pitfall": "Le taux qu'on ajoute est celui de la devise au numérateur. La devise au taux le plus bas cote plus cher à terme.",
+      "variants": [
+        {
+          "label": "Taux composés annuellement",
+          "latex": "F = S\\left(\\frac{1 + r_f}{1 + r_d}\\right)^T"
+        },
+        {
+          "label": "Terme au-dessus du comptant",
+          "latex": "r_f > r_d"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfwdval",
+      "group": "r74",
+      "name": "Valeur d'un contrat à terme en cours de vie (forward value)",
+      "tag": "Forwards",
+      "summary": "Ce que vaut l'actif aujourd'hui, moins la valeur actuelle du prix promis.",
+      "latex": "V_t(T) = S_t - \\frac{F_0(T)}{(1 + r)^{T - t}}",
+      "vars": [
+        {
+          "sym": "S_t",
+          "desc": "Prix au comptant à la date t"
+        },
+        {
+          "sym": "F_0(T)",
+          "desc": "Prix à terme fixé au départ"
+        },
+        {
+          "sym": "T - t",
+          "desc": "Durée restante, en années"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux sans risque annuel (risk-free rate)"
+        },
+        {
+          "sym": "PV_t(I), PV_t(C)",
+          "desc": "Valeurs actuelles des revenus et des coûts restants"
+        }
+      ],
+      "example": {
+        "given": "Achat à terme à un an, à 105 €. Neuf mois plus tard, l'action cote 112 € et le taux est de 4 %. Valeur du contrat pour l'acheteur ? Et si un dividende de valeur actuelle 1,50 € tombe avant l'échéance ?",
+        "calcLatex": "112 - \\frac{105}{1{,}04^{0{,}25}} = 112 - 103{,}98 = 8{,}02 \\qquad 8{,}02 - 1{,}50 = 6{,}52",
+        "result": "8,02 € ; 6,52 € avec le dividende à venir."
+      },
+      "assumptions": [
+        "Point de vue de l'acheteur ; le vendeur a l'opposé."
+      ],
+      "pitfall": "Prix et valeur ne se confondent pas : le prix à terme est fixé une fois, la valeur bouge chaque jour et part de zéro.",
+      "variants": [
+        {
+          "label": "Au départ",
+          "latex": "V_0(T) = 0"
+        },
+        {
+          "label": "À l'échéance",
+          "latex": "V_T(T) = S_T - F_0(T)"
+        },
+        {
+          "label": "Avec revenus et coûts restants",
+          "latex": "V_t = [S_t - PV_t(I) + PV_t(C)] - \\frac{F_0(T)}{(1 + r)^{T - t}}"
+        },
+        {
+          "label": "Valeur nulle, sans revenu ni coût, si",
+          "latex": "S_t = \\frac{F_0(T)}{(1 + r)^{T - t}}"
+        },
+        {
+          "label": "Vendeur, sans revenu ni coût",
+          "latex": "\\frac{F_0(T)}{(1 + r)^{T - t}} - S_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfxval",
+      "group": "r74",
+      "name": "Valeur d'un change à terme en cours de vie",
+      "tag": "Devises",
+      "summary": "Écriture usuelle du programme : le comptant du jour contre le cours promis, ajusté de l'écart de taux.",
+      "latex": "V_t(T) = S_{t,f/d} - F_{0,f/d}(T)\\; e^{-(r_f - r_d)(T - t)}",
+      "vars": [
+        {
+          "sym": "S_{t,f/d}",
+          "desc": "Cours au comptant à la date t"
+        },
+        {
+          "sym": "r_f, r_d",
+          "desc": "Taux continus de la devise de cotation et de la devise de base"
+        }
+      ],
+      "example": {
+        "given": "Tu as acheté des euros à terme à 1,0993 dollar. Trois mois avant l'échéance, l'euro vaut 1,1200 dollar ; taux continus de 4,2 % en dollars et 2,5 % en euros. Valeur par euro avec cette formule, puis entièrement actualisée ?",
+        "calcLatex": "1{,}1200 - 1{,}0993 \\times e^{-0{,}017 \\times 0{,}25} = 1{,}1200 - 1{,}0946 = 0{,}0254 \\qquad 0{,}0254 \\times e^{-0{,}025 \\times 0{,}25} = 0{,}0252",
+        "result": "0,0254 dollar par euro avec la formule usuelle, 0,0252 une fois actualisée."
+      },
+      "assumptions": [
+        "Point de vue de l'acheteur de la devise de base."
+      ],
+      "pitfall": "Cette écriture compare les cours pour un euro détenu aujourd'hui. La valeur du contrat, qui livre un euro à l'échéance seulement, est un peu plus faible : actualise aussi au taux de l'euro.",
+      "variants": [
+        {
+          "label": "Vendeur (short)",
+          "latex": "F_0\\,e^{-(r_f - r_d)(T - t)} - S_t"
+        },
+        {
+          "label": "Entièrement actualisée",
+          "latex": "S_t\\,e^{-r_d(T - t)} - F_0\\,e^{-r_f(T - t)}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvdf",
+      "group": "r74",
+      "name": "Facteur d'actualisation et taux zéro-coupon (discount factor, zero rate)",
+      "tag": "Taux",
+      "summary": "Le prix aujourd'hui d'un euro reçu à une date donnée.",
+      "latex": "DF_i = \\frac{1}{(1 + z_i)^i}",
+      "vars": [
+        {
+          "sym": "z_i",
+          "desc": "Taux zéro-coupon à l'échéance i"
+        },
+        {
+          "sym": "DF_i",
+          "desc": "Facteur d'actualisation"
+        }
+      ],
+      "example": {
+        "given": "Une obligation zéro-coupon à deux ans cote 93,20 pour 100. Facteur d'actualisation, taux zéro-coupon, et valeur actuelle de 40 000 € reçus dans deux ans ?",
+        "calcLatex": "DF_2 = 0{,}932 \\qquad z_2 = 0{,}932^{-1/2} - 1 = 3{,}58\\% \\qquad 40\\,000 \\times 0{,}932 = 37\\,280",
+        "result": "0,932 ; 3,58 % ; 37 280 €."
+      },
+      "assumptions": [
+        "Composition annuelle, sans risque de défaut."
+      ],
+      "pitfall": "Un taux par échéance : n'actualise pas un flux à deux ans avec le taux à un an.",
+      "variants": [
+        {
+          "label": "Taux tiré du facteur",
+          "latex": "z_i = DF_i^{-1/i} - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvifr",
+      "group": "r74",
+      "name": "Taux à terme implicite (implied forward rate)",
+      "tag": "Taux",
+      "summary": "Le taux futur qui rend équivalents un placement long et deux placements courts successifs.",
+      "latex": "IFR_{A,B-A} = \\left[\\frac{(1 + z_B)^B}{(1 + z_A)^A}\\right]^{\\frac{1}{B - A}} - 1",
+      "vars": [
+        {
+          "sym": "z_A, z_B",
+          "desc": "Taux zéro-coupon aux échéances A et B"
+        },
+        {
+          "sym": "IFR_{A,B-A}",
+          "desc": "Taux qui commence en A et dure B − A périodes"
+        }
+      ],
+      "example": {
+        "given": "Taux zéro-coupon de 3,2 % à deux ans et de 3,9 % à cinq ans. Taux implicite à trois ans, dans deux ans ?",
+        "calcLatex": "\\left(\\frac{1{,}039^5}{1{,}032^2}\\right)^{1/3} - 1 = 4{,}37\\%",
+        "result": "4,37 % par an."
+      },
+      "assumptions": [
+        "Absence d'arbitrage, composition annuelle."
+      ],
+      "pitfall": "Le second indice donne la durée, pas la date de fin : ici, IFR 2,3 va de l'année 2 à l'année 5.",
+      "variants": [
+        {
+          "label": "Égalité de départ",
+          "latex": "(1 + z_A)^A (1 + IFR)^{B - A} = (1 + z_B)^B"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvapr",
+      "group": "r74",
+      "name": "Changer la fréquence de composition d'un taux (APR)",
+      "tag": "Taux",
+      "summary": "Deux taux nominaux équivalents donnent la même valeur au bout d'un an.",
+      "latex": "\\left(1 + \\frac{APR_m}{m}\\right)^m = \\left(1 + \\frac{APR_n}{n}\\right)^n",
+      "vars": [
+        {
+          "sym": "APR_m",
+          "desc": "Taux nominal annuel composé m fois par an"
+        },
+        {
+          "sym": "m, n",
+          "desc": "Nombres de compositions par an"
+        }
+      ],
+      "example": {
+        "given": "Un taux de 4,8 % est composé deux fois par an. Taux nominal annuel équivalent, composé quatre fois par an ? Taux annuel effectif ?",
+        "calcLatex": "4 \\times \\left[1{,}024^{1/2} - 1\\right] = 4{,}77\\% \\qquad 1{,}024^2 - 1 = 4{,}86\\%",
+        "result": "4,77 % en composition trimestrielle ; 4,86 % effectif."
+      },
+      "assumptions": [
+        "Taux positif, même durée de placement."
+      ],
+      "pitfall": "Plus on compose souvent, plus le taux nominal équivalent est bas. Convertis avant de comparer deux taux.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfra",
+      "group": "r74",
+      "name": "Accord de taux futur (forward rate agreement, FRA)",
+      "tag": "Taux",
+      "summary": "Fixe aujourd'hui le taux d'une période future ; seule la différence est réglée.",
+      "latex": "\\text{Net} = (MRR - IFR) \\times N \\times \\text{Période}",
+      "vars": [
+        {
+          "sym": "MRR",
+          "desc": "Taux de référence constaté au début de la période"
+        },
+        {
+          "sym": "IFR",
+          "desc": "Taux fixe du FRA, égal au taux à terme implicite"
+        },
+        {
+          "sym": "N",
+          "desc": "Notionnel"
+        }
+      ],
+      "example": {
+        "given": "FRA de 10 M€ sur trois mois, taux fixe de 2,9 %. Le taux de référence ressort à 3,3 %. Montant dû en fin de période, et règlement versé au début de la période, pour le payeur du taux fixe ?",
+        "calcLatex": "0{,}004 \\times 10\\,000\\,000 \\times 0{,}25 = 10\\,000 \\qquad \\frac{10\\,000}{1 + 0{,}033 \\times 0{,}25} = 9\\,918{,}18",
+        "result": "10 000 € en fin de période, soit 9 918,18 € versés au début."
+      },
+      "assumptions": [
+        "Règlement au début de la période d'intérêt.",
+        "Point de vue du payeur du taux fixe."
+      ],
+      "pitfall": "Actualise avec le taux constaté (3,3 %), pas avec le taux du contrat, et sur la seule période d'intérêt.",
+      "variants": [
+        {
+          "label": "Règlement au début de la période",
+          "latex": "\\frac{\\text{Net}}{1 + MRR \\times \\text{Période}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfutp",
+      "group": "r75",
+      "name": "Prix d'un futures et règlement quotidien",
+      "tag": "Futures",
+      "summary": "Même prix de départ qu'un forward, mais la valeur retombe à zéro chaque soir.",
+      "latex": "f_0(T) = [S_0 - PV_0(I) + PV_0(C)](1 + r)^T",
+      "vars": [
+        {
+          "sym": "PV_0(I)",
+          "desc": "Valeur actuelle des revenus"
+        },
+        {
+          "sym": "PV_0(C)",
+          "desc": "Valeur actuelle des coûts de détention"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux sans risque annuel (risk-free rate)"
+        }
+      ],
+      "example": {
+        "given": "Une matière première cote 250 € l'unité. Stockage : 3 € en valeur actuelle. Taux de 4 %. Prix du futures à six mois ? Gain du jour pour l'acheteur de 100 unités si le cours du futures monte ensuite à 259,20 € ? Arrondis le prix au centime.",
+        "calcLatex": "(250 + 3) \\times 1{,}04^{0{,}5} = 258{,}01 \\qquad (259{,}20 - 258{,}01) \\times 100 = 119",
+        "result": "258,01 € ; 119 € versés le soir même."
+      },
+      "assumptions": [
+        "Taux constants : prix du futures égal au prix du forward."
+      ],
+      "pitfall": "Si les taux montent quand le sous-jacent monte, l'acheteur préfère le futures : ses gains sont replacés à un taux plus élevé. Avec une corrélation négative, c'est le forward.",
+      "variants": [
+        {
+          "label": "Sans revenu ni coût",
+          "latex": "f_0(T) = S_0(1 + r)^T"
+        },
+        {
+          "label": "En temps continu",
+          "latex": "f_0(T) = S_0 e^{rT}"
+        },
+        {
+          "label": "Valeur juste après le règlement quotidien",
+          "latex": "V_t = 0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvifut",
+      "group": "r75",
+      "name": "Futures de taux à court terme : cotation et point de base (BPV)",
+      "tag": "Futures",
+      "summary": "Le contrat cote 100 moins le taux : il monte quand les taux baissent.",
+      "latex": "f_{A,B-A} = 100 - 100 \\times MRR_{A,B-A}",
+      "vars": [
+        {
+          "sym": "MRR_{A,B-A}",
+          "desc": "Taux attendu pour la période de B − A qui commence en A, en décimales"
+        }
+      ],
+      "example": {
+        "given": "Un futures sur le taux à trois mois cote 97,15. Notionnel de 1 M€. Taux implicite ? Valeur d'un point de base ? Gain de l'acheteur de 5 contrats si le cours monte à 97,35 ?",
+        "calcLatex": "100 - 97{,}15 = 2{,}85\\% \\qquad 1\\,000\\,000 \\times 0{,}0001 \\times 0{,}25 = 25 \\qquad 20 \\times 25 \\times 5 = 2\\,500",
+        "result": "2,85 % ; 25 € par point de base ; 2 500 € de gain."
+      },
+      "assumptions": [
+        "Règlement quotidien, sans actualisation."
+      ],
+      "pitfall": "Pour se protéger d'une hausse des taux, il faut vendre ce contrat, alors qu'avec un FRA on paie le taux fixe. Le FRA, actualisé, a en plus une légère convexité.",
+      "variants": [
+        {
+          "label": "Valeur d'un point de base (basis point value)",
+          "latex": "BPV = N \\times 0{,}01\\% \\times \\text{Période}"
+        },
+        {
+          "label": "Taux négatif",
+          "latex": "f > 100"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvpar",
+      "group": "r76",
+      "name": "Taux fixe d'équilibre d'un swap (par swap rate)",
+      "tag": "Swaps",
+      "summary": "Le taux fixe unique qui donne la même valeur aux deux jambes au départ.",
+      "latex": "s_N = \\frac{1 - DF_N}{\\sum_{i=1}^{N} DF_i}",
+      "vars": [
+        {
+          "sym": "s_N",
+          "desc": "Taux fixe du swap à N périodes, par période"
+        },
+        {
+          "sym": "DF_i",
+          "desc": "Facteur d'actualisation tiré du taux zéro-coupon"
+        },
+        {
+          "sym": "IFR_i",
+          "desc": "Taux à terme implicite de la période i"
+        },
+        {
+          "sym": "PMT",
+          "desc": "Coupon, égal à 100 fois le taux du swap"
+        }
+      ],
+      "example": {
+        "given": "Taux zéro-coupon de 2,5 %, 2,9 % et 3,2 % à un, deux et trois ans. Taux d'un swap à trois ans, paiements annuels ?",
+        "calcLatex": "DF : 0{,}9756 ;\\ 0{,}9444 ;\\ 0{,}9098 \\qquad \\frac{1 - 0{,}9098}{0{,}9756 + 0{,}9444 + 0{,}9098} = 3{,}19\\%",
+        "result": "3,19 %."
+      },
+      "assumptions": [
+        "Valeur nulle au départ, paiements en fin de période."
+      ],
+      "pitfall": "C'est le même calcul que le coupon d'une obligation cotée au pair. Le taux du swap est une moyenne des taux à terme, pondérée par les facteurs d'actualisation, pas le dernier taux zéro-coupon.",
+      "variants": [
+        {
+          "label": "Égalité des deux jambes",
+          "latex": "\\sum_{i=1}^{N} \\frac{IFR_i}{(1 + z_i)^i} = \\sum_{i=1}^{N} \\frac{s_N}{(1 + z_i)^i}"
+        },
+        {
+          "label": "Obligation au pair",
+          "latex": "100 = \\sum_{i=1}^{N} \\frac{PMT}{(1 + z_i)^i} + \\frac{100}{(1 + z_N)^N}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvswapval",
+      "group": "r76",
+      "name": "Valeur d'un swap en cours de vie (swap value)",
+      "tag": "Swaps",
+      "summary": "Le règlement du jour, plus la valeur actuelle de ce qui reste à échanger.",
+      "latex": "V = \\text{Règlement du jour} + PV(\\text{Règlements restants})",
+      "vars": [
+        {
+          "sym": "s_{\\text{marché}}",
+          "desc": "Taux de swap annuel actuel pour la durée restante"
+        },
+        {
+          "sym": "s_{\\text{contrat}}",
+          "desc": "Taux fixe annuel signé au départ"
+        },
+        {
+          "sym": "\\text{Période}",
+          "desc": "Fraction d'année entre deux paiements (1 ici)"
+        },
+        {
+          "sym": "DF_i",
+          "desc": "Facteurs d'actualisation du jour"
+        }
+      ],
+      "example": {
+        "given": "Tu paies 3,19 % fixe sur 10 M€, une fois par an. Le taux variable de l'année est de 3,6 %. Il reste deux paiements ; le taux de swap à deux ans est maintenant de 3,50 %, avec des facteurs d'actualisation de 0,9650 et 0,9335. Règlement du jour et valeur totale ?",
+        "calcLatex": "0{,}0041 \\times 10\\,000\\,000 = 41\\,000 \\qquad 0{,}0031 \\times 10\\,000\\,000 \\times 1{,}8985 = 58\\,854",
+        "result": "41 000 € reçus aujourd'hui ; valeur totale de 99 854 €."
+      },
+      "assumptions": [
+        "Point de vue du payeur du taux fixe."
+      ],
+      "pitfall": "Le payeur du taux fixe gagne quand les taux attendus montent. Pour le receveur, change tous les signes.",
+      "variants": [
+        {
+          "label": "Règlements restants, côté payeur du fixe",
+          "latex": "(s_{\\text{marché}} - s_{\\text{contrat}}) \\times N \\times \\text{Période} \\times \\sum DF_i"
+        },
+        {
+          "label": "Au départ",
+          "latex": "V_0(T) = 0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvswapbond",
+      "group": "r76",
+      "name": "Un swap vu comme deux obligations",
+      "tag": "Swaps",
+      "summary": "Payer le fixe et recevoir le variable, c'est emprunter à taux fixe pour prêter à taux variable.",
+      "latex": "V_{\\text{payeur}} = P_{\\text{variable}} - P_{\\text{fixe}}",
+      "vars": [
+        {
+          "sym": "P_{\\text{variable}}",
+          "desc": "Obligation à taux variable (floating-rate note), au pair à une date de révision"
+        },
+        {
+          "sym": "P_{\\text{fixe}}",
+          "desc": "Obligation de coupon égal au taux du swap"
+        }
+      ],
+      "example": {
+        "given": "Swap de 25 M€, taux fixe de 4 %, paiements annuels, encore deux ans, juste après un règlement. Taux zéro-coupon de 3 % et 3,3 %. Valeur pour le payeur du taux fixe ?",
+        "calcLatex": "P_{\\text{fixe}} = \\frac{4}{1{,}03} + \\frac{104}{1{,}033^2} = 101{,}345 \\qquad (100 - 101{,}345)\\% \\times 25\\,000\\,000 \\approx -336\\,200",
+        "result": "Environ −336 200 € : il paie un taux fixe devenu trop élevé."
+      },
+      "assumptions": [
+        "Date de révision du taux variable, sans risque de crédit."
+      ],
+      "pitfall": "Payer le fixe retire de la duration au portefeuille ; le recevoir en ajoute, comme acheter une obligation.",
+      "variants": [
+        {
+          "label": "Receveur du taux fixe",
+          "latex": "V_{\\text{receveur}} = P_{\\text{fixe}} - P_{\\text{variable}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvexval",
+      "group": "r77",
+      "name": "Valeur d'exercice et valeur temps (exercise value, time value)",
+      "tag": "Options",
+      "summary": "Une prime se coupe en deux : l'écart entre le cours et la valeur actuelle de X, et ce que le temps peut encore apporter.",
+      "latex": "\\text{Valeur temps} = c_t - \\max\\!\\left(0,\\, S_t - \\frac{X}{(1 + r)^{T - t}}\\right)",
+      "vars": [
+        {
+          "sym": "c_t, p_t",
+          "desc": "Prix du call et du put à la date t"
+        },
+        {
+          "sym": "S_t",
+          "desc": "Cours du sous-jacent"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        }
+      ],
+      "example": {
+        "given": "Action à 52 €, prix d'exercice de 50 €, six mois restants, taux de 4 %. Le call cote 4,10 € et le put 1,13 €. Valeur d'exercice et valeur temps de chacun ?",
+        "calcLatex": "\\frac{50}{1{,}04^{0{,}5}} = 49{,}03 \\qquad \\text{call} : 2{,}97 \\text{ et } 1{,}13 \\qquad \\text{put} : 0 \\text{ et } 1{,}13",
+        "result": "Call : 2,97 € et 1,13 €. Put : 0 et 1,13 €."
+      },
+      "assumptions": [
+        "Options européennes, sous-jacent sans revenu."
+      ],
+      "pitfall": "Avant l'échéance, compare le cours à la valeur actuelle de X, pas à X. La valeur temps tend vers zéro à l'approche de l'échéance.",
+      "variants": [
+        {
+          "label": "Valeur temps du put",
+          "latex": "p_t - \\max\\!\\left(0,\\, \\frac{X}{(1 + r)^{T - t}} - S_t\\right)"
+        },
+        {
+          "label": "Valeur d'exercice du put",
+          "latex": "\\max\\!\\left(0,\\, \\frac{X}{(1 + r)^{T - t}} - S_t\\right)"
+        },
+        {
+          "label": "Dans la monnaie (in the money)",
+          "latex": "\\text{call} : S > X \\qquad \\text{put} : S < X"
+        },
+        {
+          "label": "À la monnaie (at the money)",
+          "latex": "S = X"
+        },
+        {
+          "label": "Hors de la monnaie (out of the money)",
+          "latex": "\\text{call} : S < X \\qquad \\text{put} : S > X"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvbndc",
+      "group": "r77",
+      "name": "Bornes du prix d'un call européen (option bounds)",
+      "tag": "Options",
+      "summary": "Hors de ces bornes, il existe un arbitrage.",
+      "latex": "\\max\\!\\left(0,\\, S_t - \\frac{X}{(1 + r)^{T - t}}\\right) < c_t \\le S_t",
+      "vars": [
+        {
+          "sym": "S_t",
+          "desc": "Cours du sous-jacent, plafond du call"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        },
+        {
+          "sym": "T - t",
+          "desc": "Durée restante, en années"
+        }
+      ],
+      "example": {
+        "given": "Action à 64 €, prix d'exercice de 60 €, trois mois restants, taux de 5 %. Bornes du call ? Que faire s'il cote 4,30 € ?",
+        "calcLatex": "64 - \\frac{60}{1{,}05^{0{,}25}} = 64 - 59{,}27 = 4{,}73 \\qquad 4{,}73 - 4{,}30 = 0{,}43",
+        "result": "Entre 4,73 € et 64 €. À 4,30 €, achète le call, vends l'action et place 59,27 € : 0,43 € de gain immédiat."
+      },
+      "assumptions": [
+        "Option européenne, sous-jacent sans revenu."
+      ],
+      "pitfall": "Le plafond est le cours de l'action : personne ne paie le droit d'acheter plus cher que la chose elle-même.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvbndp",
+      "group": "r77",
+      "name": "Bornes du prix d'un put européen (option bounds)",
+      "tag": "Options",
+      "summary": "Le plancher est la valeur actuelle de X moins le cours ; le plafond dépend de X.",
+      "latex": "\\max\\!\\left(0,\\, \\frac{X}{(1 + r)^{T - t}} - S_t\\right) < p_t \\le X",
+      "vars": [
+        {
+          "sym": "S_t",
+          "desc": "Cours du sous-jacent"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        },
+        {
+          "sym": "T - t",
+          "desc": "Durée restante, en années"
+        }
+      ],
+      "example": {
+        "given": "Action à 36 €, prix d'exercice de 40 €, six mois restants, taux de 5 %. Bornes du put ? Un prix de 3,40 € est-il possible ?",
+        "calcLatex": "\\frac{40}{1{,}05^{0{,}5}} - 36 = 39{,}04 - 36 = 3{,}04 \\qquad 3{,}04 < 3{,}40 \\le 40",
+        "result": "Entre 3,04 € et 40 € : 3,40 € est possible."
+      },
+      "assumptions": [
+        "Option européenne, sous-jacent sans revenu."
+      ],
+      "pitfall": "Un put européen peut valoir moins que X − S, soit 4 € ici : l'exercice n'est possible qu'à l'échéance. Un put américain, lui, ne le peut pas.",
+      "variants": [
+        {
+          "label": "Plafond plus serré, put européen",
+          "latex": "p_t \\le \\frac{X}{(1 + r)^{T - t}}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-pcp",
@@ -275,23 +1506,215 @@
         {
           "sym": "X / (1+r)^T",
           "desc": "Valeur actuelle d'une obligation zéro-coupon de nominal X"
+        },
+        {
+          "sym": "PV_0(I)",
+          "desc": "Valeur actuelle des revenus versés avant l'échéance"
         }
       ],
       "example": {
-        "given": "S0 = 50 €, X = 50 €, r = 5 %, T = 1 an, c0 = 4,50 €.",
+        "given": "S0 = 50 €, X = 50 €, r = 5 %, T = 1 an, c0 = 4,50 €. Prix du put ?",
         "calcLatex": "p_0 = 4{,}50 + \\frac{50}{1{,}05} - 50 = 2{,}12\\text{ €}",
         "result": "Prix théorique du Put p0 = 2,12 €."
       },
       "qcmIds": [
         "cfa-t08-q2"
-      ]
+      ],
+      "group": "r78",
+      "variants": [
+        {
+          "label": "Avec revenus du sous-jacent",
+          "latex": "S_0 - PV_0(I) + p_0 = c_0 + \\frac{X}{(1 + r)^T}"
+        },
+        {
+          "label": "Put protecteur (protective put)",
+          "latex": "S_0 + p_0"
+        },
+        {
+          "label": "Call fiduciaire (fiduciary call)",
+          "latex": "c_0 + \\frac{X}{(1 + r)^T}"
+        }
+      ],
+      "assumptions": [
+        "Options européennes, même prix d'exercice et même échéance."
+      ],
+      "pitfall": "La parité ne vaut pas telle quelle pour des options américaines. Actualise X, jamais le cours de l'action."
+    },
+    {
+      "id": "cfa-fm-dvsynth",
+      "group": "r78",
+      "name": "Positions synthétiques et arbitrage sur la parité (synthetic positions)",
+      "tag": "Parité",
+      "summary": "Chaque terme de la parité se fabrique avec les trois autres.",
+      "latex": "p_0 = c_0 - S_0 + \\frac{X}{(1 + r)^T}",
+      "vars": [
+        {
+          "sym": "c_0, p_0",
+          "desc": "Primes du call et du put européens"
+        },
+        {
+          "sym": "S_0",
+          "desc": "Cours du sous-jacent"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        }
+      ],
+      "example": {
+        "given": "Action à 80 €, prix d'exercice de 85 €, un an, taux de 3 %, call à 5,20 €. Prix du put synthétique ? Arbitrage si le put cote 8,50 € ?",
+        "calcLatex": "5{,}20 - 80 + \\frac{85}{1{,}03} = 7{,}72 \\qquad 8{,}50 - 7{,}72 = 0{,}78",
+        "result": "7,72 €. Vends le put coté et fabrique-le : achète le call, vends l'action, place 82,52 €. Gain immédiat de 0,78 €."
+      },
+      "assumptions": [
+        "Options européennes, sous-jacent sans revenu."
+      ],
+      "pitfall": "Lis les signes : un plus est un achat, un moins une vente. La valeur actuelle de X avec un plus est un placement, pas un emprunt.",
+      "variants": [
+        {
+          "label": "Call synthétique",
+          "latex": "c_0 = p_0 + S_0 - \\frac{X}{(1 + r)^T}"
+        },
+        {
+          "label": "Sous-jacent synthétique",
+          "latex": "S_0 = c_0 - p_0 + \\frac{X}{(1 + r)^T}"
+        },
+        {
+          "label": "Call couvert (covered call)",
+          "latex": "S_0 - c_0 = \\frac{X}{(1 + r)^T} - p_0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvpcf",
+      "group": "r78",
+      "name": "Parité put-call avec un contrat à terme (put-call forward parity)",
+      "tag": "Parité",
+      "summary": "L'action est remplacée par un achat à terme et un placement sans risque.",
+      "latex": "\\frac{F_0(T)}{(1 + r)^T} + p_0 = c_0 + \\frac{X}{(1 + r)^T}",
+      "vars": [
+        {
+          "sym": "F_0(T)",
+          "desc": "Prix à terme pour la même échéance"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice (exercise price, strike)"
+        },
+        {
+          "sym": "c_0, p_0",
+          "desc": "Primes du call et du put européens"
+        }
+      ],
+      "example": {
+        "given": "Prix à terme de 104 €, prix d'exercice de 100 €, six mois, taux de 4 %, put à 2,60 €. Prix du call ?",
+        "calcLatex": "\\frac{104 - 100}{1{,}04^{0{,}5}} = 3{,}92 \\qquad 2{,}60 + 3{,}92 = 6{,}52",
+        "result": "6,52 €."
+      },
+      "assumptions": [
+        "Options européennes, même échéance pour les trois contrats."
+      ],
+      "pitfall": "Si le prix d'exercice est égal au prix à terme, call et put valent exactement le même prix.",
+      "variants": [
+        {
+          "label": "Écart entre les primes",
+          "latex": "c_0 - p_0 = \\frac{F_0(T) - X}{(1 + r)^T}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvfirm",
+      "group": "r78",
+      "name": "L'entreprise vue comme une option (equity as a call)",
+      "tag": "Parité",
+      "summary": "Les actionnaires détiennent un call sur l'entreprise ; les créanciers ont vendu un put.",
+      "latex": "V_0 = \\underbrace{c_0}_{\\text{actions}} + \\underbrace{\\frac{D}{(1 + r)^T} - p_0}_{\\text{dette risquée}}",
+      "vars": [
+        {
+          "sym": "V_0",
+          "desc": "Valeur des actifs de l'entreprise"
+        },
+        {
+          "sym": "D",
+          "desc": "Dette à rembourser à l'échéance"
+        },
+        {
+          "sym": "p_0",
+          "desc": "Valeur du risque de défaut, supporté par les créanciers"
+        }
+      ],
+      "example": {
+        "given": "Une entreprise doit rembourser 60 M€ dans un an. Ses actifs valent 66 M€ aujourd'hui, ses actions 10 M€. Taux de 4 %. Valeur de la dette risquée et du put implicite ? Puis partage si les actifs tombent à 48 M€ ?",
+        "calcLatex": "66 - 10 = 56 \\qquad \\frac{60}{1{,}04} - 56 = 1{,}69 \\qquad \\min(48,\\ 60) = 48",
+        "result": "Dette de 56 M€, put de 1,69 M€ ; à 48 M€, les créanciers prennent tout."
+      },
+      "assumptions": [
+        "Une seule dette zéro-coupon, responsabilité limitée des actionnaires."
+      ],
+      "pitfall": "Plus de risque sur les actifs profite aux actionnaires et pénalise les créanciers, à valeur d'entreprise inchangée.",
+      "variants": [
+        {
+          "label": "Actionnaires à l'échéance",
+          "latex": "\\max(0,\\, V_T - D)"
+        },
+        {
+          "label": "Créanciers à l'échéance",
+          "latex": "\\min(V_T,\\, D) = D - \\max(0,\\, D - V_T)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dvhr",
+      "group": "r79",
+      "name": "Ratio de couverture et prix d'un call (hedge ratio)",
+      "tag": "Binomial",
+      "summary": "Avec h actions pour un call vendu, le portefeuille vaut la même chose en hausse et en baisse.",
+      "latex": "h = \\frac{c_1^u - c_1^d}{S_1^u - S_1^d} \\qquad c_0 = hS_0 - \\frac{V_1}{1 + r}",
+      "vars": [
+        {
+          "sym": "c_1^u, c_1^d",
+          "desc": "Valeur du call en hausse, en baisse"
+        },
+        {
+          "sym": "S_1^u, S_1^d",
+          "desc": "Cours en hausse, en baisse"
+        },
+        {
+          "sym": "V_1",
+          "desc": "Valeur du portefeuille couvert en fin de période"
+        }
+      ],
+      "example": {
+        "given": "Action à 40 €, qui vaudra 48 € ou 35 €. Call de prix d'exercice 42 €, taux de 3 % sur la période. Ratio de couverture, valeur finale du portefeuille et prix du call ?",
+        "calcLatex": "h = \\frac{6 - 0}{48 - 35} = 0{,}4615 \\qquad V_1 = 0{,}4615 \\times 35 = 16{,}15 \\qquad 18{,}46 - \\frac{16{,}15}{1{,}03} = 2{,}78",
+        "result": "0,4615 action par call ; 16,15 € ; call à 2,78 €."
+      },
+      "assumptions": [
+        "Deux issues seulement, une seule période.",
+        "Achat et vente d'une fraction d'action possibles."
+      ],
+      "pitfall": "La probabilité réelle de hausse n'intervient nulle part : deux investisseurs en désaccord sur l'action s'accordent sur le prix du call.",
+      "variants": [
+        {
+          "label": "Portefeuille couvert",
+          "latex": "V_1 = hS_1^u - c_1^u = hS_1^d - c_1^d"
+        },
+        {
+          "label": "Au départ",
+          "latex": "V_0 = hS_0 - c_0 = \\frac{V_1}{1 + r}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-binom",
       "name": "Modèle binomial à 1 période (Probabilité risque-neutre)",
       "tag": "Valorisation d'options",
       "summary": "Valorise une option comme l'espérance actualisée au taux sans risque de ses payoffs sous probabilité risque-neutre π.",
-      "latex": "\\pi = \\frac{1 + r - d}{u - d} \\qquad;\\qquad c_0 = \\frac{\\pi \\, c^+ + (1 - \\pi) \\, c^-}{1 + r}",
+      "latex": "\\pi = \\frac{1 + r - d}{u - d} \\qquad c_0 = \\frac{\\pi \\, c^+ + (1 - \\pi) \\, c^-}{1 + r}",
       "vars": [
         {
           "sym": "u, d",
@@ -304,16 +1727,77 @@
         {
           "sym": "c^+, c^-",
           "desc": "Payoffs du Call à l'échéance en cas de hausse ou baisse"
+        },
+        {
+          "sym": "p^+, p^-",
+          "desc": "Valeurs du put en hausse, en baisse"
         }
       ],
       "example": {
-        "given": "S0 = 100 €, u = 1,20, d = 0,85, r = 5 %, X = 105 € (c+ = 15 €, c− = 0 €).",
-        "calcLatex": "\\pi = \\frac{1{,}05 - 0{,}85}{1{,}20 - 0{,}85} = 0{,}5714 \\implies c_0 = \\frac{0{,}5714 \\times 15}{1{,}05} = 8{,}16\\text{ €}",
+        "given": "S0 = 100 €, u = 1,20, d = 0,85, r = 5 %, X = 105 € (c+ = 15 €, c− = 0 €). Prix du call ?",
+        "calcLatex": "\\pi = \\frac{1{,}05 - 0{,}85}{1{,}20 - 0{,}85} = 0{,}5714 \\qquad c_0 = \\frac{0{,}5714 \\times 15}{1{,}05} = 8{,}16\\text{ €}",
         "result": "Valeur du Call c0 = 8,16 €."
       },
       "qcmIds": [
         "cfa-t08-q3"
-      ]
+      ],
+      "group": "r79",
+      "variants": [
+        {
+          "label": "Facteurs de hausse et de baisse",
+          "latex": "u = \\frac{S_1^u}{S_0} \\qquad d = \\frac{S_1^d}{S_0}"
+        },
+        {
+          "label": "Put",
+          "latex": "p_0 = \\frac{\\pi\\,p^+ + (1 - \\pi)\\,p^-}{1 + r}"
+        },
+        {
+          "label": "Condition d'absence d'arbitrage",
+          "latex": "d < 1 + r < u"
+        }
+      ],
+      "assumptions": [
+        "Une période ; r est le taux de cette période."
+      ],
+      "pitfall": "π n'est pas la probabilité que l'action monte vraiment : c'est celle qui ferait rapporter à l'action le taux sans risque."
+    },
+    {
+      "id": "cfa-fm-dvputbin",
+      "group": "r79",
+      "name": "Prix d'un put dans le modèle binomial",
+      "tag": "Binomial",
+      "summary": "Même méthode que pour le call, mais le ratio est négatif : on achète l'action pour couvrir un put acheté.",
+      "latex": "h = \\frac{p_1^u - p_1^d}{S_1^u - S_1^d} \\qquad p_0 = \\frac{V_1}{1 + r} - |h|S_0",
+      "vars": [
+        {
+          "sym": "p_1^u, p_1^d",
+          "desc": "Valeur du put en hausse, en baisse"
+        },
+        {
+          "sym": "V_1",
+          "desc": "Valeur finale du portefeuille : |h| actions et un put"
+        }
+      ],
+      "example": {
+        "given": "Action à 40 €, qui vaudra 48 € ou 35 €. Put de prix d'exercice 42 €, taux de 3 %. Ratio de couverture et prix du put ? Contrôle avec la parité, le call valant 2,778 €.",
+        "calcLatex": "h = \\frac{0 - 7}{13} = -0{,}5385 \\qquad \\frac{25{,}85}{1{,}03} - 21{,}54 = 3{,}55 \\qquad 2{,}778 - 40 + \\frac{42}{1{,}03} = 3{,}55",
+        "result": "−0,5385 ; put à 3,55 €, confirmé par la parité."
+      },
+      "assumptions": [
+        "Deux issues seulement, une seule période."
+      ],
+      "pitfall": "Les ratios du call et du put de même prix d'exercice diffèrent toujours de 1 : 0,4615 − (−0,5385) = 1.",
+      "variants": [
+        {
+          "label": "Portefeuille couvert",
+          "latex": "V_1 = |h|S_1^u + p_1^u = |h|S_1^d + p_1^d"
+        },
+        {
+          "label": "Lien entre les ratios",
+          "latex": "h_{\\text{call}} - h_{\\text{put}} = 1"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 908,
