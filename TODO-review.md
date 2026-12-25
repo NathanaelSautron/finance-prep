@@ -171,6 +171,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée au formulaire seulement, et exemples réécrits non recomparés. Variantes, conditions et pièges relus, pour la plupart sans calcul.
 - **Retouches finales** de texte sur 4 fiches (`pmbetap`, `pmfx`, `pmopt`, `pmir`) : non relues par le vérificateur.
 
+### 4.21 Formules CFA T8 (25/12/2026)
+- **`cfa-fm-dvfxval`** : la formule du formulaire n'est pas entièrement actualisée ; la fiche donne les deux versions. Écriture attendue à l'examen à confirmer.
+- **Niveau** : la valorisation chiffrée d'un swap en cours de vie (`dvswapval`, `dvswapbond`) relève peut-être du niveau 2 ; `dvbase` et `dvnot` complètent le formulaire. À confirmer sur la liste officielle.
+- **Livre non accessible** : originalité comparée au formulaire seulement, exemples réécrits non recomparés.
+- **Retouches finales** de libellés sur 3 fiches (`dvfwdval`, `dvswapval`, `dvlever`) : non relues par le vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
