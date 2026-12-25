@@ -25,6 +25,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **controleur-originalite** : premier passage non validé (12 reprises graves, une vingtaine de moyennes). Les 12 graves et la plupart des moyennes ont été réécrites. Second passage : 1 grave et 4 moyennes restantes, corrigées ensuite comme demandé, sans troisième passage. La partie anglaise des fiches n'a pas été comparée en détail.
 - **Écarts assumés avec les fiches** : s² est sans biais, mais pas s ; 2y1y se lit « départ, puis durée » ; sous le modèle lognormal, exp(ln S₀ + (μ − σ²/2)T) est la médiane, pas la moyenne ; Cholesky est une factorisation, pas une copule ; le nombre de covariances croît comme le carré de n.
 - **Technique** : `shared/js/synthesis-engine.js`, `shared/css/synthesis.css` ; champ `group` (chapitre) sur les cartes, calculs, formules et flashcards ; clé `synthRead` ajoutée dans `fp_cfa_v1` sans toucher au reste ; `npm run check` contrôle les données CFA et ouvre chaque page de T2.
+- **Filtres des flashcards** (25/12/2026, branche `claude/project-thread-na9iqj`, non fusionnée) : quatre filtres, À revoir, Chiffres & formules, Par topic (menu déroulant avec le nombre de cartes), Toutes. Le filtre Ethics (T1) est retiré, ses cartes sont dans le menu. « À revoir » vide affiche un message au lieu d'ouvrir un autre paquet. Moteur commun : options `menu` (paquet) et `reviewFallback`, utilisées par CFA seulement ; quant est inchangé.
 - **Prochaine étape** : relecture par l'utilisateur, puis un autre topic au choix.
 
 ## État des modules
@@ -308,3 +309,4 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **20/12/2026, phase 1** : configuration Claude Code (CLAUDE.md, 3 skills, 5 agents, 5 hooks testés, `.mcp.json`) ; section `quant/`, moteurs cours, labo et Python ; module M3 ; schéma et `npm run check` ; vérification indépendante 34/34 et 12 précisions d'hypothèses.
 - **Phase 0** : audit et rapport de cadrage ; branche `archive-frm`.
 - 25/12/2026 : refonte CFA T2 (synthèses en pages entières, cartes mentales, flashcards, calculs, formules), branche `cfa-quant-syntheses`.
+- 25/12/2026 : filtres des flashcards CFA réduits à quatre, avec menu déroulant par topic ; testés à 1280 et 390 px, en clair et en sombre.

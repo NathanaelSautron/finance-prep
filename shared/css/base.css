@@ -451,6 +451,10 @@ button:disabled { cursor: default; }
   border-color: var(--primary);
 }
 .fp-select-full, .fp-input-full, .fp-textarea-full { width: 100%; }
+/* Filtre de flashcards sous forme de menu déroulant, au gabarit des boutons voisins */
+.fc-deck-menu { padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; text-overflow: ellipsis; }
+.fc-deck-menu:not(.is-active) { width: 9.5em; }
+.fc-deck-menu.is-active { background: color-mix(in srgb, var(--primary) 14%, var(--bg)); border-color: var(--primary); }
 
 /* Tables */
 .fp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
