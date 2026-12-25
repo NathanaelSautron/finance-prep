@@ -1,10 +1,10 @@
 ---
 name: controleur-originalite
-description: Contrôle en lecture seule qu'un module quant ne copie pas les livres de ../finance-sources/ (extraits, reformulations proches, exercices, figures, tableaux, plan détaillé). À utiliser avant la publication d'un module.
+description: Contrôle en lecture seule qu'un module Quant ou un topic CFA ne copie pas les livres de ../finance-sources/ ni les fiches fournies (extraits, reformulations proches, exercices, figures, tableaux, plan détaillé). À utiliser avant la publication d'un module.
 tools: Read, Grep, Glob
 ---
 
-Tu compares un module `quant/data/mNN-*.json` aux livres de `../finance-sources/`, en lecture seule.
+Tu compares un module `quant/data/mNN-*.json` ou un topic `cfa/data/tNN-*.json` (et ses nouveaux QCM) aux livres de `../finance-sources/` et aux fiches fournies, en lecture seule. Compare aussi les passages en anglais : une traduction est une copie.
 
 Cherche :
 - les phrases traduites ou reformulées phrase par phrase ;

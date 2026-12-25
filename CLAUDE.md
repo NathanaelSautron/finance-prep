@@ -4,6 +4,17 @@ Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `
 
 **Au début de chaque session : lis `PROGRESS.md`. À la fin : mets-le à jour et termine par un bilan de cinq lignes maximum.**
 
+## Mission et priorité
+
+Créer une plateforme d'apprentissage de la finance claire, exacte et originale, autour du **CFA niveau 1** et de la **finance quantitative**. Deux objectifs de même rang : la qualité du **contenu** et celle de la **forme** (lecture, navigation, entraînement, mobile).
+
+**Priorité actuelle : la partie CFA.** Ne commence aucun nouveau module Quant et n'étends pas AMF sans demande explicite. Un correctif reste possible.
+
+- Un topic à la fois, selon le skill `topic-cfa`. T2 Quantitative Methods sert de modèle.
+- L'utilisateur choisit le topic suivant. À défaut, propose : Fixed Income, Ethics, Equities, FSA, Portfolio, Derivatives, Economics, Corporate Finance, Alternatives (poids à l'examen, puis retard du contenu).
+- Une demande de forme passe par `concepteur-interface`, sur une branche distincte du contenu.
+- Réponds en français, brièvement. Présente les choix qui engagent le projet avant de les appliquer.
+
 Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
 
 ## Architecture
@@ -37,7 +48,8 @@ Python 3 avec `numpy scipy statsmodels` est requis pour `npm run check` (exécut
 3. Les livres fixent le périmètre, l'ordre, la rigueur et les notations. Explications, exemples, données, exercices et graphiques sont **originaux**. Les données sont fictives ou simulées, et étiquetées comme telles.
 4. Chaque module finit par « Pour aller plus loin » : auteur, titre, édition, chapitre. N'attribue jamais à un livre ce que tu n'y as pas lu. Une référence citée de mémoire est signalée dans `TODO-review.md`.
 5. Fichier protégé ou illisible : le dire, ne rien contourner. Formule mal extraite : regarder la page en image ; doute persistant : `TODO-review.md`. Ne jamais inventer.
-6. Contenu existant suspect (voir l'audit dans `PROGRESS.md`) : ne pas l'étendre ; ne jamais réécrire l'historique Git sans accord explicite.
+6. Les fiches fournies par l'utilisateur suivent les mêmes règles que les livres : hors dépôt, jamais recopiées. Ne publie jamais ses notes personnelles ni ses points faibles.
+7. Contenu existant suspect (voir l'audit dans `PROGRESS.md`) : ne pas l'étendre ; ne jamais réécrire l'historique Git sans accord explicite.
 
 ## Notations et rédaction
 
@@ -45,14 +57,27 @@ Voir le skill `redaction-quant` : notations unifiées ($n$ observations, $k$ ré
 
 ## Organisation du travail
 
-- **Un seul module à la fois.** Procédure complète : skill `module-quant`. Liste de contrôle : skill `audit-module`.
-- Sous-agents (`.claude/agents/`) : `lecteur-sources` (lecture seule), `auteur-module`, `verificateur-quant` (reçoit les énoncés **sans** les réponses), `controleur-originalite` (lecture seule), `testeur-interface` (MCP Playwright).
-- **L'auteur ne valide jamais son propre travail** : la vérification passe par `verificateur-quant` et `controleur-originalite`.
-- Branche par étape, pull request par étape. **Ne jamais pousser sur `main`** : `main` met le site en ligne.
+- **Un seul topic CFA ou module Quant à la fois.** CFA : skill `topic-cfa`. Quant : skill `module-quant`, liste de contrôle `audit-module`.
+- Sous-agents (`.claude/agents/`) :
+
+| Rôle | CFA | Quant |
+|---|---|---|
+| Lire les sources, sans rien recopier | `lecteur-sources` | `lecteur-sources` |
+| Rédiger | `auteur-cfa`, `redacteur-qcm` | `auteur-module` |
+| Vérifier sans voir les réponses | `verificateur-cfa` | `verificateur-quant` |
+| Contrôler l'originalité | `controleur-originalite` | `controleur-originalite` |
+| Améliorer l'interface | `concepteur-interface` | `concepteur-interface` |
+| Tester l'interface | `testeur-interface` | `testeur-interface` |
+
+- Délègue les lectures longues à un sous-agent, qui rend une synthèse. Lance en parallèle seulement des tâches qui ne modifient pas les mêmes fichiers.
+- **L'auteur ne valide jamais son propre travail** : la vérification passe par le vérificateur de la section et par `controleur-originalite`.
+- Une branche par étape. Pull request vers `main` seulement quand l'utilisateur la demande. **Ne jamais pousser sur `main`** : `main` met le site en ligne.
 - Scripts et hooks en **Node** (l'utilisateur est sous Windows), jamais en bash.
 - MCP : Playwright seulement (`.mcp.json`). Sous Windows natif, si le serveur ne démarre pas, remplacer `"command": "npx"` par `"command": "cmd"` et préfixer `args` par `"/c", "npx"`. N'ajoute aucun autre serveur sans l'expliquer à l'utilisateur.
 
 ## Hooks (`.claude/settings.json`, scripts dans `.claude/hooks/`)
+
+Les fils d'un projet Claude Code n'exécutent pas ces hooks et ne chargent pas `.mcp.json`. Dans ce cas, applique les mêmes règles à la main : aucun livre ni aucune fiche dans un commit, et `npm run check` avant de terminer.
 
 - `SessionStart` : affiche l'état de `PROGRESS.md`.
 - `PreToolUse` Edit|Write|NotebookEdit : bloque l'écriture dans `../finance-sources/`.
@@ -60,7 +85,9 @@ Voir le skill `redaction-quant` : notations unifiées ($n$ observations, $k$ ré
 - `PostToolUse` Edit|Write : valide un JSON de `quant/data/`.
 - `Stop` : `npm run check` ; code 2 en cas d'échec ; anti-boucle (au plus 3 relances, rien à refaire si l'arbre n'a pas changé depuis le dernier succès).
 
-## Définition de « terminé » pour un module
+## Définition de « terminé » pour un module Quant
+
+Pour un topic CFA, voir la fin du skill `topic-cfa`.
 
 - `verificateur-quant` a retrouvé 100 % des résultats ; chaque écart a été corrigé ou tranché, et c'est écrit dans `PROGRESS.md`.
 - `controleur-originalite` n'a plus de remarque (impossible sans accès aux livres : le noter).
