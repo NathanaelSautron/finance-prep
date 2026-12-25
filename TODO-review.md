@@ -177,6 +177,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée au formulaire seulement, exemples réécrits non recomparés.
 - **Retouches finales** de libellés sur 3 fiches (`dvfwdval`, `dvswapval`, `dvlever`) : non relues par le vérificateur.
 
+### 4.22 Formules CFA T9 (25/12/2026)
+- **`cfa-fm-hffee`** : l'exemple d'origine (100 M€, +20 %, « 2 et 20 ») partageait ses chiffres avec un exemple du formulaire ; il est remplacé. La question liée `cfa-t09-q1` n'a pas été touchée ni comparée.
+- **Niveau** : le coût d'un financement privilégié (`alpref`) dépasse peut-être le niveau 1.
+- **Retouches finales** de libellés sur 4 fiches (`alcfwd`, `alcatch`, `almoic`, `alwfall`) : non relues par le vérificateur.
+- **Hors formulaire** : `albase`, `alroll` et `alexpo` complètent le programme. Le rendement de renouvellement est rapporté ici au prix du contrat proche ; d'autres sources divisent par le contrat suivant.
+- **Livre non accessible** : originalité comparée au formulaire seulement.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

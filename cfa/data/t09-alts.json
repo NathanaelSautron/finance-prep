@@ -192,13 +192,256 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r80",
+      "title": "Caractéristiques, méthodes et structures"
+    },
+    {
+      "id": "r81",
+      "title": "Performance et rendements"
+    },
+    {
+      "id": "r82",
+      "title": "Capital-investissement et dette privée"
+    },
+    {
+      "id": "r83",
+      "title": "Immobilier et infrastructures"
+    },
+    {
+      "id": "r84",
+      "title": "Ressources naturelles"
+    },
+    {
+      "id": "r85",
+      "title": "Hedge funds"
+    }
+  ],
   "formulas": [
+    {
+      "id": "cfa-fm-albase",
+      "group": "r80",
+      "name": "Assiette des frais de gestion (management fee)",
+      "tag": "Frais",
+      "summary": "Le même taux coûte plus ou moins cher selon ce qu'il frappe.",
+      "latex": "\\text{Frais} = r_m \\times \\text{Assiette}",
+      "vars": [
+        {
+          "sym": "r_m",
+          "desc": "Taux annuel de frais de gestion"
+        },
+        {
+          "sym": "\\text{Assiette}",
+          "desc": "Capital engagé, capital investi ou actifs gérés, selon le contrat"
+        }
+      ],
+      "example": {
+        "given": "Fonds de capital-investissement : 60 M€ engagés, 35 M€ déjà investis, frais de 1,5 % par an. Frais annuels sur le capital engagé ? Sur le capital investi ?",
+        "calcLatex": "1{,}5\\% \\times 60 = 0{,}90 \\qquad 1{,}5\\% \\times 35 = 0{,}525",
+        "result": "0,90 M€ contre 0,525 M€."
+      },
+      "assumptions": [
+        "Assiette fixée par le contrat du fonds (limited partnership agreement)."
+      ],
+      "pitfall": "Un fonds de capital-investissement facture souvent sur le capital engagé, même non appelé ; un hedge fund, sur les actifs gérés.",
+      "variants": [
+        {
+          "label": "Capital engagé (committed capital)",
+          "latex": "r_m \\times \\text{Capital promis}"
+        },
+        {
+          "label": "Capital investi (invested capital)",
+          "latex": "r_m \\times \\text{Capital appelé et placé}"
+        },
+        {
+          "label": "Actifs gérés (assets under management)",
+          "latex": "r_m \\times \\text{Valeur du fonds}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alhard",
+      "group": "r80",
+      "name": "Seuil de rendement strict (hard hurdle rate)",
+      "tag": "Frais",
+      "summary": "Le gérant ne touche sa part que sur ce qui dépasse le seuil.",
+      "latex": "r_{GP} = \\max[0,\\ p\\,(r - r_h)]",
+      "vars": [
+        {
+          "sym": "r_{GP}",
+          "desc": "Part du gérant (general partner), en points de rendement"
+        },
+        {
+          "sym": "p",
+          "desc": "Commission de performance"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement du fonds, avant cette commission"
+        },
+        {
+          "sym": "r_h",
+          "desc": "Seuil de rendement (hurdle rate)"
+        }
+      ],
+      "example": {
+        "given": "Fonds à +12 %, seuil strict de 5 %, commission de performance de 15 %. Part du gérant ? Et de l'investisseur ? Que donnerait un seuil souple avec rattrapage complet ?",
+        "calcLatex": "15\\% \\times (12 - 5) = 1{,}05\\% \\qquad 12 - 1{,}05 = 10{,}95\\% \\qquad 15\\% \\times 12 = 1{,}80\\%",
+        "result": "1,05 % pour le gérant et 10,95 % pour l'investisseur ; 1,80 % pour le gérant avec un seuil souple."
+      },
+      "assumptions": [
+        "Rendement déjà net des frais de gestion."
+      ],
+      "pitfall": "Le seuil strict protège l'investisseur pour toujours ; le seuil souple (soft hurdle) ne fait que retarder la commission.",
+      "variants": [
+        {
+          "label": "Seuil souple, une fois le rattrapage terminé",
+          "latex": "r_{GP} = p \\times r"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alcatch",
+      "group": "r80",
+      "name": "Clause de rattrapage (catch-up clause)",
+      "tag": "Frais",
+      "summary": "Au-delà du seuil, le gérant prend tout jusqu'à revenir à sa part sur le profit entier.",
+      "latex": "r_{GP} = r_{cu} + p\\,(r - r_h - r_{cu})",
+      "vars": [
+        {
+          "sym": "r_{cu}",
+          "desc": "Rendement de rattrapage du gérant"
+        },
+        {
+          "sym": "r_h",
+          "desc": "Seuil de rendement souple (soft hurdle)"
+        },
+        {
+          "sym": "p",
+          "desc": "Commission de performance (carried interest)"
+        }
+      ],
+      "example": {
+        "given": "Seuil de 6 %, commission de 20 %, rattrapage complet. Rendement de rattrapage ? Part du gérant si le fonds fait 14 %, puis s'il ne fait que 7 % ?",
+        "calcLatex": "\\frac{6 \\times 0{,}2}{0{,}8} = 1{,}5\\% \\qquad 1{,}5 + 0{,}2 \\times (14 - 6 - 1{,}5) = 2{,}8\\% \\qquad 7 - 6 = 1{,}0\\%",
+        "result": "1,5 % ; 2,8 %, soit 20 % de 14 % ; 1,0 % seulement si le fonds fait 7 %."
+      },
+      "assumptions": [
+        "Rattrapage à 100 % au profit du gérant.",
+        "Formule valable si r dépasse le seuil plus le rattrapage."
+      ],
+      "pitfall": "Entre 6 % et 7,5 %, le rattrapage n'est pas terminé : le gérant prend tout ce qui dépasse le seuil, pas plus. À 7 %, la formule principale donnerait 1,4 %, à tort : prends alors le minimum.",
+      "variants": [
+        {
+          "label": "Rattrapage complet",
+          "latex": "r_{cu} = \\frac{p\\,r_h}{1 - p}"
+        },
+        {
+          "label": "Au-dessus du seuil, cas général",
+          "latex": "r_{GP} = \\min(r - r_h,\\ p\\,r)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alwfall",
+      "group": "r80",
+      "name": "Répartition des sommes entre investisseurs et gérant (distribution waterfall)",
+      "tag": "Répartition",
+      "summary": "Quatre étages, remplis dans l'ordre : capital, rendement prioritaire, rattrapage, partage.",
+      "latex": "\\text{Part du gérant} = \\text{Rattrapage} + p \\times \\text{Reste}",
+      "vars": [
+        {
+          "sym": "\\text{Rattrapage}",
+          "desc": "Somme versée au seul gérant après le rendement prioritaire (preferred return)"
+        },
+        {
+          "sym": "\\text{Reste}",
+          "desc": "Profit encore à partager"
+        },
+        {
+          "sym": "p",
+          "desc": "Part du gérant (carried interest)"
+        }
+      ],
+      "example": {
+        "given": "80 M€ investis, 110 M€ encaissés trois ans plus tard. Rendement prioritaire de 7 % par an composé, rattrapage complet, partage 80/20. Montant de chaque étage ? Total pour le gérant ?",
+        "calcLatex": "80 \\times (1{,}07^3 - 1) = 18{,}0 \\qquad \\frac{18{,}0 \\times 0{,}2}{0{,}8} = 4{,}5 \\qquad 30 - 18{,}0 - 4{,}5 = 7{,}5 \\qquad 4{,}5 + 0{,}2 \\times 7{,}5 = 6{,}0",
+        "result": "80 M€, 18,0 M€, 4,5 M€, puis 7,5 M€ à partager. Le gérant reçoit 6,0 M€, soit 20 % du profit."
+      },
+      "assumptions": [
+        "Un seul versement, à la sortie.",
+        "Profit suffisant pour terminer le rattrapage.",
+        "Frais de gestion déjà payés."
+      ],
+      "pitfall": "Contrôle rapide : avec un rattrapage complet et assez de profit, le gérant finit à p fois le profit total.",
+      "variants": [
+        {
+          "label": "Rattrapage complet",
+          "latex": "\\frac{\\text{Rendement prioritaire} \\times p}{1 - p}"
+        },
+        {
+          "label": "Seuil strict, sans rattrapage : part du gérant",
+          "latex": "p \\times \\max(0,\\ \\text{Profit} - \\text{Prioritaire})"
+        },
+        {
+          "label": "Part des investisseurs (limited partners)",
+          "latex": "\\text{Capital} + \\text{Prioritaire} + (1 - p) \\times \\text{Reste}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-aldeal",
+      "group": "r80",
+      "name": "Calcul par opération ou sur tout le fonds, et restitution (clawback)",
+      "tag": "Répartition",
+      "summary": "Payer le gérant opération par opération peut le rémunérer pour des gains que le fonds n'a pas gardés.",
+      "latex": "\\text{Restitution} = \\text{Déjà versé} - p \\times \\max(0,\\ \\text{Profit total})",
+      "vars": [
+        {
+          "sym": "\\text{Déjà versé}",
+          "desc": "Commissions reçues par le gérant"
+        },
+        {
+          "sym": "p",
+          "desc": "Part du gérant (carried interest)"
+        },
+        {
+          "sym": "\\text{Profit total}",
+          "desc": "Gains moins pertes sur l'ensemble du fonds"
+        }
+      ],
+      "example": {
+        "given": "Trois investissements vendus l'un après l'autre : +25, +9, puis −14 M€. Part du gérant de 20 %, sans seuil. Commission calculée par opération ? Sur le fonds entier ? Somme à rendre si une clause de restitution existe ?",
+        "calcLatex": "0{,}2 \\times (25 + 9) = 6{,}8 \\qquad 0{,}2 \\times (25 + 9 - 14) = 4{,}0 \\qquad 6{,}8 - 4{,}0 = 2{,}8",
+        "result": "6,8 M€ contre 4,0 M€ ; 2,8 M€ à rendre."
+      },
+      "assumptions": [
+        "Restitution seulement si le contrat la prévoit et si le montant est positif."
+      ],
+      "pitfall": "Le calcul par opération (deal-by-deal, américain) favorise le gérant ; le calcul sur le fonds entier (whole-of-fund, européen) favorise les investisseurs.",
+      "variants": [
+        {
+          "label": "Par opération, sans compensation",
+          "latex": "p \\times \\sum \\max(0,\\ \\text{Gain}_j)"
+        },
+        {
+          "label": "Sur le fonds entier",
+          "latex": "p \\times \\max\\!\\left(0,\\ \\sum \\text{Gain}_j\\right)"
+        }
+      ],
+      "qcmIds": []
+    },
     {
       "id": "cfa-fm-hffee",
       "name": "Frais Hedge Fund « 2 and 20 » (net de management fee)",
       "tag": "Frais & Waterfalls",
       "summary": "Calcule les frais de gestion, la commission de performance et le rendement net pour l'investisseur.",
-      "latex": "\\text{Mgmt Fee} = m \\cdot V_{\\text{fin}} \\quad;\\quad \\text{Perf Fee} = p \\cdot \\max\\!\\left(0,\\; V_{\\text{fin}} - V_{\\text{début}} - \\text{Mgmt Fee}\\right)",
+      "latex": "\\text{Mgmt Fee} = m \\cdot V_{\\text{fin}} \\qquad \\text{Perf Fee} = p \\cdot \\max\\!\\left(0,\\; V_{\\text{fin}} - V_{\\text{début}} - \\text{Mgmt Fee}\\right)",
       "vars": [
         {
           "sym": "m",
@@ -211,16 +454,364 @@
         {
           "sym": "V_{\\text{début}}, V_{\\text{fin}}",
           "desc": "Actifs en début de période et en fin de période avant frais"
+        },
+        {
+          "sym": "R_{GP}",
+          "desc": "Total des frais versés au gérant"
+        },
+        {
+          "sym": "P_0, P_1",
+          "desc": "Mêmes actifs de début et de fin, dans les variantes"
+        },
+        {
+          "sym": "r_m",
+          "desc": "Taux de frais de gestion, dans les variantes"
         }
       ],
       "example": {
-        "given": "Début = 100 M€, Fin brut = 120 M€ (+20 %), frais 2 % sur fin + 20 % net de frais de gestion.",
-        "calcLatex": "\\text{Mgmt} = 2{,}40\\text{ M€} \\;;\\; \\text{Perf} = 20\\%(17{,}60) = 3{,}52\\text{ M€} \\implies V_{\\text{net}} = 114{,}08\\text{ M€}",
-        "result": "Rendement net investisseur = +14,08 %."
+        "given": "Un fonds passe de 65 à 74 M€ avant frais. Frais de gestion de 2 % sur l'actif final, commission de 20 % sur le gain net de ces frais. Frais de gestion, commission et rendement net de l'investisseur ?",
+        "calcLatex": "2\\% \\times 74 = 1{,}48 \\qquad 20\\% \\times (74 - 65 - 1{,}48) = 1{,}504 \\qquad \\frac{74 - 65 - 2{,}984}{65} = 9{,}26\\%",
+        "result": "1,48 M€, 1,504 M€ ; rendement net de 9,26 %."
       },
       "qcmIds": [
         "cfa-t09-q1"
-      ]
+      ],
+      "group": "r81",
+      "variants": [
+        {
+          "label": "Commissions calculées séparément",
+          "latex": "R_{GP} = P_1 r_m + p\\,\\max(0,\\ P_1 - P_0)"
+        },
+        {
+          "label": "Commission nette des frais de gestion",
+          "latex": "R_{GP} = P_1 r_m + p\\,\\max[0,\\ P_1(1 - r_m) - P_0]"
+        },
+        {
+          "label": "Rendement de l'investisseur",
+          "latex": "r_i = \\frac{P_1 - P_0 - R_{GP}}{P_0}"
+        }
+      ],
+      "assumptions": [
+        "Frais de gestion prélevés sur l'actif de fin de période.",
+        "Ni seuil ni plus haut historique."
+      ],
+      "pitfall": "Lis bien l'énoncé : commission de performance calculée avant ou après les frais de gestion ? Et frais sur l'actif de début ou de fin ?"
+    },
+    {
+      "id": "cfa-fm-alhurdle",
+      "group": "r81",
+      "name": "Frais avec seuil strict, nets des frais de gestion",
+      "tag": "Frais",
+      "summary": "Le seuil relève la barre : on part du capital augmenté du rendement minimal.",
+      "latex": "R_{GP} = P_1 r_m + p\\,\\max[0,\\ P_1(1 - r_m) - P_0(1 + r_h)]",
+      "vars": [
+        {
+          "sym": "P_0, P_1",
+          "desc": "Actifs en début et en fin de période, avant frais"
+        },
+        {
+          "sym": "r_m",
+          "desc": "Commission de gestion (management fee)"
+        },
+        {
+          "sym": "p",
+          "desc": "Commission de performance (performance fee)"
+        },
+        {
+          "sym": "r_h",
+          "desc": "Seuil de rendement strict (hard hurdle)"
+        }
+      ],
+      "example": {
+        "given": "Fonds passé de 50 à 58 M€. Frais de gestion de 1,5 % sur l'actif final, commission de 20 % nette de ces frais, seuil strict de 4 %. Total des frais et rendement net de l'investisseur ?",
+        "calcLatex": "58 \\times 1{,}5\\% = 0{,}87 \\qquad 0{,}2 \\times (57{,}13 - 52) = 1{,}026 \\qquad \\frac{58 - 50 - 1{,}896}{50} = 12{,}2\\%",
+        "result": "1,896 M€ de frais ; 12,2 % net."
+      },
+      "assumptions": [
+        "Seuil appliqué à l'actif de début de période."
+      ],
+      "pitfall": "Le seuil s'applique au capital de départ, pas au capital final. Et la commission ne peut jamais être négative.",
+      "variants": [
+        {
+          "label": "Rendement de l'investisseur",
+          "latex": "r_i = \\frac{P_1 - P_0 - R_{GP}}{P_0}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alhwm",
+      "group": "r81",
+      "name": "Plus haut historique (high-water mark)",
+      "tag": "Frais",
+      "summary": "Pas de commission tant que l'investisseur n'a pas retrouvé son meilleur niveau.",
+      "latex": "R_{GP} = P_t r_m + p\\,\\max[0,\\ P_t(1 - r_m) - P_{HWM}]",
+      "vars": [
+        {
+          "sym": "P_t",
+          "desc": "Actifs en fin de période, avant frais"
+        },
+        {
+          "sym": "P_{HWM}",
+          "desc": "Meilleure valeur nette atteinte à une clôture passée"
+        },
+        {
+          "sym": "r_m",
+          "desc": "Commission de gestion"
+        },
+        {
+          "sym": "p",
+          "desc": "Commission de performance"
+        },
+        {
+          "sym": "P_{t-1}",
+          "desc": "Actifs en début de période, nets des frais passés"
+        },
+        {
+          "sym": "r_h",
+          "desc": "Seuil de rendement strict"
+        }
+      ],
+      "example": {
+        "given": "Un fonds a culminé à 62 M€ nets, puis est retombé à 55 M€ nets. Cette année, il finit à 66 M€ avant frais. Frais de gestion de 1,5 %, commission de 20 %. Total des frais et rendement net ?",
+        "calcLatex": "66 \\times 1{,}5\\% = 0{,}99 \\qquad 0{,}2 \\times (65{,}01 - 62) = 0{,}602 \\qquad \\frac{66 - 55 - 1{,}592}{55} = 17{,}1\\%",
+        "result": "1,592 M€ de frais ; 17,1 % net."
+      },
+      "assumptions": [
+        "Commission nette des frais de gestion.",
+        "Combinaison du repère et d'un seuil : variable selon le contrat."
+      ],
+      "pitfall": "Le rendement se calcule depuis 55 M€, la commission depuis 62 M€. Un nouvel entrant à 55 M€, lui, a son propre repère et paie davantage.",
+      "variants": [
+        {
+          "label": "Avec un seuil en plus",
+          "latex": "\\text{Repère} = \\max[P_{HWM},\\ P_{t-1}(1 + r_h)]"
+        },
+        {
+          "label": "Rendement de l'investisseur",
+          "latex": "r_i = \\frac{P_t - P_{t-1} - R_{GP}}{P_{t-1}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-aleither",
+      "group": "r81",
+      "name": "Frais au plus élevé des deux (either/or fee)",
+      "tag": "Frais",
+      "summary": "L'investisseur paie soit les frais de gestion, soit la commission de performance, jamais les deux.",
+      "latex": "\\text{Frais} = \\max(r_m \\times P_1,\\ p \\times \\text{Gain})",
+      "vars": [
+        {
+          "sym": "P_0, P_1",
+          "desc": "Actifs en début et en fin de période, avant frais"
+        },
+        {
+          "sym": "r_m",
+          "desc": "Commission de gestion (management fee)"
+        },
+        {
+          "sym": "p",
+          "desc": "Commission de performance (performance fee)"
+        },
+        {
+          "sym": "\\text{Gain}",
+          "desc": "Gain au-dessus du repère prévu au contrat"
+        }
+      ],
+      "example": {
+        "given": "Fonds de 240 M€ au départ ; contrat au plus élevé entre 1,2 % de l'actif final et 30 % du gain. Frais pour un gain de 6 M€ ? Pour un gain de 20 M€ ?",
+        "calcLatex": "\\max(1{,}2\\% \\times 246 ;\\ 1{,}80) = 2{,}95 \\qquad \\max(1{,}2\\% \\times 260 ;\\ 6{,}00) = 6{,}00",
+        "result": "2,95 M€, puis 6,00 M€."
+      },
+      "assumptions": [
+        "Gain mesuré avant frais, sur une seule année.",
+        "Aucune perte passée à rattraper."
+      ],
+      "pitfall": "Les années faibles, le gérant garde un revenu minimal. Vérifie si le contrat déduit ces frais minimaux des commissions futures.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alirr",
+      "group": "r81",
+      "name": "Taux de rendement interne d'un fonds (IRR)",
+      "tag": "Performance",
+      "summary": "Le taux qui annule la valeur actuelle de tous les flux, datés.",
+      "latex": "\\sum_{t=0}^{n} \\frac{CF_t}{(1 + TRI)^t} = 0",
+      "vars": [
+        {
+          "sym": "CF_t",
+          "desc": "Flux de l'investisseur : négatif pour un appel de fonds, positif pour un versement"
+        },
+        {
+          "sym": "TRI",
+          "desc": "Taux de rendement interne (internal rate of return)"
+        }
+      ],
+      "example": {
+        "given": "Un investisseur verse 40 M€ aujourd'hui et 10 M€ dans un an. Il reçoit 15 M€ dans deux ans et 52 M€ dans quatre ans. Taux de rendement interne ?",
+        "calcLatex": "-40 - \\frac{10}{1 + r} + \\frac{15}{(1 + r)^2} + \\frac{52}{(1 + r)^4} = 0 \\Rightarrow r = 9{,}2\\%",
+        "result": "Environ 9,2 % par an."
+      },
+      "assumptions": [
+        "Flux intermédiaires replacés au même taux."
+      ],
+      "pitfall": "Le gérant choisit la date des appels de fonds : les retarder gonfle le taux de rendement interne sans créer plus d'argent. Regarde aussi le multiple.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-almoic",
+      "group": "r81",
+      "name": "Multiple du capital investi (MOIC, money multiple)",
+      "tag": "Performance",
+      "summary": "Combien d'euros pour un euro investi, sans tenir compte du temps.",
+      "latex": "MOIC = \\frac{\\text{Valeur réalisée} + \\text{Valeur non réalisée}}{\\text{Capital investi}}",
+      "vars": [
+        {
+          "sym": "\\text{Valeur réalisée}",
+          "desc": "Sommes déjà encaissées"
+        },
+        {
+          "sym": "\\text{Valeur non réalisée}",
+          "desc": "Estimation de ce qui reste en portefeuille"
+        }
+      ],
+      "example": {
+        "given": "25 M€ investis en une fois ; 28 M€ déjà encaissés, 12 M€ encore en portefeuille. Multiple ? Rendement annuel si tout avait été reçu à la fin, au bout de 3 ans, puis de 7 ans ?",
+        "calcLatex": "\\frac{28 + 12}{25} = 1{,}60 \\qquad 1{,}60^{1/3} - 1 = 17{,}0\\% \\qquad 1{,}60^{1/7} - 1 = 6{,}9\\%",
+        "result": "1,60 fois ; 17,0 % par an sur 3 ans, mais 6,9 % sur 7 ans."
+      },
+      "assumptions": [
+        "Part non réalisée estimée par le gérant."
+      ],
+      "pitfall": "Un même multiple peut cacher deux performances très différentes : le temps n'y apparaît pas.",
+      "variants": [
+        {
+          "label": "Capital investi, si tout le reste du capital versé a été placé",
+          "latex": "\\text{Capital versé} - \\text{Frais cumulés}"
+        },
+        {
+          "label": "Rendement annuel équivalent, un seul flux final",
+          "latex": "MOIC^{1/n} - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-allev",
+      "group": "r81",
+      "name": "Rendement avec effet de levier (leveraged return)",
+      "tag": "Performance",
+      "summary": "Emprunter augmente le rendement tant que l'actif rapporte plus que la dette ne coûte.",
+      "latex": "r_L = r + \\frac{V_b}{V_c}\\,(r - r_b)",
+      "vars": [
+        {
+          "sym": "r",
+          "desc": "Rendement du portefeuille sans levier"
+        },
+        {
+          "sym": "V_b",
+          "desc": "Montant emprunté"
+        },
+        {
+          "sym": "V_c",
+          "desc": "Capital apporté"
+        },
+        {
+          "sym": "r_b",
+          "desc": "Coût de l'emprunt"
+        }
+      ],
+      "example": {
+        "given": "Un fonds affiche 11,6 %, avec 60 M€ apportés et 90 M€ empruntés à 5 %. Que rapportent vraiment ses actifs ? Et que deviendrait son rendement si les actifs ne rapportaient que 4 % ?",
+        "calcLatex": "\\frac{60 \\times 11{,}6\\% + 90 \\times 5\\%}{150} = 7{,}64\\% \\qquad 4 + 1{,}5 \\times (4 - 5) = 2{,}5\\%",
+        "result": "7,64 % pour les actifs ; 2,5 % avec levier dans le second cas."
+      },
+      "assumptions": [
+        "Emprunt investi dans les mêmes actifs."
+      ],
+      "pitfall": "Le levier est neutre quand r égale le coût de la dette. En dessous, il aggrave le résultat, même si l'actif gagne un peu.",
+      "variants": [
+        {
+          "label": "À partir des montants",
+          "latex": "r_L = \\frac{r(V_c + V_b) - V_b r_b}{V_c}"
+        },
+        {
+          "label": "Retrouver le rendement sans levier",
+          "latex": "r = \\frac{V_c r_L + V_b r_b}{V_c + V_b}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alpref",
+      "group": "r82",
+      "name": "Coût de remboursement d'un financement privilégié (preferred financing)",
+      "tag": "Dette privée",
+      "summary": "Rembourser tôt coûte le nominal, une prime et les dividendes accumulés.",
+      "latex": "\\text{Coût} = N \\times (1 + \\text{prime} + d \\times n)",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Montant levé"
+        },
+        {
+          "sym": "\\text{prime}",
+          "desc": "Prime de remboursement, en pourcentage du montant"
+        },
+        {
+          "sym": "d",
+          "desc": "Dividende annuel cumulé, sans composition"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre d'années"
+        }
+      ],
+      "example": {
+        "given": "Une entreprise lève 25 M€ d'actions privilégiées : dividende cumulé de 12 % par an, non versé, et prime de remboursement de 6 %. Coût total et taux annuel équivalent composé, si elle rembourse au bout d'un an ? Au bout de quatre ans ?",
+        "calcLatex": "25 \\times (1{,}06 + 0{,}12) = 29{,}5 \\Rightarrow 18\\% \\qquad 25 \\times (1{,}06 + 0{,}48) = 38{,}5 \\Rightarrow 1{,}54^{1/4} - 1 = 11{,}4\\%",
+        "result": "29,5 M€, soit 18 % ; 38,5 M€, soit 11,4 % par an."
+      },
+      "assumptions": [
+        "Dividendes payés en une fois, au remboursement."
+      ],
+      "pitfall": "Plus le remboursement est rapide, plus la prime pèse dans le taux annuel. Si les dividendes se composent, remplace d × n par (1 + d)ⁿ − 1.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alltv",
+      "group": "r83",
+      "name": "Ratio d'endettement immobilier (loan-to-value, LTV)",
+      "tag": "Immobilier",
+      "summary": "La part de la valeur des immeubles financée par la dette.",
+      "latex": "LTV = \\frac{\\text{Dette hypothécaire}}{\\text{Valeur des immeubles}}",
+      "vars": [
+        {
+          "sym": "LTV_{\\max}",
+          "desc": "Ratio maximal accepté par le prêteur"
+        }
+      ],
+      "example": {
+        "given": "Des immeubles de 85 M€ portent 47,6 M€ de dette ; le prêteur exige un ratio de 60 % au plus. Ratio actuel ? Si les immeubles perdent 15 %, quel ratio et quelle dette rembourser ?",
+        "calcLatex": "\\frac{47{,}6}{85} = 56\\% \\qquad \\frac{47{,}6}{72{,}25} = 65{,}9\\% \\qquad 47{,}6 - 0{,}60 \\times 72{,}25 = 4{,}25",
+        "result": "56 %, puis 65,9 % ; 4,25 M€ à rembourser."
+      },
+      "assumptions": [
+        "Remboursement sans vendre d'immeuble."
+      ],
+      "pitfall": "Si tu vends un immeuble pour rembourser, la valeur baisse aussi : il faudrait en vendre pour 10,6 M€, et non 4,25 M€.",
+      "variants": [
+        {
+          "label": "Remboursement nécessaire",
+          "latex": "\\text{Dette} - LTV_{\\max} \\times \\text{Valeur}"
+        },
+        {
+          "label": "Baisse de valeur supportable",
+          "latex": "1 - \\frac{LTV}{LTV_{\\max}}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-comm",
@@ -243,13 +834,189 @@
         }
       ],
       "example": {
-        "given": "Spot +4 %, marché en backwardation (roll yield +2 %), taux sans risque collatéral +3 %.",
+        "given": "Spot +4 %, marché en backwardation (roll yield +2 %), taux sans risque collatéral +3 %. Rendement total ?",
         "calcLatex": "R_{\\text{total}} \\approx 4\\% + 2\\% + 3\\% = +9\\%",
         "result": "Rendement total ≈ +9 %."
       },
       "qcmIds": [
         "cfa-t09-q2"
-      ]
+      ],
+      "group": "r84",
+      "assumptions": [
+        "Position entièrement garantie par du collatéral."
+      ],
+      "pitfall": "Une hausse du prix au comptant ne suffit pas : en contango, le renouvellement des contrats peut effacer le gain."
+    },
+    {
+      "id": "cfa-fm-alcfwd",
+      "group": "r84",
+      "name": "Prix à terme d'une matière première (convenience yield)",
+      "tag": "Matières premières",
+      "summary": "Financer et stocker renchérit le terme ; disposer du produit tout de suite a une valeur qui le réduit.",
+      "latex": "F_0(T) = S_0\\, e^{(r + c - i)T}",
+      "vars": [
+        {
+          "sym": "S_0",
+          "desc": "Prix au comptant"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux sans risque, continu"
+        },
+        {
+          "sym": "c",
+          "desc": "Coût de stockage, en taux annuel"
+        },
+        {
+          "sym": "i",
+          "desc": "Rendement de commodité (convenience yield)"
+        },
+        {
+          "sym": "T",
+          "desc": "Durée en années"
+        }
+      ],
+      "example": {
+        "given": "Pétrole à 72 € le baril. Taux de 4 %, stockage de 3 %, rendement de commodité de 9 % par an, en taux continus. Prix à terme à six mois ? Et si le marché cote 70 €, quel rendement de commodité cela suppose-t-il ?",
+        "calcLatex": "72 \\times e^{-0{,}02 \\times 0{,}5} = 71{,}28 \\qquad i = 0{,}07 - \\frac{\\ln(70/72)}{0{,}5} = 12{,}6\\%",
+        "result": "71,28 € ; 12,6 % par an."
+      },
+      "assumptions": [
+        "Marché sans arbitrage, stockage possible.",
+        "Relation en montants : tout à l'échéance, financement compris dans les coûts."
+      ],
+      "pitfall": "Quand les stocks sont bas, le rendement de commodité grimpe et le terme passe sous le comptant.",
+      "variants": [
+        {
+          "label": "En montants",
+          "latex": "\\text{Terme} = \\text{Comptant} + \\text{Coûts} - \\text{Avantages}"
+        },
+        {
+          "label": "Rendement de commodité implicite",
+          "latex": "i = r + c - \\frac{1}{T}\\ln\\frac{F_0(T)}{S_0}"
+        },
+        {
+          "label": "Terme sous le comptant (backwardation)",
+          "latex": "i > r + c"
+        },
+        {
+          "label": "Terme au-dessus du comptant (contango)",
+          "latex": "i < r + c"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alroll",
+      "group": "r84",
+      "name": "Rendement de renouvellement (roll yield)",
+      "tag": "Matières premières",
+      "summary": "Vendre le contrat qui expire pour racheter le suivant, plus cher ou moins cher.",
+      "latex": "R_{\\text{roll}} = \\frac{F_{\\text{proche}} - F_{\\text{suivant}}}{F_{\\text{proche}}}",
+      "vars": [
+        {
+          "sym": "F_{\\text{proche}}",
+          "desc": "Prix du contrat qui arrive à échéance, vendu"
+        },
+        {
+          "sym": "F_{\\text{suivant}}",
+          "desc": "Prix du contrat suivant, acheté"
+        }
+      ],
+      "example": {
+        "given": "Le contrat proche cote 88 €. Rendement de renouvellement si le suivant cote 85,36 € ? Et s'il cote 90,20 € ?",
+        "calcLatex": "\\frac{88 - 85{,}36}{88} = 3{,}0\\% \\qquad \\frac{88 - 90{,}20}{88} = -2{,}5\\%",
+        "result": "+3,0 % en backwardation ; −2,5 % en contango."
+      },
+      "assumptions": [
+        "Position acheteuse, renouvelée à montant égal."
+      ],
+      "pitfall": "Le gain n'apparaît pas le jour du renouvellement : il se forme quand le nouveau contrat converge vers le comptant.",
+      "variants": [
+        {
+          "label": "Backwardation, gain",
+          "latex": "F_{\\text{suivant}} < F_{\\text{proche}}"
+        },
+        {
+          "label": "Contango, perte",
+          "latex": "F_{\\text{suivant}} > F_{\\text{proche}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alexpo",
+      "group": "r85",
+      "name": "Exposition brute et exposition nette (gross, net exposure)",
+      "tag": "Hedge funds",
+      "summary": "La brute mesure le levier ; la nette, la dépendance au marché.",
+      "latex": "\\text{Nette} = \\frac{L - C}{K} \\qquad \\text{Brute} = \\frac{L + C}{K}",
+      "vars": [
+        {
+          "sym": "L",
+          "desc": "Positions acheteuses (long)"
+        },
+        {
+          "sym": "C",
+          "desc": "Positions vendeuses à découvert (short)"
+        },
+        {
+          "sym": "K",
+          "desc": "Capital du fonds"
+        }
+      ],
+      "example": {
+        "given": "Un fonds de 100 M€ détient 130 M€ d'actions et en vend 50 M€ à découvert. Exposition brute et nette ?",
+        "calcLatex": "\\frac{130 + 50}{100} = 180\\% \\qquad \\frac{130 - 50}{100} = 80\\%",
+        "result": "180 % brute, 80 % nette."
+      },
+      "assumptions": [
+        "Positions évaluées à leur valeur de marché."
+      ],
+      "pitfall": "Une exposition nette nulle n'annule pas le risque : les bêtas des deux côtés peuvent différer, et le choix des titres reste un pari.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-alfof",
+      "group": "r85",
+      "name": "Fonds de hedge funds : deux étages de frais (fund of funds)",
+      "tag": "Hedge funds",
+      "summary": "Les gérants des fonds détenus sont payés d'abord, puis celui du fonds de fonds.",
+      "latex": "r_i = \\frac{G - r_m A - p\\,\\max(0,\\ G)}{A}",
+      "vars": [
+        {
+          "sym": "G",
+          "desc": "Gain reçu des fonds détenus, déjà net de leurs frais"
+        },
+        {
+          "sym": "A",
+          "desc": "Actifs investis au départ"
+        },
+        {
+          "sym": "r_m, p",
+          "desc": "Frais de gestion et commission du fonds de fonds"
+        }
+      ],
+      "example": {
+        "given": "Un fonds de fonds place 30 M€ dans A (+11 % net), 30 M€ dans B (+4 % net) et 20 M€ dans C (−6 % net). Il prend 0,8 % des actifs de départ et 5 % du gain total, sans déduire l'un de l'autre. Rendement net de l'investisseur ?",
+        "calcLatex": "3{,}3 + 1{,}2 - 1{,}2 = 3{,}3 \\qquad 3{,}3 - 0{,}64 - 0{,}165 = 2{,}495 \\qquad \\frac{2{,}495}{80} = 3{,}12\\%",
+        "result": "3,12 %."
+      },
+      "assumptions": [
+        "Commissions calculées séparément, sur le gain total."
+      ],
+      "pitfall": "Les fonds A et B gardent leur commission même si C perd : l'investisseur paie sur les gains sans récupérer sur les pertes (netting risk).",
+      "variants": [
+        {
+          "label": "Commission nette des frais de gestion",
+          "latex": "p\\,\\max(0,\\ G - r_m A)"
+        },
+        {
+          "label": "Frais de gestion sur l'actif final",
+          "latex": "r_m\\,(A + G)"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 638,
