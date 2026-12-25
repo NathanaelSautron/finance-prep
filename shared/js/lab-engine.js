@@ -985,7 +985,160 @@ function labBsGamma(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma };
+/* ---------- Labo : Convergence Monte-Carlo et variables antithétiques ---------- */
+function labMcConvergence(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("mc-sig", "Volatilité σ (%)", 10, 50, 2, 20)}
+        ${slider("mc-seed", "Graine de simulation", 1, 20, 1, 7)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="mc-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> MC standard · <span class="qt-key" style="background:var(--chart-2)"></span> MC antithétique · <span class="qt-key" style="background:var(--muted)"></span> Black-Scholes exact</div>
+      </div>
+      <div class="qt-lab-plot" id="mc-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const S0 = 100, K = 100, r = 0.05, T = 1.0, N = 2000;
+  function update() {
+    const sig = get("mc-sig") / 100, seed = get("mc-seed");
+    el.querySelector("#mc-sig-out").textContent = `${fr(sig * 100, 0)} %`;
+    el.querySelector("#mc-seed-out").textContent = String(seed);
+    const exact = bsCall(S0, K, r, sig, T).price;
+    const disc = Math.exp(-r * T);
+    const drift = (r - 0.5 * sig * sig) * T;
+    const vol = sig * Math.sqrt(T);
+    // Générateur congruenciel déterministe + Box-Muller
+    let state = (seed * 2654435761) >>> 0;
+    const rand = () => { state = (1664525 * state + 1013904223) >>> 0; return (state + 0.5) / 4294967296; };
+    const randn = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+    let sumStd = 0, sumSqStd = 0, sumAnti = 0, sumSqAnti = 0;
+    const ptsStd = [], ptsAnti = [];
+    for (let i = 1; i <= N; i++) {
+      const z = randn();
+      const y1 = disc * Math.max(S0 * Math.exp(drift + vol * z) - K, 0);
+      const y2 = disc * Math.max(S0 * Math.exp(drift - vol * z) - K, 0);
+      const ya = 0.5 * (y1 + y2);
+      sumStd += y1; sumSqStd += y1 * y1;
+      sumAnti += ya; sumSqAnti += ya * ya;
+      if (i >= 50 && i % 25 === 0) {
+        ptsStd.push([i, sumStd / i]);
+        ptsAnti.push([i, sumAnti / i]);
+      }
+    }
+    const meanStd = sumStd / N, meanAnti = sumAnti / N;
+    const varStd = Math.max(sumSqStd / N - meanStd * meanStd, 1e-12);
+    const varAnti = Math.max(sumSqAnti / N - meanAnti * meanAnti, 1e-12);
+    const seStd = Math.sqrt(varStd / N), seAnti = Math.sqrt(varAnti / N);
+    const vrf = varStd / varAnti;
+    el.querySelector("#mc-plot").innerHTML = curveSvg({
+      series: [
+        { pts: ptsStd, color: "var(--chart-1)", width: 2.0 },
+        { pts: ptsAnti, color: "var(--chart-2)", width: 2.2 },
+        { pts: [[50, exact], [N, exact]], color: "var(--muted)", dash: true }
+      ],
+      xLabel: "nombre de tirages N", yLabel: "prix estimé du call (€)",
+      title: `Convergence Monte-Carlo (Black-Scholes = ${fr(exact)} €)`
+    });
+    el.querySelector("#mc-out").innerHTML = `
+      <div>Black-Scholes exact : <strong>${fr(exact)} €</strong></div>
+      <div>MC standard (N = ${N}) : <strong>${fr(meanStd)} €</strong> (erreur-type ±${fr(seStd, 3)} €)</div>
+      <div>MC antithétique (${N} paires) : <strong>${fr(meanAnti)} €</strong> (erreur-type ±${fr(seAnti, 3)} €, gain variance ×${fr(vrf, 1)})</div>
+      <div class="fp-muted">Les tirages antithétiques (Z et −Z) annulent une grande part des fluctuations linéaires du sous-jacent.</div>`;
+  }
+  ["mc-sig", "mc-seed"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Différences finies (schéma implicite et critère CFL) ---------- */
+function labFdStability(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("fd-nt", "Pas de temps Nt", 10, 200, 5, 40)}
+        ${slider("fd-m", "Pas d'espace M", 20, 80, 4, 40)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="fd-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> schéma implicite (Thomas) · <span class="qt-key" style="background:var(--chart-2)"></span> Black-Scholes exact</div>
+      </div>
+      <div class="qt-lab-plot" id="fd-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const K = 100, r = 0.05, sig = 0.20, T = 1.0;
+  function solveImplicit(Nt, M) {
+    const xMax = 1.2, dx = (2 * xMax) / M, dt = T / Nt;
+    const xs = Array.from({ length: M + 1 }, (_, j) => -xMax + j * dx);
+    const Ss = xs.map(x => K * Math.exp(x));
+    let V = Ss.map(s => Math.max(s - K, 0));
+    const sig2 = sig * sig;
+    const mu = r - 0.5 * sig2;
+    const a = -0.5 * dt * (sig2 / (dx * dx) - mu / dx);
+    const b = 1 + dt * (sig2 / (dx * dx) + r);
+    const c = -0.5 * dt * (sig2 / (dx * dx) + mu / dx);
+    const nInt = M - 1;
+    // Pré-factorisation de Thomas (matrice constante)
+    const cp = new Array(nInt), denom = new Array(nInt);
+    for (let i = 0; i < nInt; i++) {
+      const m = i === 0 ? b : b - a * cp[i - 1];
+      denom[i] = m;
+      cp[i] = i < nInt - 1 ? c / m : 0;
+    }
+    for (let step = 1; step <= Nt; step++) {
+      const tau = step * dt;
+      const vLow = 0;
+      const vHigh = Ss[M] - K * Math.exp(-r * tau);
+      const rhs = new Array(nInt);
+      for (let i = 0; i < nInt; i++) rhs[i] = V[i + 1];
+      rhs[0] -= a * vLow;
+      rhs[nInt - 1] -= c * vHigh;
+      const dp = new Array(nInt);
+      dp[0] = rhs[0] / denom[0];
+      for (let i = 1; i < nInt; i++) dp[i] = (rhs[i] - a * dp[i - 1]) / denom[i];
+      const next = new Array(M + 1);
+      next[0] = vLow; next[M] = vHigh;
+      next[M - 1] = dp[nInt - 1];
+      for (let i = nInt - 2; i >= 0; i--) next[i + 1] = dp[i] - cp[i] * next[i + 2];
+      V = next;
+    }
+    return { Ss, V, dx, dt };
+  }
+  function update() {
+    const Nt = get("fd-nt"), M = get("fd-m");
+    el.querySelector("#fd-nt-out").textContent = String(Nt);
+    el.querySelector("#fd-m-out").textContent = String(M);
+    const { Ss, V, dx, dt } = solveImplicit(Nt, M);
+    const cfl = (sig * sig * dt) / (dx * dx);
+    const ptsFd = [], ptsBs = [];
+    let maxErr = 0, atmFd = 0, atmBs = bsCall(K, K, r, sig, T).price;
+    for (let j = 0; j <= M; j++) {
+      const s = Ss[j];
+      if (s >= 65 && s <= 140) {
+        const bs = bsCall(s, K, r, sig, T).price;
+        ptsFd.push([s, V[j]]);
+        ptsBs.push([s, bs]);
+        maxErr = Math.max(maxErr, Math.abs(V[j] - bs));
+      }
+      if (Math.abs(s - K) < 1e-6) atmFd = V[j];
+    }
+    el.querySelector("#fd-plot").innerHTML = curveSvg({
+      series: [{ pts: ptsFd, color: "var(--chart-1)", width: 2.4 }, { pts: ptsBs, color: "var(--chart-2)", dash: true }],
+      marker: K,
+      xLabel: "prix du sous-jacent S (€)", yLabel: "prix du call (€)",
+      title: `EDP Black-Scholes par différences finies implicites (Nt = ${Nt}, M = ${M})`
+    });
+    const expStatus = cfl <= 1.0 ? "stable (ν ≤ 1)" : "INSTABLE (ν > 1 : le schéma explicite divergerait)";
+    el.querySelector("#fd-out").innerHTML = `
+      <div>Prix ATM : implicite = <strong>${fr(atmFd, 4)} €</strong> · exact = <strong>${fr(atmBs, 4)} €</strong> (erreur max ${fr(maxErr, 4)} €)</div>
+      <div>Nombre de Courant ν = σ²Δt/(Δx)² : <strong>${fr(cfl, 3)}</strong> → schéma explicite : <strong>${expStatus}</strong></div>
+      <div class="fp-muted">Le schéma implicite reste stable quel que soit ν grâce à la résolution tridiagonale (Thomas) à chaque pas.</div>`;
+  }
+  ["fd-nt", "fd-m"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

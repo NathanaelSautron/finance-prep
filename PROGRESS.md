@@ -1,14 +1,14 @@
 # PROGRESS : section Finance quantitative
 
-Dernière mise à jour : 25 décembre 2026, phase 3 (module M7).
+Dernière mise à jour : 25 décembre 2026, phase 3 (module M8).
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 et M6 publiés sur `quant-m05-portefeuille` (PR #8). M7 Dérivés rédigé, vérifié et publié sur la branche `quant-m07-derives`.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 et M6 publiés sur `quant-m05-portefeuille` (PR #8). M7 Dérivés publié sur `quant-m07-derives` (PR #10). M8 Méthodes numériques rédigé, vérifié et publié sur la branche `quant-m08-numerique`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M8 Méthodes numériques (après relecture et fusion des PR de M5/M6 et M7).
+- **Prochaine étape** : M9 Gestion des risques (après relecture et fusion des PR de M5/M6, M7 et M8).
 
 ## État des modules
 
@@ -21,7 +21,8 @@ Dernière mise à jour : 25 décembre 2026, phase 3 (module M7).
 | M5 | Portefeuille et évaluation des actifs | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M6 | Taux et obligations | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M7 | Dérivés | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M8 à M13 | voir `quant/data/programme.json` | | à venir |
+| M8 | Méthodes numériques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M9 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
 
@@ -189,6 +190,19 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M7, curseurs des deux labos (`bs-payoff-price`, `bs-gamma`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (7 modules, 525 identifiants, 2 979 expressions KaTeX, 21/21 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M8
+
+- **Contenu** : 8 étapes (Monte-Carlo et convergence $1/\sqrt N$, discrétisation d'EDS Euler-Maruyama et Milstein, réduction de variance antithétiques / variable de contrôle / importance sampling, Quasi-Monte-Carlo et grecques MC CRN / pathwise / LRM, Longstaff-Schwartz pour options américaines, différences finies explicite / implicite / Crank-Nicolson + Rannacher, méthodes de Fourier Carr-Madan / COS et recherche de racines, calibration pondérée par $1/\mathcal V^2$ et régularisation de Tikhonov), 2 labos SVG nouveaux (`mc-convergence`, `fd-stability`), 3 exercices Python (NumPy, SciPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Glasserman, Tavella-Randall, Longstaff-Schwartz, Carr-Madan/COS, Kloeden-Platen, Cont-Tankov) sont listées comme citées de mémoire dans `TODO-review.md` 4.11, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 53`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des calculs, formules et sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Parties 1 & 2 sur `feuille.md` et `partie2.md`) : aucune erreur grave ; 2 remarques moyennes et 7 mineures/cosmétiques toutes corrigées :
+  - `s3-reduction-variance` (moyenne) : corrigé le seuil de corrélation ($R > 0{,}9995$, $R^2 > 0{,}999$ pour un gain de variance $> 1\,000\times$) ;
+  - `s8-calibration` (moyenne) : précisé que sans pondération $1/\mathcal V^2$, ce sont les options à fort Vega (ATM et maturités longues) qui écrasent les ailes (OTM/ITM), et mentionné le plafonnement pratique de $1/\mathcal V^2$ ;
+  - `s1` ($14{,}77 \to 970\,000$), `s4` (payoff lipschitzien pour pathwise), `s5` ($\max(h(S_0), \dots)$ sur grille uniforme, limite continue $6{,}09$ €), `py1` ($2N$ évaluations antithétiques, asymptotiquement sans biais), `py3` (limite $6{,}09$ € et remarque *in-sample*), `quant-fm-lsm` (borne $P$ vs strike $K$), `quant-fm-cn` (2 à 4 demi-pas Rannacher), `quant-m08-fc15` (vitesse superlinéaire de Brent).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M8, curseurs des deux labos (`mc-convergence`, `fd-stability`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (8 modules, 600 identifiants, 3 351 expressions KaTeX, 24/24 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -209,6 +223,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **25/12/2026, phase 3 (M8)** : module M8 Méthodes numériques rédigé sur `quant-m08-numerique` ; deux labos (`mc-convergence`, `fd-stability`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 7 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M7)** : module M7 Dérivés rédigé sur `quant-m07-derives` ; deux labos (`bs-payoff-price`, `bs-gamma`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 erreur algébrique en preuve `s6`, 3 remarques moyennes et 3 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M6)** : module M6 Taux et obligations rédigé sur `quant-m06-taux` ; deux labos (`yield-curve`, `vasicek-curve`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 5 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **24/12/2026, phase 3 (M5)** : module M5 Portefeuille et évaluation des actifs rédigé sur `quant-m05-portefeuille` ; deux labos (`markowitz-frontier`, `bl-views`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 contradiction interne, 1 remarque moyenne et 4 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
