@@ -165,6 +165,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée au formulaire seulement. Une partie des variantes, conditions et pièges a été relue sans calcul.
 - **Retouches finales** de texte sur 3 fiches (`eqfcfe`, `eqpcf`, `eqimplg`) : non relues par le vérificateur.
 
+### 4.20 Formules CFA T10 (25/12/2026)
+- **Niveau** : part risquée optimale (`pmopt`), rendement couvert (`pmhedge`), taux de couverture (`pmsurp`) et poids de la poche active (`pmir`) dépassent peut-être le niveau 1 ; à confirmer sur la liste officielle.
+- **Écart avec le formulaire** : le coût de couverture du change y est retiré en entier du portefeuille ; `pmhedge` ne l'applique qu'à la poche étrangère.
+- **Livre non accessible** : originalité comparée au formulaire seulement, et exemples réécrits non recomparés. Variantes, conditions et pièges relus, pour la plupart sans calcul.
+- **Retouches finales** de texte sur 4 fiches (`pmbetap`, `pmfx`, `pmopt`, `pmir`) : non relues par le vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

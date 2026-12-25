@@ -73,7 +73,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | T3 Economics | **refait**, branche `claude/project-thread-dedihu-t3` (part de celle de T7) : 39 fiches (36 nouvelles) sur 7 chapitres, reliées aux synthèses ; R16 n'a pas de formule |
 | T4 Financial Statement Analysis | **refait**, branche `claude/project-thread-dedihu-t4` (part de celle de T3) : 89 fiches (85 nouvelles) sur les 12 chapitres, R27 à R38 |
 | T6 Equities | **refait**, branche `claude/project-thread-dedihu-t6` (part de celle de T4) : 61 fiches (57 nouvelles) sur les 12 chapitres, R39 à R50 |
-| T5, T8 à T10 | à faire |
+| T10 Portfolio Construction | **refait**, branche `claude/project-thread-dedihu-t10` (part de celle de T6) : 34 fiches (30 nouvelles) sur les 6 chapitres, R87 à R92 |
+| T5, T8, T9 | à faire |
 
 - **verificateur-quant** (énoncés sans réponses) : 113 exemples recalculés, aucun écart avec le corrigé, aucune erreur trouvée dans les formules. 7 énoncés jugés incomplets et une vingtaine de remarques mineures, corrigés ; ces retouches de texte n'ont pas été revérifiées.
 - **controleur-originalite** (feuille contre le formulaire fourni, pas contre le livre, absent) : rien de grave ni de moyen ; 5 définitions trop proches, réécrites.
@@ -85,6 +86,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 - **T4, originalité** (contre le formulaire fourni) : aucun cas grave ; 4 rapprochements moyens et 6 mineurs, réécrits.
 - **T6, verificateur-cfa** : 61 exemples recalculés sans les réponses, aucun écart de calcul. Un piège faux corrigé (`eqadjbeta`) et un énoncé ambigu précisé (`eqimplg`), plus 5 remarques moyennes et une quinzaine de mineures ; les 24 fiches modifiées ont été recalculées, sans écart.
 - **T6, originalité** (contre le formulaire fourni) : aucun cas grave ; 3 rapprochements moyens et 5 mineurs, réécrits.
+- **T10, verificateur-cfa** : 34 exemples recalculés sans les réponses, aucun écart. Un piège faux corrigé (`pmtaa`), 3 autres remarques moyennes et 10 mineures ; les 21 fiches modifiées ont été recalculées, sans écart.
+- **T10, originalité** (contre le formulaire fourni) : aucun cas grave ; le scénario international (3 fiches) était trop proche et a été refait, avec 4 autres exemples.
 - **Technique** : `formulaChapters` donne les chapitres d'un topic qui n'a pas encore ses synthèses.
 - **Écartés** : exemples chiffrés du formulaire et fonctions de tableur.
 

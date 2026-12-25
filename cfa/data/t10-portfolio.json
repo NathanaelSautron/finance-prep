@@ -285,7 +285,196 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r87",
+      "title": "Rendement et risque d'un portefeuille (I)"
+    },
+    {
+      "id": "r88",
+      "title": "Rendement et risque d'un portefeuille (II)"
+    },
+    {
+      "id": "r89",
+      "title": "Vue d'ensemble de la gestion de portefeuille"
+    },
+    {
+      "id": "r90",
+      "title": "Politique et construction de portefeuille"
+    },
+    {
+      "id": "r91",
+      "title": "Biais comportementaux"
+    },
+    {
+      "id": "r92",
+      "title": "Introduction à la gestion du risque"
+    }
+  ],
   "formulas": [
+    {
+      "id": "cfa-fm-pmexp",
+      "group": "r87",
+      "name": "Rendement espéré : taux réel, inflation et prime de risque",
+      "tag": "Rendement",
+      "summary": "Le rendement espéré empile trois rémunérations : le temps, l'inflation et le risque.",
+      "latex": "1 + E(R) = (1 + rr_f)\\,[1 + E(\\pi)]\\,[1 + E(RP)]",
+      "vars": [
+        {
+          "sym": "rr_f",
+          "desc": "Taux réel sans risque (real risk-free rate)"
+        },
+        {
+          "sym": "E(\\pi)",
+          "desc": "Inflation attendue"
+        },
+        {
+          "sym": "E(RP)",
+          "desc": "Prime de risque attendue (risk premium)"
+        }
+      ],
+      "example": {
+        "given": "Taux réel sans risque de 1,5 %, inflation attendue de 2,5 %, prime de risque de 4 %. Rendement nominal espéré ? Prime de risque nominale, par différence avec le taux nominal sans risque ?",
+        "calcLatex": "1{,}015 \\times 1{,}025 \\times 1{,}04 - 1 = 8{,}20\\% \\qquad 8{,}20\\% - (1{,}015 \\times 1{,}025 - 1) = 4{,}16\\%",
+        "result": "8,20 % espérés, dont 4,16 % de prime de risque nominale."
+      },
+      "assumptions": [
+        "Primes composées entre elles, pas seulement additionnées."
+      ],
+      "pitfall": "L'addition simple (8 %) n'est qu'une approximation. Ne mélange pas un rendement nominal avec un taux sans risque réel.",
+      "variants": [
+        {
+          "label": "Prime de risque nominale",
+          "latex": "R_{\\text{nominal}} - R_{f,\\text{nominal}}"
+        },
+        {
+          "label": "Prime de risque réelle",
+          "latex": "R_{\\text{réel}} - rr_f"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmutil",
+      "group": "r87",
+      "name": "Utilité et aversion au risque (utility function)",
+      "tag": "Aversion au risque",
+      "summary": "Le rendement espéré, diminué d'une pénalité qui grandit avec la variance et l'aversion au risque.",
+      "latex": "U = E(r) - \\tfrac{1}{2} A \\sigma^2",
+      "vars": [
+        {
+          "sym": "A",
+          "desc": "Coefficient d'aversion au risque (risk aversion)"
+        },
+        {
+          "sym": "\\sigma^2",
+          "desc": "Variance du rendement, en décimales"
+        }
+      ],
+      "example": {
+        "given": "A = 4. Fonds X : 9 % espérés, volatilité de 20 %. Fonds Y : 7 % espérés, volatilité de 12 %. Placement sans risque à 3,5 %. Lequel choisir ?",
+        "calcLatex": "U_X = 0{,}09 - 2 \\times 0{,}04 = 0{,}010 \\qquad U_Y = 0{,}07 - 2 \\times 0{,}0144 = 0{,}0412",
+        "result": "Y : son utilité de 4,12 % dépasse le taux sans risque (3,5 %) et X (1,0 %)."
+      },
+      "assumptions": [
+        "Investisseur qui ne regarde que la moyenne et la variance.",
+        "Rendements en décimales, pas en pourcentage."
+      ],
+      "pitfall": "L'utilité classe les choix d'un même investisseur. Elle ne se compare pas d'une personne à l'autre.",
+      "variants": [
+        {
+          "label": "Averse au risque (risk averse)",
+          "latex": "A > 0"
+        },
+        {
+          "label": "Neutre au risque (risk neutral)",
+          "latex": "A = 0"
+        },
+        {
+          "label": "Recherche le risque (risk seeking)",
+          "latex": "A < 0"
+        },
+        {
+          "label": "Équivalent certain",
+          "latex": "U = \\text{taux sans risque jugé équivalent}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmcal",
+      "group": "r87",
+      "name": "Droite d'allocation du capital (capital allocation line, CAL)",
+      "tag": "Allocation",
+      "summary": "Toutes les combinaisons d'un actif sans risque et d'un portefeuille risqué.",
+      "latex": "E(R_p) = R_f + \\frac{E(R_i) - R_f}{\\sigma_i}\\,\\sigma_p",
+      "vars": [
+        {
+          "sym": "R_f",
+          "desc": "Taux sans risque (risk-free rate)"
+        },
+        {
+          "sym": "E(R_i)",
+          "desc": "Rendement espéré du portefeuille risqué"
+        },
+        {
+          "sym": "\\sigma_i",
+          "desc": "Volatilité du portefeuille risqué"
+        }
+      ],
+      "example": {
+        "given": "Taux sans risque de 3 %. Portefeuille risqué : 9 % espérés, volatilité de 16 %. Part risquée et rendement espéré pour une volatilité totale de 10 % ? Rendement et volatilité avec 130 % en risqué, le surplus étant emprunté à 3 % ?",
+        "calcLatex": "w = \\frac{10}{16} = 62{,}5\\% \\Rightarrow 3 + 0{,}625 \\times 6 = 6{,}75\\% \\qquad 3 + 1{,}3 \\times 6 = 10{,}8\\%",
+        "result": "62,5 % en risqué et 6,75 % espérés ; avec levier, 10,8 % pour 20,8 % de volatilité."
+      },
+      "assumptions": [
+        "Emprunt et prêt au même taux sans risque."
+      ],
+      "pitfall": "La pente de la droite est le ratio de Sharpe : il reste le même tout au long de la droite, levier compris.",
+      "variants": [
+        {
+          "label": "Part risquée pour une volatilité visée",
+          "latex": "w = \\frac{\\sigma_p}{\\sigma_i}"
+        },
+        {
+          "label": "Volatilité de l'ensemble",
+          "latex": "\\sigma_p = w\\,\\sigma_i"
+        },
+        {
+          "label": "Rendement espéré",
+          "latex": "E(R_p) = (1 - w)R_f + w\\,E(R_i)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmopt",
+      "group": "r87",
+      "name": "Part risquée optimale (optimal allocation)",
+      "tag": "Allocation",
+      "summary": "Le point où la droite d'allocation touche la plus haute courbe d'indifférence.",
+      "latex": "w^* = \\frac{E(R_i) - R_f}{A\\,\\sigma_i^2}",
+      "vars": [
+        {
+          "sym": "w^*",
+          "desc": "Part à placer dans le portefeuille risqué"
+        },
+        {
+          "sym": "A",
+          "desc": "Aversion au risque"
+        }
+      ],
+      "example": {
+        "given": "Taux sans risque de 3 %, portefeuille risqué à 9 % espérés et 16 % de volatilité, A = 4. Part risquée optimale ? Rendement espéré et utilité obtenus ?",
+        "calcLatex": "w^* = \\frac{0{,}06}{4 \\times 0{,}0256} = 58{,}6\\% \\qquad E(R_p) = 6{,}52\\% \\qquad U = 0{,}0652 - 2 \\times 0{,}09375^2 = 0{,}0476",
+        "result": "58,6 % en risqué : 6,52 % espérés, utilité de 4,76 %."
+      },
+      "assumptions": [
+        "Utilité égale à E(r) − ½Aσ², avec A constant."
+      ],
+      "pitfall": "Si w* dépasse 100 %, l'investisseur emprunte. Une aversion deux fois plus forte divise la part risquée par deux.",
+      "qcmIds": []
+    },
     {
       "id": "cfa-fm-portstd",
       "name": "Volatilité d'un portefeuille à 2 actifs",
@@ -307,21 +496,464 @@
         }
       ],
       "example": {
-        "given": "wA = 60 % (σA = 15 %), wB = 40 % (σB = 10 %), ρ = 0,25.",
+        "given": "wA = 60 % (σA = 15 %), wB = 40 % (σB = 10 %), ρ = 0,25. Volatilité du portefeuille ?",
         "calcLatex": "\\sigma_p = \\sqrt{0{,}0081 + 0{,}0016 + 0{,}0018} = \\sqrt{0{,}0115} = 10{,}72\\%",
         "result": "σp = 10,72 % (gain de diversification vs 13,0 %)."
       },
       "qcmIds": [
         "cfa-t10-q1",
         "cfa-t10-q9"
-      ]
+      ],
+      "group": "r87",
+      "variants": [
+        {
+          "label": "Avec la covariance",
+          "latex": "\\sigma_p^2 = w_A^2\\sigma_A^2 + w_B^2\\sigma_B^2 + 2w_Aw_B\\,\\text{Cov}_{AB}"
+        },
+        {
+          "label": "Covariance",
+          "latex": "\\text{Cov}_{AB} = \\rho_{A,B}\\,\\sigma_A\\,\\sigma_B"
+        },
+        {
+          "label": "Rendement espéré",
+          "latex": "E(R_p) = w_A E(R_A) + w_B E(R_B)"
+        },
+        {
+          "label": "Corrélation de +1",
+          "latex": "\\sigma_p = w_A\\sigma_A + w_B\\sigma_B"
+        },
+        {
+          "label": "Corrélation nulle",
+          "latex": "\\sigma_p = \\sqrt{w_A^2\\sigma_A^2 + w_B^2\\sigma_B^2}"
+        },
+        {
+          "label": "Poids de A à variance minimale",
+          "latex": "w_A = \\frac{\\sigma_B^2 - \\text{Cov}_{AB}}{\\sigma_A^2 + \\sigma_B^2 - 2\\,\\text{Cov}_{AB}}"
+        }
+      ],
+      "assumptions": [
+        "Les formules avec +1 supposent des poids positifs."
+      ],
+      "pitfall": "Le rendement est une moyenne pondérée, pas le risque : dès que la corrélation est inférieure à +1, la volatilité passe sous la moyenne pondérée."
+    },
+    {
+      "id": "cfa-fm-pmzero",
+      "group": "r87",
+      "name": "Corrélation de −1 : le portefeuille sans risque",
+      "tag": "Diversification",
+      "summary": "Avec deux actifs parfaitement opposés, un seul dosage annule tout le risque.",
+      "latex": "w_A = \\frac{\\sigma_B}{\\sigma_A + \\sigma_B} \\quad \\Rightarrow \\quad \\sigma_p = 0",
+      "vars": [
+        {
+          "sym": "\\sigma_A, \\sigma_B",
+          "desc": "Volatilités des deux actifs"
+        }
+      ],
+      "example": {
+        "given": "A : 8 % espérés, volatilité de 18 %. B : 5 % espérés, volatilité de 12 %. Corrélation de −1. Dosage sans risque et rendement obtenu ?",
+        "calcLatex": "w_A = \\frac{12}{18 + 12} = 40\\% \\qquad 0{,}4 \\times 8 + 0{,}6 \\times 5 = 6{,}2\\%",
+        "result": "40 % en A et 60 % en B : 6,2 %, sans volatilité."
+      },
+      "assumptions": [
+        "Corrélation d'exactement −1."
+      ],
+      "pitfall": "Ce rendement devrait alors égaler le taux sans risque, sinon il y a une occasion d'arbitrage. En pratique, une corrélation de −1 ne se rencontre presque jamais.",
+      "variants": [
+        {
+          "label": "Volatilité pour un poids quelconque",
+          "latex": "\\sigma_p = |w_A\\sigma_A - w_B\\sigma_B|"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmeqw",
+      "group": "r87",
+      "name": "Portefeuille équipondéré de N actifs (equally weighted)",
+      "tag": "Diversification",
+      "summary": "Le risque propre s'efface quand N augmente ; la covariance moyenne, elle, reste.",
+      "latex": "\\sigma_p^2 = \\frac{\\bar\\sigma^2}{N} + \\frac{N - 1}{N}\\,\\overline{\\text{Cov}}",
+      "vars": [
+        {
+          "sym": "\\bar\\sigma^2",
+          "desc": "Variance moyenne des actifs"
+        },
+        {
+          "sym": "\\overline{\\text{Cov}}",
+          "desc": "Covariance moyenne entre les actifs"
+        }
+      ],
+      "example": {
+        "given": "20 actions, toutes à 30 % de volatilité, corrélation de 0,3 entre elles, poids égaux. Volatilité du portefeuille ? Et plancher si le nombre d'actions devient très grand ?",
+        "calcLatex": "\\sqrt{\\frac{0{,}09}{20} + 0{,}95 \\times 0{,}027} = 17{,}4\\% \\qquad \\sqrt{0{,}3 \\times 0{,}09} = 16{,}4\\%",
+        "result": "17,4 % avec 20 actions, plancher de 16,4 %."
+      },
+      "assumptions": [
+        "Poids égaux de 1/N.",
+        "Corrélation commune positive ou nulle pour le plancher."
+      ],
+      "pitfall": "Ajouter des titres ne fait pas tendre le risque vers zéro : la limite est fixée par la corrélation moyenne.",
+      "variants": [
+        {
+          "label": "Volatilité et corrélation communes",
+          "latex": "\\sigma_p = \\sqrt{\\frac{\\sigma^2}{N} + \\frac{N - 1}{N}\\rho\\,\\sigma^2}"
+        },
+        {
+          "label": "Plancher, N très grand",
+          "latex": "\\sigma_p \\to \\sigma\\sqrt{\\rho}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmpairs",
+      "group": "r87",
+      "name": "Nombre de corrélations à estimer",
+      "tag": "Diversification",
+      "summary": "Le nombre de paires croît bien plus vite que le nombre de titres.",
+      "latex": "\\frac{N(N - 1)}{2}",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Nombre de titres"
+        }
+      ],
+      "example": {
+        "given": "Un gérant suit 40 titres. Combien de corrélations distinctes à estimer ? Et combien avec 80 titres ?",
+        "calcLatex": "\\frac{40 \\times 39}{2} = 780 \\qquad \\frac{80 \\times 79}{2} = 3\\,160",
+        "result": "780, puis 3 160 : deux fois plus de titres, quatre fois plus d'estimations."
+      },
+      "pitfall": "N'oublie pas les N variances, à estimer en plus. C'est ce volume qui justifie les modèles à indice.",
+      "variants": [
+        {
+          "label": "Variances et covariances ensemble",
+          "latex": "\\frac{N(N + 1)}{2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmnew",
+      "group": "r87",
+      "name": "Faut-il ajouter un actif au portefeuille ?",
+      "tag": "Diversification",
+      "summary": "Un actif médiocre pris seul peut améliorer l'ensemble s'il est peu corrélé.",
+      "latex": "\\frac{E(R_n) - R_f}{\\sigma_n} > \\frac{E(R_p) - R_f}{\\sigma_p}\\,\\rho_{n,p}",
+      "vars": [
+        {
+          "sym": "n",
+          "desc": "Nouvel actif"
+        },
+        {
+          "sym": "p",
+          "desc": "Portefeuille actuel"
+        },
+        {
+          "sym": "\\rho_{n,p}",
+          "desc": "Corrélation entre les deux"
+        }
+      ],
+      "example": {
+        "given": "Portefeuille : 8 % espérés, volatilité de 12 %. Nouvel actif : 5,5 % espérés, volatilité de 20 %, corrélation de 0,3 avec le portefeuille. Taux sans risque de 2 %. Faut-il l'ajouter ? Rendement minimal à exiger ?",
+        "calcLatex": "\\frac{3{,}5}{20} = 0{,}175 > 0{,}3 \\times \\frac{6}{12} = 0{,}15 \\qquad 2 + \\frac{20 \\times 0{,}3}{12} \\times 6 = 5{,}0\\%",
+        "result": "Oui : 0,175 dépasse 0,15, et 5,5 % dépassent les 5,0 % exigés."
+      },
+      "assumptions": [
+        "Portefeuille existant déjà détenu, nouvel actif ajouté à la marge."
+      ],
+      "pitfall": "Ne compare pas les deux ratios de Sharpe directement : ici 0,175 contre 0,50, et pourtant l'actif est utile.",
+      "variants": [
+        {
+          "label": "Rendement minimal exigé",
+          "latex": "R_f + \\frac{\\sigma_n\\,\\rho_{n,p}}{\\sigma_p}[E(R_p) - R_f]"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmfx",
+      "group": "r87",
+      "name": "Actif étranger : rendement et risque en monnaie nationale",
+      "tag": "International",
+      "summary": "Tu détiens deux paris à la fois : l'actif et sa devise.",
+      "latex": "R_D = (1 + R_{lc})(1 + R_{FX}) - 1",
+      "vars": [
+        {
+          "sym": "R_{lc}",
+          "desc": "Rendement dans la devise de l'actif (local currency)"
+        },
+        {
+          "sym": "R_{FX}",
+          "desc": "Variation de la devise étrangère contre la monnaie nationale"
+        }
+      ],
+      "example": {
+        "given": "Un fonds d'actions japonaises gagne 11 % en yens et le yen gagne 2 % contre l'euro. Volatilité de 22 % pour le fonds, 10 % pour le yen, corrélation de −0,4. Rendement et volatilité en euros ?",
+        "calcLatex": "1{,}11 \\times 1{,}02 - 1 = 13{,}22\\% \\qquad \\sqrt{22^2 + 10^2 - 2 \\times 0{,}4 \\times 22 \\times 10} = 20{,}2\\%",
+        "result": "13,22 % en euros, avec 20,2 % de volatilité."
+      },
+      "assumptions": [
+        "Une hausse du taux de change signifie que la devise étrangère s'apprécie.",
+        "La formule de volatilité est une approximation."
+      ],
+      "pitfall": "La devise n'ajoute pas toujours du risque : ici, elle évolue à l'inverse des actions et ramène la volatilité de 22 % à 20,2 %. Il faut pour cela une corrélation assez négative (ici, sous −0,23).",
+      "variants": [
+        {
+          "label": "Volatilité en monnaie nationale",
+          "latex": "\\sigma_D \\approx \\sqrt{\\sigma_{lc}^2 + \\sigma_{FX}^2 + 2\\rho\\,\\sigma_{lc}\\,\\sigma_{FX}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmfxptf",
+      "group": "r87",
+      "name": "Portefeuille à trois expositions (actif étranger non couvert)",
+      "tag": "International",
+      "summary": "Actif national, actif étranger et devise : trois variances et trois termes croisés.",
+      "latex": "\\sigma_p^2 = \\sum_{i=1}^{3} w_i^2\\sigma_i^2 + 2\\sum_{i<j} w_i w_j\\,\\rho_{ij}\\,\\sigma_i\\sigma_j",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Poids de l'exposition i ; pour la devise, reprends celui de l'actif étranger"
+        },
+        {
+          "sym": "\\rho_{ij}",
+          "desc": "Corrélation entre les expositions i et j"
+        }
+      ],
+      "example": {
+        "given": "45 % d'obligations françaises (rendement de 2,8 %, volatilité de 6 %) et 55 % d'actions japonaises, qui rapportent 13,22 % en euros. Volatilités : 22 % pour les actions en yens, 10 % pour le yen. Corrélations : obligations-actions 0,35 ; obligations-yen 0,05 ; actions-yen −0,4. Rendement et volatilité en euros ?",
+        "calcLatex": "0{,}45 \\times 2{,}8 + 0{,}55 \\times 13{,}22 = 8{,}53\\% \\qquad \\sqrt{7{,}29 + 146{,}41 + 30{,}25 + 22{,}87 + 1{,}49 - 53{,}24} = 12{,}5\\%",
+        "result": "8,53 % de rendement, 12,5 % de volatilité."
+      },
+      "assumptions": [
+        "Position en devise non couverte."
+      ],
+      "pitfall": "Les poids s'additionnent à plus de 100 % (0,45 + 0,55 + 0,55) : c'est normal, les actions japonaises apportent deux expositions.",
+      "variants": [
+        {
+          "label": "Rendement du portefeuille",
+          "latex": "R_p = w_1R_1 + (1 - w_1)\\,[(1 + R_{lc})(1 + R_{FX}) - 1]"
+        },
+        {
+          "label": "Développée",
+          "latex": "\\begin{aligned}\\sigma_p^2 = {}& w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + w_3^2\\sigma_3^2 \\\\ &+ 2w_1w_2\\rho_{12}\\sigma_1\\sigma_2 \\\\ &+ 2w_1w_3\\rho_{13}\\sigma_1\\sigma_3 \\\\ &+ 2w_2w_3\\rho_{23}\\sigma_2\\sigma_3\\end{aligned}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmcapw",
+      "group": "r88",
+      "name": "Poids dans le portefeuille de marché (market portfolio)",
+      "tag": "Marché",
+      "summary": "Chaque actif pèse ce que vaut sa capitalisation dans le total.",
+      "latex": "w_i = \\frac{\\text{Cours}_i \\times \\text{Actions}_i}{\\text{Valeur totale des actifs risqués}}",
+      "vars": [
+        {
+          "sym": "\\text{Actions}_i",
+          "desc": "Nombre d'actions en circulation"
+        }
+      ],
+      "example": {
+        "given": "Une société a 50 millions d'actions à 42 €. Le marché entier vaut 84 milliards d'euros. Son poids ?",
+        "calcLatex": "\\frac{42 \\times 50}{84\\,000} = \\frac{2\\,100}{84\\,000} = 2{,}5\\%",
+        "result": "2,5 %."
+      },
+      "assumptions": [
+        "Actifs risqués, négociables et accessibles aux investisseurs."
+      ],
+      "pitfall": "Garde la même unité en haut et en bas : ici tout est en millions d'euros.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmcml",
+      "group": "r88",
+      "name": "Droite de marché et emprunt plus cher (CML)",
+      "tag": "Marché",
+      "summary": "La droite d'allocation dont le portefeuille risqué est le marché ; elle se casse si emprunter coûte plus que prêter.",
+      "latex": "E(R_p) = R_f + \\frac{E(R_m) - R_f}{\\sigma_m}\\,\\sigma_p",
+      "vars": [
+        {
+          "sym": "R_f",
+          "desc": "Taux sans risque (risk-free rate)"
+        },
+        {
+          "sym": "E(R_m)",
+          "desc": "Rendement espéré du marché"
+        },
+        {
+          "sym": "\\sigma_m",
+          "desc": "Volatilité du marché"
+        },
+        {
+          "sym": "R_b",
+          "desc": "Taux d'emprunt (borrowing rate)"
+        }
+      ],
+      "example": {
+        "given": "Prêt à 3 %, emprunt à 4,5 %, marché à 9 % espérés et 15 % de volatilité. Rendement espéré et volatilité avec 60 % sur le marché, puis avec 140 % ?",
+        "calcLatex": "3 + 0{,}6 \\times 6 = 6{,}6\\% \\qquad -0{,}4 \\times 4{,}5 + 1{,}4 \\times 9 = 10{,}8\\%",
+        "result": "6,6 % pour 9 % de volatilité ; 10,8 % pour 21 % de volatilité."
+      },
+      "assumptions": [
+        "Anticipations identiques pour tous les investisseurs.",
+        "Seuls les portefeuilles efficients sont sur la droite."
+      ],
+      "pitfall": "Avec levier, le taux à utiliser est le taux d'emprunt : la pente passe ici de 0,40 à 0,30.",
+      "variants": [
+        {
+          "label": "Avec emprunt au taux plus élevé",
+          "latex": "E(R_p) = R_b + \\frac{E(R_m) - R_b}{\\sigma_m}\\,\\sigma_p"
+        },
+        {
+          "label": "Volatilité pour un poids w sur le marché",
+          "latex": "\\sigma_p = w\\,\\sigma_m"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmvarsys",
+      "group": "r88",
+      "name": "Risque systématique et risque spécifique (systematic, nonsystematic)",
+      "tag": "Risque",
+      "summary": "La variance totale se coupe en deux : ce qui vient du marché et ce qui vient du titre.",
+      "latex": "\\sigma_i^2 = \\beta_i^2\\sigma_m^2 + \\sigma_{e,i}^2",
+      "vars": [
+        {
+          "sym": "\\beta_i^2\\sigma_m^2",
+          "desc": "Variance systématique"
+        },
+        {
+          "sym": "\\sigma_{e,i}^2",
+          "desc": "Variance spécifique, propre au titre"
+        }
+      ],
+      "example": {
+        "given": "Action de bêta 0,8 et de volatilité 20 %. Volatilité du marché : 15 %. Volatilité spécifique ? Part de la variance totale expliquée par le marché ?",
+        "calcLatex": "\\sigma_e = \\sqrt{0{,}04 - 0{,}8^2 \\times 0{,}0225} = \\sqrt{0{,}0256} = 16\\% \\qquad \\frac{0{,}0144}{0{,}04} = 36\\%",
+        "result": "16 % de volatilité spécifique ; le marché explique 36 % de la variance."
+      },
+      "assumptions": [
+        "Erreur non corrélée au marché."
+      ],
+      "pitfall": "Ce sont les variances qui s'additionnent, pas les volatilités : 12 % et 16 % donnent 20 %, pas 28 %.",
+      "variants": [
+        {
+          "label": "Part expliquée par le marché",
+          "latex": "R^2 = \\frac{\\beta_i^2\\sigma_m^2}{\\sigma_i^2} = \\rho_{i,m}^2"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmsim",
+      "group": "r88",
+      "name": "Modèle de marché et rendement anormal (market model)",
+      "tag": "Modèles",
+      "summary": "Une droite estimée sur le passé donne le rendement attendu ; l'écart est propre au titre.",
+      "latex": "R_i = \\alpha_i + \\beta_i R_m + e_i",
+      "vars": [
+        {
+          "sym": "\\alpha_i",
+          "desc": "Ordonnée à l'origine de la régression"
+        },
+        {
+          "sym": "e_i",
+          "desc": "Rendement anormal (abnormal return)"
+        }
+      ],
+      "example": {
+        "given": "Régression mensuelle : alpha de 0,1 %, bêta de 1,2. Ce mois-ci, le marché gagne 2 % et l'action 3,1 %. Rendement anormal ?",
+        "calcLatex": "3{,}1 - (0{,}1 + 1{,}2 \\times 2) = 3{,}1 - 2{,}5 = 0{,}6\\%",
+        "result": "+0,6 % de rendement anormal."
+      },
+      "assumptions": [
+        "Alpha et bêta estimés sur une période antérieure, supposés stables."
+      ],
+      "pitfall": "L'alpha change de sens selon la régression : sur rendements bruts il contient une part de taux sans risque, sur rendements excédentaires c'est l'alpha de Jensen.",
+      "variants": [
+        {
+          "label": "Modèle à un indice, attendu",
+          "latex": "E(R_i) - R_f = \\beta_i\\,[E(R_m) - R_f]"
+        },
+        {
+          "label": "Alpha sans surperformance",
+          "latex": "\\alpha_i = R_f(1 - \\beta_i)"
+        },
+        {
+          "label": "Droite caractéristique (security characteristic line)",
+          "latex": "R_i - R_f = \\alpha_i + \\beta_i(R_m - R_f) + e_i"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmmulti",
+      "group": "r88",
+      "name": "Modèles à plusieurs facteurs : APT, Fama-French, Carhart",
+      "tag": "Modèles",
+      "summary": "Une prime par source de risque, multipliée par la sensibilité du titre.",
+      "latex": "E(R_i) = R_f + \\sum_{j=1}^{K} \\beta_{i,j}\\,\\lambda_j",
+      "vars": [
+        {
+          "sym": "\\beta_{i,j}",
+          "desc": "Sensibilité au facteur j (factor loading)"
+        },
+        {
+          "sym": "\\lambda_j",
+          "desc": "Prime du facteur j"
+        },
+        {
+          "sym": "K",
+          "desc": "Nombre de facteurs"
+        },
+        {
+          "sym": "MKT",
+          "desc": "Rendement du marché moins taux sans risque"
+        },
+        {
+          "sym": "SMB",
+          "desc": "Petites moins grandes capitalisations (taille)"
+        },
+        {
+          "sym": "HML",
+          "desc": "Ratio valeur comptable sur cours élevé moins faible (valeur)"
+        },
+        {
+          "sym": "UMD",
+          "desc": "Gagnants passés moins perdants passés (tendance)"
+        }
+      ],
+      "example": {
+        "given": "Taux sans risque de 2 %. Primes : marché 5 %, taille 2 %, valeur 3 %, tendance 4 %. Sensibilités : 1,1 ; 0,4 ; −0,3 ; 0,2. Rendement espéré ?",
+        "calcLatex": "2 + 5{,}5 + 0{,}8 - 0{,}9 + 0{,}8 = 8{,}2\\%",
+        "result": "8,2 %."
+      },
+      "assumptions": [
+        "Risque spécifique déjà diversifié."
+      ],
+      "pitfall": "Une sensibilité négative à un facteur de prime positive retire du rendement. Ici, le bêta HML négatif signale un profil de croissance (growth).",
+      "variants": [
+        {
+          "label": "Fama-French, trois facteurs",
+          "latex": "\\begin{aligned}E(R_i) - R_f = {}& \\beta_{MKT}\\,MKT \\\\ &+ \\beta_{SMB}\\,SMB + \\beta_{HML}\\,HML\\end{aligned}"
+        },
+        {
+          "label": "Carhart, quatre facteurs",
+          "latex": "\\text{Fama-French} + \\beta_{UMD}\\,UMD"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-capm",
       "name": "Modèle d'Évaluation des Actifs Financiers (CAPM & Bêta)",
       "tag": "CAPM · Clé",
       "summary": "Détermine le rendement exigé d'équilibre d'un titre à partir de son seul risque systématique β.",
-      "latex": "E(R_i) = R_f + \\beta_i \\left[E(R_m) - R_f\\right] \\qquad;\\qquad \\beta_i = \\frac{\\text{Cov}(R_i, R_m)}{\\sigma_m^2} = \\rho_{i,m}\\frac{\\sigma_i}{\\sigma_m}",
+      "latex": "E(R_i) = R_f + \\beta_i \\left[E(R_m) - R_f\\right] \\qquad \\beta_i = \\frac{\\text{Cov}(R_i, R_m)}{\\sigma_m^2} = \\rho_{i,m}\\frac{\\sigma_i}{\\sigma_m}",
       "vars": [
         {
           "sym": "R_f",
@@ -334,17 +966,152 @@
         {
           "sym": "E(R_m) - R_f",
           "desc": "Prime de risque du marché actions (ERP)"
+        },
+        {
+          "sym": "E(R_m)",
+          "desc": "Rendement espéré du marché"
         }
       ],
       "example": {
-        "given": "Rf = 3 %, ERP = 5 %, β = 1,2.",
+        "given": "Rf = 3 %, ERP = 5 %, β = 1,2. Rendement exigé ?",
         "calcLatex": "E(R_i) = 3\\% + 1{,}2(5\\%) = 9{,}0\\%",
         "result": "Rendement exigé CAPM = 9,0 %."
       },
       "qcmIds": [
         "cfa-t10-q2",
         "cfa-t10-q4"
-      ]
+      ],
+      "group": "r88",
+      "variants": [
+        {
+          "label": "Écrit avec la corrélation",
+          "latex": "E(R_i) - R_f = \\rho_{i,m}\\,\\frac{\\sigma_i}{\\sigma_m}\\,[E(R_m) - R_f]"
+        },
+        {
+          "label": "Covariance avec le marché",
+          "latex": "\\text{Cov}(R_i, R_m) = \\beta_i\\,\\sigma_m^2"
+        },
+        {
+          "label": "Bêta du marché, de l'actif sans risque",
+          "latex": "\\beta_m = 1 \\qquad \\beta_f = 0"
+        }
+      ],
+      "assumptions": [
+        "Investisseurs averses au risque, aux anticipations identiques.",
+        "Ni frais ni impôts ; emprunt et prêt au taux sans risque."
+      ],
+      "pitfall": "La prime de risque est déjà un écart, marché moins taux sans risque : ne retire pas le taux sans risque une seconde fois."
+    },
+    {
+      "id": "cfa-fm-pmbetap",
+      "group": "r88",
+      "name": "Bêta d'un portefeuille (portfolio beta)",
+      "tag": "CAPM",
+      "summary": "Contrairement à la volatilité, le bêta se moyenne simplement.",
+      "latex": "\\beta_p = \\sum_{i=1}^{N} w_i\\,\\beta_i",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Poids du titre i"
+        },
+        {
+          "sym": "\\beta_i",
+          "desc": "Bêta du titre i"
+        }
+      ],
+      "example": {
+        "given": "180 000 € dans une action de bêta 0,8 et 120 000 € dans une action de bêta 1,6. Bêta du portefeuille ? Quelle part basculer en bons du Trésor, en vendant les deux actions à proportion, pour ramener le bêta à 0,7, et quel rendement exigé alors, avec un taux sans risque de 3 % et une prime de marché de 6 % ?",
+        "calcLatex": "0{,}6 \\times 0{,}8 + 0{,}4 \\times 1{,}6 = 1{,}12 \\qquad 1 - \\frac{0{,}7}{1{,}12} = 37{,}5\\% \\qquad 3 + 0{,}7 \\times 6 = 7{,}2\\%",
+        "result": "Bêta de 1,12 ; 37,5 % en bons du Trésor ; rendement exigé de 7,2 %."
+      },
+      "assumptions": [
+        "Poids de somme égale à 1."
+      ],
+      "pitfall": "N'oublie pas la poche sans risque : son bêta est nul, mais son poids compte.",
+      "variants": [
+        {
+          "label": "Part sans risque pour un bêta visé (β du portefeuille avant la bascule)",
+          "latex": "1 - \\frac{\\beta_{\\text{visé}}}{\\beta_p}"
+        },
+        {
+          "label": "Rendement exigé du portefeuille",
+          "latex": "E(R_p) = R_f + \\beta_p\\,[E(R_m) - R_f]"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmsml",
+      "group": "r88",
+      "name": "Titre bien évalué ou non, avec la SML (security market line)",
+      "tag": "CAPM",
+      "summary": "Compare le rendement que tu prévois à celui que la SML exige.",
+      "latex": "\\hat\\alpha = \\frac{P_1 + D_1 - P_0}{P_0} - \\left[R_f + \\beta_i\\,(E(R_m) - R_f)\\right]",
+      "vars": [
+        {
+          "sym": "P_1, D_1",
+          "desc": "Cours et dividende prévus dans un an"
+        },
+        {
+          "sym": "P_0",
+          "desc": "Cours actuel"
+        }
+      ],
+      "example": {
+        "given": "Une action cote 50 €. Tu prévois un cours de 53,50 € et un dividende de 1 € dans un an. Bêta de 1,3, taux sans risque de 2,5 %, prime de marché de 5,5 %. Acheter ?",
+        "calcLatex": "\\frac{53{,}5 + 1 - 50}{50} = 9{,}0\\% \\qquad 2{,}5 + 1{,}3 \\times 5{,}5 = 9{,}65\\% \\qquad 9{,}0 - 9{,}65 = -0{,}65\\%",
+        "result": "Non : 9,0 % prévus pour 9,65 % exigés. L'action est surévaluée."
+      },
+      "assumptions": [
+        "CAPM valable, prévisions justes."
+      ],
+      "pitfall": "Sous la SML, le titre est trop cher ; au-dessus, il est sous-évalué. L'inverse de l'intuition visuelle.",
+      "variants": [
+        {
+          "label": "Sous-évalué, au-dessus de la SML",
+          "latex": "\\hat\\alpha > 0"
+        },
+        {
+          "label": "Surévalué, sous la SML",
+          "latex": "\\hat\\alpha < 0"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmnpv",
+      "group": "r88",
+      "name": "Valeur d'un projet avec un taux issu du CAPM",
+      "tag": "CAPM",
+      "summary": "Le bêta du projet fixe le taux ; le taux actualise les flux.",
+      "latex": "VAN = \\sum_{t=0}^{T} \\frac{CF_t}{(1 + r)^t} \\qquad r = R_f + \\beta\\,[E(R_m) - R_f]",
+      "vars": [
+        {
+          "sym": "CF_t",
+          "desc": "Flux attendu en année t"
+        },
+        {
+          "sym": "\\beta",
+          "desc": "Bêta du projet"
+        }
+      ],
+      "example": {
+        "given": "Projet de bêta 1,6 : investissement de 50 M€, puis flux de 20, 25 et 18 M€ sur trois ans. Taux sans risque de 3 %, marché à 8 %. Taux d'actualisation et valeur actuelle nette ?",
+        "calcLatex": "r = 3 + 1{,}6 \\times 5 = 11\\% \\qquad -50 + \\frac{20}{1{,}11} + \\frac{25}{1{,}11^2} + \\frac{18}{1{,}11^3} = 1{,}47",
+        "result": "11 % ; VAN de +1,47 M€, le projet est acceptable."
+      },
+      "assumptions": [
+        "Flux en fin d'année.",
+        "Risque du projet stable sur toute sa durée."
+      ],
+      "pitfall": "Prends le bêta du projet, pas celui de l'entreprise, si leurs risques diffèrent.",
+      "variants": [
+        {
+          "label": "Taux propre à chaque période",
+          "latex": "\\sum_{t=0}^{T} \\frac{CF_t}{(1 + r_t)^t}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-sharpe",
@@ -360,23 +1127,42 @@
         {
           "sym": "\\sigma_p",
           "desc": "Écart-type total (volatilité) du portefeuille"
+        },
+        {
+          "sym": "R_f",
+          "desc": "Taux sans risque"
         }
       ],
       "example": {
-        "given": "Rp = 11 %, Rf = 3 %, σp = 16 %.",
+        "given": "Rp = 11 %, Rf = 3 %, σp = 16 %. Ratio de Sharpe ?",
         "calcLatex": "\\text{Sharpe} = \\frac{11\\% - 3\\%}{16\\%} = 0{,}50",
         "result": "Ratio de Sharpe = 0,50."
       },
       "qcmIds": [
         "cfa-t10-q3"
-      ]
+      ],
+      "group": "r88",
+      "variants": [
+        {
+          "label": "Avant investissement (ex ante)",
+          "latex": "\\frac{E(R_p) - R_f}{\\sigma_p}"
+        },
+        {
+          "label": "Sur données passées (ex post)",
+          "latex": "\\frac{\\bar R_p - \\bar R_f}{s_p}"
+        }
+      ],
+      "assumptions": [
+        "Rendements et volatilité sur la même période."
+      ],
+      "pitfall": "Un ratio seul ne dit rien : compare-le à un autre portefeuille ou au marché. S'il est négatif, le classement devient trompeur."
     },
     {
       "id": "cfa-fm-treynor",
       "name": "Ratio de Treynor & Alpha de Jensen",
       "tag": "Performance · SML",
       "summary": "Mesurent la performance par rapport au risque systématique (β) pour une poche intégrée à un portefeuille diversifié.",
-      "latex": "\\text{Treynor} = \\frac{R_p - R_f}{\\beta_p} \\qquad;\\qquad \\alpha_p = R_p - \\left[R_f + \\beta_p(R_m - R_f)\\right]",
+      "latex": "\\text{Treynor} = \\frac{R_p - R_f}{\\beta_p} \\qquad \\alpha_p = R_p - \\left[R_f + \\beta_p(R_m - R_f)\\right]",
       "vars": [
         {
           "sym": "\\beta_p",
@@ -385,16 +1171,500 @@
         {
           "sym": "\\alpha_p",
           "desc": "Surperformance au-dessus de la SML (alpha de Jensen)"
+        },
+        {
+          "sym": "R_m",
+          "desc": "Rendement du marché"
         }
       ],
       "example": {
-        "given": "Rp = 11 %, Rf = 3 %, βp = 1,2, ERP = 5 % (CAPM = 9 %).",
-        "calcLatex": "\\text{Treynor} = \\frac{8\\%}{1{,}2} = 6{,}67\\% \\quad;\\quad \\alpha_p = 11\\% - 9\\% = +2{,}0\\%",
+        "given": "Rp = 11 %, Rf = 3 %, βp = 1,2, ERP = 5 % (CAPM = 9 %). Ratio de Treynor et alpha de Jensen ?",
+        "calcLatex": "\\text{Treynor} = \\frac{8\\%}{1{,}2} = 6{,}67\\% \\qquad \\alpha_p = 11\\% - 9\\% = +2{,}0\\%",
         "result": "Treynor = 6,67 % · Alpha de Jensen = +2,0 %."
       },
       "qcmIds": [
         "cfa-t10-q8"
-      ]
+      ],
+      "group": "r88",
+      "variants": [
+        {
+          "label": "Sur données passées (ex post)",
+          "latex": "\\alpha_p = \\bar R_p - [\\bar R_f + \\hat\\beta_p(\\bar R_m - \\bar R_f)]"
+        },
+        {
+          "label": "Lien avec le marché",
+          "latex": "\\alpha_p = \\beta_p\\,(\\text{Treynor}_p - \\text{Treynor}_m)"
+        }
+      ],
+      "assumptions": [
+        "Portefeuille bien diversifié, ou poche d'un ensemble diversifié."
+      ],
+      "pitfall": "Le ratio de Treynor n'a pas de sens avec un bêta négatif. Il classe des portefeuilles ; l'alpha, lui, mesure un écart en points de rendement."
+    },
+    {
+      "id": "cfa-fm-pmm2",
+      "group": "r88",
+      "name": "M² de Modigliani (M-squared)",
+      "tag": "Performance",
+      "summary": "Ramène le portefeuille à la volatilité du marché, pour comparer des rendements.",
+      "latex": "M^2 = (R_p - R_f)\\frac{\\sigma_m}{\\sigma_p} + R_f",
+      "vars": [
+        {
+          "sym": "\\frac{\\sigma_m}{\\sigma_p}",
+          "desc": "Part à placer dans le portefeuille pour obtenir le risque du marché"
+        },
+        {
+          "sym": "R_m",
+          "desc": "Rendement du marché"
+        }
+      ],
+      "example": {
+        "given": "Portefeuille : rendement de 11 %, volatilité de 24 %. Marché : 7,5 % et 16 %. Taux sans risque de 2 %. M² et alpha de M² ?",
+        "calcLatex": "9 \\times \\frac{16}{24} + 2 = 8{,}0\\% \\qquad 8{,}0 - 7{,}5 = +0{,}5\\%",
+        "result": "M² de 8,0 %, soit 0,5 point de mieux que le marché à risque égal."
+      },
+      "assumptions": [
+        "Prêt et emprunt au taux sans risque."
+      ],
+      "pitfall": "M² classe les portefeuilles comme le ratio de Sharpe : seul le format change, un rendement au lieu d'un ratio.",
+      "variants": [
+        {
+          "label": "Avec le ratio de Sharpe",
+          "latex": "M^2 = SR_p\\,\\sigma_m + R_f"
+        },
+        {
+          "label": "Alpha de M² (M-squared alpha)",
+          "latex": "M^2 - R_m"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmir",
+      "group": "r88",
+      "name": "Sélection de titres : ratio d'information et poids actifs",
+      "tag": "Performance",
+      "summary": "Combien d'alpha pour chaque unité de risque spécifique acceptée.",
+      "latex": "IR_i = \\frac{\\alpha_i}{\\sigma_{e,i}} \\qquad w_i \\propto \\frac{\\alpha_i}{\\sigma_{e,i}^2}",
+      "vars": [
+        {
+          "sym": "\\alpha_i",
+          "desc": "Alpha de Jensen attendu"
+        },
+        {
+          "sym": "\\sigma_{e,i}",
+          "desc": "Volatilité spécifique"
+        }
+      ],
+      "example": {
+        "given": "Titre A : alpha de 1,5 %, volatilité spécifique de 10 %. Titre B : 1 % et 8 %. Ratios d'information ? Répartition de la poche active entre A et B ?",
+        "calcLatex": "IR : 0{,}150 \\text{ et } 0{,}125 \\qquad \\frac{0{,}015}{0{,}01} = 1{,}50 \\text{ et } \\frac{0{,}01}{0{,}0064} = 1{,}56 \\Rightarrow \\frac{1{,}50}{3{,}06} = 49\\%",
+        "result": "0,150 et 0,125 ; environ 49 % en A et 51 % en B."
+      },
+      "assumptions": [
+        "Risques spécifiques indépendants entre les titres.",
+        "Poids de la poche active et du marché : à diviser par leur somme, pour une poche de bêta proche de 1."
+      ],
+      "pitfall": "Le poids divise par la variance, le ratio par la volatilité : B pèse plus que A, avec un ratio plus faible. Ailleurs, « ratio d'information » désigne le rendement actif divisé par l'écart de suivi.",
+      "variants": [
+        {
+          "label": "Variance spécifique",
+          "latex": "\\sigma_{e,i}^2 = \\sigma_i^2 - \\beta_i^2\\sigma_m^2"
+        },
+        {
+          "label": "Répartition dans la poche active",
+          "latex": "w_i = \\frac{\\alpha_i / \\sigma_{e,i}^2}{\\sum_j \\alpha_j / \\sigma_{e,j}^2}"
+        },
+        {
+          "label": "Poids total de la poche active, proportionnel à",
+          "latex": "\\frac{\\sum_i w_i\\alpha_i}{\\sum_i w_i^2\\sigma_{e,i}^2}"
+        },
+        {
+          "label": "Poids du marché, proportionnel à",
+          "latex": "\\frac{E(R_m) - R_f}{\\sigma_m^2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmdivr",
+      "group": "r89",
+      "name": "Ratio de diversification (diversification ratio)",
+      "tag": "Diversification",
+      "summary": "Le risque qui reste après avoir réparti, comparé à celui d'un titre pris au hasard.",
+      "latex": "\\text{Ratio} = \\frac{\\sigma_{\\text{portefeuille équipondéré}}}{\\sigma_{\\text{titre moyen}}}",
+      "vars": [
+        {
+          "sym": "\\sigma_{\\text{titre moyen}}",
+          "desc": "Volatilité d'un titre tiré au hasard, approchée par la moyenne"
+        }
+      ],
+      "example": {
+        "given": "Douze actions ont en moyenne 28 % de volatilité. Leur portefeuille à poids égaux : 18,2 %. Ratio de diversification et réduction du risque ?",
+        "calcLatex": "\\frac{18{,}2}{28} = 65\\% \\qquad 1 - 65\\% = 35\\%",
+        "result": "65 % : diversifier a retiré 35 % du risque."
+      },
+      "assumptions": [
+        "Poids égaux."
+      ],
+      "pitfall": "Plus le ratio est bas, meilleure est la diversification. En période de crise, les corrélations montent et le ratio aussi.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmnav",
+      "group": "r89",
+      "name": "Valeur liquidative et parts d'un fonds ouvert (NAV)",
+      "tag": "Fonds",
+      "summary": "Le prix d'entrée et de sortie d'un fonds ouvert.",
+      "latex": "VL = \\frac{\\text{Actifs} - \\text{Dettes}}{\\text{Nombre de parts}}",
+      "vars": [
+        {
+          "sym": "VL",
+          "desc": "Valeur liquidative par part (net asset value per share)"
+        }
+      ],
+      "example": {
+        "given": "Un fonds détient 84 M€ d'actifs, doit 1,5 M€ et compte 3,3 millions de parts. Il reçoit 2 M€ de souscriptions et 0,75 M€ de rachats. Valeur liquidative ? Variation du nombre de parts ?",
+        "calcLatex": "\\frac{84 - 1{,}5}{3{,}3} = 25 \\qquad \\frac{2\\,000\\,000 - 750\\,000}{25} = 50\\,000",
+        "result": "25 € par part ; 50 000 parts de plus."
+      },
+      "assumptions": [
+        "Souscriptions et rachats à la valeur liquidative, sans frais."
+      ],
+      "pitfall": "Dans un fonds ouvert, les flux changent le nombre de parts, pas la valeur de chacune. Un fonds fermé, lui, s'échange en bourse à un cours qui peut s'écarter de la valeur liquidative.",
+      "variants": [
+        {
+          "label": "Parts créées ou annulées",
+          "latex": "\\frac{\\text{Montant versé ou retiré}}{VL}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmsurp",
+      "group": "r89",
+      "name": "Surplus et taux de couverture (surplus, funding ratio)",
+      "tag": "Institutions",
+      "summary": "Ce qui reste à un assureur ou à un fonds de pension une fois ses engagements déduits.",
+      "latex": "\\text{Surplus} = \\text{Actifs} - \\text{Engagements}",
+      "vars": [
+        {
+          "sym": "\\text{Engagements}",
+          "desc": "Valeur des sommes promises (liabilities)"
+        }
+      ],
+      "example": {
+        "given": "Un assureur a 640 M€ d'actifs et 590 M€ d'engagements. Surplus et taux de couverture ? Surplus restant si les actifs perdent 5 % et que les engagements ne bougent pas ?",
+        "calcLatex": "640 - 590 = 50 \\qquad \\frac{640}{590} = 108{,}5\\% \\qquad 608 - 590 = 18",
+        "result": "50 M€ et 108,5 % ; après la baisse, il ne reste que 18 M€."
+      },
+      "assumptions": [
+        "Actifs et engagements valorisés à la même date."
+      ],
+      "pitfall": "Une baisse de 5 % des actifs retire ici 64 % du surplus : c'est l'écart entre actifs et engagements qu'il faut gérer.",
+      "variants": [
+        {
+          "label": "Taux de couverture",
+          "latex": "\\frac{\\text{Actifs}}{\\text{Engagements}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmreq",
+      "group": "r90",
+      "name": "Rendement nécessaire pour atteindre un objectif (required return)",
+      "tag": "Politique",
+      "summary": "Gonfle l'objectif de l'inflation, puis cherche le taux qui y mène.",
+      "latex": "r = \\left(\\frac{\\text{Objectif} \\times (1 + \\pi)^n}{\\text{Capital}}\\right)^{1/n} - 1",
+      "vars": [
+        {
+          "sym": "\\text{Objectif}",
+          "desc": "Somme visée, en monnaie d'aujourd'hui"
+        },
+        {
+          "sym": "\\pi",
+          "desc": "Inflation annuelle"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre d'années"
+        }
+      ],
+      "example": {
+        "given": "Tu as 300 000 € et tu vises, dans 15 ans, l'équivalent de 500 000 € d'aujourd'hui. Inflation de 2,5 % par an. Somme à atteindre et rendement annuel nécessaire ?",
+        "calcLatex": "500\\,000 \\times 1{,}025^{15} = 724\\,149 \\qquad \\left(\\frac{724\\,149}{300\\,000}\\right)^{1/15} - 1 = 6{,}05\\%",
+        "result": "724 149 € à atteindre, soit 6,05 % par an."
+      },
+      "assumptions": [
+        "Aucun versement ni retrait en route.",
+        "Rendement net de frais et d'impôts."
+      ],
+      "pitfall": "Compare ce rendement au profil de risque du client : un objectif trop ambitieux se corrige, il ne justifie pas plus de risque qu'il n'en supporte.",
+      "variants": [
+        {
+          "label": "Rendement réel correspondant",
+          "latex": "\\left(\\frac{\\text{Objectif}}{\\text{Capital}}\\right)^{1/n} - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmsaa",
+      "group": "r90",
+      "name": "Allocation stratégique : rendement, risque et utilité (SAA)",
+      "tag": "Allocation",
+      "summary": "Choisir entre plusieurs répartitions celle qui convient le mieux au client.",
+      "latex": "U_p = E(R_p) - \\lambda\\,\\sigma_p^2",
+      "vars": [
+        {
+          "sym": "\\lambda",
+          "desc": "Mesure d'aversion au risque"
+        },
+        {
+          "sym": "w_i",
+          "desc": "Poids de la classe d'actifs i"
+        }
+      ],
+      "example": {
+        "given": "50 % d'actions (7,5 % espérés, volatilité de 16 %), 40 % d'obligations (3 %, 5 %), 10 % d'immobilier (5 %, 12 %). Corrélations : actions-obligations 0,1 ; actions-immobilier 0,5 ; obligations-immobilier 0,2. Rendement, volatilité et utilité avec λ = 2 (formule sans facteur un demi) ?",
+        "calcLatex": "E(R_p) = 5{,}45\\% \\qquad \\sigma_p = \\sqrt{64 + 4 + 1{,}44 + 3{,}2 + 9{,}6 + 0{,}96} = 9{,}12\\% \\qquad 0{,}0545 - 2 \\times 0{,}00832 = 0{,}0379",
+        "result": "5,45 % espérés, 9,12 % de volatilité, utilité de 3,79 %."
+      },
+      "assumptions": [
+        "Rendements, risques et corrélations tirés des prévisions de marché (capital market expectations)."
+      ],
+      "pitfall": "Ici, pas de facteur un demi : λ vaut la moitié du coefficient A de l'autre écriture. Vérifie laquelle l'énoncé utilise.",
+      "variants": [
+        {
+          "label": "Rendement espéré",
+          "latex": "E(R_p) = \\sum_i w_i\\,E(R_i)"
+        },
+        {
+          "label": "Volatilité",
+          "latex": "\\sigma_p = \\sqrt{\\sum_i\\sum_j w_i w_j\\,\\text{Cov}(R_i, R_j)}"
+        },
+        {
+          "label": "Lien avec l'autre écriture",
+          "latex": "\\lambda = \\tfrac{1}{2}A"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmrebal",
+      "group": "r90",
+      "name": "Fourchette de rééquilibrage (rebalancing corridor)",
+      "tag": "Allocation",
+      "summary": "Tant que le poids reste dans la fourchette, on ne touche à rien.",
+      "latex": "\\text{Bornes} = \\text{Poids cible} \\pm \\text{Largeur}",
+      "vars": [
+        {
+          "sym": "\\text{Largeur}",
+          "desc": "Écart toléré autour de la cible, en points"
+        }
+      ],
+      "example": {
+        "given": "Portefeuille de 1 M€ : 50 % d'actions, fourchette de ± 5 points. Les actions gagnent 30 %, le reste 2 %. Nouveau poids des actions ? Montant à vendre pour revenir à la cible ?",
+        "calcLatex": "\\frac{650}{650 + 510} = 56{,}0\\% > 55\\% \\qquad 650 - 0{,}5 \\times 1\\,160 = 70",
+        "result": "56,0 %, hors de la fourchette : vends 70 000 € d'actions."
+      },
+      "assumptions": [
+        "Retour complet à la cible, frais non comptés."
+      ],
+      "pitfall": "La cible s'applique à la valeur actuelle du portefeuille (1 160 000 €), pas à la valeur de départ.",
+      "variants": [
+        {
+          "label": "Montant à vendre",
+          "latex": "(w_i' - w_i^{\\text{cible}}) \\times \\text{Valeur actuelle}"
+        },
+        {
+          "label": "Poids après variation",
+          "latex": "w_i' = \\frac{w_i(1 + R_i)}{\\sum_j w_j(1 + R_j)}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmtaa",
+      "group": "r90",
+      "name": "Contribution de l'allocation tactique (TAA)",
+      "tag": "Allocation",
+      "summary": "Ce qu'ont rapporté les écarts volontaires par rapport à la politique.",
+      "latex": "\\text{TAA} = \\sum_i (w_i - w_i^{\\text{pol}})\\,R_i",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Poids réel en début de période"
+        },
+        {
+          "sym": "w_i^{\\text{pol}}",
+          "desc": "Poids fixé par la politique"
+        },
+        {
+          "sym": "R_i",
+          "desc": "Rendement de la classe d'actifs"
+        }
+      ],
+      "example": {
+        "given": "Politique : 60 % d'actions, 40 % d'obligations. Poids réels : 65 % et 35 %. Sur la période, les actions font +4 % et les obligations −1 %. Contribution de l'allocation tactique ?",
+        "calcLatex": "0{,}05 \\times 4 + (-0{,}05) \\times (-1) = 0{,}25\\% \\qquad 2{,}25 - 2{,}00 = 0{,}25\\%",
+        "result": "+0,25 point."
+      },
+      "assumptions": [
+        "Chaque classe rapporte son indice : aucun effet de sélection de titres."
+      ],
+      "pitfall": "Sous-pondérer une classe crée de la valeur si elle fait moins bien que celles que tu surpondères : ici, −1 % contre +4 %.",
+      "variants": [
+        {
+          "label": "Par différence",
+          "latex": "\\sum_i w_iR_i - \\sum_i w_i^{\\text{pol}}R_i"
+        },
+        {
+          "label": "Sélection de titres, si les poches s'écartent de l'indice",
+          "latex": "\\sum_i w_i\\,(R_i^{\\text{poche}} - R_i^{\\text{indice}})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmcadre",
+      "group": "r91",
+      "name": "Biais de cadrage : un même risque, plusieurs présentations (framing)",
+      "tag": "Biais",
+      "summary": "Le même portefeuille paraît prudent ou effrayant selon l'intervalle affiché.",
+      "latex": "\\mu \\pm k\\,\\sigma",
+      "vars": [
+        {
+          "sym": "\\mu",
+          "desc": "Rendement moyen"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité"
+        },
+        {
+          "sym": "k",
+          "desc": "Nombre d'écarts-types"
+        }
+      ],
+      "example": {
+        "given": "Un client place 80 000 € dans un fonds : 6 % en moyenne, volatilité de 11 %. On lui annonce seulement : « deux années sur trois, entre −5 % et 17 % ». Que perd-il si le rendement tombe deux écarts-types sous la moyenne ? Combien d'années sur cent font pire, avec la règle des 95 % ?",
+        "calcLatex": "6 - 2 \\times 11 = -16\\% \\qquad -16\\% \\times 80\\,000 = -12\\,800 \\qquad \\frac{100 - 95}{2} = 2{,}5",
+        "result": "Perte de 12 800 € ; 2,5 années sur cent font pire. La première phrase ne le disait pas."
+      },
+      "assumptions": [
+        "Rendements à peu près normaux."
+      ],
+      "pitfall": "La phrase annoncée est exacte, mais elle cache la queue de distribution. Traduis le risque en euros et regarde aussi ce qui se passe hors de l'intervalle.",
+      "variants": [
+        {
+          "label": "Environ 68 %",
+          "latex": "\\mu \\pm 1\\sigma"
+        },
+        {
+          "label": "Environ 95 %",
+          "latex": "\\mu \\pm 2\\sigma"
+        },
+        {
+          "label": "Environ 99,7 %, parfois arrondi à 99 %",
+          "latex": "\\mu \\pm 3\\sigma"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmexpo",
+      "group": "r92",
+      "name": "Exposition au risque : position et facteur (risk driver)",
+      "tag": "Mesure",
+      "summary": "Une perte vient de deux choses : ce que tu détiens et ce qui bouge.",
+      "latex": "\\text{Effet} = \\text{Position} \\times \\text{Variation du facteur}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Valeur de marché de la position (variantes)"
+        },
+        {
+          "sym": "\\text{ModDur}",
+          "desc": "Duration modifiée ; Δy est la variation du taux actuariel"
+        },
+        {
+          "sym": "\\text{Position}",
+          "desc": "Montant exposé (risk position)"
+        },
+        {
+          "sym": "\\text{Facteur}",
+          "desc": "Ce qui fait varier la valeur (risk driver)"
+        }
+      ],
+      "example": {
+        "given": "Une entreprise française attend 1,2 million de dollars. Le dollar passe de 0,92 € à 0,88 €. Effet en euros ?",
+        "calcLatex": "1\\,200\\,000 \\times (0{,}88 - 0{,}92) = -48\\,000",
+        "result": "Perte de 48 000 €."
+      },
+      "assumptions": [
+        "Un seul facteur de risque."
+      ],
+      "pitfall": "Tu maîtrises la position, pas le facteur. Avec plusieurs risques, n'additionne pas les expositions : leurs corrélations comptent.",
+      "variants": [
+        {
+          "label": "Obligation, facteur taux",
+          "latex": "\\Delta P \\approx -\\text{ModDur} \\times P \\times \\Delta y"
+        },
+        {
+          "label": "Action, facteur marché",
+          "latex": "\\Delta P \\approx \\beta \\times P \\times R_m"
+        },
+        {
+          "label": "Option, facteur sous-jacent",
+          "latex": "\\Delta V \\approx \\text{delta} \\times \\Delta S"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-pmhedge",
+      "group": "r92",
+      "name": "Couvrir le risque de change : effet sur le rendement et le risque",
+      "tag": "Couverture",
+      "summary": "La couverture remplace une variation inconnue de la devise par un écart fixé d'avance.",
+      "latex": "R_{\\text{couvert}} = (1 + R_{lc})\\,\\frac{F}{S} - 1",
+      "vars": [
+        {
+          "sym": "F",
+          "desc": "Cours à terme (forward), en monnaie nationale par devise étrangère"
+        },
+        {
+          "sym": "S",
+          "desc": "Cours au comptant (spot), même cotation"
+        },
+        {
+          "sym": "R_{lc}",
+          "desc": "Rendement de l'actif étranger dans sa devise"
+        }
+      ],
+      "example": {
+        "given": "45 % d'obligations françaises (2,8 %, volatilité de 6 %) et 55 % d'actions japonaises (11 % en yens, volatilité de 22 %), corrélation de 0,35. Cent yens valent 0,6200 € au comptant et 0,6262 € à terme. Rendement et volatilité du portefeuille couvert ?",
+        "calcLatex": "1{,}11 \\times \\frac{0{,}6262}{0{,}62} - 1 = 12{,}11\\% \\qquad 0{,}45 \\times 2{,}8 + 0{,}55 \\times 12{,}11 = 7{,}92\\% \\qquad \\sqrt{7{,}29 + 146{,}41 + 22{,}87} = 13{,}3\\%",
+        "result": "7,92 % de rendement et 13,3 % de volatilité."
+      },
+      "assumptions": [
+        "Valeur finale de l'actif étranger couverte en totalité.",
+        "Devise à terme et actif sur la même durée."
+      ],
+      "pitfall": "Couvrir ne réduit pas toujours le risque. Si le yen évolue à l'inverse des actions japonaises (corrélation de −0,4), rester exposé amortit les chocs : 12,5 % de volatilité sans couverture, contre 13,3 % avec.",
+      "variants": [
+        {
+          "label": "Report ou déport à terme",
+          "latex": "\\frac{F - S}{S}"
+        },
+        {
+          "label": "Volatilité après couverture",
+          "latex": "\\sigma_p = \\sqrt{w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2w_1w_2\\,\\rho_{12}\\,\\sigma_1\\sigma_2}"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 547,
