@@ -1,14 +1,14 @@
 # PROGRESS : section Finance quantitative
 
-Dernière mise à jour : 25 décembre 2026, phase 3 (module M9).
+Dernière mise à jour : 25 décembre 2026, phase 3 (module M10).
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 et M6 publiés sur `quant-m05-portefeuille` (PR #8). M7 et M8 publiés sur `quant-m07-derives` (PR #10). M9 Gestion des risques rédigé, vérifié et publié sur la branche `quant-m09-risques`.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 et M6 publiés sur `quant-m05-portefeuille` (PR #8). M7 et M8 publiés sur `quant-m07-derives` (PR #10). M9 publié sur `quant-m09-risques` (PR #12). M10 Modélisation financière rédigé, vérifié et publié sur la branche `quant-m10-modelisation`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M10 Modélisation financière (après relecture et fusion des PR #8, #10 et M9).
+- **Prochaine étape** : M11 Stratégies quantitatives (après relecture et fusion des PR #8, #10, #12 et M10).
 
 ## État des modules
 
@@ -23,7 +23,8 @@ Dernière mise à jour : 25 décembre 2026, phase 3 (module M9).
 | M7 | Dérivés | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M8 | Méthodes numériques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M9 | Gestion des risques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M10 à M13 | voir `quant/data/programme.json` | | à venir |
+| M10 | Modélisation financière | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M11 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
 
@@ -220,6 +221,23 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M9, curseurs des deux labos (`var-es-tails`, `kupiec-backtest`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (9 modules, 675 identifiants, 3 761 expressions KaTeX, 0 trace FRM/GARP, 27/27 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M10
+
+- **Contenu** : 8 étapes (architecture 3 états, FCFF/FCFE et BFR/CCC, WACC et Hamada, DCF et valeur terminale, multiples comparables, sensibilités et scénarios, LBO/MoIC/TRI et décomposition, bonnes pratiques de modélisation), 2 labos SVG nouveaux (`dcf-sensitivity`, `lbo-returns`), 3 exercices Python (modèle 3 états bouclé, DCF + WACC + grille 3×3, LBO + cash sweep + décomposition), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources** : `../finance-sources/` n'étant pas accessible dans l'environnement cloud, le module repose sur des connaissances établies ; c'est indiqué dans `sourcesNote`, les 5 références citées de mémoire (Rosenbaum-Pearl, Koller/McKinsey, Damodaran, Rees 2018, Benninga) figurent dans `TODO-review.md` 4.13, et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **verificateur-quant** (feuille sans réponses, options mélangées, `--seed 67`) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle) ; tous les chiffres des exemples, calculs, formules et exercices Python confirmés par exécution indépendante.
+- **Corrections appliquées** (relecture de rigueur, Partie 2) :
+  - `s5-multiples-comparables` (erreur) : échappement `\text` cassé en tabulation dans `limits` corrigé en `$\text{EV}/(\text{EBITDA} - \text{CapEx})$` ;
+  - `labLboReturns` dans `shared/js/lab-engine.js` (erreur) : accumulation de la trésorerie excédentaire une fois la dette intégralement remboursée (`netDebt5 = debt - cash`), évitant une sous-estimation du TRI pouvant atteindre −3,3 pts aux bornes basses de levier, et alignement des valeurs par défaut sur l'exemple du cours (`8,5×`, `6 %`) ;
+  - `s7-lbo-rendements` (imprécision) : précision sur le cumul de trésorerie en cas de remboursement intégral de la dette avant $T$ ($E_T = \text{EV}_T - D_T + \text{Cash}_T$) ;
+  - `s1-trois-etats` (imprécision) : remplacement de « Actif net » par « Actif économique augmenté de la trésorerie » dans la preuve ;
+  - `s4-dcf-valeur-terminale`, `calc3`, `calc6` (imprécision) : mention explicite des calculs sans arrondi intermédiaire ($100 \times 1{,}06^5 \approx 133{,}82$ M€) et retrait d'une donnée superflue dans `calc5` ;
+  - `labDcfSensitivity` (défensif) : garde `wacc <= g` ajoutée ;
+  - retouches mineures : uniformisation `=SI(Circ=1; moy; ouv)` et `CFF = ΔDette + ΔCapital − Dividendes` dans les flashcards, précision « EBT imposable positif suffisant » sur le bouclier fiscal D&A (`q02` et entretien 1).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M10, curseurs des deux labos (`dcf-sensitivity`, `lbo-returns`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (10 modules, 750 identifiants, 4 112 expressions KaTeX, 0 trace FRM/GARP, 30/30 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -240,6 +258,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **25/12/2026, phase 3 (M10)** : module M10 Modélisation financière rédigé sur `quant-m10-modelisation` ; deux labos (`dcf-sensitivity`, `lbo-returns`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (2 erreurs corrigées dont la conservation de la trésorerie excédentaire dans `labLboReturns` et un échappement `\text` en `s5`, 4 imprécisions et 4 remarques mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M9)** : module M9 Gestion des risques rédigé sur `quant-m09-risques` ; deux labos (`var-es-tails`, `kupiec-backtest`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 erreur grave sur la zone de non-rejet Kupiec `1 à 6`, 4 remarques moyennes et 3 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M8)** : module M8 Méthodes numériques rédigé sur `quant-m08-numerique` ; deux labos (`mc-convergence`, `fd-stability`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 7 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M7)** : module M7 Dérivés rédigé sur `quant-m07-derives` ; deux labos (`bs-payoff-price`, `bs-gamma`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 erreur algébrique en preuve `s6`, 3 remarques moyennes et 3 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
