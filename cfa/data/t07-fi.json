@@ -273,35 +273,618 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r51",
+      "title": "Caractéristiques des obligations"
+    },
+    {
+      "id": "r52",
+      "title": "Flux et types d'obligations"
+    },
+    {
+      "id": "r53",
+      "title": "Émission et négociation"
+    },
+    {
+      "id": "r54",
+      "title": "Financement des entreprises et repo"
+    },
+    {
+      "id": "r56",
+      "title": "Valorisation : prix et rendement"
+    },
+    {
+      "id": "r57",
+      "title": "Rendements et spreads à taux fixe"
+    },
+    {
+      "id": "r58",
+      "title": "Taux variable et marché monétaire"
+    },
+    {
+      "id": "r59",
+      "title": "Courbe des taux : spot, par et forward"
+    },
+    {
+      "id": "r60",
+      "title": "Risque de taux et rendement réalisé"
+    },
+    {
+      "id": "r61",
+      "title": "Duration fondée sur le rendement"
+    },
+    {
+      "id": "r62",
+      "title": "Convexité et duration d'un portefeuille"
+    },
+    {
+      "id": "r63",
+      "title": "Duration effective et par points de courbe"
+    },
+    {
+      "id": "r64",
+      "title": "Risque de crédit"
+    },
+    {
+      "id": "r65",
+      "title": "Crédit des États et collectivités"
+    },
+    {
+      "id": "r66",
+      "title": "Crédit des entreprises"
+    },
+    {
+      "id": "r67",
+      "title": "Titrisation"
+    },
+    {
+      "id": "r68",
+      "title": "ABS : protections"
+    },
+    {
+      "id": "r69",
+      "title": "MBS : prêts hypothécaires"
+    }
+  ],
   "formulas": [
     {
-      "id": "cfa-fm-durconv",
-      "name": "Variation de prix obligataire (Modified Duration + Convexity)",
-      "tag": "Risque de taux · Clé",
-      "summary": "Approxime la variation en pourcentage du prix d'une obligation face à un choc parallèle de rendement Δy.",
-      "latex": "\\frac{\\Delta P}{P} \\approx -\\text{ModDur} \\cdot \\Delta y + \\frac{1}{2} \\cdot \\text{Convexity} \\cdot (\\Delta y)^2 \\qquad\\text{avec}\\quad \\text{ModDur} = \\frac{\\text{MacDur}}{1 + y/m}",
+      "id": "cfa-fm-ficoupon",
+      "group": "r51",
+      "name": "Intérêts d'une obligation à taux fixe (coupon)",
+      "tag": "Flux",
+      "summary": "Le coupon s'applique au nominal, jamais au prix.",
+      "latex": "\\text{Intérêt annuel} = F \\times \\text{taux de coupon}",
       "vars": [
         {
-          "sym": "\\text{ModDur}",
-          "desc": "Modified Duration annuelle"
+          "sym": "F",
+          "desc": "Nominal (par value)"
         },
         {
-          "sym": "\\text{Convexity}",
-          "desc": "Convexité annuelle (courbure prix/rendement)"
-        },
-        {
-          "sym": "\\Delta y",
-          "desc": "Variation du YTM en décimal (ex. +100 bps = +0,01)"
+          "sym": "m",
+          "desc": "Nombre de coupons par an"
         }
       ],
       "example": {
-        "given": "ModDur = 6,5, Convexity = 50, hausse de taux Δy = +100 bps (+0,01).",
-        "calcLatex": "\\frac{\\Delta P}{P} \\approx -6{,}5(0{,}01) + 0{,}5(50)(0{,}01)^2 = -6{,}50\\% + 0{,}25\\% = -6{,}25\\%",
-        "result": "Baisse de prix estimée à −6,25 %."
+        "given": "Nominal 1 000 €, coupon 4,4 % semestriel, prix 965 €.",
+        "calcLatex": "1000 \\times 4{,}4\\% = 44 \\qquad \\frac{44}{2} = 22 \\qquad \\frac{44}{965} = 4{,}56\\%",
+        "result": "44 € par an, soit 22 € par semestre ; rendement courant 4,56 %."
       },
-      "qcmIds": [
-        "cfa-t07-q1"
+      "pitfall": "Le rendement courant oublie le gain ou la perte en capital jusqu'à l'échéance.",
+      "variants": [
+        {
+          "label": "Coupon par période",
+          "latex": "C = \\frac{F \\times \\text{taux de coupon}}{m}"
+        },
+        {
+          "label": "Rendement courant (current yield)",
+          "latex": "\\frac{\\text{coupon annuel}}{\\text{prix de l'obligation}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fispread",
+      "group": "r51",
+      "name": "Écart de rendement (yield spread)",
+      "tag": "Spreads",
+      "summary": "Le supplément de rendement par rapport à une référence.",
+      "latex": "\\text{Spread} = y_{\\text{titre}} - y_{\\text{référence}}",
+      "vars": [
+        {
+          "sym": "y_{\\text{titre}}",
+          "desc": "Rendement de l'obligation"
+        },
+        {
+          "sym": "y_{\\text{référence}}",
+          "desc": "Rendement de la référence de même échéance"
+        }
+      ],
+      "example": {
+        "given": "Obligation d'entreprise à 5,1 %, État de même échéance à 3,2 %.",
+        "calcLatex": "5{,}1\\% - 3{,}2\\% = 1{,}9\\%",
+        "result": "1,90 %, soit 190 points de base."
+      },
+      "assumptions": [
+        "Deux échéances comparables."
+      ],
+      "pitfall": "Le spread rémunère le crédit, mais aussi la liquidité et la fiscalité.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fifrn",
+      "group": "r51",
+      "name": "Coupon d'une obligation à taux variable (floating-rate note)",
+      "tag": "Flux",
+      "summary": "Un taux de référence qui bouge, plus une marge fixée à l'émission.",
+      "latex": "\\text{Taux de coupon} = \\text{MRR} + \\text{marge}",
+      "vars": [
+        {
+          "sym": "\\text{MRR}",
+          "desc": "Taux de référence du marché (market reference rate)"
+        },
+        {
+          "sym": "F",
+          "desc": "Principal"
+        },
+        {
+          "sym": "m",
+          "desc": "Nombre de paiements par an"
+        }
+      ],
+      "example": {
+        "given": "Principal 2 M€, MRR 3,1 %, marge 1,4 %, paiement trimestriel.",
+        "calcLatex": "\\frac{4{,}5\\% \\times 2\\,000\\,000}{4} = 22\\,500",
+        "result": "22 500 € pour le trimestre."
+      },
+      "assumptions": [
+        "Année divisée en périodes égales ; en pratique, on compte souvent les jours."
+      ],
+      "pitfall": "Le MRR est en général fixé au début de la période et payé à la fin.",
+      "variants": [
+        {
+          "label": "Intérêt d'une période",
+          "latex": "C = \\frac{(\\text{MRR} + \\text{marge}) \\times F}{m}"
+        },
+        {
+          "label": "Versement à l'échéance",
+          "latex": "F + \\text{dernier intérêt}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ficov",
+      "group": "r51",
+      "name": "Ratios des clauses de dette (covenants)",
+      "tag": "Crédit",
+      "summary": "Les seuils que l'emprunteur promet de respecter.",
+      "latex": "\\text{Levier} = \\frac{\\text{dette portant intérêt} - \\text{trésorerie}}{\\text{EBITDA}}",
+      "vars": [
+        {
+          "sym": "\\text{EBITDA}",
+          "desc": "Résultat avant intérêts, impôts et amortissements"
+        }
+      ],
+      "example": {
+        "given": "Dette 520 M€, trésorerie 70 M€, EBITDA 150 M€, intérêts 40 M€. Seuils : levier d'au plus 3,25, couverture d'au moins 3,5.",
+        "calcLatex": "\\frac{520 - 70}{150} = 3{,}0 \\qquad \\frac{150}{40} = 3{,}75",
+        "result": "Levier 3,0 et couverture 3,75 : les deux clauses sont respectées."
+      },
+      "assumptions": [
+        "Définitions et seuils propres à chaque contrat."
+      ],
+      "pitfall": "Une baisse de l'EBITDA dégrade les deux ratios à la fois : teste-les ensemble.",
+      "variants": [
+        {
+          "label": "Couverture des intérêts",
+          "latex": "\\frac{\\text{EBITDA}}{\\text{intérêts}}"
+        },
+        {
+          "label": "Coupon à paliers (step-up)",
+          "latex": "\\text{levier plus élevé} \\Rightarrow \\text{marge plus élevée}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fizeroint",
+      "group": "r52",
+      "name": "Intérêt d'un zéro-coupon et décote d'émission (original issue discount)",
+      "tag": "Flux",
+      "summary": "Sans coupon, l'intérêt est l'écart entre le nominal et le prix d'émission.",
+      "latex": "\\text{Intérêt cumulé} = F - P_{\\text{émission}}",
+      "vars": [
+        {
+          "sym": "F",
+          "desc": "Nominal remboursé"
+        },
+        {
+          "sym": "P_{\\text{émission}}",
+          "desc": "Prix d'émission"
+        },
+        {
+          "sym": "P_{\\text{achat}},\\ P_{\\text{vente}}",
+          "desc": "Prix payé et prix reçu par l'investisseur"
+        }
+      ],
+      "example": {
+        "given": "Zéro-coupon émis à 870 €, remboursé 1 000 €. Intérêt sur toute la vie ? Gain si on l'achète à l'émission et le revend 940 € ?",
+        "calcLatex": "1000 - 870 = 130 \\qquad 940 - 870 = 70",
+        "result": "130 € d'intérêt sur toute la vie ; 70 € de gain à la revente, avant impôt."
+      },
+      "pitfall": "Le fisc de certains pays impose chaque année l'intérêt couru, sans attendre l'échéance.",
+      "variants": [
+        {
+          "label": "Gain ou perte à la revente",
+          "latex": "P_{\\text{vente}} - P_{\\text{achat}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiamort",
+      "group": "r52",
+      "name": "Remboursement amortissable (amortizing bond)",
+      "tag": "Flux",
+      "summary": "Paiement constant : la part d'intérêt baisse, celle de capital monte.",
+      "latex": "A = \\frac{r \\times P}{1 - (1 + r)^{-N}}",
+      "vars": [
+        {
+          "sym": "A",
+          "desc": "Paiement de chaque période"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux par période"
+        },
+        {
+          "sym": "P",
+          "desc": "Principal emprunté"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre de paiements"
+        }
+      ],
+      "example": {
+        "given": "200 000 € sur 4 ans à 5 %, une annuité par an. Détaille la première.",
+        "calcLatex": "A = 56\\,402{,}37 \\qquad \\text{intérêt} = 10\\,000 \\qquad \\text{capital} = 46\\,402{,}37",
+        "result": "Il reste 153 597,63 € à devoir après le premier paiement."
+      },
+      "assumptions": [
+        "Paiements égaux en fin de période."
+      ],
+      "pitfall": "L'intérêt se calcule sur le capital restant dû, pas sur le montant de départ.",
+      "variants": [
+        {
+          "label": "Part d'intérêt",
+          "latex": "\\text{Intérêt}_t = r \\times \\text{capital restant dû en début de période}"
+        },
+        {
+          "label": "Part de capital",
+          "latex": "\\text{Capital}_t = A - \\text{Intérêt}_t"
+        },
+        {
+          "label": "Nouveau solde",
+          "latex": "\\text{Solde}_{\\text{fin}} = \\text{Solde}_{\\text{début}} - \\text{Capital}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiballoon",
+      "group": "r52",
+      "name": "Amortissement partiel avec solde final (balloon payment)",
+      "tag": "Flux",
+      "summary": "On n'amortit que la part du prix que le gros paiement final ne couvre pas.",
+      "latex": "\\text{Capital à amortir} = P - \\frac{B}{(1 + r)^N}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix ou montant emprunté"
+        },
+        {
+          "sym": "B",
+          "desc": "Paiement final (balloon)"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux par période"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre de périodes"
+        }
+      ],
+      "example": {
+        "given": "1 000 M€ empruntés, 400 M€ dus à la fin des 8 périodes, taux de 2 % par période : quel capital amortir ?",
+        "calcLatex": "\\frac{400}{1{,}02^8} = 341{,}40 \\qquad 1000 - 341{,}40 = 658{,}60",
+        "result": "658,60 M€ à amortir par paiements constants."
+      },
+      "pitfall": "Actualise le solde final : retrancher 400 M€ directement serait faux.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fitips",
+      "group": "r52",
+      "name": "Obligation indexée sur l'inflation (inflation-linked bond)",
+      "tag": "Flux",
+      "summary": "Le nominal suit l'indice des prix et le coupon fixe s'applique au nominal ajusté.",
+      "latex": "F_{\\text{ajusté}} = F \\times \\frac{\\text{IPC}_1}{\\text{IPC}_0}",
+      "vars": [
+        {
+          "sym": "\\text{IPC}",
+          "desc": "Indice des prix à la consommation, au début et à la date du calcul"
+        },
+        {
+          "sym": "c",
+          "desc": "Taux de coupon annuel, réel"
+        },
+        {
+          "sym": "m",
+          "desc": "Nombre de coupons par an"
+        }
+      ],
+      "example": {
+        "given": "Nominal 1 000 €, coupon 1,5 % semestriel, indice de 300 à 306.",
+        "calcLatex": "1000 \\times 1{,}02 = 1\\,020 \\qquad \\frac{1{,}5\\% \\times 1020}{2} = 7{,}65",
+        "result": "Nominal ajusté 1 020 € ; coupon de 7,65 €."
+      },
+      "assumptions": [
+        "Indexation du capital, comme pour les TIPS, qui remboursent au moins le nominal d'origine à l'échéance."
+      ],
+      "pitfall": "Le taux de coupon ne change pas : c'est le nominal qui bouge.",
+      "variants": [
+        {
+          "label": "Coupon de la période",
+          "latex": "C = \\frac{c \\times F_{\\text{ajusté}}}{m}"
+        },
+        {
+          "label": "Taux réel approché",
+          "latex": "r_{\\text{réel}} \\approx r_{\\text{nominal}} - \\text{inflation}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ficonv",
+      "group": "r52",
+      "name": "Obligation convertible : ratio, valeur et prime de conversion",
+      "tag": "Flux",
+      "summary": "Combien d'actions on reçoit, et ce qu'elles valent aujourd'hui.",
+      "latex": "\\text{Ratio de conversion} = \\frac{F}{\\text{prix de conversion}}",
+      "vars": [
+        {
+          "sym": "F",
+          "desc": "Nominal de l'obligation"
+        }
+      ],
+      "example": {
+        "given": "Nominal 1 000 €, prix de conversion 25 €. Action à 20 € à l'émission, à 22 € aujourd'hui.",
+        "calcLatex": "\\frac{1000}{25} = 40 \\qquad 40 \\times 22 = 880 \\qquad \\frac{25 - 20}{20} = 25\\%",
+        "result": "40 actions, valant 880 € ; prime de 25 % à l'émission."
+      },
+      "pitfall": "Tant que la valeur de conversion reste sous le prix de l'obligation, convertir détruit de la valeur.",
+      "variants": [
+        {
+          "label": "Valeur de conversion",
+          "latex": "\\text{ratio de conversion} \\times \\text{cours de l'action}"
+        },
+        {
+          "label": "Prime de conversion à l'émission",
+          "latex": "\\frac{\\text{prix de conversion} - \\text{cours de l'action}}{\\text{cours de l'action}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiindex",
+      "group": "r53",
+      "name": "Rendement d'un indice obligataire (bond index)",
+      "tag": "Indices",
+      "summary": "Chaque ligne pèse selon la valeur de marché de sa dette.",
+      "latex": "w_i = \\frac{MV_i}{\\sum_j MV_j} \\qquad R_{\\text{indice}} = \\sum_i w_i R_i",
+      "vars": [
+        {
+          "sym": "MV_i",
+          "desc": "Valeur de marché de la dette i en circulation"
+        },
+        {
+          "sym": "R_i",
+          "desc": "Rendement total de l'obligation i"
+        }
+      ],
+      "example": {
+        "given": "Deux lignes de 600 et 400 M€, aux rendements totaux de 4,2 % et −1,5 %.",
+        "calcLatex": "0{,}6(4{,}2) + 0{,}4(-1{,}5) = 1{,}92\\%",
+        "result": "1,92 %."
+      },
+      "assumptions": [
+        "Poids de début de période."
+      ],
+      "pitfall": "Ces indices donnent plus de poids aux émetteurs les plus endettés.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-finim",
+      "group": "r54",
+      "name": "Marge nette d'intérêt (net interest margin)",
+      "tag": "Banque",
+      "summary": "Ce que rapportent les actifs moins ce que coûtent les ressources.",
+      "latex": "\\text{NIM} = r_{\\text{actifs}} - r_{\\text{passifs}}",
+      "vars": [
+        {
+          "sym": "r_{\\text{actifs}}",
+          "desc": "Taux moyen gagné sur les actifs"
+        },
+        {
+          "sym": "r_{\\text{passifs}}",
+          "desc": "Taux moyen payé sur les dépôts et la dette"
+        }
+      ],
+      "example": {
+        "given": "Prêts à 5,4 %, ressources à 2,1 %.",
+        "calcLatex": "5{,}4\\% - 2{,}1\\% = 3{,}3\\%",
+        "result": "3,3 %."
+      },
+      "pitfall": "Si les ressources se renouvellent plus vite que les prêts, une hausse des taux réduit la marge.",
+      "qcmIds": [],
+      "assumptions": [
+        "Actifs et ressources de même montant ; sinon, divise les intérêts nets par les actifs productifs."
       ]
+    },
+    {
+      "id": "cfa-fm-firepo",
+      "group": "r54",
+      "name": "Prix de rachat d'un repo (repurchase agreement)",
+      "tag": "Repo",
+      "summary": "Un prêt garanti : vendre un titre et le racheter plus cher.",
+      "latex": "P_{\\text{rachat}} = P_{\\text{achat}}\\left(1 + \\text{taux repo} \\times \\frac{\\text{jours}}{360}\\right)",
+      "vars": [
+        {
+          "sym": "P_{\\text{achat}}",
+          "desc": "Montant prêté au départ"
+        },
+        {
+          "sym": "\\text{jours}",
+          "desc": "Durée du repo"
+        }
+      ],
+      "example": {
+        "given": "9,7 M€ prêtés 30 jours au taux repo de 3,6 %.",
+        "calcLatex": "9\\,700\\,000\\left(1 + 0{,}036 \\times \\frac{30}{360}\\right) = 9\\,729\\,100",
+        "result": "9 729 100 €, dont 29 100 € d'intérêts."
+      },
+      "assumptions": [
+        "Taux annuel simple sur 360 jours."
+      ],
+      "pitfall": "Le taux repo est annuel : ramène-le toujours à la durée.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-firepomargin",
+      "group": "r54",
+      "name": "Marge initiale, décote et appel de marge d'un repo (haircut, variation margin)",
+      "tag": "Repo",
+      "summary": "Le titre donné en garantie vaut un peu plus que le prêt.",
+      "latex": "\\text{Marge initiale} = \\frac{\\text{prix du titre}_0}{\\text{prix d'achat}_0}",
+      "vars": [
+        {
+          "sym": "0",
+          "desc": "Date de départ du repo"
+        },
+        {
+          "sym": "t",
+          "desc": "Date du contrôle"
+        },
+        {
+          "sym": "\\text{prix d'achat}_t",
+          "desc": "Montant prêté, intérêts courus compris"
+        }
+      ],
+      "example": {
+        "given": "Titre de 10 M€ contre 9,7 M€ prêtés à 3,6 %. Après 15 jours, le titre vaut 9,9 M€.",
+        "calcLatex": "\\frac{10}{9{,}7} = 103{,}09\\% \\qquad \\frac{10 - 9{,}7}{10} = 3\\% \\qquad 1{,}0309 \\times 9{,}71455 - 9{,}9 = 0{,}115",
+        "result": "Marge initiale 103,09 %, décote 3 %, appel de marge d'environ 115 000 €."
+      },
+      "assumptions": [
+        "Intérêts courus calculés sur 360 jours."
+      ],
+      "pitfall": "La décote se rapporte au titre, la marge initiale au montant prêté.",
+      "variants": [
+        {
+          "label": "Décote (haircut)",
+          "latex": "\\frac{\\text{prix du titre}_0 - \\text{prix d'achat}_0}{\\text{prix du titre}_0}"
+        },
+        {
+          "label": "Appel de marge",
+          "latex": "\\text{marge initiale} \\times \\text{prix d'achat}_t - \\text{prix du titre}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fishort",
+      "group": "r54",
+      "name": "Vente à découvert financée par un repo",
+      "tag": "Repo",
+      "summary": "Emprunter le titre par le repo, le vendre, puis le racheter avant de le rendre.",
+      "latex": "\\text{Gain} = P_{\\text{repo}} - P_{\\text{marché}}",
+      "vars": [
+        {
+          "sym": "P_{\\text{repo}}",
+          "desc": "Montant reçu à la fin du repo, intérêts compris"
+        },
+        {
+          "sym": "P_{\\text{marché}}",
+          "desc": "Coût de rachat du titre sur le marché"
+        }
+      ],
+      "example": {
+        "given": "5,02 M€ reçus à la fin du repo ; le titre se rachète 4,90 M€.",
+        "calcLatex": "5{,}02 - 4{,}90 = 0{,}12",
+        "result": "120 000 € avant frais."
+      },
+      "assumptions": [
+        "Frais ignorés ; aucun coupon versé pendant le repo, sinon il faudrait le reverser au prêteur du titre."
+      ],
+      "pitfall": "La perte n'est pas bornée à la mise : si le titre monte, le rachat coûte plus cher.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiprice",
+      "group": "r56",
+      "name": "Prix d'une obligation à partir d'un taux (bond pricing)",
+      "tag": "Valorisation",
+      "summary": "Chaque flux est actualisé au même taux de marché.",
+      "latex": "P = \\frac{C}{(1 + r)^1} + \\frac{C}{(1 + r)^2} + \\dots + \\frac{C + F}{(1 + r)^N}",
+      "vars": [
+        {
+          "sym": "C",
+          "desc": "Coupon par période"
+        },
+        {
+          "sym": "F",
+          "desc": "Nominal"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux de marché par période"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre de périodes"
+        }
+      ],
+      "example": {
+        "given": "4 ans, coupon annuel 3 %, nominal 100 : taux de marché de 2 %, 3 %, puis 3,5 %.",
+        "calcLatex": "P_{2\\%} = 103{,}81 \\qquad P_{3\\%} = 100 \\qquad P_{3{,}5\\%} = 98{,}16",
+        "result": "Au-dessus du pair, au pair, puis sous le pair."
+      },
+      "assumptions": [
+        "Prix à une date de coupon."
+      ],
+      "pitfall": "Coupon semestriel : divise le taux par 2 et double le nombre de périodes.",
+      "variants": [
+        {
+          "label": "Valeur d'un seul flux",
+          "latex": "\\frac{C_t}{(1 + r)^t}"
+        },
+        {
+          "label": "Au pair",
+          "latex": "\\text{taux de coupon} = r \\Rightarrow P = F"
+        },
+        {
+          "label": "Sous le pair (discount)",
+          "latex": "\\text{taux de coupon} < r \\Rightarrow P < F"
+        },
+        {
+          "label": "Au-dessus du pair (premium)",
+          "latex": "\\text{taux de coupon} > r \\Rightarrow P > F"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-ai",
@@ -326,7 +909,564 @@
       },
       "qcmIds": [
         "cfa-t07-q3"
-      ]
+      ],
+      "group": "r56",
+      "variants": [
+        {
+          "label": "Prix coté",
+          "latex": "\\text{Flat Price} = \\text{Full Price} - \\text{AI}"
+        }
+      ],
+      "pitfall": "Le prix coté reste lisse entre deux coupons : c'est le prix plein que l'acheteur paie."
+    },
+    {
+      "id": "cfa-fm-fifull",
+      "group": "r56",
+      "name": "Prix plein entre deux coupons (full price)",
+      "tag": "Valorisation",
+      "summary": "Calculer le prix au dernier coupon, puis le faire avancer jusqu'au règlement.",
+      "latex": "P_{\\text{plein}} = P_0\\,(1 + r)^{t/T}",
+      "vars": [
+        {
+          "sym": "P_0",
+          "desc": "Prix à la date du dernier coupon"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement par période"
+        },
+        {
+          "sym": "t",
+          "desc": "Jours écoulés depuis le dernier coupon"
+        },
+        {
+          "sym": "T",
+          "desc": "Jours dans la période"
+        },
+        {
+          "sym": "N",
+          "desc": "Coupons restants à la date du dernier coupon"
+        }
+      ],
+      "example": {
+        "given": "Coupon semestriel de 2,50, taux semestriel 2 %, 6 coupons restants, 45 jours écoulés sur 180.",
+        "calcLatex": "P_0 = 102{,}80 \\qquad 102{,}80 \\times 1{,}02^{0{,}25} = 103{,}31 \\qquad 103{,}31 - 0{,}625 = 102{,}69",
+        "result": "Prix plein 103,31 ; prix coté 102,69."
+      },
+      "pitfall": "Les intérêts courus se calculent au prorata simple, mais le prix avance en intérêts composés.",
+      "variants": [
+        {
+          "label": "Forme directe",
+          "latex": "P_{\\text{plein}} = \\frac{C}{(1 + r)^{1 - t/T}} + \\frac{C}{(1 + r)^{2 - t/T}} + \\dots + \\frac{C + F}{(1 + r)^{N - t/T}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fizeroy",
+      "group": "r56",
+      "name": "Rendement d'une obligation zéro-coupon",
+      "tag": "Valorisation",
+      "summary": "Le taux qui fait passer du prix au nominal.",
+      "latex": "r = \\left(\\frac{F}{P}\\right)^{1/N} - 1",
+      "vars": [
+        {
+          "sym": "F",
+          "desc": "Nominal"
+        },
+        {
+          "sym": "P",
+          "desc": "Prix"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre de périodes"
+        }
+      ],
+      "example": {
+        "given": "Prix 88, nominal 100, 5 ans.",
+        "calcLatex": "\\left(\\frac{100}{88}\\right)^{1/5} - 1 = 2{,}59\\%",
+        "result": "2,59 % par an."
+      },
+      "pitfall": "Un prix supérieur au nominal donne un rendement négatif : ce n'est pas une erreur.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fimatrix",
+      "group": "r56",
+      "name": "Rendement estimé par comparaison (matrix pricing)",
+      "tag": "Valorisation",
+      "summary": "Pour un titre peu échangé : partir d'obligations semblables et interpoler.",
+      "latex": "y = y_1 + \\frac{N - N_1}{N_2 - N_1}(y_2 - y_1)",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Échéance du titre à valoriser"
+        },
+        {
+          "sym": "N_1,\\ N_2",
+          "desc": "Échéances comparables qui l'encadrent"
+        },
+        {
+          "sym": "y_1,\\ y_2",
+          "desc": "Rendements moyens à ces échéances"
+        }
+      ],
+      "example": {
+        "given": "Titre à 5 ans. Comparables à 3 ans : 4,1 et 4,3 % ; à 6 ans : 4,9 et 5,1 %.",
+        "calcLatex": "y_1 = 4{,}2\\% \\qquad y_2 = 5{,}0\\% \\qquad 4{,}2 + \\frac{5 - 3}{6 - 3}(0{,}8) = 4{,}73\\%",
+        "result": "4,73 %."
+      },
+      "assumptions": [
+        "Comparables de même qualité de crédit et de coupon proche."
+      ],
+      "pitfall": "Fais d'abord la moyenne par échéance, puis l'interpolation.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiperiod",
+      "group": "r57",
+      "name": "Changer la périodicité d'un rendement (periodicity conversion)",
+      "tag": "Rendements",
+      "summary": "Deux taux annuels ne se comparent que s'ils ont la même fréquence.",
+      "latex": "\\left(1 + \\frac{\\text{APR}_m}{m}\\right)^m = \\left(1 + \\frac{\\text{APR}_n}{n}\\right)^n",
+      "vars": [
+        {
+          "sym": "\\text{APR}_m",
+          "desc": "Taux annuel composé m fois par an"
+        },
+        {
+          "sym": "m,\\ n",
+          "desc": "Nombre de périodes par an"
+        }
+      ],
+      "example": {
+        "given": "Rendement de 6 % en base semestrielle, à convertir en base trimestrielle.",
+        "calcLatex": "4\\left[\\left(1 + \\frac{0{,}06}{2}\\right)^{2/4} - 1\\right] = 5{,}96\\%",
+        "result": "5,96 %."
+      },
+      "pitfall": "Pour un rendement positif, plus la fréquence monte, plus le taux annuel affiché baisse, à rendement effectif égal.",
+      "variants": [
+        {
+          "label": "Base semestrielle (semiannual bond basis)",
+          "latex": "\\text{rendement annuel} = 2 \\times \\text{rendement par semestre}"
+        },
+        {
+          "label": "Taux annuel nominal (APR)",
+          "latex": "\\text{taux par période} \\times \\text{nombre de périodes}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiyields",
+      "group": "r57",
+      "name": "Rendement courant, rendement simple et base de jours",
+      "tag": "Rendements",
+      "summary": "Des mesures rapides, sans intérêts composés.",
+      "latex": "\\text{Rendement simple} = \\frac{\\text{coupon annuel} + \\frac{F - P}{\\text{années}}}{P}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix coté (flat price)"
+        },
+        {
+          "sym": "F",
+          "desc": "Nominal"
+        },
+        {
+          "sym": "\\text{années}",
+          "desc": "Durée jusqu'à l'échéance"
+        }
+      ],
+      "example": {
+        "given": "Prix 96, coupon annuel 4, échéance 5 ans : rendements courant et simple ? Puis convertis un rendement 30/360 de 3,60 % en base réelle.",
+        "calcLatex": "\\frac{4}{96} = 4{,}17\\% \\qquad \\frac{4 + 4/5}{96} = 5{,}00\\% \\qquad 3{,}60 \\times \\frac{365}{360} = 3{,}65\\%",
+        "result": "Courant 4,17 %, simple 5,00 % ; 3,65 % en base réelle."
+      },
+      "pitfall": "Sous le pair, le rendement simple dépasse le rendement courant ; au-dessus, il est plus bas.",
+      "variants": [
+        {
+          "label": "Rendement courant",
+          "latex": "\\frac{\\text{coupon annuel}}{P}"
+        },
+        {
+          "label": "Passer de 30/360 à réel/réel, approximation",
+          "latex": "y_{\\text{ACT/ACT}} \\approx \\frac{365}{360} \\times y_{30/360}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiytc",
+      "group": "r57",
+      "name": "Rendement au remboursement anticipé et rendement au pire (yield to call, yield to worst)",
+      "tag": "Rendements",
+      "summary": "Le même calcul que le YTM, arrêté à la date de rappel.",
+      "latex": "P = \\frac{C}{1 + r} + \\frac{C}{(1 + r)^2} + \\dots + \\frac{C + P_{\\text{rappel}}}{(1 + r)^{N_{\\text{rappel}}}}",
+      "vars": [
+        {
+          "sym": "P_{\\text{rappel}}",
+          "desc": "Prix de remboursement à la date de rappel"
+        },
+        {
+          "sym": "N_{\\text{rappel}}",
+          "desc": "Nombre de périodes jusqu'au rappel"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement cherché, par période"
+        }
+      ],
+      "example": {
+        "given": "Prix 104, coupon annuel 5, échéance 8 ans, une seule date de rappel, dans 3 ans à 102.",
+        "calcLatex": "\\text{YTC} = 4{,}19\\% \\qquad \\text{YTM} = 4{,}40\\%",
+        "result": "Rendement au pire : 4,19 %."
+      },
+      "assumptions": [
+        "Coupons et prix de rappel versés comme prévu."
+      ],
+      "pitfall": "Calcule un rendement pour chaque date de rappel avant de prendre le plus faible.",
+      "variants": [
+        {
+          "label": "Rendement au pire",
+          "latex": "\\text{YTW} = \\min(\\text{YTM},\\ \\text{tous les YTC})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fioaprice",
+      "group": "r57",
+      "name": "Prix ajusté de l'option d'une obligation rappelable (option-adjusted price)",
+      "tag": "Rendements",
+      "summary": "Retirer l'effet de l'option que l'émetteur détient.",
+      "latex": "P_{\\text{ajusté}} = P_{\\text{rappelable}} + V_{\\text{call}}",
+      "vars": [
+        {
+          "sym": "P_{\\text{rappelable}}",
+          "desc": "Prix coté de l'obligation rappelable"
+        },
+        {
+          "sym": "V_{\\text{call}}",
+          "desc": "Valeur de l'option de rappel"
+        }
+      ],
+      "example": {
+        "given": "Obligation rappelable à 101,20 ; option de rappel estimée à 1,60.",
+        "calcLatex": "101{,}20 + 1{,}60 = 102{,}80",
+        "result": "102,80 : le rendement ajusté se calcule sur ce prix, il est donc plus bas."
+      },
+      "pitfall": "L'option appartient à l'émetteur : elle abaisse le prix payé par l'investisseur.",
+      "variants": [
+        {
+          "label": "Valeur de l'option",
+          "latex": "V_{\\text{call}} = P_{\\text{sans option}} - P_{\\text{rappelable}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-figspread",
+      "group": "r57",
+      "name": "G-spread et I-spread",
+      "tag": "Spreads",
+      "summary": "Le même titre, comparé à l'État ou au swap de même échéance.",
+      "latex": "\\text{G-spread} = \\text{YTM} - y_{\\text{État}}",
+      "vars": [
+        {
+          "sym": "y_{\\text{État}}",
+          "desc": "Rendement de l'État à la même échéance, interpolé si besoin"
+        },
+        {
+          "sym": "y_{\\text{swap}}",
+          "desc": "Taux de swap à la même échéance"
+        },
+        {
+          "sym": "N_1,\\ N_2",
+          "desc": "Échéances d'État qui encadrent celle du titre, N"
+        },
+        {
+          "sym": "w_1",
+          "desc": "Poids de l'échéance la plus courte"
+        }
+      ],
+      "example": {
+        "given": "Titre à 7 ans rapportant 4,65 %. État : 2,8 % à 5 ans et 3,3 % à 10 ans. Swap à 7 ans : 3,3 %.",
+        "calcLatex": "w_1 = \\frac{10 - 7}{10 - 5} = 0{,}6 \\qquad y = 0{,}6(2{,}8) + 0{,}4(3{,}3) = 3{,}0\\%",
+        "result": "G-spread 165 pb ; I-spread 135 pb."
+      },
+      "assumptions": [
+        "Rendements de même périodicité."
+      ],
+      "pitfall": "L'échéance la plus proche reçoit le poids le plus fort : vérifie-le après le calcul.",
+      "variants": [
+        {
+          "label": "I-spread (interpolated spread)",
+          "latex": "\\text{I-spread} = \\text{YTM} - y_{\\text{swap}}"
+        },
+        {
+          "label": "Interpolation de la référence",
+          "latex": "w_1 = \\frac{N_2 - N}{N_2 - N_1} \\qquad y_{\\text{État}} = w_1 y_1 + (1 - w_1)y_2"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fizspread",
+      "group": "r57",
+      "name": "Z-spread et spread ajusté de l'option (OAS)",
+      "tag": "Spreads",
+      "summary": "Un écart constant ajouté à toute la courbe des taux spot.",
+      "latex": "P = \\frac{C}{1 + z_1 + Z} + \\frac{C}{(1 + z_2 + Z)^2} + \\dots + \\frac{C + F}{(1 + z_N + Z)^N}",
+      "vars": [
+        {
+          "sym": "z_i",
+          "desc": "Taux spot de référence à l'échéance i"
+        },
+        {
+          "sym": "Z",
+          "desc": "Z-spread, le même pour tous les flux"
+        }
+      ],
+      "example": {
+        "given": "Taux spot 2 %, 2,5 % et 3 % ; coupon annuel 4 ; Z = 1 %. Puis une option de rappel coûtant 30 pb par an.",
+        "calcLatex": "P = \\frac{4}{1{,}03} + \\frac{4}{1{,}035^2} + \\frac{104}{1{,}04^3} = 100{,}07 \\qquad 100 - 30 = 70",
+        "result": "Prix 100,07 pour un Z-spread de 100 pb ; OAS de 70 pb pour le titre rappelable."
+      },
+      "assumptions": [
+        "Taux et spread dans la même périodicité."
+      ],
+      "pitfall": "Pour un titre rappelable, compare les OAS : le Z-spread paie aussi l'option vendue à l'émetteur.",
+      "variants": [
+        {
+          "label": "OAS d'un titre rappelable",
+          "latex": "\\text{OAS} = \\text{Z-spread} - \\text{valeur de l'option (pb par an)}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fifrnprice",
+      "group": "r58",
+      "name": "Prix d'une obligation à taux variable (quoted margin, discount margin)",
+      "tag": "Valorisation",
+      "summary": "Les flux utilisent la marge du contrat, l'actualisation celle qu'exige le marché.",
+      "latex": "C = \\frac{(\\text{MRR} + \\text{QM})F}{m} \\qquad r = \\frac{\\text{MRR} + \\text{DM}}{m}",
+      "vars": [
+        {
+          "sym": "\\text{QM}",
+          "desc": "Marge du contrat (quoted margin)"
+        },
+        {
+          "sym": "\\text{DM}",
+          "desc": "Marge exigée par le marché (discount margin)"
+        },
+        {
+          "sym": "\\text{MRR}",
+          "desc": "Taux de référence, supposé constant"
+        },
+        {
+          "sym": "m",
+          "desc": "Paiements par an"
+        },
+        {
+          "sym": "F",
+          "desc": "Nominal"
+        },
+        {
+          "sym": "N",
+          "desc": "Nombre de paiements restants"
+        }
+      ],
+      "example": {
+        "given": "MRR 3 %, QM 1 %, DM 1,4 %, paiements trimestriels, 2 ans, nominal 100.",
+        "calcLatex": "C = 1{,}00 \\qquad r = 1{,}10\\% \\qquad P = 99{,}24",
+        "result": "99,24 : sous le pair, car le marché exige plus que la marge du contrat."
+      },
+      "assumptions": [
+        "Modèle simplifié : MRR constant, périodes égales, prix à une date de révision du coupon."
+      ],
+      "pitfall": "Divise les deux taux par m et utilise N en périodes, pas en années.",
+      "variants": [
+        {
+          "label": "Prix",
+          "latex": "P = \\frac{C}{(1 + r)^1} + \\frac{C}{(1 + r)^2} + \\dots + \\frac{C + F}{(1 + r)^N}"
+        },
+        {
+          "label": "Position par rapport au pair",
+          "latex": "\\text{DM} = \\text{QM} : \\text{pair} \\qquad \\text{DM} > \\text{QM} : \\text{décote} \\qquad \\text{DM} < \\text{QM} : \\text{prime}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fidisc",
+      "group": "r58",
+      "name": "Marché monétaire : taux d'escompte (discount rate)",
+      "tag": "Marché monétaire",
+      "summary": "L'intérêt est rapporté au montant final, ce qui sous-estime le rendement.",
+      "latex": "PV = FV\\left(1 - \\frac{\\text{jours}}{\\text{année}} \\times DR\\right)",
+      "vars": [
+        {
+          "sym": "PV",
+          "desc": "Prix payé"
+        },
+        {
+          "sym": "FV",
+          "desc": "Montant reçu à l'échéance"
+        },
+        {
+          "sym": "DR",
+          "desc": "Taux d'escompte annuel"
+        },
+        {
+          "sym": "\\text{année}",
+          "desc": "360 ou 365 jours selon la convention"
+        }
+      ],
+      "example": {
+        "given": "Bon de 1 M€ à 90 jours, taux d'escompte 3,2 % sur 360 jours.",
+        "calcLatex": "1\\,000\\,000\\left(1 - \\frac{90}{360} \\times 0{,}032\\right) = 992\\,000",
+        "result": "992 000 €."
+      },
+      "assumptions": [
+        "Intérêt simple, base de jours donnée."
+      ],
+      "pitfall": "Un taux d'escompte ne se compare pas directement à un taux add-on : convertis d'abord.",
+      "variants": [
+        {
+          "label": "Taux d'escompte à partir du prix",
+          "latex": "DR = \\frac{\\text{année}}{\\text{jours}} \\times \\frac{FV - PV}{FV}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiaor",
+      "group": "r58",
+      "name": "Marché monétaire : taux add-on et rendement équivalent obligataire (add-on rate, BEY)",
+      "tag": "Marché monétaire",
+      "summary": "L'intérêt est rapporté au montant investi.",
+      "latex": "PV = \\frac{FV}{1 + \\frac{\\text{jours}}{\\text{année}} \\times AOR}",
+      "vars": [
+        {
+          "sym": "AOR",
+          "desc": "Taux add-on annuel"
+        },
+        {
+          "sym": "BEY",
+          "desc": "Bond equivalent yield : add-on ramené à une année de 365 jours"
+        },
+        {
+          "sym": "PV",
+          "desc": "Montant investi"
+        },
+        {
+          "sym": "FV",
+          "desc": "Montant reçu à l'échéance"
+        }
+      ],
+      "example": {
+        "given": "1 M€ reçu dans 120 jours, taux add-on de 3,4 % sur 365 jours : prix ? Puis un bon de nominal 1 M€ à 90 jours, acheté 992 000 € : BEY ?",
+        "calcLatex": "\\frac{1\\,000\\,000}{1 + 0{,}034 \\times 120/365} = 988\\,945 \\qquad \\frac{365}{90} \\times \\frac{8\\,000}{992\\,000} = 3{,}27\\%",
+        "result": "988 945 € ; BEY du bon de 3,27 %, contre 3,20 % en taux d'escompte."
+      },
+      "assumptions": [
+        "Intérêt simple."
+      ],
+      "pitfall": "Avant de comparer deux placements, mets-les tous en add-on, sur la même année et la même périodicité.",
+      "variants": [
+        {
+          "label": "Taux add-on à partir du prix",
+          "latex": "AOR = \\frac{\\text{année}}{\\text{jours}} \\times \\frac{FV - PV}{PV}"
+        },
+        {
+          "label": "Rendement équivalent obligataire",
+          "latex": "BEY = \\frac{365}{\\text{jours}} \\times \\frac{FV - PV}{PV}"
+        },
+        {
+          "label": "Changer de périodicité, avec m = 365/jours",
+          "latex": "\\left(1 + \\frac{\\text{APR}_m}{m}\\right)^m = \\left(1 + \\frac{\\text{APR}_n}{n}\\right)^n"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fispot",
+      "group": "r59",
+      "name": "Prix avec les taux spot (spot rates)",
+      "tag": "Courbe des taux",
+      "summary": "Chaque flux a son propre taux : c'est le prix sans arbitrage.",
+      "latex": "P = \\frac{C}{1 + z_1} + \\frac{C}{(1 + z_2)^2} + \\dots + \\frac{C + F}{(1 + z_N)^N}",
+      "vars": [
+        {
+          "sym": "z_i",
+          "desc": "Taux spot, ou zéro-coupon, à l'échéance i"
+        },
+        {
+          "sym": "C",
+          "desc": "Coupon par période"
+        },
+        {
+          "sym": "F",
+          "desc": "Nominal"
+        }
+      ],
+      "example": {
+        "given": "Taux spot 2,5 %, 3 % et 3,4 % ; coupon annuel 4 ; nominal 100.",
+        "calcLatex": "\\frac{4}{1{,}025} + \\frac{4}{1{,}03^2} + \\frac{104}{1{,}034^3} = 3{,}90 + 3{,}77 + 94{,}07 = 101{,}75",
+        "result": "101,75."
+      },
+      "assumptions": [
+        "Taux spot de même qualité de crédit que l'obligation."
+      ],
+      "pitfall": "Le YTM est un taux unique qui donne le même prix : une sorte de moyenne des taux spot.",
+      "variants": [
+        {
+          "label": "Avec un seul taux, le YTM",
+          "latex": "P = \\frac{C}{(1 + r)^1} + \\frac{C}{(1 + r)^2} + \\dots + \\frac{C + F}{(1 + r)^N}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fipar",
+      "group": "r59",
+      "name": "Taux au pair (par rate)",
+      "tag": "Courbe des taux",
+      "summary": "Le coupon qui ferait coter l'obligation exactement 100.",
+      "latex": "100 = \\frac{C}{1 + z_1} + \\frac{C}{(1 + z_2)^2} + \\dots + \\frac{C + 100}{(1 + z_N)^N}",
+      "vars": [
+        {
+          "sym": "C",
+          "desc": "Coupon cherché, en % du nominal par période"
+        },
+        {
+          "sym": "z_i",
+          "desc": "Taux spot à l'échéance i"
+        },
+        {
+          "sym": "DF_i",
+          "desc": "Facteur d'actualisation à l'échéance i"
+        }
+      ],
+      "example": {
+        "given": "Taux spot 2,5 %, 3 % et 3,4 % : taux au pair à 3 ans ?",
+        "calcLatex": "\\frac{1 - 0{,}90456}{0{,}97561 + 0{,}94260 + 0{,}90456} = 3{,}38\\%",
+        "result": "3,38 %."
+      },
+      "assumptions": [
+        "Prix à une date de coupon."
+      ],
+      "pitfall": "Sur une courbe croissante, le taux au pair est un peu sous le taux spot de même échéance.",
+      "variants": [
+        {
+          "label": "Résolu avec les facteurs d'actualisation",
+          "latex": "\\frac{C}{100} = \\frac{1 - DF_N}{\\sum_{i=1}^{N} DF_i} \\qquad DF_i = \\frac{1}{(1 + z_i)^i}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-fwd",
@@ -342,6 +1482,14 @@
         {
           "sym": "f_{1,1}",
           "desc": "Taux forward à 1 an commençant dans 1 an (1y1y)"
+        },
+        {
+          "sym": "z_A,\\ z_B",
+          "desc": "Taux spot aux échéances A et B"
+        },
+        {
+          "sym": "f_{A,B-A}",
+          "desc": "Taux forward qui démarre en A et dure B − A périodes"
         }
       ],
       "example": {
@@ -351,7 +1499,650 @@
       },
       "qcmIds": [
         "cfa-t07-q2"
-      ]
+      ],
+      "group": "r59",
+      "variants": [
+        {
+          "label": "Cas général : taux forward entre les dates A et B",
+          "latex": "(1 + z_A)^A \\times (1 + f_{A,B-A})^{B-A} = (1 + z_B)^B"
+        }
+      ],
+      "pitfall": "Le premier nombre de « 2y1y » est le départ, le second la durée."
+    },
+    {
+      "id": "cfa-fm-fifwdprice",
+      "group": "r59",
+      "name": "Prix avec les taux forward",
+      "tag": "Courbe des taux",
+      "summary": "Actualiser période par période, en enchaînant les taux forward.",
+      "latex": "P = \\frac{C}{1 + z_1} + \\frac{C}{(1 + z_1)(1 + f_{1{,}1})} + \\dots",
+      "vars": [
+        {
+          "sym": "z_1",
+          "desc": "Taux spot de la première période"
+        },
+        {
+          "sym": "f_{i,1}",
+          "desc": "Taux forward d'une période, qui démarre à la date i"
+        }
+      ],
+      "example": {
+        "given": "z₁ = 2,5 %, forwards suivants 3,5 % et 4 % ; coupon annuel 4, 3 ans, nominal 100.",
+        "calcLatex": "\\frac{4}{1{,}025} + \\frac{4}{1{,}025 \\times 1{,}035} + \\frac{104}{1{,}025 \\times 1{,}035 \\times 1{,}04} = 101{,}93",
+        "result": "101,93."
+      },
+      "pitfall": "Le dernier dénominateur contient tous les taux précédents, pas seulement le dernier.",
+      "variants": [
+        {
+          "label": "Facteur d'actualisation à l'échéance N",
+          "latex": "DF_N = \\frac{1}{(1 + z_1)(1 + f_{1{,}1})\\cdots(1 + f_{N-1{,}1})}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fihorizon",
+      "group": "r60",
+      "name": "Rendement réalisé sur un horizon (horizon yield)",
+      "tag": "Risque de taux",
+      "summary": "Trois sources : coupons, intérêts sur les coupons réinvestis, prix de vente.",
+      "latex": "r = \\left(\\frac{FV_{\\text{coupons}} + P_{\\text{vente}}}{P_{\\text{achat}}}\\right)^{1/T} - 1",
+      "vars": [
+        {
+          "sym": "FV_{\\text{coupons}}",
+          "desc": "Valeur à l'horizon des coupons réinvestis"
+        },
+        {
+          "sym": "T",
+          "desc": "Nombre d'années entre l'achat et la vente"
+        }
+      ],
+      "example": {
+        "given": "Achat à 97, trois coupons annuels de 5 réinvestis à 4 %, revente à 99.",
+        "calcLatex": "5(1{,}04)^2 + 5(1{,}04) + 5 = 15{,}608 \\qquad \\left(\\frac{114{,}608}{97}\\right)^{1/3} - 1 = 5{,}72\\%",
+        "result": "5,72 % par an, dont 0,608 d'intérêts sur les coupons."
+      },
+      "assumptions": [
+        "Coupons réinvestis à un taux constant."
+      ],
+      "pitfall": "Une hausse des taux fait baisser le prix de vente, mais augmente les intérêts de réinvestissement.",
+      "variants": [
+        {
+          "label": "Intérêts sur les coupons",
+          "latex": "FV_{\\text{coupons}} - \\text{somme des coupons reçus}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fidurgap",
+      "group": "r60",
+      "name": "Écart de duration (duration gap)",
+      "tag": "Risque de taux",
+      "summary": "Dit quel risque domine : le prix ou le réinvestissement.",
+      "latex": "\\text{Écart} = \\text{MacDur} - \\text{horizon d'investissement}",
+      "vars": [
+        {
+          "sym": "\\text{MacDur}",
+          "desc": "Duration de Macaulay, en années"
+        }
+      ],
+      "example": {
+        "given": "Duration de Macaulay 7,2 ans, horizon 5 ans.",
+        "calcLatex": "7{,}2 - 5 = +2{,}2",
+        "result": "+2,2 ans : le risque de prix domine, une hausse des taux pénalise."
+      },
+      "assumptions": [
+        "Un seul choc de taux, parallèle, avant le premier coupon."
+      ],
+      "pitfall": "Écart négatif : c'est une baisse des taux qui fait mal, par le réinvestissement.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fimac",
+      "group": "r60",
+      "name": "Duration de Macaulay",
+      "tag": "Risque de taux",
+      "summary": "Date moyenne des flux, pondérée par leur valeur actuelle.",
+      "latex": "\\text{MacDur} = \\sum_i t_i w_i \\qquad w_i = \\frac{PV(\\text{flux}_i)}{\\sum_j PV(\\text{flux}_j)}",
+      "vars": [
+        {
+          "sym": "t_i",
+          "desc": "Date du flux i, en périodes"
+        },
+        {
+          "sym": "w_i",
+          "desc": "Part du flux i dans le prix plein"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement par période"
+        },
+        {
+          "sym": "c",
+          "desc": "Taux de coupon par période"
+        },
+        {
+          "sym": "N",
+          "desc": "Périodes jusqu'à l'échéance, au début de la période en cours"
+        },
+        {
+          "sym": "t/T",
+          "desc": "Part de la période déjà écoulée"
+        }
+      ],
+      "example": {
+        "given": "3 ans, coupon annuel 6 %, rendement 5 %.",
+        "calcLatex": "\\frac{1(5{,}714) + 2(5{,}442) + 3(91{,}567)}{102{,}723} = 2{,}836",
+        "result": "2,84 ans."
+      },
+      "assumptions": [
+        "Obligation à taux fixe, sans option."
+      ],
+      "pitfall": "Coupon semestriel : le résultat est en semestres, divise par 2 pour l'avoir en années.",
+      "variants": [
+        {
+          "label": "Formule fermée",
+          "latex": "\\text{MacDur} = \\frac{1 + r}{r} - \\frac{1 + r + N(c - r)}{c\\left[(1 + r)^N - 1\\right] + r} - \\frac{t}{T}"
+        },
+        {
+          "label": "Entre deux coupons",
+          "latex": "\\text{MacDur} = \\sum_{i=1}^{N}\\left(i - \\frac{t}{T}\\right)w_i"
+        },
+        {
+          "label": "En années",
+          "latex": "\\frac{\\text{MacDur en périodes}}{\\text{coupons par an}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fimod",
+      "group": "r61",
+      "name": "Duration modifiée (modified duration)",
+      "tag": "Risque de taux",
+      "summary": "Sensibilité du prix, en %, à une variation du rendement.",
+      "latex": "\\text{ModDur} = \\frac{\\text{MacDur}}{1 + r}",
+      "vars": [
+        {
+          "sym": "r",
+          "desc": "Rendement par période"
+        },
+        {
+          "sym": "m",
+          "desc": "Coupons par an"
+        },
+        {
+          "sym": "P",
+          "desc": "Prix plein"
+        },
+        {
+          "sym": "\\text{MacDur}",
+          "desc": "Duration de Macaulay, en périodes"
+        }
+      ],
+      "example": {
+        "given": "Duration de Macaulay de 8,4 semestres, rendement 2 % par semestre ; le rendement annuel monte de 50 pb.",
+        "calcLatex": "\\frac{8{,}4}{1{,}02} = 8{,}235 \\qquad \\frac{8{,}235}{2} = 4{,}118 \\qquad -4{,}118 \\times 0{,}005 = -2{,}06\\%",
+        "result": "Duration modifiée annuelle 4,12 ; le prix baisse d'environ 2,06 %."
+      },
+      "assumptions": [
+        "Petite variation parallèle du rendement."
+      ],
+      "pitfall": "Divise par 1 + taux de la période, pas par 1 + taux annuel.",
+      "variants": [
+        {
+          "label": "En base annuelle",
+          "latex": "\\text{ModDur}_{\\text{annuelle}} = \\frac{\\text{ModDur}}{m}"
+        },
+        {
+          "label": "Effet sur le prix",
+          "latex": "\\%\\Delta P \\approx -\\text{ModDur}_{\\text{annuelle}} \\times \\Delta y"
+        },
+        {
+          "label": "Origine : la dérivée du prix",
+          "latex": "\\frac{1}{P}\\frac{dP}{dr} = -\\frac{\\text{MacDur}}{1 + r}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiapproxmod",
+      "group": "r61",
+      "name": "Duration modifiée approchée",
+      "tag": "Risque de taux",
+      "summary": "Recalculer le prix avec un taux un peu plus bas, puis un peu plus haut.",
+      "latex": "\\text{ModDur} \\approx \\frac{PV_- - PV_+}{2 \\times \\Delta y \\times PV_0}",
+      "vars": [
+        {
+          "sym": "PV_0",
+          "desc": "Prix plein de départ"
+        },
+        {
+          "sym": "PV_-",
+          "desc": "Prix après une baisse du rendement"
+        },
+        {
+          "sym": "PV_+",
+          "desc": "Prix après une hausse du rendement"
+        },
+        {
+          "sym": "\\Delta y",
+          "desc": "Variation du rendement, en décimales"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement par période"
+        }
+      ],
+      "example": {
+        "given": "10 ans, coupon annuel 4 %, rendement 4 %, donc prix 100. Choc de 50 pb : prix 104,158 et 96,044.",
+        "calcLatex": "\\frac{104{,}158 - 96{,}044}{2 \\times 0{,}005 \\times 100} = 8{,}11",
+        "result": "8,11."
+      },
+      "assumptions": [
+        "Mêmes flux dans les trois calculs."
+      ],
+      "pitfall": "PV₋ est le prix le plus élevé : le signe moins vise le taux, pas le prix.",
+      "variants": [
+        {
+          "label": "Duration de Macaulay approchée",
+          "latex": "\\text{MacDur} \\approx \\text{ModDur} \\times (1 + r)"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fimoney",
+      "group": "r61",
+      "name": "Duration monétaire (money duration)",
+      "tag": "Risque de taux",
+      "summary": "La sensibilité exprimée dans la devise du portefeuille.",
+      "latex": "\\text{MoneyDur} = \\text{ModDur}_{\\text{annuelle}} \\times P",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix plein de la position"
+        },
+        {
+          "sym": "\\Delta y",
+          "desc": "Variation du rendement annuel, en décimales"
+        }
+      ],
+      "example": {
+        "given": "Position de 2,05 M€, duration modifiée 6,2, hausse de 25 pb.",
+        "calcLatex": "6{,}2 \\times 2\\,050\\,000 = 12\\,710\\,000 \\qquad -12\\,710\\,000 \\times 0{,}0025 = -31\\,775",
+        "result": "Perte d'environ 31 775 €."
+      },
+      "pitfall": "Utilise le prix plein, intérêts courus compris.",
+      "variants": [
+        {
+          "label": "Variation de valeur",
+          "latex": "\\Delta P \\approx -\\text{MoneyDur} \\times \\Delta y"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fipvbp",
+      "group": "r61",
+      "name": "Valeur d'un point de base (PVBP)",
+      "tag": "Risque de taux",
+      "summary": "Ce que coûte ou rapporte un mouvement de 0,01 %.",
+      "latex": "\\text{PVBP} = \\frac{PV_- - PV_+}{2}",
+      "vars": [
+        {
+          "sym": "PV_-,\\ PV_+",
+          "desc": "Prix pleins après une baisse et une hausse de 1 point de base"
+        }
+      ],
+      "example": {
+        "given": "Prix de 100,0811 et 99,9189 pour un choc de 1 pb.",
+        "calcLatex": "\\frac{100{,}0811 - 99{,}9189}{2} = 0{,}0811",
+        "result": "0,0811 pour 100 de nominal, soit 811 € pour 1 M€."
+      },
+      "pitfall": "Un point de base vaut 0,0001, pas 0,01.",
+      "variants": [
+        {
+          "label": "Par la duration monétaire (basis point value)",
+          "latex": "\\text{BPV} = \\text{MoneyDur} \\times 0{,}0001"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fispecial",
+      "group": "r61",
+      "name": "Durations à connaître : zéro-coupon, perpétuelle, taux variable",
+      "tag": "Risque de taux",
+      "summary": "Trois cas qui se calculent de tête.",
+      "latex": "\\text{Zéro-coupon :}\\quad \\text{MacDur} = N \\qquad \\text{ModDur} = \\frac{N}{1 + r}",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Échéance, en périodes"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement par période"
+        },
+        {
+          "sym": "t",
+          "desc": "Jours écoulés depuis la dernière révision"
+        },
+        {
+          "sym": "T",
+          "desc": "Jours dans la période"
+        }
+      ],
+      "example": {
+        "given": "Zéro-coupon à 7 ans au taux de 3 % ; rente perpétuelle au taux de 4 % ; titre à taux variable, 30 jours après la révision, période de 90 jours.",
+        "calcLatex": "\\frac{7}{1{,}03} = 6{,}80 \\qquad \\frac{1{,}04}{0{,}04} = 26 \\qquad \\frac{90 - 30}{90} = 0{,}67",
+        "result": "ModDur 6,80 ; MacDur 26 ans ; MacDur de 0,67 trimestre, soit 0,17 an."
+      },
+      "assumptions": [
+        "Résultats en périodes : divise par le nombre de périodes par an.",
+        "Rente évaluée à une date de coupon ; taux variable à marge exigée inchangée."
+      ],
+      "pitfall": "Une obligation perpétuelle a une échéance infinie, mais une duration finie.",
+      "variants": [
+        {
+          "label": "Rente perpétuelle",
+          "latex": "\\text{MacDur} = \\frac{1 + r}{r}"
+        },
+        {
+          "label": "Taux variable",
+          "latex": "\\text{MacDur} = \\frac{T - t}{T}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-durconv",
+      "name": "Variation de prix obligataire (Modified Duration + Convexity)",
+      "tag": "Risque de taux · Clé",
+      "summary": "Approxime la variation en pourcentage du prix d'une obligation face à un choc parallèle de rendement Δy.",
+      "latex": "\\frac{\\Delta P}{P} \\approx -\\text{ModDur} \\cdot \\Delta y + \\frac{1}{2} \\cdot \\text{Convexity} \\cdot (\\Delta y)^2 \\qquad\\text{avec}\\quad \\text{ModDur} = \\frac{\\text{MacDur}}{1 + y/m}",
+      "vars": [
+        {
+          "sym": "\\text{ModDur}",
+          "desc": "Modified Duration annuelle"
+        },
+        {
+          "sym": "\\text{Convexity}",
+          "desc": "Convexité annuelle (courbure prix/rendement)"
+        },
+        {
+          "sym": "\\Delta y",
+          "desc": "Variation du YTM en décimal (ex. +100 bps = +0,01)"
+        },
+        {
+          "sym": "m,\\ y",
+          "desc": "Coupons par an ; rendement annuel à l'échéance"
+        },
+        {
+          "sym": "\\text{MacDur}",
+          "desc": "Duration de Macaulay, en années"
+        }
+      ],
+      "example": {
+        "given": "ModDur = 6,5, Convexity = 50, hausse de taux Δy = +100 bps (+0,01).",
+        "calcLatex": "\\frac{\\Delta P}{P} \\approx -6{,}5(0{,}01) + 0{,}5(50)(0{,}01)^2 = -6{,}50\\% + 0{,}25\\% = -6{,}25\\%",
+        "result": "Baisse de prix estimée à −6,25 %."
+      },
+      "qcmIds": [
+        "cfa-t07-q1"
+      ],
+      "group": "r62",
+      "assumptions": [
+        "Déplacement parallèle du rendement, obligation sans option."
+      ],
+      "pitfall": "Le terme de convexité s'ajoute toujours en positif si la convexité est positive, que les taux montent ou baissent."
+    },
+    {
+      "id": "cfa-fm-ficonvex",
+      "group": "r62",
+      "name": "Convexité à partir des flux",
+      "tag": "Risque de taux",
+      "summary": "Les flux lointains comptent au carré de leur durée.",
+      "latex": "\\text{Convexité} = \\frac{\\sum_i t_i(t_i + 1)\\,w_i}{(1 + r)^2}",
+      "vars": [
+        {
+          "sym": "t_i",
+          "desc": "Date du flux i, en périodes"
+        },
+        {
+          "sym": "w_i",
+          "desc": "Part du flux i dans le prix plein"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement par période"
+        },
+        {
+          "sym": "m",
+          "desc": "Coupons par an"
+        }
+      ],
+      "example": {
+        "given": "3 ans, coupon annuel 6 %, rendement 5 % : parts de 5,56 %, 5,30 % et 89,14 %.",
+        "calcLatex": "\\frac{2(0{,}0556) + 6(0{,}0530) + 12(0{,}8914)}{1{,}05^2} = 10{,}09",
+        "result": "10,09."
+      },
+      "assumptions": [
+        "Obligation à taux fixe, sans option."
+      ],
+      "pitfall": "Pour annualiser, divise par le carré du nombre de coupons par an.",
+      "variants": [
+        {
+          "label": "En base annuelle",
+          "latex": "\\text{Convexité}_{\\text{annuelle}} = \\frac{\\text{Convexité}}{m^2}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiapproxcon",
+      "group": "r62",
+      "name": "Convexité approchée",
+      "tag": "Risque de taux",
+      "summary": "La courbure mesurée avec trois prix.",
+      "latex": "\\text{Convexité} \\approx \\frac{PV_- + PV_+ - 2PV_0}{(\\Delta y)^2 \\times PV_0}",
+      "vars": [
+        {
+          "sym": "PV_0",
+          "desc": "Prix plein de départ"
+        },
+        {
+          "sym": "PV_-,\\ PV_+",
+          "desc": "Prix après une baisse et une hausse du rendement"
+        },
+        {
+          "sym": "\\Delta y",
+          "desc": "Variation du rendement, en décimales"
+        }
+      ],
+      "example": {
+        "given": "Prix 100 ; 104,1583 et 96,0436 pour un choc de 50 pb.",
+        "calcLatex": "\\frac{104{,}1583 + 96{,}0436 - 200}{0{,}005^2 \\times 100} = 80{,}8",
+        "result": "80,8."
+      },
+      "pitfall": "Garde quatre décimales sur les prix : l'arrondi change vite le résultat.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fimoneycon",
+      "group": "r62",
+      "name": "Convexité monétaire et variation de valeur",
+      "tag": "Risque de taux",
+      "summary": "Duration et convexité réunies, en devise.",
+      "latex": "\\Delta P \\approx -\\text{MoneyDur} \\times \\Delta y + \\tfrac{1}{2}\\,\\text{MoneyCon} \\times (\\Delta y)^2",
+      "vars": [
+        {
+          "sym": "\\text{MoneyDur}",
+          "desc": "Duration modifiée annuelle × prix plein"
+        },
+        {
+          "sym": "\\text{MoneyCon}",
+          "desc": "Convexité annuelle × prix plein"
+        }
+      ],
+      "example": {
+        "given": "2,05 M€, duration modifiée 6,2, convexité 90, hausse de 100 pb.",
+        "calcLatex": "-127\\,100 + \\tfrac{1}{2}(184\\,500\\,000)(0{,}01)^2 = -127\\,100 + 9\\,225 = -117\\,875",
+        "result": "Perte d'environ 117 875 €."
+      },
+      "pitfall": "N'oublie ni le ½, ni le carré.",
+      "variants": [
+        {
+          "label": "Convexité monétaire",
+          "latex": "\\text{MoneyCon} = \\text{Convexité}_{\\text{annuelle}} \\times P"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiptf",
+      "group": "r62",
+      "name": "Duration et convexité d'un portefeuille obligataire",
+      "tag": "Risque de taux",
+      "summary": "Des moyennes pondérées par les valeurs de marché.",
+      "latex": "\\text{ModDur}_P = \\sum_i w_i\\,\\text{ModDur}_i",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Valeur de marché de la ligne i, en part du total"
+        }
+      ],
+      "example": {
+        "given": "Poids 50, 30 et 20 % ; durations 2,1, 5,4 et 9,5 ; convexités 6, 35 et 110.",
+        "calcLatex": "0{,}5(2{,}1) + 0{,}3(5{,}4) + 0{,}2(9{,}5) = 4{,}57 \\qquad 0{,}5(6) + 0{,}3(35) + 0{,}2(110) = 35{,}5",
+        "result": "Duration 4,57 ; convexité 35,5."
+      },
+      "assumptions": [
+        "Déplacement parallèle de la courbe."
+      ],
+      "pitfall": "Si la courbe se déforme, cette moyenne ne suffit plus : regarde les durations par points de courbe.",
+      "variants": [
+        {
+          "label": "Convexité",
+          "latex": "\\text{Convexité}_P = \\sum_i w_i\\,\\text{Convexité}_i"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fieff",
+      "group": "r63",
+      "name": "Duration effective (effective duration)",
+      "tag": "Risque de taux",
+      "summary": "On déplace la courbe de référence, pas le rendement du titre.",
+      "latex": "\\text{EffDur} = \\frac{PV_- - PV_+}{2 \\times \\Delta\\text{Courbe} \\times PV_0}",
+      "vars": [
+        {
+          "sym": "PV_-,\\ PV_+",
+          "desc": "Prix du modèle après une baisse et une hausse de la courbe"
+        },
+        {
+          "sym": "PV_0",
+          "desc": "Prix plein de départ"
+        },
+        {
+          "sym": "\\Delta\\text{Courbe}",
+          "desc": "Déplacement parallèle, en décimales"
+        }
+      ],
+      "example": {
+        "given": "Obligation rappelable à 100 ; 103,1 si la courbe baisse de 1 %, 96,5 si elle monte de 1 %.",
+        "calcLatex": "\\frac{103{,}1 - 96{,}5}{2 \\times 0{,}01 \\times 100} = 3{,}3",
+        "result": "3,3."
+      },
+      "assumptions": [
+        "Prix issus d'un modèle qui recalcule la valeur de l'option."
+      ],
+      "pitfall": "Option incorporée ou prêts remboursables par anticipation : la duration modifiée n'a plus de sens.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fieffcon",
+      "group": "r63",
+      "name": "Convexité effective et variation de prix",
+      "tag": "Risque de taux",
+      "summary": "La courbure quand les flux peuvent changer.",
+      "latex": "\\text{EffCon} = \\frac{PV_- + PV_+ - 2PV_0}{(\\Delta\\text{Courbe})^2 \\times PV_0}",
+      "vars": [
+        {
+          "sym": "PV_-,\\ PV_0,\\ PV_+",
+          "desc": "Prix du modèle : courbe plus basse, inchangée, plus haute"
+        },
+        {
+          "sym": "\\Delta\\text{Courbe}",
+          "desc": "Déplacement parallèle, en décimales"
+        }
+      ],
+      "example": {
+        "given": "Prix 103,1, 100 et 96,5 pour un choc de 1 % ; duration effective 3,3. Convexité, puis effet d'une hausse de 1 % ?",
+        "calcLatex": "\\frac{103{,}1 + 96{,}5 - 200}{0{,}01^2 \\times 100} = -40 \\qquad -3{,}3(0{,}01) + \\tfrac{1}{2}(-40)(0{,}01)^2 = -3{,}5\\%",
+        "result": "Convexité −40 ; le prix baisse de 3,5 % si la courbe monte de 1 %."
+      },
+      "pitfall": "Une convexité négative est normale pour un titre rappelable quand les taux sont bas.",
+      "variants": [
+        {
+          "label": "Variation de prix",
+          "latex": "\\%\\Delta P \\approx -\\text{EffDur} \\times \\Delta\\text{Courbe} + \\tfrac{1}{2}\\,\\text{EffCon} \\times (\\Delta\\text{Courbe})^2"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fikrd",
+      "group": "r63",
+      "name": "Duration par point de courbe (key rate duration)",
+      "tag": "Risque de taux",
+      "summary": "Ne bouger qu'un point de la courbe pour repérer où se loge le risque.",
+      "latex": "\\text{KeyRateDur}_k = -\\frac{1}{P} \\times \\frac{\\Delta P}{\\Delta r_k}",
+      "vars": [
+        {
+          "sym": "r_k",
+          "desc": "Taux de référence au point k de la courbe"
+        },
+        {
+          "sym": "P",
+          "desc": "Prix de départ"
+        },
+        {
+          "sym": "w_j",
+          "desc": "Poids de la ligne j"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre de points suivis"
+        }
+      ],
+      "example": {
+        "given": "Portefeuille à parts égales d'un zéro-coupon à 3 ans (duration 2,9) et d'un à 8 ans (7,8). Le taux à 8 ans monte seul de 20 pb : effet sur le prix ?",
+        "calcLatex": "\\text{KeyRateDur}_8 = 0{,}5 \\times 7{,}8 = 3{,}9 \\qquad -3{,}9 \\times 0{,}002 = -0{,}78\\%",
+        "result": "−0,78 %. La duration totale vaut 1,45 + 3,9 = 5,35."
+      },
+      "assumptions": [
+        "Les autres points de la courbe ne bougent pas."
+      ],
+      "pitfall": "Deux portefeuilles de même duration réagissent différemment si la courbe se pentifie.",
+      "variants": [
+        {
+          "label": "Effet sur le prix",
+          "latex": "\\frac{\\Delta P}{P} \\approx -\\text{KeyRateDur}_k \\times \\Delta r_k"
+        },
+        {
+          "label": "Somme sur la courbe",
+          "latex": "\\sum_{k=1}^{n}\\text{KeyRateDur}_k = \\text{EffDur}"
+        },
+        {
+          "label": "Portefeuille",
+          "latex": "\\text{KeyRateDur}_{k,P} = \\sum_j w_j\\,\\text{KeyRateDur}_{k,j}"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-credit",
@@ -362,7 +2153,7 @@
       "vars": [
         {
           "sym": "\\text{PD}",
-          "desc": "Probability of Default (probabilité de défaut)"
+          "desc": "Probability of Default (probabilité de défaut), annuelle ici"
         },
         {
           "sym": "\\text{LGD}",
@@ -376,7 +2167,612 @@
       },
       "qcmIds": [
         "cfa-t07-q8"
-      ]
+      ],
+      "group": "r64",
+      "variants": [
+        {
+          "label": "Lien avec le spread de crédit",
+          "latex": "\\text{Spread de crédit} \\approx \\text{PD} \\times \\text{LGD}"
+        }
+      ],
+      "pitfall": "PD annuelle et spread annuel, ou PD cumulée et perte cumulée : ne mélange pas les horizons."
+    },
+    {
+      "id": "cfa-fm-fiexposure",
+      "group": "r64",
+      "name": "Exposition et perte en cas de défaut, avec garantie (EE, LGD)",
+      "tag": "Risque de crédit",
+      "summary": "Ce qui reste dû après la garantie, puis la part qu'on ne récupère pas.",
+      "latex": "\\text{EE} = F + \\text{intérêts courus} - \\text{garantie}",
+      "vars": [
+        {
+          "sym": "\\text{EE}",
+          "desc": "Exposition attendue au moment du défaut"
+        },
+        {
+          "sym": "F",
+          "desc": "Nominal dû"
+        },
+        {
+          "sym": "\\text{RR}",
+          "desc": "Taux de recouvrement sur l'exposition"
+        },
+        {
+          "sym": "\\text{PD}",
+          "desc": "Probabilité de défaut"
+        }
+      ],
+      "example": {
+        "given": "Nominal 100, intérêts courus 2, garantie 50, recouvrement 40 %, probabilité de défaut 2 %.",
+        "calcLatex": "\\text{EE} = 52 \\qquad \\text{LGD} = 52 \\times 0{,}6 = 31{,}2 \\qquad \\text{EL} = 0{,}02 \\times 31{,}2 = 0{,}624",
+        "result": "Exposition 52, perte en cas de défaut 31,2, perte attendue 0,624."
+      },
+      "assumptions": [
+        "Garantie évaluée au prix de marché ; si elle dépasse la dette, l'exposition vaut 0.",
+        "Ici la LGD est un montant ; ailleurs, c'est souvent un pourcentage."
+      ],
+      "pitfall": "Ne retranche pas la garantie deux fois si l'énoncé donne déjà une exposition nette.",
+      "variants": [
+        {
+          "label": "Perte en cas de défaut, en montant",
+          "latex": "\\text{LGD} = \\text{EE} \\times (1 - \\text{RR})"
+        },
+        {
+          "label": "Perte attendue",
+          "latex": "\\text{EL} = \\text{PD} \\times \\text{EE} \\times (1 - \\text{RR})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-filiquidity",
+      "group": "r64",
+      "name": "Spread de liquidité et spread de crédit",
+      "tag": "Risque de crédit",
+      "summary": "Séparer ce qui paie le défaut de ce qui paie la difficulté à vendre.",
+      "latex": "\\text{Spread de liquidité} = y_{\\text{bid}} - y_{\\text{offer}}",
+      "vars": [
+        {
+          "sym": "y_{\\text{bid}}",
+          "desc": "Rendement au prix acheteur, le plus élevé"
+        },
+        {
+          "sym": "y_{\\text{offer}}",
+          "desc": "Rendement au prix vendeur"
+        }
+      ],
+      "example": {
+        "given": "Prix 98,40 et 98,90 ; rendements 5,16 % et 5,04 % ; rendement au prix milieu 5,10 % ; État 3,20 %.",
+        "calcLatex": "\\frac{98{,}40 + 98{,}90}{2} = 98{,}65 \\qquad 5{,}16 - 5{,}04 = 0{,}12\\% \\qquad 5{,}10 - 3{,}20 - 0{,}12 = 1{,}78\\%",
+        "result": "Prix milieu 98,65 ; liquidité 12 pb ; crédit 178 pb."
+      },
+      "assumptions": [
+        "Rendement du titre calculé au prix milieu."
+      ],
+      "pitfall": "Le prix acheteur est le plus bas, donc son rendement est le plus haut.",
+      "variants": [
+        {
+          "label": "Prix milieu (mid-market price)",
+          "latex": "\\frac{\\text{bid} + \\text{offer}}{2}"
+        },
+        {
+          "label": "Spread de crédit",
+          "latex": "y_{\\text{obligation}} - y_{\\text{référence}} - \\text{spread de liquidité}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fispreadchg",
+      "group": "r64",
+      "name": "Effet d'une variation de spread sur le prix",
+      "tag": "Risque de crédit",
+      "summary": "Un spread qui s'écarte agit comme une hausse de rendement.",
+      "latex": "\\%\\Delta P \\approx -\\text{ModDur} \\times \\Delta\\text{Spread}",
+      "vars": [
+        {
+          "sym": "\\text{ModDur}",
+          "desc": "Duration modifiée annuelle"
+        },
+        {
+          "sym": "\\Delta\\text{Spread}",
+          "desc": "Variation du spread, en décimales"
+        }
+      ],
+      "example": {
+        "given": "Duration 7, convexité 70 : spread en hausse de 40 pb (duration seule), puis de 200 pb (avec convexité).",
+        "calcLatex": "-7 \\times 0{,}004 = -2{,}8\\% \\qquad -7(0{,}02) + \\tfrac{1}{2}(70)(0{,}02)^2 = -12{,}6\\%",
+        "result": "−2,8 %, puis −12,6 %."
+      },
+      "assumptions": [
+        "Taux de référence inchangé."
+      ],
+      "pitfall": "Un titre long bien noté peut perdre plus qu'un titre court mal noté : la duration compte autant que le spread.",
+      "variants": [
+        {
+          "label": "Grande variation",
+          "latex": "\\%\\Delta P \\approx -\\text{ModDur} \\times \\Delta\\text{Spread} + \\tfrac{1}{2}\\,\\text{Convexité} \\times (\\Delta\\text{Spread})^2"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fisov",
+      "group": "r65",
+      "name": "Poids de la dette publique",
+      "tag": "Crédit souverain",
+      "summary": "La dette et ses intérêts, comparés à la richesse et aux recettes.",
+      "latex": "\\frac{\\text{dette publique}}{\\text{PIB}}",
+      "vars": [
+        {
+          "sym": "\\text{PIB}",
+          "desc": "Production annuelle du pays"
+        }
+      ],
+      "example": {
+        "given": "PIB 1 200, dette 900, recettes 360, intérêts 30, déficit 36 (en milliards).",
+        "calcLatex": "\\frac{900}{1200} = 75\\% \\qquad \\frac{900}{360} = 2{,}5 \\qquad \\frac{30}{360} = 8{,}3\\% \\qquad \\frac{-36}{1200} = -3\\%",
+        "result": "Dette 75 % du PIB et 2,5 fois les recettes ; intérêts 8,3 % des recettes et 2,5 % du PIB ; solde −3 % du PIB."
+      },
+      "pitfall": "Le ratio au PIB ignore la capacité à lever l'impôt : regarde aussi les recettes.",
+      "variants": [
+        {
+          "label": "Dette sur recettes",
+          "latex": "\\frac{\\text{dette publique}}{\\text{recettes}}"
+        },
+        {
+          "label": "Charge d'intérêts",
+          "latex": "\\frac{\\text{intérêts}}{\\text{PIB}} \\qquad \\frac{\\text{intérêts}}{\\text{recettes}}"
+        },
+        {
+          "label": "Solde budgétaire",
+          "latex": "\\frac{\\text{excédent ou déficit annuel}}{\\text{PIB}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fisovext",
+      "group": "r65",
+      "name": "Solidité extérieure d'un État",
+      "tag": "Crédit souverain",
+      "summary": "Les réserves de change face à la dette due à l'étranger.",
+      "latex": "\\text{Ratio de réserves} = \\frac{\\text{réserves de change}}{\\text{dette extérieure}}",
+      "example": {
+        "given": "Réserves 150, dette extérieure 250 dont 180 à long terme et 70 dus sous 12 mois, PIB 1 200.",
+        "calcLatex": "\\frac{150}{250} = 60\\% \\qquad \\frac{150}{1200} = 12{,}5\\% \\qquad \\frac{180}{1200} = 15\\% \\qquad \\frac{70}{1200} = 5{,}8\\%",
+        "result": "Réserves : 60 % de la dette extérieure et 12,5 % du PIB ; dette extérieure longue 15 % du PIB, échéances à un an 5,8 %."
+      },
+      "assumptions": [
+        "Montants dans la même devise."
+      ],
+      "pitfall": "Un pays qui emprunte dans sa propre monnaie, acceptée partout, supporte des ratios bien plus élevés.",
+      "variants": [
+        {
+          "label": "Réserves sur PIB",
+          "latex": "\\frac{\\text{réserves de change}}{\\text{PIB}}"
+        },
+        {
+          "label": "Dette extérieure longue",
+          "latex": "\\frac{\\text{dette extérieure à long terme}}{\\text{PIB}}"
+        },
+        {
+          "label": "Échéances proches",
+          "latex": "\\frac{\\text{dette extérieure due sous 12 mois}}{\\text{PIB}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fidscr",
+      "group": "r65",
+      "name": "Couverture du service de la dette, obligation de projet public (DSCR)",
+      "tag": "Crédit souverain",
+      "summary": "Les recettes du projet suffisent-elles à payer la dette ?",
+      "latex": "\\text{DSCR} = \\frac{\\text{recettes} - \\text{charges d'exploitation}}{\\text{principal} + \\text{intérêts}}",
+      "example": {
+        "given": "Péage : recettes 48 M€, charges 18 M€, principal 14 M€, intérêts 6 M€.",
+        "calcLatex": "\\frac{48 - 18}{14 + 6} = 1{,}5",
+        "result": "1,5 fois."
+      },
+      "assumptions": [
+        "Montants d'une même année."
+      ],
+      "pitfall": "Sous 1, le projet ne couvre plus sa dette avec ses seules recettes.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ficorpcov",
+      "group": "r66",
+      "name": "Rentabilité et couverture des intérêts d'une entreprise",
+      "tag": "Crédit d'entreprise",
+      "summary": "Combien de fois le résultat couvre les intérêts.",
+      "latex": "\\frac{\\text{EBIT}}{\\text{intérêts}}",
+      "vars": [
+        {
+          "sym": "\\text{EBIT}",
+          "desc": "Résultat d'exploitation"
+        },
+        {
+          "sym": "\\text{EBITDA}",
+          "desc": "EBIT plus dépréciations et amortissements"
+        }
+      ],
+      "example": {
+        "given": "Ventes 1 500, EBIT 180, amortissements 90, intérêts 45.",
+        "calcLatex": "\\frac{180}{1500} = 12\\% \\qquad \\frac{180}{45} = 4 \\qquad \\frac{270}{45} = 6",
+        "result": "Marge 12 % ; couverture de 4 fois par l'EBIT, 6 fois par l'EBITDA."
+      },
+      "pitfall": "L'EBITDA flatte les entreprises très capitalistiques : leurs machines devront être remplacées.",
+      "variants": [
+        {
+          "label": "Marge d'exploitation",
+          "latex": "\\frac{\\text{EBIT}}{\\text{chiffre d'affaires}}"
+        },
+        {
+          "label": "Couverture par l'EBITDA",
+          "latex": "\\frac{\\text{EBITDA}}{\\text{intérêts}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ficorplev",
+      "group": "r66",
+      "name": "Endettement d'une entreprise",
+      "tag": "Crédit d'entreprise",
+      "summary": "La dette comparée au résultat, au capital et aux flux.",
+      "latex": "\\frac{\\text{dette}}{\\text{EBITDA}}",
+      "vars": [
+        {
+          "sym": "\\text{FFO}",
+          "desc": "Flux d'exploitation avant variation du besoin en fonds de roulement"
+        },
+        {
+          "sym": "\\text{RCF}",
+          "desc": "Flux d'exploitation après dividendes"
+        }
+      ],
+      "example": {
+        "given": "Dette 810, capitaux propres 990, EBITDA 270, FFO 248, RCF 188, trésorerie et placements 90.",
+        "calcLatex": "\\frac{810}{270} = 3 \\qquad \\frac{810}{1800} = 45\\% \\qquad \\frac{248}{810} = 30{,}6\\% \\qquad \\frac{188}{720} = 26{,}1\\%",
+        "result": "3 fois l'EBITDA ; 45 % du capital ; FFO 30,6 % de la dette ; RCF 26,1 % de la dette nette."
+      },
+      "pitfall": "Attention au sens : dette sur EBITDA doit être bas, FFO sur dette doit être haut.",
+      "variants": [
+        {
+          "label": "Dette sur capital",
+          "latex": "\\frac{\\text{dette}}{\\text{dette} + \\text{capitaux propres}}"
+        },
+        {
+          "label": "Flux sur dette",
+          "latex": "\\frac{\\text{FFO}}{\\text{dette}}"
+        },
+        {
+          "label": "Flux conservé sur dette nette",
+          "latex": "\\frac{\\text{RCF}}{\\text{dette} - \\text{trésorerie et placements}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-ficorpcf",
+      "group": "r66",
+      "name": "Trois flux de trésorerie du crédit : FFO, RCF, FCF",
+      "tag": "Crédit d'entreprise",
+      "summary": "Du résultat à l'argent réellement disponible.",
+      "latex": "\\text{FFO} = RN + DA + ID + \\text{autres}",
+      "vars": [
+        {
+          "sym": "RN",
+          "desc": "Résultat net des activités poursuivies"
+        },
+        {
+          "sym": "DA",
+          "desc": "Dépréciations et amortissements"
+        },
+        {
+          "sym": "ID",
+          "desc": "Impôts différés"
+        },
+        {
+          "sym": "\\text{autres}",
+          "desc": "Autres éléments sans effet sur la trésorerie"
+        },
+        {
+          "sym": "\\text{FFO}",
+          "desc": "Funds from operations"
+        },
+        {
+          "sym": "\\text{RCF}",
+          "desc": "Retained cash flow"
+        },
+        {
+          "sym": "\\text{FCF}",
+          "desc": "Free cash flow"
+        },
+        {
+          "sym": "\\Delta\\text{BFR}",
+          "desc": "Hausse du besoin en fonds de roulement"
+        },
+        {
+          "sym": "\\text{Inv},\\ \\text{Int}",
+          "desc": "Investissements en immobilisations ; intérêts nets payés"
+        }
+      ],
+      "example": {
+        "given": "Résultat net 140, amortissements 90, impôts différés 12, autres éléments 6 ; flux d'exploitation 226, dividendes 38 ; hausse du BFR 22, investissements 60, intérêts nets payés 10. FFO, RCF et FCF ?",
+        "calcLatex": "140 + 90 + 12 + 6 = 248 \\qquad 226 - 38 = 188 \\qquad 140 - 22 - 60 - 10 = 48",
+        "result": "FFO 248 ; RCF 188 ; FCF 48."
+      },
+      "assumptions": [
+        "Définition du FCF propre à ce chapitre du programme."
+      ],
+      "pitfall": "Ce FCF part d'un résultat déjà après intérêts et ne réintègre pas les amortissements : il diffère du FCFF et du FCFE. Suis la définition de l'énoncé.",
+      "variants": [
+        {
+          "label": "RCF",
+          "latex": "\\text{RCF} = \\text{flux d'exploitation} - \\text{dividendes}"
+        },
+        {
+          "label": "FCF, version de ce chapitre",
+          "latex": "\\text{FCF} = RN - \\Delta\\text{BFR} - \\text{Inv} - \\text{Int}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fisenior",
+      "group": "r66",
+      "name": "Perte attendue selon le rang de la dette (seniority)",
+      "tag": "Crédit d'entreprise",
+      "summary": "Même probabilité de défaut, mais des recouvrements différents.",
+      "latex": "\\text{EL}_{\\text{rang}} = \\text{PD} \\times (1 - \\text{RR}_{\\text{rang}})",
+      "vars": [
+        {
+          "sym": "\\text{PD}",
+          "desc": "Probabilité de défaut de l'émetteur"
+        },
+        {
+          "sym": "\\text{RR}_{\\text{rang}}",
+          "desc": "Taux de recouvrement du rang étudié"
+        }
+      ],
+      "example": {
+        "given": "PD 3 % ; recouvrement de 65 % pour la dette garantie, 25 % pour la dette subordonnée.",
+        "calcLatex": "3\\% \\times 0{,}35 = 1{,}05\\% \\qquad 3\\% \\times 0{,}75 = 2{,}25\\%",
+        "result": "1,05 % contre 2,25 %."
+      },
+      "assumptions": [
+        "Défauts croisés : tous les rangs font défaut ensemble."
+      ],
+      "pitfall": "Une note d'émission peut différer de la note de l'émetteur pour cette raison (notching).",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fispv",
+      "group": "r67",
+      "name": "Flux d'un portefeuille de créances titrisées",
+      "tag": "Titrisation",
+      "summary": "Les emprunteurs paient intérêts et capital, qui remontent aux tranches.",
+      "latex": "\\text{Paiement} = \\text{intérêts} + \\text{remboursement de principal}",
+      "vars": [
+        {
+          "sym": "\\text{MRR}",
+          "desc": "Taux de référence du marché"
+        }
+      ],
+      "example": {
+        "given": "Créances : 1,2 M€ d'intérêts et 3,5 M€ de principal dans le mois : total à distribuer ? Tranche senior à MRR + 0,6 %, MRR 3,1 % : taux annuel ?",
+        "calcLatex": "1{,}2 + 3{,}5 = 4{,}7 \\qquad 3{,}1 + 0{,}6 = 3{,}7\\%",
+        "result": "4,7 M€ à distribuer ce mois-ci ; la tranche senior rapporte 3,7 % par an."
+      },
+      "assumptions": [
+        "Créances entièrement amortissables."
+      ],
+      "pitfall": "Le principal reçu n'est pas un revenu : il rembourse le capital des tranches.",
+      "variants": [
+        {
+          "label": "Rendement à taux variable d'un actif ou d'une tranche",
+          "latex": "\\text{MRR} + \\text{marge}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fioc",
+      "group": "r68",
+      "name": "Surdimensionnement de la garantie (overcollateralization)",
+      "tag": "Titrisation",
+      "summary": "Mettre plus de créances dans le véhicule que de titres émis.",
+      "latex": "\\text{OC} = \\text{valeur des créances} - \\text{valeur des titres émis}",
+      "vars": [
+        {
+          "sym": "\\text{OC}",
+          "desc": "Coussin qui absorbe les premières pertes"
+        }
+      ],
+      "example": {
+        "given": "540 M€ de créances pour 500 M€ de titres.",
+        "calcLatex": "540 - 500 = 40 \\qquad \\frac{540}{500} = 1{,}08",
+        "result": "Coussin de 40 M€ ; ratio de 1,08."
+      },
+      "pitfall": "Le ratio se lit tranche par tranche : la tranche la plus risquée a le coussin le plus mince.",
+      "variants": [
+        {
+          "label": "Ratio garantie sur titres",
+          "latex": "\\frac{\\text{valeur des créances}}{\\text{valeur des titres émis}}"
+        },
+        {
+          "label": "CLO",
+          "latex": "\\text{Ratio OC} = \\frac{\\text{principal des prêts}}{\\text{principal de la tranche et des tranches prioritaires}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiexcess",
+      "group": "r68",
+      "name": "Marge excédentaire (excess spread)",
+      "tag": "Titrisation",
+      "summary": "L'écart d'intérêt sert de premier rempart contre les pertes.",
+      "latex": "\\text{Excess spread} = c_{\\text{créances}} - c_{\\text{titres}}",
+      "vars": [
+        {
+          "sym": "c_{\\text{créances}}",
+          "desc": "Coupon moyen payé par les emprunteurs"
+        },
+        {
+          "sym": "c_{\\text{titres}}",
+          "desc": "Coupon moyen versé aux investisseurs"
+        }
+      ],
+      "example": {
+        "given": "Créances à 6,1 %, titres à 4,4 %.",
+        "calcLatex": "6{,}1\\% - 4{,}4\\% = 1{,}7\\%",
+        "result": "1,7 % par an."
+      },
+      "assumptions": [
+        "Encours des créances et des titres égaux, frais de gestion ignorés ; sinon, retranche-les."
+      ],
+      "pitfall": "Elle fond si les emprunteurs aux taux les plus élevés remboursent par anticipation.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-filtv",
+      "group": "r69",
+      "name": "Quotité de prêt (loan-to-value) et apport",
+      "tag": "Immobilier",
+      "summary": "La part du bien financée par la dette.",
+      "latex": "\\text{LTV} = \\frac{\\text{montant du prêt}}{\\text{valeur du bien}}",
+      "example": {
+        "given": "Bien de 300 000 €, prêt de 240 000 €.",
+        "calcLatex": "\\frac{240}{300} = 80\\% \\qquad 300 - 240 = 60",
+        "result": "LTV 80 % ; apport de 60 000 €."
+      },
+      "assumptions": [
+        "À l'achat, les prêteurs retiennent en général le plus faible du prix et de la valeur d'expertise."
+      ],
+      "pitfall": "La LTV change avec la valeur du bien : au-dessus de 100 %, l'emprunteur a intérêt à abandonner le bien si le prêt est sans recours.",
+      "variants": [
+        {
+          "label": "Apport (down payment)",
+          "latex": "\\text{prix d'achat} - \\text{montant du prêt}"
+        },
+        {
+          "label": "LTV d'un ensemble de prêts",
+          "latex": "\\frac{\\text{total des prêts}}{\\text{total des biens}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fidti",
+      "group": "r69",
+      "name": "Taux d'effort (debt-to-income ratio)",
+      "tag": "Immobilier",
+      "summary": "La part du revenu mensuel absorbée par la dette.",
+      "latex": "\\text{DTI} = \\frac{\\text{mensualités de dette}}{\\text{revenu mensuel brut avant impôt}}",
+      "example": {
+        "given": "Mensualités de 1 950 €, revenu brut de 6 000 €.",
+        "calcLatex": "\\frac{1950}{6000} = 32{,}5\\%",
+        "result": "32,5 %."
+      },
+      "pitfall": "Prends le revenu avant impôt, et toutes les dettes demandées par l'énoncé.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fiwac",
+      "group": "r69",
+      "name": "Moyennes d'un pool de prêts : WAC, WAM et taux versé (pass-through rate)",
+      "tag": "Immobilier",
+      "summary": "Chaque prêt pèse selon son capital restant dû.",
+      "latex": "\\text{WAC} = \\sum_j i_j \\times \\frac{CB_j}{\\sum_k CB_k}",
+      "vars": [
+        {
+          "sym": "i_j",
+          "desc": "Taux du prêt j"
+        },
+        {
+          "sym": "CB_j",
+          "desc": "Capital restant dû du prêt j"
+        },
+        {
+          "sym": "M_j",
+          "desc": "Mois restants du prêt j"
+        },
+        {
+          "sym": "c_k,\\ N_k",
+          "desc": "Coupon et principal de la tranche k"
+        }
+      ],
+      "example": {
+        "given": "Prêts de 100, 60 et 40 M€ à 4, 5 et 6 % ; 240, 300 et 180 mois ; frais de gestion 0,5 %.",
+        "calcLatex": "\\text{WAC} = 4{,}7\\% \\qquad \\text{WAM} = 246 \\qquad 4{,}7 - 0{,}5 = 4{,}2\\%",
+        "result": "WAC 4,7 %, WAM 246 mois, taux versé aux investisseurs 4,2 %."
+      },
+      "pitfall": "Un prêt presque remboursé ne pèse presque plus rien, même s'il était le plus gros au départ.",
+      "variants": [
+        {
+          "label": "Échéance moyenne pondérée",
+          "latex": "\\text{WAM} = \\sum_j M_j \\times \\frac{CB_j}{\\sum_k CB_k}"
+        },
+        {
+          "label": "Taux versé aux investisseurs",
+          "latex": "\\text{WAC} - \\text{frais de gestion et de garantie}"
+        },
+        {
+          "label": "Coupon moyen des tranches",
+          "latex": "\\sum_k c_k \\times \\frac{N_k}{\\sum_l N_l}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-finoi",
+      "group": "r69",
+      "name": "Revenu net d'exploitation et couverture de la dette (NOI, DSCR)",
+      "tag": "Immobilier",
+      "summary": "Immobilier commercial : c'est le bien qui rembourse, pas la personne.",
+      "latex": "\\text{NOI} = \\text{loyers} - \\text{charges} - \\text{réserves}",
+      "vars": [
+        {
+          "sym": "\\text{charges}",
+          "desc": "Charges d'exploitation décaissées"
+        },
+        {
+          "sym": "\\text{réserves}",
+          "desc": "Provision pour remplacer les équipements"
+        },
+        {
+          "sym": "\\text{NOI}",
+          "desc": "Net operating income"
+        },
+        {
+          "sym": "\\text{Service de la dette}",
+          "desc": "Intérêts et principal de l'année"
+        }
+      ],
+      "example": {
+        "given": "Loyers 900 000 €, charges 330 000 €, réserves 50 000 €, service de la dette 400 000 €.",
+        "calcLatex": "900 - 330 - 50 = 520 \\qquad \\frac{520}{400} = 1{,}30",
+        "result": "NOI de 520 000 € ; couverture de 1,30 fois."
+      },
+      "assumptions": [
+        "Montants annuels."
+      ],
+      "pitfall": "Raisonne avant financement : si tu as déjà déduit l'échéance du prêt des loyers, tu la compterais deux fois dans le DSCR.",
+      "variants": [
+        {
+          "label": "Couverture",
+          "latex": "\\text{DSCR} = \\frac{\\text{NOI}}{\\text{Service de la dette}}"
+        },
+        {
+          "label": "Sans réserves indiquées",
+          "latex": "\\text{DSCR} = \\frac{\\text{loyers} - \\text{charges}}{\\text{Service de la dette}}"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 1701,

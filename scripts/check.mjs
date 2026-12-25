@@ -275,6 +275,8 @@ async function checkCfa() {
       if (new Set(s.sections.map(x => x.id)).size !== s.sections.length) fail(`${where} ${s.id}`, "section en double");
       s.sections.forEach(x => x.blocks.forEach(b => block(b, `${s.id}/${x.id}`)));
     });
+    const fmChapters = new Set([...chapters, ...(mod.formulaChapters || []).map(c => c.id)]);
+    if (mod.formulaChapters) (mod.formulas || []).forEach(x => { if (!fmChapters.has(x.group)) fail(where, `formule ${x.id} sans chapitre valide (${x.group})`); });
     if (chapters.size) {
       for (const k of ["flashcards", "calculations", "formulas", "maps"]) {
         // Une carte mentale sans « group » couvre tout le topic : elle n'est liée à aucune page.
