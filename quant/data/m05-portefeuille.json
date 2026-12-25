@@ -1,0 +1,1883 @@
+{
+  "id": "m05-portefeuille",
+  "number": 5,
+  "shortCode": "M5",
+  "name": "Portefeuille et évaluation des actifs",
+  "level": "Intermédiaire",
+  "duration": "8 à 10 h",
+  "prerequisites": [
+    "m01-outils",
+    "m02-probas",
+    "m03-econometrie"
+  ],
+  "tracks": [
+    "gestion-actifs"
+  ],
+  "status": "publie",
+  "summary": "Markowitz, MEDAF, APT, Fama-French, Black-Litterman, mesure de performance.",
+  "objective": "À la fin du module, tu sais construire la frontière efficiente et le portefeuille tangent, relier rendement espéré et risque systématique (MEDAF, APT, Fama-French), stabiliser une allocation face à l'erreur d'estimation (rétrécissement, parité de risque, Black-Litterman), et évaluer rigoureusement une performance active (ratio d'information, loi fondamentale, attribution de Brinson, coûts).",
+  "sourcesNote": "Les livres de ../finance-sources/ n'étant pas accessibles dans cet environnement, ce module est rédigé à partir de connaissances établies en théorie du portefeuille et évaluation d'actifs. Toutes les références de « Pour aller plus loin » sont citées de mémoire et recensées dans TODO-review.md pour relecture ultérieure. Exemples, données, graphiques et exercices sont originaux, fictifs ou simulés.",
+  "why": {
+    "question": "Pourquoi l'optimisation naïve de portefeuille échoue-t-elle souvent hors échantillon ?",
+    "text": "En théorie, la frontière de Markowitz donne l'allocation optimale pour chaque niveau de risque. En pratique, injecter des rendements moyens historiques bruités dans $\\Sigma^{-1}(\\mu - r_f\\mathbf 1)$ produit des poids extrêmes, instables et dominés hors échantillon par un simple portefeuille équipondéré $1/N$.\n\nParallèlement, un fonds qui affiche $+3\\,\\%$ d'alpha par rapport au marché n'a pas forcément de talent : il peut simplement être exposé à des facteurs connus (petites capitalisations, *value*, momentum) réplicables à bas coût.\n\nCe module relie théorie d'équilibre, modèles multifactoriels, construction robuste de portefeuille et mesure honnête de la performance nette."
+  },
+  "cfaLink": {
+    "text": "Le CFA Level I (Portfolio Management) introduit la diversification, la frontière efficiente, le MEDAF (CML, SML, bêta) et les ratios de Sharpe et Treynor. Ce module formalise les solutions matricielles, les modèles multifactoriels (APT, Fama-French), le rétrécissement, Black-Litterman, la loi fondamentale et l'attribution de Brinson.",
+    "href": "../cfa/",
+    "label": "Revoir le topic Portfolio Management (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-markowitz",
+      "title": "Frontière efficiente de Markowitz et portefeuille tangent",
+      "intuition": "Combiner deux actifs imparfaitement corrélés réduit le risque du portefeuille en dessous de la moyenne pondérée de leurs volatilités : c'est la **diversification**.\n\nParmi tous les portefeuilles réalisables, la **frontière efficiente** retient ceux qui offrent la plus faible variance pour un rendement espéré donné. Dès qu'il existe un actif sans risque, tous les investisseurs rationnels combinent cet actif sans risque avec un unique portefeuille d'actifs risqués : le **portefeuille tangent**, qui maximise le ratio de Sharpe.",
+      "example": "Deux actifs risqués **fictifs** : actif 1 ($\\mu_1 = 7\\,\\%$, $\\sigma_1 = 14\\,\\%$), actif 2 ($\\mu_2 = 12\\,\\%$, $\\sigma_2 = 24\\,\\%$), corrélation $\\rho = 0{,}20$, taux sans risque $r_f = 2{,}5\\,\\%$.\n\n- **Variance minimale (GMV)** : $w_{\\text{GMV}} = (79{,}8\\,\\%\\,;\\, 20{,}2\\,\\%)$, rendement $8{,}01\\,\\%$, volatilité **$13{,}04\\,\\%$** (inférieure à celle de l'actif le moins risqué, $14\\,\\%$ !).\n- **Portefeuille tangent** : $w_{\\text{tan}} = (55{,}6\\,\\%\\,;\\, 44{,}4\\,\\%)$, rendement $9{,}22\\,\\%$, volatilité $14{,}40\\,\\%$, ratio de Sharpe maximal **$0{,}47$** ($0{,}467$).",
+      "statement": "Pour $N$ actifs risqués de rendements espérés $\\mu \\in \\mathbb R^N$ et matrice de covariance $\\Sigma$ symétrique définie positive, sous contrainte budgétaire $w^\\top \\mathbf 1 = 1$ (ventes à découvert autorisées) :\n\n- **Portefeuille de variance minimale globale (GMV)** :\n$$w_{\\text{GMV}} = \\frac{\\Sigma^{-1}\\mathbf 1}{\\mathbf 1^\\top \\Sigma^{-1}\\mathbf 1}$$\n- **Portefeuille tangent** (maximise le ratio de Sharpe $(\\mu_p - r_f)/\\sigma_p$, lorsque $\\mathbf 1^\\top \\Sigma^{-1}(\\mu - r_f\\mathbf 1) > 0$) :\n$$w_{\\text{tan}} = \\frac{\\Sigma^{-1}(\\mu - r_f\\mathbf 1)}{\\mathbf 1^\\top \\Sigma^{-1}(\\mu - r_f\\mathbf 1)}$$\n- **Théorème de séparation à deux fonds** : avec un actif sans risque au taux $r_f$, tout portefeuille efficient combine le taux sans risque et le portefeuille tangent le long de la **droite d'allocation du capital** (CAL) : $\\mu_p = r_f + SR_{\\text{tan}}\\,\\sigma_p$.",
+      "assumptions": [
+        "Investisseurs préférant uniquement moyenne élevée et variance faible (rendements normaux ou utilité quadratique).",
+        "Matrice $\\Sigma$ inversible (aucun actif redondant) ; $\\mu$ et $\\Sigma$ supposés connus sans erreur.",
+        "Formules analytiques ci-dessus : sans contrainte de positivité ($w_i \\ge 0$ exige une optimisation quadratique numérique)."
+      ],
+      "proof": "Maximiser $SR(w) = \\frac{w^\\top(\\mu - r_f\\mathbf 1)}{\\sqrt{w^\\top \\Sigma w}}$ est invariant par multiplication de $w$ par un scalaire positif. La condition du premier ordre $\\nabla SR(w) = 0$ donne $\\mu - r_f\\mathbf 1 = \\frac{w^\\top(\\mu - r_f\\mathbf 1)}{w^\\top \\Sigma w}\\Sigma w$, donc $w$ est proportionnel à $\\Sigma^{-1}(\\mu - r_f\\mathbf 1)$. La normalisation $w^\\top\\mathbf 1 = 1$ fournit $w_{\\text{tan}}$ (à condition que le dénominateur soit strictement positif, c'est-à-dire $\\mu_{\\text{GMV}} > r_f$).",
+      "limits": "La solution $w_{\\text{tan}} \\propto \\Sigma^{-1}(\\mu - r_f\\mathbf 1)$ est extrêmement sensible aux erreurs d'estimation sur $\\mu$ : une petite erreur sur un rendement espéré fait basculer les poids vers des positions longues/courtes massives (étape 5).\n\nEn outre, la variance pénalise symétriquement les hausses et les baisses et ignore les queues épaisses (module 2).",
+      "check": {
+        "q": "Deux actifs risqués ont des volatilités de $14\\,\\%$ et $24\\,\\%$ avec une corrélation de $0{,}20$. La volatilité du portefeuille de variance minimale (GMV) est :",
+        "o": [
+          "strictement inférieure à 14 %",
+          "égale à 14 %",
+          "comprise entre 14 % et 19 %",
+          "égale à 19 %"
+        ],
+        "a": 0,
+        "e": "Dès que $\\rho < \\sigma_1/\\sigma_2 = 14/24 \\approx 0{,}58$, ajouter une fraction positive de l'actif le plus risqué réduit la variance sous $\\sigma_1^2$ : ici $\\sigma_{\\text{GMV}} = 13{,}04\\,\\% < 14\\,\\%$.",
+        "oe": [
+          "",
+          "14 % est la volatilité de l'actif 1 seul ; la diversification permet de faire mieux.",
+          "Ce serait le cas si $\\rho \\ge \\sigma_1/\\sigma_2$ avec contrainte $w_i \\ge 0$, pas avec $\\rho = 0{,}20$.",
+          "19 % est la moyenne arithmétique des volatilités, qui suppose $\\rho = 1$ et des poids 50/50."
+        ]
+      }
+    },
+    {
+      "id": "s2-medaf",
+      "title": "Modèle d'évaluation des actifs financiers (MEDAF / CAPM)",
+      "intuition": "Si tous les investisseurs utilisent Markowitz avec les mêmes anticipations, ils détiennent tous le même portefeuille tangent. À l'équilibre, ce portefeuille tangent doit donc être le **portefeuille de marché**.\n\nDans ce monde, seul le risque qui ne se diversifie pas — le **risque systématique**, mesuré par le **bêta** $\\beta_i$ — est rémunéré. Le risque spécifique d'une entreprise, diversifiable gratuitement, ne rapporte aucune prime attendue.",
+      "example": "Titre **fictif** de bêta $\\beta_i = 1{,}25$, taux sans risque $r_f = 3\\,\\%$, prime de risque du marché $\\mathbb E[R_M] - r_f = 6\\,\\%$.\n\n- Rendement espéré selon le MEDAF : $3\\,\\% + 1{,}25 \\times 6\\,\\% = 10{,}50\\,\\%$.\n- Si le titre réalise en moyenne $11{,}50\\,\\%$, son **alpha de Jensen** vaut $\\alpha_i = 11{,}50\\,\\% - 10{,}50\\,\\% = +1{,}00\\,\\%$.\n- Décomposition de la variance (avec $\\sigma_M = 16\\,\\%$ et risque spécifique $\\sigma_\\varepsilon = 12\\,\\%$) : variance systématique $(1{,}25 \\times 0{,}16)^2 = 0{,}0400$, spécifique $0{,}12^2 = 0{,}0144$, totale $0{,}0544$ ($\\sigma_i = 23{,}32\\,\\%$), soit un $R^2 = 73{,}5\\,\\%$ expliqué par le marché.",
+      "statement": "**Droite de marché des titres (SML, *Security Market Line*)** : pour tout actif $i$,\n$$\\mathbb E[R_i] = r_f + \\beta_i\\big(\\mathbb E[R_M] - r_f\\big), \\qquad \\beta_i = \\frac{\\operatorname{Cov}(R_i, R_M)}{\\operatorname{Var}(R_M)}$$\n\n- **CML** (*Capital Market Line*) : relie $\\mathbb E[R_p]$ à la volatilité totale $\\sigma_p$ uniquement pour les portefeuilles **efficients**.\n- **SML** : relie $\\mathbb E[R_i]$ au risque systématique $\\beta_i$ pour **tous** les actifs et portefeuilles.\n- **Alpha de Jensen** : $\\alpha_i = \\mathbb E[R_i] - \\big(r_f + \\beta_i(\\mathbb E[R_M] - r_f)\\big)$, estimé par la constante de la régression en excès $R_{i,t} - r_{f,t} = \\alpha_i + \\beta_i(R_{M,t} - r_{f,t}) + \\varepsilon_{i,t}$.\n- **Décomposition de la variance** : $\\operatorname{Var}(R_i) = \\beta_i^2 \\sigma_M^2 + \\sigma_{\\varepsilon,i}^2$.",
+      "assumptions": [
+        "Marchés sans frictions (ni taxes ni coûts de transaction), emprunt et prêt illimités au taux $r_f$.",
+        "Anticipations homogènes de tous les investisseurs sur un même horizon.",
+        "Tous les actifs sont négociables et divisibles ; le portefeuille de marché $M$ est efficient."
+      ],
+      "proof": "Puisque $M$ est le portefeuille tangent, la condition du premier ordre (étape 1) impose $\\mu - r_f\\mathbf 1 = \\lambda \\Sigma w_M$ où $(\\Sigma w_M)_i = \\operatorname{Cov}(R_i, R_M)$. En multipliant à gauche par $w_M^\\top$ : $\\mathbb E[R_M] - r_f = \\lambda \\operatorname{Var}(R_M)$, donc $\\lambda = (\\mathbb E[R_M] - r_f)/\\operatorname{Var}(R_M)$. La composante $i$ donne exactement $\\mathbb E[R_i] - r_f = \\frac{\\operatorname{Cov}(R_i, R_M)}{\\operatorname{Var}(R_M)}(\\mathbb E[R_M] - r_f)$.",
+      "limits": "Empiriquement, la pente de la SML est beaucoup plus plate que prévu (les actions à faible bêta surperforment à risque égal : anomalie *betting against beta*), et des facteurs comme la taille ou la valeur génèrent des alphas MEDAF significatifs.\n\n**Critique de Roll (1977)** : le vrai portefeuille de marché (incluant immobilier, obligations, capital humain) est inobservable ; un test du MEDAF ne teste en réalité que l'efficience moyenne-variance du proxy choisi (comme le S&P 500).",
+      "check": {
+        "q": "Un titre a un risque total élevé mais un bêta de 0,6 par rapport au marché. Selon le MEDAF, son rendement espéré dépend :",
+        "o": [
+          "uniquement de son bêta de 0,6 (et des paramètres du marché), pas de sa volatilité spécifique",
+          "de sa volatilité totale, qui figure sur la CML",
+          "de sa variance spécifique $\\sigma_\\varepsilon^2$",
+          "de son ratio de Sharpe individuel uniquement"
+        ],
+        "a": 0,
+        "e": "Dans le MEDAF, le risque spécifique est diversifiable et n'est pas rémunéré ; seule l'exposition systématique $\\beta_i$ fixe le rendement espéré sur la SML.",
+        "oe": [
+          "",
+          "La CML ne s'applique qu'aux portefeuilles efficients, pas à un titre individuel.",
+          "La variance spécifique peut être éliminée en diversifiant : elle a une prime nulle.",
+          "Un titre isolé n'est pas efficient ; c'est sa covariance avec le marché qui compte."
+        ]
+      }
+    },
+    {
+      "id": "s3-apt",
+      "title": "Théorie d'évaluation par arbitrage (APT) et modèles multifactoriels",
+      "intuition": "Le MEDAF repose sur des hypothèses très lourdes (portefeuille de marché observable, préférences moyenne-variance). La **théorie d'évaluation par arbitrage** (APT, *Arbitrage Pricing Theory*) propose une voie plus directe : si les rendements obéissent à quelques **facteurs communs** (croissance, inflation, taux, crédit), alors l'absence d'arbitrage sur des portefeuilles bien diversifiés impose que le rendement espéré soit une combinaison linéaire des expositions à ces facteurs.",
+      "example": "Modèle APT **fictif** à deux facteurs (croissance et inflation) : $r_f = 3\\,\\%$, primes factorielles $\\lambda_1 = 5\\,\\%$ et $\\lambda_2 = 2\\,\\%$.\n\nUn titre $A$ a des sensibilités $b_{A,1} = 1{,}2$ et $b_{A,2} = -0{,}5$. Son rendement espéré d'équilibre vaut :\n$$\\mathbb E[R_A] = 3\\,\\% + 1{,}2 \\times 5\\,\\% + (-0{,}5) \\times 2\\,\\% = 8{,}00\\,\\%$$\nSi ce titre offrait $9{,}5\\,\\%$ sans risque spécifique (au sein d'un portefeuille diversifié), on pourrait l'acheter et vendre un portefeuille répliquant les mêmes bêtas $(1{,}2\\,;\\, -0{,}5)$ pour encaisser $1{,}5\\,\\%$ sans mise nette ni risque factoriel.",
+      "statement": "Supposons un modèle linéaire à $K$ facteurs communs :\n$$R_i = \\mathbb E[R_i] + \\sum_{k=1}^K b_{i,k} F_k + \\varepsilon_i, \\qquad \\mathbb E[F_k] = 0, \\quad \\mathbb E[\\varepsilon_i] = 0$$\nSous absence d'arbitrage asymptotique (quand $N \\to \\infty$), il existe des primes de risque factorielles $\\lambda_1, \\dots, \\lambda_K$ telles que, **approximativement** pour la quasi-totalité des actifs :\n$$\\mathbb E[R_i] \\approx r_f + \\sum_{k=1}^K b_{i,k}\\,\\lambda_k$$\n\nTrois familles de facteurs en pratique : **macroéconomiques** (inflation, PIB, spread de crédit), **fondamentaux** (taille, valeur, rentabilité), et **statistiques** (analyse en composantes principales, ACP).",
+      "assumptions": [
+        "Structure factorielle linéaire des rendements avec $K \\ll N$.",
+        "Risques spécifiques $\\varepsilon_i$ faiblement corrélés entre eux (diversifiables dans un grand portefeuille).",
+        "Absence d'opportunités d'arbitrage asymptotique (pas besoin d'identifier le portefeuille de marché ni de supposer des rendements normaux)."
+      ],
+      "proof": "Un portefeuille bien diversifié de poids $w_i = O(1/N)$ a une variance spécifique $\\sum w_i^2 \\sigma_{\\varepsilon,i}^2 = O(1/N) \\to 0$. S'il a une mise nette nulle ($w^\\top\\mathbf 1 = 0$) et une exposition nulle à tous les facteurs ($w^\\top B = 0$), son rendement devient presque sans risque. L'absence d'arbitrage impose alors $w^\\top \\mu = 0$ pour tout $w$ orthogonal à $\\mathbf 1$ et aux colonnes de $B$, donc $\\mu$ appartient à l'espace engendré par $\\mathbf 1$ et les colonnes de $B$, soit approximativement (à la limite $N \\to \\infty$) : $\\mu \\approx \\lambda_0 \\mathbf 1 + B\\lambda$.",
+      "limits": "L'APT **ne dit pas** quels sont les facteurs pertinents ni combien il y en a ($K$) : c'est à l'analyste de les choisir ou de les extraire.\n\nDe plus, la relation est **approximative** pour un titre isolé (exacte uniquement pour les portefeuilles parfaitement diversifiés ou sous hypothèse de résidus strictement non corrélés au facteur d'actualisation).",
+      "check": {
+        "q": "Quelle est la principale différence théorique entre l'APT et le MEDAF ?",
+        "o": [
+          "L'APT n'exige pas d'observer le portefeuille de marché et autorise plusieurs facteurs, mais ne précise pas lesquels",
+          "L'APT impose exactement un seul facteur, le marché",
+          "L'APT garantit une égalité exacte pour chaque action isolée même avec 5 titres",
+          "L'APT repose uniquement sur la normalité des rendements"
+        ],
+        "a": 0,
+        "e": "L'APT s'appuie sur la diversification et l'absence d'arbitrage avec $K$ facteurs sans nécessiter le portefeuille de marché, mais laisse l'identité des facteurs ouverte.",
+        "oe": [
+          "",
+          "C'est le MEDAF qui est unifactoriel, pas l'APT.",
+          "L'APT est un résultat asymptotique ($N$ grand) : avec 5 titres, le risque spécifique ne disparaît pas.",
+          "Au contraire, l'APT s'affranchit de l'hypothèse de normalité du MEDAF."
+        ]
+      }
+    },
+    {
+      "id": "s4-fama-french",
+      "title": "Modèles de Fama-French, Carhart et tests en coupe",
+      "intuition": "Pour rendre les modèles multifactoriels directement utilisables sur les actions, Fama et French ont construit des **facteurs sous forme de portefeuilles long-short** réplicables : petites contre grandes capitalisations (**SMB**), actions décotées contre croissance (**HML**), puis rentabilité (**RMW**) et investissement (**CMA**), complétés par le **momentum** (**MOM**, Carhart).\n\nEn gestion d'actifs, régresser un fonds sur ces facteurs sépare le **vrai alpha** (talent de sélection) d'une simple exposition à des primes connues.",
+      "example": "Fonds d'actions **fictif** réalisant $12{,}20\\,\\%$ par an ($r_f = 3\\,\\%$, primes : $\\text{MKT} = 6\\,\\%$, $\\text{SMB} = 2\\,\\%$, $\\text{HML} = 3\\,\\%$). Expositions estimées : $\\beta_M = 1{,}05$, $\\beta_{\\text{SMB}} = 0{,}40$, $\\beta_{\\text{HML}} = 0{,}50$.\n\n- **Sous le MEDAF** : rendement attendu $3 + 1{,}05 \\times 6 = 9{,}30\\,\\%$, d'où un alpha apparent de **$+2{,}90\\,\\%$**.\n- **Sous Fama-French 3 facteurs** : rendement attendu $3 + 1{,}05(6) + 0{,}40(2) + 0{,}50(3) = 11{,}60\\,\\%$. L'alpha réel chute à **$+0{,}60\\,\\%$** : près de 80 % de la surperformance provenait de biais *small cap* et *value* !",
+      "statement": "**Modèle de Fama-French à 3 facteurs (FF3)** :\n$$R_{i,t} - r_{f,t} = \\alpha_i + \\beta_{i,M}(R_{M,t} - r_{f,t}) + \\beta_{i,s}\\,\\text{SMB}_t + \\beta_{i,h}\\,\\text{HML}_t + \\varepsilon_{i,t}$$\n\n- **Carhart (4 facteurs)** : ajoute **MOM** (gagnants passés moins perdants passés sur 12−1 mois).\n- **Fama-French 5 facteurs (FF5)** : ajoute **RMW** (*Robust Minus Weak*, rentabilité opérationnelle) et **CMA** (*Conservative Minus Aggressive*, investissement faible moins élevé).\n\n**Tests en deux étapes (Fama-MacBeth, 1973)** pour estimer les primes $\\lambda$ en coupe :\n1. Estimer les bêtas $\\hat\\beta_i$ de chaque portefeuille en séries temporelles.\n2. À chaque date $t$, régresser $R_{i,t}$ sur une constante et $\\hat\\beta_i$ en coupe pour obtenir $\\hat\\lambda_t$, puis moyenner $\\bar\\lambda = \\frac1T\\sum_t \\hat\\lambda_t$.",
+      "assumptions": [
+        "Les facteurs sont des portefeuilles négociables (excès de rendement) : sous le modèle exact, $\\alpha_i = 0$ pour tous les actifs.",
+        "Dans Fama-MacBeth, les $\\hat\\beta_i$ de l'étape 1 sont estimés avec erreur (*errors-in-variables*) : il faut appliquer la **correction de Shanken** sur les erreurs-types de $\\bar\\lambda$.",
+        "Test joint de nullité de tous les alphas sur $N$ portefeuilles : statistique **GRS** (Gibbons-Ross-Shanken, exacte sous normalité i.i.d.)."
+      ],
+      "proof": "Si $R_{i,t} - r_{f,t} = \\alpha_i + \\beta_i^\\top f_t + \\varepsilon_{i,t}$ où $f_t$ sont des portefeuilles d'excès de rendement, alors prendre l'espérance donne $\\mathbb E[R_i - r_f] = \\alpha_i + \\beta_i^\\top \\mathbb E[f_t]$. Le modèle valorise correctement l'actif $i$ si et seulement si l'ordonnée à l'origine $\\alpha_i = 0$ — ce qui évite d'avoir à estimer les primes $\\lambda$ séparément quand les facteurs sont négociables.",
+      "limits": "Les primes factorielles subissent de longues périodes de sous-performance (par exemple *value* dans les années 2010) et le débat reste ouvert entre explication par le **risque** et anomalies **comportementales**.\n\nDe plus, le « zoo des facteurs » compte des centaines de facteurs publiés : la plupart ne résistent pas aux tests multiples (seuil $|t| > 3$, Harvey-Liu-Zhu, module 2) ni aux coûts de transaction.",
+      "check": {
+        "q": "Un gérant affiche un alpha MEDAF de $+2{,}9\\,\\%$, mais son alpha Fama-French 3 facteurs tombe à $+0{,}6\\,\\%$ (non significatif). Quelle interprétation est exacte ?",
+        "o": [
+          "L'essentiel de sa surperformance provenait de son exposition aux facteurs taille (SMB) et valeur (HML)",
+          "Le modèle Fama-French prouve que le gérant perd de l'argent",
+          "Le gérant a un bêta de marché nul",
+          "Les facteurs SMB et HML sont nécessairement négatifs"
+        ],
+        "a": 0,
+        "e": "Une fois contrôlées les expositions à SMB et HML, l'alpha résiduel est faible : la surperformance s'explique surtout par un biais de style réplicable.",
+        "oe": [
+          "",
+          "Un alpha FF3 de +0,6 % reste positif ; il signifie simplement que la performance au-delà des 3 facteurs est modeste.",
+          "L'alpha FF3 ne dit pas que $\\beta_M = 0$.",
+          "Si les expositions et les primes étaient négatives, l'alpha FF3 serait plus élevé que l'alpha MEDAF."
+        ]
+      }
+    },
+    {
+      "id": "s5-estimation-risque",
+      "title": "Erreur d'estimation, rétrécissement et parité de risque",
+      "intuition": "Dans Markowitz, $\\Sigma^{-1}(\\mu - r_f\\mathbf 1)$ agit comme un **amplificateur d'erreurs** : l'optimiseur surpondère massivement les actifs dont la moyenne historique a été chanceuse et vend à découvert ceux dont la moyenne a été malchanceuse.\n\nPour rendre une allocation robuste hors échantillon, on dispose de trois leviers : **rétrécir** (*shrink*) la matrice de covariance $\\Sigma$ vers une cible structurée, renoncer à estimer $\\mu$ (portefeuille GMV ou $1/N$), ou égaliser la **contribution au risque** de chaque actif (**parité de risque**).",
+      "example": "Deux actifs **fictifs** non corrélés : obligations ($\\sigma_1 = 10\\,\\%$) et actions ($\\sigma_2 = 20\\,\\%$). Comparons deux portefeuilles sans estimer $\\mu$ :\n\n- **Équipondéré ($50\\,\\% / 50\\,\\%$)** : volatilité $\\sqrt{0{,}5^2(0{,}10^2 + 0{,}20^2)} = 11{,}18\\,\\%$. Les actions représentent **80 %** du risque total ($0{,}5^2 \\times 0{,}04 / 0{,}0125$), contre 20 % pour les obligations !\n- **Parité de risque (ERC)** : sans corrélation, les poids sont proportionnels à $1/\\sigma_i$, soit $w_1 = 66{,}7\\,\\%$ et $w_2 = 33{,}3\\,\\%$. La volatilité tombe à **$9{,}43\\,\\%$**, et chaque classe d'actifs contribue à exactement **50 %** du risque.",
+      "statement": "**Rétrécissement de Ledoit-Wolf** sur la matrice de covariance :\n$$\\hat\\Sigma_{\\text{shrink}} = (1 - \\delta)\\,\\hat\\Sigma_{\\text{emp}} + \\delta\\, F, \\qquad \\delta \\in [0, 1]$$\noù $F$ est une cible bien conditionnée (matrice à corrélation constante ou modèle à un facteur) et $\\delta$ minimise l'erreur quadratique espérée.\n\n**Contributions au risque** (décomposition d'Euler, module 1) : pour $\\sigma_p(w) = \\sqrt{w^\\top \\Sigma w}$,\n$$\\text{MCR}_i = \\frac{\\partial \\sigma_p}{\\partial w_i} = \\frac{(\\Sigma w)_i}{\\sigma_p}, \\qquad \\text{RC}_i = w_i\\,\\text{MCR}_i, \\qquad \\sum_{i=1}^N \\text{RC}_i = \\sigma_p$$\n\n**Parité de risque (ERC, *Equal Risk Contribution*)** : choisir $w \\ge 0$ ($w^\\top\\mathbf 1 = 1$) tel que $\\text{RC}_1 = \\dots = \\text{RC}_N = \\sigma_p / N$. Lorsque les corrélations sont toutes égales (en particulier nulles), la solution est exactement l'**inverse de la volatilité** : $w_i \\propto 1/\\sigma_i$.",
+      "assumptions": [
+        "Rétrécissement : particulièrement utile lorsque le ratio $N/T$ est élevé (beaucoup d'actifs, historique court, matrice $\\hat\\Sigma$ mal conditionnée).",
+        "Formule $w_i \\propto 1/\\sigma_i$ pour l'ERC : exacte uniquement si toutes les corrélations par paires sont identiques ; sinon il faut résoudre numériquement."
+      ],
+      "proof": "Pour 2 actifs non corrélés, $\\text{RC}_i = w_i^2 \\sigma_i^2 / \\sigma_p$. Imposer $\\text{RC}_1 = \\text{RC}_2$ équivaut à $w_1^2 \\sigma_1^2 = w_2^2 \\sigma_2^2$, soit $w_1 \\sigma_1 = w_2 \\sigma_2$ (pour $w_i > 0$), d'où $w_i = \\frac{1/\\sigma_i}{1/\\sigma_1 + 1/\\sigma_2}$. Pour $N$ actifs corrélés, le problème convexe $\\min_{y > 0} \\frac12 y^\\top \\Sigma y - \\sum_i \\ln y_i$ admet une unique solution dont la normalisation $w = y / (\\mathbf 1^\\top y)$ satisfait $w_i (\\Sigma w)_i = \\text{constante}$.",
+      "limits": "La parité de risque ignore totalement les **rendements espérés** : elle surpondère mécaniquement les actifs peu volatils (obligations) et nécessite souvent du **levier** pour atteindre un objectif de rendement, ce qui expose au risque de taux et de financement (comme en 2022 quand actions et obligations ont baissé ensemble).\n\nLe portefeuille $1/N$ est un repère redoutable (DeMiguel, Garlappi et Uppal, 2009), mais il n'est optimal que si les actifs ont des profils risque/rendement comparables.",
+      "check": {
+        "q": "Dans un portefeuille 50 % obligations ($\\sigma = 10\\,\\%$) / 50 % actions ($\\sigma = 20\\,\\%$) non corrélés, quelle part du risque total provient des actions ?",
+        "o": [
+          "80 %",
+          "50 %",
+          "66,7 %",
+          "20 %"
+        ],
+        "a": 0,
+        "e": "Les contributions à la variance sont proportionnelles à $w_i^2 \\sigma_i^2$ : $0{,}10^2 = 0{,}01$ contre $0{,}20^2 = 0{,}04$, donc les actions pèsent $0{,}04 / (0{,}01 + 0{,}04) = 80\\,\\%$ du risque.",
+        "oe": [
+          "",
+          "50 % est le poids en capital, pas la contribution au risque.",
+          "66,7 % est le poids en capital des obligations dans le portefeuille ERC, pas la part de risque des actions dans le 50/50.",
+          "20 % est la part de risque des obligations, pas des actions."
+        ]
+      }
+    },
+    {
+      "id": "s6-black-litterman",
+      "title": "Modèle de Black-Litterman",
+      "intuition": "Comment injecter des convictions de gérant (des **vues**) dans Markowitz sans obtenir des poids absurdes ? Black et Litterman inversent la logique : au lieu d'estimer $\\mu$ sur l'historique, on part des **rendements d'équilibre implicites** $\\Pi$ qui justifient exactement les poids du marché $w_{\\text{mkt}}$.\n\nOn combine ensuite cet a priori d'équilibre avec les vues du gérant (et son degré de confiance dans chaque vue) par la règle de Bayes. Sans aucune vue, le modèle rend exactement le portefeuille de marché ; avec une vue incertaine, il s'en écarte en douceur.",
+      "example": "Deux actifs **fictifs** : volatilités $16\\,\\%$ et $20\\,\\%$, corrélation $0{,}50$, poids de marché $w_{\\text{mkt}} = (60\\,\\%\\,;\\, 40\\,\\%)$, aversion au risque $\\delta = 2{,}5$, $\\tau = 0{,}05$.\n\n- **Rendements d'équilibre implicites** $\\Pi = \\delta \\Sigma w_{\\text{mkt}}$ : actif 1 = **$5{,}44\\,\\%$**, actif 2 = **$6{,}40\\,\\%$** (écart implicite $-0{,}96\\,\\%$).\n- **Vue relative du gérant** : l'actif 1 surperformera l'actif 2 de $Q = +1{,}50\\,\\%$, avec une incertitude $\\sigma_{\\text{vue}} = 2{,}0\\,\\%$ ($\\Omega = 0{,}02^2$).\n- **Résultat a posteriori** : $\\mu_{\\text{BL}} = (6{,}01\\,\\%\\,;\\, 4{,}98\\,\\%)$ et poids optimaux **$w_{\\text{BL}} = (83{,}7\\,\\%\\,;\\, 16{,}3\\,\\%)$** (somme 100 %). Si l'incertitude augmente, les poids reviennent continûment vers $(60\\,\\%\\,;\\, 40\\,\\%)$.",
+      "statement": "1. **Optimisation inverse (a priori d'équilibre)** :\n$$\\Pi = \\delta\\,\\Sigma w_{\\text{mkt}}, \\qquad \\mu \\sim \\mathcal N(\\Pi, \\tau\\Sigma)$$\n2. **$K$ vues linéaires du gérant** : $P\\mu = Q + \\varepsilon$, $\\varepsilon \\sim \\mathcal N(0, \\Omega)$ ($P$ matrice $K \\times N$ ; une vue relative a une ligne $+1$ et $-1$).\n3. **Rendements espérés a posteriori (Black-Litterman)** :\n$$\\mu_{\\text{BL}} = \\Pi + \\tau\\Sigma P^\\top\\big(P\\tau\\Sigma P^\\top + \\Omega\\big)^{-1}(Q - P\\Pi)$$\n4. **Poids optimaux non contraints** : $w_{\\text{BL}} = (\\delta\\Sigma)^{-1}\\mu_{\\text{BL}}$ (formule analytique usuelle, avant prise en compte de la covariance d'estimation $M$ dans le cas contraint). Pour des vues purement relatives, les poids continuent de sommer à 1 et seuls les actifs impliqués dans une vue voient leur poids non contraint ajusté de façon contrôlée (les actifs corrélés voient uniquement leur rendement espéré a posteriori $\\mu_{\\text{BL}}$ ajusté).",
+      "assumptions": [
+        "L'équilibre de marché $w_{\\text{mkt}}$ sert de point d'ancrage (efficience approximative du marché en l'absence de vue).",
+        "Les vues et l'a priori sont modélisés par des lois normales ; $\\Omega$ est souvent choisie diagonale ($\\Omega = \\operatorname{diag}(P\\tau\\Sigma P^\\top)$ selon He et Litterman).",
+        "Le scalaire $\\tau$ (souvent $0{,}025$ à $0{,}05$) reflète l'incertitude sur la moyenne d'équilibre : seul le rapport $\\Omega / \\tau$ compte dans $\\mu_{\\text{BL}}$."
+      ],
+      "proof": "Avec l'a priori $\\mu \\sim \\mathcal N(\\Pi, \\tau\\Sigma)$ et la vraisemblance $Q \\mid \\mu \\sim \\mathcal N(P\\mu, \\Omega)$, la précision a posteriori est $M^{-1} = (\\tau\\Sigma)^{-1} + P^\\top \\Omega^{-1} P$ et la moyenne a posteriori $\\mu_{\\text{BL}} = M\\big((\\tau\\Sigma)^{-1}\\Pi + P^\\top \\Omega^{-1} Q\\big)$. L'identité matricielle de Woodbury transforme directement cette expression en la forme équivalente $\\Pi + \\tau\\Sigma P^\\top(P\\tau\\Sigma P^\\top + \\Omega)^{-1}(Q - P\\Pi)$, qui ne nécessite que l'inversion d'une petite matrice $K \\times K$.",
+      "limits": "Le calibrage de $\\tau$ et de la matrice d'incertitude $\\Omega$ reste en partie subjectif. En outre, la formule analytique $w_{\\text{BL}} = (\\delta\\Sigma)^{-1}\\mu_{\\text{BL}}$ suppose l'absence de contraintes ($w_i \\ge 0$, limites sectorielles) : avec contraintes, on réinjecte $\\mu_{\\text{BL}}$ (et la covariance a posteriori $\\Sigma_{\\text{BL}} = \\Sigma + M$) dans un optimiseur quadratique.\n\nEnfin, Black-Litterman ne corrige pas les erreurs sur la matrice de covariance $\\Sigma$ elle-même.",
+      "check": {
+        "q": "Dans le modèle de Black-Litterman, que deviennent les poids optimaux $w_{\\text{BL}}$ lorsque l'incertitude $\\Omega$ sur les vues tend vers l'infini ?",
+        "o": [
+          "Ils convergent vers les poids d'équilibre du marché $w_{\\text{mkt}}$",
+          "Ils convergent vers le portefeuille équipondéré $1/N$",
+          "Ils divergent vers l'infini",
+          "Ils convergent vers le portefeuille de variance minimale GMV"
+        ],
+        "a": 0,
+        "e": "Quand $\\Omega \\to \\infty$, $(P\\tau\\Sigma P^\\top + \\Omega)^{-1} \\to 0$, donc $\\mu_{\\text{BL}} \\to \\Pi = \\delta\\Sigma w_{\\text{mkt}}$ et $w_{\\text{BL}} = (\\delta\\Sigma)^{-1}\\Pi = w_{\\text{mkt}}$.",
+        "oe": [
+          "",
+          "Le point d'ancrage est le portefeuille de marché $w_{\\text{mkt}}$, pas $1/N$.",
+          "Au contraire, des vues très incertaines reçoivent un poids nul et stabilisent l'allocation.",
+          "Le GMV ne dépend pas des rendements d'équilibre $\\Pi$."
+        ]
+      }
+    },
+    {
+      "id": "s7-performance",
+      "title": "Mesure de performance et loi fondamentale de la gestion active",
+      "intuition": "Un rendement de $11\\,\\%$ ne veut rien dire sans connaître le risque pris ni l'indice de référence (*benchmark*). Les ratios de performance rapportent l'excès de rendement à une mesure de risque : volatilité totale (**Sharpe**), risque systématique (**Treynor**), volatilité à la baisse (**Sortino**), ou écart de suivi par rapport au *benchmark* (**ratio d'information**).\n\nLa **loi fondamentale de la gestion active** (Grinold, 1989) résume la source de ce ratio d'information en deux leviers : la **qualité** des prévisions ($IC$) et le **nombre de paris indépendants** par an ($BR$).",
+      "example": "Fonds actif **fictif** sur un an : rendement $11\\,\\%$, $r_f = 3\\,\\%$, volatilité $\\sigma_p = 14\\,\\%$, semi-écart-type sous $r_f$ de $9\\,\\%$, bêta $\\beta = 1{,}10$, *benchmark* à $9\\,\\%$, *tracking error* $TE = 4\\,\\%$.\n\n- **Sharpe** $= (11 - 3)/14 = 0{,}57$ ; **Treynor** $= (11 - 3)/1{,}10 = 7{,}27\\,\\%$ ; **Sortino** $= (11 - 3)/9 = 0{,}89$.\n- **Ratio d'information** $IR = (11 - 9)/4 = 0{,}50$.\n- **Loi fondamentale** : un gérant avec un coefficient d'information modeste $IC = 0{,}05$ mais $BR = 100$ paris indépendants par an vise $IR = 0{,}05\\sqrt{100} = 0{,}50$. Avec des contraintes de portefeuille (pas de vente à découvert, coefficient de transfert $TC = 0{,}70$), son $IR$ tombe à $0{,}70 \\times 0{,}50 = 0{,}35$.",
+      "statement": "$$SR = \\frac{R_p - r_f}{\\sigma_p}, \\qquad T_p = \\frac{R_p - r_f}{\\beta_p}, \\qquad \\text{Sortino} = \\frac{R_p - r_f}{\\sigma_{\\text{down}}}, \\qquad IR = \\frac{R_p - R_b}{TE}$$\noù $TE = \\sigma(R_p - R_b)$ est la *tracking error* (écart-type des rendements actifs).\n\n- **Perte maximale** (*maximum drawdown*, MDD) : plus forte chute relative d'un sommet au creux suivant ; **ratio de Calmar** $= (R_p - r_f)/|\\text{MDD}|$ (ou $R_p/|\\text{MDD}|$ selon la convention).\n- **Loi fondamentale de la gestion active** (Grinold, étendue par Clarke, de Silva et Thorley) :\n$$IR \\approx TC \\times IC \\times \\sqrt{BR}$$\noù $IC$ est la corrélation entre prévisions et rendements réalisés, $BR$ le nombre de paris indépendants par an (*breadth*), et $TC \\in [0, 1]$ le **coefficient de transfert** mesurant la fraction du signal qui survit aux contraintes (long-only, limites sectorielles, rotation).",
+      "assumptions": [
+        "Ratio de Sharpe : pertinent pour un portefeuille global (ou comparé au même $r_f$) ; sensible à l'autocorrélation (actifs illiquides, module 2).",
+        "Ratio de Treynor : pertinent uniquement pour un sous-portefeuille intégré dans un portefeuille bien diversifié.",
+        "Loi fondamentale : suppose des paris **indépendants** (si les paris sont corrélés, le vrai $BR$ est bien inférieur au nombre de titres en portefeuille)."
+      ],
+      "proof": "Sous l'hypothèse de $BR$ signaux indépendants de même pouvoir prédictif $IC$ (corrélation entre score prédit et rendement résiduel), chaque pari élémentaire a un ratio d'information espéré égal à $IC$. En combinant $BR$ paris indépendants de manière optimale (sans contrainte, $TC = 1$), l'alpha s'additionne linéairement ($\\propto BR$) tandis que la *tracking error* croît en $\\sqrt{BR}$, d'où $IR = IC\\sqrt{BR}$. Les contraintes réduisent la corrélation entre poids réalisés et poids idéaux d'un facteur $TC$.",
+      "limits": "Un ratio de Sharpe élevé peut cacher une **asymétrie négative** (stratégie de vente d'options qui encaisse de petits gains réguliers avant un krach) ou un lissage des valorisations (fonds non cotés).\n\nDans la loi fondamentale, le piège le plus courant est de surestimer $BR$ : détenir 200 actions pilotées par un même facteur *value* ne représente pas 200 paris indépendants !",
+      "check": {
+        "q": "Selon la loi fondamentale de la gestion active, pourquoi un fonds investi sur 200 actions mais reposant sur un unique signal sectoriel n'a-t-il pas un $BR$ égal à 200 ?",
+        "o": [
+          "Parce que les 200 positions sont fortement corrélées et ne constituent pas des paris indépendants",
+          "Parce que $BR$ ne peut jamais dépasser 100",
+          "Parce que la tracking error est nulle",
+          "Parce que le coefficient de transfert $TC$ vaut toujours 0"
+        ],
+        "a": 0,
+        "e": "$BR$ mesure le nombre de décisions **indépendantes** par an : multiplier les lignes corrélées n'augmente pas le vrai *breadth*.",
+        "oe": [
+          "",
+          "$BR$ n'est pas plafonné à 100 (une stratégie quantitative court terme peut dépasser 100 paris indépendants par an).",
+          "Un pari sectoriel concentré génère au contraire une tracking error significative.",
+          "$TC$ mesure l'impact des contraintes de construction, pas le nombre de signaux indépendants."
+        ]
+      }
+    },
+    {
+      "id": "s8-attribution-couts",
+      "title": "Attribution de performance (Brinson) et coûts de mise en œuvre",
+      "intuition": "Un fonds bat son indice de $+1{,}60\\,\\%$. D'où vient cet écart ? A-t-il surpondéré les bons secteurs (**allocation**), choisi les meilleures actions dans chaque secteur (**sélection**), ou combiné les deux (**interaction**) ? Le modèle de **Brinson** répond exactement à cette question.\n\nEnfin, sur le papier beaucoup de stratégies brillent, mais en réalité la **rotation** (*turnover*), les frais de courtage, la fourchette achat-vente et l'**impact de marché** grignotent — voire inversent — l'alpha brut.",
+      "example": "Portefeuille **fictif** sur deux secteurs comparé à son *benchmark* :\n- **Tech** : $w_p = 60\\,\\%$, $w_b = 40\\,\\%$, $r_p = 12\\,\\%$, $r_b = 10\\,\\%$.\n- **Santé** : $w_p = 40\\,\\%$, $w_b = 60\\,\\%$, $r_p = 5\\,\\%$, $r_b = 6\\,\\%$.\n\nRendement du fonds $R_p = 9{,}20\\,\\%$, du *benchmark* $R_b = 7{,}60\\,\\%$, rendement actif **$+1{,}60\\,\\%$** :\n- **Allocation** $\\sum (w_{p,s} - w_{b,s}) r_{b,s} = (+0{,}20)(10\\,\\%) + (-0{,}20)(6\\,\\%) = +0{,}80\\,\\%$.\n- **Sélection** $\\sum w_{b,s}(r_{p,s} - r_{b,s}) = 0{,}40(+2\\,\\%) + 0{,}60(-1\\,\\%) = +0{,}20\\,\\%$.\n- **Interaction** $\\sum (w_{p,s} - w_{b,s})(r_{p,s} - r_{b,s}) = (+0{,}20)(+2\\,\\%) + (-0{,}20)(-1\\,\\%) = +0{,}60\\,\\%$. Total : $0{,}80 + 0{,}20 + 0{,}60 = 1{,}60\\,\\%$.\n\n**Coûts** : un fonds avec $+1{,}80\\,\\%$ d'alpha brut, une rotation annuelle (un sens) de $150\\,\\%$ et un coût aller-retour de $50$ pb ($0{,}50\\,\\%$) paie $1{,}50 \\times 0{,}50\\,\\% = 0{,}75\\,\\%$ par an : son **alpha net** tombe à **$+1{,}05\\,\\%$**.",
+      "statement": "**Décomposition de Brinson-Hood-Beebower (BHB)** sur $S$ secteurs :\n$$R_p - R_b = \\underbrace{\\sum_{s=1}^S (w_{p,s} - w_{b,s}) r_{b,s}}_{\\text{Allocation}} + \\underbrace{\\sum_{s=1}^S w_{b,s}(r_{p,s} - r_{b,s})}_{\\text{Sélection}} + \\underbrace{\\sum_{s=1}^S (w_{p,s} - w_{b,s})(r_{p,s} - r_{b,s})}_{\\text{Interaction}}$$\nVariante **Brinson-Fachler** : remplace $r_{b,s}$ par $(r_{b,s} - R_b)$ dans l'allocation (la somme globale est identique, mais chaque secteur montre directement si surpondérer un secteur au-dessus de la moyenne du *benchmark* a aidé).\n\n**Coûts de mise en œuvre** :\n- **Rotation** (*turnover*, un sens) $= \\frac12 \\sum_i |w_{i,t} - w_{i,t-1}^\\text{dérivé}|$.\n- **Coût de transaction** : frais explicites (courtage, taxes) + coûts implicites (demi-fourchette *bid-ask*, impact de marché croissant avec la taille de l'ordre par rapport au volume quotidien).\n- **Alpha net** $= \\text{alpha brut} - \\text{frais de gestion} - \\text{coûts de transaction}$.",
+      "assumptions": [
+        "Attribution de Brinson (période unique) : poids constants sur la période ; sur plusieurs périodes, les effets ne s'additionnent pas exactement sans méthode de chaînage (ex. Carino).",
+        "Le calcul de la rotation doit partir des poids **après dérive de marché** ($w_{i,t-1}^{\\text{dérivé}}$), pas des poids cibles initiaux."
+      ],
+      "proof": "Développons $R_p - R_b = \\sum_s (w_{p,s} r_{p,s} - w_{b,s} r_{b,s})$. En écrivant $w_{p,s} = w_{b,s} + \\Delta w_s$ et $r_{p,s} = r_{b,s} + \\Delta r_s$ : $w_{p,s} r_{p,s} - w_{b,s} r_{b,s} = \\Delta w_s\\, r_{b,s} + w_{b,s}\\,\\Delta r_s + \\Delta w_s\\,\\Delta r_s$. La somme sur $s$ donne exactement Allocation + Sélection + Interaction. De plus, comme $\\sum_s \\Delta w_s = 0$, soustraire $R_b$ à $r_{b,s}$ dans l'allocation ne change pas la somme totale.",
+      "limits": "L'attribution de Brinson est **purement comptable** : elle n'ajuste pas pour le risque (un gérant qui surpondère un secteur à fort bêta dans un marché haussier affiche une allocation positive par simple levier).\n\nEnfin, l'impact de marché est **non linéaire** (souvent modélisé en racine carrée du ratio taille d'ordre / volume) : une stratégie rentable à 10 millions d'euros peut perdre de l'argent à 1 milliard (problème de capacité).",
+      "check": {
+        "q": "Un fonds affiche un alpha brut de $+1{,}80\\,\\%$ par an, une rotation annuelle (un sens) de $150\\,\\%$ et un coût aller-retour de $50$ points de base ($0{,}50\\,\\%$). Quel est son alpha net de coûts de transaction ?",
+        "o": [
+          "+1,05 %",
+          "+1,30 %",
+          "+0,30 %",
+          "+1,80 %"
+        ],
+        "a": 0,
+        "e": "Coût annuel $= 1{,}50 \\times 0{,}50\\,\\% = 0{,}75\\,\\%$, donc alpha net $= 1{,}80\\,\\% - 0{,}75\\,\\% = +1{,}05\\,\\%$.",
+        "oe": [
+          "",
+          "On a soustrait 0,50 % une seule fois sans multiplier par la rotation de 150 %.",
+          "On a compté un coût de 1,50 % (comme si le coût aller-retour valait 100 pb).",
+          "Les coûts de transaction réduisent toujours la performance nette."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-markowitz-frontier",
+      "type": "markowitz-frontier",
+      "title": "Frontière efficiente de Markowitz et portefeuille tangent",
+      "description": "Fais varier la corrélation ρ entre deux actifs risqués fictifs (7 % / 14 % et 12 % / 24 %) et le taux sans risque r_f pour voir la frontière se creuser et la droite CAL pivoter.",
+      "dataNote": "Données entièrement fictives : deux actifs risqués de rendements et volatilités théoriques fixes.",
+      "takeaway": "Sans vente à découvert (poids positifs), plus la corrélation baisse, plus la frontière se courbe vers la gauche (volatilité minimale plus faible) et plus le ratio de Sharpe du portefeuille tangent augmente. La hausse du taux sans risque déplace le portefeuille tangent vers l'actif le plus risqué."
+    },
+    {
+      "id": "lab-bl-views",
+      "type": "bl-views",
+      "title": "Black-Litterman : de l'équilibre de marché aux vues actives",
+      "description": "Fixe une vue relative Q entre deux actifs fictifs (poids de marché 60 % / 40 %) et fais varier l'incertitude σ_vue pour observer la transition douce des poids optimaux.",
+      "dataNote": "Données entièrement fictives : deux actifs de volatilités 16 % et 20 %, corrélation 0,50, δ = 2,5, τ = 0,05.",
+      "takeaway": "Contrairement à Markowitz naïf, Black-Litterman ancre le portefeuille sur les poids de marché : une vue très incertaine produit un écart minime, et les poids reviennent continûment à 60 % / 40 % quand l'incertitude grandit."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-markowitz-gmv",
+      "title": "Markowitz : variance minimale, portefeuille tangent et Euler",
+      "context": "Sur trois actifs fictifs (obligations, actions développées, actions émergentes), calcule analytiquement le portefeuille de variance minimale (GMV), le portefeuille tangent, son ratio de Sharpe maximal et vérifie la décomposition d'Euler des contributions au risque.",
+      "dataNote": "Paramètres entièrement fictifs (rendements, volatilités et matrice de corrélation).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\n# Trois actifs FICTIFS : rendements espérés, volatilités et corrélations\nmu = np.array([0.06, 0.09, 0.12])\nvol = np.array([0.10, 0.16, 0.22])\ncorr = np.array([[1.0, 0.25, 0.15],\n                 [0.25, 1.0, 0.55],\n                 [0.15, 0.55, 1.0]])\nrf = 0.025\n\nS = ___                                                   # 1) matrice de covariance Sigma\ninvS = np.linalg.inv(S)\nones = np.ones(3)\n\nw_gmv = ___                                               # 2) poids du portefeuille de variance minimale\nsig_gmv = np.sqrt(w_gmv @ S @ w_gmv)\n\nz_tan = ___                                               # 3) vecteur proportionnel au portefeuille tangent\nw_tan = z_tan / z_tan.sum()\nmu_tan = w_tan @ mu\nsig_tan = np.sqrt(w_tan @ S @ w_tan)\nsr_tan = ___                                              # 4) ratio de Sharpe du portefeuille tangent\n\nrc_tan = ___                                              # 5) contributions au risque RC_i = w_i * (S w)_i / sig_tan\n\nprint(f\"GMV : poids = {np.round(w_gmv*100, 1)} %, vol = {sig_gmv*100:.2f} %\")\nprint(f\"Tangent : poids = {np.round(w_tan*100, 1)} %, mu = {mu_tan*100:.2f} %, vol = {sig_tan*100:.2f} %, SR = {sr_tan:.2f}\")\nprint(f\"Somme des RC = {rc_tan.sum()*100:.2f} % (doit égaler sig_tan)\")\n",
+      "solution": "import numpy as np\n\n# Trois actifs FICTIFS : rendements espérés, volatilités et corrélations\nmu = np.array([0.06, 0.09, 0.12])\nvol = np.array([0.10, 0.16, 0.22])\ncorr = np.array([[1.0, 0.25, 0.15],\n                 [0.25, 1.0, 0.55],\n                 [0.15, 0.55, 1.0]])\nrf = 0.025\n\nS = np.outer(vol, vol) * corr                             # 1) matrice de covariance Sigma\ninvS = np.linalg.inv(S)\nones = np.ones(3)\n\nw_gmv = (invS @ ones) / (ones @ invS @ ones)              # 2) poids du portefeuille de variance minimale\nsig_gmv = np.sqrt(w_gmv @ S @ w_gmv)\n\nz_tan = invS @ (mu - rf)                                  # 3) vecteur proportionnel au portefeuille tangent\nw_tan = z_tan / z_tan.sum()\nmu_tan = w_tan @ mu\nsig_tan = np.sqrt(w_tan @ S @ w_tan)\nsr_tan = (mu_tan - rf) / sig_tan                          # 4) ratio de Sharpe du portefeuille tangent\n\nrc_tan = w_tan * (S @ w_tan) / sig_tan                    # 5) contributions au risque RC_i = w_i * (S w)_i / sig_tan\n\nprint(f\"GMV : poids = {np.round(w_gmv*100, 1)} %, vol = {sig_gmv*100:.2f} %\")\nprint(f\"Tangent : poids = {np.round(w_tan*100, 1)} %, mu = {mu_tan*100:.2f} %, vol = {sig_tan*100:.2f} %, SR = {sr_tan:.2f}\")\nprint(f\"Somme des RC = {rc_tan.sum()*100:.2f} % (doit égaler sig_tan)\")\n",
+      "tests": "import numpy as np\nassert S.shape == (3, 3) and np.allclose(S, S.T), \"S doit être symétrique 3x3\"\nassert abs(w_gmv.sum() - 1.0) < 1e-12, \"les poids GMV somment à 1\"\nassert sig_gmv < vol.min(), \"le GMV a une volatilité inférieure au moins risqué des actifs\"\nassert abs(w_tan.sum() - 1.0) < 1e-12, \"les poids tangents somment à 1\"\nassert abs(sr_tan - 0.5399) < 0.002, \"ratio de Sharpe tangent attendu proche de 0,54\"\nassert abs(rc_tan.sum() - sig_tan) < 1e-12, \"théorème d'Euler : somme des RC = volatilité totale\"\nprint(\"Tous les tests passent.\")\n",
+      "hints": [
+        "La matrice de covariance vaut `np.outer(vol, vol) * corr`.",
+        "`w_gmv = (invS @ ones) / (ones @ invS @ ones)` et `z_tan = invS @ (mu - rf)`.",
+        "Les contributions au risque valent `w_tan * (S @ w_tan) / sig_tan`."
+      ],
+      "explain": "Le portefeuille GMV place $77{,}1\\,\\%$ sur l'actif le moins risqué et abaisse la volatilité à $9{,}27\\,\\%$ (sous les $10\\,\\%$ de l'actif 1). Le portefeuille tangent ($51{,}5\\,\\%$, $22{,}1\\,\\%$, $26{,}4\\,\\%$) offre $8{,}25\\,\\%$ pour $10{,}65\\,\\%$ de volatilité, soit un Sharpe maximal de $0{,}54$. La somme des contributions au risque reproduit exactement $10{,}65\\,\\%$."
+    },
+    {
+      "id": "py2-fama-french-alpha",
+      "title": "Régression Fama-French à 3 facteurs et décomposition de l'alpha",
+      "context": "Sur 120 mois de rendements simulés d'un fonds actif exposé aux facteurs taille (SMB) et valeur (HML) mais sans vrai alpha FF3, compare l'alpha MEDAF et l'alpha Fama-French, puis calcule la tracking error résiduelle et le ratio d'information.",
+      "dataNote": "120 mois de facteurs et de rendements de fonds entièrement simulés (graine 19).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nrng = np.random.default_rng(19)\nT = 120\n# Facteurs mensuels SIMULÉS (excès de rendement)\nmkt = 0.005 + 0.045 * rng.standard_normal(T)\nsmb = 0.002 + 0.025 * rng.standard_normal(T)\nhml = 0.003 + 0.028 * rng.standard_normal(T)\n# Fonds actif SIMULÉ : vrai alpha FF3 = 0, mais biais SMB = 0,5 et HML = 0,6\nr_fund = 1.0 * mkt + 0.5 * smb + 0.6 * hml + 0.012 * rng.standard_normal(T)\n\nX_capm = np.column_stack([np.ones(T), mkt])\nb_capm = ___                                              # 1) MCO du MEDAF\nalpha_capm_ann = ___                                      # 2) alpha MEDAF annualisé (× 12)\n\nX_ff3 = np.column_stack([np.ones(T), mkt, smb, hml])\nb_ff3 = ___                                               # 3) MCO Fama-French 3 facteurs\nalpha_ff3_ann = b_ff3[0] * 12\n\nu_ff3 = ___                                               # 4) résidus de la régression FF3\nte_ann = np.std(u_ff3, ddof=4) * np.sqrt(12)\nir_ff3 = ___                                              # 5) ratio d'information FF3 annualisé\n\nprint(f\"MEDAF : alpha = {alpha_capm_ann*100:.2f} %/an, beta = {b_capm[1]:.2f}\")\nprint(f\"FF3   : alpha = {alpha_ff3_ann*100:.2f} %/an, betas = {np.round(b_ff3[1:], 2)}, TE = {te_ann*100:.2f} %, IR = {ir_ff3:.2f}\")\n",
+      "solution": "import numpy as np\n\nrng = np.random.default_rng(19)\nT = 120\n# Facteurs mensuels SIMULÉS (excès de rendement)\nmkt = 0.005 + 0.045 * rng.standard_normal(T)\nsmb = 0.002 + 0.025 * rng.standard_normal(T)\nhml = 0.003 + 0.028 * rng.standard_normal(T)\n# Fonds actif SIMULÉ : vrai alpha FF3 = 0, mais biais SMB = 0,5 et HML = 0,6\nr_fund = 1.0 * mkt + 0.5 * smb + 0.6 * hml + 0.012 * rng.standard_normal(T)\n\nX_capm = np.column_stack([np.ones(T), mkt])\nb_capm = np.linalg.lstsq(X_capm, r_fund, rcond=None)[0]   # 1) MCO du MEDAF\nalpha_capm_ann = b_capm[0] * 12                           # 2) alpha MEDAF annualisé (× 12)\n\nX_ff3 = np.column_stack([np.ones(T), mkt, smb, hml])\nb_ff3 = np.linalg.lstsq(X_ff3, r_fund, rcond=None)[0]     # 3) MCO Fama-French 3 facteurs\nalpha_ff3_ann = b_ff3[0] * 12\n\nu_ff3 = r_fund - X_ff3 @ b_ff3                            # 4) résidus de la régression FF3\nte_ann = np.std(u_ff3, ddof=4) * np.sqrt(12)\nir_ff3 = alpha_ff3_ann / te_ann                           # 5) ratio d'information FF3 annualisé\n\nu_capm = r_fund - X_capm @ b_capm\nse_capm = np.sqrt(np.sum(u_capm**2) / (T - 2) * np.linalg.inv(X_capm.T @ X_capm)[0, 0])\nt_capm = b_capm[0] / se_capm\nse_ff3 = np.sqrt(np.sum(u_ff3**2) / (T - 4) * np.linalg.inv(X_ff3.T @ X_ff3)[0, 0])\nt_ff3 = b_ff3[0] / se_ff3\n\nprint(f\"MEDAF : alpha = {alpha_capm_ann*100:.2f} %/an (t = {t_capm:.2f}), beta = {b_capm[1]:.2f}\")\nprint(f\"FF3   : alpha = {alpha_ff3_ann*100:.2f} %/an (t = {t_ff3:.2f}), betas = {np.round(b_ff3[1:], 2)}, TE = {te_ann*100:.2f} %, IR = {ir_ff3:.2f}\")\n",
+      "tests": "import numpy as np\nassert alpha_capm_ann > 0.02, \"l'alpha MEDAF apparent dépasse +2 %/an grâce aux biais de style\"\nassert abs(alpha_ff3_ann) < 0.015, \"une fois SMB et HML contrôlés, l'alpha FF3 redevient proche de 0\"\nassert abs(b_ff3[2] - 0.5) < 0.15 and abs(b_ff3[3] - 0.6) < 0.15, \"les bêtas SMB et HML sont retrouvés\"\nassert abs(ir_ff3 - alpha_ff3_ann / te_ann) < 1e-12, \"IR = alpha annualisé / TE annualisée\"\nprint(\"Tous les tests passent.\")\n",
+      "hints": [
+        "Utilise `np.linalg.lstsq(X, r_fund, rcond=None)[0]` pour les deux régressions MCO.",
+        "L'alpha mensuel est `b[0]` ; on l'annualise en multipliant par 12.",
+        "Les résidus valent `r_fund - X_ff3 @ b_ff3`, et `ir_ff3 = alpha_ff3_ann / te_ann`."
+      ],
+      "explain": "Sous le MEDAF seul, le fonds affiche un alpha flatteur de $+3{,}23\\,\\%$/an ($t = 1{,}27$). En ajoutant SMB et HML, la régression retrouve les expositions ($\\hat\\beta_M = 1{,}01$, $\\hat\\beta_{\\text{SMB}} = 0{,}51$, $\\hat\\beta_{\\text{HML}} = 0{,}60$) et l'alpha tombe à $-0{,}91\\,\\%$/an ($t = -0{,}71$, $TE = 3{,}94\\,\\%$, $IR = -0{,}23$) : il n'y avait aucun talent de sélection."
+    },
+    {
+      "id": "py3-black-litterman",
+      "title": "Modèle de Black-Litterman sur trois actifs",
+      "context": "Calcule les rendements d'équilibre implicites de trois actifs fictifs, intègre une vue relative sur l'actif 3 contre l'actif 2 par la formule de Black-Litterman, et vérifie la propriété de stabilité des poids sur l'actif 1 non concerné par la vue.",
+      "dataNote": "Trois actifs entièrement fictifs (poids de marché 50 %, 30 %, 20 % ; δ = 2,5 ; τ = 0,05).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nvol = np.array([0.10, 0.16, 0.22])\ncorr = np.array([[1.0, 0.25, 0.15],\n                 [0.25, 1.0, 0.55],\n                 [0.15, 0.55, 1.0]])\nS = np.outer(vol, vol) * corr\nw_mkt = np.array([0.50, 0.30, 0.20])\ndelta, tau = 2.5, 0.05\n\npi = ___                                                  # 1) rendements d'équilibre implicites delta * S @ w_mkt\n\n# Vue relative : actif 3 bat actif 2 de +2 % (incertitude 1,5 %)\nP = np.array([[0.0, -1.0, 1.0]])\nQ = np.array([0.02])\nOmega = np.array([[0.015**2]])\n\ntS = tau * S\nmu_bl = ___                                               # 2) rendements a posteriori Black-Litterman\nw_bl = ___                                                # 3) poids optimaux (delta * S)^(-1) @ mu_bl\n\nprint(f\"Pi (%)    : {np.round(pi*100, 2)}\")\nprint(f\"mu_BL (%) : {np.round(mu_bl*100, 2)}\")\nprint(f\"w_BL (%)  : {np.round(w_bl*100, 1)} (somme = {w_bl.sum():.3f})\")\n",
+      "solution": "import numpy as np\n\nvol = np.array([0.10, 0.16, 0.22])\ncorr = np.array([[1.0, 0.25, 0.15],\n                 [0.25, 1.0, 0.55],\n                 [0.15, 0.55, 1.0]])\nS = np.outer(vol, vol) * corr\nw_mkt = np.array([0.50, 0.30, 0.20])\ndelta, tau = 2.5, 0.05\n\npi = delta * (S @ w_mkt)                                  # 1) rendements d'équilibre implicites delta * S @ w_mkt\n\n# Vue relative : actif 3 bat actif 2 de +2 % (incertitude 1,5 %)\nP = np.array([[0.0, -1.0, 1.0]])\nQ = np.array([0.02])\nOmega = np.array([[0.015**2]])\n\ntS = tau * S\nmu_bl = pi + tS @ P.T @ np.linalg.inv(P @ tS @ P.T + Omega) @ (Q - P @ pi)  # 2) rendements a posteriori Black-Litterman\nw_bl = np.linalg.inv(delta * S) @ mu_bl                   # 3) poids optimaux (delta * S)^(-1) @ mu_bl\n\nprint(f\"Pi (%)    : {np.round(pi*100, 2)}\")\nprint(f\"mu_BL (%) : {np.round(mu_bl*100, 2)}\")\nprint(f\"w_BL (%)  : {np.round(w_bl*100, 1)} (somme = {w_bl.sum():.3f})\")\n",
+      "tests": "import numpy as np\nassert np.allclose(pi, delta * S @ w_mkt), \"pi = delta * S @ w_mkt\"\nassert abs(w_bl.sum() - 1.0) < 1e-12, \"avec une vue relative, les poids somment toujours à 1\"\nassert abs(w_bl[0] - w_mkt[0]) < 1e-12, \"l'actif 1, absent de la vue relative, garde exactement son poids de marché (50 %)\"\nassert w_bl[2] > w_mkt[2] and w_bl[1] < w_mkt[1], \"la vue favorable à l'actif 3 vs 2 augmente w3 et réduit w2\"\nprint(\"Tous les tests passent.\")\n",
+      "hints": [
+        "Les rendements d'équilibre valent `delta * (S @ w_mkt)`.",
+        "`mu_bl = pi + tS @ P.T @ np.linalg.inv(P @ tS @ P.T + Omega) @ (Q - P @ pi)`.",
+        "Les poids non contraints valent `np.linalg.inv(delta * S) @ mu_bl`."
+      ],
+      "explain": "Les rendements d'équilibre valent $(1{,}72\\,\\%\\,;\\, 3{,}39\\,\\%\\,;\\, 4{,}28\\,\\%)$. La vue favorable à l'actif 3 contre l'actif 2 déplace les rendements a posteriori vers $(1{,}70\\,\\%\\,;\\, 3{,}21\\,\\%\\,;\\, 5{,}09\\,\\%)$ et les poids vers $(50{,}0\\,\\%\\,;\\, 18{,}9\\,\\%\\,;\\, 31{,}1\\,\\%)$ : remarquablement, l'actif 1 conserve **exactement** son poids de marché de $50{,}0\\,\\%$ et seul un transfert de $11{,}1$ points s'opère de l'actif 2 vers l'actif 3."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m05-calc1",
+      "category": "Markowitz",
+      "title": "Portefeuille de variance minimale (GMV) à deux actifs",
+      "prompt": "Deux actifs fictifs ont des volatilités de 14 % et 24 % et une corrélation de 0,20. Calcule les poids du portefeuille de variance minimale (GMV) et sa volatilité.",
+      "inputs": [
+        {
+          "label": "Actif 1",
+          "value": "σ₁ = 14 % (σ₁² = 0,0196)"
+        },
+        {
+          "label": "Actif 2",
+          "value": "σ₂ = 24 % (σ₂² = 0,0576)"
+        },
+        {
+          "label": "Corrélation ρ",
+          "value": "0,20 (cov = 0,00672)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Poids de l'actif 1",
+          "detail": "(σ₂² − cov) / (σ₁² + σ₂² − 2 cov).",
+          "latex": "w_1 = \\frac{0{,}0576 - 0{,}00672}{0{,}0196 + 0{,}0576 - 0{,}01344} = \\frac{0{,}05088}{0{,}06376} = 0{,}798"
+        },
+        {
+          "title": "Poids de l'actif 2",
+          "detail": "Complément à 1.",
+          "latex": "w_2 = 1 - 0{,}798 = 0{,}202"
+        },
+        {
+          "title": "Variance minimale",
+          "detail": "w₁²σ₁² + w₂²σ₂² + 2 w₁w₂ cov.",
+          "latex": "\\sigma_{\\text{GMV}}^2 = 0{,}01700 \\Rightarrow \\sigma_{\\text{GMV}} = 13{,}04\\,\\%"
+        }
+      ],
+      "answer": "w₁ = 79,8 %, w₂ = 20,2 %, volatilité GMV = 13,04 % (< 14 %)",
+      "trap": "Oublier le facteur 2 devant w₁w₂ cov ou croire que la volatilité minimale ne peut pas descendre sous σ₁."
+    },
+    {
+      "id": "quant-m05-calc2",
+      "category": "MEDAF",
+      "title": "Rendement MEDAF, alpha de Jensen et part de risque systématique",
+      "prompt": "Un titre fictif a β = 1,25, réalise 11,50 %/an, avec r_f = 3 %, prime de marché 6 %, σ_M = 16 % et risque spécifique σ_ε = 12 %. Calcule le rendement MEDAF, l'alpha de Jensen, la volatilité totale et le R².",
+      "inputs": [
+        {
+          "label": "Marché et taux",
+          "value": "r_f = 3 %, prime = 6 %, σ_M = 16 %"
+        },
+        {
+          "label": "Titre",
+          "value": "β = 1,25 ; rendement réalisé 11,50 % ; σ_ε = 12 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendement MEDAF",
+          "detail": "r_f + β × prime de marché.",
+          "latex": "\\mathbb E[R_i] = 3\\,\\% + 1{,}25 \\times 6\\,\\% = 10{,}50\\,\\%"
+        },
+        {
+          "title": "Alpha de Jensen",
+          "detail": "Rendement réalisé moins rendement MEDAF.",
+          "latex": "\\alpha_i = 11{,}50\\,\\% - 10{,}50\\,\\% = +1{,}00\\,\\%"
+        },
+        {
+          "title": "Décomposition de la variance",
+          "detail": "β²σ_M² + σ_ε².",
+          "latex": "\\sigma_i^2 = (1{,}25 \\times 0{,}16)^2 + 0{,}12^2 = 0{,}0400 + 0{,}0144 = 0{,}0544"
+        },
+        {
+          "title": "Volatilité totale et R²",
+          "detail": "Racine de la variance totale et ratio systématique / total.",
+          "latex": "\\sigma_i = 23{,}32\\,\\%,\\quad R^2 = \\frac{0{,}0400}{0{,}0544} = 73{,}5\\,\\%"
+        }
+      ],
+      "answer": "MEDAF 10,50 % ; alpha +1,00 % ; σ_i = 23,32 % ; R² = 73,5 %",
+      "trap": "Additionner les écarts-types (β σ_M + σ_ε) au lieu d'additionner les variances."
+    },
+    {
+      "id": "quant-m05-calc3",
+      "category": "Fama-French",
+      "title": "Alpha MEDAF contre alpha Fama-French à 3 facteurs",
+      "prompt": "Un fonds fictif réalise 12,20 %/an avec β_M = 1,05, β_SMB = 0,40 et β_HML = 0,50. Avec r_f = 3 %, MKT = 6 %, SMB = 2 % et HML = 3 %, compare son alpha MEDAF et son alpha FF3.",
+      "inputs": [
+        {
+          "label": "Primes",
+          "value": "r_f = 3 %, MKT = 6 %, SMB = 2 %, HML = 3 %"
+        },
+        {
+          "label": "Fonds",
+          "value": "rendement 12,20 %, β_M = 1,05, β_SMB = 0,40, β_HML = 0,50"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendement attendu MEDAF",
+          "detail": "3 % + 1,05 × 6 %.",
+          "latex": "3\\,\\% + 6{,}30\\,\\% = 9{,}30\\,\\% \\Rightarrow \\alpha_{\\text{MEDAF}} = +2{,}90\\,\\%"
+        },
+        {
+          "title": "Primes de style (SMB + HML)",
+          "detail": "Contribution des facteurs taille et valeur.",
+          "latex": "0{,}40(2\\,\\%) + 0{,}50(3\\,\\%) = 0{,}80\\,\\% + 1{,}50\\,\\% = 2{,}30\\,\\%"
+        },
+        {
+          "title": "Alpha FF3",
+          "detail": "Rendement réalisé moins 11,60 %.",
+          "latex": "\\alpha_{\\text{FF3}} = 12{,}20\\,\\% - 11{,}60\\,\\% = +0{,}60\\,\\%"
+        }
+      ],
+      "answer": "Alpha MEDAF +2,90 % ; alpha FF3 +0,60 % (2,30 points viennent des biais SMB et HML)",
+      "trap": "Attribuer au talent du gérant la prime d'expositions factorielles statiques."
+    },
+    {
+      "id": "quant-m05-calc4",
+      "category": "Parité de risque",
+      "title": "Portefeuille ERC à deux actifs non corrélés",
+      "prompt": "Deux classes d'actifs fictives non corrélées ont des volatilités de 10 % et 20 %. Calcule les poids en parité de risque (ERC) et compare la part de risque de l'actif 2 avec un portefeuille 50/50.",
+      "inputs": [
+        {
+          "label": "Volatilités",
+          "value": "σ₁ = 10 %, σ₂ = 20 %"
+        },
+        {
+          "label": "Corrélation",
+          "value": "ρ = 0"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Poids ERC (inverse volatilité)",
+          "detail": "w_i proportionnels à 1/σ_i.",
+          "latex": "w_1 = \\frac{1/0{,}10}{1/0{,}10 + 1/0{,}20} = \\frac{10}{15} = 66{,}7\\,\\%,\\quad w_2 = 33{,}3\\,\\%"
+        },
+        {
+          "title": "Volatilité ERC",
+          "detail": "Chaque actif contribue à 50 % du risque.",
+          "latex": "\\sigma_{\\text{ERC}} = \\sqrt{(2/3)^2(0{,}01) + (1/3)^2(0{,}04)} = 9{,}43\\,\\%"
+        },
+        {
+          "title": "Comparaison avec 50/50",
+          "detail": "En 50/50, les variances pondérées sont 0,0025 et 0,0100.",
+          "latex": "\\text{Part risque actif 2 (50/50)} = \\frac{0{,}0100}{0{,}0125} = 80\\,\\%"
+        }
+      ],
+      "answer": "ERC : 66,7 % / 33,3 %, vol 9,43 %, risque 50 % / 50 % (contre 20 % / 80 % en 50/50)",
+      "trap": "Pondérer par l'inverse de la variance (1/σ²) : cela donne le GMV (80 % / 20 %), pas la parité de risque (66,7 % / 33,3 %)."
+    },
+    {
+      "id": "quant-m05-calc5",
+      "category": "Performance",
+      "title": "Ratios de performance et loi fondamentale",
+      "prompt": "Un fonds fictif réalise 11 % (r_f = 3 %, σ = 14 %, semi-écart-type 9 %, β = 1,10, benchmark 9 %, TE = 4 %). Calcule Sharpe, Treynor, Sortino et IR, puis l'IR théorique pour IC = 0,05, BR = 100 et TC = 0,70.",
+      "inputs": [
+        {
+          "label": "Fonds",
+          "value": "R_p = 11 %, r_f = 3 %, σ = 14 %, σ_down = 9 %, β = 1,10"
+        },
+        {
+          "label": "Actif",
+          "value": "R_b = 9 %, TE = 4 % ; IC = 0,05, BR = 100, TC = 0,70"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sharpe, Treynor, Sortino",
+          "detail": "Excès de rendement de 8 % rapporté à chaque mesure de risque.",
+          "latex": "SR = \\frac{8}{14} = 0{,}57;\\quad T_p = \\frac{8\\,\\%}{1{,}10} = 7{,}27\\,\\%;\\quad \\text{Sortino} = \\frac{8}{9} = 0{,}89"
+        },
+        {
+          "title": "Ratio d'information",
+          "detail": "Rendement actif (2 %) divisé par la tracking error (4 %).",
+          "latex": "IR = \\frac{11 - 9}{4} = 0{,}50"
+        },
+        {
+          "title": "Loi fondamentale",
+          "detail": "TC × IC × √BR.",
+          "latex": "IR_{\\text{contraint}} = 0{,}70 \\times 0{,}05 \\times \\sqrt{100} = 0{,}35"
+        }
+      ],
+      "answer": "Sharpe 0,57 ; Treynor 7,27 % ; Sortino 0,89 ; IR 0,50 ; loi fondamentale 0,35 (0,50 sans contrainte)",
+      "trap": "Utiliser r_f au lieu du benchmark R_b au numérateur du ratio d'information."
+    },
+    {
+      "id": "quant-m05-calc6",
+      "category": "Attribution",
+      "title": "Décomposition de Brinson sur deux secteurs",
+      "prompt": "Un fonds fictif investit 60 % en Tech (rendement 12 %) et 40 % en Santé (5 %), face à un benchmark à 40 % Tech (10 %) et 60 % Santé (6 %). Calcule les effets d'allocation, de sélection et d'interaction.",
+      "inputs": [
+        {
+          "label": "Tech",
+          "value": "w_p = 60 %, w_b = 40 %, r_p = 12 %, r_b = 10 %"
+        },
+        {
+          "label": "Santé",
+          "value": "w_p = 40 %, w_b = 60 %, r_p = 5 %, r_b = 6 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendement actif total",
+          "detail": "R_p − R_b.",
+          "latex": "R_p = 9{,}20\\,\\%,\\quad R_b = 7{,}60\\,\\% \\Rightarrow R_p - R_b = +1{,}60\\,\\%"
+        },
+        {
+          "title": "Effet d'allocation",
+          "detail": "Σ (w_p − w_b) r_b.",
+          "latex": "(+0{,}20)(10\\,\\%) + (-0{,}20)(6\\,\\%) = +0{,}80\\,\\%"
+        },
+        {
+          "title": "Effet de sélection",
+          "detail": "Σ w_b (r_p − r_b).",
+          "latex": "0{,}40(+2\\,\\%) + 0{,}60(-1\\,\\%) = +0{,}20\\,\\%"
+        },
+        {
+          "title": "Effet d'interaction",
+          "detail": "Σ (w_p − w_b)(r_p − r_b).",
+          "latex": "(+0{,}20)(+2\\,\\%) + (-0{,}20)(-1\\,\\%) = +0{,}60\\,\\%"
+        }
+      ],
+      "answer": "Allocation +0,80 %, sélection +0,20 %, interaction +0,60 % (total +1,60 %)",
+      "trap": "Utiliser w_p dans la sélection et compter deux fois l'interaction."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-gmv-tan",
+      "name": "Portefeuilles GMV et tangent",
+      "tag": "Markowitz",
+      "summary": "Solutions analytiques de la frontière efficiente sans contrainte de positivité.",
+      "latex": "w_{\\text{GMV}} = \\frac{\\Sigma^{-1}\\mathbf 1}{\\mathbf 1^\\top\\Sigma^{-1}\\mathbf 1},\\qquad w_{\\text{tan}} = \\frac{\\Sigma^{-1}(\\mu - r_f\\mathbf 1)}{\\mathbf 1^\\top\\Sigma^{-1}(\\mu - r_f\\mathbf 1)}",
+      "vars": [
+        {
+          "sym": "\\Sigma",
+          "desc": "Matrice de covariance des rendements"
+        },
+        {
+          "sym": "\\mu - r_f\\mathbf 1",
+          "desc": "Vecteur des primes de risque espérées"
+        }
+      ],
+      "assumptions": [
+        "Σ symétrique définie positive ; ventes à découvert autorisées ; dénominateur de w_tan > 0."
+      ],
+      "example": {
+        "given": "2 actifs (7 %/14 % et 12 %/24 %), ρ = 0,20, r_f = 2,5 %.",
+        "calcLatex": "w_{\\text{GMV}} = (79{,}8\\,\\%\\,;\\,20{,}2\\,\\%),\\quad w_{\\text{tan}} = (55{,}6\\,\\%\\,;\\,44{,}4\\,\\%)",
+        "result": "σ_GMV = 13,04 %, SR_tan = 0,47"
+      },
+      "pitfall": "Injecter des moyennes historiques bruitées dans w_tan : les poids explosent hors échantillon.",
+      "qcmIds": [
+        "quant-m05-q01",
+        "quant-m05-q02",
+        "quant-m05-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-sml",
+      "name": "MEDAF (SML) et bêta",
+      "tag": "MEDAF",
+      "summary": "Rendement espéré d'équilibre fonction du seul risque systématique.",
+      "latex": "\\mathbb E[R_i] = r_f + \\beta_i\\big(\\mathbb E[R_M] - r_f\\big),\\qquad \\beta_i = \\frac{\\operatorname{Cov}(R_i, R_M)}{\\operatorname{Var}(R_M)}",
+      "vars": [
+        {
+          "sym": "\\beta_i",
+          "desc": "Sensibilité systématique au portefeuille de marché"
+        }
+      ],
+      "assumptions": [
+        "Marchés sans frictions, anticipations homogènes, portefeuille de marché efficient."
+      ],
+      "example": {
+        "given": "r_f = 3 %, prime de marché 6 %, β = 1,25.",
+        "calcLatex": "3\\,\\% + 1{,}25 \\times 6\\,\\% = 10{,}50\\,\\%",
+        "result": "Rendement espéré 10,50 %"
+      },
+      "pitfall": "Confondre la prime de risque du marché (E[R_M] − r_f) avec le rendement total du marché E[R_M].",
+      "qcmIds": [
+        "quant-m05-q04",
+        "quant-m05-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-jensen-var",
+      "name": "Alpha de Jensen et décomposition de la variance",
+      "tag": "MEDAF",
+      "summary": "Performance anormale par rapport au MEDAF et part de risque systématique.",
+      "latex": "\\alpha_i = R_i - \\big(r_f + \\beta_i(R_M - r_f)\\big),\\qquad \\sigma_i^2 = \\beta_i^2\\sigma_M^2 + \\sigma_{\\varepsilon,i}^2",
+      "vars": [
+        {
+          "sym": "\\alpha_i",
+          "desc": "Alpha de Jensen"
+        },
+        {
+          "sym": "\\sigma_{\\varepsilon,i}^2",
+          "desc": "Variance spécifique (diversifiable)"
+        }
+      ],
+      "assumptions": [
+        "Résidu ε_i non corrélé au marché."
+      ],
+      "example": {
+        "given": "β = 1,25, σ_M = 16 %, σ_ε = 12 %.",
+        "calcLatex": "\\sigma_i^2 = 0{,}0400 + 0{,}0144 = 0{,}0544",
+        "result": "σ_i = 23,32 %, R² = 73,5 %"
+      },
+      "pitfall": "Additionner les écarts-types au lieu des variances.",
+      "qcmIds": [
+        "quant-m05-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-apt",
+      "name": "Relation d'évaluation APT",
+      "tag": "Multifactoriel",
+      "summary": "Rendement espéré comme combinaison linéaire de K primes factorielles.",
+      "latex": "\\mathbb E[R_i] \\approx r_f + \\sum_{k=1}^K b_{i,k}\\,\\lambda_k",
+      "vars": [
+        {
+          "sym": "b_{i,k}",
+          "desc": "Sensibilité de l'actif i au facteur k"
+        },
+        {
+          "sym": "\\lambda_k",
+          "desc": "Prime de risque du facteur k"
+        }
+      ],
+      "assumptions": [
+        "Structure factorielle linéaire, risques spécifiques diversifiables, absence d'arbitrage asymptotique."
+      ],
+      "example": {
+        "given": "r_f = 3 %, b = (1,2 ; −0,5), λ = (5 % ; 2 %).",
+        "calcLatex": "3\\,\\% + 1{,}2(5\\,\\%) - 0{,}5(2\\,\\%) = 8{,}00\\,\\%",
+        "result": "Rendement espéré 8,00 %"
+      },
+      "pitfall": "Croire que l'APT identifie elle-même la liste des facteurs pertinents.",
+      "qcmIds": [
+        "quant-m05-q07",
+        "quant-m05-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-ff3",
+      "name": "Modèle de Fama-French à 3 facteurs",
+      "tag": "Multifactoriel",
+      "summary": "Séparer le vrai alpha des expositions taille (SMB) et valeur (HML).",
+      "latex": "R_{i,t} - r_{f,t} = \\alpha_i + \\beta_{i,M}(R_{M,t}-r_{f,t}) + \\beta_{i,s}\\text{SMB}_t + \\beta_{i,h}\\text{HML}_t + \\varepsilon_{i,t}",
+      "vars": [
+        {
+          "sym": "\\text{SMB}",
+          "desc": "Petites moins grandes capitalisations"
+        },
+        {
+          "sym": "\\text{HML}",
+          "desc": "Actions value moins croissance"
+        }
+      ],
+      "assumptions": [
+        "Facteurs construits comme portefeuilles d'excès de rendement négociables."
+      ],
+      "example": {
+        "given": "R = 12,2 %, r_f = 3 %, MKT = 6 %, SMB = 2 %, HML = 3 %, β = (1,05 ; 0,40 ; 0,50).",
+        "calcLatex": "\\alpha_{\\text{FF3}} = 12{,}20 - 11{,}60 = +0{,}60\\,\\%",
+        "result": "Alpha FF3 = +0,60 % (contre +2,90 % en MEDAF)"
+      },
+      "pitfall": "Oublier la correction de Shanken dans une régression en deux étapes de Fama-MacBeth.",
+      "qcmIds": [
+        "quant-m05-q09",
+        "quant-m05-q10",
+        "quant-m05-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-shrinkage",
+      "name": "Rétrécissement de la matrice de covariance (Ledoit-Wolf)",
+      "tag": "Robustesse",
+      "summary": "Compromis biais-variance pour stabiliser l'inversion de Σ.",
+      "latex": "\\hat\\Sigma_{\\text{shrink}} = (1 - \\delta)\\,\\hat\\Sigma_{\\text{emp}} + \\delta\\, F,\\qquad \\delta \\in [0, 1]",
+      "vars": [
+        {
+          "sym": "F",
+          "desc": "Cible structurée bien conditionnée"
+        },
+        {
+          "sym": "\\delta",
+          "desc": "Intensité optimale du rétrécissement"
+        }
+      ],
+      "assumptions": [
+        "Particulièrement utile quand le nombre d'actifs N est proche ou supérieur à T."
+      ],
+      "example": {
+        "given": "N = 50 actifs, T = 60 mois, δ = 0,40.",
+        "calcLatex": "\\hat\\Sigma_{\\text{shrink}} = 0{,}60\\,\\hat\\Sigma_{\\text{emp}} + 0{,}40\\, F",
+        "result": "Matrice inversible et valeurs propres extrêmes ramenées vers le centre"
+      },
+      "pitfall": "Inverser la matrice de covariance empirique quand N ≥ T : elle est singulière (non inversible).",
+      "qcmIds": [
+        "quant-m05-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-erc",
+      "name": "Parité de risque (ERC)",
+      "tag": "Robustesse",
+      "summary": "Égaliser la contribution au risque de chaque actif du portefeuille.",
+      "latex": "\\text{RC}_i = w_i\\frac{(\\Sigma w)_i}{\\sigma_p} = \\frac{\\sigma_p}{N},\\qquad w_i \\propto \\frac{1}{\\sigma_i}\\ (\\text{si } \\rho_{ij} = \\rho)",
+      "vars": [
+        {
+          "sym": "\\text{RC}_i",
+          "desc": "Contribution totale au risque de l'actif i"
+        }
+      ],
+      "assumptions": [
+        "Poids positifs w_i > 0 ; formule 1/σ_i exacte seulement si toutes les corrélations sont égales."
+      ],
+      "example": {
+        "given": "2 actifs non corrélés, σ₁ = 10 %, σ₂ = 20 %.",
+        "calcLatex": "w_1 = 66{,}7\\,\\%,\\quad w_2 = 33{,}3\\,\\%,\\quad \\sigma_{\\text{ERC}} = 9{,}43\\,\\%",
+        "result": "50 % du risque sur chaque actif"
+      },
+      "pitfall": "Confondre parité de risque (w_i ∝ 1/σ_i sans corrélation) et variance minimale (w_i ∝ 1/σ_i²).",
+      "qcmIds": [
+        "quant-m05-q13",
+        "quant-m05-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-bl-pi",
+      "name": "Rendements d'équilibre implicites (Black-Litterman)",
+      "tag": "Black-Litterman",
+      "summary": "Optimisation inverse à partir des poids de marché.",
+      "latex": "\\Pi = \\delta\\,\\Sigma w_{\\text{mkt}}",
+      "vars": [
+        {
+          "sym": "\\delta",
+          "desc": "Coefficient d'aversion au risque du marché"
+        },
+        {
+          "sym": "w_{\\text{mkt}}",
+          "desc": "Poids de capitalisation du marché"
+        }
+      ],
+      "assumptions": [
+        "Le portefeuille de marché est supposé approximativement optimal en l'absence de vue."
+      ],
+      "example": {
+        "given": "σ = (16 %, 20 %), ρ = 0,5, w_mkt = (60 %, 40 %), δ = 2,5.",
+        "calcLatex": "\\Pi = (5{,}44\\,\\%\\,;\\, 6{,}40\\,\\%)",
+        "result": "Primes implicites 5,44 % et 6,40 %"
+      },
+      "pitfall": "Oublier que Π représente des excès de rendement (au-dessus de r_f).",
+      "qcmIds": [
+        "quant-m05-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-bl-post",
+      "name": "Rendements a posteriori de Black-Litterman",
+      "tag": "Black-Litterman",
+      "summary": "Combinaison bayésienne de l'équilibre Π et des vues Pμ = Q + ε.",
+      "latex": "\\mu_{\\text{BL}} = \\Pi + \\tau\\Sigma P^\\top\\big(P\\tau\\Sigma P^\\top + \\Omega\\big)^{-1}(Q - P\\Pi)",
+      "vars": [
+        {
+          "sym": "P, Q",
+          "desc": "Matrice de sélection et vecteur des vues"
+        },
+        {
+          "sym": "\\Omega",
+          "desc": "Matrice de covariance de l'incertitude des vues"
+        }
+      ],
+      "assumptions": [
+        "A priori gaussien N(Π, τΣ) et vues gaussiennes indépendantes de l'a priori."
+      ],
+      "example": {
+        "given": "Actifs ci-dessus, τ = 0,05, vue Q = +1,50 % (actif 1 − actif 2), σ_vue = 2 %.",
+        "calcLatex": "\\mu_{\\text{BL}} = (6{,}01\\,\\%\\,;\\, 4{,}98\\,\\%)",
+        "result": "Poids optimaux (83,7 % ; 16,3 %)"
+      },
+      "pitfall": "Croire que τ et Ω agissent séparément : seul le rapport Ω/τ gouverne le poids donné aux vues.",
+      "qcmIds": [
+        "quant-m05-q16",
+        "quant-m05-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-ratios-perf",
+      "name": "Ratios de Sharpe, Treynor et Sortino",
+      "tag": "Performance",
+      "summary": "Excès de rendement rapporté au risque total, systématique ou baissier.",
+      "latex": "SR = \\frac{R_p - r_f}{\\sigma_p},\\qquad T_p = \\frac{R_p - r_f}{\\beta_p},\\qquad \\text{Sortino} = \\frac{R_p - r_f}{\\sigma_{\\text{down}}}",
+      "vars": [
+        {
+          "sym": "\\sigma_{\\text{down}}",
+          "desc": "Semi-écart-type des rendements sous la cible"
+        }
+      ],
+      "assumptions": [
+        "Même horizon et même fréquence pour le numérateur et le dénominateur."
+      ],
+      "example": {
+        "given": "R_p = 11 %, r_f = 3 %, σ = 14 %, β = 1,10, σ_down = 9 %.",
+        "calcLatex": "SR = 0{,}57,\\quad T_p = 7{,}27\\,\\%,\\quad \\text{Sortino} = 0{,}89",
+        "result": "Sharpe 0,57 ; Treynor 7,27 % ; Sortino 0,89"
+      },
+      "pitfall": "Utiliser le ratio de Treynor pour comparer des portefeuilles non diversifiés.",
+      "qcmIds": [
+        "quant-m05-q18",
+        "quant-m05-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-ir",
+      "name": "Ratio d'information et tracking error",
+      "tag": "Performance",
+      "summary": "Qualité de la gestion active rapportée à l'écart de suivi.",
+      "latex": "IR = \\frac{R_p - R_b}{TE},\\qquad TE = \\sigma(R_p - R_b)",
+      "vars": [
+        {
+          "sym": "R_b",
+          "desc": "Rendement du benchmark"
+        },
+        {
+          "sym": "TE",
+          "desc": "Écart-type du rendement actif (tracking error)"
+        }
+      ],
+      "assumptions": [
+        "Benchmark adapté au mandat et au style du fonds."
+      ],
+      "example": {
+        "given": "R_p = 11 %, R_b = 9 %, TE = 4 %.",
+        "calcLatex": "IR = \\frac{2\\,\\%}{4\\,\\%} = 0{,}50",
+        "result": "IR = 0,50"
+      },
+      "pitfall": "Confondre rendement actif (R_p − R_b) et excès de rendement sur le taux sans risque (R_p − r_f).",
+      "qcmIds": [
+        "quant-m05-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-loi-fond",
+      "name": "Loi fondamentale de la gestion active",
+      "tag": "Performance",
+      "summary": "Relier le ratio d'information au talent (IC), au nombre de paris (BR) et aux contraintes (TC).",
+      "latex": "IR \\approx TC \\times IC \\times \\sqrt{BR}",
+      "vars": [
+        {
+          "sym": "IC",
+          "desc": "Coefficient d'information (corrélation prévision/réalisé)"
+        },
+        {
+          "sym": "BR",
+          "desc": "Nombre de paris indépendants par an"
+        },
+        {
+          "sym": "TC",
+          "desc": "Coefficient de transfert (impact des contraintes, ≤ 1)"
+        }
+      ],
+      "assumptions": [
+        "Paris indépendants et de même qualité prédictive IC."
+      ],
+      "example": {
+        "given": "IC = 0,05, BR = 100, TC = 0,70.",
+        "calcLatex": "IR = 0{,}70 \\times 0{,}05 \\times \\sqrt{100} = 0{,}35",
+        "result": "IR = 0,35 (0,50 sans contrainte)"
+      },
+      "pitfall": "Prendre le nombre de titres en portefeuille pour BR alors que les positions sont corrélées.",
+      "qcmIds": [
+        "quant-m05-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-calmar",
+      "name": "Perte maximale (MDD) et ratio de Calmar",
+      "tag": "Performance",
+      "summary": "Mesurer le pire creux historique d'une stratégie.",
+      "latex": "\\text{MDD} = \\min_{t}\\frac{V_t - \\max_{s \\le t} V_s}{\\max_{s \\le t} V_s},\\qquad \\text{Calmar} = \\frac{R_p - r_f}{|\\text{MDD}|}",
+      "vars": [
+        {
+          "sym": "V_t",
+          "desc": "Valeur cumulée du portefeuille à la date t"
+        }
+      ],
+      "assumptions": [
+        "Très sensible à la longueur de l'historique (le MDD ne peut qu'augmenter en valeur absolue avec le temps)."
+      ],
+      "example": {
+        "given": "Excès de rendement 8 %/an, perte maximale −20 %.",
+        "calcLatex": "\\text{Calmar} = 8\\,\\% / 20\\,\\% = 0{,}40",
+        "result": "Ratio de Calmar 0,40"
+      },
+      "pitfall": "Comparer les MDD de deux fonds sur des périodes de longueurs différentes.",
+      "qcmIds": [
+        "quant-m05-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-brinson",
+      "name": "Attribution de performance de Brinson",
+      "tag": "Attribution",
+      "summary": "Décomposer le rendement actif en allocation, sélection et interaction.",
+      "latex": "R_p - R_b = \\sum_s (w_{p,s}-w_{b,s})r_{b,s} + \\sum_s w_{b,s}(r_{p,s}-r_{b,s}) + \\sum_s (w_{p,s}-w_{b,s})(r_{p,s}-r_{b,s})",
+      "vars": [
+        {
+          "sym": "w_{p,s}, w_{b,s}",
+          "desc": "Poids du secteur s dans le fonds et le benchmark"
+        },
+        {
+          "sym": "r_{p,s}, r_{b,s}",
+          "desc": "Rendements du secteur s dans le fonds et le benchmark"
+        }
+      ],
+      "assumptions": [
+        "Période unique sans flux intermédiaires ; n'ajuste pas pour les différences de bêta."
+      ],
+      "example": {
+        "given": "Tech (60/40 %, 12/10 %), Santé (40/60 %, 5/6 %).",
+        "calcLatex": "+0{,}80\\,\\% + 0{,}20\\,\\% + 0{,}60\\,\\% = +1{,}60\\,\\%",
+        "result": "Allocation +0,80 %, sélection +0,20 %, interaction +0,60 %"
+      },
+      "pitfall": "Confondre surperformance comptable par allocation et création de valeur ajustée du risque.",
+      "qcmIds": [
+        "quant-m05-q22",
+        "quant-m05-q23"
+      ]
+    },
+    {
+      "id": "quant-fm-couts",
+      "name": "Rotation et alpha net de coûts",
+      "tag": "Attribution",
+      "summary": "Évaluer l'érosion de l'alpha brut par la rotation et les coûts de transaction.",
+      "latex": "\\text{Rotation} = \\frac12 \\sum_{i=1}^N |w_{i,t} - w_{i,t-1}^{\\text{dérivé}}|,\\qquad \\alpha_{\\text{net}} = \\alpha_{\\text{brut}} - \\text{Rotation} \\times c_{\\text{AR}}",
+      "vars": [
+        {
+          "sym": "c_{\\text{AR}}",
+          "desc": "Coût aller-retour (frais + fourchette + impact de marché)"
+        }
+      ],
+      "assumptions": [
+        "Rotation mesurée en un sens à partir des poids après dérive de marché."
+      ],
+      "example": {
+        "given": "Alpha brut 1,80 %, rotation 150 %/an, coût aller-retour 50 pb.",
+        "calcLatex": "1{,}80\\,\\% - 1{,}50 \\times 0{,}50\\,\\% = 1{,}05\\,\\%",
+        "result": "Alpha net +1,05 %"
+      },
+      "pitfall": "Oublier l'impact de marché non linéaire lorsque les encours sous gestion augmentent.",
+      "qcmIds": [
+        "quant-m05-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m05-q01",
+      "num": false,
+      "topicSub": "Markowitz",
+      "q": "Selon le théorème de séparation à deux fonds (avec un actif sans risque), comment tout investisseur rationnel construit-il son portefeuille efficient ?",
+      "o": [
+        "En combinant l'actif sans risque et un unique portefeuille tangent d'actifs risqués",
+        "En détenant uniquement le portefeuille de variance minimale GMV",
+        "En choisissant un portefeuille tangent différent selon son aversion au risque",
+        "En équipondérant tous les actifs risqués"
+      ],
+      "a": 0,
+      "e": "L'aversion au risque fixe uniquement la part placée dans l'actif sans risque par rapport au même portefeuille tangent.",
+      "oe": [
+        "",
+        "Le GMV ne maximise pas le ratio de Sharpe (sauf cas dégénéré où tous les actifs ont le même rendement espéré).",
+        "Le portefeuille tangent ne dépend pas de l'aversion au risque, uniquement de μ, Σ et r_f.",
+        "1/N n'est généralement pas sur la frontière efficiente théorique."
+      ]
+    },
+    {
+      "id": "quant-m05-q02",
+      "num": true,
+      "topicSub": "Markowitz",
+      "q": "Deux actifs non corrélés ont des volatilités de 10 % et 20 %. Quel est le poids de l'actif 1 dans le portefeuille de variance minimale (GMV) ?",
+      "o": [
+        "80 %",
+        "66,7 %",
+        "50 %",
+        "20 %"
+      ],
+      "a": 0,
+      "e": "Sans corrélation, w₁ = σ₂² / (σ₁² + σ₂²) = 0,04 / (0,01 + 0,04) = 80 %.",
+      "oe": [
+        "",
+        "66,7 % correspond à la pondération inverse-volatilité (parité de risque), pas au GMV.",
+        "50 % ignore l'écart de variance entre les deux actifs.",
+        "20 % est le poids de l'actif 2, pas de l'actif 1."
+      ]
+    },
+    {
+      "id": "quant-m05-q03",
+      "num": false,
+      "topicSub": "Markowitz",
+      "q": "Pourquoi l'optimisation moyenne-variance naïve sur données historiques produit-elle souvent des poids extrêmes et instables ?",
+      "o": [
+        "L'inversion de Σ amplifie les erreurs d'estimation, surtout sur les rendements espérés μ",
+        "Parce que la variance d'un portefeuille peut être négative",
+        "Parce que le portefeuille tangent ne dépend pas de μ",
+        "Parce que la diversification augmente toujours la variance"
+      ],
+      "a": 0,
+      "e": "μ est très mal estimé sur des historiques réalistes, et Σ⁻¹ amplifie fortement les petites différences entre actifs corrélés.",
+      "oe": [
+        "",
+        "Une variance est toujours positive ou nulle.",
+        "Le portefeuille tangent dépend directement de μ − r_f 1.",
+        "La diversification réduit la variance dès que ρ < 1."
+      ]
+    },
+    {
+      "id": "quant-m05-q04",
+      "num": true,
+      "topicSub": "MEDAF",
+      "q": "Avec r_f = 3 % et une prime de risque du marché de 6 %, quel est le rendement espéré selon le MEDAF d'une action de bêta 1,25 ?",
+      "o": [
+        "10,50 %",
+        "6,75 %",
+        "7,50 %",
+        "9,00 %"
+      ],
+      "a": 0,
+      "e": "E[R] = 3 % + 1,25 × 6 % = 10,50 %.",
+      "oe": [
+        "",
+        "On a soustrait r_f une deuxième fois à la prime de marché (3 + 1,25 × 3).",
+        "On a oublié d'ajouter le taux sans risque r_f = 3 %.",
+        "9 % correspond à β = 1, pas β = 1,25."
+      ]
+    },
+    {
+      "id": "quant-m05-q05",
+      "num": false,
+      "topicSub": "MEDAF",
+      "q": "Que formule la critique de Roll (1977) à l'encontre des tests empiriques du MEDAF ?",
+      "o": [
+        "Le vrai portefeuille de marché étant inobservable, tout test du MEDAF ne teste que l'efficience du proxy retenu",
+        "Le bêta est toujours égal à 1 pour tous les actifs",
+        "Le taux sans risque n'existe jamais",
+        "La droite SML est toujours horizontale en théorie"
+      ],
+      "a": 0,
+      "e": "Un indice boursier ne représente qu'une fraction de la richesse mondiale ; rejeter le MEDAF avec ce proxy ne réfute pas la théorie elle-même.",
+      "oe": [
+        "",
+        "Le bêta varie d'un actif à l'autre ; seule la moyenne pondérée vaut 1.",
+        "La critique de Roll porte sur l'inobservabilité du portefeuille de marché, pas de r_f.",
+        "En théorie, la pente de la SML vaut la prime de marché E[R_M] − r_f > 0."
+      ]
+    },
+    {
+      "id": "quant-m05-q06",
+      "num": false,
+      "topicSub": "MEDAF",
+      "q": "Quelle différence distingue la CML (Capital Market Line) de la SML (Security Market Line) ?",
+      "o": [
+        "La CML relie rendement et volatilité totale pour les seuls portefeuilles efficients ; la SML relie rendement et bêta pour tous les actifs",
+        "La CML utilise le bêta en abscisse et la SML la volatilité totale",
+        "La SML ne s'applique qu'aux obligations",
+        "La CML et la SML sont exactement la même droite"
+      ],
+      "a": 0,
+      "e": "Seuls les portefeuilles efficients (sans risque spécifique) se situent sur la CML ; tout actif isolé se situe sur la SML à l'équilibre.",
+      "oe": [
+        "",
+        "C'est exactement l'inverse.",
+        "La SML s'applique à tous les actifs risqués.",
+        "Elles n'ont ni la même abscisse (σ_p vs β_i) ni la même pente (SR_M vs E[R_M] − r_f)."
+      ]
+    },
+    {
+      "id": "quant-m05-q07",
+      "num": true,
+      "topicSub": "Multifactoriel",
+      "q": "Dans un modèle APT à deux facteurs (r_f = 3 %, λ₁ = 5 %, λ₂ = 2 %), un titre a b₁ = 1,2 et b₂ = −0,5. Son rendement espéré vaut :",
+      "o": [
+        "8,00 %",
+        "10,00 %",
+        "5,00 %",
+        "7,00 %"
+      ],
+      "a": 0,
+      "e": "3 % + 1,2 × 5 % + (−0,5) × 2 % = 3 % + 6 % − 1 % = 8,00 %.",
+      "oe": [
+        "",
+        "On a pris +0,5 au lieu de −0,5 pour b₂.",
+        "On a oublié d'ajouter le taux sans risque r_f = 3 %.",
+        "Erreur de calcul sur 1,2 × 5 % (= 6 %, pas 5 %)."
+      ]
+    },
+    {
+      "id": "quant-m05-q08",
+      "num": false,
+      "topicSub": "Multifactoriel",
+      "q": "Sur quel mécanisme économique repose la relation linéaire de l'APT ?",
+      "o": [
+        "L'absence d'arbitrage asymptotique sur des portefeuilles bien diversifiés",
+        "L'hypothèse d'utilité quadratique de tous les investisseurs",
+        "L'unicité du portefeuille de marché observable",
+        "La stationnarité des prix en niveaux"
+      ],
+      "a": 0,
+      "e": "La diversification élimine le risque spécifique quand N grandit, et l'absence d'arbitrage impose la linéarité des primes.",
+      "oe": [
+        "",
+        "C'est une hypothèse du MEDAF, pas de l'APT.",
+        "L'APT n'a pas besoin du portefeuille de marché.",
+        "L'APT porte sur les rendements, pas sur les prix en niveaux."
+      ]
+    },
+    {
+      "id": "quant-m05-q09",
+      "num": false,
+      "topicSub": "Multifactoriel",
+      "q": "Dans le modèle de Fama-French à 3 facteurs, que capture le facteur HML ?",
+      "o": [
+        "L'écart de rendement entre actions à ratio valeur comptable / prix élevé (value) et actions de croissance",
+        "L'écart entre petites et grandes capitalisations",
+        "L'écart entre gagnants et perdants des 12 derniers mois",
+        "L'écart entre entreprises très rentables et peu rentables"
+      ],
+      "a": 0,
+      "e": "HML signifie High Minus Low (book-to-market) : prime de style value.",
+      "oe": [
+        "",
+        "C'est le facteur SMB (Small Minus Big).",
+        "C'est le facteur MOM (Momentum, Carhart).",
+        "C'est le facteur RMW (Robust Minus Weak, Fama-French 5 facteurs)."
+      ]
+    },
+    {
+      "id": "quant-m05-q10",
+      "num": false,
+      "topicSub": "Multifactoriel",
+      "q": "Lors d'une estimation des primes factorielles en deux étapes (Fama-MacBeth), pourquoi faut-il appliquer la correction de Shanken ?",
+      "o": [
+        "Parce que les bêtas utilisés comme régresseurs en étape 2 sont estimés avec erreur, ce qui sous-estime les erreurs-types naïves",
+        "Parce que les rendements mensuels sont toujours négatifs",
+        "Pour forcer tous les alphas à être positifs",
+        "Pour supprimer le facteur de marché"
+      ],
+      "a": 0,
+      "e": "Les bêtas estimés en étape 1 introduisent un problème de régresseur généré (errors-in-variables) corrigé par Shanken.",
+      "oe": [
+        "",
+        "La correction de Shanken n'a aucun rapport avec le signe des rendements.",
+        "Elle corrige les erreurs-types, pas le signe des alphas.",
+        "Le facteur de marché reste inclus dans le modèle."
+      ]
+    },
+    {
+      "id": "quant-m05-q11",
+      "num": false,
+      "topicSub": "Multifactoriel",
+      "q": "Quels deux facteurs s'ajoutent à MKT, SMB et HML dans le modèle de Fama-French à 5 facteurs ?",
+      "o": [
+        "La rentabilité (RMW) et l'investissement (CMA)",
+        "Le momentum (MOM) et la liquidité",
+        "La volatilité implicite et le taux directeur",
+        "Le levier financier et le dividende"
+      ],
+      "a": 0,
+      "e": "Fama et French (2015) ajoutent RMW (Robust Minus Weak) et CMA (Conservative Minus Aggressive).",
+      "oe": [
+        "",
+        "MOM est le 4e facteur de Carhart ; il ne fait pas partie des 5 facteurs de Fama-French.",
+        "Ce sont des variables macro/marché, pas les facteurs FF5.",
+        "Ce ne sont pas les deux facteurs de FF5."
+      ]
+    },
+    {
+      "id": "quant-m05-q12",
+      "num": false,
+      "topicSub": "Robustesse",
+      "q": "Que se passe-t-il si l'on estime la matrice de covariance empirique de N = 100 actions sur T = 60 observations mensuelles ?",
+      "o": [
+        "La matrice est singulière (non inversible) : il faut la régulariser, par exemple par rétrécissement de Ledoit-Wolf",
+        "La matrice est parfaitement estimée car 100 > 60",
+        "Toutes les corrélations valent exactement 0",
+        "Le portefeuille tangent devient automatiquement 1/N"
+      ],
+      "a": 0,
+      "e": "Le rang de Σ̂_emp est au plus T − 1 = 59 < 100 : elle possède des valeurs propres nulles et ne peut pas être inversée sans régularisation.",
+      "oe": [
+        "",
+        "Il faut au contraire T > N pour que la matrice empirique soit inversible (et T ≫ N pour qu'elle soit bien conditionnée).",
+        "Les corrélations empiriques ne sont pas nulles, mais très bruitées.",
+        "Sans régularisation, Σ⁻¹ n'existe même pas."
+      ]
+    },
+    {
+      "id": "quant-m05-q13",
+      "num": false,
+      "topicSub": "Robustesse",
+      "q": "Quel est l'objectif exact d'un portefeuille en parité de risque (ERC) ?",
+      "o": [
+        "Égaliser la contribution de chaque actif à la volatilité totale du portefeuille",
+        "Attribuer le même poids en capital (1/N) à chaque actif",
+        "Maximiser le ratio de Sharpe sur données historiques",
+        "Minimiser la variance totale sans contrainte sur les contributions"
+      ],
+      "a": 0,
+      "e": "ERC impose RC₁ = … = RC_N = σ_p / N.",
+      "oe": [
+        "",
+        "En 1/N, les actifs les plus volatils dominent le risque total.",
+        "ERC n'utilise pas les rendements espérés μ.",
+        "Minimiser la variance donne le GMV, où les contributions marginales (pas totales) sont égales."
+      ]
+    },
+    {
+      "id": "quant-m05-q14",
+      "num": false,
+      "topicSub": "Robustesse",
+      "q": "Quelle faiblesse pratique importante caractérise souvent les portefeuilles en parité de risque multi-actifs (actions + obligations) ?",
+      "o": [
+        "Ils concentrent le capital sur les obligations peu volatiles et nécessitent souvent du levier, vulnérable à une hausse simultanée des taux et baisse des actions",
+        "Ils investissent 100 % en actions",
+        "Ils exigent d'estimer précisément les rendements espérés μ de chaque actif",
+        "Leur volatilité dépasse toujours celle des actions seules"
+      ],
+      "a": 0,
+      "e": "Pondérer en inverse de la volatilité alloue l'essentiel du capital aux obligations ; avec levier, une corrélation positive actions-obligations (type 2022) frappe durement.",
+      "oe": [
+        "",
+        "Ils sous-pondèrent au contraire les actions en capital.",
+        "ERC n'utilise justement pas μ.",
+        "Sans levier, la volatilité est nettement plus faible que celle des actions."
+      ]
+    },
+    {
+      "id": "quant-m05-q15",
+      "num": false,
+      "topicSub": "Black-Litterman",
+      "q": "Comment le modèle de Black-Litterman obtient-il son vecteur de rendements d'équilibre a priori Π ?",
+      "o": [
+        "Par optimisation inverse à partir des poids de marché : Π = δ Σ w_mkt",
+        "En prenant la moyenne historique des 3 dernières années",
+        "En fixant Π = 0 pour tous les actifs",
+        "En estimant un GARCH(1,1) sur chaque action"
+      ],
+      "a": 0,
+      "e": "Π = δ Σ w_mkt est le vecteur exact des primes de risque qui rend w_mkt optimal dans Markowitz.",
+      "oe": [
+        "",
+        "Black-Litterman vise précisément à éviter les moyennes historiques bruitées.",
+        "Avec Π = 0, le portefeuille sans vue serait nul, pas égal au marché.",
+        "GARCH estime la volatilité, pas les rendements d'équilibre Π."
+      ]
+    },
+    {
+      "id": "quant-m05-q16",
+      "num": false,
+      "topicSub": "Black-Litterman",
+      "q": "Dans Black-Litterman avec trois actifs, tu exprimes une seule vue relative (« l'actif 3 surperformera l'actif 2 de 2 % »). Que devient le poids non contraint de l'actif 1 ?",
+      "o": [
+        "Il reste exactement égal à son poids de marché",
+        "Il tombe à 0 %",
+        "Il double automatiquement",
+        "Il devient négatif"
+      ],
+      "a": 0,
+      "e": "Propriété de Black-Litterman (He et Litterman) : une vue relative entre 2 et 3 ne transfère du poids qu'entre 2 et 3, laissant l'actif 1 exactement à son poids de marché.",
+      "oe": [
+        "",
+        "Aucune raison qu'il s'annule : il garde son poids d'équilibre.",
+        "Le transfert de poids reste cantonné aux actifs de la vue.",
+        "Il reste égal à w_mkt,1."
+      ]
+    },
+    {
+      "id": "quant-m05-q17",
+      "num": false,
+      "topicSub": "Black-Litterman",
+      "q": "Que représente la matrice Ω dans le modèle de Black-Litterman ?",
+      "o": [
+        "La covariance de l'incertitude associée aux vues du gérant",
+        "La matrice des poids de marché",
+        "Les coûts de transaction aller-retour",
+        "Les bêtas de Fama-French"
+      ],
+      "a": 0,
+      "e": "Plus les éléments diagonaux de Ω sont grands, moins le modèle fait confiance aux vues et plus il reste proche de Π et w_mkt.",
+      "oe": [
+        "",
+        "Les poids de marché sont notés w_mkt.",
+        "Black-Litterman n'intègre pas les coûts de transaction dans Ω.",
+        "Les bêtas factoriels n'interviennent pas dans Ω."
+      ]
+    },
+    {
+      "id": "quant-m05-q18",
+      "num": false,
+      "topicSub": "Performance",
+      "q": "Dans quelle situation le ratio de Sortino apporte-t-il un éclairage différent du ratio de Sharpe ?",
+      "o": [
+        "Lorsque la distribution des rendements est asymétrique, car Sortino ne pénalise que la volatilité à la baisse",
+        "Uniquement lorsque le bêta vaut 0",
+        "Lorsque le taux sans risque est nul",
+        "Uniquement pour les portefeuilles indiciels passifs"
+      ],
+      "a": 0,
+      "e": "Le ratio de Sharpe pénalise autant les fortes hausses que les fortes baisses ; Sortino ne retient que le semi-écart-type sous le seuil.",
+      "oe": [
+        "",
+        "Sortino ne dépend pas du bêta.",
+        "Sortino fonctionne quel que soit r_f.",
+        "Il est particulièrement utile pour des stratégies actives ou asymétriques."
+      ]
+    },
+    {
+      "id": "quant-m05-q19",
+      "num": false,
+      "topicSub": "Performance",
+      "q": "Pourquoi le ratio de Sharpe seul peut-il être trompeur pour évaluer une stratégie de vente d'options hors de la monnaie ?",
+      "o": [
+        "Elle présente une forte asymétrie négative : un Sharpe élevé en période calme masque un risque de perte extrême brutal",
+        "Son rendement espéré est toujours négatif",
+        "Sa volatilité est infinie en période calme",
+        "Le ratio de Sharpe n'est pas défini pour les options"
+      ],
+      "a": 0,
+      "e": "Encaisser des primes régulières donne une faible volatilité apparente et un Sharpe flatteur jusqu'au choc extrême (gros MDD).",
+      "oe": [
+        "",
+        "Elle peut avoir un rendement moyen positif en période calme.",
+        "Sa volatilité est au contraire faible en période calme.",
+        "Il se calcule sur n'importe quelle série de rendements, mais peut masquer le risque de queue."
+      ]
+    },
+    {
+      "id": "quant-m05-q20",
+      "num": true,
+      "topicSub": "Performance",
+      "q": "Un fonds actif réalise 10,5 % contre 8,5 % pour son benchmark, avec une tracking error de 5 %. Quel est son ratio d'information ?",
+      "o": [
+        "0,40",
+        "2,10",
+        "0,10",
+        "2,50"
+      ],
+      "a": 0,
+      "e": "IR = (10,5 % − 8,5 %) / 5 % = 2 % / 5 % = 0,40.",
+      "oe": [
+        "",
+        "On a divisé 10,5 % par 5 % sans soustraire le benchmark.",
+        "On a multiplié 2 % par 5 % au lieu de diviser.",
+        "On a inversé le ratio (TE / rendement actif)."
+      ]
+    },
+    {
+      "id": "quant-m05-q21",
+      "num": true,
+      "topicSub": "Performance",
+      "q": "Selon la loi fondamentale (IR ≈ TC × IC × √BR), un gérant avec IC = 0,04, BR = 64 paris indépendants/an et TC = 0,75 vise un ratio d'information d'environ :",
+      "o": [
+        "0,24",
+        "0,32",
+        "1,92",
+        "0,43"
+      ],
+      "a": 0,
+      "e": "IR = 0,75 × 0,04 × √64 = 0,75 × 0,04 × 8 = 0,24.",
+      "oe": [
+        "",
+        "0,32 oublie le coefficient de transfert TC = 0,75.",
+        "On a pris BR = 64 au lieu de √BR = 8.",
+        "On a divisé par TC au lieu de multiplier par TC."
+      ]
+    },
+    {
+      "id": "quant-m05-q22",
+      "num": false,
+      "topicSub": "Attribution",
+      "q": "Dans la décomposition de Brinson-Hood-Beebower, que mesure l'effet de sélection ?",
+      "o": [
+        "La capacité du gérant à battre le benchmark à l'intérieur de chaque secteur, pondérée par les poids du benchmark : Σ w_b (r_p − r_b)",
+        "L'écart de poids entre le fonds et le benchmark multiplié par le rendement du benchmark",
+        "Uniquement les frais de courtage économisés",
+        "La différence de bêta entre le fonds et l'indice"
+      ],
+      "a": 0,
+      "e": "L'effet de sélection isole le choix de titres au sein des secteurs en fixant les poids à ceux du benchmark w_b.",
+      "oe": [
+        "",
+        "C'est la définition de l'effet d'allocation.",
+        "Les coûts ne sont pas l'effet de sélection.",
+        "Brinson ne décompose pas par bêta."
+      ]
+    },
+    {
+      "id": "quant-m05-q23",
+      "num": true,
+      "topicSub": "Attribution",
+      "q": "Sur un secteur donné, w_p = 60 %, w_b = 40 %, r_p = 12 % et r_b = 10 %. Quelle est la contribution de ce secteur à l'effet d'interaction ?",
+      "o": [
+        "+0,40 %",
+        "+2,00 %",
+        "+0,80 %",
+        "+1,20 %"
+      ],
+      "a": 0,
+      "e": "(w_p − w_b)(r_p − r_b) = (+0,20) × (+2 %) = +0,40 %.",
+      "oe": [
+        "",
+        "2,00 % est (w_p − w_b) r_b (contribution à l'allocation BHB).",
+        "0,80 % est w_b (r_p − r_b) (contribution à la sélection).",
+        "1,20 % est w_p (r_p − r_b) (sélection + interaction réunies)."
+      ]
+    },
+    {
+      "id": "quant-m05-q24",
+      "num": false,
+      "topicSub": "Attribution",
+      "q": "Pourquoi une stratégie quantitative à forte rotation rentable sur un portefeuille de 10 M€ peut-elle devenir non rentable à 1 Md€ ?",
+      "o": [
+        "Parce que l'impact de marché augmente avec la taille des ordres par rapport aux volumes quotidiens et érode l'alpha brut",
+        "Parce que la formule du ratio de Sharpe change au-dessus de 100 M€",
+        "Parce que la rotation est toujours nulle pour un gros fonds",
+        "Parce que les taxes boursières sont inversement proportionnelles à la taille"
+      ],
+      "a": 0,
+      "e": "C'est la limite de capacité : déplacer 100 fois plus de capitaux décale davantage les prix à l'exécution.",
+      "oe": [
+        "",
+        "La définition du ratio de Sharpe ne dépend pas des encours.",
+        "La stratégie conserve sa rotation ; c'est le coût unitaire par euro traité qui grimpe.",
+        "Ce sont surtout les coûts implicites (impact de marché) qui croissent avec la taille."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m05-fc01",
+      "question": "Formules des portefeuilles GMV et tangent ?",
+      "expectation": "Expressions matricielles",
+      "clues": [
+        "Σ⁻¹"
+      ],
+      "bullets": [
+        {
+          "text": "GMV : w = Σ⁻¹ 1 / (1ᵀ Σ⁻¹ 1)",
+          "depth": 0
+        },
+        {
+          "text": "Tangent : w = Σ⁻¹ (μ − r_f 1) / (1ᵀ Σ⁻¹ (μ − r_f 1))",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc02",
+      "question": "Théorème de séparation à deux fonds ?",
+      "expectation": "Principe",
+      "clues": [
+        "CAL"
+      ],
+      "bullets": [
+        {
+          "text": "Tout portefeuille efficient combine l'actif sans risque et le même portefeuille tangent",
+          "depth": 0
+        },
+        {
+          "text": "L'aversion au risque fixe uniquement le levier ou la part en cash",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc03",
+      "question": "Différence entre CML et SML ?",
+      "expectation": "Portée et abscisse",
+      "clues": [
+        "σ vs β"
+      ],
+      "bullets": [
+        {
+          "text": "CML : rendement vs volatilité totale σ_p, uniquement pour les portefeuilles efficients",
+          "depth": 0
+        },
+        {
+          "text": "SML : rendement vs bêta β_i, pour tous les actifs et portefeuilles",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc04",
+      "question": "Décomposition de la variance dans le MEDAF et critique de Roll ?",
+      "expectation": "Formule et limite",
+      "clues": [
+        "Proxy"
+      ],
+      "bullets": [
+        {
+          "text": "Var(R_i) = β_i² σ_M² + σ_ε,i² (systématique + spécifique)",
+          "depth": 0
+        },
+        {
+          "text": "Roll (1977) : le vrai portefeuille de marché est inobservable ; on ne teste que le proxy",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc05",
+      "question": "Principe et limite principale de l'APT ?",
+      "expectation": "Arbitrage et facteurs",
+      "clues": [
+        "K facteurs"
+      ],
+      "bullets": [
+        {
+          "text": "Absence d'arbitrage asymptotique ⇒ E[R_i] ≈ r_f + Σ b_{i,k} λ_k",
+          "depth": 0
+        },
+        {
+          "text": "Limite : l'APT ne spécifie ni le nombre ni l'identité des facteurs",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc06",
+      "question": "Les 5 facteurs de Fama-French (+ Carhart) ?",
+      "expectation": "Liste",
+      "clues": [
+        "Styles"
+      ],
+      "bullets": [
+        {
+          "text": "FF3 : MKT (marché), SMB (taille), HML (valeur)",
+          "depth": 0
+        },
+        {
+          "text": "FF5 ajoute RMW (rentabilité) et CMA (investissement) ; Carhart ajoute MOM (momentum)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc07",
+      "question": "Tests en coupe Fama-MacBeth et correction de Shanken ?",
+      "expectation": "Deux étapes",
+      "clues": [
+        "Bêtas estimés"
+      ],
+      "bullets": [
+        {
+          "text": "Étape 1 : bêtas en séries temporelles ; étape 2 : coupes transversales date par date",
+          "depth": 0
+        },
+        {
+          "text": "Shanken corrige les erreurs-types pour l'erreur d'estimation des bêtas",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc08",
+      "question": "Pourquoi rétrécir Σ (Ledoit-Wolf) ?",
+      "expectation": "Rôle",
+      "clues": [
+        "N/T"
+      ],
+      "bullets": [
+        {
+          "text": "Σ̂_shrink = (1 − δ) Σ̂_emp + δ F stabilise l'inversion quand N est grand face à T",
+          "depth": 0
+        },
+        {
+          "text": "Réduit l'amplification des erreurs dans Markowitz",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc09",
+      "question": "Parité de risque (ERC) : définition et cas sans corrélation ?",
+      "expectation": "Formules",
+      "clues": [
+        "1/σ"
+      ],
+      "bullets": [
+        {
+          "text": "RC_i = w_i (Σ w)_i / σ_p = σ_p / N pour tout i",
+          "depth": 0
+        },
+        {
+          "text": "Si corrélations égales (ou nulles) : w_i ∝ 1/σ_i (à ne pas confondre avec GMV : 1/σ_i²)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc10",
+      "question": "Principe de Black-Litterman ?",
+      "expectation": "Deux étapes",
+      "clues": [
+        "Bayes"
+      ],
+      "bullets": [
+        {
+          "text": "Optimisation inverse : Π = δ Σ w_mkt (a priori d'équilibre)",
+          "depth": 0
+        },
+        {
+          "text": "Combinaison bayésienne avec des vues Pμ = Q + ε (incertitude Ω)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc11",
+      "question": "Que fait Black-Litterman sans vue ou avec une vue relative ?",
+      "expectation": "Deux propriétés",
+      "clues": [
+        "w_mkt"
+      ],
+      "bullets": [
+        {
+          "text": "Sans vue (ou Ω → ∞) : rend exactement les poids de marché w_mkt",
+          "depth": 0
+        },
+        {
+          "text": "Vue relative sur 2 actifs : laisse intacts les poids non contraints des autres actifs",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc12",
+      "question": "Sharpe, Treynor et Sortino ?",
+      "expectation": "Dénominateurs",
+      "clues": [
+        "Risque"
+      ],
+      "bullets": [
+        {
+          "text": "Sharpe : σ_p (risque total) ; Treynor : β_p (risque systématique)",
+          "depth": 0
+        },
+        {
+          "text": "Sortino : σ_down (semi-écart-type à la baisse, utile si asymétrie)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc13",
+      "question": "Ratio d'information (IR) ?",
+      "expectation": "Formule",
+      "clues": [
+        "Benchmark"
+      ],
+      "bullets": [
+        {
+          "text": "IR = (R_p − R_b) / TE, avec TE = σ(R_p − R_b)",
+          "depth": 0
+        },
+        {
+          "text": "Mesure la régularité de la surperformance active",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc14",
+      "question": "Loi fondamentale de la gestion active ?",
+      "expectation": "Formule et piège",
+      "clues": [
+        "TC, IC, BR"
+      ],
+      "bullets": [
+        {
+          "text": "IR ≈ TC × IC × √BR",
+          "depth": 0
+        },
+        {
+          "text": "Piège : BR compte les paris indépendants, pas le nombre de lignes corrélées",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc15",
+      "question": "Les trois effets de l'attribution de Brinson (BHB) ?",
+      "expectation": "Formules",
+      "clues": [
+        "w_p − w_b"
+      ],
+      "bullets": [
+        {
+          "text": "Allocation : Σ (w_p − w_b) r_b ; Sélection : Σ w_b (r_p − r_b)",
+          "depth": 0
+        },
+        {
+          "text": "Interaction : Σ (w_p − w_b)(r_p − r_b) ; limite : pas d'ajustement au risque",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m05-fc16",
+      "question": "Coûts de mise en œuvre et capacité d'une stratégie ?",
+      "expectation": "Éléments",
+      "clues": [
+        "Impact"
+      ],
+      "bullets": [
+        {
+          "text": "Alpha net = alpha brut − frais − rotation × coût aller-retour",
+          "depth": 0
+        },
+        {
+          "text": "L'impact de marché croît non linéairement avec la taille des ordres (limite de capacité)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Votre optimiseur de Markowitz sur 50 actions place +180 % sur une action et −140 % sur une autre. Comment expliquez-vous ce résultat et comment le corrigez-vous ?",
+      "expected": [
+        "Erreur d'estimation : μ est très bruité et l'inversion de Σ amplifie les écarts entre actifs fortement corrélés (Markowitz « maximise les erreurs »).",
+        "Régulariser Σ (rétrécissement de Ledoit-Wolf ou modèle factoriel), surtout si T n'est pas très grand devant N = 50.",
+        "Remplacer les moyennes historiques par Black-Litterman (ancrage sur Π = δ Σ w_mkt + vues pondérées par leur incertitude) ou utiliser une approche sans μ (GMV, parité de risque).",
+        "Ajouter des contraintes réalistes (poids bornés, limite de rotation, pénalité de coûts de transaction) et valider hors échantillon en walk-forward."
+      ],
+      "followups": [
+        "Pourquoi 1/N bat-il souvent Markowitz hors échantillon ?",
+        "Quelle est la différence entre GMV et parité de risque ?",
+        "Que se passe-t-il dans Black-Litterman si l'incertitude des vues tend vers l'infini ?"
+      ]
+    },
+    {
+      "question": "Un gérant actif vous présente un alpha de +3 % par an sur 5 ans par rapport au S&P 500. Quelles vérifications menez-vous avant d'investir ?",
+      "expected": [
+        "Tester la significativité statistique (ratio d'information et t ≈ IR × √T : 5 ans peuvent manquer de puissance).",
+        "Décomposer la performance sur un modèle multifactoriel (Fama-French 5 facteurs + momentum) pour vérifier que l'alpha ne provient pas de simples biais taille, value ou momentum.",
+        "Contrôler l'asymétrie, le drawdown maximal et l'illiquidité (autocorrélation des rendements qui gonfle le Sharpe).",
+        "Vérifier les frais, la rotation, les coûts d'exécution (alpha net) et le risque de data snooping / biais de survie."
+      ],
+      "followups": [
+        "Quelle est la différence entre ratio de Sharpe et ratio d'information ?",
+        "Comment s'interprète la loi fondamentale IR ≈ TC × IC × √BR ?",
+        "Qu'apporte l'attribution de Brinson et quelle est sa limite ?"
+      ]
+    },
+    {
+      "question": "Pourquoi un portefeuille en parité de risque actions/obligations a-t-il souffert en 2022 alors qu'il était conçu pour équilibrer les risques ?",
+      "expected": [
+        "La parité de risque alloue une forte part du capital aux obligations (moins volatiles) et recourt souvent au levier pour atteindre l'objectif de rendement.",
+        "Elle repose sur une matrice de covariance estimée sur le passé (corrélation actions-obligations historiquement négative ou faible).",
+        "Lors d'un choc d'inflation et de hausse rapide des taux, actions et obligations baissent simultanément (corrélation positive) : la diversification disparaît et le levier amplifie les pertes.",
+        "Pistes : surveiller le régime macroéconomique (corrélation dynamique), diversifier vers des actifs réels / matières premières, et plafonner le levier."
+      ],
+      "followups": [
+        "Quelle formule donne les poids ERC quand les actifs sont non corrélés ?",
+        "Pourquoi ne faut-il pas confondre 1/σ et 1/σ² ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "H. Markowitz",
+      "title": "Portfolio Selection",
+      "edition": "Journal of Finance, vol. 7, no 1, 1952",
+      "chapter": "article entier",
+      "note": "Article fondateur de l'optimisation moyenne-variance. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "W. F. Sharpe",
+      "title": "Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk",
+      "edition": "Journal of Finance, vol. 19, no 3, 1964",
+      "chapter": "article entier",
+      "note": "Formulation originale du MEDAF. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "E. F. Fama et K. R. French",
+      "title": "Common Risk Factors in the Returns on Stocks and Bonds (1993) ; A Five-Factor Asset Pricing Model (2015)",
+      "edition": "Journal of Financial Economics, vol. 33(1) et vol. 116(1)",
+      "chapter": "articles entiers",
+      "note": "Modèles à 3 et 5 facteurs. Références citées de mémoire, non relues."
+    },
+    {
+      "author": "F. Black et R. Litterman",
+      "title": "Global Portfolio Optimization",
+      "edition": "Financial Analysts Journal, vol. 48, no 5, 1992",
+      "chapter": "article entier",
+      "note": "Présentation du modèle de Black-Litterman (voir aussi He et Litterman, 1999). Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "R. C. Grinold et R. N. Kahn",
+      "title": "Active Portfolio Management",
+      "edition": "McGraw-Hill, 2e édition, 2000",
+      "chapter": "ch. 5 (ratio d'information), ch. 6 (loi fondamentale), ch. 16 (coûts de transaction)",
+      "note": "Référence classique de la gestion quantitative active. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "O. Ledoit et M. Wolf",
+      "title": "Honey, I Shrunk the Sample Covariance Matrix",
+      "edition": "Journal of Portfolio Management, vol. 30, no 4, 2004",
+      "chapter": "article entier",
+      "note": "Rétrécissement de la matrice de covariance pour la construction de portefeuille. Référence citée de mémoire, non relue."
+    }
+  ]
+}

@@ -63,6 +63,26 @@ Restent citées **de mémoire**, à confronter à l'original :
   - H. Lütkepohl, *New Introduction to Multiple Time Series Analysis*, Springer, 2005 (ch. 2, 6–8) ;
   - B. E. Hansen, *Econometrics* (version PDF de l'auteur) : numéros de chapitres (14, 15, 16) cités de mémoire, à confronter au PDF.
 
+### 4.8 Module M5 Portefeuille et évaluation des actifs (24/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M5 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - H. Markowitz, « Portfolio Selection », *Journal of Finance*, 7(1), 1952 ;
+  - W. F. Sharpe, « Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk », *Journal of Finance*, 19(3), 1964 ;
+  - E. F. Fama et K. R. French, « Common Risk Factors in the Returns on Stocks and Bonds » (*Journal of Financial Economics*, 33(1), 1993) et « A Five-Factor Asset Pricing Model » (*JFE*, 116(1), 2015) ;
+  - F. Black et R. Litterman, « Global Portfolio Optimization », *Financial Analysts Journal*, 48(5), 1992 (et He et Litterman, 1999) ;
+  - R. C. Grinold et R. N. Kahn, *Active Portfolio Management*, McGraw-Hill, 2e éd., 2000 (ch. 5, 6, 16) ;
+  - O. Ledoit et M. Wolf, « Honey, I Shrunk the Sample Covariance Matrix », *Journal of Portfolio Management*, 30(4), 2004.
+
+### 4.9 Module M6 Taux et obligations (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M6 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - B. Tuckman et A. Serrat, *Fixed Income Securities: Tools for Today's Markets*, Wiley, 3e ou 4e éd., 2012 / 2022 (ch. 1–5 et 7–9) ;
+  - J. C. Hull, *Options, Futures, and Other Derivatives*, Pearson, 10e ou 11e éd., 2018 / 2022 (ch. 4, 7, 24–25, 31) ;
+  - D. Brigo et F. Mercurio, *Interest Rate Models — Theory and Practice*, Springer, 2e éd., 2006 (ch. 1 et 3) ;
+  - O. Vasicek, « An Equilibrium Characterization of the Term Structure », *Journal of Financial Economics*, 5(2), 1977 (et Cox, Ingersoll et Ross, *Econometrica*, 1985) ;
+  - R. C. Merton, « On the Pricing of Corporate Debt: The Risk Structure of Interest Rates », *Journal of Finance*, 29(2), 1974 ;
+  - F. J. Fabozzi, *Fixed Income Mathematics*, McGraw-Hill, 4e ou 5e éd.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

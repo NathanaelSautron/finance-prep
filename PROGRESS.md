@@ -1,14 +1,14 @@
 # PROGRESS : section Finance quantitative
 
-Dernière mise à jour : 23 décembre 2026, phase 3 (module M4).
+Dernière mise à jour : 25 décembre 2026, phase 3 (module M6).
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques publiés et fusionnés dans `main` (PR #5 et #6). M4 Séries temporelles rédigé, vérifié et publié sur la branche `quant-m04-series`.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 Portefeuille et évaluation des actifs publié sur `quant-m05-portefeuille` (PR #8). M6 Taux et obligations rédigé, vérifié et publié sur la branche `quant-m06-taux`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M5 Portefeuille et évaluation des actifs (après relecture et fusion de la PR de M4).
+- **Prochaine étape** : M7 Dérivés (après relecture et fusion des PR de M5 et M6).
 
 ## État des modules
 
@@ -18,7 +18,9 @@ Dernière mise à jour : 23 décembre 2026, phase 3 (module M4).
 | M2 | Probabilités et statistiques | Socle | **publié** : vérifié 32/32, corrections revérifiées, originalité contrôlée (voir ci-dessous) |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
 | M4 | Séries temporelles | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M5 à M13 | voir `quant/data/programme.json` | | à venir |
+| M5 | Portefeuille et évaluation des actifs | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M6 | Taux et obligations | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M7 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
 
@@ -139,6 +141,39 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M4, curseurs des deux labos (`ar1-acf`, `garch-vol`) poussés aux bornes, bascule ACF testée, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (4 modules, 300 identifiants, 1 668 expressions KaTeX, 12/12 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M5
+
+- **Contenu** : 8 étapes (Markowitz et frontière efficiente, MEDAF et SML, APT, Fama-French et facteurs, erreur d'estimation / rétrécissement / parité de risque ERC, Black-Litterman, mesure de performance et loi fondamentale, attribution de Brinson et coûts de transaction), 2 labos SVG nouveaux (`markowitz-frontier`, `bl-views`), 3 exercices Python (NumPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Markowitz, Sharpe, Fama-French, Black-Litterman, Grinold-Kahn, Ledoit-Wolf) sont listées comme citées de mémoire dans `TODO-review.md` 4.8, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 29`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des chiffres des 6 calculs, 15 exemples de formules, 8 exemples du cours et 3 sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Partie 2 sur `partie2.md`) : 1 erreur grave (contradiction interne), 1 remarque moyenne et 4 mineures toutes corrigées :
+  - `s6-black-litterman` (grave) : supprimé « (ou corrélés) » sur l'ajustement des poids non contraints (seuls les actifs impliqués dans une vue changent de poids ; les actifs corrélés voient uniquement leur $\mu_{\text{BL}}$ ajusté) et précisé la convention analytique $w_{\text{BL}} = (\delta\Sigma)^{-1}\mu_{\text{BL}}$ avant prise en compte de la covariance d'estimation $M$ ;
+  - `s1-markowitz` (moyenne) : supprimé « ou un portefeuille risqué dominant $r_f$ » dans la preuve, la positivité stricte du dénominateur de $w_{\text{tan}}$ étant exactement équivalente à $\mu_{\text{GMV}} > r_f$ ;
+  - labo `markowitz-frontier` : précisé « Sans vente à découvert (poids positifs) » pour la monotonie de la courbure et du ratio de Sharpe en fonction de $\rho$ ;
+  - `s3-apt` : ajouté « approximativement (à la limite $N \to \infty$) » en conclusion de la preuve ;
+  - `s4-fama-french` : précisé « sur une constante et $\hat\beta_i$ » dans l'étape 2 de Fama-MacBeth ;
+  - `py2-fama-french-alpha` : ajouté le calcul et l'affichage des statistiques $t$ ($1{,}27$ et $-0{,}71$) dans la solution Python pour correspondre au commentaire.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M5, curseurs des deux labos (`markowitz-frontier`, `bl-views`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (5 modules, 375 identifiants, 2 124 expressions KaTeX, 15/15 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du module M6
+
+- **Contenu** : 8 étapes (prix/rendement et conventions, courbe zéro-coupon / bootstrapping / forward, duration / DV01 / convexité, immunisation de Redington / KRD, swaps de taux et FRA, modèles de taux court Vasicek et CIR, risque de crédit / intensité / Merton, CDS et prime de risque), 2 labos SVG nouveaux (`yield-curve`, `vasicek-curve`), 3 exercices Python (NumPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Tuckman-Serrat, Hull, Brigo-Mercurio, Vasicek/CIR, Merton, Fabozzi) sont listées comme citées de mémoire dans `TODO-review.md` 4.9, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 37`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des chiffres des 6 calculs, 15 exemples de formules, 8 exemples du cours et 3 sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Partie 2 sur `partie2.md`) : aucune erreur grave ; 2 remarques moyennes et 5 mineures toutes appliquées :
+  - `s2-courbe-taux` et `quant-fm-forward` (moyenne) : notation $z_c(T)$ explicite pour la formule en temps continu $f(0, T) = z_c(T) + T z_c'(T)$ ;
+  - `s5-swaps-fra` et `quant-fm-fra` (moyenne) : précision du taux forward linéaire $f_{\text{simple}}(t_1, t_2) = (P(0,t_1)/P(0,t_2) - 1)/\delta$ dans le FRA ;
+  - `s1-prix-rendement` : précision « à une date de détachement de coupon » et $C_{\text{pér}}$ pour le coupon de la période ;
+  - `s4-immunisation-courbe` : précision « durations modifiées » dans la preuve et condition de courbe plate / fréquence identique pour l'équivalence avec Macaulay ;
+  - `s7-risque-credit` et `quant-fm-merton` : ajout des expressions explicites de $d_1$ et $d_2$ ;
+  - `s8-cds-titrisation` : distinction entre annuité risquée $A_{\text{risq}}$ et $\text{RPV01} = 10^{-4} A_{\text{risq}}$ ;
+  - entretien Q2 : précision sur $L_i$ (taux forward Euribor) et échéanciers alignés dans la formule multicourbe.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M6, curseurs des deux labos (`yield-curve`, `vasicek-curve`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (6 modules, 450 identifiants, 2 575 expressions KaTeX, 18/18 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -159,6 +194,8 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **25/12/2026, phase 3 (M6)** : module M6 Taux et obligations rédigé sur `quant-m06-taux` ; deux labos (`yield-curve`, `vasicek-curve`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 5 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
+- **24/12/2026, phase 3 (M5)** : module M5 Portefeuille et évaluation des actifs rédigé sur `quant-m05-portefeuille` ; deux labos (`markowitz-frontier`, `bl-views`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 contradiction interne, 1 remarque moyenne et 4 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **23/12/2026, phase 3 (M4)** : module M4 Séries temporelles rédigé sur `quant-m04-series` ; deux labos (`ar1-acf`, `garch-vol`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 remarque moyenne, 5 mineures, 1 coquille corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **20/12/2026, phase 3 (fin de M2)** : corrections de rigueur et d'originalité (`s8`) appliquées sur M2, revérifiées indépendamment sans erreur grave ; deux corrections CSS mobile (`.fp-select`, `.qt-lab-grid`) ; statut passé à `publie` ; `npm run check` vert et PR #6 sortie du brouillon.
 - **20/12/2026, phase 3 (suite)** : module M2 rédigé ; labos `fat-tails` et `clt` ; trois exercices Python ; vérification 32/32 ; originalité contrôlée ; travail arrêté à la demande de l'utilisateur avant les corrections. Script `scripts/feuille-verif.mjs` ajouté ; `HANDOFF.md`, `AGENTS.md` et `.agent/` préparés pour la reprise par un autre agent.

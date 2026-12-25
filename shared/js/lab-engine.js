@@ -654,7 +654,231 @@ function labGarchVol(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol };
+/* ---------- Labo : frontière efficiente de Markowitz (2 actifs + taux sans risque) ---------- */
+function labMarkowitzFrontier(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("mk-rho", "Corrélation ρ entre les deux actifs", -0.9, 0.9, 0.05, 0.2)}
+        ${slider("mk-rf", "Taux sans risque r_f (%)", 0, 5, 0.25, 2.5)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="mk-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> frontière des 2 actifs risqués · <span class="qt-key" style="background:var(--chart-2)"></span> droite CAL (portefeuille tangent)</div>
+      </div>
+      <div class="qt-lab-plot" id="mk-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const mu1 = 0.07, s1 = 0.14, mu2 = 0.12, s2 = 0.24;
+  function update() {
+    const rho = get("mk-rho"), rf = get("mk-rf") / 100;
+    el.querySelector("#mk-rho-out").textContent = fr(rho);
+    el.querySelector("#mk-rf-out").textContent = `${fr(get("mk-rf"))} %`;
+    const cov = rho * s1 * s2;
+    const pts = [];
+    for (let i = 0; i <= 100; i++) {
+      const w1 = i / 100, w2 = 1 - w1;
+      const m = (w1 * mu1 + w2 * mu2) * 100;
+      const v = w1 * w1 * s1 * s1 + w2 * w2 * s2 * s2 + 2 * w1 * w2 * cov;
+      pts.push([Math.sqrt(Math.max(v, 0)) * 100, m]);
+    }
+    const denomGmv = s1 * s1 + s2 * s2 - 2 * cov;
+    const w1Gmv = (s2 * s2 - cov) / denomGmv;
+    const w2Gmv = 1 - w1Gmv;
+    const muGmv = w1Gmv * mu1 + w2Gmv * mu2;
+    const sigGmv = Math.sqrt(Math.max(w1Gmv * w1Gmv * s1 * s1 + w2Gmv * w2Gmv * s2 * s2 + 2 * w1Gmv * w2Gmv * cov, 0));
+    const e1 = mu1 - rf, e2 = mu2 - rf;
+    const det = s1 * s1 * s2 * s2 - cov * cov;
+    const z1 = (s2 * s2 * e1 - cov * e2) / det;
+    const z2 = (-cov * e1 + s1 * s1 * e2) / det;
+    const sumZ = z1 + z2;
+    const w1Tan = sumZ !== 0 ? z1 / sumZ : 0.5;
+    const w2Tan = 1 - w1Tan;
+    const muTan = w1Tan * mu1 + w2Tan * mu2;
+    const sigTan = Math.sqrt(Math.max(w1Tan * w1Tan * s1 * s1 + w2Tan * w2Tan * s2 * s2 + 2 * w1Tan * w2Tan * cov, 1e-12));
+    const srTan = (muTan - rf) / sigTan;
+    const maxSig = Math.max(s2 * 100, sigTan * 100) * 1.05;
+    const cal = [[0, rf * 100], [maxSig, (rf + srTan * (maxSig / 100)) * 100]];
+    el.querySelector("#mk-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: cal, color: "var(--chart-2)", dash: true }],
+      xLabel: "volatilité annuelle σ_p (%)", yLabel: "rendement espéré μ_p (%)",
+      title: `Frontière de Markowitz (ρ = ${fr(rho)}, r_f = ${fr(rf * 100)} %)`
+    });
+    el.querySelector("#mk-out").innerHTML = `
+      <div><strong>Variance minimale (GMV)</strong> : ${fr(w1Gmv * 100, 1)} % actif 1, σ = ${fr(sigGmv * 100, 2)} %, μ = ${fr(muGmv * 100, 2)} %</div>
+      <div><strong>Portefeuille tangent</strong> : ${fr(w1Tan * 100, 1)} % actif 1, ${fr(w2Tan * 100, 1)} % actif 2</div>
+      <div>Ratio de Sharpe maximal : <strong>${fr(srTan, 2)}</strong> (σ = ${fr(sigTan * 100, 2)} %, μ = ${fr(muTan * 100, 2)} %)</div>
+      <div class="fp-muted">Plus ρ diminue, plus la frontière se creuse vers la gauche et plus le ratio de Sharpe du portefeuille tangent monte.</div>`;
+  }
+  ["mk-rho", "mk-rf"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Black-Litterman (vue relative et incertitude) ---------- */
+function labBlViews(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("bl-q", "Vue relative Q : actif 1 − actif 2 (%)", -4, 4, 0.25, 1.5)}
+        ${slider("bl-conf", "Incertitude de la vue σ_vue (%)", 0.5, 6, 0.25, 2.0)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="bl-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> poids optimal actif 1 selon l'incertitude · <span class="qt-key" style="background:var(--chart-2)"></span> poids d'équilibre marché (60 %)</div>
+      </div>
+      <div class="qt-lab-plot" id="bl-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const delta = 2.5, tau = 0.05;
+  const s11 = 0.16 * 0.16, s22 = 0.20 * 0.20, s12 = 0.5 * 0.16 * 0.20;
+  const wMkt = [0.6, 0.4];
+  const pi1 = delta * (s11 * wMkt[0] + s12 * wMkt[1]);
+  const pi2 = delta * (s12 * wMkt[0] + s22 * wMkt[1]);
+  const det = s11 * s22 - s12 * s12;
+  const invS = [[s22 / det, -s12 / det], [-s12 / det, s11 / det]];
+  function blStep(Q, sigView) {
+    // P = [1, -1]
+    const omega = sigView * sigView;
+    const tS11 = tau * s11, tS22 = tau * s22, tS12 = tau * s12;
+    const pTs = [tS11 - tS12, tS12 - tS22];
+    const denom = pTs[0] - pTs[1] + omega;
+    const gap = Q - (pi1 - pi2);
+    const mu1 = pi1 + (pTs[0] / denom) * gap;
+    const mu2 = pi2 + (pTs[1] / denom) * gap;
+    const w1 = (invS[0][0] * mu1 + invS[0][1] * mu2) / delta;
+    const w2 = (invS[1][0] * mu1 + invS[1][1] * mu2) / delta;
+    return { mu1, mu2, w1, w2 };
+  }
+  function update() {
+    const Q = get("bl-q") / 100, sigV = get("bl-conf") / 100;
+    el.querySelector("#bl-q-out").textContent = `${fr(get("bl-q"))} %`;
+    el.querySelector("#bl-conf-out").textContent = `${fr(get("bl-conf"))} %`;
+    const cur = blStep(Q, sigV);
+    const pts = [];
+    for (let sv = 0.5; sv <= 6.001; sv += 0.1) {
+      pts.push([sv, blStep(Q, sv / 100).w1 * 100]);
+    }
+    el.querySelector("#bl-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[0.5, 60], [6, 60]], color: "var(--chart-2)", dash: true }],
+      marker: get("bl-conf"),
+      xLabel: "incertitude de la vue σ_vue (%)", yLabel: "poids actif 1 (%)",
+      title: `Poids Black-Litterman de l'actif 1 selon l'incertitude de la vue (Q = ${fr(get("bl-q"))} %)`
+    });
+    el.querySelector("#bl-out").innerHTML = `
+      <div>Équilibre implicite Π : actif 1 = <strong>${fr(pi1 * 100, 2)} %</strong>, actif 2 = <strong>${fr(pi2 * 100, 2)} %</strong> (écart ${fr((pi1 - pi2) * 100, 2)} %)</div>
+      <div>Rendements a posteriori : actif 1 = <strong>${fr(cur.mu1 * 100, 2)} %</strong>, actif 2 = <strong>${fr(cur.mu2 * 100, 2)} %</strong></div>
+      <div>Poids optimaux BL : actif 1 = <strong>${fr(cur.w1 * 100, 1)} %</strong>, actif 2 = <strong>${fr(cur.w2 * 100, 1)} %</strong></div>
+      <div class="fp-muted">Quand l'incertitude augmente, le portefeuille revient en douceur vers les poids de marché (60 % / 40 %).</div>`;
+  }
+  ["bl-q", "bl-conf"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Courbe zéro-coupon et taux forward (Nelson-Siegel) ---------- */
+function labYieldCurve(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("yc-b0", "Niveau long terme β₀ (%)", 1.0, 6.0, 0.25, 4.0)}
+        ${slider("yc-b1", "Pente β₁ (% : < 0 courbe normale, > 0 inversée)", -3.0, 3.0, 0.25, -1.5)}
+        ${slider("yc-b2", "Courbure β₂ (% : bosse à moyen terme)", -3.0, 3.0, 0.25, 1.0)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="yc-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> taux spot z(T) · <span class="qt-key" style="background:var(--chart-2)"></span> taux forward instantané f(0, T)</div>
+      </div>
+      <div class="qt-lab-plot" id="yc-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const tau = 2.0;
+  function spot(t, b0, b1, b2) {
+    const x = t / tau;
+    const f1 = (1 - Math.exp(-x)) / x;
+    const f2 = f1 - Math.exp(-x);
+    return b0 + b1 * f1 + b2 * f2;
+  }
+  function fwd(t, b0, b1, b2) {
+    const x = t / tau;
+    return b0 + b1 * Math.exp(-x) + b2 * x * Math.exp(-x);
+  }
+  function update() {
+    const b0 = get("yc-b0"), b1 = get("yc-b1"), b2 = get("yc-b2");
+    el.querySelector("#yc-b0-out").textContent = `${fr(b0)} %`;
+    el.querySelector("#yc-b1-out").textContent = `${fr(b1)} %`;
+    el.querySelector("#yc-b2-out").textContent = `${fr(b2)} %`;
+    const ptsSpot = [], ptsFwd = [];
+    for (let t = 0.5; t <= 20.001; t += 0.25) {
+      ptsSpot.push([t, spot(t, b0, b1, b2)]);
+      ptsFwd.push([t, fwd(t, b0, b1, b2)]);
+    }
+    const z2 = spot(2, b0, b1, b2), z10 = spot(10, b0, b1, b2);
+    const f10 = fwd(10, b0, b1, b2);
+    const slope = z10 - z2;
+    el.querySelector("#yc-plot").innerHTML = curveSvg({
+      series: [{ pts: ptsSpot, color: "var(--chart-1)", width: 2.4 }, { pts: ptsFwd, color: "var(--chart-2)", dash: true }],
+      xLabel: "maturité T (années)", yLabel: "taux annuel (%)",
+      title: `Courbe spot z(T) et forward f(0, T) (τ = 2 ans)`
+    });
+    el.querySelector("#yc-out").innerHTML = `
+      <div>Spot 2 ans : <strong>${fr(z2)} %</strong> · Spot 10 ans : <strong>${fr(z10)} %</strong></div>
+      <div>Pente 10A − 2A : <strong>${slope >= 0 ? "+" : ""}${fr(slope)} %</strong> · Forward à 10 ans : <strong>${fr(f10)} %</strong></div>
+      <div class="fp-muted">${slope >= 0 ? "Courbe croissante : le taux forward passe au-dessus du taux spot." : "Courbe inversée : le taux forward passe sous le taux spot."}</div>`;
+  }
+  ["yc-b0", "yc-b1", "yc-b2"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Modèle de Vasicek (courbe zéro-coupon) ---------- */
+function labVasicekCurve(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("vs-r0", "Taux court initial r₀ (%)", 0.0, 8.0, 0.25, 2.0)}
+        ${slider("vs-th", "Moyenne de long terme θ (%)", 1.0, 7.0, 0.25, 4.5)}
+        ${slider("vs-ka", "Vitesse de rappel κ (an⁻¹)", 0.15, 1.5, 0.05, 0.4)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="vs-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> taux zéro-coupon R(0, T) · <span class="qt-key" style="background:var(--chart-2)"></span> asymptote long terme R∞</div>
+      </div>
+      <div class="qt-lab-plot" id="vs-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const sigma = 0.01;
+  function vasicekRate(T, r0, theta, kappa) {
+    const B = (1 - Math.exp(-kappa * T)) / kappa;
+    const rInf = theta - (sigma * sigma) / (2 * kappa * kappa);
+    const lnA = (B - T) * rInf - (sigma * sigma * B * B) / (4 * kappa);
+    return -(lnA - B * r0) / T;
+  }
+  function update() {
+    const r0 = get("vs-r0") / 100, th = get("vs-th") / 100, ka = get("vs-ka");
+    el.querySelector("#vs-r0-out").textContent = `${fr(r0 * 100)} %`;
+    el.querySelector("#vs-th-out").textContent = `${fr(th * 100)} %`;
+    el.querySelector("#vs-ka-out").textContent = `${fr(ka)}`;
+    const rInf = th - (sigma * sigma) / (2 * ka * ka);
+    const pts = [];
+    for (let t = 0.25; t <= 20.001; t += 0.25) {
+      pts.push([t, vasicekRate(t, r0, th, ka) * 100]);
+    }
+    const r10 = vasicekRate(10, r0, th, ka);
+    const halfLife = Math.log(2) / ka;
+    const convAdj = (sigma * sigma) / (2 * ka * ka);
+    el.querySelector("#vs-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[0.25, rInf * 100], [20, rInf * 100]], color: "var(--chart-2)", dash: true }],
+      xLabel: "maturité T (années)", yLabel: "taux zéro-coupon R(0, T) (%)",
+      title: `Courbe Vasicek (r₀ = ${fr(r0 * 100)} %, θ = ${fr(th * 100)} %, κ = ${fr(ka)}, σ = 1,00 %)`
+    });
+    el.querySelector("#vs-out").innerHTML = `
+      <div>Taux 10 ans : <strong>${fr(r10 * 100)} %</strong> · Asymptote R∞ : <strong>${fr(rInf * 100)} %</strong></div>
+      <div>Demi-vie ln(2)/κ : <strong>${fr(halfLife)} ans</strong> · Effet convexité σ²/(2κ²) : <strong>${fr(convAdj * 10000, 1)} pb</strong></div>
+      <div class="fp-muted">Plus κ est élevé, plus la courbe rejoint vite l'asymptote R∞ ; l'ajustement de convexité abaisse toujours R∞ sous θ.</div>`;
+  }
+  ["vs-r0", "vs-th", "vs-ka"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
