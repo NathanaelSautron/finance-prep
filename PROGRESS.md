@@ -17,7 +17,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | Topic | État |
 |---|---|
 | T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 43 formules, 9 figures |
-| T1, T3 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T3 Economics | **synthèses refaites**, branche `claude/project-thread-kr1m3r` : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T1, T4 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -47,6 +48,16 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T10 Portfolio Construction | 8–12 % | 2 | 8 | 2 | 4 | 547 | 56 |
 
 Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+
+### T3 Economics (25/12/2026)
+
+- **Fait** : 8 synthèses, une par reading, à la place des 15 anciennes, plus courtes. Les 6 flashcards, 2 calculs et 3 formules existants gardent leur identifiant et leur contenu ; ils ont seulement reçu un `group` (chapitre). Les QCM ne sont pas modifiés.
+- **Sources** : notes fournies par l'utilisateur, hors dépôt, utilisées pour le périmètre seulement. Exemples et chiffres originaux, données fictives ou simulées.
+- **verificateur-quant** : énoncés recalculés sans les réponses, aucun écart de calcul. Après réécriture, seconde relecture indépendante : aucune erreur de calcul, 4 remarques moyennes et une dizaine de mineures. Elles sont corrigées, sauf quelques proximités mineures (vocabulaire, chiffres attribués à la Banque mondiale) ; ces dernières retouches n'ont pas été relues par un tiers.
+- **Originalité** : premier passage, 2 reprises graves et plusieurs moyennes, réécrites. Second passage : une moyenne, réécrite ensuite.
+- **Écarts assumés avec les notes** : Cournot et Stackelberg présentés en quantités (la version en prix est signalée) ; cibles de la Fed et de la Banque du Japon à 2 % ; réserves obligatoires américaines à 0 % depuis mars 2020.
+- **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
+- **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
 
 ## État des modules
 
