@@ -103,6 +103,25 @@ Restent citées **de mémoire**, à confronter à l'original :
   - P. E. Kloeden et E. Platen, *Numerical Solution of Stochastic Differential Equations*, Springer, 1992 (ch. 9–10) ;
   - R. Cont et P. Tankov, *Financial Modelling with Jump Processes*, Chapman & Hall / CRC, 2004 (ch. 11–13).
 
+### 4.12 Module M9 Gestion des risques (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M9 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - A. J. McNeil, R. Frey et P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and Tools*, Princeton University Press, 2e éd., 2015 (ch. 2, 5, 7) ;
+  - P. Jorion, *Value at Risk: The New Benchmark for Managing Financial Risk*, McGraw-Hill, 3e éd., 2006 ;
+  - P. Artzner, F. Delbaen, J.-M. Eber et D. Heath, « Coherent Measures of Risk », *Mathematical Finance*, 9(3), 1999 ;
+  - P. F. Christoffersen, « Evaluating Interval Forecasts », *International Economic Review*, 39(4), 1998 (et P. H. Kupiec, *Journal of Derivatives*, 1995) ;
+  - J. Gregory, *The xVA Challenge: Counterparty Credit Risk, Funding, Collateral, and Capital*, Wiley, 4e éd., 2020 ;
+  - R. B. Nelsen, *An Introduction to Copulas*, Springer, 2e éd., 2006 (ch. 2, 4, 5).
+
+### 4.13 Module M10 Modélisation financière (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M10 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres (notamment Rees 2018) reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - J. Rosenbaum et J. Pearl, *Investment Banking: Valuation, LBOs, M&A, and IPOs*, Wiley, 3e éd., 2020 ;
+  - T. Koller, M. Goedhart et D. Wessels (McKinsey & Company), *Valuation: Measuring and Managing the Value of Companies*, Wiley, 7e éd., 2020 ;
+  - A. Damodaran, *Investment Valuation: Tools and Techniques for Determining the Value of Any Asset*, Wiley, 3e éd., 2012 ;
+  - M. Rees, *Principles of Financial Modelling: Model Design and Best Practices using Excel and VBA*, Wiley, 2018 ;
+  - S. Benninga, *Financial Modeling*, MIT Press, 4e éd., 2014.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

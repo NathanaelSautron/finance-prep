@@ -1,0 +1,1821 @@
+{
+  "id": "m10-modelisation",
+  "number": 10,
+  "shortCode": "M10",
+  "name": "Modélisation financière",
+  "level": "Intermédiaire",
+  "duration": "8 à 10 h",
+  "prerequisites": [],
+  "tracks": [
+    "gestion-actifs"
+  ],
+  "status": "publie",
+  "summary": "Trois états financiers liés, DCF, WACC, scénarios, sensibilités, LBO, bonnes pratiques Excel.",
+  "objective": "À la fin du module, tu sais lier mécaniquement compte de résultat, bilan et tableau de flux de trésorerie (équilibre exact), calculer FCFF et FCFE, estimer le WACC avec désendettement du bêta (Hamada), construire un DCF complet avec valeur terminale et pont EV → Equity, appliquer les multiples avec cohérence, modéliser un LBO (cash sweep, MoIC, TRI) et respecter les standards d'architecture Excel.",
+  "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en finance d'entreprise et modélisation financière ; toutes les entreprises et données chiffrées sont fictives, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
+  "why": {
+    "question": "Pourquoi un modèle financier qui ne lie pas les trois états comptables est-il dangereux ?",
+    "text": "Projeter un chiffre d'affaires et une marge d'EBITDA sur cinq lignes est facile — mais trompeur. Une croissance forte exige souvent des investissements lourds (CapEx) et gonfle le besoin en fonds de roulement (clients, stocks) : une entreprise rentable en compte de résultat peut parfaitement manquer de trésorerie.\n\nLier mécaniquement le **compte de résultat**, le **bilan** et le **tableau des flux de trésorerie** garantit la cohérence comptable (chaque euro de résultat, d'amortissement ou de dette se retrouve au bilan) et fonde rigoureusement le **DCF** et le **LBO**.\n\nCe module couvre toute la chaîne de modélisation d'entreprise, de l'équilibre comptable jusqu'aux bonnes pratiques d'audit Excel."
+  },
+  "cfaLink": {
+    "text": "Le CFA Level I (Financial Statement Analysis et Corporate Issuers) introduit la lecture des trois états financiers, le BFR, le WACC et les bases du DCF. Ce module formalise leur liaison mécanique en projection, le désendettement du bêta (Hamada), la sensibilité de la valeur terminale, la modélisation LBO et les règles d'ingénierie de modèles.",
+    "href": "../cfa/",
+    "label": "Revoir FSA & Corporate Issuers (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-trois-etats",
+      "title": "Architecture des trois états financiers liés",
+      "intuition": "Compte de résultat, bilan et tableau des flux de trésorerie sont trois vues d'une même réalité économique. Dès qu'une hypothèse change (croissance, marge, délai client), elle se propage mécaniquement d'un état à l'autre — et le bilan doit toujours équilibrer exactement : Actif = Passif + Capitaux propres.",
+      "statement": "Les trois états s'articulent autour de liens comptables exacts :\n\n1. **Compte de résultat** : $\\text{CA} \\to \\text{EBITDA} \\xrightarrow{-\\text{D\\&A}} \\text{EBIT} \\xrightarrow{-\\text{Intérêts}} \\text{EBT} \\xrightarrow{-\\text{Impôts}} \\text{Résultat net (RN)}$.\n2. **Tableau des flux de trésorerie** :\n   - Flux opérationnels : $\\text{CFO} = \\text{RN} + \\text{D\\&A} - \\Delta\\text{BFR}$ (où $\\text{BFR} = \\text{Clients} + \\text{Stocks} - \\text{Fournisseurs}$).\n   - Flux d'investissement : $\\text{CFI} = -\\text{CapEx}$ (hors cessions/acquisitions).\n   - Flux de financement : $\\text{CFF} = \\Delta\\text{Dette} - \\text{Dividendes} + \\Delta\\text{Capital}$.\n3. **Mise à jour du bilan** :\n   - $\\text{Trésorerie}_t = \\text{Trésorerie}_{t-1} + \\text{CFO}_t + \\text{CFI}_t + \\text{CFF}_t$.\n   - $\\text{Immobilisations nettes}_t = \\text{Immobilisations nettes}_{t-1} + \\text{CapEx}_t - \\text{D\\&A}_t$.\n   - $\\text{Capitaux propres}_t = \\text{Capitaux propres}_{t-1} + \\text{RN}_t - \\text{Dividendes}_t + \\Delta\\text{Capital}_t$.",
+      "assumptions": [
+        "Pas de cessions d'actifs ni d'éléments hors exploitation dans la forme simplifiée ci-dessus.",
+        "Contrôle d'intégrité indispensable à chaque période : Actif − (Passif + Capitaux propres) = 0."
+      ],
+      "proof": "Calculons la variation de l'Actif économique augmenté de la trésorerie ($\\text{Trésorerie} + \\text{BFR} + \\text{Immo nettes}$) : $\\Delta\\text{Trésorerie} + \\Delta\\text{BFR} + \\Delta\\text{Immo} = (\\text{RN} + \\text{D\\&A} - \\Delta\\text{BFR} - \\text{CapEx} + \\Delta\\text{Dette} - \\text{Div} + \\Delta\\text{Cap}) + \\Delta\\text{BFR} + (\\text{CapEx} - \\text{D\\&A}) = \\text{RN} - \\text{Div} + \\Delta\\text{Cap} + \\Delta\\text{Dette} = \\Delta\\text{CP} + \\Delta\\text{Dette}$. Les termes $\\text{D\\&A}$, $\\text{CapEx}$ et $\\Delta\\text{BFR}$ s'annulent identiquement : si le bilan équilibre en $t-1$, il équilibre nécessairement en $t$.",
+      "example": "Entreprise **fictive** : $\\text{EBITDA} = 50$ M€, $\\text{D\\&A} = 10$ M€, $\\text{EBIT} = 40$ M€, intérêts $= 5$ M€, impôt $25\\,\\%$, $\\text{CapEx} = 12$ M€, $\\Delta\\text{BFR} = +4$ M€ :\n- $\\text{EBT} = 35$ M€, $\\text{RN} = 35 \\times 0{,}75 = 26{,}25$ M€.\n- $\\text{CFO} = 26{,}25 + 10 - 4 = 32{,}25$ M€ ; $\\text{CFI} = -12$ M€ ; variation de trésorerie (sans dividende ni nouvelle dette) $= +20{,}25$ M€.",
+      "limits": "Un bilan qui équilibre via une ligne « bouchon » (*plug*) arbitraire masque les erreurs de modélisation : la trésorerie doit toujours provenir du tableau des flux, jamais d'une différence forcée. Les impôts différés, provisions et contrats de location (IFRS 16) ajoutent des lignes à relier explicitement.",
+      "check": {
+        "q": "Une entreprise voit son Besoin en Fonds de Roulement (BFR) augmenter de +10 M€ au cours de l'année (ex. hausse des créances clients). Quel est l'effet direct sur son flux de trésorerie opérationnel (CFO) ?",
+        "o": [
+          "Une augmentation de +10 M€ de trésorerie",
+          "Une diminution de −10 M€ de trésorerie (l'augmentation du BFR consomme du cash)",
+          "Aucun effet sur la trésorerie",
+          "Une augmentation de +10 M€ du résultat net"
+        ],
+        "a": 1,
+        "e": "Une hausse du BFR (plus de clients qui n'ont pas encore payé ou plus de stocks immobilisés) immobilise du cash : CFO = RN + D&A − ΔBFR baisse donc de 10 M€.",
+        "oe": [
+          "C'est une baisse du BFR (ΔBFR < 0) qui libère de la trésorerie, pas une hausse.",
+          "",
+          "Le BFR relie le résultat comptable (facturé) aux encaissements réels.",
+          "Le BFR n'affecte pas directement le résultat net comptable."
+        ]
+      }
+    },
+    {
+      "id": "s2-fcf-bfr",
+      "title": "Flux de trésorerie disponible (FCFF vs FCFE) et BFR",
+      "intuition": "Pour valoriser toute l'entreprise (actionnaires + créanciers), on utilise le cash généré *avant* tout paiement aux prêteurs (FCFF). Pour valoriser directement les seuls fonds propres, on utilise le cash restant *après* intérêts et mouvements de dette (FCFE). Confondre les deux ou les actualiser au mauvais taux est l'une des erreurs les plus graves en valorisation.",
+      "statement": "- **FCFF (*Free Cash Flow to the Firm*, disponible pour l'entreprise)** :\n$$\\text{FCFF} = \\text{EBIT}(1 - \\tau) + \\text{D\\&A} - \\text{CapEx} - \\Delta\\text{BFR}$$\n  où $\\text{NOPAT} = \\text{EBIT}(1 - \\tau)$. S'actualise au **WACC** pour donner la **Valeur d'Entreprise (EV)**.\n- **FCFE (*Free Cash Flow to Equity*, disponible pour les actionnaires)** :\n$$\\text{FCFE} = \\text{RN} + \\text{D\\&A} - \\text{CapEx} - \\Delta\\text{BFR} + \\Delta\\text{Dette} = \\text{FCFF} - \\text{Intérêts}(1 - \\tau) + \\Delta\\text{Dette}$$\n  S'actualise au **coût des fonds propres $k_e$** pour donner la **Valeur des Fonds Propres (Equity)**.\n- **Cycle de conversion de trésorerie (CCC)** :\n$$\\text{CCC} = \\text{DSO} + \\text{DIO} - \\text{DPO}$$\n  (jours clients $+$ jours stocks $-$ jours fournisseurs).",
+      "assumptions": [
+        "Cohérence stricte flux / taux d'actualisation : FCFF ↔ WACC ↔ EV ; FCFE ↔ k_e ↔ Equity.",
+        "ΔDette désigne la variation nette de la dette financière (émissions moins remboursements)."
+      ],
+      "proof": "Puisque $\\text{RN} = (\\text{EBIT} - \\text{Intérêts})(1 - \\tau) = \\text{EBIT}(1 - \\tau) - \\text{Intérêts}(1 - \\tau)$, en substituant $\\text{RN}$ dans $\\text{FCFE} = \\text{RN} + \\text{D\\&A} - \\text{CapEx} - \\Delta\\text{BFR} + \\Delta\\text{Dette}$, on retrouve exactement $\\text{FCFE} = \\text{FCFF} - \\text{Intérêts}(1 - \\tau) + \\Delta\\text{Dette}$ : le FCFE est le FCFF diminué de la charge nette d'intérêts après économie d'impôt et augmenté de l'endettement net nouveau.",
+      "example": "Sur l'entreprise **fictive** de l'étape 1 ($\\text{EBIT} = 40$ M€, $\\tau = 25\\,\\%$, $\\text{D\\&A} = 10$ M€, $\\text{CapEx} = 12$ M€, $\\Delta\\text{BFR} = +4$ M€, intérêts $= 5$ M€, $\\Delta\\text{Dette} = 0$) :\n- $\\text{NOPAT} = 40 \\times 0{,}75 = 30$ M€ $\\implies \\text{FCFF} = 30 + 10 - 12 - 4 = 24{,}00$ M€.\n- $\\text{FCFE} = 24{,}00 - 5(0{,}75) + 0 = 20{,}25$ M€ (identique à $\\text{RN} + \\text{D\\&A} - \\text{CapEx} - \\Delta\\text{BFR} = 26{,}25 + 10 - 12 - 4$).\n- Avec $\\text{DSO} = 55$ j, $\\text{DIO} = 40$ j, $\\text{DPO} = 50$ j : $\\text{CCC} = 55 + 40 - 50 = 45$ jours.",
+      "limits": "Le FCFE devient instable lorsque la structure financière change fortement (forts remboursements ou levées de dette) : en pratique, pour les entreprises industrielles et commerciales, on privilégie l'approche **FCFF + WACC** (sauf pour les banques et assureurs, où la dette fait partie du métier et où l'on valorise directement les fonds propres).",
+      "check": {
+        "q": "À quel taux d'actualisation doit-on actualiser les FCFF (Free Cash Flow to the Firm), et quelle valeur obtient-on ?",
+        "o": [
+          "Au coût des fonds propres k_e pour obtenir la Valeur d'Entreprise (EV)",
+          "Au WACC pour obtenir la Valeur d'Entreprise (EV)",
+          "Au WACC pour obtenir directement la valeur des fonds propres (Equity)",
+          "Au coût de la dette avant impôt k_d"
+        ],
+        "a": 1,
+        "e": "Les FCFF appartiennent conjointement aux créanciers et aux actionnaires : ils doivent être actualisés au coût moyen pondéré du capital (WACC) pour donner la Valeur d'Entreprise (EV).",
+        "oe": [
+          "Actualiser les FCFF à k_e mélange un flux total d'entreprise avec un taux réservé aux seuls actionnaires.",
+          "",
+          "Pour obtenir Equity depuis EV, il faut ensuite retrancher la dette nette (et minoritaires).",
+          "k_d ne rémunère que les créanciers, pas les actionnaires."
+        ]
+      }
+    },
+    {
+      "id": "s3-wacc-structure",
+      "title": "WACC, désendettement du bêta (Hamada) et bouclier fiscal",
+      "intuition": "Le WACC est le rendement minimal que doit générer l'entreprise sur ses actifs pour rémunérer à la fois ses actionnaires et ses créanciers. Comme les intérêts de la dette sont déductibles fiscalement, la dette coûte moins cher après impôt — mais plus une entreprise s'endette, plus le risque supporté par ses actionnaires (et donc son bêta) augmente.",
+      "statement": "- **Coût moyen pondéré du capital (WACC)** :\n$$\\text{WACC} = \\frac{E}{E + D}\\,k_e + \\frac{D}{E + D}\\,k_d(1 - \\tau)$$\n  où $E$ et $D$ sont les **valeurs de marché** (cibles) des fonds propres et de la dette financière, $k_e = r_f + \\beta_L \\cdot \\text{ERP}$ (MEDAF), $k_d$ le coût marginal de la dette avant impôt et $\\tau$ le taux d'impôt marginal.\n- **Formule de Hamada** (lien entre bêta endetté $\\beta_L$ et bêta désendetté / d'actif $\\beta_U$) :\n$$\\beta_L = \\beta_U\\!\\left[1 + (1 - \\tau)\\frac{D}{E}\\right] \\iff \\beta_U = \\frac{\\beta_L}{1 + (1 - \\tau)\\frac{D}{E}}$$\n  Permet d'estimer le bêta d'une société non cotée à partir de comparables cotés ayant des leviers différents : on **désendette** les bêtas des comparables, on prend la médiane de $\\beta_U$, puis on **réendette** au levier cible $D/E$.",
+      "assumptions": [
+        "Pondérations du WACC en valeurs de marché cibles (jamais en valeurs comptables du bilan).",
+        "Formule de Hamada : bêta de la dette supposé nul (β_D = 0) et bouclier fiscal certain (dette fixe ou risque du bouclier identique à celui de la dette)."
+      ],
+      "proof": "Sous l'hypothèse de Modigliani-Miller avec impôt et dette sans risque ($\\beta_D = 0$), la valeur totale des actifs endettés vaut $V_L = V_U + \\tau D = E + D$, d'où $V_U = E + (1 - \\tau)D$. Comme le risque systématique total de l'entreprise est porté uniquement par les capitaux propres ($\\beta_D = 0$, et le bouclier fiscal $\\tau D$ a un bêta nul), la conservation du bêta impose $\\beta_U V_U = \\beta_L E \\implies \\beta_L = \\beta_U \\frac{E + (1 - \\tau)D}{E} = \\beta_U\\big[1 + (1 - \\tau)\\frac{D}{E}\\big]$.",
+      "example": "Entreprise **fictive** : $\\beta_U = 0{,}90$, levier cible $D/E = 0{,}50$ (soit $2/3$ fonds propres, $1/3$ dette), $\\tau = 25\\,\\%$, $r_f = 3{,}0\\,\\%$, $\\text{ERP} = 5{,}5\\,\\%$, $k_d = 5{,}0\\,\\%$ :\n- Bêta réendetté : $\\beta_L = 0{,}90 \\times [1 + 0{,}75 \\times 0{,}50] = 1{,}2375$.\n- $k_e = 3{,}0\\,\\% + 1{,}2375 \\times 5{,}5\\,\\% = 9{,}81\\,\\%$ ; $k_d(1 - \\tau) = 5{,}0\\,\\% \\times 0{,}75 = 3{,}75\\,\\%$.\n- $\\text{WACC} = \\frac{2}{3}(9{,}806\\,\\%) + \\frac{1}{3}(3{,}750\\,\\%) = 7{,}79\\,\\%$.",
+      "limits": "Si le levier financier varie fortement dans le temps (ex. LBO en désendettement rapide), le WACC constant est inadapté : il vaut mieux utiliser la méthode **APV (*Adjusted Present Value*)**, qui actualise les FCFF au coût du capital désendetté $k_u$ et ajoute séparément la valeur actuelle des boucliers fiscaux. En outre, lorsque la dette est risquée ($\\beta_D > 0$), la formule de Hamada surestime légèrement $\\beta_L$.",
+      "check": {
+        "q": "Pour calculer les pondérations E/(E+D) et D/(E+D) du WACC d'une entreprise cotée, quelles valeurs doit-on utiliser ?",
+        "o": [
+          "Les valeurs comptables (book values) figurant au dernier bilan",
+          "Les valeurs de marché (ou la structure financière cible en valeur de marché)",
+          "Toujours 50 % fonds propres et 50 % dette",
+          "Uniquement le nominal de la dette et le capital social"
+        ],
+        "a": 1,
+        "e": "Le WACC représente le coût d'opportunité actuel des investisseurs : il doit être pondéré par les valeurs de marché (capitalisation boursière et valeur de marché de la dette), jamais par les valeurs comptables historiques.",
+        "oe": [
+          "Les capitaux propres comptables reflètent l'historique et sous-estiment souvent massivement la capitalisation boursière.",
+          "",
+          "La pondération dépend de la structure financière propre à l'entreprise.",
+          "Le capital social n'est qu'une petite fraction de la valeur économique des fonds propres."
+        ]
+      }
+    },
+    {
+      "id": "s4-dcf-valeur-terminale",
+      "title": "Valorisation DCF, valeur terminale et pont EV → Equity",
+      "intuition": "Une entreprise ne s'arrête pas au bout de 5 ans : le DCF actualise les flux explicites des premières années, puis résume tout le futur au-delà de l'horizon par une **valeur terminale** — qui pèse souvent 65 % à 80 % de la valeur totale. Enfin, pour passer de la valeur d'entreprise au prix par action, on retranche la dette nette.",
+      "statement": "- **Valeur d'Entreprise (EV)** (convention fin d'année sur $N$ années explicites) :\n$$\\text{EV} = \\sum_{t=1}^N \\frac{\\text{FCFF}_t}{(1 + \\text{WACC})^t} + \\frac{\\text{TV}_N}{(1 + \\text{WACC})^N}$$\n  (en convention **mi-année**, lorsque les flux tombent régulièrement dans l'année, on multiplie les flux actualisés par $(1 + \\text{WACC})^{0{,}5}$).\n- **Deux méthodes pour la valeur terminale $\\text{TV}_N$** :\n  1. **Croissance perpétuelle (Gordon-Shapiro)** : $\\text{TV}_N = \\frac{\\text{FCFF}_N(1 + g)}{\\text{WACC} - g}$ (impose $g < \\text{WACC}$ et cohérence économique : $g$ inférieur ou proche de la croissance nominale du PIB à long terme, avec taux de réinvestissement $= g / \\text{ROIC}$).\n  2. **Multiple de sortie** : $\\text{TV}_N = \\text{EBITDA}_N \\times m_{\\text{sortie}}$ (recoupement marché, mais suppose un multiple futur stable).\n- **Pont EV → Valeur des Fonds Propres (Equity)** :\n$$\\text{Equity} = \\text{EV} - \\text{Dette financière} + \\text{Trésorerie} - \\text{Minoritaires} - \\text{Actions préférentielles}$$",
+      "assumptions": [
+        "Croissance perpétuelle g strictement inférieure au WACC et soutenable à l'infini (typiquement 1,5 % à 3 % en devise développée).",
+        "Flux normatif en année N (CapEx ≈ D&A ou cohérent avec g/ROIC) avant d'appliquer Gordon-Shapiro."
+      ],
+      "proof": "Si les flux croissent au taux constant $g < \\text{WACC}$ à partir de l'année $N$, $\\text{FCFF}_{N+k} = \\text{FCFF}_N(1 + g)^k$. Leur valeur en date $N$ est la somme de la série géométrique convergente $\\sum_{k=1}^\\infty \\text{FCFF}_N\\left(\\frac{1+g}{1+\\text{WACC}}\\right)^k = \\text{FCFF}_N \\frac{(1+g)/(1+\\text{WACC})}{1 - (1+g)/(1+\\text{WACC})} = \\frac{\\text{FCFF}_N(1+g)}{\\text{WACC} - g}$.",
+      "example": "Entreprise **fictive** : $\\text{FCFF}_0 = 100$ M€, croissance $6\\,\\%$/an sur $5$ ans ($\\text{FCFF}_5 = 133{,}82$ M€), $\\text{WACC} = 9{,}0\\,\\%$, $g = 2{,}0\\,\\%$, dette $350$ M€, trésorerie $50$ M€ (dette nette $300$ M€), $50$ M d'actions :\n- Valeur actuelle des $5$ flux explicites : $460{,}20$ M€.\n- Valeur terminale : $\\text{TV}_5 = 100 \\times 1{,}06^5 \\times 1{,}02/(0{,}09 - 0{,}02) = 1\\,949{,}99$ M€ ; actualisée à $t=0$ : $1\\,267{,}36$ M€ (**$73{,}4\\,\\%$ de l'EV**).\n- $\\text{EV} = 1\\,727{,}56$ M€ $\\implies \\text{Equity} = 1\\,727{,}56 - 300 = 1\\,427{,}56$ M€ $\\implies$ **$28{,}55$ € par action** (en mi-année, $\\text{EV} = 1\\,803{,}62$ M€).",
+      "limits": "Un écart d'à peine $0{,}5$ point sur le WACC ou sur $g$ peut déplacer la valeur par action de $10\\,\\%$ à $20\\,\\%$. Il faut toujours vérifier le **multiple de sortie implicite** d'une valeur terminale Gordon-Shapiro (et réciproquement le $g$ implicite d'un multiple de sortie).",
+      "check": {
+        "q": "Une entreprise a une Valeur d'Entreprise (EV) de 1 500 M€, une dette financière de 400 M€ et une trésorerie de 100 M€ (sans minoritaires). Quelle est la valeur de ses fonds propres (Equity) ?",
+        "o": [
+          "1 000 M€",
+          "1 200 M€",
+          "1 800 M€",
+          "2 000 M€"
+        ],
+        "a": 1,
+        "e": "Equity = EV − Dette + Trésorerie = 1 500 − 400 + 100 = 1 200 M€ (la dette nette vaut 400 − 100 = 300 M€).",
+        "oe": [
+          "1 000 M€ soustrait la trésorerie au lieu de l'ajouter.",
+          "",
+          "1 800 M€ ajoute la dette nette au lieu de la retrancher.",
+          "2 000 M€ additionne EV, dette et trésorerie."
+        ]
+      }
+    },
+    {
+      "id": "s5-multiples-comparables",
+      "title": "Valorisation par multiples et cohérence fondamentale",
+      "intuition": "Valoriser par comparables consiste à appliquer à son entreprise les multiples (EV/EBITDA, P/E) observés sur des sociétés cotées semblables. La règle d'or absolue est la **cohérence numérateur/dénominateur** : un flux avant intérêts (EBITDA, EBIT, CA) se rapporte toujours à la Valeur d'Entreprise ; un flux après intérêts (Résultat net) aux seuls Fonds Propres.",
+      "statement": "- **Règle d'homogénéité** :\n  - Multiples d'entreprise : $\\text{EV/CA}$, $\\text{EV/EBITDA}$, $\\text{EV/EBIT}$ (indépendants de la structure financière au premier ordre).\n  - Multiples de capitaux propres : $\\text{P/E}$ (cours / BPA), $\\text{P/BV}$ (cours / actif net comptable) — influencés par le levier financier.\n- **Lien fondamental avec le DCF** (en régime stationnaire de croissance $g$) :\n$$\\frac{P_0}{E_1} = \\frac{\\text{Taux de distribution}}{k_e - g}, \\qquad \\frac{\\text{EV}_0}{\\text{EBIT}_1} = \\frac{(1 - \\tau)(1 - g/\\text{ROIC})}{\\text{WACC} - g}$$\n  Un multiple élevé se justifie fondamentalement par une **croissance $g$ forte**, un **ROIC élevé** ou un **risque (WACC / $k_e$) faible**.",
+      "assumptions": [
+        "Comparables issus du même secteur, avec profils de croissance, marge et risque comparables.",
+        "Normalisation des agrégats (retrait des éléments non récurrents, cohérence comptable IFRS 16 / stocks / stock-options)."
+      ],
+      "proof": "Pour $\\text{EV}_0 / \\text{EBIT}_1$, en régime stationnaire $\\text{FCFF}_1 = \\text{NOPAT}_1 (1 - \\text{taux de réinvestissement}) = \\text{EBIT}_1(1 - \\tau)(1 - g/\\text{ROIC})$ puisque la croissance du NOPAT vérifie $g = \\text{ROIC} \\times \\text{taux de réinvestissement}$. En insérant dans la formule de Gordon-Shapiro $\\text{EV}_0 = \\text{FCFF}_1 / (\\text{WACC} - g)$ et en divisant par $\\text{EBIT}_1$, on obtient directement le multiple fondamental.",
+      "example": "- **P/E forward fondamental** : taux de distribution $50\\,\\%$, $k_e = 10\\,\\%$, $g = 4\\,\\%$ $\\implies \\text{P/E} = 0{,}50 / (0{,}10 - 0{,}04) = 8{,}33\\times$.\n- **EV/EBIT forward fondamental** : $\\tau = 25\\,\\%$, $g = 3\\,\\%$, $\\text{ROIC} = 15\\,\\%$, $\\text{WACC} = 9\\,\\%$ $\\implies \\text{EV/EBIT} = 0{,}75 \\times (1 - 3/15) / (0{,}09 - 0{,}03) = 10{,}00\\times$.",
+      "limits": "L'EV/EBITDA ignore l'intensité capitalistique (CapEx) et la fiscalité : comparer deux entreprises par EV/EBITDA alors que l'une réinvestit $20\\,\\%$ de son CA en CapEx et l'autre $3\\,\\%$ induit en erreur (préférer $\\text{EV}/(\\text{EBITDA} - \\text{CapEx})$ ou $\\text{EV/EBIT}$). De plus, en bulle sectorielle, tous les comparables peuvent être simultanément surévalués.",
+      "check": {
+        "q": "Lequel de ces ratios viole la règle de cohérence numérateur / dénominateur en valorisation par multiples ?",
+        "o": [
+          "EV / EBITDA",
+          "EV / EBIT",
+          "EV / Résultat net",
+          "Capitalisation boursière / Résultat net (P/E)"
+        ],
+        "a": 2,
+        "e": "EV représente la valeur pour les actionnaires ET les créanciers, alors que le Résultat net appartient uniquement aux actionnaires (après paiement des intérêts) : EV / Résultat net est donc incohérent.",
+        "oe": [
+          "Cohérent : EV et EBITDA sont tous deux avant rémunération de la dette.",
+          "Cohérent : EV et EBIT sont tous deux au niveau de l'entreprise entière.",
+          "",
+          "Cohérent : capitalisation boursière et résultat net concernent tous deux les seuls actionnaires."
+        ]
+      }
+    },
+    {
+      "id": "s6-sensibilites-scenarios",
+      "title": "Analyses de sensibilité, scénarios et Monte-Carlo d'entreprise",
+      "intuition": "Un DCF ne produit jamais « la » vraie valeur d'une entreprise, mais une fourchette conditionnelle à des hypothèses incertaines. Tester la sensibilité du résultat au WACC, à $g$, aux marges et à la croissance révèle quels paramètres pilotent réellement la valorisation.",
+      "statement": "Trois outils complémentaires encadrent l'incertitude d'un modèle financier :\n\n1. **Table de sensibilité (1D ou 2D)** : fait varier un ou deux paramètres (ex. $\\text{WACC} \\times g$ ou marge EBITDA $\\times$ multiple de sortie) *toutes choses égales par ailleurs* pour mesurer l'élasticité locale.\n2. **Analyse de scénarios (*Bear / Base / Bull*)** : modifie **conjointement** un ensemble cohérent d'hypothèses corrélées (ex. récession = baisse de croissance + compression de marge + hausse du WACC + allongement du BFR).\n3. **Diagramme tornado & Monte-Carlo** : le tornado classe les hypothèses de la plus influente à la moins influente ; Monte-Carlo attribue une loi de probabilité aux variables clés (avec corrélations) pour obtenir toute la distribution de la valeur par action.",
+      "assumptions": [
+        "Tables 2D : hypothèse ceteris paribus (ne capture pas les corrélations entre variables).",
+        "Monte-Carlo d'entreprise : nécessite des corrélations réalistes (ex. croissance et marge souvent positivement corrélées)."
+      ],
+      "proof": "Dans un DCF, la sensibilité locale de la valeur terminale $\\text{TV} = \\text{FCFF}_{N+1}/(\\text{WACC} - g)$ vaut $\\frac{\\partial \\ln \\text{TV}}{\\partial \\text{WACC}} = -\\frac{1}{\\text{WACC} - g}$ et $\\frac{\\partial \\ln \\text{TV}}{\\partial g} = +\\frac{1}{\\text{WACC} - g}$ (à $\\text{FCFF}_{N+1}$ fixé). Pour $\\text{WACC} - g = 7\\,\\%$, une variation de $1$ point ($0{,}01$) sur le WACC ou sur $g$ déplace déjà la valeur terminale d'environ $14\\,\\%$ (d'où la forte convexité visible dans les tables $\\text{WACC} \\times g$).",
+      "example": "Sur le DCF **fictif** de l'étape 4 (valeur centrale $28{,}55$ € pour $\\text{WACC} = 9\\,\\%, g = 2{,}0\\,\\%$), la table de sensibilité $3\\times 3$ pour $\\text{WACC} \\in \\{8, 9, 10\\}\\,\\%$ et $g \\in \\{1{,}5 ; 2{,}0 ; 2{,}5\\}\\,\\%$ donne :\n- $\\text{WACC} = 8\\,\\%$ : $31{,}90$ € / $34{,}42$ € / $37{,}40$ €.\n- $\\text{WACC} = 9\\,\\%$ : $26{,}75$ € / **$28{,}55$ €** / $30{,}63$ €.\n- $\\text{WACC} = 10\\,\\%$ : $22{,}81$ € / $24{,}15$ € / $25{,}67$ €.\nLa fourchette va de $22{,}81$ € à $37{,}40$ € pour seulement $\\pm 1$ pt de WACC et $\\pm 0{,}5$ pt de $g$.",
+      "limits": "Multiplier les scénarios sans cohérence économique (ex. associer croissance $+15\\,\\%$ et CapEx nuls) ou injecter des lois arbitraires dans un Monte-Carlo crée une illusion de précision (*garbage in, garbage out*).",
+      "check": {
+        "q": "Quelle différence principale oppose une table de sensibilité 2D (ex. WACC × g) à une analyse de scénarios (Bear / Base / Bull) ?",
+        "o": [
+          "La table de sensibilité fait varier 1 ou 2 variables isolément (toutes choses égales par ailleurs), tandis que les scénarios font évoluer conjointement plusieurs variables cohérentes",
+          "Les scénarios ne modifient jamais le WACC",
+          "La table de sensibilité utilise toujours 10 000 simulations de Monte-Carlo",
+          "Les scénarios donnent toujours une valeur plus élevée que la table"
+        ],
+        "a": 0,
+        "e": "Une table 2D isole l'effet de deux paramètres ; un scénario (ex. récession) regroupe un ensemble cohérent de chocs simultanés (croissance, marges, BFR, taux).",
+        "oe": [
+          "",
+          "Un scénario macroéconomique inclut généralement un ajustement cohérent du coût du capital.",
+          "Une table de sensibilité 2D est déterministe (ex. 3×3 ou 5×5 cases).",
+          "Le scénario Bear donne au contraire une valeur plus basse."
+        ]
+      }
+    },
+    {
+      "id": "s7-lbo-rendements",
+      "title": "Modélisation LBO : levier, cash sweep, MoIC et TRI",
+      "intuition": "Dans un *Leveraged Buyout* (LBO), un fonds achète une entreprise en finançant une large part du prix par de la dette portée par la cible elle-même. Les flux de trésorerie générés par la cible remboursent progressivement cette dette (*cash sweep*), si bien qu'à la sortie les fonds propres captent toute la hausse de valeur d'entreprise plus le désendettement.",
+      "statement": "- **Mécanique LBO sur horizon $T$** :\n  - Entrée : $\\text{EV}_0 = m_{\\text{entrée}} \\times \\text{EBITDA}_0$, financée par Dette $D_0$ et Fonds Propres $E_0 = \\text{EV}_0 - D_0$.\n  - Pendant la détention : chaque année, la trésorerie disponible après intérêts, impôts, CapEx et $\\Delta\\text{BFR}$ rembourse la dette (*cash sweep*) : $D_t = \\max(D_{t-1} - \\text{FCF}_{\\text{sweep}, t}, 0)$.\n  - Sortie : $\\text{EV}_T = m_{\\text{sortie}} \\times \\text{EBITDA}_T$, Fonds propres de sortie $E_T = \\text{EV}_T - D_T + \\text{Cash}_T$ (si la dette est intégralement remboursée avant $T$, l'excédent s'accumule en trésorerie et s'ajoute aux fonds propres de sortie).\n- **Indicateurs de performance** (sans flux intermédiaires aux actionnaires) :\n$$\\text{MoIC} = \\frac{E_T}{E_0}, \\qquad \\text{TRI} = \\left(\\frac{E_T}{E_0}\\right)^{1/T} - 1$$\n- **Décomposition de la création de valeur** $E_T - E_0$ en trois moteurs :\n$$E_T - E_0 = \\underbrace{(\\text{EBITDA}_T - \\text{EBITDA}_0)\\,m_{\\text{entrée}}}_{\\text{Croissance EBITDA}} + \\underbrace{\\text{EBITDA}_T\\,(m_{\\text{sortie}} - m_{\\text{entrée}})}_{\\text{Variation de multiple}} + \\underbrace{(D_0 - D_T)}_{\\text{Désendettement}}$$",
+      "assumptions": [
+        "Cible générant des flux stables et prévisibles (faible CapEx de maintenance, forte conversion EBITDA → FCF) pour supporter le service de la dette.",
+        "Formule simplifiée du TRI valable sans dividendes ni recapitalisations intermédiaires."
+      ],
+      "proof": "Développons la somme des trois termes de création de valeur : $(\\text{EBITDA}_T - \\text{EBITDA}_0)m_{\\text{entrée}} + \\text{EBITDA}_T(m_{\\text{sortie}} - m_{\\text{entrée}}) + (D_0 - D_T) = \\text{EBITDA}_T m_{\\text{sortie}} - \\text{EBITDA}_0 m_{\\text{entrée}} + D_0 - D_T = (\\text{EV}_T - D_T) - (\\text{EV}_0 - D_0) = E_T - E_0$. L'identité est donc algébriquement exacte.",
+      "example": "LBO **fictif** sur $5$ ans : $\\text{EBITDA}_0 = 100$ M€, entrée $8{,}0\\times$ ($\\text{EV}_0 = 800$ M€), dette $4{,}5\\times = 450$ M€ à $6\\,\\%$, fonds propres $E_0 = 350$ M€, croissance EBITDA $6\\,\\%$/an ($\\text{EBITDA}_5 = 133{,}82$ M€), $\\text{D\\&A} = 15$ M€, $\\text{CapEx} = 20$ M€, $\\Delta\\text{BFR} = 5$ M€/an, impôt $25\\,\\%$, sortie $8{,}5\\times$ :\n- Après 5 ans de *cash sweep*, la dette tombe de $450$ M€ à $189{,}20$ M€ ; $\\text{EV}_5 = 1\\,137{,}49$ M€ $\\implies E_5 = 948{,}29$ M€.\n- $\\text{MoIC} = 2{,}71\\times$, $\\text{TRI} = 22{,}06\\,\\%$. Création totale $+598{,}29$ M€ : EBITDA $+270{,}58$ M€ ($45{,}2\\,\\%$), multiple $+66{,}91$ M€ ($11{,}2\\,\\%$), désendettement $+260{,}80$ M€ ($43{,}6\\,\\%$).",
+      "limits": "Le levier financier est symétrique : si l'EBITDA stagne ou si le multiple de sortie se contracte de $8\\times$ à $6\\times$, le TRI s'effondre et la cible peut violer ses *covenants* bancaires (Dette nette / EBITDA maximal, couverture des intérêts EBITDA / Intérêts minimale).",
+      "check": {
+        "q": "Un fonds investit 200 M€ de fonds propres dans un LBO et récupère 500 M€ exactement 5 ans plus tard (sans flux intermédiaires). Quels sont son MoIC et son TRI approximatif ?",
+        "o": [
+          "MoIC = 2,50× et TRI ≈ 20,1 %",
+          "MoIC = 2,50× et TRI ≈ 30,0 %",
+          "MoIC = 1,50× et TRI ≈ 10,0 %",
+          "MoIC = 5,00× et TRI ≈ 25,0 %"
+        ],
+        "a": 0,
+        "e": "MoIC = 500 / 200 = 2,50×, et TRI = (2,50)^(1/5) − 1 = 20,11 %.",
+        "oe": [
+          "",
+          "30,0 % correspondrait à (500 − 200) / (200 × 5) sans capitalisation composée (erreur linéaire).",
+          "1,50× soustrait 1 au MoIC (c'est le gain net multiple, pas le MoIC).",
+          "5,00× correspondrait à 1 000 M€ de sortie."
+        ]
+      }
+    },
+    {
+      "id": "s8-bonnes-pratiques-excel",
+      "title": "Architecture, audit et bonnes pratiques de modélisation (FAST / Excel)",
+      "intuition": "Un modèle financier juste dans ses équations mais illisible, truffé de constantes cachées ou impossible à auditer est un risque opérationnel majeur. Les standards professionnels (ex. FAST : *Flexible, Appropriate, Structured, Transparent*) imposent une discipline simple qui divise drastiquement les erreurs.",
+      "statement": "Les règles d'ingénierie d'un modèle financier professionnel :\n\n1. **Séparation stricte** : onglets ou blocs distincts pour les **Hypothèses (Inputs)**, les **Calculs** et les **Sorties / Synthèse (Outputs)**.\n2. **Code couleur standard** : **bleu** = saisie en dur (*input*), **noir** = formule sur la même feuille, **vert** = lien vers une autre feuille.\n3. **Zéro constante cachée** dans les formules : ne jamais écrire `=B12*0,25`, mais référencer la cellule du taux d'impôt.\n4. **Cohérence des colonnes et formules simples** : mêmes années dans les mêmes colonnes sur tous les onglets ; une seule formule copiée sur toute la ligne ; découper les formules complexes en lignes intermédiaires lisibles.\n5. **Contrôles d'intégrité automatiques** : ligne de contrôle en haut de chaque onglet (équilibre du bilan `Actif − Passif = 0`, trésorerie positive, respect des *covenants*).\n6. **Gestion des références circulaires** : calculer les intérêts sur la moyenne `(Dette_début + Dette_fin)/2` crée une boucle circulaire (`Intérêts → RN → Cash → Dette_fin → Intérêts`). En pratique : soit calculer sur la **dette d'ouverture** (sans circularité), soit intégrer un **interrupteur de circularité** (*circuit breaker* `=SI(Circ=1; moyenne; ouverture)`).",
+      "assumptions": [
+        "Règles applicables dans tout tableur (Excel, Google Sheets) comme en Python structuré.",
+        "Un interrupteur de circularité est indispensable si le calcul itératif d'Excel est activé, afin de réinitialiser le modèle en cas d'erreur #DIV/0! ou #VALEUR!."
+      ],
+      "proof": "Pourquoi une référence circulaire non protégée est-elle dangereuse ? Si une seule cellule de la boucle produit temporairement une erreur (`#DIV/0!`), le calcul itératif propage l'erreur dans toute la boucle et la **verrouille** même après correction de la cause initiale. Un interrupteur mettant temporairement la boucle sur le solde d'ouverture rompt la circularité et permet au tableur de converger à nouveau proprement.",
+      "example": "Dans le modèle LBO de l'étape 7, calculer les intérêts sur la **dette d'ouverture** ($D_{t-1} \\times 6\\,\\%$) évite toute circularité tout en restant légèrement conservateur (puisque la dette baisse en cours d'année). Sur Excel, une feuille `Checks` agrège `=MAX(ABS(Bilan_Diff))` et affiche `OK` uniquement si tous les écarts sont $< 10^{-6}$.",
+      "limits": "Respecter le formatage ne dispense pas de tester les cas limites (croissance nulle, marge négative, dette nulle) ni de faire relire le modèle par une personne indépendante : la plupart des erreurs graves en entreprise viennent de signes inversés sur $\\Delta\\text{BFR}$, de liens cassés ou d'unités incohérentes (k€ vs M€).",
+      "check": {
+        "q": "Quelle boucle crée typiquement une référence circulaire dans un modèle financier à trois états avec balayage de trésorerie (cash sweep) ?",
+        "o": [
+          "Chiffre d'affaires → Marge brute → EBITDA",
+          "Intérêts calculés sur la dette moyenne → Résultat net → Cash disponible → Remboursement de dette → Dette de clôture → Intérêts",
+          "CapEx → Immobilisations nettes → Total Actif",
+          "DSO → Créances clients → BFR"
+        ],
+        "a": 1,
+        "e": "Dès que les intérêts dépendent de la dette de fin de période (via la moyenne), ils dépendent du cash sweep qui dépend lui-même des intérêts : d'où le recours au solde d'ouverture ou à un interrupteur de circularité.",
+        "oe": [
+          "C'est un calcul purement descendant sans boucle.",
+          "",
+          "Aucun retour de Total Actif vers CapEx.",
+          "Calcul direct sans rétroaction."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-dcf-sensitivity",
+      "type": "dcf-sensitivity",
+      "title": "Sensibilité DCF : WACC, croissance terminale g et valeur terminale",
+      "description": "Fais varier le WACC, la croissance terminale g et la croissance explicite sur 5 ans d'une entreprise fictive (FCFF₀ = 100 M€, dette nette 300 M€, 50 M d'actions) pour observer la sensibilité de la valeur par action et le poids de la valeur terminale dans l'EV.",
+      "dataNote": "Modèle DCF théorique calculé sur une entreprise entièrement fictive.",
+      "takeaway": "La valeur terminale pèse typiquement 65 % à 80 % de la valeur d'entreprise : une variation de 1 point de WACC ou de 0,5 point de g déplace fortement le prix par action."
+    },
+    {
+      "id": "lab-lbo-returns",
+      "type": "lbo-returns",
+      "title": "Modèle LBO 5 ans : levier, multiple de sortie et TRI",
+      "description": "Fais varier le levier initial (Dette/EBITDA), le multiple de sortie et la croissance de l'EBITDA d'une cible fictive (EBITDA₀ = 100 M€, entrée 8,0×, dette à 6 %) pour observer l'effet de levier sur le MoIC et le TRI.",
+      "dataNote": "Simulation LBO 5 ans avec cash sweep sur une entreprise entièrement fictive.",
+      "takeaway": "L'effet de levier amplifie le TRI lorsque l'entreprise croît et se désendette, mais pénalise durement les fonds propres en cas de contraction du multiple de sortie."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-three-statements-fcf",
+      "title": "Trois états financiers liés sur 3 ans et contrôle du bilan",
+      "context": "Projette sur 3 ans une entreprise fictive (CA₀ = 200 M€, croissance +8 %/an, EBITDA 25 %, D&A 5 %, CapEx 6 %, BFR 15 % du CA, dette fixe 100 M€ à 5 %, impôt 25 %, bilan initial équilibré à 200 M€) : calcule RN, CFO, FCFF, trésorerie et vérifie Actif − (Dette + CP) = 0 chaque année.",
+      "dataNote": "Comptes sociaux entièrement fictifs projetés sur 3 ans.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\n# État initial t = 0 (en M€) : Actif = 20 + 30 + 150 = 200 ; Passif = 100 + 100 = 200\nca, cash, bfr, immo, dette, cp = 200.0, 20.0, 30.0, 150.0, 100.0, 100.0\n\nfcffs, diffs = [], []\nfor yr in range(1, 4):\n    ca = ca * 1.08\n    ebitda = 0.25 * ca\n    da = 0.05 * ca\n    ebit = ebitda - da\n    intr = 0.05 * dette\n    rn = ___        # TODO : (ebit - intr) * (1 - 0.25)\n    capex = 0.06 * ca\n    bfr_new = 0.15 * ca\n    dbfr = bfr_new - bfr\n    cfo = ___       # TODO : rn + da - dbfr\n    cfi = -capex\n    fcff = ___      # TODO : ebit * (1 - 0.25) + da - capex - dbfr\n    fcffs.append(fcff)\n    cash += cfo + cfi\n    immo += capex - da\n    bfr = bfr_new\n    cp += rn\n    diffs.append((cash + bfr + immo) - (dette + cp))\n\nmax_diff = float(np.max(np.abs(diffs)))\nprint(f'An 3 : CA={ca:.2f}, Cash={cash:.2f}, FCFFs={np.round(fcffs, 2)}, écart bilan max={max_diff:.2e}')\n",
+      "solution": "import numpy as np\n\n# État initial t = 0 (en M€) : Actif = 20 + 30 + 150 = 200 ; Passif = 100 + 100 = 200\nca, cash, bfr, immo, dette, cp = 200.0, 20.0, 30.0, 150.0, 100.0, 100.0\n\nfcffs, diffs = [], []\nfor yr in range(1, 4):\n    ca = ca * 1.08\n    ebitda = 0.25 * ca\n    da = 0.05 * ca\n    ebit = ebitda - da\n    intr = 0.05 * dette\n    rn = (ebit - intr) * (1.0 - 0.25)\n    capex = 0.06 * ca\n    bfr_new = 0.15 * ca\n    dbfr = bfr_new - bfr\n    cfo = rn + da - dbfr\n    cfi = -capex\n    fcff = ebit * (1.0 - 0.25) + da - capex - dbfr\n    fcffs.append(fcff)\n    cash += cfo + cfi\n    immo += capex - da\n    bfr = bfr_new\n    cp += rn\n    diffs.append((cash + bfr + immo) - (dette + cp))\n\nmax_diff = float(np.max(np.abs(diffs)))\nprint(f'An 3 : CA={ca:.2f}, Cash={cash:.2f}, FCFFs={np.round(fcffs, 2)}, écart bilan max={max_diff:.2e}')\n",
+      "tests": "assert abs(ca - 251.9424) < 1e-3\nassert abs(cash - 99.1332) < 1e-2\nassert np.allclose(fcffs, [27.84, 30.07, 32.47], atol=0.02)\nassert max_diff < 1e-12\n",
+      "hints": [
+        "CFO = RN + D&A − ΔBFR ; FCFF = EBIT × (1 − τ) + D&A − CapEx − ΔBFR.",
+        "L'écart entre Total Actif (cash + bfr + immo) et Total Passif (dette + cp) doit être nul à la précision machine."
+      ],
+      "explain": "Le modèle projette un chiffre d'affaires de $251{,}94$ M€ en année 3, une trésorerie de $99{,}13$ M€ et des FCFF croissants ($27{,}84$, $30{,}07$, $32{,}47$ M€), tout en vérifiant l'équilibre comptable $\\text{Actif} = \\text{Passif} + \\text{CP}$ à la précision machine ($< 10^{-12}$) sans aucune ligne bouchon."
+    },
+    {
+      "id": "py2-dcf-wacc-bridge",
+      "title": "WACC (Hamada), DCF 5 ans et table de sensibilité",
+      "context": "1) Calcule le bêta réendetté (Hamada), k_e et le WACC d'une entreprise fictive (β_U = 0,90, D/E = 0,50, τ = 25 %, r_f = 3 %, ERP = 5,5 %, k_d = 5 %). 2) Valorise par DCF 5 ans (FCFF₀ = 100 M€, +6 %/an, WACC = 9 %, g = 2 %, dette nette 300 M€, 50 M actions) et construis la grille de sensibilité 3×3 (WACC ∈ {8, 9, 10} %, g ∈ {1,5 ; 2,0 ; 2,5} %).",
+      "dataNote": "Hypothèses financières et flux entièrement fictifs.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\n# 1) Hamada & WACC\nbeta_u, de, tau, rf, erp, kd = 0.90, 0.50, 0.25, 0.03, 0.055, 0.05\nbeta_l = ___  # TODO : Hamada\nke = rf + beta_l * erp\nwacc = ___    # TODO : pondérations E/(E+D) et D/(E+D)\n\n# 2) DCF 5 ans et grille 3x3\nfcfs = np.array([100.0 * (1.06 ** t) for t in range(1, 6)])\nnet_debt, shares = 300.0, 50.0\n\ndef price_per_share(w, g):\n    pv_exp = float(np.sum(fcfs / (1.0 + w) ** np.arange(1, 6)))\n    tv = ___   # TODO : Gordon-Shapiro\n    ev = pv_exp + tv / (1.0 + w) ** 5\n    return (ev - net_debt) / shares\n\np_base = price_per_share(0.09, 0.02)\ngrid = np.array([[price_per_share(w, g) for g in [0.015, 0.020, 0.025]] for w in [0.08, 0.09, 0.10]])\nprint(f'beta_L={beta_l:.4f}, WACC={wacc*100:.2f} % | DCF base = {p_base:.2f} EUR')\nprint('Grille 3x3 (WACC x g) :\\n', np.round(grid, 2))\n",
+      "solution": "import numpy as np\n\n# 1) Hamada & WACC\nbeta_u, de, tau, rf, erp, kd = 0.90, 0.50, 0.25, 0.03, 0.055, 0.05\nbeta_l = beta_u * (1.0 + (1.0 - tau) * de)\nke = rf + beta_l * erp\nwe, wd = 1.0 / (1.0 + de), de / (1.0 + de)\nwacc = we * ke + wd * kd * (1.0 - tau)\n\n# 2) DCF 5 ans et grille 3x3\nfcfs = np.array([100.0 * (1.06 ** t) for t in range(1, 6)])\nnet_debt, shares = 300.0, 50.0\n\ndef price_per_share(w, g):\n    pv_exp = float(np.sum(fcfs / (1.0 + w) ** np.arange(1, 6)))\n    tv = fcfs[-1] * (1.0 + g) / (w - g)\n    ev = pv_exp + tv / (1.0 + w) ** 5\n    return float((ev - net_debt) / shares)\n\np_base = price_per_share(0.09, 0.02)\ngrid = np.array([[price_per_share(w, g) for g in [0.015, 0.020, 0.025]] for w in [0.08, 0.09, 0.10]])\nprint(f'beta_L={beta_l:.4f}, WACC={wacc*100:.2f} % | DCF base = {p_base:.2f} EUR')\nprint('Grille 3x3 (WACC x g) :\\n', np.round(grid, 2))\n",
+      "tests": "assert abs(beta_l - 1.2375) < 1e-4\nassert abs(wacc * 100 - 7.7875) < 0.01\nassert abs(p_base - 28.55) < 0.02\nassert abs(grid[0, 2] - 37.40) < 0.02 and abs(grid[2, 0] - 22.81) < 0.02\n",
+      "hints": [
+        "Hamada : beta_l = beta_u * (1 + (1 - tau) * de), et we = 1/(1 + de), wd = de/(1 + de).",
+        "Gordon-Shapiro : tv = fcfs[-1] * (1 + g) / (w - g)."
+      ],
+      "explain": "Hamada donne $\\beta_L = 1{,}2375$ et un WACC de $7{,}79\\,\\%$. Sur le cas DCF central ($9\\,\\%$ / $2\\,\\%$), la valeur par action vaut $28{,}55$ €, et la grille $3\\times 3$ s'étire de $22{,}81$ € ($10\\,\\%$ / $1{,}5\\,\\%$) à $37{,}40$ € ($8\\,\\%$ / $2{,}5\\,\\%$)."
+    },
+    {
+      "id": "py3-lbo-tri-moic",
+      "title": "Modèle LBO 5 ans : cash sweep, MoIC, TRI et décomposition",
+      "context": "Modélise sur 5 ans un LBO fictif (EBITDA₀ = 100 M€, entrée 8,0×, levier 4,5× à 6 %, croissance EBITDA +6 %/an, D&A 15 M€, CapEx 20 M€, ΔBFR 5 M€/an, impôt 25 %, cash sweep intégral, sortie 8,5×) : calcule la dette finale, le MoIC, le TRI et décompose la création de valeur en trois leviers.",
+      "dataNote": "Transaction LBO entièrement fictive sur 5 ans.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\neb0, m_in, m_out, lev, r_d, g_eb = 100.0, 8.0, 8.5, 4.5, 0.06, 0.06\nda, capex, dbfr, tax = 15.0, 20.0, 5.0, 0.25\n\nev0 = eb0 * m_in\ndebt0 = eb0 * lev\neq0 = ev0 - debt0\n\ndebt, eb = debt0, eb0\nfor t in range(1, 6):\n    eb = eb * (1.0 + g_eb)\n    intr = debt * r_d\n    ebt = eb - da - intr\n    taxes = max(ebt, 0.0) * tax\n    fcf_sweep = ___  # TODO : (eb - da - intr - taxes) + da - capex - dbfr\n    debt = max(debt - max(fcf_sweep, 0.0), 0.0)\n\nev5 = eb * m_out\neq5 = ev5 - debt\nmoic = ___  # TODO\nirr = ___   # TODO : moic**(1/5) - 1\n\nval_ebitda = (eb - eb0) * m_in\nval_mult = eb * (m_out - m_in)\nval_delev = debt0 - debt\n\nprint(f'EQ0={eq0:.0f}, Debt5={debt:.2f}, EQ5={eq5:.2f} | MoIC={moic:.2f}x, TRI={irr*100:.2f} %')\nprint(f'Création={eq5-eq0:.2f} : EBITDA={val_ebitda:.2f}, Multiple={val_mult:.2f}, Désendettement={val_delev:.2f}')\n",
+      "solution": "import numpy as np\n\neb0, m_in, m_out, lev, r_d, g_eb = 100.0, 8.0, 8.5, 4.5, 0.06, 0.06\nda, capex, dbfr, tax = 15.0, 20.0, 5.0, 0.25\n\nev0 = eb0 * m_in\ndebt0 = eb0 * lev\neq0 = ev0 - debt0\n\ndebt, eb = debt0, eb0\nfor t in range(1, 6):\n    eb = eb * (1.0 + g_eb)\n    intr = debt * r_d\n    ebt = eb - da - intr\n    taxes = max(ebt, 0.0) * tax\n    fcf_sweep = (eb - da - intr - taxes) + da - capex - dbfr\n    debt = max(debt - max(fcf_sweep, 0.0), 0.0)\n\nev5 = eb * m_out\neq5 = ev5 - debt\nmoic = eq5 / eq0\nirr = moic ** (1.0 / 5.0) - 1.0\n\nval_ebitda = (eb - eb0) * m_in\nval_mult = eb * (m_out - m_in)\nval_delev = debt0 - debt\n\nprint(f'EQ0={eq0:.0f}, Debt5={debt:.2f}, EQ5={eq5:.2f} | MoIC={moic:.2f}x, TRI={irr*100:.2f} %')\nprint(f'Création={eq5-eq0:.2f} : EBITDA={val_ebitda:.2f}, Multiple={val_mult:.2f}, Désendettement={val_delev:.2f}')\n",
+      "tests": "assert abs(debt - 189.20) < 0.05\nassert abs(eq5 - 948.29) < 0.05\nassert abs(moic - 2.71) < 0.01\nassert abs(irr * 100 - 22.06) < 0.05\nassert abs((val_ebitda + val_mult + val_delev) - (eq5 - eq0)) < 1e-9\n",
+      "hints": [
+        "fcf_sweep = RN + D&A − CapEx − ΔBFR = (eb - da - intr - taxes) + da - capex - dbfr.",
+        "moic = eq5 / eq0 et irr = moic**(1/5) - 1."
+      ],
+      "explain": "Le *cash sweep* rembourse $260{,}80$ M€ de dette sur 5 ans (dette ramenée de $450$ à $189{,}20$ M€), portant les fonds propres de $350$ à $948{,}29$ M€ ($\\text{MoIC} = 2{,}71\\times$, $\\text{TRI} = 22{,}06\\,\\%$). Les trois moteurs de valeur (croissance EBITDA $270{,}58$, expansion de multiple $66{,}91$, désendettement $260{,}80$) somment exactement à $+598{,}29$ M€."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m10-calc1",
+      "category": "Flux de trésorerie",
+      "title": "Calcul de CFO, FCFF et FCFE",
+      "prompt": "Une entreprise fictive affiche EBITDA = 50 M€, D&A = 10 M€, intérêts = 5 M€, impôt 25 %, CapEx = 12 M€, ΔBFR = +4 M€ et ΔDette = 0. Calcule RN, CFO, FCFF et FCFE.",
+      "inputs": [
+        {
+          "label": "Compte de résultat",
+          "value": "EBITDA = 50, D&A = 10, Intérêts = 5, τ = 25 %"
+        },
+        {
+          "label": "Investissement & BFR",
+          "value": "CapEx = 12, ΔBFR = +4, ΔDette = 0"
+        }
+      ],
+      "steps": [
+        {
+          "title": "EBIT, NOPAT et Résultat net",
+          "detail": "EBIT = 40, EBT = 35.",
+          "latex": "\\text{NOPAT} = 40(0{,}75) = 30{,}0\\text{ M EUR},\\quad \\text{RN} = 35(0{,}75) = 26{,}25\\text{ M EUR}"
+        },
+        {
+          "title": "CFO, FCFF et FCFE",
+          "detail": "CFO = RN + D&A − ΔBFR ; FCFF = NOPAT + D&A − CapEx − ΔBFR ; FCFE = FCFF − Int(1 − τ).",
+          "latex": "\\text{CFO} = 32{,}25,\\quad \\text{FCFF} = 24{,}00\\text{ M EUR},\\quad \\text{FCFE} = 24{,}00 - 3{,}75 = 20{,}25\\text{ M EUR}"
+        }
+      ],
+      "answer": "RN = 26,25 M€ ; CFO = 32,25 M€ ; FCFF = 24,00 M€ ; FCFE = 20,25 M€.",
+      "trap": "Oublier de retrancher ΔBFR (une hausse du BFR consomme du cash) ou soustraire les intérêts avant impôt dans le passage FCFF → FCFE."
+    },
+    {
+      "id": "quant-m10-calc2",
+      "category": "WACC",
+      "title": "Réendettement du bêta (Hamada) et calcul du WACC",
+      "prompt": "Une cible fictive a un bêta désendetté β_U = 0,90, un levier cible D/E = 0,50, τ = 25 %, r_f = 3,0 %, ERP = 5,5 % et k_d = 5,0 %. Calcule β_L, k_e, k_d(1 − τ) et le WACC.",
+      "inputs": [
+        {
+          "label": "Structure & fiscalité",
+          "value": "β_U = 0,90, D/E = 0,50 (E = 2/3, D = 1/3), τ = 25 %"
+        },
+        {
+          "label": "Marché",
+          "value": "r_f = 3,0 %, ERP = 5,5 %, k_d = 5,0 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Bêta réendetté et coût des fonds propres",
+          "detail": "Formule de Hamada puis MEDAF.",
+          "latex": "\\beta_L = 0{,}90(1 + 0{,}75 \\times 0{,}50) = 1{,}2375,\\quad k_e = 3{,}0\\,\\% + 1{,}2375(5{,}5\\,\\%) = 9{,}81\\,\\%"
+        },
+        {
+          "title": "Coût de la dette après impôt et WACC",
+          "detail": "Pondération 2/3 fonds propres et 1/3 dette.",
+          "latex": "k_d(1 - \\tau) = 3{,}75\\,\\%,\\quad \\text{WACC} = \\frac{2}{3}(9{,}806\\,\\%) + \\frac{1}{3}(3{,}750\\,\\%) = 7{,}79\\,\\%"
+        }
+      ],
+      "answer": "β_L = 1,2375 ; k_e = 9,81 % ; k_d(1 − τ) = 3,75 % ; WACC = 7,79 %.",
+      "trap": "Confondre le ratio D/E = 0,50 avec la pondération D/(D+E) = 1/3 (33,3 %, pas 50 % !)."
+    },
+    {
+      "id": "quant-m10-calc3",
+      "category": "DCF",
+      "title": "Valeur terminale, EV et valeur par action",
+      "prompt": "Dans un DCF 5 ans fictif (WACC = 9 %, g = 2 %), la valeur actuelle des 5 FCFF explicites vaut 460,20 M€ et FCFF₅ = 100 × 1,06⁵ ≈ 133,82 M€ (calculs sans arrondi intermédiaire). La dette financière est de 350 M€, la trésorerie de 50 M€ (50 M d'actions). Calcule TV₅, sa valeur actuelle, EV, Equity et la valeur par action.",
+      "inputs": [
+        {
+          "label": "DCF",
+          "value": "PV_exp = 460,20 M€, FCFF₅ = 133,82 M€, WACC = 9 %, g = 2 %"
+        },
+        {
+          "label": "Pont EV → Equity",
+          "value": "Dette = 350 M€, Cash = 50 M€, 50 M d'actions"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Valeur terminale (Gordon-Shapiro) et actualisation",
+          "detail": "TV₅ = FCFF₅(1 + g)/(WACC − g), puis actualisation sur 5 ans.",
+          "latex": "\\text{TV}_5 = \\frac{133{,}82(1{,}02)}{0{,}07} = 1\\,949{,}99\\text{ M EUR},\\quad \\text{PV}_{\\text{TV}} = \\frac{1\\,949{,}99}{1{,}09^5} = 1\\,267{,}36\\text{ M EUR}"
+        },
+        {
+          "title": "EV, Equity et prix par action",
+          "detail": "Retrait de la dette nette (300 M€) et division par 50 M d'actions.",
+          "latex": "\\text{EV} = 1\\,727{,}56\\text{ M EUR},\\quad \\text{Equity} = 1\\,427{,}56\\text{ M EUR},\\quad P = 28{,}55\\text{ EUR/action}"
+        }
+      ],
+      "answer": "TV₅ = 1 950 M€ ; PV_TV = 1 267,36 M€ (73,4 % de l'EV) ; EV = 1 727,56 M€ ; Equity = 1 427,56 M€ ; 28,55 €/action.",
+      "trap": "Oublier d'actualiser TV₅ de l'année 5 à aujourd'hui, ou utiliser (1 + WACC)^6 au lieu de (1 + WACC)^5."
+    },
+    {
+      "id": "quant-m10-calc4",
+      "category": "Multiples",
+      "title": "Multiples fondamentaux (P/E et EV/EBIT)",
+      "prompt": "Calcule (1) le P/E forward fondamental pour un taux de distribution de 50 %, k_e = 10 %, g = 4 % ; (2) le multiple EV/EBIT forward fondamental pour τ = 25 %, g = 3 %, ROIC = 15 %, WACC = 9 %.",
+      "inputs": [
+        {
+          "label": "P/E",
+          "value": "Payout = 50 %, k_e = 10 %, g = 4 %"
+        },
+        {
+          "label": "EV/EBIT",
+          "value": "τ = 25 %, g = 3 %, ROIC = 15 %, WACC = 9 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "P/E forward",
+          "detail": "Payout / (k_e − g).",
+          "latex": "\\frac{P_0}{E_1} = \\frac{0{,}50}{0{,}10 - 0{,}04} = 8{,}33\\times"
+        },
+        {
+          "title": "EV/EBIT forward",
+          "detail": "Taux de réinvestissement = g / ROIC = 20 %, donc (1 − τ)(1 − 0,20)/(WACC − g).",
+          "latex": "\\frac{\\text{EV}_0}{\\text{EBIT}_1} = \\frac{0{,}75 \\times 0{,}80}{0{,}09 - 0{,}03} = 10{,}00\\times"
+        }
+      ],
+      "answer": "P/E forward = 8,33× ; EV/EBIT forward = 10,00×.",
+      "trap": "Oublier que la croissance g nécessite un réinvestissement g/ROIC : une croissance avec ROIC = WACC ne crée aucune valeur."
+    },
+    {
+      "id": "quant-m10-calc5",
+      "category": "BFR",
+      "title": "Cycle de conversion de trésorerie (CCC) et impact cash",
+      "prompt": "Une entreprise fictive réalise 365 M€ de CA annuel (coût des ventes = 70 % du CA) avec DSO = 55 jours, DIO = 40 jours et DPO = 50 jours. Calcule le CCC, puis le cash libéré si elle réduit son DSO de 55 à 45 jours.",
+      "inputs": [
+        {
+          "label": "Activité",
+          "value": "CA = 365 M€ (1 M€/jour), DSO = 55 j, DIO = 40 j, DPO = 50 j"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Cycle de conversion de trésorerie",
+          "detail": "CCC = DSO + DIO − DPO.",
+          "latex": "\\text{CCC} = 55 + 40 - 50 = 45\\text{ jours}"
+        },
+        {
+          "title": "Cash libéré par −10 jours de DSO",
+          "detail": "Réduction des créances clients = 10 jours × (CA / 365).",
+          "latex": "\\Delta\\text{Cash} = 10 \\times \\frac{365}{365} = +10{,}0\\text{ M EUR}"
+        }
+      ],
+      "answer": "CCC = 45 jours ; réduire le DSO de 10 jours libère +10,0 M€ de trésorerie immédiate.",
+      "trap": "Additionner DPO au lieu de le retrancher (les délais fournisseurs financent le BFR et réduisent le CCC)."
+    },
+    {
+      "id": "quant-m10-calc6",
+      "category": "LBO",
+      "title": "MoIC, TRI et décomposition de valeur d'un LBO 5 ans",
+      "prompt": "Un LBO fictif entre à 8,0× sur EBITDA₀ = 100 M€ (dette 450 M€, fonds propres 350 M€) et sort 5 ans plus tard à 8,5× sur EBITDA₅ = 100 × 1,06⁵ ≈ 133,82 M€ (calculs sans arrondi intermédiaire) avec une dette résiduelle de 189,20 M€. Calcule EV₅, E₅, MoIC, TRI et les trois leviers de création de valeur.",
+      "inputs": [
+        {
+          "label": "Entrée",
+          "value": "EV₀ = 800 M€, D₀ = 450 M€, E₀ = 350 M€ (m = 8,0×)"
+        },
+        {
+          "label": "Sortie (T = 5)",
+          "value": "EBITDA₅ = 133,82 M€, m = 8,5×, D₅ = 189,20 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Fonds propres de sortie, MoIC et TRI",
+          "detail": "EV₅ = 133,82 × 8,5 = 1 137,49 M€, E₅ = EV₅ − D₅.",
+          "latex": "E_5 = 948{,}29\\text{ M EUR},\\quad \\text{MoIC} = \\frac{948{,}29}{350} = 2{,}71\\times,\\quad \\text{TRI} = 2{,}71^{1/5} - 1 = 22{,}06\\,\\%"
+        },
+        {
+          "title": "Décomposition des +598,29 M€ créés",
+          "detail": "EBITDA (33,82 × 8,0) + Multiple (133,82 × 0,5) + Désendettement (450 − 189,20).",
+          "latex": "270{,}58\\ (45{,}2\\,\\%) + 66{,}91\\ (11{,}2\\,\\%) + 260{,}80\\ (43{,}6\\,\\%) = 598{,}29\\text{ M EUR}"
+        }
+      ],
+      "answer": "E₅ = 948,29 M€ ; MoIC = 2,71× ; TRI = 22,06 % (45,2 % EBITDA, 11,2 % multiple, 43,6 % désendettement).",
+      "trap": "Multiplier l'expansion de multiple par EBITDA₀ au lieu d'EBITDA₅ (ou oublier que le terme croisé appartient à l'un des deux blocs)."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-cfo",
+      "name": "Flux opérationnel (CFO) et lien bilan",
+      "tag": "Trois états",
+      "summary": "Passage du résultat net au flux de trésorerie opérationnel.",
+      "latex": "\\text{CFO} = \\text{RN} + \\text{D\\&A} - \\Delta\\text{BFR}, \\qquad \\text{BFR} = \\text{Clients} + \\text{Stocks} - \\text{Fournisseurs}",
+      "vars": [
+        {
+          "sym": "\\text{D\\&A}",
+          "desc": "Dotations aux amortissements (charge non décaissée)"
+        },
+        {
+          "sym": "\\Delta\\text{BFR}",
+          "desc": "Variation du besoin en fonds de roulement (> 0 consomme du cash)"
+        }
+      ],
+      "assumptions": [
+        "Hors variations de provisions et éléments non cash spécifiques."
+      ],
+      "example": {
+        "given": "RN = 26,25 M€, D&A = 10 M€, ΔBFR = +4 M€.",
+        "calcLatex": "\\text{CFO} = 26{,}25 + 10 - 4",
+        "result": "CFO = 32,25 M€"
+      },
+      "pitfall": "Inverser le signe de ΔBFR : une hausse du BFR réduit le cash, une baisse libère du cash.",
+      "qcmIds": [
+        "quant-m10-q01",
+        "quant-m10-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-fcff",
+      "name": "Free Cash Flow to the Firm (FCFF)",
+      "tag": "Flux disponibles",
+      "summary": "Flux disponible pour tous les pourvoyeurs de fonds (avant service de la dette).",
+      "latex": "\\text{FCFF} = \\text{EBIT}(1 - \\tau) + \\text{D\\&A} - \\text{CapEx} - \\Delta\\text{BFR}",
+      "vars": [
+        {
+          "sym": "\\text{EBIT}(1 - \\tau)",
+          "desc": "NOPAT (résultat opérationnel net d'impôt théorique)"
+        },
+        {
+          "sym": "\\text{CapEx}",
+          "desc": "Investissements en immobilisations"
+        }
+      ],
+      "assumptions": [
+        "Cohérent avec l'actualisation au WACC pour obtenir la Valeur d'Entreprise (EV)."
+      ],
+      "example": {
+        "given": "EBIT = 40 M€, τ = 25 %, D&A = 10, CapEx = 12, ΔBFR = +4.",
+        "calcLatex": "\\text{FCFF} = 30 + 10 - 12 - 4",
+        "result": "FCFF = 24,00 M€"
+      },
+      "pitfall": "Appliquer l'impôt sur l'EBT (après intérêts) au lieu de l'EBIT lors du calcul du FCFF.",
+      "qcmIds": [
+        "quant-m10-q03",
+        "quant-m10-q04"
+      ]
+    },
+    {
+      "id": "quant-fm-fcfe",
+      "name": "Free Cash Flow to Equity (FCFE)",
+      "tag": "Flux disponibles",
+      "summary": "Flux disponible pour les seuls actionnaires après intérêts nets et variation de dette.",
+      "latex": "\\text{FCFE} = \\text{FCFF} - \\text{Intérêts}(1 - \\tau) + \\Delta\\text{Dette}",
+      "vars": [
+        {
+          "sym": "\\text{Intérêts}(1 - \\tau)",
+          "desc": "Charge d'intérêts nette de l'économie d'impôt"
+        },
+        {
+          "sym": "\\Delta\\text{Dette}",
+          "desc": "Émissions nettes de dette financière"
+        }
+      ],
+      "assumptions": [
+        "S'actualise au coût des fonds propres k_e pour obtenir Equity."
+      ],
+      "example": {
+        "given": "FCFF = 24,00 M€, Intérêts = 5 M€, τ = 25 %, ΔDette = 0.",
+        "calcLatex": "\\text{FCFE} = 24{,}00 - 5(0{,}75) + 0",
+        "result": "FCFE = 20,25 M€"
+      },
+      "pitfall": "Oublier l'économie d'impôt (1 − τ) sur les intérêts en passant du FCFF au FCFE.",
+      "qcmIds": [
+        "quant-m10-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-ccc",
+      "name": "Cycle de conversion de trésorerie (CCC)",
+      "tag": "BFR",
+      "summary": "Nombre de jours pendant lesquels le cash reste immobilisé dans l'exploitation.",
+      "latex": "\\text{CCC} = \\text{DSO} + \\text{DIO} - \\text{DPO}",
+      "vars": [
+        {
+          "sym": "\\text{DSO}, \\text{DIO}",
+          "desc": "Jours de créances clients et jours de stocks"
+        },
+        {
+          "sym": "\\text{DPO}",
+          "desc": "Jours de dettes fournisseurs"
+        }
+      ],
+      "assumptions": [
+        "DSO rapporté au CA (TTC ou HT cohérent), DIO et DPO rapportés aux achats / COGS."
+      ],
+      "example": {
+        "given": "DSO = 55 j, DIO = 40 j, DPO = 50 j.",
+        "calcLatex": "\\text{CCC} = 55 + 40 - 50",
+        "result": "45 jours"
+      },
+      "pitfall": "Un CCC négatif (ex. grande distribution) signifie que les fournisseurs financent la croissance.",
+      "qcmIds": [
+        "quant-m10-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-wacc",
+      "name": "Coût moyen pondéré du capital (WACC)",
+      "tag": "Coût du capital",
+      "summary": "Taux d'actualisation des FCFF pondéré en valeurs de marché.",
+      "latex": "\\text{WACC} = \\frac{E}{E + D}\\,k_e + \\frac{D}{E + D}\\,k_d(1 - \\tau)",
+      "vars": [
+        {
+          "sym": "E, D",
+          "desc": "Valeurs de marché cibles des fonds propres et de la dette"
+        },
+        {
+          "sym": "k_e, k_d",
+          "desc": "Coût des fonds propres et coût de la dette avant impôt"
+        }
+      ],
+      "assumptions": [
+        "Structure financière cible relativement stable ; bouclier fiscal utilisé."
+      ],
+      "example": {
+        "given": "E/(E+D) = 2/3, k_e = 9,806 %, D/(E+D) = 1/3, k_d = 5 %, τ = 25 %.",
+        "calcLatex": "\\text{WACC} = \\frac{2}{3}(9{,}806\\,\\%) + \\frac{1}{3}(3{,}750\\,\\%)",
+        "result": "WACC = 7,79 %"
+      },
+      "pitfall": "Utiliser les valeurs comptables du bilan ou oublier (1 − τ) sur k_d.",
+      "qcmIds": [
+        "quant-m10-q07",
+        "quant-m10-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-hamada",
+      "name": "Formule de Hamada (désendettement / réendettement)",
+      "tag": "Coût du capital",
+      "summary": "Ajustement du bêta des fonds propres selon le levier financier D/E.",
+      "latex": "\\beta_L = \\beta_U\\!\\left[1 + (1 - \\tau)\\frac{D}{E}\\right]",
+      "vars": [
+        {
+          "sym": "\\beta_U",
+          "desc": "Bêta désendetté (risque purement opérationnel / d'actif)"
+        },
+        {
+          "sym": "\\beta_L",
+          "desc": "Bêta endetté des fonds propres"
+        }
+      ],
+      "assumptions": [
+        "Dette sans risque (β_D = 0) et bouclier fiscal constant."
+      ],
+      "example": {
+        "given": "β_U = 0,90, D/E = 0,50, τ = 25 %.",
+        "calcLatex": "\\beta_L = 0{,}90(1 + 0{,}75 \\times 0{,}50)",
+        "result": "β_L = 1,2375"
+      },
+      "pitfall": "Confondre le ratio D/E avec la part de dette D/(D + E).",
+      "qcmIds": [
+        "quant-m10-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-dcf-tv",
+      "name": "Valorisation DCF et valeur terminale (Gordon-Shapiro)",
+      "tag": "DCF",
+      "summary": "Actualisation des flux explicites et de la rente perpétuelle croissante.",
+      "latex": "\\text{EV} = \\sum_{t=1}^N \\frac{\\text{FCFF}_t}{(1 + \\text{WACC})^t} + \\frac{\\text{TV}_N}{(1 + \\text{WACC})^N}, \\qquad \\text{TV}_N = \\frac{\\text{FCFF}_N(1 + g)}{\\text{WACC} - g}",
+      "vars": [
+        {
+          "sym": "\\text{TV}_N",
+          "desc": "Valeur terminale à la fin de l'année N"
+        },
+        {
+          "sym": "g",
+          "desc": "Taux de croissance perpétuelle (g < WACC)"
+        }
+      ],
+      "assumptions": [
+        "g < WACC et soutenable à long terme ; flux normatif en année N."
+      ],
+      "example": {
+        "given": "PV_exp = 460,20 M€, FCFF_5 = 133,82 M€, WACC = 9 %, g = 2 %.",
+        "calcLatex": "\\text{TV}_5 = 1\\,949{,}99\\text{ M EUR},\\quad \\text{EV} = 460{,}20 + 1\\,267{,}36",
+        "result": "EV = 1 727,56 M€ (TV = 73,4 % de l'EV)"
+      },
+      "pitfall": "Actualiser TV_N sur N + 1 années au lieu de N, ou choisir g supérieur à la croissance du PIB nominal.",
+      "qcmIds": [
+        "quant-m10-q10",
+        "quant-m10-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-ev-bridge",
+      "name": "Pont Valeur d'Entreprise → Valeur des Fonds Propres",
+      "tag": "DCF",
+      "summary": "Passage de la valeur opérationnelle totale à la valeur revenant aux actionnaires ordinaires.",
+      "latex": "\\text{Equity} = \\text{EV} - \\text{Dette financière} + \\text{Trésorerie} - \\text{Minoritaires} - \\text{Préférentielles}",
+      "vars": [
+        {
+          "sym": "\\text{EV}",
+          "desc": "Valeur d'Entreprise (Enterprise Value)"
+        },
+        {
+          "sym": "\\text{Dette} - \\text{Trésorerie}",
+          "desc": "Dette financière nette"
+        }
+      ],
+      "assumptions": [
+        "Trésorerie excédentaire disponible ; éléments assimilés à de la dette (retraites non financées, IFRS 16) traités de façon cohérente."
+      ],
+      "example": {
+        "given": "EV = 1 727,56 M€, Dette = 350 M€, Cash = 50 M€, 50 M d'actions.",
+        "calcLatex": "\\text{Equity} = 1\\,727{,}56 - 300 = 1\\,427{,}56\\text{ M EUR}",
+        "result": "28,55 € par action"
+      },
+      "pitfall": "Retrancher la trésorerie au lieu de l'ajouter (le cash appartient aux actionnaires et réduit la dette nette).",
+      "qcmIds": [
+        "quant-m10-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-midyear",
+      "name": "Convention d'actualisation mi-année",
+      "tag": "DCF",
+      "summary": "Ajustement lorsque les flux tombent régulièrement au fil de l'année plutôt qu'en fin d'année.",
+      "latex": "\\text{PV}_{\\text{mi-année}} = \\text{PV}_{\\text{fin d'année}} \\times (1 + \\text{WACC})^{0{,}5}",
+      "vars": [
+        {
+          "sym": "(1 + \\text{WACC})^{0{,}5}",
+          "desc": "Facteur d'avancement d'une demi-année"
+        }
+      ],
+      "assumptions": [
+        "Flux répartis uniformément sur chaque exercice (attention : pour TV par multiple de sortie en fin d'année N, ne pas avancer TV)."
+      ],
+      "example": {
+        "given": "EV fin d'année = 1 727,56 M€, WACC = 9 %.",
+        "calcLatex": "1\\,727{,}56 \\times \\sqrt{1{,}09}",
+        "result": "1 803,62 M€ (+4,4 %)"
+      },
+      "pitfall": "Appliquer la convention mi-année à une valeur terminale calculée par multiple de sortie en fin d'année N.",
+      "qcmIds": [
+        "quant-m10-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-multiples-fond",
+      "name": "Multiples fondamentaux (P/E et EV/EBIT)",
+      "tag": "Multiples",
+      "summary": "Expression des multiples en fonction de la croissance, du ROIC et du coût du capital.",
+      "latex": "\\frac{P_0}{E_1} = \\frac{\\text{payout}}{k_e - g}, \\qquad \\frac{\\text{EV}_0}{\\text{EBIT}_1} = \\frac{(1 - \\tau)(1 - g/\\text{ROIC})}{\\text{WACC} - g}",
+      "vars": [
+        {
+          "sym": "\\text{ROIC}",
+          "desc": "Rentabilité du capital investi (NOPAT / Capital investi)"
+        },
+        {
+          "sym": "g / \\text{ROIC}",
+          "desc": "Taux de réinvestissement nécessaire pour croître au taux g"
+        }
+      ],
+      "assumptions": [
+        "Régime stationnaire (g < WACC et g < k_e)."
+      ],
+      "example": {
+        "given": "τ = 25 %, g = 3 %, ROIC = 15 %, WACC = 9 %.",
+        "calcLatex": "\\frac{0{,}75(1 - 0{,}20)}{0{,}06} = 10{,}00\\times",
+        "result": "EV/EBIT = 10,00×"
+      },
+      "pitfall": "Croire que la croissance augmente toujours un multiple : si ROIC < WACC, croître détruit de la valeur et abaisse le multiple.",
+      "qcmIds": [
+        "quant-m10-q14",
+        "quant-m10-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-sensibilite-tv",
+      "name": "Sensibilité de la valeur terminale au WACC et à g",
+      "tag": "Sensibilité",
+      "summary": "Élasticité locale de la rente de Gordon-Shapiro.",
+      "latex": "\\frac{\\partial \\ln \\text{TV}}{\\partial \\text{WACC}} = -\\frac{1}{\\text{WACC} - g}, \\qquad \\frac{\\partial \\ln \\text{TV}}{\\partial g} \\approx +\\frac{1}{\\text{WACC} - g}",
+      "vars": [
+        {
+          "sym": "\\text{WACC} - g",
+          "desc": "Taux de capitalisation net (plus il est petit, plus la sensibilité explose)"
+        }
+      ],
+      "assumptions": [
+        "Dérivée à FCFF_{N+1} fixé (pour ∂/∂g, +1/(1+g) s'ajoute si FCFF_N est fixé)."
+      ],
+      "example": {
+        "given": "WACC = 9 %, g = 2 % (WACC − g = 7 %).",
+        "calcLatex": "\\frac{1}{0{,}07} \\approx 14{,}3",
+        "result": "+1 pt de WACC abaisse TV d'environ 14 %"
+      },
+      "pitfall": "Présenter un DCF au centime près sans table de sensibilité WACC × g.",
+      "qcmIds": [
+        "quant-m10-q16",
+        "quant-m10-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-moic-tri",
+      "name": "MoIC et TRI d'un LBO (sans flux intermédiaires)",
+      "tag": "LBO",
+      "summary": "Rendement multiple et taux annualisé sur les fonds propres investis.",
+      "latex": "\\text{MoIC} = \\frac{E_T}{E_0}, \\qquad \\text{TRI} = \\text{MoIC}^{1/T} - 1",
+      "vars": [
+        {
+          "sym": "E_0, E_T",
+          "desc": "Fonds propres investis à l'entrée et récupérés à la sortie"
+        },
+        {
+          "sym": "T",
+          "desc": "Horizon de détention en années"
+        }
+      ],
+      "assumptions": [
+        "Aucun dividende ni appel de fonds intermédiaire entre t = 0 et t = T."
+      ],
+      "example": {
+        "given": "E_0 = 350 M€, E_5 = 948,29 M€, T = 5 ans.",
+        "calcLatex": "\\text{MoIC} = 2{,}71\\times,\\quad \\text{TRI} = 2{,}71^{1/5} - 1",
+        "result": "TRI = 22,06 %"
+      },
+      "pitfall": "Un même MoIC de 2,5× donne 25,7 % de TRI sur 4 ans mais seulement 16,5 % sur 6 ans : la durée compte énormément.",
+      "qcmIds": [
+        "quant-m10-q18",
+        "quant-m10-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-lbo-decomp",
+      "name": "Décomposition de la création de valeur LBO",
+      "tag": "LBO",
+      "summary": "Attribution exacte de E_T − E_0 entre EBITDA, multiple et désendettement.",
+      "latex": "E_T - E_0 = (\\text{EBITDA}_T - \\text{EBITDA}_0)m_{\\text{entrée}} + \\text{EBITDA}_T(m_{\\text{sortie}} - m_{\\text{entrée}}) + (D_0 - D_T)",
+      "vars": [
+        {
+          "sym": "m_{\\text{entrée}}, m_{\\text{sortie}}",
+          "desc": "Multiples EV/EBITDA à l'entrée et à la sortie"
+        },
+        {
+          "sym": "D_0 - D_T",
+          "desc": "Désendettement net généré par le cash sweep"
+        }
+      ],
+      "assumptions": [
+        "Trésorerie excédentaire incluse dans la dette nette (ou intégralement balayée)."
+      ],
+      "example": {
+        "given": "EBITDA 100 → 133,82, multiple 8,0× → 8,5×, dette 450 → 189,20.",
+        "calcLatex": "270{,}58 + 66{,}91 + 260{,}80 = 598{,}29\\text{ M EUR}",
+        "result": "45,2 % EBITDA, 11,2 % multiple, 43,6 % désendettement"
+      },
+      "pitfall": "Oublier qu'un LBO sain repose d'abord sur la croissance opérationnelle et le désendettement, pas sur un pari d'expansion de multiple.",
+      "qcmIds": [
+        "quant-m10-q20",
+        "quant-m10-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-covenants",
+      "name": "Ratios de covenants bancaires (LBO)",
+      "tag": "LBO",
+      "summary": "Garde-fous contractuels imposés par les prêteurs (levier et couverture).",
+      "latex": "\\text{Levier} = \\frac{\\text{Dette nette}}{\\text{EBITDA}}, \\qquad \\text{Couverture des intérêts} = \\frac{\\text{EBITDA}}{\\text{Intérêts}}",
+      "vars": [
+        {
+          "sym": "\\text{Dette nette} / \\text{EBITDA}",
+          "desc": "Plafonné par les prêteurs (ex. ≤ 5,0× décroissant)"
+        },
+        {
+          "sym": "\\text{EBITDA} / \\text{Intérêts}",
+          "desc": "Plancher minimal (ex. ≥ 3,0×)"
+        }
+      ],
+      "assumptions": [
+        "Définitions exactes fixées dans le contrat de crédit (EBITDA ajusté, intérêts cash)."
+      ],
+      "example": {
+        "given": "Année 1 du LBO : Dette = 412 M€, EBITDA = 106 M€, Intérêts = 27 M€.",
+        "calcLatex": "\\text{Levier} = 3{,}89\\times,\\qquad \\text{Couverture} = 3{,}93\\times",
+        "result": "Ratios confortables dès l'année 1"
+      },
+      "pitfall": "Ne pas tester les covenants dans le scénario Bear (où une baisse d'EBITDA de 25 % peut déclencher un défaut technique).",
+      "qcmIds": [
+        "quant-m10-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-bilan-check",
+      "name": "Contrôle d'intégrité du bilan et interrupteur de circularité",
+      "tag": "Bonnes pratiques",
+      "summary": "Identité comptable vérifiée à chaque période sans ligne bouchon.",
+      "latex": "\\text{Actif}_t - (\\text{Passif}_t + \\text{Capitaux propres}_t) = 0",
+      "vars": [
+        {
+          "sym": "\\text{Actif}_t",
+          "desc": "Trésorerie + BFR (ou actifs courants) + Immobilisations nettes"
+        },
+        {
+          "sym": "\\text{Passif}_t + \\text{CP}_t",
+          "desc": "Dette financière + Passifs + Capitaux propres"
+        }
+      ],
+      "assumptions": [
+        "Vérifié automatiquement à < 10⁻⁶ sur toute la période de projection."
+      ],
+      "example": {
+        "given": "Projection 3 ans (py1) : Actif An 3 = 293,93 M€, Dette + CP = 293,93 M€.",
+        "calcLatex": "|\\text{Actif} - (\\text{Dette} + \\text{CP})| < 10^{-12}",
+        "result": "Modèle comptablement intègre"
+      },
+      "pitfall": "Utiliser une ligne « plug » pour forcer l'équilibre du bilan : cela cache les erreurs de flux.",
+      "qcmIds": [
+        "quant-m10-q23",
+        "quant-m10-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m10-q01",
+      "num": true,
+      "topicSub": "Trois états",
+      "q": "Une entreprise a RN = 26,25 M€, D&A = 10 M€ et ΔBFR = +4 M€. Quel est son flux de trésorerie opérationnel (CFO) ?",
+      "o": [
+        "20,25 M€",
+        "32,25 M€",
+        "40,25 M€",
+        "12,25 M€"
+      ],
+      "a": 1,
+      "e": "CFO = RN + D&A − ΔBFR = 26,25 + 10 − 4 = 32,25 M€.",
+      "oe": [
+        "20,25 M€ retranche aussi le CapEx (12 M€), ce qui donne le FCFE, pas le CFO.",
+        "",
+        "40,25 M€ ajoute ΔBFR au lieu de le retrancher.",
+        "12,25 M€ retranche D&A au lieu de l'ajouter."
+      ]
+    },
+    {
+      "id": "quant-m10-q02",
+      "num": false,
+      "topicSub": "Trois états",
+      "q": "Une dotation aux amortissements (D&A) de +10 M€ (taux d'impôt 25 %) augmente-t-elle ou diminue-t-elle la trésorerie de l'entreprise ?",
+      "o": [
+        "Elle diminue la trésorerie de −10 M€",
+        "Elle augmente la trésorerie de +2,5 M€ (économie d'impôt sur une charge non décaissée)",
+        "Elle n'a strictement aucun effet sur la trésorerie",
+        "Elle augmente la trésorerie de +10 M€"
+      ],
+      "a": 1,
+      "e": "D&A baisse l'EBT de 10 M€, donc baisse l'impôt payé de 2,5 M€ et baisse le RN de 7,5 M€ ; en rajoutant +10 M€ de charge non décaissée dans CFO, le cash augmente de +10 − 7,5 = +2,5 M€ (τ × D&A).",
+      "oe": [
+        "La dotation aux amortissements n'est pas une sortie de cash.",
+        "",
+        "Elle génère une économie d'impôt bien réelle en cash.",
+        "+10 M€ oublie que le RN baisse de 7,5 M€."
+      ]
+    },
+    {
+      "id": "quant-m10-q03",
+      "num": true,
+      "topicSub": "Flux disponibles",
+      "q": "Avec EBIT = 40 M€, τ = 25 %, D&A = 10 M€, CapEx = 12 M€ et ΔBFR = +4 M€, quel est le FCFF ?",
+      "o": [
+        "20,25 M€",
+        "24,00 M€",
+        "32,00 M€",
+        "34,00 M€"
+      ],
+      "a": 1,
+      "e": "FCFF = EBIT(1 − τ) + D&A − CapEx − ΔBFR = 40 × 0,75 + 10 − 12 − 4 = 24,00 M€.",
+      "oe": [
+        "20,25 M€ correspond au FCFE (après intérêts nets), pas au FCFF.",
+        "",
+        "32,00 M€ ajoute ΔBFR (+4) au lieu de le retrancher.",
+        "34,00 M€ oublie d'appliquer l'impôt sur l'EBIT."
+      ]
+    },
+    {
+      "id": "quant-m10-q04",
+      "num": false,
+      "topicSub": "Flux disponibles",
+      "q": "Pourquoi le FCFF utilise-t-il l'impôt théorique sur l'EBIT (NOPAT = EBIT(1 − τ)) plutôt que les impôts réellement payés après déduction des intérêts ?",
+      "o": [
+        "Parce que les intérêts ne sont jamais déductibles",
+        "Pour ne pas compter deux fois le bouclier fiscal de la dette, qui est déjà intégré dans le WACC via k_d(1 − τ)",
+        "Parce que l'EBIT est toujours égal à l'EBT",
+        "Pour gonfler artificiellement la valeur d'entreprise"
+      ],
+      "a": 1,
+      "e": "Le FCFF est un flux « comme si l'entreprise n'avait pas de dette » ; l'avantage fiscal de la dette est capté une seule fois dans le taux d'actualisation WACC via k_d(1 − τ).",
+      "oe": [
+        "Les intérêts sont bien déductibles dans le modèle standard.",
+        "",
+        "EBIT ≠ EBT dès que l'entreprise a de la dette.",
+        "Compter le bouclier fiscal dans le FCFF ET dans le WACC surestimerait la valeur."
+      ]
+    },
+    {
+      "id": "quant-m10-q05",
+      "num": true,
+      "topicSub": "Flux disponibles",
+      "q": "Une entreprise a un FCFF de 24,00 M€, paie 5,00 M€ d'intérêts (τ = 25 %) et rembourse 2,00 M€ de dette (ΔDette = −2,00 M€). Quel est son FCFE ?",
+      "o": [
+        "17,00 M€",
+        "18,25 M€",
+        "20,25 M€",
+        "22,25 M€"
+      ],
+      "a": 1,
+      "e": "FCFE = FCFF − Intérêts(1 − τ) + ΔDette = 24,00 − 5,00(0,75) − 2,00 = 24,00 − 3,75 − 2,00 = 18,25 M€.",
+      "oe": [
+        "17,00 M€ oublie l'économie d'impôt sur les intérêts (−5 au lieu de −3,75).",
+        "",
+        "20,25 M€ oublie le remboursement de dette de −2,00 M€.",
+        "22,25 M€ ajoute +2 M€ au lieu de retrancher le remboursement."
+      ]
+    },
+    {
+      "id": "quant-m10-q06",
+      "num": true,
+      "topicSub": "BFR",
+      "q": "Une entreprise a DSO = 55 jours, DIO = 40 jours et DPO = 50 jours. Quel est son cycle de conversion de trésorerie (CCC) ?",
+      "o": [
+        "45 jours",
+        "65 jours",
+        "145 jours",
+        "−45 jours"
+      ],
+      "a": 0,
+      "e": "CCC = DSO + DIO − DPO = 55 + 40 − 50 = 45 jours.",
+      "oe": [
+        "",
+        "65 jours soustrait DIO au lieu de DPO.",
+        "145 jours additionne DPO au lieu de le retrancher.",
+        "Le signe est positif ici (45 jours à financer)."
+      ]
+    },
+    {
+      "id": "quant-m10-q07",
+      "num": true,
+      "topicSub": "Coût du capital",
+      "q": "Une entreprise a un levier D/E = 0,50 (soit 2/3 fonds propres, 1/3 dette), k_e = 9,81 %, k_d = 5,00 % et τ = 25 %. Quel est son WACC ?",
+      "o": [
+        "7,40 %",
+        "7,79 %",
+        "8,21 %",
+        "9,81 %"
+      ],
+      "a": 1,
+      "e": "WACC = (2/3) × 9,81 % + (1/3) × 5,00 % × (1 − 0,25) = 6,54 % + 1,25 % = 7,79 %.",
+      "oe": [
+        "7,40 % pondère à 50/50 au lieu de 2/3 − 1/3.",
+        "",
+        "8,21 % oublie le bouclier fiscal (1 − τ) sur k_d.",
+        "9,81 % est le coût des fonds propres seul."
+      ]
+    },
+    {
+      "id": "quant-m10-q08",
+      "num": false,
+      "topicSub": "Coût du capital",
+      "q": "Dans quel cas la méthode APV (Adjusted Present Value) est-elle préférable au DCF classique à WACC constant ?",
+      "o": [
+        "Lorsque la structure financière (D/E) est parfaitement constante à l'infini",
+        "Lorsque le levier financier évolue fortement au fil des années (ex. LBO en désendettement rapide)",
+        "Lorsque l'entreprise n'a aucune dette",
+        "Lorsque le taux d'impôt est nul"
+      ],
+      "a": 1,
+      "e": "Un WACC constant suppose un levier D/E stable ; dans un LBO où la dette passe de 4,5× à 1,5× EBITDA, l'APV valorise séparément l'entreprise désendettée (à k_u) et chaque année de bouclier fiscal.",
+      "oe": [
+        "À levier constant, WACC et APV sont équivalents et WACC est plus simple.",
+        "",
+        "Sans dette, WACC = k_e = k_u et les deux méthodes coïncident.",
+        "Sans impôt, il n'y a pas de bouclier fiscal à séparer."
+      ]
+    },
+    {
+      "id": "quant-m10-q09",
+      "num": true,
+      "topicSub": "Coût du capital",
+      "q": "Un secteur a un bêta désendetté médian β_U = 0,90. Pour une cible de levier D/E = 0,50 et taux d'impôt τ = 25 %, que vaut le bêta réendetté β_L selon Hamada ?",
+      "o": [
+        "0,655",
+        "0,900",
+        "1,238",
+        "1,350"
+      ],
+      "a": 2,
+      "e": "β_L = 0,90 × [1 + (1 − 0,25) × 0,50] = 0,90 × 1,375 = 1,2375 ≈ 1,238.",
+      "oe": [
+        "0,655 divise par 1,375 (désendettement au lieu de réendettement).",
+        "0,900 ignore l'effet du levier financier.",
+        "",
+        "1,350 oublie le facteur fiscal (1 − τ) = 0,75."
+      ]
+    },
+    {
+      "id": "quant-m10-q10",
+      "num": true,
+      "topicSub": "DCF",
+      "q": "Avec FCFF₅ = 133,82 M€, WACC = 9,0 % et g = 2,0 %, quelle est la valeur terminale TV₅ (en année 5) selon Gordon-Shapiro ?",
+      "o": [
+        "1 912 M€",
+        "1 950 M€",
+        "1 267 M€",
+        "1 517 M€"
+      ],
+      "a": 1,
+      "e": "TV₅ = 133,82 × 1,02 / (0,09 − 0,02) = 136,50 / 0,07 ≈ 1 950 M€.",
+      "oe": [
+        "1 912 M€ oublie de multiplier FCFF₅ par (1 + g) = 1,02.",
+        "",
+        "1 267 M€ est la valeur actuelle PV(TV₅) en t = 0, pas TV₅ en année 5.",
+        "1 517 M€ divise par WACC (9 %) au lieu de WACC − g (7 %)."
+      ]
+    },
+    {
+      "id": "quant-m10-q11",
+      "num": false,
+      "topicSub": "DCF",
+      "q": "Pourquoi choisir un taux de croissance perpétuelle g = 6 % dans un DCF (en zone euro) est-il économiquement incohérent ?",
+      "o": [
+        "Parce que 6 % est toujours supérieur au WACC",
+        "Parce qu'une entreprise croissant perpétuellement plus vite que le PIB nominal finirait par dépasser la taille de l'économie mondiale",
+        "Parce que Gordon-Shapiro impose g = 0",
+        "Parce que la valeur terminale deviendrait négative"
+      ],
+      "a": 1,
+      "e": "À l'infini, aucune entreprise ne peut croître durablement au-delà de la croissance nominale de l'économie (typiquement 1,5 % à 3 % en zone développée).",
+      "oe": [
+        "6 % peut être inférieur au WACC (ex. 9 %) tout en restant économiquement irréaliste à l'infini.",
+        "",
+        "g peut être positif (ex. 2 %), tant qu'il reste modéré et inférieur au WACC.",
+        "TV reste positive tant que g < WACC, mais elle serait massivement surévaluée."
+      ]
+    },
+    {
+      "id": "quant-m10-q12",
+      "num": false,
+      "topicSub": "DCF",
+      "q": "Dans le pont EV → Equity, comment traite-t-on les intérêts minoritaires (participations ne donnant pas le contrôle) présents au bilan consolidé ?",
+      "o": [
+        "On les ajoute à EV pour obtenir Equity",
+        "On les retranche d'EV (comme la dette financière), car les FCFF consolidés incluent 100 % des flux des filiales",
+        "On les multiplie par le WACC",
+        "On les ignore toujours"
+      ],
+      "a": 1,
+      "e": "Les comptes consolidés intègrent 100 % de l'EBITDA et des FCFF des filiales contrôlées : il faut donc retrancher la part appartenant aux actionnaires minoritaires pour isoler la valeur des actionnaires de la société mère.",
+      "oe": [
+        "Ajouter les minoritaires reviendrait à attribuer aux actionnaires de la mère la part des tiers.",
+        "",
+        "Les minoritaires sont un stock de valeur, pas un flux à multiplier par le WACC.",
+        "Les ignorer surestime la valeur des capitaux propres part du groupe."
+      ]
+    },
+    {
+      "id": "quant-m10-q13",
+      "num": false,
+      "topicSub": "DCF",
+      "q": "Quel est l'effet du passage de la convention d'actualisation fin d'année à la convention mi-année sur la valeur actuelle des flux explicites (WACC > 0) ?",
+      "o": [
+        "Il réduit la valeur actuelle",
+        "Il augmente la valeur actuelle d'un facteur (1 + WACC)^(0,5)",
+        "Il laisse la valeur actuelle inchangée",
+        "Il supprime le besoin de valeur terminale"
+      ],
+      "a": 1,
+      "e": "Recevoir les flux en moyenne 6 mois plus tôt (t − 0,5 au lieu de t) augmente leur valeur actuelle d'un facteur (1 + WACC)^(0,5) (environ +4,4 % pour WACC = 9 %).",
+      "oe": [
+        "Avancer des encaissements dans le temps augmente toujours leur valeur présente.",
+        "",
+        "L'écart est significatif dès que WACC > 0.",
+        "La valeur terminale reste nécessaire."
+      ]
+    },
+    {
+      "id": "quant-m10-q14",
+      "num": false,
+      "topicSub": "Multiples",
+      "q": "Une entreprise a un ROIC de 8 % et un WACC de 10 %. Si elle réinvestit davantage pour accélérer sa croissance g, quel est l'effet sur sa valeur d'entreprise ?",
+      "o": [
+        "Sa valeur augmente fortement grâce à la croissance",
+        "Sa valeur diminue, car chaque euro réinvesti rapporte moins que son coût du capital (ROIC < WACC)",
+        "Sa valeur ne dépend pas du ROIC",
+        "Son WACC tombe automatiquement à 8 %"
+      ],
+      "a": 1,
+      "e": "La croissance ne crée de la valeur que si ROIC > WACC ; lorsque ROIC < WACC, croître détruit de la valeur (et abaisse le multiple EV/EBIT fondamental).",
+      "oe": [
+        "Croître à rentabilité inférieure au coût du capital détruit de la valeur.",
+        "",
+        "Le ROIC détermine le taux de réinvestissement g/ROIC nécessaire pour croître.",
+        "Le WACC dépend du risque de marché, pas du ROIC."
+      ]
+    },
+    {
+      "id": "quant-m10-q15",
+      "num": false,
+      "topicSub": "Multiples",
+      "q": "Pourquoi le multiple EV/EBITDA peut-il être trompeur lorsqu'on compare deux entreprises d'intensités capitalistiques (CapEx / CA) très différentes ?",
+      "o": [
+        "Parce que l'EBITDA inclut les intérêts de la dette",
+        "Parce que l'EBITDA ignore le CapEx de maintenance nécessaire pour maintenir l'outil de production",
+        "Parce que l'EV ne tient pas compte de la dette",
+        "Parce que l'EBITDA est toujours inférieur au résultat net"
+      ],
+      "a": 1,
+      "e": "À EBITDA égal, l'entreprise qui doit réinvestir 15 % de son CA en CapEx génère beaucoup moins de cash libre que celle qui ne réinvestit que 3 % : EV/(EBITDA − CapEx) ou EV/EBIT est alors bien plus pertinent.",
+      "oe": [
+        "L'EBITDA est calculé avant intérêts, impôts et amortissements.",
+        "",
+        "EV intègre justement la dette nette.",
+        "L'EBITDA est au contraire généralement supérieur au résultat net."
+      ]
+    },
+    {
+      "id": "quant-m10-q16",
+      "num": false,
+      "topicSub": "Sensibilité",
+      "q": "À quoi sert un diagramme tornado dans l'analyse d'un modèle financier ?",
+      "o": [
+        "À simuler des taux d'intérêt stochastiques",
+        "À classer visuellement les hypothèses de la plus influente à la moins influente sur la valeur de sortie",
+        "À équilibrer automatiquement le bilan",
+        "À calculer le bêta désendetté"
+      ],
+      "a": 1,
+      "e": "Le diagramme tornado présente des barres horizontales triées par amplitude d'impact (min/max de chaque hypothèse) pour identifier immédiatement les leviers critiques du modèle.",
+      "oe": [
+        "C'est un outil de sensibilité univariée, pas un modèle de taux.",
+        "",
+        "Il n'a aucun lien avec l'équilibre comptable.",
+        "Le bêta désendetté vient de la formule de Hamada."
+      ]
+    },
+    {
+      "id": "quant-m10-q17",
+      "num": false,
+      "topicSub": "Sensibilité",
+      "q": "Dans la formule de Gordon-Shapiro TV = FCFF_{N+1} / (WACC − g), pourquoi la sensibilité de TV à g est-elle plus forte lorsque WACC − g est faible ?",
+      "o": [
+        "Parce que ∂(ln TV)/∂g = 1 / (WACC − g) diverge quand WACC − g approche zéro",
+        "Parce que TV est une fonction linéaire de g",
+        "Parce que le WACC devient négatif",
+        "Parce que FCFF_{N+1} s'annule"
+      ],
+      "a": 0,
+      "e": "La fonction 1/(WACC − g) est fortement convexe : quand l'écart WACC − g passe de 8 % à 4 %, la sensibilité relative double (de 12,5 % à 25 % par point de g).",
+      "oe": [
+        "",
+        "TV est hyperbolique (très non linéaire) en g.",
+        "WACC reste positif.",
+        "FCFF_{N+1} reste positif."
+      ]
+    },
+    {
+      "id": "quant-m10-q18",
+      "num": true,
+      "topicSub": "LBO",
+      "q": "Un LBO double la mise en fonds propres (MoIC = 2,00×) sur 4 ans, sans flux intermédiaires. Quel est son TRI annuel approximatif ?",
+      "o": [
+        "14,9 %",
+        "18,9 %",
+        "25,0 %",
+        "50,0 %"
+      ],
+      "a": 1,
+      "e": "TRI = 2^(1/4) − 1 = 18,92 % (règle de 72 : 72/4 ≈ 18 %).",
+      "oe": [
+        "14,9 % correspond à un doublement sur 5 ans (2^(1/5) − 1).",
+        "",
+        "25,0 % = 100 % / 4 oublie la capitalisation composée.",
+        "50,0 % confond MoIC et taux annuel."
+      ]
+    },
+    {
+      "id": "quant-m10-q19",
+      "num": false,
+      "topicSub": "LBO",
+      "q": "Quelles caractéristiques font d'une entreprise une cible idéale pour un LBO ?",
+      "o": [
+        "Forte cyclicité, marge négative et lourds besoins en R&D",
+        "Flux de trésorerie stables et prévisibles, faible CapEx de maintenance, forte conversion EBITDA → FCF et faible endettement initial",
+        "Besoin en fonds de roulement très élevé et volatil",
+        "Absence totale de visibilité sur le chiffre d'affaires"
+      ],
+      "a": 1,
+      "e": "Pour honorer les intérêts et rembourser une dette élevée (4× à 6× EBITDA), la cible doit générer un FCF abondant, régulier et résilient.",
+      "oe": [
+        "Une forte cyclicité ou des marges négatives mènent vite au défaut sur la dette LBO.",
+        "",
+        "Un BFR lourd et volatil consomme le cash nécessaire au service de la dette.",
+        "La visibilité des flux est critique pour les prêteurs."
+      ]
+    },
+    {
+      "id": "quant-m10-q20",
+      "num": false,
+      "topicSub": "LBO",
+      "q": "Dans un LBO, qu'appelle-t-on le « cash sweep » (balayage de trésorerie) ?",
+      "o": [
+        "La distribution systématique de toute la trésorerie en dividendes",
+        "L'affectation automatique de toute la trésorerie disponible excédentaire au remboursement anticipé de la dette",
+        "L'annulation des amortissements comptables",
+        "L'émission d'actions nouvelles chaque année"
+      ],
+      "a": 1,
+      "e": "Le cash sweep utilise chaque euro de FCF disponible (au-delà du cash opérationnel minimal) pour réduire la dette, diminuant les intérêts futurs et augmentant les fonds propres à la sortie.",
+      "oe": [
+        "Les contrats de crédit LBO limitent au contraire les dividendes tant que la dette senior n'est pas remboursée.",
+        "",
+        "Les amortissements comptables ne sont pas annulés.",
+        "Il n'y a pas d'émission d'actions dans un cash sweep."
+      ]
+    },
+    {
+      "id": "quant-m10-q21",
+      "num": false,
+      "topicSub": "LBO",
+      "q": "Dans un LBO, si le multiple EV/EBITDA de sortie est identique au multiple d'entrée et que l'EBITDA reste strictement plat sur 5 ans, comment les fonds propres peuvent-ils tout de même dégager un gain positif ?",
+      "o": [
+        "C'est mathématiquement impossible",
+        "Grâce au désendettement (D₀ − D_T > 0) financé par les flux de trésorerie générés pendant les 5 ans",
+        "Uniquement en augmentant le taux d'impôt",
+        "En augmentant le WACC"
+      ],
+      "a": 1,
+      "e": "Si EV_T = EV_0, alors E_T − E_0 = D_0 − D_T : chaque euro de dette remboursé par les FCF de la cible se transforme en un euro de valeur supplémentaire pour les fonds propres.",
+      "oe": [
+        "Le troisième levier (désendettement) crée de la valeur même à EV constante.",
+        "",
+        "Un impôt plus élevé réduit le cash disponible pour le désendettement.",
+        "Le WACC n'entre pas directement dans le calcul mécanique de E_T = EV_T − D_T."
+      ]
+    },
+    {
+      "id": "quant-m10-q22",
+      "num": false,
+      "topicSub": "LBO",
+      "q": "Quel est le rôle d'un covenant de levier maximal (ex. Dette nette / EBITDA ≤ 4,5×) dans un financement LBO ?",
+      "o": [
+        "Garantir un TRI minimum de 20 % au fonds de private equity",
+        "Protéger les prêteurs en leur donnant un droit d'intervention ou de renégociation avant que la solvabilité de la cible ne se dégrade trop",
+        "Supprimer les intérêts de la dette",
+        "Empêcher tout remboursement anticipé de la dette"
+      ],
+      "a": 1,
+      "e": "Les covenants de maintenance agissent comme un système d'alerte précoce pour les créanciers : leur franchissement déclenche une renégociation (waiver, hausse de marge, injection d'equity).",
+      "oe": [
+        "Les covenants protègent les prêteurs, pas le TRI du sponsor.",
+        "",
+        "Les intérêts restent dus.",
+        "Les prêteurs encouragent généralement le désendettement."
+      ]
+    },
+    {
+      "id": "quant-m10-q23",
+      "num": false,
+      "topicSub": "Bonnes pratiques",
+      "q": "Dans le code couleur standard de modélisation financière sur Excel, à quoi correspondent respectivement le bleu, le noir et le vert ?",
+      "o": [
+        "Bleu = formule, Noir = saisie en dur, Vert = erreur",
+        "Bleu = saisie en dur (input), Noir = formule sur la même feuille, Vert = lien vers une autre feuille",
+        "Bleu = lien externe, Noir = titre, Vert = hypothèse",
+        "Les couleurs n'ont aucune convention en finance"
+      ],
+      "a": 1,
+      "e": "La convention universelle en banque d'investissement et gestion d'actifs est : bleu pour les saisies en dur, noir pour les formules intra-feuille, vert pour les liens inter-feuilles.",
+      "oe": [
+        "Bleu et noir sont inversés.",
+        "",
+        "Faux : le bleu désigne toujours les inputs saisis en dur.",
+        "Ce code couleur est un standard quasi universel pour l'audit rapide d'un modèle."
+      ]
+    },
+    {
+      "id": "quant-m10-q24",
+      "num": false,
+      "topicSub": "Bonnes pratiques",
+      "q": "Pourquoi est-il fortement déconseillé d'équilibrer un bilan projeté en créant une ligne « ajustement » (plug) égale à Actif − Passif ?",
+      "o": [
+        "Parce qu'Excel ne sait pas faire de soustraction",
+        "Parce que le plug masque automatiquement toute erreur de signe, d'oubli de lien ou de double comptage dans le modèle",
+        "Parce que le bilan n'a pas besoin d'équilibrer en projection",
+        "Parce que cela crée nécessairement une référence circulaire"
+      ],
+      "a": 1,
+      "e": "L'équilibre exact du bilan (Actif − Passif = 0) est le meilleur test d'intégrité d'un modèle à trois états : un plug détruit ce garde-fou et laisse passer des erreurs silencieuses.",
+      "oe": [
+        "Le problème est méthodologique, pas technique.",
+        "",
+        "Un bilan projeté doit toujours équilibrer exactement.",
+        "Un plug ne crée pas forcément de circularité, mais il invalide le contrôle comptable."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m10-fc01",
+      "question": "Quels sont les liens mécaniques reliant le résultat net, D&A, CapEx et ΔBFR aux trois états ?",
+      "expectation": "CFO, CFI, Immobilisations et Capitaux propres",
+      "clues": [
+        "Équilibre bilan"
+      ],
+      "bullets": [
+        {
+          "text": "CFO = RN + D&A − ΔBFR ; CFI = −CapEx ; CFF = ΔDette + ΔCapital − Dividendes",
+          "depth": 0
+        },
+        {
+          "text": "Immo_t = Immo_{t-1} + CapEx − D&A ; CP_t = CP_{t-1} + RN − Dividendes",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc02",
+      "question": "Différence entre FCFF et FCFE, et taux d'actualisation associé à chacun ?",
+      "expectation": "FCFF ↔ WACC ↔ EV ; FCFE ↔ k_e ↔ Equity",
+      "clues": [
+        "Intérêts(1 − τ) et ΔDette"
+      ],
+      "bullets": [
+        {
+          "text": "FCFF = EBIT(1 − τ) + D&A − CapEx − ΔBFR (actualisé au WACC → EV)",
+          "depth": 0
+        },
+        {
+          "text": "FCFE = FCFF − Intérêts(1 − τ) + ΔDette (actualisé à k_e → Equity)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc03",
+      "question": "Effet d'une hausse de +10 M€ de D&A (impôt 25 %) sur les trois états ?",
+      "expectation": "RN −7,5 M€, Cash +2,5 M€, Immo −10 M€",
+      "clues": [
+        "Bouclier fiscal"
+      ],
+      "bullets": [
+        {
+          "text": "Compte de résultat : EBIT −10, Impôt −2,5, RN −7,5 M€",
+          "depth": 0
+        },
+        {
+          "text": "Flux : CFO = −7,5 + 10 = +2,5 M€ ; Bilan : Cash +2,5, Immo −10 (Actif −7,5) = CP −7,5",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc04",
+      "question": "Définition du cycle de conversion de trésorerie (CCC) ?",
+      "expectation": "DSO + DIO − DPO",
+      "clues": [
+        "Clients + Stocks − Fournisseurs"
+      ],
+      "bullets": [
+        {
+          "text": "CCC = DSO + DIO − DPO (en jours)",
+          "depth": 0
+        },
+        {
+          "text": "Réduire le DSO ou allonger le DPO libère immédiatement de la trésorerie",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc05",
+      "question": "Formule du WACC et règles sur les pondérations ?",
+      "expectation": "Valeurs de marché et bouclier fiscal",
+      "clues": [
+        "k_d(1 − τ)"
+      ],
+      "bullets": [
+        {
+          "text": "WACC = (E/(E+D)) k_e + (D/(E+D)) k_d(1 − τ)",
+          "depth": 0
+        },
+        {
+          "text": "Toujours pondérer en valeurs de marché cibles, jamais en valeurs comptables",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc06",
+      "question": "Formule de Hamada pour désendetter et réendetter un bêta ?",
+      "expectation": "β_L = β_U [1 + (1 − τ) D/E]",
+      "clues": [
+        "Comparables non cotés"
+      ],
+      "bullets": [
+        {
+          "text": "β_L = β_U [1 + (1 − τ)(D/E)] (suppose β_D = 0)",
+          "depth": 0
+        },
+        {
+          "text": "Désendetter les comparables, prendre la médiane β_U, puis réendetter au levier cible",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc07",
+      "question": "Les deux méthodes de calcul de la valeur terminale dans un DCF ?",
+      "expectation": "Gordon-Shapiro et multiple de sortie",
+      "clues": [
+        "g < WACC"
+      ],
+      "bullets": [
+        {
+          "text": "Gordon-Shapiro : TV_N = FCFF_N(1 + g)/(WACC − g), avec g cohérent avec le PIB long terme",
+          "depth": 0
+        },
+        {
+          "text": "Multiple de sortie : TV_N = EBITDA_N × m_sortie ; toujours recouper les deux",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc08",
+      "question": "Pont exact entre Valeur d'Entreprise (EV) et Valeur des Fonds Propres (Equity) ?",
+      "expectation": "Retrancher dette nette et minoritaires",
+      "clues": [
+        "+ Trésorerie"
+      ],
+      "bullets": [
+        {
+          "text": "Equity = EV − Dette financière + Trésorerie − Minoritaires − Actions préférentielles",
+          "depth": 0
+        },
+        {
+          "text": "Puis diviser par le nombre d'actions dilué (méthode des actions auto-détenues / TSM)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc09",
+      "question": "Convention d'actualisation mi-année dans un DCF ?",
+      "expectation": "× (1 + WACC)^(0,5)",
+      "clues": [
+        "6 mois plus tôt"
+      ],
+      "bullets": [
+        {
+          "text": "Multiplie les flux actualisés en fin d'année par (1 + WACC)^(0,5)",
+          "depth": 0
+        },
+        {
+          "text": "Ne pas l'appliquer à une valeur terminale par multiple de sortie réalisée en fin d'année N",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc10",
+      "question": "Règle d'homogénéité des multiples et lien avec le ROIC ?",
+      "expectation": "Cohérence numérateur/dénominateur et ROIC > WACC",
+      "clues": [
+        "EV/EBITDA vs P/E"
+      ],
+      "bullets": [
+        {
+          "text": "EV se rapporte aux agrégats avant dette (CA, EBITDA, EBIT) ; Equity au Résultat net / Book Value",
+          "depth": 0
+        },
+        {
+          "text": "EV/EBIT = (1 − τ)(1 − g/ROIC)/(WACC − g) : la croissance ne crée de valeur que si ROIC > WACC",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc11",
+      "question": "Différence entre table de sensibilité, scénarios et diagramme tornado ?",
+      "expectation": "Ceteris paribus vs chocs cohérents",
+      "clues": [
+        "Bear / Base / Bull"
+      ],
+      "bullets": [
+        {
+          "text": "Table 2D : 2 paramètres isolés (WACC × g) ; Tornado : classe l'impact 1D de chaque variable",
+          "depth": 0
+        },
+        {
+          "text": "Scénarios : ensemble cohérent d'hypothèses corrélées (croissance + marge + taux)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc12",
+      "question": "Quels sont les trois moteurs de création de valeur d'un LBO ?",
+      "expectation": "EBITDA, multiple, désendettement",
+      "clues": [
+        "Cash sweep"
+      ],
+      "bullets": [
+        {
+          "text": "Croissance de l'EBITDA : (EBITDA_T − EBITDA_0) × m_entrée",
+          "depth": 0
+        },
+        {
+          "text": "Variation de multiple : EBITDA_T × (m_sortie − m_entrée)",
+          "depth": 0
+        },
+        {
+          "text": "Désendettement : D_0 − D_T (grâce au cash sweep)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc13",
+      "question": "Lien entre MoIC et TRI sur un horizon de T années (sans flux intermédiaires) ?",
+      "expectation": "TRI = MoIC^(1/T) − 1",
+      "clues": [
+        "Durée"
+      ],
+      "bullets": [
+        {
+          "text": "MoIC = E_T / E_0 ; TRI = (E_T / E_0)^(1/T) − 1",
+          "depth": 0
+        },
+        {
+          "text": "À MoIC identique, allonger la durée de détention T fait baisser le TRI",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc14",
+      "question": "Principaux covenants bancaires suivis dans un LBO ?",
+      "expectation": "Levier maximal et couverture des intérêts",
+      "clues": [
+        "Dette nette / EBITDA"
+      ],
+      "bullets": [
+        {
+          "text": "Levier maximal : Dette nette / EBITDA ≤ seuil (souvent décroissant chaque année)",
+          "depth": 0
+        },
+        {
+          "text": "Couverture minimale : EBITDA / Intérêts ≥ plancher",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc15",
+      "question": "Code couleur standard Excel et règle sur les constantes cachées ?",
+      "expectation": "Bleu / Noir / Vert",
+      "clues": [
+        "FAST"
+      ],
+      "bullets": [
+        {
+          "text": "Bleu = saisie en dur ; Noir = formule même feuille ; Vert = lien autre feuille",
+          "depth": 0
+        },
+        {
+          "text": "Zéro constante cachée dans les formules ; séparation Inputs / Calculs / Outputs",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m10-fc16",
+      "question": "Comment gérer proprement une référence circulaire d'intérêts dans un modèle Excel ?",
+      "expectation": "Solde d'ouverture ou interrupteur de circularité",
+      "clues": [
+        "Circuit breaker"
+      ],
+      "bullets": [
+        {
+          "text": "Option 1 (sans circularité) : calculer les intérêts sur la dette d'ouverture D_{t-1}",
+          "depth": 0
+        },
+        {
+          "text": "Option 2 : utiliser la dette moyenne avec un interrupteur de circularité (=SI(Circ=1; moy; ouv))",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Expliquez pas à pas l'impact sur les trois états financiers (compte de résultat, flux de trésorerie, bilan) d'une hausse de +10 M€ de dotations aux amortissements (taux d'impôt 25 %).",
+      "expected": [
+        "**Compte de résultat** : EBIT baisse de $-10$ M€, l'impôt baisse de $-2{,}5$ M€, donc le **Résultat net baisse de $-7{,}5$ M€**.",
+        "**Tableau des flux de trésorerie** : on part du RN ($-7{,}5$ M€) et on rajoute la charge non décaissée D&A ($+10$ M€), donc le **CFO (et la trésorerie) augmente de $+2{,}5$ M€** (l'économie d'impôt).",
+        "**Bilan** : à l'Actif, Trésorerie $+2{,}5$ M€ et Immobilisations nettes $-10$ M€ (Total Actif $-7{,}5$ M€) ; au Passif, Capitaux propres $-7{,}5$ M€ (via RN). Le bilan équilibre exactement."
+      ],
+      "followups": [
+        "Quel serait l'impact si les CapEx augmentaient de +10 M€ financés par de la dette ?",
+        "Quel est l'impact de cette hausse de +10 M€ de D&A sur le FCFF ?"
+      ]
+    },
+    {
+      "question": "Dans votre DCF, la valeur terminale représente 78 % de la Valeur d'Entreprise. Votre directeur juge cela suspect. Comment défendez-vous et sécurisez-vous votre valorisation ?",
+      "expected": [
+        "Un poids de 70 %–80 % sur un DCF à 5 ans est **normal** pour une entreprise pérenne en croissance (les 5 premières années ne représentent qu'une petite fraction de sa durée de vie).",
+        "Sécurisation indispensable : vérifier que $g$ est économiquement soutenable ($\\le$ PIB nominal long terme), que le flux normatif en année 5 a un taux de réinvestissement cohérent avec $g/\\text{ROIC}$ (pas de CapEx sous-estimé), et recouper le **multiple EV/EBITDA implicite** de la valeur terminale avec les multiples des comparables.",
+        "Allonger éventuellement l'horizon explicite à 7–10 ans si l'entreprise n'a pas atteint son régime de croisière en année 5, et présenter une table de sensibilité $\\text{WACC} \\times g$."
+      ],
+      "followups": [
+        "Comment calculez-vous le taux de croissance implicite g d'un multiple de sortie EV/EBITDA ?",
+        "Que change un passage de WACC de 8,5 % à 9,5 % lorsque g = 2 % ?"
+      ]
+    },
+    {
+      "question": "Deux cibles LBO sont en vente au même multiple 8× EBITDA (100 M€) et ont la même croissance prévue (+5 %/an). La cible A convertit 70 % de son EBITDA en FCF (faible CapEx) ; la cible B seulement 35 % (lourd CapEx). Laquelle supporte le plus de levier et génère le meilleur TRI ?",
+      "expected": [
+        "La **cible A** génère deux fois plus de trésorerie libre chaque année : elle peut donc supporter un levier initial plus élevé sans risquer de violer ses *covenants* de couverture et rembourse sa dette beaucoup plus vite par *cash sweep*.",
+        "Même à levier initial identique, le désendettement $D_0 - D_T$ de la cible A est nettement supérieur, ce qui accroît directement ses fonds propres de sortie $E_T$, son MoIC et son TRI.",
+        "C'est pourquoi en LBO on regarde toujours $\\text{EV}/(\\text{EBITDA} - \\text{CapEx})$ et le taux de conversion en cash, jamais l'EBITDA seul."
+      ],
+      "followups": [
+        "Dans quel cas la cible B pourrait-elle quand même intéresser un fonds de private equity ?",
+        "Comment intégreriez-vous un crédit vendeur ou une tranche mezzanine PIK dans le modèle ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "J. Rosenbaum et J. Pearl",
+      "title": "Investment Banking: Valuation, LBOs, M&A, and IPOs",
+      "edition": "Wiley, 3e édition, 2020",
+      "chapter": "ch. 1 (comparables), ch. 3 (DCF & WACC), ch. 4–5 (modélisation LBO)",
+      "note": "Référence opérationnelle standard sur les comparables, le DCF et le LBO. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "T. Koller, M. Goedhart et D. Wessels (McKinsey)",
+      "title": "Valuation: Measuring and Managing the Value of Companies",
+      "edition": "Wiley, 7e édition, 2020",
+      "chapter": "chapitres sur ROIC, FCFF, WACC, valeur terminale et multiples fondamentaux",
+      "note": "Référence de fond sur le lien entre ROIC, croissance et création de valeur. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "A. Damodaran",
+      "title": "Investment Valuation: Tools and Techniques for Determining the Value of Any Asset",
+      "edition": "Wiley, 3e édition, 2012",
+      "chapter": "chapitres sur coût du capital, FCFF/FCFE, valeur terminale et multiples",
+      "note": "Exposé très complet des méthodes de valorisation intrinsèque et relative. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "M. Rees",
+      "title": "Principles of Financial Modelling: Model Design and Best Practices using Excel and VBA",
+      "edition": "Wiley, 2018",
+      "chapter": "chapitres sur l'architecture des modèles, la sensibilité, les scénarios et l'audit",
+      "note": "Référence dédiée à la conception rigoureuse de modèles financiers (relevé dans PROGRESS.md, non relu ici). Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "S. Benninga",
+      "title": "Financial Modeling",
+      "edition": "MIT Press, 4e édition, 2014",
+      "chapter": "ch. 1–7 (états financiers liés, WACC, valorisation, sensibilité)",
+      "note": "Pont classique entre théorie financière et implémentation sur tableur. Référence citée de mémoire, non relue."
+    }
+  ]
+}
