@@ -285,6 +285,13 @@ async function checkCfa() {
     (mod.formulas || []).forEach(x => {
       tex(x.latex, true, x.id);
       (x.vars || []).forEach(v => tex(v.sym, false, x.id));
+      (x.variants || []).forEach(v => {
+        if (!v.label) fail(`${where} ${x.id}`, "variante sans libellé");
+        tex(v.latex, true, x.id);
+      });
+      // Tous ces champs s'affichent en texte brut.
+      const plain = [x.name, x.summary, x.pitfall, ...(x.assumptions || []), ...(x.vars || []).map(v => v.desc), ...(x.variants || []).map(v => v.label), x.example && x.example.given, x.example && x.example.result];
+      plain.filter(Boolean).forEach(t => { if (/\$[^$]*\$|\\[a-zA-Z]+/.test(t)) fail(`${where} ${x.id}`, `LaTeX dans un champ en texte brut : « ${t.slice(0, 60)} »`); });
       if (x.example && x.example.calcLatex) tex(x.example.calcLatex, false, x.id);
     });
     (mod.calculations || []).forEach(x => x.steps.forEach(st => { if (st.latex) tex(st.latex, true, x.id); }));
@@ -359,6 +366,21 @@ async function checkPages() {
             await page.goBack();
             await page.waitForSelector("a[data-syn]", { timeout: 5000 });
           }
+          // Formulaire : filtres, recherche, fiche repliable.
+          await page.evaluate(() => document.querySelector('[data-view="formulas"]').click());
+          await page.waitForSelector(".fs-card", { timeout: 5000 });
+          const all = await page.locator(".fs-card").count();
+          const wf = await page.evaluate(() => document.documentElement.scrollWidth);
+          if (wf > vp.width + 1) errs.push(`formules : débordement horizontal (${wf} px)`);
+          if (await page.locator("#view-formulas .katex-error").count()) errs.push("formules : KaTeX en erreur");
+          await page.selectOption(".fs-topic-sel", "1");
+          await page.selectOption(".fs-chapter-sel", "r01");
+          const some = await page.locator(".fs-card").count();
+          if (!some || some >= all) errs.push("formules : les menus topic et chapitre ne filtrent pas");
+          await page.locator(".fs-more > summary").first().click();
+          await page.waitForSelector(".fs-more[open] .fs-result", { timeout: 2000 }).catch(() => errs.push("formules : le détail ne s'ouvre pas"));
+          await page.fill(".fs-search", "zzzz");
+          await page.waitForSelector(".fs-reset", { timeout: 2000 }).catch(() => errs.push("formules : la recherche ne filtre pas"));
           await page.goto(`${base}cfa/#synthese/t01-ethics/s01`);
           await page.reload({ waitUntil: "networkidle" });
           if (!(await page.locator(".syn-body").count())) errs.push("un lien direct vers une synthèse ne l'ouvre pas");

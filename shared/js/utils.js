@@ -138,7 +138,7 @@ export function buildSearchIndexFromModules(modules) {
         modName: mod.name,
         mapTitle: fm.name,
         text: fm.name,
-        normText: norm(`${fm.name} ${fm.summary || ""} ${(fm.vars || []).map(v => v.desc).join(" ")}`),
+        normText: norm(`${fm.name} ${fm.summary || ""} ${[...(fm.vars || []).map(v => v.desc), ...(fm.variants || []).map(v => v.label)].join(" ")}`),
         path: [mod.name, "Formules"],
         badge: "Formule"
       });

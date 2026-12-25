@@ -27,6 +27,13 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **Technique** : `shared/js/synthesis-engine.js`, `shared/css/synthesis.css` ; champ `group` (chapitre) sur les cartes, calculs, formules et flashcards ; clé `synthRead` ajoutée dans `fp_cfa_v1` sans toucher au reste ; `npm run check` contrôle les données CFA et ouvre chaque page de T2.
 - **Prochaine étape** : relecture par l'utilisateur, puis un autre topic au choix.
 
+## Refonte des formules CFA (demande du 25/12/2026)
+
+Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formulaire (hors dépôt), en fiches regroupées (une notion et ses variantes sur la même fiche), avec explications et exemples originaux.
+
+- **Page** (branche `claude/project-thread-dedihu`) : `shared/js/formula-sheet.js` et `shared/css/formulas.css`, chargés par `cfa/` seulement ; AMF et Quant gardent `formula-engine.js`. Menus topic et chapitre, recherche, détail repliable, impression compacte en deux colonnes. Champ optionnel `variants` (`label`, `latex`) sur une formule.
+- **Contrôle** : `npm run check` compile les variantes, refuse le LaTeX dans les champs en texte brut et teste menus, recherche et détail à 1280 et 390 px.
+
 ## État des modules
 
 | # | Module | Niveau | État |
