@@ -4283,32 +4283,6 @@
  "qcm": [],
  "formulas": [
   {
-   "id": "cfa-fm-geom",
-   "name": "Rendement moyen géométrique (Geometric Mean Return)",
-   "tag": "Statistiques",
-   "summary": "Taux de rendement composé annuel équivalent sur plusieurs périodes (utilisé pour le TWR).",
-   "latex": "R_G = \\left[\\prod_{t=1}^{T}(1 + R_t)\\right]^{1/T} - 1",
-   "vars": [
-    {
-     "sym": "R_t",
-     "desc": "Rendement observé sur la période t"
-    },
-    {
-     "sym": "T",
-     "desc": "Nombre total de périodes"
-    }
-   ],
-   "example": {
-    "given": "Rendements annuels sur 3 ans : +10 %, −5 %, +15 %.",
-    "calcLatex": "R_G = (1{,}10 \\times 0{,}95 \\times 1{,}15)^{1/3} - 1 = (1{,}20175)^{1/3} - 1 = 6{,}32\\%",
-    "result": "6,32 % par an (inférieur à la moyenne arithmétique de 6,67 %)."
-   },
-   "qcmIds": [
-    "cfa-t02-q3"
-   ],
-   "group": "r01"
-  },
-  {
    "id": "cfa-fm-hpr",
    "group": "r01",
    "name": "Rendement total d'une période (Holding Period Return)",
@@ -4335,7 +4309,99 @@
     "result": "8,75 % : 6,25 % de prix et 2,50 % de distribution."
    },
    "qcmIds": [],
-   "pitfall": "Le dividende se divise par le prix initial, pas par le prix final."
+   "pitfall": "Le dividende se divise par le prix initial, pas par le prix final.",
+   "variants": [
+    {
+     "label": "Part venant du prix (price return)",
+     "latex": "R_{\\text{prix}} = \\frac{P_1 - P_0}{P_0}"
+    },
+    {
+     "label": "Part venant des distributions",
+     "latex": "R_{\\text{distribution}} = \\frac{D}{P_0}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-divyield",
+   "group": "r01",
+   "name": "Rendement du dividende et rendement courant (dividend yield, current yield)",
+   "tag": "Rendements",
+   "summary": "Revenu d'une année rapporté au prix du titre aujourd'hui.",
+   "latex": "\\text{Rendement du dividende} = \\frac{\\text{dividendes annuels par action}}{\\text{prix de l'action}}",
+   "example": {
+    "given": "Action à 60 € versant 2,10 € par an ; obligation à 960 € versant 45 € de coupons par an.",
+    "calcLatex": "\\frac{2{,}10}{60} = 3{,}50\\% \\qquad \\frac{45}{960} = 4{,}69\\%",
+    "result": "3,50 % pour l'action, 4,69 % pour l'obligation."
+   },
+   "assumptions": [
+    "Revenu exprimé sur un an, prix du jour."
+   ],
+   "pitfall": "Ces ratios ignorent la variation de prix : ce ne sont pas des rendements totaux.",
+   "variants": [
+    {
+     "label": "Obligation (current yield)",
+     "latex": "\\text{Rendement courant} = \\frac{\\text{coupons annuels}}{\\text{prix de l'obligation}}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-arith",
+   "group": "r01",
+   "name": "Rendement moyen arithmétique (arithmetic mean return)",
+   "tag": "Rendements",
+   "summary": "Moyenne simple des rendements : la meilleure estimation du rendement d'une seule période.",
+   "latex": "\\bar R = \\frac{R_1 + R_2 + \\dots + R_T}{T} = \\frac{1}{T}\\sum_{t=1}^{T} R_t",
+   "vars": [
+    {
+     "sym": "R_t",
+     "desc": "Rendement de la période t"
+    },
+    {
+     "sym": "T",
+     "desc": "Nombre de périodes"
+    }
+   ],
+   "example": {
+    "given": "Trois années à +8 %, −4 % et +11 %.",
+    "calcLatex": "\\bar R = \\frac{8 - 4 + 11}{3} = 5\\%",
+    "result": "5 % en moyenne."
+   },
+   "pitfall": "Elle dépasse la moyenne géométrique dès que les rendements varient : elle ne décrit pas la richesse finale.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-geom",
+   "name": "Rendement moyen géométrique (Geometric Mean Return)",
+   "tag": "Statistiques",
+   "summary": "Taux constant qui donne la même richesse finale que la suite de rendements observée.",
+   "latex": "R_G = \\left[\\prod_{t=1}^{T}(1 + R_t)\\right]^{1/T} - 1",
+   "vars": [
+    {
+     "sym": "R_t",
+     "desc": "Rendement observé sur la période t"
+    },
+    {
+     "sym": "T",
+     "desc": "Nombre total de périodes"
+    }
+   ],
+   "example": {
+    "given": "Rendements annuels sur 3 ans : +10 %, −5 %, +15 %.",
+    "calcLatex": "R_G = (1{,}10 \\times 0{,}95 \\times 1{,}15)^{1/3} - 1 = (1{,}20175)^{1/3} - 1 = 6{,}32\\%",
+    "result": "6,32 % par an (inférieur à la moyenne arithmétique de 6,67 %)."
+   },
+   "qcmIds": [
+    "cfa-t02-q3"
+   ],
+   "group": "r01",
+   "variants": [
+    {
+     "label": "Rendement cumulé sur T périodes",
+     "latex": "R_{\\text{cumulé}} = (1 + R_1)(1 + R_2)\\cdots(1 + R_T) - 1"
+    }
+   ],
+   "pitfall": "Compose les facteurs 1 + R, pas les rendements eux-mêmes."
   },
   {
    "id": "cfa-fm-annualise",
@@ -4352,6 +4418,10 @@
     {
      "sym": "j",
      "desc": "Durée en jours (ou remplacer l'exposant par le nombre de périodes par an)"
+    },
+    {
+     "sym": "c",
+     "desc": "Nombre de périodes dans l'année (12 mois, 52 semaines…)"
     }
    ],
    "example": {
@@ -4363,7 +4433,17 @@
    "assumptions": [
     "Le rendement se répète à l'identique toute l'année."
    ],
-   "pitfall": "Pour une durée supérieure à un an, l'exposant est inférieur à 1."
+   "pitfall": "Pour une durée supérieure à un an, l'exposant est inférieur à 1.",
+   "variants": [
+    {
+     "label": "Avec c périodes par an",
+     "latex": "R_{\\text{annuel}} = (1 + R)^{c} - 1"
+    },
+    {
+     "label": "Du taux annuel au taux périodique",
+     "latex": "R = (1 + R_{\\text{annuel}})^{1/c} - 1"
+    }
+   ]
   },
   {
    "id": "cfa-fm-lnret",
@@ -4376,6 +4456,14 @@
     {
      "sym": "R",
      "desc": "Rendement simple de la période"
+    },
+    {
+     "sym": "P_0,\\ P_1",
+     "desc": "Prix de début et de fin"
+    },
+    {
+     "sym": "r_{T-1,T}",
+     "desc": "Rendement continu de la dernière période"
     }
    ],
    "example": {
@@ -4384,7 +4472,17 @@
     "result": "4,88 %, contre 5 % en rendement simple."
    },
    "qcmIds": [],
-   "pitfall": "On additionne des rendements continus, jamais des rendements simples."
+   "pitfall": "On additionne des rendements continus, jamais des rendements simples.",
+   "variants": [
+    {
+     "label": "Retrouver le prix",
+     "latex": "P_1 = P_0\\,e^{r_{cc}}"
+    },
+    {
+     "label": "Additivité dans le temps",
+     "latex": "r_{0,T} = r_{0{,}1} + r_{1{,}2} + \\dots + r_{T-1,T}"
+    }
+   ]
   },
   {
    "id": "cfa-fm-reel",
@@ -4401,6 +4499,10 @@
     {
      "sym": "\\pi",
      "desc": "Taux d'inflation"
+    },
+    {
+     "sym": "r_f",
+     "desc": "Taux sans risque nominal"
     }
    ],
    "example": {
@@ -4409,7 +4511,156 @@
     "result": "3,90 %."
    },
    "qcmIds": [],
-   "pitfall": "La soustraction (4 %) n'est qu'une approximation."
+   "pitfall": "La soustraction (4 %) n'est qu'une approximation.",
+   "variants": [
+    {
+     "label": "Approximation",
+     "latex": "R_{\\text{réel}} \\approx R - \\pi"
+    },
+    {
+     "label": "Taux sans risque réel",
+     "latex": "r_{rf} = \\frac{1 + r_f}{1 + \\pi} - 1"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-riskprem",
+   "group": "r01",
+   "name": "Décomposition du rendement exigé et prime de risque (risk premium)",
+   "tag": "Rendements",
+   "summary": "Taux sans risque réel, inflation, puis une prime par risque supporté.",
+   "latex": "r_i \\approx r_{rf} + \\pi + \\sum_{j=1}^{n} f_{ij}\\,rp_j",
+   "vars": [
+    {
+     "sym": "r_{rf}",
+     "desc": "Taux sans risque réel"
+    },
+    {
+     "sym": "\\pi",
+     "desc": "Inflation attendue"
+    },
+    {
+     "sym": "f_{ij}",
+     "desc": "Exposition de l'actif i au facteur de risque j"
+    },
+    {
+     "sym": "rp_j",
+     "desc": "Prime de risque du facteur j"
+    }
+   ],
+   "example": {
+    "given": "Taux réel 1,2 %, inflation 2,5 %, expositions 1,1 et 0,4 à des primes de 5 % et 2 %.",
+    "calcLatex": "1{,}2 + 2{,}5 + 1{,}1 \\times 5 + 0{,}4 \\times 2 = 10\\%",
+    "result": "10 %, dont 6,3 % de prime de risque."
+   },
+   "assumptions": [
+    "Somme valable pour des taux modérés ; la version exacte compose les facteurs."
+   ],
+   "pitfall": "Ne compte pas l'inflation deux fois : le taux sans risque nominal la contient déjà.",
+   "variants": [
+    {
+     "label": "Prime de risque totale",
+     "latex": "rp_i \\approx \\sum_{j=1}^{n} f_{ij}\\,rp_j \\approx r_i - r_f"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-excess",
+   "group": "r01",
+   "name": "Rendement excédentaire (excess return)",
+   "tag": "Rendements",
+   "summary": "Ce qu'un actif rapporte au-delà du taux sans risque ou d'une référence.",
+   "latex": "r_{\\text{excéd}} = \\frac{1 + r_i}{1 + r_f} - 1",
+   "vars": [
+    {
+     "sym": "r_i",
+     "desc": "Rendement de l'actif"
+    },
+    {
+     "sym": "r_f",
+     "desc": "Rendement sans risque de la même période"
+    }
+   ],
+   "example": {
+    "given": "Actif à 9,2 %, taux sans risque à 3,1 %.",
+    "calcLatex": "\\frac{1{,}092}{1{,}031} - 1 = 5{,}92\\%",
+    "result": "5,92 % ; l'approximation donne 6,1 %."
+   },
+   "assumptions": [
+    "Deux rendements sur la même période et dans la même devise."
+   ],
+   "pitfall": "Sauf mention contraire, les ratios comme celui de Sharpe utilisent la différence simple.",
+   "variants": [
+    {
+     "label": "Approximation",
+     "latex": "r_{\\text{excéd}} \\approx r_i - r_f"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-netret",
+   "group": "r01",
+   "name": "Rendement brut, rendement net et poids des frais (gross and net return)",
+   "tag": "Rendements",
+   "summary": "Les coûts de transaction séparent le total du brut ; les frais de gestion séparent le brut du net.",
+   "latex": "R_{\\text{brut}} = R_{\\text{total}} - \\text{coûts de transaction}",
+   "example": {
+    "given": "Rendement total 8,4 %, transactions 0,3 %, gestion 0,9 %, administration 0,2 %.",
+    "calcLatex": "8{,}4 - 0{,}3 = 8{,}1\\% \\qquad 8{,}1 - 0{,}9 - 0{,}2 = 7{,}0\\%",
+    "result": "Brut 8,1 %, net 7,0 % ; les frais pèsent 1,4 point."
+   },
+   "pitfall": "Le brut est déjà diminué des coûts de transaction : c'est lui qui sert à juger le gérant.",
+   "variants": [
+    {
+     "label": "Rendement net",
+     "latex": "R_{\\text{net}} = R_{\\text{brut}} - \\text{frais de gestion} - \\text{frais administratifs}"
+    },
+    {
+     "label": "Poids total des frais",
+     "latex": "R_{\\text{total}} - R_{\\text{net}}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-aftertax",
+   "group": "r01",
+   "name": "Rendement après impôt (after-tax return)",
+   "tag": "Rendements",
+   "summary": "Plus-value et distributions peuvent être taxées à des taux différents.",
+   "latex": "R_{\\text{net d'impôt}} = R_{\\text{prix}}(1 - t_{pv}) + R_{\\text{distribution}}(1 - t_{d})",
+   "vars": [
+    {
+     "sym": "t_{pv}",
+     "desc": "Taux d'impôt sur les plus-values"
+    },
+    {
+     "sym": "t_d",
+     "desc": "Taux d'impôt sur les distributions"
+    }
+   ],
+   "example": {
+    "given": "6 % de plus-value taxée à 30 %, 2,5 % de dividende taxé à 20 %.",
+    "calcLatex": "6 \\times 0{,}70 + 2{,}5 \\times 0{,}80 = 6{,}2\\%",
+    "result": "6,2 %, contre 8,5 % avant impôt."
+   },
+   "assumptions": [
+    "Plus-value réalisée : sans vente, l'impôt est en général différé."
+   ],
+   "pitfall": "L'impôt porte sur le gain nominal : l'inflation est taxée elle aussi.",
+   "variants": [
+    {
+     "label": "Impôt sur la plus-value, par action",
+     "latex": "(P_1 - P_0)\\,t_{pv}"
+    },
+    {
+     "label": "Taux d'impôt unique",
+     "latex": "R_{\\text{net d'impôt}} = R(1 - t)"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-levier",
@@ -4438,7 +4689,13 @@
     "result": "8,8 %."
    },
    "qcmIds": [],
-   "pitfall": "Si l'actif rapporte moins que la dette ne coûte, le levier détruit du rendement."
+   "pitfall": "Si l'actif rapporte moins que la dette ne coûte, le levier détruit du rendement.",
+   "variants": [
+    {
+     "label": "Forme directe",
+     "latex": "R_L = \\frac{r_P(V_E + V_D) - V_D\\,r_D}{V_E}"
+    }
+   ]
   },
   {
    "id": "cfa-fm-fxret",
@@ -4455,6 +4712,10 @@
     {
      "sym": "R_{\\text{change}}",
      "desc": "Variation de la devise étrangère, cotée en devise domestique"
+    },
+    {
+     "sym": "S_0,\\ S_1",
+     "desc": "Prix d'une unité de devise étrangère, en devise domestique, au début et à la fin"
     }
    ],
    "example": {
@@ -4463,7 +4724,73 @@
     "result": "2,11 % en euros."
    },
    "qcmIds": [],
-   "pitfall": "Vérifie que le cours est bien exprimé en devise de l'investisseur par unité de devise étrangère."
+   "pitfall": "Vérifie que le cours est bien exprimé en devise de l'investisseur par unité de devise étrangère.",
+   "variants": [
+    {
+     "label": "Variation de la devise",
+     "latex": "R_{\\text{change}} = \\frac{S_1}{S_0} - 1"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-relperf",
+   "group": "r02",
+   "name": "Surperformance relative (relative outperformance)",
+   "tag": "Performance",
+   "summary": "Écart composé entre deux rendements, par exemple petites et grandes capitalisations.",
+   "latex": "\\text{Écart} = \\frac{1 + R_A}{1 + R_B} - 1",
+   "vars": [
+    {
+     "sym": "R_A",
+     "desc": "Rendement étudié"
+    },
+    {
+     "sym": "R_B",
+     "desc": "Rendement de comparaison"
+    }
+   ],
+   "example": {
+    "given": "Un fonds à 9,4 % par an contre un indice à 6,2 %.",
+    "calcLatex": "\\frac{1{,}094}{1{,}062} - 1 = 3{,}01\\%",
+    "result": "3,01 % par an, un peu moins que la différence simple de 3,2 points."
+   },
+   "assumptions": [
+    "Deux rendements annualisés de la même façon."
+   ],
+   "pitfall": "Garde le rendement de comparaison au dénominateur : inverser change le signe et la valeur.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ptfret",
+   "group": "r02",
+   "name": "Rendement d'un portefeuille (portfolio return)",
+   "tag": "Portefeuille",
+   "summary": "Moyenne des rendements des actifs, pondérée par leur part.",
+   "latex": "R_P = \\sum_{i=1}^{N} w_i R_i",
+   "vars": [
+    {
+     "sym": "w_i",
+     "desc": "Poids de l'actif i en début de période"
+    },
+    {
+     "sym": "R_i",
+     "desc": "Rendement de l'actif i"
+    },
+    {
+     "sym": "N",
+     "desc": "Nombre d'actifs"
+    }
+   ],
+   "example": {
+    "given": "50 % à +6 %, 30 % à −2 %, 20 % à +11 %.",
+    "calcLatex": "0{,}5(6) + 0{,}3(-2) + 0{,}2(11) = 4{,}6\\%",
+    "result": "4,6 %."
+   },
+   "assumptions": [
+    "Les poids somment à 1."
+   ],
+   "pitfall": "Prends les poids de début de période : ceux de fin contiennent déjà la performance.",
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-twr",
@@ -4488,7 +4815,13 @@
     "result": "2,64 % par an."
    },
    "qcmIds": [],
-   "pitfall": "N compte les années, pas les sous-périodes."
+   "pitfall": "N compte les années, pas les sous-périodes.",
+   "variants": [
+    {
+     "label": "Non annualisé",
+     "latex": "\\text{TWR}_{\\text{cumulé}} = \\prod_{k}(1 + \\text{HPR}_k) - 1"
+    }
+   ]
   },
   {
    "id": "cfa-fm-mwr",
@@ -4509,7 +4842,279 @@
     "result": "4,16 % par an."
    },
    "qcmIds": [],
-   "pitfall": "Pas de formule simple en général : on utilise la fonction IRR."
+   "pitfall": "Pas de formule simple en général : on utilise la fonction IRR.",
+   "variants": [
+    {
+     "label": "Trois périodes, écrit en entier",
+     "latex": "CF_0 + \\frac{CF_1}{1 + \\text{MWR}} + \\frac{CF_2}{(1 + \\text{MWR})^2} + \\frac{CF_3}{(1 + \\text{MWR})^3} = 0"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-idxret",
+   "group": "r03",
+   "name": "Rendement d'un indice : prix et total (price return, total return)",
+   "tag": "Indices",
+   "summary": "Le rendement total ajoute les dividendes versés par les titres de l'indice.",
+   "latex": "PR = \\frac{V_1}{V_0} - 1",
+   "vars": [
+    {
+     "sym": "V_0,\\ V_1",
+     "desc": "Niveau de l'indice de prix au début et à la fin"
+    },
+    {
+     "sym": "\\text{Div}",
+     "desc": "Dividendes de la période, en points d'indice"
+    }
+   ],
+   "example": {
+    "given": "L'indice passe de 1 200 à 1 284 points ; dividendes équivalents à 30 points.",
+    "calcLatex": "\\frac{1284}{1200} - 1 = 7\\% \\qquad \\frac{1284 + 30}{1200} - 1 = 9{,}5\\%",
+    "result": "7 % en prix, 9,5 % en rendement total."
+   },
+   "pitfall": "Comparer un fonds qui réinvestit ses dividendes à un indice de prix le flatte à tort.",
+   "variants": [
+    {
+     "label": "Rendement total",
+     "latex": "TR = \\frac{V_1 + \\text{Div}}{V_0} - 1"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-idxval",
+   "group": "r03",
+   "name": "Valeur d'un indice (index value)",
+   "tag": "Indices",
+   "summary": "Somme des prix, chacun multiplié par son poids ou par un nombre de titres.",
+   "latex": "V_t = \\sum_{i=1}^{N} w_{i,t}\\,P_{i,t}",
+   "vars": [
+    {
+     "sym": "w_{i,t}",
+     "desc": "Poids, ou coefficient, du titre i"
+    },
+    {
+     "sym": "P_{i,t}",
+     "desc": "Prix du titre i"
+    },
+    {
+     "sym": "N",
+     "desc": "Nombre de titres de l'indice"
+    }
+   ],
+   "example": {
+    "given": "Coefficients 0,40, 0,35 et 0,25 ; prix 52, 80 et 36.",
+    "calcLatex": "0{,}40(52) + 0{,}35(80) + 0{,}25(36) = 57{,}8",
+    "result": "57,8 points."
+   },
+   "pitfall": "Le choix des poids fait l'indice : avec les mêmes titres, deux méthodes donnent deux rendements.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-idxcap",
+   "group": "r03",
+   "name": "Indice pondéré par la capitalisation (market-cap weighting)",
+   "tag": "Indices",
+   "summary": "Chaque titre pèse selon sa valeur de marché ; la version flottant ne compte que les titres négociables.",
+   "latex": "w_i = \\frac{Q_i P_i}{\\sum_{j=1}^{N} Q_j P_j}",
+   "vars": [
+    {
+     "sym": "Q_i",
+     "desc": "Nombre d'actions en circulation"
+    },
+    {
+     "sym": "P_i",
+     "desc": "Prix de l'action"
+    },
+    {
+     "sym": "f_i",
+     "desc": "Part du flottant, entre 0 et 1"
+    },
+    {
+     "sym": "D",
+     "desc": "Diviseur de l'indice"
+    }
+   ],
+   "example": {
+    "given": "Capitalisations de 6, 6 et 8 M€ ; diviseur 20 000.",
+    "calcLatex": "w_1 = \\frac{6}{20} = 30\\% \\qquad V = \\frac{20\\,000\\,000}{20\\,000} = 1\\,000",
+    "result": "Poids du premier titre 30 %, indice à 1 000."
+   },
+   "pitfall": "Le poids monte avec le prix : l'indice surpondère les titres devenus chers.",
+   "variants": [
+    {
+     "label": "Valeur de l'indice",
+     "latex": "V = \\frac{\\sum_i Q_i P_i}{D}"
+    },
+    {
+     "label": "Poids ajusté du flottant",
+     "latex": "w_i = \\frac{f_i Q_i P_i}{\\sum_{j} f_j Q_j P_j}"
+    },
+    {
+     "label": "Valeur ajustée du flottant",
+     "latex": "V = \\frac{\\sum_i f_i Q_i P_i}{D}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-idxprice",
+   "group": "r03",
+   "name": "Indice pondéré par les prix (price weighting)",
+   "tag": "Indices",
+   "summary": "Une action de chaque titre : le plus cher à l'unité pèse le plus.",
+   "latex": "V = \\frac{\\sum_{i=1}^{N} P_i}{D}",
+   "vars": [
+    {
+     "sym": "P_i",
+     "desc": "Prix du titre i"
+    },
+    {
+     "sym": "D",
+     "desc": "Diviseur, ajusté après une division d'actions"
+    },
+    {
+     "sym": "\\text{Div}_i",
+     "desc": "Dividende du titre i"
+    }
+   ],
+   "example": {
+    "given": "Prix de 30, 45 et 75, puis 33, 45 et 78 ; diviseur 3.",
+    "calcLatex": "\\frac{150}{3} = 50 \\qquad \\frac{156}{3} = 52 \\qquad \\frac{52}{50} - 1 = 4\\%",
+    "result": "L'indice passe de 50 à 52, soit +4 %. Le troisième titre pesait 50 %."
+   },
+   "assumptions": [
+    "Le diviseur change après une division d'actions pour ne pas créer de faux rendement."
+   ],
+   "pitfall": "Un prix élevé n'indique pas une grande entreprise : il dépend du nombre d'actions.",
+   "variants": [
+    {
+     "label": "Poids d'un titre",
+     "latex": "w_i = \\frac{P_i}{\\sum_{j} P_j}"
+    },
+    {
+     "label": "Avec dividendes",
+     "latex": "V = \\frac{\\sum_i (P_i + \\text{Div}_i)}{D}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-idxequal",
+   "group": "r03",
+   "name": "Indice équipondéré (equal weighting)",
+   "tag": "Indices",
+   "summary": "Le même montant dans chaque titre.",
+   "latex": "w_i = \\frac{1}{N}",
+   "vars": [
+    {
+     "sym": "N",
+     "desc": "Nombre de titres"
+    },
+    {
+     "sym": "n_i",
+     "desc": "Nombre d'actions du titre i détenues par l'indice"
+    },
+    {
+     "sym": "D",
+     "desc": "Diviseur"
+    },
+    {
+     "sym": "\\text{Div}_i",
+     "desc": "Dividende du titre i"
+    }
+   ],
+   "example": {
+    "given": "Trois titres à +10 %, 0 % et −4 %.",
+    "calcLatex": "\\frac{10 + 0 - 4}{3} = 2\\%",
+    "result": "+2 %."
+   },
+   "assumptions": [
+    "Rééquilibrage régulier, car les poids dérivent avec les prix."
+   ],
+   "pitfall": "Il penche vers les petites capitalisations et demande plus d'opérations qu'un indice pondéré par la capitalisation.",
+   "variants": [
+    {
+     "label": "Valeur de l'indice",
+     "latex": "V = \\frac{\\sum_i n_i P_i}{D}"
+    },
+    {
+     "label": "Avec dividendes",
+     "latex": "V = \\frac{\\sum_i n_i (P_i + \\text{Div}_i)}{D}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-idxfund",
+   "group": "r03",
+   "name": "Indice à pondération fondamentale (fundamental weighting)",
+   "tag": "Indices",
+   "summary": "Le poids suit une mesure comptable (ventes, bénéfices, dividendes), pas le prix.",
+   "latex": "w_i = \\frac{F_i}{\\sum_{j=1}^{N} F_j}",
+   "vars": [
+    {
+     "sym": "F_i",
+     "desc": "Mesure fondamentale de l'entreprise i"
+    }
+   ],
+   "example": {
+    "given": "Bénéfices de 45, 30 et 75 M€.",
+    "calcLatex": "w_1 = \\frac{45}{150} = 30\\%",
+    "result": "30 % pour la première entreprise."
+   },
+   "pitfall": "Cette méthode crée un biais value : elle surpondère les titres peu chers par rapport à leurs fondamentaux.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-fv",
+   "group": "r04",
+   "name": "Valeur future et valeur actuelle (future value, present value)",
+   "tag": "TVM",
+   "summary": "Faire avancer ou reculer un montant dans le temps au taux r.",
+   "latex": "FV = PV(1 + r)^{t}",
+   "vars": [
+    {
+     "sym": "PV",
+     "desc": "Valeur actuelle"
+    },
+    {
+     "sym": "r",
+     "desc": "Taux par période, ou taux nominal annuel dans les variantes"
+    },
+    {
+     "sym": "t",
+     "desc": "Nombre de périodes, ou d'années dans les variantes"
+    },
+    {
+     "sym": "m",
+     "desc": "Nombre de capitalisations par an"
+    }
+   ],
+   "example": {
+    "given": "5 000 € placés 6 ans à 4 %, capitalisés une fois par an, puis chaque mois, puis en continu.",
+    "calcLatex": "5000(1{,}04)^6 = 6\\,326{,}60 \\qquad 5000\\left(1 + \\tfrac{0{,}04}{12}\\right)^{72} = 6\\,353{,}71 \\qquad 5000\\,e^{0{,}24} = 6\\,356{,}25",
+    "result": "6 326,60 €, 6 353,71 € et 6 356,25 €."
+   },
+   "assumptions": [
+    "Taux et durée dans la même unité de temps."
+   ],
+   "pitfall": "Avec m capitalisations, divise le taux ET multiplie la durée par m.",
+   "variants": [
+    {
+     "label": "Valeur actuelle",
+     "latex": "PV = \\frac{FV}{(1 + r)^{t}}"
+    },
+    {
+     "label": "m capitalisations par an",
+     "latex": "FV = PV\\left(1 + \\frac{r}{m}\\right)^{mt}"
+    },
+    {
+     "label": "Capitalisation continue",
+     "latex": "FV = PV\\,e^{rt} \\qquad PV = FV\\,e^{-rt}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-ear",
@@ -4539,7 +5144,8 @@
    "qcmIds": [
     "cfa-t02-q1"
    ],
-   "group": "r04"
+   "group": "r04",
+   "pitfall": "Compare toujours des taux effectifs : deux taux nominaux de fréquences différentes ne se comparent pas."
   },
   {
    "id": "cfa-fm-npv",
@@ -4569,7 +5175,26 @@
    "qcmIds": [
     "cfa-t02-q2"
    ],
-   "group": "r04"
+   "group": "r04",
+   "pitfall": "Le flux initial est à t = 0 : il n'est pas actualisé."
+  },
+  {
+   "id": "cfa-fm-realopt",
+   "group": "r04",
+   "name": "Valeur d'une option réelle (real option)",
+   "tag": "Absence d'arbitrage",
+   "summary": "Ce que vaut la possibilité d'agrandir, de reporter ou d'abandonner un projet.",
+   "latex": "\\text{Option réelle} = \\text{VAN}_{\\text{avec l'option}} - \\text{VAN}_{\\text{sans l'option}}",
+   "example": {
+    "given": "VAN du projet de 3,4 M€ avec la possibilité d'extension, 1,9 M€ sans elle.",
+    "calcLatex": "3{,}4 - 1{,}9 = 1{,}5",
+    "result": "1,5 M€ : le prix maximal à payer pour garder cette possibilité."
+   },
+   "assumptions": [
+    "Les deux VAN utilisent les mêmes hypothèses de flux et de taux."
+   ],
+   "pitfall": "Une option est un droit : sa valeur n'est jamais négative.",
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-annuite",
@@ -4593,7 +5218,7 @@
     }
    ],
    "example": {
-    "given": "Emprunt de 12 000 €, 5 ans, 4,5 %.",
+    "given": "Emprunt de 12 000 € remboursé en 5 annuités de fin d'année, à 4,5 %.",
     "calcLatex": "A = \\frac{0{,}045 \\times 12\\,000}{1 - 1{,}045^{-5}} = 2\\,733{,}50",
     "result": "2 733,50 € par an."
    },
@@ -4601,7 +5226,97 @@
    "assumptions": [
     "Paiements en fin de période."
    ],
-   "pitfall": "En début de période (annuity due), multiplie par (1 + r)."
+   "pitfall": "En début de période (annuity due), multiplie par (1 + r).",
+   "variants": [
+    {
+     "label": "Paiement constant d'un prêt amortissable",
+     "latex": "A = \\frac{r\\,PV}{1 - (1 + r)^{-N}}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-perp",
+   "group": "r04",
+   "name": "Rente perpétuelle (perpetuity)",
+   "tag": "TVM",
+   "summary": "Un paiement constant sans fin : obligation perpétuelle ou dividende constant.",
+   "latex": "PV = \\frac{A}{r}",
+   "vars": [
+    {
+     "sym": "A",
+     "desc": "Paiement constant, le premier dans une période"
+    },
+    {
+     "sym": "r",
+     "desc": "Taux par période, positif"
+    },
+    {
+     "sym": "D",
+     "desc": "Dividende constant"
+    }
+   ],
+   "example": {
+    "given": "Action de préférence versant 4,50 € par an, taux exigé 6 %.",
+    "calcLatex": "\\frac{4{,}50}{0{,}06} = 75",
+    "result": "75 €."
+   },
+   "assumptions": [
+    "Premier paiement dans une période, taux constant et positif."
+   ],
+   "pitfall": "Si le premier paiement a lieu aujourd'hui, ajoute-le : PV = A + A/r.",
+   "variants": [
+    {
+     "label": "Dividende constant",
+     "latex": "V_0 = \\sum_{t=1}^{\\infty}\\frac{D}{(1 + r)^t} = \\frac{D}{r}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-zero",
+   "group": "r04",
+   "name": "Obligation zéro-coupon (discount bond)",
+   "tag": "Obligations",
+   "summary": "Un seul flux, le nominal à l'échéance : le rendement vient de la décote.",
+   "latex": "P = \\frac{F}{(1 + r)^{t}}",
+   "vars": [
+    {
+     "sym": "F",
+     "desc": "Nominal remboursé à l'échéance"
+    },
+    {
+     "sym": "r",
+     "desc": "Rendement par période ; taux simple annuel pour le titre court"
+    },
+    {
+     "sym": "t",
+     "desc": "Nombre de périodes"
+    },
+    {
+     "sym": "j",
+     "desc": "Nombre de jours jusqu'à l'échéance"
+    }
+   ],
+   "example": {
+    "given": "Nominal 1 000 € : à 4 ans au taux de 3,5 %, puis à 90 jours au taux annuel de 3,6 %.",
+    "calcLatex": "\\frac{1000}{1{,}035^4} = 871{,}44 \\qquad \\frac{1000}{1 + 0{,}036 \\times 90/365} = 991{,}20",
+    "result": "871,44 € et 991,20 €."
+   },
+   "assumptions": [
+    "La formule du titre court suppose un taux simple sur 365 jours."
+   ],
+   "pitfall": "Si le taux est négatif, le prix dépasse le nominal : la formule reste valable.",
+   "variants": [
+    {
+     "label": "Rendement implicite",
+     "latex": "r = \\left(\\frac{F}{P}\\right)^{1/t} - 1"
+    },
+    {
+     "label": "Titre court, taux simple",
+     "latex": "P = \\frac{F}{1 + r \\times \\frac{j}{365}}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-bond",
@@ -4622,6 +5337,10 @@
     {
      "sym": "F",
      "desc": "Valeur nominale"
+    },
+    {
+     "sym": "N",
+     "desc": "Nombre de coupons restants"
     }
    ],
    "example": {
@@ -4630,7 +5349,55 @@
     "result": "949,24 € : sous le pair."
    },
    "qcmIds": [],
-   "pitfall": "Coupons semestriels : diviser coupon et taux par 2, multiplier N par 2."
+   "pitfall": "Coupons semestriels : diviser coupon et taux par 2, multiplier N par 2.",
+   "variants": [
+    {
+     "label": "Coupons regroupés en annuité",
+     "latex": "P = \\frac{C}{y}\\left[1 - \\frac{1}{(1 + y)^N}\\right] + \\frac{F}{(1 + y)^N}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-hold",
+   "group": "r04",
+   "name": "Rendement d'une obligation à coupons détenue deux ans (holding-period return)",
+   "tag": "Obligations",
+   "summary": "Coupons réinvestis, dernier coupon et prix de revente forment la richesse finale.",
+   "latex": "FV_2 = C(1 + r) + C + P_2",
+   "vars": [
+    {
+     "sym": "C",
+     "desc": "Coupon annuel"
+    },
+    {
+     "sym": "r",
+     "desc": "Taux de réinvestissement du premier coupon"
+    },
+    {
+     "sym": "P_2",
+     "desc": "Prix de l'obligation dans deux ans"
+    },
+    {
+     "sym": "P_0",
+     "desc": "Prix d'achat"
+    }
+   ],
+   "example": {
+    "given": "Achat à 970 €, coupons de 40 €, réinvestissement à 5 %, revente à 985 €.",
+    "calcLatex": "40(1{,}05) + 40 + 985 = 1\\,067 \\qquad \\sqrt{\\frac{1067}{970}} - 1 = 4{,}88\\%",
+    "result": "4,88 % par an."
+   },
+   "assumptions": [
+    "Coupons annuels ; le second est reçu le jour de la revente."
+   ],
+   "pitfall": "Le rendement réalisé n'égale le YTM que si les coupons sont réinvestis à ce taux et l'obligation revendue au prix qu'il implique.",
+   "variants": [
+    {
+     "label": "Rendement annuel réalisé",
+     "latex": "R = \\left(\\frac{FV_2}{P_0}\\right)^{1/2} - 1"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-gordon",
@@ -4662,7 +5429,151 @@
    "assumptions": [
     "Croissance constante et inférieure au taux exigé."
    ],
-   "pitfall": "Avec le dividende de l'année t + 1, on obtient la valeur en t."
+   "pitfall": "Avec le dividende de l'année t + 1, on obtient la valeur en t.",
+   "variants": [
+    {
+     "label": "Dividende dans i périodes",
+     "latex": "D_i = D_0(1 + g)^{i}"
+    },
+    {
+     "label": "Au départ, une somme infinie",
+     "latex": "V_0 = \\sum_{i=1}^{\\infty}\\frac{D_0(1 + g)^i}{(1 + r_e)^i}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-gordimpl",
+   "group": "r04",
+   "name": "Rendement et croissance implicites d'une action (implied return, implied growth)",
+   "tag": "Actions",
+   "summary": "Le modèle de Gordon lu à l'envers, à partir du prix de marché.",
+   "latex": "r_e = \\frac{D_1}{P_0} + g",
+   "vars": [
+    {
+     "sym": "D_1",
+     "desc": "Dividende attendu dans un an"
+    },
+    {
+     "sym": "P_0",
+     "desc": "Prix de marché"
+    },
+    {
+     "sym": "g",
+     "desc": "Croissance perpétuelle des dividendes"
+    },
+    {
+     "sym": "r_e",
+     "desc": "Rendement exigé"
+    }
+   ],
+   "example": {
+    "given": "Action à 50 €, dividende attendu 2,06 €. Croissance de 3,5 %, ou rendement exigé de 9 %.",
+    "calcLatex": "\\frac{2{,}06}{50} + 3{,}5\\% = 7{,}62\\% \\qquad 9\\% - \\frac{2{,}06}{50} = 4{,}88\\%",
+    "result": "Rendement implicite 7,62 % ; croissance implicite 4,88 %."
+   },
+   "assumptions": [
+    "Croissance constante et inférieure au rendement exigé."
+   ],
+   "pitfall": "Utilise D₁, le dividende à venir, et non le dernier versé.",
+   "variants": [
+    {
+     "label": "Croissance implicite",
+     "latex": "g = r_e - \\frac{D_1}{P_0}"
+    },
+    {
+     "label": "Rendement du dividende attendu",
+     "latex": "\\frac{D_1}{P_0} = r_e - g"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-twostage",
+   "group": "r04",
+   "name": "Dividendes en deux phases (two-stage dividend discount model)",
+   "tag": "Actions",
+   "summary": "Croissance rapide pendant n périodes, puis croissance durable pour toujours.",
+   "latex": "V_0 = \\sum_{i=1}^{n}\\frac{D_0(1 + g_s)^i}{(1 + r_e)^i} + \\frac{E(S_n)}{(1 + r_e)^n}",
+   "vars": [
+    {
+     "sym": "g_s",
+     "desc": "Croissance de la première phase"
+    },
+    {
+     "sym": "g_l",
+     "desc": "Croissance de long terme"
+    },
+    {
+     "sym": "n",
+     "desc": "Durée de la première phase"
+    },
+    {
+     "sym": "E(S_n)",
+     "desc": "Valeur terminale à la date n"
+    },
+    {
+     "sym": "r_e",
+     "desc": "Rendement exigé"
+    }
+   ],
+   "example": {
+    "given": "D₀ = 1 €, 12 % de croissance pendant 3 ans, puis 3 % ; taux exigé 9 %.",
+    "calcLatex": "E(S_3) = \\frac{1{,}4049 \\times 1{,}03}{0{,}06} = 24{,}12 \\qquad V_0 = 3{,}17 + \\frac{24{,}12}{1{,}09^3} = 21{,}79",
+    "result": "21,79 €, dont 18,62 € de valeur terminale."
+   },
+   "assumptions": [
+    "g de long terme inférieur au rendement exigé ; la première phase peut le dépasser."
+   ],
+   "pitfall": "La valeur terminale est datée de n : actualise-la sur n périodes, pas n + 1.",
+   "variants": [
+    {
+     "label": "Valeur terminale",
+     "latex": "E(S_n) = \\frac{D_{n+1}}{r_e - g_l} \\qquad D_{n+1} = D_0(1 + g_s)^n(1 + g_l)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-pe",
+   "group": "r04",
+   "name": "PER justifié par les fondamentaux (justified P/E)",
+   "tag": "Actions",
+   "summary": "Le multiple qu'une action mérite selon sa distribution, son risque et sa croissance.",
+   "latex": "\\frac{P_0}{E_1} = \\frac{D_1/E_1}{r_e - g}",
+   "vars": [
+    {
+     "sym": "E_0,\\ E_1",
+     "desc": "Bénéfice par action, dernier publié et attendu"
+    },
+    {
+     "sym": "D_1/E_1",
+     "desc": "Taux de distribution attendu"
+    },
+    {
+     "sym": "r_e",
+     "desc": "Rendement exigé"
+    },
+    {
+     "sym": "g",
+     "desc": "Croissance perpétuelle"
+    }
+   ],
+   "example": {
+    "given": "45 % des bénéfices distribués, taux exigé 10 %, croissance 4 %.",
+    "calcLatex": "\\frac{0{,}45}{0{,}06} = 7{,}5 \\qquad \\frac{0{,}45 \\times 1{,}04}{0{,}06} = 7{,}8",
+    "result": "7,5 fois le bénéfice attendu, 7,8 fois le dernier bénéfice."
+   },
+   "assumptions": [
+    "Taux de distribution et croissance constants, croissance inférieure au rendement exigé."
+   ],
+   "pitfall": "Le PER historique (trailing) porte le facteur 1 + g, pas le PER prévisionnel (forward).",
+   "variants": [
+    {
+     "label": "PER sur le dernier bénéfice (trailing)",
+     "latex": "\\frac{P_0}{E_0} = \\frac{(D_0/E_0)(1 + g)}{r_e - g}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-forward",
@@ -4690,7 +5601,13 @@
    "assumptions": [
     "Pas de coût de transaction ni de risque de crédit."
    ],
-   "pitfall": "2y1y : départ dans deux ans, durée un an."
+   "pitfall": "2y1y : départ dans deux ans, durée un an.",
+   "variants": [
+    {
+     "label": "Additivité des flux : deux ans d'un coup, ou un an puis un an",
+     "latex": "(1 + S_2)^2 = (1 + S_1)(1 + f_{1y1y})"
+    }
+   ]
   },
   {
    "id": "cfa-fm-fxfwd",
@@ -4706,11 +5623,15 @@
     },
     {
      "sym": "i",
-     "desc": "Taux sans risque de chaque devise sur la période"
+     "desc": "Taux sans risque de chaque devise sur la période ; annuel et continu dans la variante"
+    },
+    {
+     "sym": "T",
+     "desc": "Durée en années"
     }
    ],
    "example": {
-    "given": "0,94 CHF/EUR ; taux d'un an de 0,5 % en Suisse et 2,2 % en zone euro.",
+    "given": "0,94 CHF pour 1 EUR ; taux d'un an de 0,5 % en Suisse et 2,2 % en zone euro.",
     "calcLatex": "0{,}94 \\times \\frac{1{,}005}{1{,}022} = 0{,}9244",
     "result": "0,9244 CHF/EUR."
    },
@@ -4718,14 +5639,20 @@
    "assumptions": [
     "Taux sans risque sur la même durée."
    ],
-   "pitfall": "La devise au taux le plus faible cote plus cher à terme."
+   "pitfall": "La devise au taux le plus faible cote plus cher à terme qu'au comptant.",
+   "variants": [
+    {
+     "label": "Capitalisation continue sur T années",
+     "latex": "F = S\\,e^{(i_{\\text{cotation}} - i_{\\text{base}})T}"
+    }
+   ]
   },
   {
    "id": "cfa-fm-callbinom",
    "group": "r04",
    "name": "Option dans le modèle binomial à une période",
    "tag": "Absence d'arbitrage",
-   "summary": "Prix d'un call par réplication d'un portefeuille sans risque.",
+   "summary": "Prix d'un call grâce à un portefeuille couvert, donc sans risque.",
    "latex": "h = \\frac{c_u - c_d}{S_u - S_d} \\qquad c_0 = hS_0 - \\frac{hS_u - c_u}{1 + r_f}",
    "vars": [
     {
@@ -4734,11 +5661,15 @@
     },
     {
      "sym": "c_u,\\ c_d",
-     "desc": "Gain du call en hausse et en baisse"
+     "desc": "Valeur du call à l'échéance, en hausse et en baisse"
     },
     {
      "sym": "S_u,\\ S_d",
      "desc": "Prix de l'action en hausse et en baisse"
+    },
+    {
+     "sym": "r_f",
+     "desc": "Taux sans risque de la période"
     }
    ],
    "example": {
@@ -4748,9 +5679,126 @@
    },
    "qcmIds": [],
    "assumptions": [
-    "Deux états possibles et absence d'arbitrage."
+    "Deux états possibles, pas de dividende et pas d'arbitrage."
    ],
-   "pitfall": "La probabilité réelle de hausse n'intervient pas."
+   "pitfall": "La probabilité réelle de hausse n'intervient pas.",
+   "variants": [
+    {
+     "label": "Portefeuille couvert : même valeur dans les deux états",
+     "latex": "hS_u - c_u = hS_d - c_d"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-putbinom",
+   "group": "r04",
+   "name": "Put dans le modèle binomial à une période",
+   "tag": "Absence d'arbitrage",
+   "summary": "Acheter des actions et un put donne un portefeuille sans risque.",
+   "latex": "h = \\frac{p_d - p_u}{S_u - S_d} \\qquad p_0 = \\frac{hS_u + p_u}{1 + r_f} - hS_0",
+   "vars": [
+    {
+     "sym": "h",
+     "desc": "Nombre d'actions par put acheté"
+    },
+    {
+     "sym": "p_u,\\ p_d",
+     "desc": "Valeur du put en hausse et en baisse"
+    },
+    {
+     "sym": "S_u,\\ S_d",
+     "desc": "Prix de l'action en hausse et en baisse"
+    },
+    {
+     "sym": "r_f",
+     "desc": "Taux sans risque de la période"
+    }
+   ],
+   "example": {
+    "given": "Action à 50 €, 58 € ou 42 € dans un an, put d'exercice 50 €, taux 4 %.",
+    "calcLatex": "h = \\frac{8 - 0}{16} = 0{,}5 \\qquad p_0 = \\frac{0{,}5 \\times 58}{1{,}04} - 0{,}5 \\times 50 = 2{,}88",
+    "result": "2,88 €."
+   },
+   "assumptions": [
+    "Deux états possibles, pas de dividende, pas d'arbitrage."
+   ],
+   "pitfall": "Pour se couvrir, on achète l'action et le put ; avec un call, on achète l'action et on vend le call.",
+   "variants": [
+    {
+     "label": "Portefeuille couvert",
+     "latex": "hS_u + p_u = hS_d + p_d"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-mean",
+   "group": "r05",
+   "name": "Moyenne (mean)",
+   "tag": "Statistiques",
+   "summary": "Somme des observations divisée par leur nombre.",
+   "latex": "\\bar X = \\frac{1}{n}\\sum_{i=1}^{n} X_i",
+   "vars": [
+    {
+     "sym": "X_i",
+     "desc": "Observation i"
+    },
+    {
+     "sym": "n",
+     "desc": "Taille de l'échantillon"
+    },
+    {
+     "sym": "N",
+     "desc": "Taille de la population"
+    }
+   ],
+   "example": {
+    "given": "Observations 3, 5, 6, 8, 9 et 14.",
+    "calcLatex": "\\bar X = \\frac{45}{6} = 7{,}5",
+    "result": "7,5."
+   },
+   "pitfall": "Une seule valeur extrême la déplace : compare-la à la médiane.",
+   "variants": [
+    {
+     "label": "Moyenne d'une population",
+     "latex": "\\mu = \\frac{1}{N}\\sum_{i=1}^{N} X_i"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-median",
+   "group": "r05",
+   "name": "Médiane (median)",
+   "tag": "Statistiques",
+   "summary": "Valeur centrale des données triées.",
+   "latex": "\\text{Med} = X_{\\left(\\frac{n+1}{2}\\right)} \\quad \\text{si } n \\text{ est impair}",
+   "vars": [
+    {
+     "sym": "X_{(k)}",
+     "desc": "k-ième observation, dans l'ordre croissant"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre d'observations"
+    }
+   ],
+   "example": {
+    "given": "Observations 3, 5, 6, 8, 9 et 14.",
+    "calcLatex": "\\frac{6 + 8}{2} = 7",
+    "result": "7, contre une moyenne de 7,5."
+   },
+   "assumptions": [
+    "Données triées."
+   ],
+   "pitfall": "Trie d'abord : la valeur au milieu de la liste brute n'est pas la médiane.",
+   "variants": [
+    {
+     "label": "n pair : moyenne des deux valeurs centrales",
+     "latex": "\\text{Med} = \\frac{X_{(n/2)} + X_{(n/2 + 1)}}{2}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-centile",
@@ -4767,6 +5815,14 @@
     {
      "sym": "y",
      "desc": "Centile cherché"
+    },
+    {
+     "sym": "k",
+     "desc": "Partie entière de la position"
+    },
+    {
+     "sym": "X_{(k)}",
+     "desc": "k-ième observation triée"
     }
    ],
    "example": {
@@ -4775,7 +5831,110 @@
     "result": "6,7."
    },
    "qcmIds": [],
-   "pitfall": "Le résultat est un rang : il reste à interpoler."
+   "pitfall": "Le résultat est un rang : il reste à interpoler.",
+   "variants": [
+    {
+     "label": "Interpolation si la position n'est pas entière",
+     "latex": "P_y = X_{(k)} + (L_y - k)\\left(X_{(k+1)} - X_{(k)}\\right)"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-iqr",
+   "group": "r05",
+   "name": "Étendue et écart interquartile (range, interquartile range)",
+   "tag": "Statistiques",
+   "summary": "Deux mesures de dispersion fondées sur les rangs.",
+   "latex": "\\text{IQR} = Q_3 - Q_1",
+   "vars": [
+    {
+     "sym": "Q_1,\\ Q_3",
+     "desc": "Premier et troisième quartiles"
+    }
+   ],
+   "example": {
+    "given": "Minimum 3, maximum 14, quartiles 4,5 et 10,25.",
+    "calcLatex": "14 - 3 = 11 \\qquad 10{,}25 - 4{,}5 = 5{,}75",
+    "result": "Étendue 11 ; écart interquartile 5,75."
+   },
+   "pitfall": "L'étendue ne dépend que de deux observations, les plus extrêmes.",
+   "variants": [
+    {
+     "label": "Étendue (range)",
+     "latex": "\\text{Étendue} = X_{\\max} - X_{\\min}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-mad",
+   "group": "r05",
+   "name": "Écart absolu moyen et médian (mean and median absolute deviation)",
+   "tag": "Statistiques",
+   "summary": "Écart typique au centre, sans élever au carré.",
+   "latex": "\\text{MAD} = \\frac{\\sum_{i=1}^{n}|X_i - \\bar X|}{n}",
+   "vars": [
+    {
+     "sym": "\\bar X",
+     "desc": "Moyenne de l'échantillon"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre d'observations"
+    }
+   ],
+   "example": {
+    "given": "Observations 2, 4, 4, 7 et 13 : moyenne 6, médiane 4.",
+    "calcLatex": "\\frac{4 + 2 + 2 + 1 + 7}{5} = 3{,}2 \\qquad \\text{Med}(2;0;0;3;9) = 2",
+    "result": "Écart moyen 3,2 ; écart médian 2."
+   },
+   "pitfall": "Sans la valeur absolue, la somme des écarts à la moyenne vaut toujours zéro.",
+   "variants": [
+    {
+     "label": "Version médiane, robuste aux extrêmes",
+     "latex": "\\text{Med}\\left(|X_i - \\text{Med}(X)|\\right)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-popvar",
+   "group": "r05",
+   "name": "Variance et écart-type d'une population (population variance)",
+   "tag": "Statistiques",
+   "summary": "À utiliser quand toutes les données sont connues, pas un échantillon.",
+   "latex": "\\sigma^2 = \\frac{\\sum_{i=1}^{N}(X_i - \\mu)^2}{N} \\qquad \\sigma = \\sqrt{\\sigma^2}",
+   "vars": [
+    {
+     "sym": "\\mu",
+     "desc": "Moyenne de la population"
+    },
+    {
+     "sym": "N",
+     "desc": "Taille de la population"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre de données"
+    },
+    {
+     "sym": "\\sigma^2",
+     "desc": "Variance calculée en divisant par le nombre de données"
+    }
+   ],
+   "example": {
+    "given": "Population : 4, 6, 8, 10 et 12.",
+    "calcLatex": "\\sigma^2 = \\frac{40}{5} = 8 \\qquad s^2 = 8 \\times \\frac{5}{4} = 10",
+    "result": "σ² = 8 ; les mêmes chiffres traités comme un échantillon donnent s² = 10."
+   },
+   "pitfall": "Lis l'énoncé : « échantillon » appelle n − 1, « population » appelle N.",
+   "variants": [
+    {
+     "label": "Passer de la division par n à la division par n − 1",
+     "latex": "s^2 = \\sigma^2 \\times \\frac{n}{n - 1}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-s",
@@ -4803,6 +5962,40 @@
    "pitfall": "Population entière : diviser par n."
   },
   {
+   "id": "cfa-fm-scale",
+   "group": "r05",
+   "name": "Changer l'horizon d'une volatilité (scaling volatility)",
+   "tag": "Risque",
+   "summary": "La variance croît comme le temps, l'écart-type comme sa racine.",
+   "latex": "\\sigma_T \\approx \\sigma_{1}\\sqrt{T}",
+   "vars": [
+    {
+     "sym": "\\sigma_1",
+     "desc": "Écart-type sur une période, par exemple un jour"
+    },
+    {
+     "sym": "T",
+     "desc": "Nombre de périodes"
+    }
+   ],
+   "example": {
+    "given": "Volatilité quotidienne 1,1 %, mois de 21 séances.",
+    "calcLatex": "1{,}1\\% \\times \\sqrt{21} = 5{,}04\\%",
+    "result": "5,04 % par mois."
+   },
+   "assumptions": [
+    "Rendements indépendants et de même variance d'une période à l'autre."
+   ],
+   "pitfall": "Ne multiplie pas l'écart-type par T : 1,1 % × 21 surestimerait beaucoup le risque.",
+   "variants": [
+    {
+     "label": "Variance",
+     "latex": "\\sigma_T^2 \\approx T\\,\\sigma_1^2"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
    "id": "cfa-fm-semidev",
    "group": "r05",
    "name": "Semi-déviation cible (target downside deviation)",
@@ -4825,7 +6018,16 @@
     "result": "4,11 %."
    },
    "qcmIds": [],
-   "pitfall": "n compte toutes les observations, pas seulement celles sous la cible."
+   "pitfall": "n compte toutes les observations, pas seulement celles sous la cible.",
+   "variants": [
+    {
+     "label": "Semi-variance sous la moyenne",
+     "latex": "\\sigma^2_{\\text{semi}} = \\frac{\\sum_{X_i < \\bar X}(X_i - \\bar X)^2}{n}"
+    }
+   ],
+   "assumptions": [
+    "La semi-déviation cible divise par n − 1, la semi-variance par n : ce sont les conventions du programme."
+   ]
   },
   {
    "id": "cfa-fm-cv",
@@ -4856,6 +6058,62 @@
    "pitfall": "Plus bas = mieux, à l'inverse du ratio de Sharpe."
   },
   {
+   "id": "cfa-fm-skew",
+   "group": "r05",
+   "name": "Asymétrie d'échantillon (skewness)",
+   "tag": "Statistiques",
+   "summary": "Signe de la queue la plus longue : positive à droite, négative à gauche.",
+   "latex": "\\text{Skew} \\approx \\frac{1}{n}\\sum_{i=1}^{n}\\left(\\frac{X_i - \\bar X}{s}\\right)^3",
+   "vars": [
+    {
+     "sym": "s",
+     "desc": "Écart-type d'échantillon"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre d'observations"
+    }
+   ],
+   "example": {
+    "given": "Observations −2, −1, −1, 0 et 4 : moyenne 0, s = 2,345.",
+    "calcLatex": "\\frac{1}{5} \\times \\frac{-8 - 1 - 1 + 0 + 64}{2{,}345^3} = 0{,}84",
+    "result": "+0,84 : queue à droite."
+   },
+   "assumptions": [
+    "Approximation pour un grand échantillon ; cinq valeurs servent ici à montrer le calcul."
+   ],
+   "pitfall": "Une asymétrie positive place souvent la moyenne au-dessus de la médiane, pas l'inverse.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-kurt",
+   "group": "r05",
+   "name": "Excès d'aplatissement (excess kurtosis)",
+   "tag": "Statistiques",
+   "summary": "Épaisseur des queues par rapport à la loi normale.",
+   "latex": "K_E \\approx \\frac{1}{n}\\sum_{i=1}^{n}\\left(\\frac{X_i - \\bar X}{s}\\right)^4 - 3",
+   "vars": [
+    {
+     "sym": "s",
+     "desc": "Écart-type d'échantillon"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre d'observations"
+    }
+   ],
+   "example": {
+    "given": "Observations −2, −1, −1, 0 et 4 : moyenne 0, s = 2,345.",
+    "calcLatex": "\\frac{1}{5} \\times \\frac{16 + 1 + 1 + 0 + 256}{2{,}345^4} - 3 = -1{,}19",
+    "result": "−1,19 sur ce mini-échantillon."
+   },
+   "assumptions": [
+    "Approximation pour un grand échantillon."
+   ],
+   "pitfall": "Vérifie si l'énoncé donne la kurtosis (3 pour une loi normale) ou l'excès (0).",
+   "qcmIds": []
+  },
+  {
    "id": "cfa-fm-corr",
    "group": "r05",
    "name": "Covariance et corrélation d'échantillon",
@@ -4866,6 +6124,10 @@
     {
      "sym": "s_X,\\ s_Y",
      "desc": "Écarts-types des deux séries"
+    },
+    {
+     "sym": "\\mu_X,\\ \\mu_Y",
+     "desc": "Moyennes des deux populations"
     }
    ],
    "example": {
@@ -4877,37 +6139,60 @@
    "assumptions": [
     "Relation linéaire, sans valeur extrême dominante."
    ],
-   "pitfall": "Diviser par les écarts-types, pas par les variances."
+   "pitfall": "Diviser par les écarts-types, pas par les variances.",
+   "variants": [
+    {
+     "label": "Covariance d'une population",
+     "latex": "\\sigma_{XY} = \\frac{\\sum_{i=1}^{N}(X_i - \\mu_X)(Y_i - \\mu_Y)}{N}"
+    }
+   ]
   },
   {
-   "id": "cfa-fm-bayes",
-   "name": "Formule de Bayes (Probabilité a posteriori)",
+   "id": "cfa-fm-cdf",
+   "group": "r06",
+   "name": "Fonction de répartition et probabilité d'un intervalle (CDF)",
    "tag": "Probabilités",
-   "summary": "Met à jour une probabilité a priori à la lumière d'une nouvelle information observée.",
-   "latex": "P(E \\mid I) = \\frac{P(I \\mid E) \\cdot P(E)}{P(I)} = \\frac{P(I \\mid E) \\cdot P(E)}{P(I \\mid E)P(E) + P(I \\mid E^c)P(E^c)}",
+   "summary": "La probabilité d'être au plus égal à x ; un intervalle est une différence.",
+   "latex": "F(x) = P(X \\le x)",
    "vars": [
     {
-     "sym": "P(E)",
-     "desc": "Probabilité a priori (prior) de l'événement E"
+     "sym": "F",
+     "desc": "Fonction de répartition"
     },
     {
-     "sym": "P(I \\mid E)",
-     "desc": "Vraisemblance d'observer l'information I sachant E"
+     "sym": "f",
+     "desc": "Densité d'une variable continue"
     },
     {
-     "sym": "P(I)",
-     "desc": "Probabilité totale d'observer I"
+     "sym": "a,\\ b",
+     "desc": "Bornes de l'intervalle"
     }
    ],
    "example": {
-    "given": "P(Surperf) = 30 %, P(+ | Surperf) = 80 %, P(+ | Non-Surperf) = 20 %.",
-    "calcLatex": "P(S \\mid +) = \\frac{0{,}80 \\times 0{,}30}{0{,}80(0{,}30) + 0{,}20(0{,}70)} = \\frac{0{,}24}{0{,}38} = 63{,}16\\%",
-    "result": "63,16 % de probabilité révisée."
+    "given": "F(5) = 0,84 et F(2) = 0,31 pour une variable continue.",
+    "calcLatex": "P(2 \\le X \\le 5) = 0{,}84 - 0{,}31 = 0{,}53",
+    "result": "53 %."
    },
-   "qcmIds": [
-    "cfa-t02-q4"
+   "pitfall": "Pour des entiers, P(a ≤ X ≤ b) = F(b) − F(a − 1), et non F(b) − F(a).",
+   "variants": [
+    {
+     "label": "Intervalle, variable continue",
+     "latex": "P(a \\le X \\le b) = \\int_a^b f(x)\\,dx = F(b) - F(a)"
+    },
+    {
+     "label": "Intervalle, variable discrète",
+     "latex": "P(a \\le X \\le b) = \\sum_{x=a}^{b} P(X = x)"
+    },
+    {
+     "label": "Densité",
+     "latex": "f(x) = \\frac{dF(x)}{dx}"
+    },
+    {
+     "label": "Total égal à 1",
+     "latex": "\\int_{-\\infty}^{\\infty} f(x)\\,dx = 1 \\qquad \\sum_x P(X = x) = 1"
+    }
    ],
-   "group": "r06"
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-evar",
@@ -4924,6 +6209,10 @@
     {
      "sym": "x_i",
      "desc": "Valeur dans le scénario i"
+    },
+    {
+     "sym": "f",
+     "desc": "Densité de X"
     }
    ],
    "example": {
@@ -4932,7 +6221,97 @@
     "result": "E = 3,15 %, écart-type 6,97 %."
    },
    "qcmIds": [],
-   "pitfall": "La variance est en % au carré : prends la racine."
+   "pitfall": "La variance est en % au carré : prends la racine.",
+   "variants": [
+    {
+     "label": "Espérance d'une variable continue",
+     "latex": "E(X) = \\int_{-\\infty}^{\\infty} x f(x)\\,dx"
+    },
+    {
+     "label": "Variance, par définition",
+     "latex": "\\text{Var}(X) = E\\left[(X - E(X))^2\\right]"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-covrv",
+   "group": "r06",
+   "name": "Covariance de deux variables aléatoires",
+   "tag": "Probabilités",
+   "summary": "Espérance du produit des écarts, à partir des probabilités jointes.",
+   "latex": "\\text{Cov}(X,Y) = E\\left[(X - E(X))(Y - E(Y))\\right] = E(XY) - E(X)E(Y)",
+   "vars": [
+    {
+     "sym": "X,\\ Y",
+     "desc": "Les deux variables, observées dans les mêmes scénarios"
+    },
+    {
+     "sym": "E",
+     "desc": "Espérance, pondérée par les probabilités"
+    }
+   ],
+   "example": {
+    "given": "Trois scénarios (30, 50 et 20 %) : X = −4, 6, 10 et Y = 2, 3, 7.",
+    "calcLatex": "E(XY) = 20{,}6 \\qquad 20{,}6 - 3{,}8 \\times 3{,}5 = 7{,}3",
+    "result": "+7,3 : les deux variables montent ensemble."
+   },
+   "pitfall": "Une covariance nulle n'implique pas l'indépendance ; l'inverse est vrai.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-unifd",
+   "group": "r06",
+   "name": "Loi uniforme discrète (discrete uniform)",
+   "tag": "Probabilités",
+   "summary": "Des entiers consécutifs, tous aussi probables.",
+   "latex": "\\mu = \\frac{a + b}{2} \\qquad \\sigma^2 = \\frac{(b - a + 1)^2 - 1}{12}",
+   "vars": [
+    {
+     "sym": "a,\\ b",
+     "desc": "Plus petit et plus grand entier possibles"
+    }
+   ],
+   "example": {
+    "given": "Un entier tiré au hasard de 1 à 10.",
+    "calcLatex": "\\mu = 5{,}5 \\qquad \\sigma^2 = \\frac{100 - 1}{12} = 8{,}25",
+    "result": "Moyenne 5,5 ; variance 8,25."
+   },
+   "assumptions": [
+    "Entiers consécutifs équiprobables."
+   ],
+   "pitfall": "Il y a b − a + 1 valeurs, pas b − a.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-unifc",
+   "group": "r06",
+   "name": "Loi uniforme continue (continuous uniform)",
+   "tag": "Probabilités",
+   "summary": "Densité constante entre a et b.",
+   "latex": "\\mu = \\frac{a + b}{2} \\qquad \\sigma^2 = \\frac{(b - a)^2}{12}",
+   "vars": [
+    {
+     "sym": "a,\\ b",
+     "desc": "Bornes de la loi"
+    },
+    {
+     "sym": "c,\\ d",
+     "desc": "Bornes de l'intervalle cherché, entre a et b"
+    }
+   ],
+   "example": {
+    "given": "Loi uniforme de 2 à 8 ; probabilité d'être entre 3 et 5.",
+    "calcLatex": "\\mu = 5 \\qquad \\sigma^2 = \\frac{36}{12} = 3 \\qquad P = \\frac{5 - 3}{8 - 2} = 33{,}3\\%",
+    "result": "Moyenne 5, variance 3, probabilité 33,3 %."
+   },
+   "pitfall": "La variance continue n'a pas les + 1 et − 1 de la version discrète.",
+   "variants": [
+    {
+     "label": "Probabilité d'un intervalle",
+     "latex": "P(c \\le X \\le d) = \\frac{d - c}{b - a}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-binomiale",
@@ -4964,7 +6343,17 @@
    "assumptions": [
     "Essais indépendants, p constante."
    ],
-   "pitfall": "Moyenne np, variance np(1 − p)."
+   "pitfall": "Moyenne np, variance np(1 − p).",
+   "variants": [
+    {
+     "label": "Moyenne et variance",
+     "latex": "\\mu = np \\qquad \\sigma^2 = np(1 - p)"
+    },
+    {
+     "label": "Approximation normale, si np > 5 et n(1 − p) > 5",
+     "latex": "X \\approx N\\big(np,\\ np(1 - p)\\big)"
+    }
+   ]
   },
   {
    "id": "cfa-fm-poisson",
@@ -4977,6 +6366,14 @@
     {
      "sym": "\\lambda",
      "desc": "Nombre moyen d'événements, égal aussi à la variance"
+    },
+    {
+     "sym": "t",
+     "desc": "Longueur de l'intervalle, dans l'unité de λ"
+    },
+    {
+     "sym": "k",
+     "desc": "Nombre d'événements"
     }
    ],
    "example": {
@@ -4988,7 +6385,396 @@
    "assumptions": [
     "Événements indépendants, fréquence stable."
    ],
-   "pitfall": "Adapte λ à la durée étudiée."
+   "pitfall": "Adapte λ à la durée étudiée.",
+   "variants": [
+    {
+     "label": "Sur un intervalle de longueur t",
+     "latex": "P(k \\text{ événements}) = \\frac{(\\lambda t)^k e^{-\\lambda t}}{k!}"
+    },
+    {
+     "label": "Moyenne et variance",
+     "latex": "\\mu = \\sigma^2 = \\lambda"
+    },
+    {
+     "label": "Asymétrie et kurtosis",
+     "latex": "\\text{Skew} = \\frac{1}{\\sqrt{\\lambda}} \\qquad \\text{Kurt} = 3 + \\frac{1}{\\lambda}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-defaut",
+   "group": "r06",
+   "name": "Probabilité de défaut avec une intensité constante (default probability)",
+   "tag": "Probabilités",
+   "summary": "Le défaut vu comme le premier événement d'un processus de Poisson.",
+   "latex": "P(\\text{défaut avant } t) = 1 - e^{-\\lambda t}",
+   "vars": [
+    {
+     "sym": "\\lambda",
+     "desc": "Intensité de défaut par an"
+    },
+    {
+     "sym": "t",
+     "desc": "Horizon en années"
+    },
+    {
+     "sym": "t_d",
+     "desc": "Date du défaut"
+    }
+   ],
+   "example": {
+    "given": "Intensité de 3 % par an, horizon de 5 ans.",
+    "calcLatex": "1 - e^{-0{,}15} = 13{,}93\\% \\qquad \\frac{1}{0{,}03} = 33{,}3",
+    "result": "13,93 % de défaut sur 5 ans ; délai moyen de 33,3 ans."
+   },
+   "assumptions": [
+    "Intensité constante dans le temps."
+   ],
+   "pitfall": "La probabilité sur 5 ans n'est pas 5 × 3 % = 15 % : on ne peut faire défaut qu'une fois.",
+   "variants": [
+    {
+     "label": "Survie, sans défaut",
+     "latex": "P(\\text{pas de défaut}) = e^{-\\lambda t}"
+    },
+    {
+     "label": "Délai moyen avant défaut",
+     "latex": "E(t_d) = \\frac{1}{\\lambda}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-normal",
+   "group": "r06",
+   "name": "Loi normale centrée réduite et table z (standard normal)",
+   "tag": "Probabilités",
+   "summary": "Ramener toute loi normale à une table unique.",
+   "latex": "z = \\frac{x - \\mu}{\\sigma} \\qquad P(X \\le x) = N(z)",
+   "vars": [
+    {
+     "sym": "z",
+     "desc": "Nombre d'écarts-types entre x et la moyenne"
+    },
+    {
+     "sym": "N(z)",
+     "desc": "Probabilité cumulée lue dans la table"
+    }
+   ],
+   "example": {
+    "given": "Rendement normal de moyenne 7 % et d'écart-type 4 % : probabilité d'être sous 2 % ?",
+    "calcLatex": "z = \\frac{2 - 7}{4} = -1{,}25 \\qquad N(-1{,}25) = 10{,}56\\%",
+    "result": "10,56 %."
+   },
+   "assumptions": [
+    "Variable de loi normale."
+   ],
+   "pitfall": "La table donne la probabilité à gauche ; pour la droite, prends 1 − N(z).",
+   "variants": [
+    {
+     "label": "Symétrie",
+     "latex": "N(-z) = 1 - N(z)"
+    },
+    {
+     "label": "Queue de droite",
+     "latex": "P(Z > z) = 1 - N(z)"
+    },
+    {
+     "label": "Repère bilatéral à 5 %",
+     "latex": "N(1{,}96) = 0{,}975 \\qquad N(-1{,}96) = 0{,}025"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-lognorm",
+   "group": "r06",
+   "name": "Moyenne et variance d'une loi lognormale (lognormal)",
+   "tag": "Probabilités",
+   "summary": "Si X est normale, Y = exp(X) est lognormale : positive et étirée à droite.",
+   "latex": "\\mu_Y = e^{\\mu + \\sigma^2/2} \\qquad \\sigma_Y^2 = \\left(e^{\\sigma^2} - 1\\right)e^{2\\mu + \\sigma^2}",
+   "vars": [
+    {
+     "sym": "\\mu,\\ \\sigma^2",
+     "desc": "Moyenne et variance du logarithme X = ln Y"
+    }
+   ],
+   "example": {
+    "given": "Logarithme de moyenne 0,05 et d'écart-type 0,20.",
+    "calcLatex": "\\mu_Y = e^{0{,}07} = 1{,}0725 \\qquad \\sigma_Y^2 = 0{,}0408 \\times e^{0{,}14} = 0{,}0469",
+    "result": "Moyenne 1,0725 ; écart-type 0,2167."
+   },
+   "assumptions": [
+    "X = ln Y suit une loi normale."
+   ],
+   "pitfall": "La moyenne n'est pas exp(μ), qui est la médiane.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-logist",
+   "group": "r06",
+   "name": "Loi logistique (logistic)",
+   "tag": "Probabilités",
+   "summary": "Une cloche proche de la normale, avec des queues plus épaisses.",
+   "latex": "E(X) = \\mu \\qquad \\sigma^2 = \\frac{s^2\\pi^2}{3}",
+   "vars": [
+    {
+     "sym": "\\mu",
+     "desc": "Paramètre de position"
+    },
+    {
+     "sym": "s",
+     "desc": "Paramètre d'échelle"
+    },
+    {
+     "sym": "\\pi",
+     "desc": "Constante 3,1416, pas l'inflation"
+    }
+   ],
+   "example": {
+    "given": "Paramètre d'échelle s = 0,02.",
+    "calcLatex": "\\sigma = \\frac{0{,}02 \\times 3{,}1416}{\\sqrt 3} = 0{,}0363",
+    "result": "Écart-type de 3,63 %."
+   },
+   "pitfall": "Ici s n'est pas l'écart-type : l'écart-type vaut environ 1,81 s.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-joint",
+   "group": "r06",
+   "name": "Loi jointe, lois marginales et indépendance (joint and marginal distributions)",
+   "tag": "Probabilités",
+   "summary": "Décrire deux variables ensemble, puis retrouver chacune.",
+   "latex": "F(x,y) = P(X \\le x,\\ Y \\le y)",
+   "vars": [
+    {
+     "sym": "F(x,y)",
+     "desc": "Fonction de répartition jointe"
+    },
+    {
+     "sym": "f(x,y)",
+     "desc": "Densité jointe"
+    },
+    {
+     "sym": "f_X,\\ f_Y",
+     "desc": "Densités marginales"
+    }
+   ],
+   "example": {
+    "given": "X et Y indépendantes, avec P(X ≤ 1) = 0,6 et P(Y ≤ 2) = 0,5.",
+    "calcLatex": "P(X \\le 1,\\ Y \\le 2) = 0{,}6 \\times 0{,}5 = 0{,}30",
+    "result": "30 %."
+   },
+   "assumptions": [
+    "Le produit ne vaut que sous indépendance."
+   ],
+   "pitfall": "Les lois marginales ne suffisent pas à retrouver la loi jointe : il manque la dépendance.",
+   "variants": [
+    {
+     "label": "À partir de la densité jointe",
+     "latex": "F(x,y) = \\int_{-\\infty}^{x}\\int_{-\\infty}^{y} f(u,v)\\,dv\\,du"
+    },
+    {
+     "label": "Densités marginales",
+     "latex": "f_X(x) = \\int_{-\\infty}^{\\infty} f(x,v)\\,dv \\qquad f_Y(y) = \\int_{-\\infty}^{\\infty} f(u,y)\\,du"
+    },
+    {
+     "label": "Indépendance",
+     "latex": "f(x,y) = f_X(x)\\,f_Y(y)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-conjoint",
+   "group": "r06",
+   "name": "Probabilité conjointe et conditionnelle (joint and conditional probability)",
+   "tag": "Probabilités",
+   "summary": "La probabilité que A et B se produisent tous les deux.",
+   "latex": "P(A \\cap B) = P(A \\mid B)\\,P(B) = P(B \\mid A)\\,P(A)",
+   "vars": [
+    {
+     "sym": "P(A \\mid B)",
+     "desc": "Probabilité de A sachant que B est réalisé"
+    },
+    {
+     "sym": "A \\cap B",
+     "desc": "A et B se produisent"
+    }
+   ],
+   "example": {
+    "given": "Hausse des taux probable à 60 % ; si elle a lieu, l'indice baisse dans 25 % des cas.",
+    "calcLatex": "0{,}25 \\times 0{,}60 = 0{,}15",
+    "result": "15 % de chances d'avoir les deux."
+   },
+   "pitfall": "P(A | B) et P(B | A) sont deux nombres différents : la formule de Bayes passe de l'un à l'autre.",
+   "variants": [
+    {
+     "label": "Probabilité conditionnelle",
+     "latex": "P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}"
+    },
+    {
+     "label": "Événements indépendants",
+     "latex": "P(A \\cap B) = P(A)\\,P(B)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-condexp",
+   "group": "r06",
+   "name": "Espérance, variance et covariance conditionnelles",
+   "tag": "Probabilités",
+   "summary": "Les mêmes formules, avec les probabilités du scénario S.",
+   "latex": "E(X \\mid S) = \\sum_i x_i\\,P(x_i \\mid S)",
+   "vars": [
+    {
+     "sym": "S",
+     "desc": "Scénario ou événement connu"
+    },
+    {
+     "sym": "P(x_i \\mid S)",
+     "desc": "Probabilité de la valeur x sachant S"
+    },
+    {
+     "sym": "f(x \\mid S)",
+     "desc": "Densité conditionnelle"
+    }
+   ],
+   "example": {
+    "given": "En expansion, un titre rapporte 8 % (probabilité 60 %) ou 3 % (40 %).",
+    "calcLatex": "E = 0{,}6(8) + 0{,}4(3) = 6\\% \\qquad \\text{Var} = 0{,}6(64) + 0{,}4(9) - 36 = 6",
+    "result": "Espérance 6 % ; variance 6, soit 2,45 % d'écart-type."
+   },
+   "assumptions": [
+    "Les probabilités conditionnelles somment à 1 dans chaque scénario."
+   ],
+   "pitfall": "Calcule les écarts autour de l'espérance du scénario, pas de l'espérance générale.",
+   "variants": [
+    {
+     "label": "Variable continue",
+     "latex": "E(X \\mid S) = \\int x\\,f(x \\mid S)\\,dx"
+    },
+    {
+     "label": "Variance conditionnelle",
+     "latex": "\\text{Var}(X \\mid S) = E(X^2 \\mid S) - \\left[E(X \\mid S)\\right]^2"
+    },
+    {
+     "label": "Covariance conditionnelle",
+     "latex": "\\text{Cov}(X,Y \\mid S) = E(XY \\mid S) - E(X \\mid S)\\,E(Y \\mid S)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-totprob",
+   "group": "r06",
+   "name": "Probabilité totale et espérance totale (total probability rule)",
+   "tag": "Probabilités",
+   "summary": "Recomposer une grandeur générale à partir de scénarios.",
+   "latex": "P(A) = \\sum_{i=1}^{n} P(A \\mid S_i)\\,P(S_i)",
+   "vars": [
+    {
+     "sym": "S_i",
+     "desc": "Scénarios qui s'excluent et couvrent tous les cas"
+    },
+    {
+     "sym": "P(S_i)",
+     "desc": "Probabilité du scénario i"
+    }
+   ],
+   "example": {
+    "given": "Expansion 70 %, récession 30 %. Défaut : 2 % ou 10 %. Rendement : 9 % ou −6 %.",
+    "calcLatex": "0{,}7(2) + 0{,}3(10) = 4{,}4\\% \\qquad 0{,}7(9) + 0{,}3(-6) = 4{,}5\\%",
+    "result": "Probabilité de défaut 4,4 % ; rendement attendu 4,5 %."
+   },
+   "assumptions": [
+    "Scénarios exclusifs dont les probabilités somment à 1."
+   ],
+   "pitfall": "Oublier un scénario fausse tout : vérifie que la somme des P(S) vaut 1.",
+   "variants": [
+    {
+     "label": "Espérance totale",
+     "latex": "E(X) = \\sum_{i=1}^{n} E(X \\mid S_i)\\,P(S_i)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-bayes",
+   "name": "Formule de Bayes (Probabilité a posteriori)",
+   "tag": "Probabilités",
+   "summary": "Met à jour une probabilité a priori à la lumière d'une nouvelle information observée.",
+   "latex": "P(E \\mid I) = \\frac{P(I \\mid E) \\cdot P(E)}{P(I)} = \\frac{P(I \\mid E) \\cdot P(E)}{P(I \\mid E)P(E) + P(I \\mid E^c)P(E^c)}",
+   "vars": [
+    {
+     "sym": "P(E)",
+     "desc": "Probabilité a priori (prior) de l'événement E"
+    },
+    {
+     "sym": "P(I \\mid E)",
+     "desc": "Vraisemblance d'observer l'information I sachant E"
+    },
+    {
+     "sym": "P(I)",
+     "desc": "Probabilité totale d'observer I"
+    }
+   ],
+   "example": {
+    "given": "P(Surperf) = 30 %, P(+ | Surperf) = 80 %, P(+ | Non-Surperf) = 20 %.",
+    "calcLatex": "P(S \\mid +) = \\frac{0{,}80 \\times 0{,}30}{0{,}80(0{,}30) + 0{,}20(0{,}70)} = \\frac{0{,}24}{0{,}38} = 63{,}16\\%",
+    "result": "63,16 % de probabilité révisée."
+   },
+   "qcmIds": [
+    "cfa-t02-q4"
+   ],
+   "group": "r06",
+   "pitfall": "Ne confonds pas P(E | I), que tu cherches, avec P(I | E), que l'énoncé donne."
+  },
+  {
+   "id": "cfa-fm-tcl",
+   "group": "r07",
+   "name": "Théorème central limite et erreur standard (central limit theorem)",
+   "tag": "Inférence",
+   "summary": "La moyenne d'un grand échantillon suit presque une loi normale, quelle que soit la population.",
+   "latex": "\\bar X \\approx N\\left(\\mu,\\ \\frac{\\sigma^2}{n}\\right)",
+   "vars": [
+    {
+     "sym": "\\mu,\\ \\sigma",
+     "desc": "Moyenne et écart-type de la population"
+    },
+    {
+     "sym": "n",
+     "desc": "Taille de l'échantillon"
+    },
+    {
+     "sym": "\\sigma_{\\bar X}",
+     "desc": "Erreur standard de la moyenne"
+    }
+   ],
+   "example": {
+    "given": "σ = 12, n = 36, moyenne observée 52 pour une moyenne supposée de 50.",
+    "calcLatex": "\\frac{12}{\\sqrt{36}} = 2 \\qquad z = \\frac{52 - 50}{2} = 1",
+    "result": "Erreur standard 2 ; z = 1."
+   },
+   "assumptions": [
+    "Observations indépendantes et de même loi, variance finie, échantillon assez grand (repère : n ≥ 30)."
+   ],
+   "pitfall": "C'est la moyenne qui devient normale, pas les observations.",
+   "variants": [
+    {
+     "label": "Erreur standard",
+     "latex": "\\sigma_{\\bar X} = \\frac{\\sigma}{\\sqrt n}"
+    },
+    {
+     "label": "Forme centrée réduite",
+     "latex": "Z = \\frac{\\bar X - \\mu}{\\sigma/\\sqrt n} \\to N(0{,}1)"
+    },
+    {
+     "label": "Estimateur sans biais",
+     "latex": "E(\\bar X) = \\mu"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-se",
@@ -5005,10 +6791,18 @@
     {
      "sym": "s/\\sqrt n",
      "desc": "Erreur standard"
+    },
+    {
+     "sym": "\\sigma",
+     "desc": "Écart-type de la population"
+    },
+    {
+     "sym": "t_{\\alpha/2,\\,n-1}",
+     "desc": "Quantile de Student à n − 1 degrés de liberté"
     }
    ],
    "example": {
-    "given": "Moyenne 1,1 %, s = 6 %, n = 48.",
+    "given": "Moyenne 1,1 %, s = 6 %, n = 48 : intervalle à 95 %.",
     "calcLatex": "1{,}1 \\pm 1{,}96 \\times 0{,}866 = [-0{,}60 ; 2{,}80]",
     "result": "De −0,60 % à 2,80 %."
    },
@@ -5016,7 +6810,21 @@
    "assumptions": [
     "Grand échantillon ; sinon, valeur t à n − 1 degrés de liberté."
    ],
-   "pitfall": "Zéro est dans l'intervalle : moyenne non significative à 5 %."
+   "pitfall": "Si zéro est dans l'intervalle à 95 %, la moyenne n'est pas significative à 5 % en bilatéral.",
+   "variants": [
+    {
+     "label": "Écart-type de la population connu",
+     "latex": "\\bar X \\pm z_{\\alpha/2}\\,\\frac{\\sigma}{\\sqrt n}"
+    },
+    {
+     "label": "Petit échantillon d'une loi normale, σ inconnu",
+     "latex": "\\bar X \\pm t_{\\alpha/2,\\,n-1}\\,\\frac{s}{\\sqrt n}"
+    },
+    {
+     "label": "Marge d'erreur",
+     "latex": "z_{\\alpha/2}\\,\\frac{\\sigma}{\\sqrt n}"
+    }
+   ]
   },
   {
    "id": "cfa-fm-var",
@@ -5037,6 +6845,14 @@
     {
      "sym": "T",
      "desc": "Horizon, dans l'unité de la volatilité"
+    },
+    {
+     "sym": "\\sigma",
+     "desc": "Écart-type du rendement par période"
+    },
+    {
+     "sym": "\\mu",
+     "desc": "Rendement moyen par période"
     }
    ],
    "example": {
@@ -5046,9 +6862,16 @@
    },
    "qcmIds": [],
    "assumptions": [
-    "Rendements normaux, indépendants, de moyenne nulle."
+    "Rendements normaux, indépendants, de moyenne nulle.",
+    "z arrondi à 1,65 ; avec 1,645, l'exemple donne 0,790 M€."
    ],
-   "pitfall": "Elle ne dit pas combien on perd au-delà du seuil."
+   "pitfall": "Elle ne dit pas combien on perd au-delà du seuil.",
+   "variants": [
+    {
+     "label": "Avec un rendement moyen non nul",
+     "latex": "\\text{VaR} = V\\left(z\\,\\sigma\\sqrt T - \\mu T\\right)"
+    }
+   ]
   },
   {
    "id": "cfa-fm-t1",
@@ -5065,6 +6888,10 @@
     {
      "sym": "n - 1",
      "desc": "Degrés de liberté"
+    },
+    {
+     "sym": "\\sigma",
+     "desc": "Écart-type de la population"
     }
    ],
    "example": {
@@ -5076,7 +6903,49 @@
    "assumptions": [
     "Population normale ou grand échantillon."
    ],
-   "pitfall": "Diviser s par la racine de n."
+   "pitfall": "Diviser s par la racine de n.",
+   "variants": [
+    {
+     "label": "Écart-type de la population connu : test z",
+     "latex": "z = \\frac{\\bar X - \\mu_0}{\\sigma/\\sqrt n}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-paired",
+   "group": "r07",
+   "name": "Test sur données appariées (paired comparisons)",
+   "tag": "Tests",
+   "summary": "Deux séries dépendantes : on teste la moyenne des différences.",
+   "latex": "t = \\frac{\\bar d - \\mu_{d0}}{s_d/\\sqrt n}",
+   "vars": [
+    {
+     "sym": "\\bar d",
+     "desc": "Moyenne des différences"
+    },
+    {
+     "sym": "\\mu_{d0}",
+     "desc": "Différence supposée sous H₀, souvent 0"
+    },
+    {
+     "sym": "s_d",
+     "desc": "Écart-type des différences"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre de paires"
+    }
+   ],
+   "example": {
+    "given": "36 mois, écart moyen de 0,6 % entre deux fonds, écart-type des écarts 1,8 %.",
+    "calcLatex": "t = \\frac{0{,}6}{1{,}8/\\sqrt{36}} = 2{,}00",
+    "result": "2,00 < 2,03 (35 degrés de liberté) : on ne rejette pas à 5 % en bilatéral."
+   },
+   "assumptions": [
+    "Observations par paires, différences approximativement normales."
+   ],
+   "pitfall": "Mêmes mois ou mêmes titres : les séries sont liées. Le test de deux moyennes indépendantes serait faux ici.",
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-t2",
@@ -5093,18 +6962,28 @@
     {
      "sym": "n_1,\\ n_2",
      "desc": "Tailles d'échantillon"
+    },
+    {
+     "sym": "D_0",
+     "desc": "Écart supposé sous H₀, souvent 0"
     }
    ],
    "example": {
-    "given": "1,4 % contre 0,6 % ; variances 9 et 16 ; tailles 45 et 50.",
+    "given": "1,4 % contre 0,6 % ; variances 9 et 16 (en %²) ; tailles 45 et 50.",
     "calcLatex": "\\frac{0{,}8}{\\sqrt{0{,}20 + 0{,}32}} = 1{,}11",
     "result": "1,11 < 1,99 : on ne rejette pas."
    },
    "qcmIds": [],
    "assumptions": [
-    "Échantillons indépendants."
+    "Échantillons indépendants, variances pas forcément égales, moyennes à peu près normales."
    ],
-   "pitfall": "Mêmes mois pour les deux fonds : utilise plutôt le test apparié."
+   "pitfall": "Mêmes mois pour les deux fonds : utilise plutôt le test apparié.",
+   "variants": [
+    {
+     "label": "Tester un écart donné entre les moyennes",
+     "latex": "t = \\frac{(\\bar X_1 - \\bar X_2) - D_0}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}}"
+    }
+   ]
   },
   {
    "id": "cfa-fm-chi2f",
@@ -5121,10 +7000,18 @@
     {
      "sym": "s_1^2",
      "desc": "La plus grande des deux variances"
+    },
+    {
+     "sym": "s_2^2",
+     "desc": "Variance du second échantillon"
+    },
+    {
+     "sym": "n - 1",
+     "desc": "Degrés de liberté ; pour F : n₁ − 1 au numérateur, n₂ − 1 au dénominateur"
     }
    ],
    "example": {
-    "given": "n = 25, s = 5,2 %, référence 4 %.",
+    "given": "n = 25, s = 5,2 %, écart-type de référence 4 %.",
     "calcLatex": "24 \\times \\frac{27{,}04}{16} = 40{,}6",
     "result": "40,6 > 39,4 : rejet à 5 % en bilatéral."
    },
@@ -5133,6 +7020,292 @@
     "Populations normales : ces tests y sont très sensibles."
    ],
    "pitfall": "On entre des variances, pas des écarts-types."
+  },
+  {
+   "id": "cfa-fm-corrt",
+   "group": "r07",
+   "name": "Test d'une corrélation (test of correlation)",
+   "tag": "Tests",
+   "summary": "La corrélation observée est-elle différente de zéro ?",
+   "latex": "t = \\frac{r\\sqrt{n - 2}}{\\sqrt{1 - r^2}}",
+   "vars": [
+    {
+     "sym": "r",
+     "desc": "Corrélation d'échantillon"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre de paires"
+    },
+    {
+     "sym": "n - 2",
+     "desc": "Degrés de liberté"
+    }
+   ],
+   "example": {
+    "given": "r = 0,35 sur 32 mois.",
+    "calcLatex": "t = \\frac{0{,}35\\sqrt{30}}{\\sqrt{1 - 0{,}1225}} = 2{,}05",
+    "result": "2,05 > 2,042 (30 degrés de liberté) : rejet de justesse à 5 % en bilatéral."
+   },
+   "assumptions": [
+    "Couple de variables de loi normale bivariée."
+   ],
+   "pitfall": "Avec beaucoup d'observations, une corrélation minuscule devient significative sans être utile.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-spearman",
+   "group": "r07",
+   "name": "Corrélation de rang de Spearman (Spearman rank correlation)",
+   "tag": "Tests",
+   "summary": "La corrélation calculée sur les rangs, sans hypothèse de normalité.",
+   "latex": "r_s = 1 - \\frac{6\\sum d_i^2}{n(n^2 - 1)}",
+   "vars": [
+    {
+     "sym": "d_i",
+     "desc": "Rang selon X moins rang selon Y"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre de paires"
+    }
+   ],
+   "example": {
+    "given": "8 fonds classés par frais et par performance, somme des carrés des écarts de rang 14 : calcule le coefficient.",
+    "calcLatex": "r_s = 1 - \\frac{6 \\times 14}{8 \\times 63} = 0{,}83",
+    "result": "0,83 : les deux classements se ressemblent."
+   },
+   "assumptions": [
+    "Sans ex æquo. Au-delà de 30 paires, la loi de Student convient ; en dessous, prends la table de Spearman."
+   ],
+   "pitfall": "Le 6 est une constante de la formule, pas une donnée de l'énoncé.",
+   "variants": [
+    {
+     "label": "Statistique de test, n − 2 degrés de liberté",
+     "latex": "t = r_s\\sqrt{\\frac{n - 2}{1 - r_s^2}}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-pvalue",
+   "group": "r07",
+   "name": "Valeur p (p-value)",
+   "tag": "Tests",
+   "summary": "Probabilité, si H₀ est vraie, d'observer un résultat au moins aussi extrême.",
+   "latex": "p = 2 \\times P\\big(T \\ge |t_{obs}|\\big)",
+   "vars": [
+    {
+     "sym": "T",
+     "desc": "Variable aléatoire dont la loi est fixée par H₀"
+    },
+    {
+     "sym": "t_{obs}",
+     "desc": "Nombre calculé avec tes données"
+    },
+    {
+     "sym": "\\alpha",
+     "desc": "Seuil de signification"
+    }
+   ],
+   "example": {
+    "given": "Test z bilatéral, statistique observée de 1,80.",
+    "calcLatex": "p = 2 \\times (1 - 0{,}9641) = 7{,}19\\%",
+    "result": "7,19 % : rejet à 10 %, pas à 5 %. En unilatéral à droite : 3,59 %."
+   },
+   "assumptions": [
+    "La forme bilatérale suppose une loi symétrique (z ou t)."
+   ],
+   "pitfall": "Ce n'est pas la probabilité que H₀ soit vraie.",
+   "variants": [
+    {
+     "label": "Unilatéral à droite",
+     "latex": "p = P(T \\ge t_{obs})"
+    },
+    {
+     "label": "Unilatéral à gauche",
+     "latex": "p = P(T \\le t_{obs})"
+    },
+    {
+     "label": "Règle de décision",
+     "latex": "p \\le \\alpha \\Rightarrow \\text{rejet de } H_0"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-contingence",
+   "group": "r07",
+   "name": "Test d'indépendance du khi-deux (contingency table)",
+   "tag": "Tests",
+   "summary": "Comparer les effectifs observés à ceux qu'on attendrait sans lien.",
+   "latex": "\\chi^2 = \\sum_{i=1}^{r}\\sum_{j=1}^{c}\\frac{(O_{ij} - E_{ij})^2}{E_{ij}}",
+   "vars": [
+    {
+     "sym": "O_{ij}",
+     "desc": "Effectif observé de la case"
+    },
+    {
+     "sym": "E_{ij}",
+     "desc": "Effectif attendu sous indépendance"
+    },
+    {
+     "sym": "r,\\ c",
+     "desc": "Nombre de lignes et de colonnes"
+    }
+   ],
+   "example": {
+    "given": "100 fonds en tableau 2 × 2 : 30, 20, 20 et 30 ; chaque ligne et chaque colonne totalise 50.",
+    "calcLatex": "E = \\frac{50 \\times 50}{100} = 25 \\qquad \\chi^2 = 4 \\times \\frac{5^2}{25} = 4{,}0",
+    "result": "4,0 > 3,84 (1 degré de liberté) : le lien est significatif à 5 %."
+   },
+   "assumptions": [
+    "Observations indépendantes et effectifs attendus assez grands (repère : 5 par case)."
+   ],
+   "pitfall": "Le test est unilatéral à droite : seul un grand écart fait rejeter l'indépendance.",
+   "variants": [
+    {
+     "label": "Effectif attendu",
+     "latex": "E_{ij} = \\frac{\\text{total ligne } i \\times \\text{total colonne } j}{\\text{total général}}"
+    },
+    {
+     "label": "Degrés de liberté",
+     "latex": "(r - 1)(c - 1)"
+    },
+    {
+     "label": "Résidu standardisé d'une case",
+     "latex": "\\frac{O_{ij} - E_{ij}}{\\sqrt{E_{ij}}}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ptfreal",
+   "group": "r08",
+   "name": "Rendement réalisé d'un portefeuille avec poids variables",
+   "tag": "Portefeuille",
+   "summary": "Chaque période utilise les poids de son début.",
+   "latex": "R_{P,t} = \\sum_{i=1}^{N} w_{i,t-1}\\,R_{i,t}",
+   "vars": [
+    {
+     "sym": "w_{i,t-1}",
+     "desc": "Poids de l'actif i au début de la période t"
+    },
+    {
+     "sym": "R_{i,t}",
+     "desc": "Rendement de l'actif i sur la période t"
+    },
+    {
+     "sym": "\\text{Div}_{i,t}",
+     "desc": "Distribution reçue sur la période"
+    }
+   ],
+   "example": {
+    "given": "60 % d'un actif à +10 % et 40 % d'un actif à −2 %.",
+    "calcLatex": "0{,}6(10) + 0{,}4(-2) = 5{,}2\\%",
+    "result": "5,2 % sur la période."
+   },
+   "pitfall": "Après la période, les poids ont bougé : 66/105,2 = 62,7 % pour le premier actif.",
+   "variants": [
+    {
+     "label": "Rendement d'un actif",
+     "latex": "R_{i,t} = \\frac{P_{i,t} - P_{i,t-1} + \\text{Div}_{i,t}}{P_{i,t-1}}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ptfcum",
+   "group": "r08",
+   "name": "Rendement cumulé d'un portefeuille, avec ou sans rééquilibrage",
+   "tag": "Portefeuille",
+   "summary": "Compose les rendements du portefeuille, calculés avec les poids de début de période.",
+   "latex": "R_{P} = \\prod_{t=1}^{T}\\left(1 + \\sum_{i=1}^{N} w_{i,t-1}R_{i,t}\\right) - 1",
+   "vars": [
+    {
+     "sym": "w_{i,t-1}",
+     "desc": "Poids au début de la période t"
+    },
+    {
+     "sym": "w_{i,0}",
+     "desc": "Poids initial"
+    },
+    {
+     "sym": "T",
+     "desc": "Nombre de périodes"
+    },
+    {
+     "sym": "R_{P,t}",
+     "desc": "Rendement du portefeuille sur la période t"
+    }
+   ],
+   "example": {
+    "given": "Poids 60/40 ; actif A : +10 % puis +5 % ; actif B : −2 % puis +3 %. Sans, puis avec rééquilibrage.",
+    "calcLatex": "0{,}6(1{,}10)(1{,}05) + 0{,}4(0{,}98)(1{,}03) - 1 = 9{,}68\\% \\qquad (1{,}052)(1{,}042) - 1 = 9{,}62\\%",
+    "result": "9,68 % sans rééquilibrage ; 9,62 % avec retour à 60/40 chaque période."
+   },
+   "assumptions": [
+    "Chaque dividende rachète le titre qui l'a versé ; aucun apport ni retrait.",
+    "Avec rééquilibrage, les poids de début de période restent les poids initiaux."
+   ],
+   "pitfall": "La somme des rendements périodiques ne donne pas le rendement composé.",
+   "variants": [
+    {
+     "label": "Sans rééquilibrage (buy and hold)",
+     "latex": "R_P = \\sum_{i=1}^{N} w_{i,0}\\left[\\prod_{t=1}^{T}(1 + R_{i,t}) - 1\\right]"
+    },
+    {
+     "label": "Moyenne arithmétique",
+     "latex": "\\bar R_P = \\frac{1}{T}\\sum_{t=1}^{T} R_{P,t}"
+    },
+    {
+     "label": "Moyenne géométrique",
+     "latex": "\\bar R_{G,P} = (1 + R_P)^{1/T} - 1"
+    },
+    {
+     "label": "Cumul arithmétique, sans composition",
+     "latex": "\\sum_{t=1}^{T} R_{P,t}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ptfscen",
+   "group": "r08",
+   "name": "Rendement attendu et variance par scénarios",
+   "tag": "Portefeuille",
+   "summary": "Le portefeuille est évalué dans chaque scénario, puis pondéré par les probabilités.",
+   "latex": "E(R_P) = \\sum_{m=1}^{M} p_m R_{P,m} \\qquad \\sigma_P^2 = \\sum_{m=1}^{M} p_m\\left[R_{P,m} - E(R_P)\\right]^2",
+   "vars": [
+    {
+     "sym": "p_m",
+     "desc": "Probabilité du scénario m"
+    },
+    {
+     "sym": "R_{P,m}",
+     "desc": "Rendement du portefeuille dans le scénario m"
+    },
+    {
+     "sym": "M",
+     "desc": "Nombre de scénarios"
+    }
+   ],
+   "example": {
+    "given": "Portefeuille à −5 %, 6 % et 12 % avec les probabilités 20, 50 et 30 %.",
+    "calcLatex": "E = 5{,}6\\% \\qquad \\sigma^2 = 0{,}2(10{,}6)^2 + 0{,}5(0{,}4)^2 + 0{,}3(6{,}4)^2 = 34{,}84",
+    "result": "Rendement attendu 5,6 % ; risque 5,90 %."
+   },
+   "assumptions": [
+    "Les probabilités somment à 1."
+   ],
+   "pitfall": "Ne divise pas par n − 1 : les probabilités font déjà la moyenne.",
+   "variants": [
+    {
+     "label": "Rendement dans un scénario",
+     "latex": "R_{P,m} = \\sum_{i=1}^{N} w_i R_{i,m}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-ptfvar",
@@ -5153,6 +7326,10 @@
     {
      "sym": "\\rho\\,\\sigma_1\\sigma_2",
      "desc": "Covariance"
+    },
+    {
+     "sym": "\\text{Cov}_{12}",
+     "desc": "Covariance des deux rendements"
     }
    ],
    "example": {
@@ -5161,7 +7338,148 @@
     "result": "12,67 %, contre 15,6 % en moyenne pondérée."
    },
    "qcmIds": [],
-   "pitfall": "Si la covariance est donnée, ne la multiplie pas par les écarts-types."
+   "pitfall": "Si la covariance est donnée, ne la multiplie pas par les écarts-types.",
+   "variants": [
+    {
+     "label": "Avec la covariance",
+     "latex": "\\sigma_p^2 = w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2w_1w_2\\,\\text{Cov}_{12}"
+    },
+    {
+     "label": "Écart-type",
+     "latex": "\\sigma_p = \\sqrt{w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2w_1w_2\\,\\rho\\,\\sigma_1\\sigma_2}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-covmat",
+   "group": "r08",
+   "name": "Covariance, corrélation et leurs matrices",
+   "tag": "Portefeuille",
+   "summary": "La matrice range toutes les variances sur la diagonale et les covariances ailleurs.",
+   "latex": "\\text{Cov}_{ij} = \\rho_{ij}\\,\\sigma_i\\,\\sigma_j",
+   "vars": [
+    {
+     "sym": "\\rho_{ij}",
+     "desc": "Corrélation des actifs i et j"
+    },
+    {
+     "sym": "\\sigma_i",
+     "desc": "Écart-type de l'actif i"
+    },
+    {
+     "sym": "V",
+     "desc": "Matrice des covariances"
+    },
+    {
+     "sym": "C",
+     "desc": "Matrice des corrélations"
+    }
+   ],
+   "example": {
+    "given": "Risques de 20 % et 15 %, corrélation 0,5 : quelle covariance ?",
+    "calcLatex": "0{,}5 \\times 20 \\times 15 = 150",
+    "result": "Covariance de 150 en %², soit 0,0150."
+   },
+   "assumptions": [
+    "Matrices symétriques."
+   ],
+   "pitfall": "Garde la même unité : 150 en points de pourcentage au carré vaut 0,0150 en décimal.",
+   "variants": [
+    {
+     "label": "Matrice des covariances (trois actifs)",
+     "latex": "V = \\begin{pmatrix}\\sigma_1^2 & \\text{Cov}_{12} & \\text{Cov}_{13}\\\\ \\text{Cov}_{12} & \\sigma_2^2 & \\text{Cov}_{23}\\\\ \\text{Cov}_{13} & \\text{Cov}_{23} & \\sigma_3^2\\end{pmatrix}"
+    },
+    {
+     "label": "Matrice des corrélations",
+     "latex": "C = \\begin{pmatrix}1 & \\rho_{12} & \\rho_{13}\\\\ \\rho_{12} & 1 & \\rho_{23}\\\\ \\rho_{13} & \\rho_{23} & 1\\end{pmatrix}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ptfvarn",
+   "group": "r08",
+   "name": "Variance d'un portefeuille de N actifs",
+   "tag": "Portefeuille",
+   "summary": "Toutes les paires comptent, chaque actif étant aussi apparié à lui-même.",
+   "latex": "\\sigma_P^2 = \\sum_{i=1}^{N}\\sum_{j=1}^{N} w_i w_j\\,\\text{Cov}_{ij}",
+   "vars": [
+    {
+     "sym": "\\text{Cov}_{ij}",
+     "desc": "Covariance des actifs i et j ; pour i = j, c'est la variance"
+    },
+    {
+     "sym": "w",
+     "desc": "Vecteur des poids"
+    },
+    {
+     "sym": "V",
+     "desc": "Matrice des covariances"
+    },
+    {
+     "sym": "\\mu",
+     "desc": "Vecteur des rendements attendus"
+    }
+   ],
+   "example": {
+    "given": "Poids 50, 30 et 20 % ; risques 10, 20 et 15 % ; corrélations 0,3 (1-2), 0,2 (1-3) et 0,5 (2-3).",
+    "calcLatex": "25 + 36 + 9 + 2(9 + 3 + 9) = 112 \\qquad \\sqrt{112} = 10{,}58\\%",
+    "result": "10,58 %."
+   },
+   "pitfall": "Chaque covariance apparaît deux fois dans la double somme : n'oublie pas le facteur 2.",
+   "variants": [
+    {
+     "label": "Écriture matricielle",
+     "latex": "\\sigma_P^2 = w^{\\top} V w \\qquad E(R_P) = w^{\\top}\\mu"
+    },
+    {
+     "label": "Trois actifs",
+     "latex": "\\sigma_P^2 = \\sum_{i=1}^{3} w_i^2\\sigma_i^2 + 2w_1w_2\\text{Cov}_{12} + 2w_1w_3\\text{Cov}_{13} + 2w_2w_3\\text{Cov}_{23}"
+    },
+    {
+     "label": "Variance attendue",
+     "latex": "E(\\sigma_P^2) = \\sum_i\\sum_j w_i w_j\\,E(\\text{Cov}_{ij})"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-eqw",
+   "group": "r08",
+   "name": "Diversification d'un portefeuille équipondéré",
+   "tag": "Portefeuille",
+   "summary": "Ajouter des titres réduit le risque jusqu'à un plancher fixé par la corrélation.",
+   "latex": "\\sigma_P^2 = \\frac{\\sigma^2}{N} + \\left(1 - \\frac{1}{N}\\right)\\bar\\rho\\,\\sigma^2",
+   "vars": [
+    {
+     "sym": "\\sigma^2",
+     "desc": "Variance commune des actifs"
+    },
+    {
+     "sym": "\\bar\\rho",
+     "desc": "Corrélation moyenne entre les actifs"
+    },
+    {
+     "sym": "N",
+     "desc": "Nombre d'actifs"
+    }
+   ],
+   "example": {
+    "given": "25 titres à 20 % de risque, corrélation moyenne 0,3.",
+    "calcLatex": "\\frac{400}{25} + \\frac{24}{25} \\times 0{,}3 \\times 400 = 131{,}2 \\qquad \\sqrt{131{,}2} = 11{,}45\\%",
+    "result": "11,45 %, tout près du plancher de 10,95 %."
+   },
+   "assumptions": [
+    "Poids égaux, même variance pour tous les actifs."
+   ],
+   "pitfall": "Le risque ne tend pas vers zéro, sauf si la corrélation moyenne est nulle.",
+   "variants": [
+    {
+     "label": "Quand N devient grand",
+     "latex": "\\sigma_P^2 \\approx \\bar\\rho\\,\\sigma^2"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-mvp",
@@ -5186,7 +7504,101 @@
     "result": "26,4 % de A, 73,6 % de B."
    },
    "qcmIds": [],
-   "pitfall": "Au numérateur, c'est la variance de l'autre actif."
+   "pitfall": "Au numérateur, c'est la variance de l'autre actif.",
+   "variants": [
+    {
+     "label": "Poids de l'autre actif",
+     "latex": "w_B = 1 - w_A = \\frac{\\sigma_A^2 - \\text{Cov}_{AB}}{\\sigma_A^2 + \\sigma_B^2 - 2\\,\\text{Cov}_{AB}}"
+    },
+    {
+     "label": "Condition du premier ordre",
+     "latex": "\\frac{d\\sigma_P^2}{dw_A} = 2w_A(\\sigma_A^2 + \\sigma_B^2 - 2\\,\\text{Cov}_{AB}) + 2(\\text{Cov}_{AB} - \\sigma_B^2) = 0"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-target",
+   "group": "r08",
+   "name": "Poids pour atteindre un rendement cible (deux actifs)",
+   "tag": "Portefeuille",
+   "summary": "Avec deux actifs, le rendement visé fixe les poids, donc le risque.",
+   "latex": "w_A = \\frac{R^* - R_B}{R_A - R_B} \\qquad w_B = 1 - w_A",
+   "vars": [
+    {
+     "sym": "R^*",
+     "desc": "Rendement attendu visé"
+    },
+    {
+     "sym": "R_A,\\ R_B",
+     "desc": "Rendements attendus des deux actifs"
+    }
+   ],
+   "example": {
+    "given": "A : 11 % attendus, risque 20 % ; B : 5 %, risque 8 % ; corrélation 0,3 ; cible 8 %.",
+    "calcLatex": "w_A = \\frac{8 - 5}{11 - 5} = 50\\% \\qquad \\sigma_P = \\sqrt{100 + 16 + 24} = 11{,}83\\%",
+    "result": "50 % de chaque actif, pour un risque de 11,83 %."
+   },
+   "assumptions": [
+    "Portefeuille entièrement investi, deux rendements attendus différents. Sans vente à découvert, la cible doit se trouver entre les deux."
+   ],
+   "pitfall": "Une cible au-dessus du meilleur actif donne un poids supérieur à 100 % : il faut vendre l'autre actif à découvert.",
+   "variants": [
+    {
+     "label": "Risque au rendement cible",
+     "latex": "\\sigma_P^2 = \\frac{(R^* - R_B)^2\\sigma_A^2 + (R_A - R^*)^2\\sigma_B^2 + 2(R^* - R_B)(R_A - R^*)\\text{Cov}_{AB}}{(R_A - R_B)^2}"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-optim",
+   "group": "r08",
+   "name": "Programme moyenne-variance (mean-variance optimization)",
+   "tag": "Portefeuille",
+   "summary": "Pour chaque rendement visé, chercher les poids qui minimisent le risque.",
+   "latex": "\\min_{w}\\ w^{\\top} V w \\quad \\text{avec}\\quad w^{\\top}\\mathbf{1} = 1,\\ \\ w^{\\top}\\mu = k",
+   "vars": [
+    {
+     "sym": "w",
+     "desc": "Vecteur des poids"
+    },
+    {
+     "sym": "V",
+     "desc": "Matrice des covariances"
+    },
+    {
+     "sym": "\\mu",
+     "desc": "Rendements attendus"
+    },
+    {
+     "sym": "k",
+     "desc": "Rendement visé"
+    },
+    {
+     "sym": "\\sigma_{\\max}",
+     "desc": "Risque maximal accepté"
+    }
+   ],
+   "example": {
+    "given": "Trois actifs aux rendements attendus de 3, 6 et 10 %, sans vente à découvert : quelles cibles k sont atteignables ?",
+    "calcLatex": "3\\% \\le k \\le 10\\%",
+    "result": "Seules les cibles de 3 % à 10 % sont atteignables."
+   },
+   "assumptions": [
+    "Rendements, variances et corrélations supposés connus."
+   ],
+   "pitfall": "De petites erreurs sur les rendements attendus changent beaucoup les poids optimaux.",
+   "variants": [
+    {
+     "label": "Sans vente à découvert, on ajoute",
+     "latex": "w_i \\ge 0 \\Rightarrow \\min_i \\mu_i \\le k \\le \\max_i \\mu_i"
+    },
+    {
+     "label": "Problème symétrique : risque plafonné",
+     "latex": "\\max_{w}\\ w^{\\top}\\mu \\quad \\text{avec}\\quad \\sqrt{w^{\\top} V w} \\le \\sigma_{\\max}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-cal",
@@ -5203,6 +7615,14 @@
     {
      "sym": "\\sigma_C",
      "desc": "Risque du mélange : poids risqué × risque du portefeuille"
+    },
+    {
+     "sym": "w_f",
+     "desc": "Part placée au taux sans risque ; négative si on emprunte"
+    },
+    {
+     "sym": "E(R_P),\\ \\sigma_P",
+     "desc": "Rendement attendu et risque du portefeuille risqué"
     }
    ],
    "example": {
@@ -5214,7 +7634,57 @@
    "assumptions": [
     "Prêt et emprunt au même taux sans risque."
    ],
-   "pitfall": "La pente ne change pas le long de la droite."
+   "pitfall": "La pente ne change pas le long de la droite.",
+   "variants": [
+    {
+     "label": "Rendement selon la part sans risque",
+     "latex": "E(R_C) = w_f R_f + (1 - w_f)E(R_P)"
+    },
+    {
+     "label": "Risque du mélange",
+     "latex": "\\sigma_C = (1 - w_f)\\,\\sigma_P"
+    },
+    {
+     "label": "Pente de la droite : ratio de Sharpe",
+     "latex": "\\text{Sharpe} = \\frac{E(R_P) - R_f}{\\sigma_P}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-cml",
+   "group": "r08",
+   "name": "Droite de marché des capitaux (capital market line)",
+   "tag": "Portefeuille",
+   "summary": "La droite d'allocation quand le portefeuille risqué est le marché entier.",
+   "latex": "E(R_P) = R_f + \\frac{E(R_m) - R_f}{\\sigma_m}\\,\\sigma_P",
+   "vars": [
+    {
+     "sym": "R_f",
+     "desc": "Taux sans risque"
+    },
+    {
+     "sym": "E(R_m)",
+     "desc": "Rendement attendu du marché"
+    },
+    {
+     "sym": "\\sigma_m",
+     "desc": "Risque du marché"
+    },
+    {
+     "sym": "\\sigma_P",
+     "desc": "Risque total du portefeuille"
+    }
+   ],
+   "example": {
+    "given": "Sans risque 2,5 %, marché à 8 % et 16 % de risque, risque visé 12 %.",
+    "calcLatex": "2{,}5 + \\frac{5{,}5}{16} \\times 12 = 6{,}63\\%",
+    "result": "6,63 %, avec 75 % dans le marché."
+   },
+   "assumptions": [
+    "Tous les investisseurs ont les mêmes anticipations ; prêt et emprunt au même taux."
+   ],
+   "pitfall": "Elle utilise le risque total et ne vaut que pour les portefeuilles efficients ; pour un titre isolé, prends le bêta et la SML.",
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-wopt",
@@ -5239,7 +7709,10 @@
     "result": "61,7 % en risqué."
    },
    "qcmIds": [],
-   "pitfall": "Rendements et écarts-types en décimales."
+   "pitfall": "Rendements et écarts-types en décimales.",
+   "assumptions": [
+    "Investisseur averse au risque (A positif), portefeuille risqué déjà choisi."
+   ]
   },
   {
    "id": "cfa-fm-beta-medaf",
@@ -5256,6 +7729,10 @@
     {
      "sym": "E(R_m) - R_f",
      "desc": "Prime de risque du marché"
+    },
+    {
+     "sym": "\\text{Cov}_{im}",
+     "desc": "Covariance du titre avec le marché"
     }
    ],
    "example": {
@@ -5267,7 +7744,183 @@
    "assumptions": [
     "Investisseurs diversifiés, mêmes anticipations."
    ],
-   "pitfall": "La prime de marché a déjà retiré le taux sans risque."
+   "pitfall": "La prime de marché a déjà retiré le taux sans risque.",
+   "variants": [
+    {
+     "label": "Bêta par la covariance",
+     "latex": "\\beta_i = \\frac{\\text{Cov}_{im}}{\\sigma_m^2}"
+    },
+    {
+     "label": "Rendement attendu, forme covariance",
+     "latex": "E(R_i) = R_f + \\frac{E(R_m) - R_f}{\\sigma_m^2}\\,\\text{Cov}_{im}"
+    },
+    {
+     "label": "Bêta du marché",
+     "latex": "\\beta_m = \\frac{\\sigma_m^2}{\\sigma_m^2} = 1"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-regexc",
+   "group": "r08",
+   "name": "Régression des rendements excédentaires (alpha et bêta)",
+   "tag": "Portefeuille",
+   "summary": "Estimer le bêta sur l'historique ; la constante est l'alpha.",
+   "latex": "R_i - R_f = \\alpha_i + \\beta_i(R_m - R_f) + \\varepsilon_i",
+   "vars": [
+    {
+     "sym": "\\alpha_i",
+     "desc": "Rendement que le bêta n'explique pas"
+    },
+    {
+     "sym": "\\beta_i",
+     "desc": "Pente : sensibilité au marché"
+    },
+    {
+     "sym": "\\varepsilon_i",
+     "desc": "Aléa propre au titre"
+    }
+   ],
+   "example": {
+    "given": "Alpha 0,2 % et bêta 1,15 ; le marché dépasse le taux sans risque de 4 %.",
+    "calcLatex": "0{,}2 + 1{,}15 \\times 4 = 4{,}8\\%",
+    "result": "Rendement excédentaire prévu : 4,8 %."
+   },
+   "assumptions": [
+    "Le MEDAF prévoit un alpha nul en espérance."
+   ],
+   "pitfall": "Un alpha estimé positif peut venir du hasard : teste sa significativité.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-pl",
+   "group": "r09",
+   "name": "Gain ou perte d'une position à partir d'un rendement continu",
+   "tag": "Simulation",
+   "summary": "Repasser du rendement logarithmique au montant en devise.",
+   "latex": "\\text{P\\&L} = V\\left(e^{r_{cc}} - 1\\right)",
+   "vars": [
+    {
+     "sym": "V",
+     "desc": "Valeur de la position"
+    },
+    {
+     "sym": "r_{cc}",
+     "desc": "Rendement continu simulé ou observé"
+    }
+   ],
+   "example": {
+    "given": "Position de 2 M€, rendement continu de −3 %.",
+    "calcLatex": "2\\,000\\,000\\,(e^{-0{,}03} - 1) = -59\\,109",
+    "result": "Perte de 59 109 €, un peu moins que 60 000 €."
+   },
+   "pitfall": "V × r ne donne qu'une approximation : exacte seulement pour un rendement simple.",
+   "variants": [
+    {
+     "label": "Rendement continu quotidien",
+     "latex": "r_{cc} = \\ln\\left(\\frac{P_1}{P_0}\\right)"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ptfccy",
+   "group": "r09",
+   "name": "Risque de deux positions en devise (dollar volatility)",
+   "tag": "Risque",
+   "summary": "La variance de deux actifs, avec des montants à la place des poids.",
+   "latex": "\\sigma^2 = D_1^2\\sigma_1^2 + D_2^2\\sigma_2^2 + 2D_1D_2\\,\\rho\\,\\sigma_1\\sigma_2",
+   "vars": [
+    {
+     "sym": "D_1,\\ D_2",
+     "desc": "Montants des deux positions"
+    },
+    {
+     "sym": "\\sigma_1,\\ \\sigma_2",
+     "desc": "Écarts-types quotidiens"
+    },
+    {
+     "sym": "\\rho",
+     "desc": "Corrélation"
+    }
+   ],
+   "example": {
+    "given": "3 M€ à 1,2 % et 2 M€ à 2 % par jour, corrélation 0,25.",
+    "calcLatex": "\\sqrt{36\\,000^2 + 40\\,000^2 + 2(0{,}25)(36\\,000)(40\\,000)} = 60\\,133",
+    "result": "60 133 € par jour, contre 76 000 € sans diversification."
+   },
+   "pitfall": "Le résultat est un montant : ne le multiplie pas une seconde fois par la valeur du portefeuille.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-interp",
+   "group": "r09",
+   "name": "Centile par interpolation linéaire (historical simulation)",
+   "tag": "Simulation",
+   "summary": "Trouver le centile exact entre deux observations classées.",
+   "latex": "x = x_1 + \\frac{p - p_1}{p_2 - p_1}\\,(x_2 - x_1)",
+   "vars": [
+    {
+     "sym": "p",
+     "desc": "Centile cherché"
+    },
+    {
+     "sym": "p_1,\\ p_2",
+     "desc": "Rangs connus juste en dessous et juste au-dessus de p"
+    },
+    {
+     "sym": "x_1,\\ x_2",
+     "desc": "Rendements lus à ces deux rangs"
+    }
+   ],
+   "example": {
+    "given": "4e centile à −2,8 %, 6e centile à −2,2 % : 5e centile ?",
+    "calcLatex": "-2{,}8 + \\frac{5 - 4}{6 - 4} \\times 0{,}6 = -2{,}5\\%",
+    "result": "−2,5 % : la VaR historique à 95 % vaut 2,5 % de la position."
+   },
+   "assumptions": [
+    "Variation supposée linéaire entre les deux points."
+   ],
+   "pitfall": "La VaR s'annonce en perte positive : −2,5 % devient 2,5 %.",
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-payoff",
+   "group": "r09",
+   "name": "Valeur à l'échéance d'un call et d'un droit sur moyenne (payoffs)",
+   "tag": "Simulation",
+   "summary": "Le flux final que l'on calcule au bout de chaque trajectoire simulée.",
+   "latex": "c_T = \\max(S_T - X,\\ 0)",
+   "vars": [
+    {
+     "sym": "S_T",
+     "desc": "Prix final de l'actif"
+    },
+    {
+     "sym": "X",
+     "desc": "Prix d'exercice"
+    },
+    {
+     "sym": "\\bar S",
+     "desc": "Prix moyen sur la trajectoire"
+    }
+   ],
+   "example": {
+    "given": "Trajectoire finissant à 57 €, moyenne 53,50 €, exercice 50 €.",
+    "calcLatex": "\\max(57 - 50, 0) = 7 \\qquad \\max(57 - 53{,}5;\\ 0) = 3{,}5",
+    "result": "7 € pour le call, 3,50 € pour le droit sur moyenne."
+   },
+   "assumptions": [
+    "Pour un prix d'aujourd'hui : moyenne des flux simulés sous dérive sans risque, puis actualisation."
+   ],
+   "pitfall": "Le flux n'est pas le profit : il ne retire pas la prime payée.",
+   "variants": [
+    {
+     "label": "Droit sur l'écart entre prix final et prix moyen",
+     "latex": "\\max(S_T - \\bar S,\\ 0)"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-gbm",
@@ -5288,6 +7941,14 @@
     {
      "sym": "Z",
      "desc": "Tirage normal centré réduit"
+    },
+    {
+     "sym": "\\Delta t",
+     "desc": "Pas de temps en années"
+    },
+    {
+     "sym": "r_f",
+     "desc": "Taux sans risque continu"
     }
    ],
    "example": {
@@ -5299,7 +7960,21 @@
    "assumptions": [
     "Volatilité et dérive constantes."
    ],
-   "pitfall": "Le prix moyen est plus élevé : 46,01 €."
+   "pitfall": "Le prix moyen est plus élevé : 46,01 €.",
+   "variants": [
+    {
+     "label": "Rendement continu d'un pas de temps",
+     "latex": "r_{\\Delta t} = \\left(\\mu - \\frac{\\sigma^2}{2}\\right)\\Delta t + \\sigma\\sqrt{\\Delta t}\\,Z"
+    },
+    {
+     "label": "Valorisation : dérive sans risque",
+     "latex": "r_{\\Delta t} = \\left(r_f - \\frac{\\sigma^2}{2}\\right)\\Delta t + \\sigma\\sqrt{\\Delta t}\\,Z"
+    },
+    {
+     "label": "De 0 à t, avec un mouvement brownien W",
+     "latex": "S_t = S_0\\,e^{(\\mu - \\sigma^2/2)t + \\sigma W_t}"
+    }
+   ]
   },
   {
    "id": "cfa-fm-chol",
@@ -5316,6 +7991,10 @@
     {
      "sym": "\\rho",
      "desc": "Corrélation voulue"
+    },
+    {
+     "sym": "\\sigma_1,\\ \\sigma_2",
+     "desc": "Écarts-types visés"
     }
    ],
    "example": {
@@ -5324,7 +8003,160 @@
     "result": "2,0 % et 0,6 %."
    },
    "qcmIds": [],
-   "pitfall": "Tirer les actifs séparément suppose une corrélation nulle."
+   "pitfall": "Tirer les actifs séparément suppose une corrélation nulle.",
+   "variants": [
+    {
+     "label": "Moments obtenus",
+     "latex": "E(X_1) = E(X_2) = 0 \\qquad \\text{Var}(X_i) = \\sigma_i^2"
+    },
+    {
+     "label": "Covariance obtenue",
+     "latex": "\\text{Cov}(X_1,X_2) = \\rho\\,\\sigma_1\\sigma_2"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-regmod",
+   "group": "r10",
+   "name": "Modèle de régression simple (simple linear regression)",
+   "tag": "Régression",
+   "summary": "Une droite, plus une erreur que la droite n'explique pas.",
+   "latex": "Y_i = b_0 + b_1 X_i + \\varepsilon_i",
+   "vars": [
+    {
+     "sym": "Y_i",
+     "desc": "Variable dépendante, à expliquer"
+    },
+    {
+     "sym": "X_i",
+     "desc": "Variable indépendante, explicative"
+    },
+    {
+     "sym": "b_0",
+     "desc": "Constante : Y prévu quand X = 0"
+    },
+    {
+     "sym": "b_1",
+     "desc": "Pente : effet d'une unité de X"
+    },
+    {
+     "sym": "e_i",
+     "desc": "Résidu, erreur estimée"
+    }
+   ],
+   "example": {
+    "given": "Droite estimée Y = 2 + 0,5 X ; pour X = 6, on observe Y = 5,8.",
+    "calcLatex": "\\hat Y = 2 + 0{,}5(6) = 5 \\qquad e = 5{,}8 - 5 = 0{,}8",
+    "result": "Valeur ajustée 5 ; résidu +0,8."
+   },
+   "assumptions": [
+    "Relation linéaire, erreurs de variance constante, non corrélées et normales."
+   ],
+   "pitfall": "L'erreur ε concerne la vraie droite, inconnue ; le résidu e concerne la droite estimée.",
+   "variants": [
+    {
+     "label": "Résidu",
+     "latex": "e_i = Y_i - \\hat Y_i"
+    },
+    {
+     "label": "Variable indicatrice (0 ou 1)",
+     "latex": "Y_i = b_0 + b_1\\,\\text{IND}_i + \\varepsilon_i"
+    },
+    {
+     "label": "Homoscédasticité",
+     "latex": "E(\\varepsilon_i^2) = \\sigma_\\varepsilon^2 \\quad \\text{pour tout } i"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-ols",
+   "group": "r10",
+   "name": "Coefficients de la régression simple",
+   "tag": "Régression",
+   "summary": "Droite qui minimise la somme des carrés des résidus.",
+   "latex": "\\hat b_1 = \\frac{\\text{Cov}(X,Y)}{\\text{Var}(X)} \\qquad \\hat b_0 = \\bar Y - \\hat b_1\\bar X",
+   "vars": [
+    {
+     "sym": "\\hat b_1",
+     "desc": "Pente"
+    },
+    {
+     "sym": "\\hat b_0",
+     "desc": "Constante"
+    },
+    {
+     "sym": "\\bar X,\\ \\bar Y",
+     "desc": "Moyennes des deux variables"
+    }
+   ],
+   "example": {
+    "given": "Somme des produits 48, somme des carrés 40, moyennes 1 et 1.",
+    "calcLatex": "\\hat b_1 = 1{,}2 \\quad \\hat b_0 = 1 - 1{,}2 = -0{,}2",
+    "result": "Y = −0,2 + 1,2 X."
+   },
+   "qcmIds": [],
+   "pitfall": "La variance au dénominateur est celle de X.",
+   "variants": [
+    {
+     "label": "Critère minimisé",
+     "latex": "\\text{SSE} = \\sum_{i=1}^{n}\\left(Y_i - \\hat b_0 - \\hat b_1 X_i\\right)^2"
+    },
+    {
+     "label": "Pente développée",
+     "latex": "\\hat b_1 = \\frac{\\sum(X_i - \\bar X)(Y_i - \\bar Y)}{\\sum(X_i - \\bar X)^2}"
+    },
+    {
+     "label": "Propriété des résidus",
+     "latex": "\\sum_{i=1}^{n} e_i = 0"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-anova",
+   "group": "r10",
+   "name": "Décomposition de la variation (SST, SSR, SSE)",
+   "tag": "Régression",
+   "summary": "La variation totale se partage entre ce que la droite explique et le reste.",
+   "latex": "\\text{SST} = \\text{SSR} + \\text{SSE}",
+   "vars": [
+    {
+     "sym": "\\text{SST}",
+     "desc": "Variation totale de Y"
+    },
+    {
+     "sym": "\\text{SSR}",
+     "desc": "Variation expliquée par la régression"
+    },
+    {
+     "sym": "\\text{SSE}",
+     "desc": "Variation non expliquée"
+    },
+    {
+     "sym": "k",
+     "desc": "Nombre de variables explicatives, 1 ici"
+    }
+   ],
+   "example": {
+    "given": "SSR = 40, SSE = 10, n = 12.",
+    "calcLatex": "\\text{SST} = 50 \\qquad \\text{MSR} = \\frac{40}{1} = 40 \\qquad \\text{MSE} = \\frac{10}{10} = 1",
+    "result": "SST = 50, MSR = 40, MSE = 1."
+   },
+   "assumptions": [
+    "Régression avec constante."
+   ],
+   "pitfall": "SSR veut dire « expliqué » ici ; d'autres ouvrages emploient ce sigle pour les résidus.",
+   "variants": [
+    {
+     "label": "Définitions",
+     "latex": "\\text{SST} = \\sum(Y_i - \\bar Y)^2 \\qquad \\text{SSR} = \\sum(\\hat Y_i - \\bar Y)^2 \\qquad \\text{SSE} = \\sum(Y_i - \\hat Y_i)^2"
+    },
+    {
+     "label": "Carrés moyens",
+     "latex": "\\text{MSR} = \\frac{\\text{SSR}}{k} \\qquad \\text{MSE} = \\frac{\\text{SSE}}{n - k - 1}"
+    }
+   ],
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-r2",
@@ -5344,6 +8176,10 @@
     {
      "sym": "r_{X,Y}",
      "desc": "Coefficient de corrélation linéaire entre X et Y"
+    },
+    {
+     "sym": "\\text{SST}",
+     "desc": "Variation totale de Y"
     }
    ],
    "example": {
@@ -5354,32 +8190,8 @@
    "qcmIds": [
     "cfa-t02-q8"
    ],
-   "group": "r10"
-  },
-  {
-   "id": "cfa-fm-ols",
    "group": "r10",
-   "name": "Coefficients de la régression simple",
-   "tag": "Régression",
-   "summary": "Droite qui minimise la somme des carrés des résidus.",
-   "latex": "\\hat b_1 = \\frac{\\text{Cov}(X,Y)}{\\text{Var}(X)} \\qquad \\hat b_0 = \\bar Y - \\hat b_1\\bar X",
-   "vars": [
-    {
-     "sym": "\\hat b_1",
-     "desc": "Pente"
-    },
-    {
-     "sym": "\\hat b_0",
-     "desc": "Constante"
-    }
-   ],
-   "example": {
-    "given": "Somme des produits 48, somme des carrés 40, moyennes 1 et 1.",
-    "calcLatex": "\\hat b_1 = 1{,}2 \\quad \\hat b_0 = 1 - 1{,}2 = -0{,}2",
-    "result": "Y = −0,2 + 1,2 X."
-   },
-   "qcmIds": [],
-   "pitfall": "La variance au dénominateur est celle de X."
+   "pitfall": "Un R² élevé ne prouve ni la causalité ni la qualité des prévisions."
   },
   {
    "id": "cfa-fm-see",
@@ -5396,6 +8208,10 @@
     {
      "sym": "SSR",
      "desc": "Variation expliquée par la régression"
+    },
+    {
+     "sym": "n - 2",
+     "desc": "Degrés de liberté des résidus en régression simple"
     }
    ],
    "example": {
@@ -5407,7 +8223,17 @@
    "assumptions": [
     "Résidus de variance constante, indépendants, normaux."
    ],
-   "pitfall": "En régression simple, F est le carré du t de la pente."
+   "pitfall": "En régression simple, F est le carré du t de la pente.",
+   "variants": [
+    {
+     "label": "Avec les carrés moyens",
+     "latex": "\\text{SEE} = \\sqrt{\\text{MSE}} \\qquad F = \\frac{\\text{MSR}}{\\text{MSE}}"
+    },
+    {
+     "label": "Hypothèses du test F",
+     "latex": "H_0 : b_1 = 0 \\qquad H_a : b_1 \\neq 0"
+    }
+   ]
   },
   {
    "id": "cfa-fm-tslope",
@@ -5432,7 +8258,45 @@
     "result": "2,00 < 2,002 (58 degrés de liberté) : on ne rejette pas."
    },
    "qcmIds": [],
-   "pitfall": "Degrés de liberté : n − 2."
+   "pitfall": "Degrés de liberté : n − 2.",
+   "variants": [
+    {
+     "label": "Erreur standard de la pente",
+     "latex": "s_{\\hat b_1} = \\frac{\\text{SEE}}{\\sqrt{\\sum(X_i - \\bar X)^2}}"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-tint",
+   "group": "r10",
+   "name": "Test de la constante (intercept test)",
+   "tag": "Régression",
+   "summary": "Même logique que pour la pente, avec une autre erreur standard.",
+   "latex": "t = \\frac{\\hat b_0 - b_{0,H}}{s_{\\hat b_0}} \\qquad s_{\\hat b_0} = \\text{SEE}\\sqrt{\\frac{1}{n} + \\frac{\\bar X^2}{\\sum(X_i - \\bar X)^2}}",
+   "vars": [
+    {
+     "sym": "b_{0,H}",
+     "desc": "Valeur testée, souvent 0"
+    },
+    {
+     "sym": "s_{\\hat b_0}",
+     "desc": "Erreur standard de la constante"
+    },
+    {
+     "sym": "n",
+     "desc": "Nombre d'observations"
+    }
+   ],
+   "example": {
+    "given": "Constante 0,8 ; SEE = 0,5 ; n = 25 ; moyenne de X égale à 2 ; somme des carrés 100.",
+    "calcLatex": "s = 0{,}5\\sqrt{0{,}04 + 0{,}04} = 0{,}1414 \\qquad t = \\frac{0{,}8}{0{,}1414} = 5{,}66",
+    "result": "5,66 > 2,07 (23 degrés de liberté) : constante significative."
+   },
+   "assumptions": [
+    "n − 2 degrés de liberté."
+   ],
+   "pitfall": "La constante n'a de sens économique que si X = 0 est une valeur plausible.",
+   "qcmIds": []
   },
   {
    "id": "cfa-fm-pred",
@@ -5449,15 +8313,195 @@
     {
      "sym": "t_c",
      "desc": "Valeur critique à n − 2 degrés de liberté"
+    },
+    {
+     "sym": "s_X^2",
+     "desc": "Variance d'échantillon de X"
     }
    ],
    "example": {
-    "given": "Prévision 3,4 ; SEE = 1,265 ; n = 6 ; écart de X égal à 2 ; somme des carrés 40.",
+    "given": "Prévision 3,4 ; SEE = 1,265 ; n = 6 ; écart de X égal à 2 ; somme des carrés 40 : intervalle à 95 %.",
     "calcLatex": "3{,}4 \\pm 2{,}776 \\times 1{,}42 = [-0{,}55 ; 7{,}35]",
     "result": "De −0,55 à 7,35."
    },
    "qcmIds": [],
-   "pitfall": "Il s'élargit loin de la moyenne de X."
+   "pitfall": "Il s'élargit loin de la moyenne de X.",
+   "variants": [
+    {
+     "label": "Prévision ponctuelle",
+     "latex": "\\hat Y_f = \\hat b_0 + \\hat b_1 X_f"
+    },
+    {
+     "label": "Variance de l'erreur de prévision",
+     "latex": "s_f^2 = \\text{SEE}^2\\left[1 + \\frac{1}{n} + \\frac{(X_f - \\bar X)^2}{(n - 1)s_X^2}\\right]"
+    }
+   ]
+  },
+  {
+   "id": "cfa-fm-loglin",
+   "group": "r10",
+   "name": "Formes fonctionnelles : log-lin, lin-log, log-log",
+   "tag": "Régression",
+   "summary": "Passer au logarithme quand la relation est courbe.",
+   "latex": "\\text{Log-lin :}\\quad \\ln Y_i = b_0 + b_1 X_i + \\varepsilon_i",
+   "vars": [
+    {
+     "sym": "b_1",
+     "desc": "Pente, dont le sens dépend de la forme choisie"
+    },
+    {
+     "sym": "\\Delta",
+     "desc": "Variation d'une date à l'autre"
+    }
+   ],
+   "example": {
+    "given": "Log-lin avec b₁ = 0,03, X augmente de 2 ; log-log avec b₁ = 1,4, X augmente de 1 %.",
+    "calcLatex": "e^{0{,}03 \\times 2} - 1 = 6{,}18\\% \\qquad 1{,}4 \\times 1\\% = 1{,}4\\%",
+    "result": "Y augmente de 6,18 % dans le premier cas, d'environ 1,4 % dans le second."
+   },
+   "assumptions": [
+    "La variable passée au logarithme doit être positive."
+   ],
+   "pitfall": "Ne compare pas les R² de deux modèles dont la variable expliquée diffère (Y et ln Y).",
+   "variants": [
+    {
+     "label": "Lin-log : 1 % de X ajoute environ b₁/100 à Y",
+     "latex": "Y_i = b_0 + b_1 \\ln X_i + \\varepsilon_i"
+    },
+    {
+     "label": "Log-log : b₁ est une élasticité",
+     "latex": "\\ln Y_i = b_0 + b_1 \\ln X_i + \\varepsilon_i"
+    },
+    {
+     "label": "Variation en % à partir d'un log",
+     "latex": "\\%\\Delta Y = e^{\\Delta \\ln Y} - 1"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-betareg",
+   "group": "r10",
+   "name": "Bêta par régression et MEDAF en excès",
+   "tag": "Régression",
+   "summary": "Le bêta est la pente de l'excès du titre sur l'excès du marché.",
+   "latex": "Z_{i,t} = b_0 + b_1 Z_{m,t} + \\varepsilon_t",
+   "vars": [
+    {
+     "sym": "Z_{i,t}",
+     "desc": "Rendement excédentaire du titre"
+    },
+    {
+     "sym": "Z_{m,t}",
+     "desc": "Rendement excédentaire du marché"
+    },
+    {
+     "sym": "b_1",
+     "desc": "Bêta estimé"
+    },
+    {
+     "sym": "R_{f,t}",
+     "desc": "Taux sans risque de la période"
+    }
+   ],
+   "example": {
+    "given": "Titre à 3,1 % et marché à 2,4 % sur un mois, taux sans risque 0,3 % : calcule les deux excès.",
+    "calcLatex": "Z_i = 2{,}8\\% \\qquad Z_m = 2{,}1\\%",
+    "result": "Ce mois donne le point (2,1 % ; 2,8 %) de la régression."
+   },
+   "assumptions": [
+    "Un même taux sans risque, à la fréquence des rendements."
+   ],
+   "pitfall": "Retire le taux sans risque du mois, pas le taux annuel. Un seul mois ne donne pas le bêta : il faut toute la série.",
+   "variants": [
+    {
+     "label": "Rendements excédentaires",
+     "latex": "Z_{i,t} = R_{i,t} - R_{f,t} \\qquad Z_{m,t} = R_{m,t} - R_{f,t}"
+    },
+    {
+     "label": "MEDAF en excès",
+     "latex": "E(R_i) - R_f = \\beta_i\\left[E(R_m) - R_f\\right]"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-olsmat",
+   "group": "r10",
+   "name": "Moindres carrés en écriture matricielle",
+   "tag": "Régression",
+   "summary": "La même droite, en une seule formule.",
+   "latex": "\\hat\\beta = (X^{\\top}X)^{-1}X^{\\top}y",
+   "vars": [
+    {
+     "sym": "y",
+     "desc": "Vecteur des n observations de Y"
+    },
+    {
+     "sym": "X",
+     "desc": "Matrice à deux colonnes : des 1 et les valeurs de X"
+    },
+    {
+     "sym": "\\hat\\beta",
+     "desc": "Vecteur constante et pente"
+    }
+   ],
+   "example": {
+    "given": "Trois points : (1 ; 2), (2 ; 3), (3 ; 5).",
+    "calcLatex": "X^{\\top}X = \\begin{pmatrix}3 & 6\\\\ 6 & 14\\end{pmatrix} \\quad X^{\\top}y = \\begin{pmatrix}10\\\\ 23\\end{pmatrix} \\quad \\hat\\beta = \\begin{pmatrix}0{,}333\\\\ 1{,}5\\end{pmatrix}",
+    "result": "Constante 0,33 et pente 1,5."
+   },
+   "assumptions": [
+    "Les valeurs de X ne sont pas toutes égales, sinon la matrice n'est pas inversible."
+   ],
+   "pitfall": "N'oublie pas la colonne de 1 : sans elle, la droite passe par l'origine.",
+   "variants": [
+    {
+     "label": "Modèle",
+     "latex": "y = X\\beta + \\varepsilon"
+    },
+    {
+     "label": "Écriture développée",
+     "latex": "\\begin{pmatrix}y_1\\\\ \\vdots\\\\ y_n\\end{pmatrix} = \\begin{pmatrix}1 & x_1\\\\ \\vdots & \\vdots\\\\ 1 & x_n\\end{pmatrix}\\begin{pmatrix}\\beta_0\\\\ \\beta_1\\end{pmatrix} + \\begin{pmatrix}\\varepsilon_1\\\\ \\vdots\\\\ \\varepsilon_n\\end{pmatrix}"
+    },
+    {
+     "label": "Valeurs ajustées",
+     "latex": "\\hat y = X\\hat\\beta"
+    }
+   ],
+   "qcmIds": []
+  },
+  {
+   "id": "cfa-fm-bayesdm",
+   "group": "r11",
+   "name": "Bayes appliqué à la recherche de motifs (data mining)",
+   "tag": "Probabilités",
+   "summary": "Un motif rare repéré dans les données est souvent une fausse découverte.",
+   "latex": "P(\\text{motif} \\mid \\text{données}) = \\frac{P(\\text{données} \\mid \\text{motif})\\,P(\\text{motif})}{P(\\text{données})}",
+   "vars": [
+    {
+     "sym": "P(\\text{motif})",
+     "desc": "Part des motifs testés qui sont réels"
+    },
+    {
+     "sym": "P(\\text{données} \\mid \\text{motif})",
+     "desc": "Taux de détection d'un vrai motif"
+    },
+    {
+     "sym": "P(\\text{données})",
+     "desc": "Fréquence totale des signaux, vrais et faux"
+    }
+   ],
+   "example": {
+    "given": "1 % des signaux testés sont réels ; le test en détecte 90 % et se trompe sur 5 % des autres.",
+    "calcLatex": "\\frac{0{,}90 \\times 0{,}01}{0{,}90 \\times 0{,}01 + 0{,}05 \\times 0{,}99} = 15{,}4\\%",
+    "result": "15,4 % : un signal « significatif » reste probablement faux."
+   },
+   "assumptions": [
+    "Probabilité a priori fixée avant de regarder les données."
+   ],
+   "pitfall": "Un taux d'erreur de 5 % ne veut pas dire que 95 % des découvertes sont vraies.",
+   "qcmIds": []
   }
  ],
  "qcmCount": 998,

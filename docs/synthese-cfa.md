@@ -26,3 +26,5 @@ Texte riche : `$…$`, `$$…$$`, `**gras**`, `*italique*`. Le gras ne contient 
 Dans un topic riche, chaque flashcard, calcul, formule et carte mentale porte `group`, égal à l'`id` d'une synthèse. La page affiche alors ses formules et ses boutons d'entraînement.
 
 `npm run check` contrôle ces règles, compile les formules et ouvre chaque synthèse de T2 dans un navigateur.
+
+Une formule peut porter `variants`, une liste de `{ "label", "latex" }` : formes équivalentes ou proches, affichées sous la formule principale. Les libellés, variables, hypothèses, exemples et pièges sont en texte brut, sans LaTeX.

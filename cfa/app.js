@@ -11,7 +11,7 @@ import { createMindMapEngine } from "../shared/js/mindmap-engine.js";
 import { createFlashcardEngine } from "../shared/js/flashcard-engine.js";
 import { createQuizEngine } from "../shared/js/quiz-engine.js";
 import { createSimulatorEngine } from "../shared/js/simulator-engine.js";
-import { createFormulaEngine } from "../shared/js/formula-engine.js";
+import { createFormulaSheet } from "../shared/js/formula-sheet.js";
 import { createCalcEngine } from "../shared/js/calc-engine.js";
 import { createSynthesisEngine, parseSynthesisHash, synthesisHash } from "../shared/js/synthesis-engine.js";
 import {
@@ -204,7 +204,7 @@ async function bootstrap() {
         </div>
         <div class="fp-row fp-wrap" style="gap:8px">
           <button type="button" id="ov-mock-btn" class="fp-btn fp-btn-primary fp-btn-sm">Mini-Mock (30 Q)</button>
-          <button type="button" id="ov-formulas-btn" class="fp-btn fp-btn-sm">Formules (PDF)</button>
+          <button type="button" id="ov-formulas-btn" class="fp-btn fp-btn-sm">Formules</button>
         </div>
       </div>
 
@@ -618,7 +618,7 @@ async function bootstrap() {
     onProgressChange: updateChrome
   });
 
-  formulaEngine = createFormulaEngine({
+  formulaEngine = createFormulaSheet({
     modules,
     platformTitle: "CFA® Level I",
     onLaunchLinkedQuiz: (ids, label) => shell.setView("quiz", { autoMode: "ids", ids, label })
@@ -658,7 +658,7 @@ async function bootstrap() {
       { id: "topics", label: "Topics (10)", shortLabel: "Topics", badgeId: "badge-topics" },
       { id: "flashcards", label: "Flashcards", shortLabel: "Flashcards", badgeId: "badge-fc" },
       { id: "quiz", label: "Quiz & Mocks", shortLabel: "Quiz", badgeId: "badge-qz" },
-      { id: "formulas", label: "Formules (PDF)", shortLabel: "Formules", badgeId: "badge-fm" },
+      { id: "formulas", label: "Formules", shortLabel: "Formules", badgeId: "badge-fm" },
       { id: "stats", label: "Simulateur", shortLabel: "Simulateur" }
     ],
     views: ["overview", "topics", "flashcards", "quiz", "formulas", "stats"],

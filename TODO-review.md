@@ -138,6 +138,12 @@ Restent citées **de mémoire**, à confronter à l'original :
   - K. Daniel et T. J. Moskowitz, « Momentum Crashes », *Journal of Financial Economics*, 122(2), 2016 ;
   - A. Kakkar, A. Sahni et R. Shanmugamani, *Trading Decoded*, 2020.
 
+### 4.15 Formules CFA T2 (25/12/2026)
+- **Livre non accessible** : l'originalité n'a été comparée qu'au formulaire fourni, pas au livre du programme.
+- **Vérifiées à la lecture seulement**, sans exemple chiffré : valeurs d'indices ajustées du flottant ou avec dividendes, variantes intégrales, test F de deux variances, programme moyenne-variance.
+- **Retouches après vérification** : énoncés, conditions et pièges reformulés à la demande du vérificateur, non revérifiés. Les nombres n'ont pas changé.
+- **Coquilles du formulaire non reprises** : exposant de la seconde somme du modèle à deux phases, moments d'ordre 3 et 4 sans division par n, probabilité totale notée comme une espérance.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
