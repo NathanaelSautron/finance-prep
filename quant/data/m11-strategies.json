@@ -1,0 +1,1880 @@
+{
+  "id": "m11-strategies",
+  "number": 11,
+  "shortCode": "M11",
+  "name": "Stratégies quantitatives",
+  "level": "Avancé",
+  "duration": "12–15 h",
+  "prerequisites": [
+    "m03-econometrie",
+    "m04-series",
+    "m05-portefeuille"
+  ],
+  "tracks": [
+    "gestion-actifs",
+    "data-ml"
+  ],
+  "status": "publie",
+  "summary": "Facteurs, momentum, retour à la moyenne, backtest honnête : surapprentissage, biais de survie, anticipation, coûts, capacité et dimensionnement de Kelly.",
+  "objective": "Concevoir, backtester sans biais et évaluer une stratégie quantitative systématique : transformer un signal en portefeuille neutre au marché, corriger le surapprentissage (PSR/DSR), intégrer les coûts et l'impact de marché, et dimensionner le risque (Kelly, volatility targeting).",
+  "sourcesNote": "Module rédigé à partir de connaissances établies en finance quantitative (Grinold & Kahn, López de Prado, Bailey & López de Prado, Harvey-Liu-Zhu, Lo, Almgren et al., Jegadeesh & Titman) : aucun fichier de ../finance-sources/ n'était accessible dans cet environnement cloud. Les références citées de mémoire sont listées dans TODO-review.md (4.14). Toutes les données numériques, séries simulées et exemples sont fictifs.",
+  "why": {
+    "question": "Pourquoi la majorité des backtests à Sharpe 3,0 échouent-ils en production ?",
+    "text": "Entre un backtest à Sharpe 3,0 sur écran et une stratégie profitable en production, l'écart tient rarement à la sophistication du modèle : il vient presque toujours d'un biais d'anticipation, d'un biais de survie, de tests multiples non corrigés, de coûts sous-estimés ou d'un levier excessif. Ce module donne la discipline complète qui sépare l'illusion statistique de l'alpha réel."
+  },
+  "steps": [
+    {
+      "id": "s1-loi-fondamentale-alpha",
+      "title": "Loi fondamentale de la gestion active, IC et règle d'alpha",
+      "intuition": "La qualité d'une stratégie systématique dépend de deux leviers : la précision moyenne de chaque prévision (Information Coefficient, IC) et le nombre de paris véritablement indépendants pris par an (Breadth, BR). Un signal modeste (IC = 0,05) répété sur 400 paris indépendants produit le même ratio d'information qu'une prévision brillante (IC = 0,25) sur 16 paris.",
+      "statement": "Le ratio d'information ex ante d'un portefeuille actif suit la **loi fondamentale de Grinold–Kahn** : $\\text{IR} \\approx \\text{IC}\\sqrt{\\text{BR}}$, étendue par Clarke, de Silva et Thorley (2002) avec le **coefficient de transfert** $\\text{TC} \\in [0, 1]$ qui mesure l'effet des contraintes (interdiction de vente à découvert, limites sectorielles, coûts) : $$\\text{IR} = \\text{TC} \\cdot \\text{IC} \\cdot \\sqrt{\\text{BR}}.$$ L'IC de Pearson est $\\text{IC} = \\operatorname{Corr}(s_t, r_{t+1})$ (souvent remplacé par le **Rank IC** de Spearman, plus robuste aux extrêmes). Pour convertir un score standardisé $z_i$ ($\\mathbb{E}[z]=0$, $\\operatorname{Var}(z)=1$) en espérance d'alpha, on utilise la **règle de Grinold** : $$\\alpha_i = \\text{IC} \\cdot \\sigma_i \\cdot z_i,$$ où $\\sigma_i$ est la volatilité résiduelle de l'actif $i$.",
+      "proof": "Pour $N$ paris indépendants d'espérance $\\text{IC}\\cdot\\sigma$ et d'écart-type $\\sigma$ par pari (à poids actif égal $1/N$), le rendement actif agrégé a pour espérance $\\text{IC}\\cdot\\sigma$ et pour écart-type $\\sigma/\\sqrt{N}$, d'où $\\text{IR} \\approx (\\text{IC}\\cdot\\sigma)/(\\sigma/\\sqrt{N}) = \\text{IC}\\sqrt{N}$ (pour $|\\text{IC}| \\ll 1$, l'écart-type conditionnel $\\sigma\\sqrt{1 - \\text{IC}^2} \\approx \\sigma$). Si les poids réalisés $w$ s'écartent des poids non contraints $w^* \\propto \\Sigma^{-1}\\alpha$, la corrélation $\\text{TC} = \\operatorname{Corr}_{\\Sigma}(w, w^*)$ réduit l'IR d'un facteur $\\text{TC}$. Pour $\\alpha_i$, la régression linéaire de $r_i$ sur $z_i$ donne $\\mathbb{E}[r_i \\mid z_i] = \\operatorname{Cov}(r_i, z_i)/\\operatorname{Var}(z_i)\\cdot z_i = \\text{IC}\\cdot\\sigma_i\\cdot z_i$.",
+      "assumptions": [
+        "Les paris composant BR sont supposés statistiquement indépendants dans le temps et en coupe transversale ; toute corrélation positive réduit le breadth effectif.",
+        "L'IC est supposé constant et connu sans erreur d'estimation ; en pratique, l'IC varie dans le temps (ICIR = E[IC]/σ(IC)).",
+        "La règle αᵢ = IC · σᵢ · zᵢ suppose une relation linéaire entre score zᵢ et rendement résiduel."
+      ],
+      "limits": "Confondre le nombre de titres en portefeuille avec BR est le piège le plus courant : 500 actions exposées à un même facteur macro ou rééquilibrées tous les jours sur un signal lent (horizon 12 mois) ne représentent pas 500 × 252 paris indépendants, mais quelques dizaines de paris effectifs par an.",
+      "example": "Un signal cross-sectionnel a un $\\text{IC} = 0{,}05$ et $\\text{BR} = 400$ paris indépendants par an. Sans contraintes : $\\text{IR} = 0{,}05 \\times \\sqrt{400} = 1{,}00$. Avec un coefficient de transfert $\\text{TC} = 0{,}80$ (contraintes *long-only* et *turnover*), l'IR réalisé tombe à $0{,}80 \\times 1{,}00 = 0{,}80$. Pour un titre de volatilité résiduelle $\\sigma_i = 25\\,\\%$ et de score $z_i = +1{,}6$, l'alpha prévu vaut $\\alpha_i = 0{,}05 \\times 25\\,\\% \\times 1{,}6 = +2{,}00\\,\\%$.",
+      "check": {
+        "q": "Une stratégie possède un IC = 0,04, un breadth effectif BR = 225 paris indépendants/an et un coefficient de transfert TC = 0,75. Quel est son ratio d'information théorique ?",
+        "o": [
+          "0,45",
+          "0,60",
+          "0,80",
+          "1,20"
+        ],
+        "a": 0,
+        "e": "IR = TC × IC × √BR = 0,75 × 0,04 × √225 = 0,75 × 0,04 × 15 = 0,45.",
+        "oe": [
+          "",
+          "0,60 oublie le coefficient de transfert TC = 0,75 (0,04 × 15 = 0,60).",
+          "0,80 divise par TC au lieu de multiplier (0,60 / 0,75).",
+          "1,20 double indûment la racine de BR."
+        ]
+      }
+    },
+    {
+      "id": "s2-facteurs-cross-section",
+      "title": "Facteurs en coupe transversale et construction long-short neutre",
+      "intuition": "Une stratégie factorielle classe à chaque date un univers de titres selon un signal (valorisation, qualité, momentum, faible volatilité), achète les meilleurs et vend à découvert les moins bons. L'objectif est d'isoler la prime du facteur en éliminant l'exposition directionnelle au marché et aux secteurs.",
+      "statement": "À la date $t$, on transforme un signal brut $x_{i,t}$ en **z-score cross-sectionnel** après écrêtage des valeurs extrêmes (*winsorization*, ex. à $\\pm 3\\sigma$ ou quantiles 1 % / 99 %) : $$z_{i,t} = \\frac{\\tilde x_{i,t} - \\bar x_t}{s_{x,t}}.$$ Les poids d'un portefeuille **dollar-neutre** ($\\sum_i w_{i,t} = 0$) d'exposition brute unitaire par jambe ($\\sum_{w_i > 0} w_i = 1$, $\\sum_{w_i < 0} |w_i| = 1$, soit exposition brute totale $200\\,\\%$) s'écrivent : $$w_{i,t} = \\frac{z_{i,t}}{\\frac{1}{2}\\sum_{j=1}^N |z_{j,t}|}.$$ Pour obtenir une **neutralité sectorielle**, on centre $x_{i,t}$ par secteur ; pour la **neutralité bêta**, on impose $\\sum_i w_{i,t} \\beta_{i,t} = 0$.",
+      "proof": "Comme $\\sum_i z_{i,t} = 0$, la somme des $z_i$ positifs égale la somme des $|z_i|$ négatifs, chacune valant $\\frac{1}{2}\\sum_j |z_{j,t}|$. Ainsi $\\sum_i w_{i,t} = 0$ (dollar-neutre), $\\sum_{w_i>0} w_i = +1$ et $\\sum_{w_i<0} w_i = -1$. En projection orthogonale, neutraliser une matrice d'expositions $B$ (secteurs, bêta) revient à projeter $z$ sur l'orthogonal de $B$ : $w \\propto (I - B(B^\\top B)^{-1} B^\\top) z$ (avec $B$ de plein rang colonne et $\\mathbf{1} \\in \\operatorname{Im}(B)$ pour préserver la neutralité en dollars).",
+      "assumptions": [
+        "Possibilité de vendre à découvert la jambe short à un coût d'emprunt (borrow fee) modéré et sans rappel forcé.",
+        "L'univers est suffisamment liquide et homogène pour que la comparaison cross-sectionnelle ait un sens.",
+        "La winsorization ou la transformation par rangs empêche une anomalie comptable de dominer tout le portefeuille."
+      ],
+      "limits": "Un portefeuille dollar-neutre (Σw = 0) n'est pas automatiquement neutre au marché si la jambe longue a un bêta différent de la jambe courte (ex. Low-Vol achète des β ≈ 0,6 et vend des β ≈ 1,5, créant un bêta net fortement négatif). De plus, le crowding factoriel provoque des débouclages violents (quant meltdown d'août 2007).",
+      "example": "Sur 5 actions fictives de z-scores $(-1{,}5,\\; -0{,}5,\\; 0,\\; +0{,}5,\\; +1{,}5)$, on a $\\frac{1}{2}\\sum |z_j| = 2{,}0$, donc $w = (-75\\,\\%,\\; -25\\,\\%,\\; 0\\,\\%,\\; +25\\,\\%,\\; +75\\,\\%)$ ($\\sum w_i = 0$, exposition brute $200\\,\\%$). Si leurs rendements sur la période suivante sont $(-2\\,\\%,\\; 0\\,\\%,\\; +1\\,\\%,\\; +2\\,\\%,\\; +5\\,\\%)$, le rendement long-short vaut $(-0{,}75)(-2\\,\\%) + (-0{,}25)(0\\,\\%) + 0 + (0{,}25)(2\\,\\%) + (0{,}75)(5\\,\\%) = +1{,}50\\,\\% + 0{,}50\\,\\% + 3{,}75\\,\\% = +5{,}75\\,\\%$.",
+      "check": {
+        "q": "Un portefeuille factoriel Low-Vol est dollar-neutre (100 % long sur des titres de β = 0,6 et 100 % short sur des titres de β = 1,4). Quel est son bêta net de marché ?",
+        "o": [
+          "0,0 (neutre au marché)",
+          "−0,8 (exposition nette vendeuse au marché)",
+          "+0,8 (exposition nette acheteuse au marché)",
+          "+2,0 (exposition brute)"
+        ],
+        "a": 1,
+        "e": "β_net = 1 × 0,6 − 1 × 1,4 = −0,8 : dollar-neutre ne signifie pas bêta-neutre.",
+        "oe": [
+          "La neutralité en euros (Σw = 0) n'annule pas le bêta quand les deux jambes ont des bêtas différents.",
+          "",
+          "Signe inversé : on est long les faibles bêtas et short les forts bêtas.",
+          "2,0 est la somme des bêtas absolus, pas le bêta net."
+        ]
+      }
+    },
+    {
+      "id": "s3-momentum-mean-reversion",
+      "title": "Momentum et retour à la moyenne (Ornstein–Uhlenbeck et pairs trading)",
+      "intuition": "Deux grandes familles structurent les stratégies systématiques : le momentum (suivi de tendance à moyen terme, 3 à 12 mois) et le retour à la moyenne (pairs trading ou retournement court terme, quelques jours à quelques semaines). Elles ont des profils d'asymétrie et de risque exactement opposés.",
+      "statement": "Le **momentum cross-sectionnel** (XSMOM, Jegadeesh & Titman) classe les actifs sur leur rendement cumulé de $t-12$ à $t-1$ mois (en excluant le dernier mois $t-1 \\to t$, marqué par un retournement court terme). Le **momentum temporel** (TSMOM) prend une position proportionnelle au signe du rendement passé de chaque actif sur son propre historique. À l'opposé, le **retour à la moyenne** modélise un spread stationnaire $s_t$ (ex. paire cointégrée) par un processus d'**Ornstein–Uhlenbeck** : $$ds_t = \\theta(\\mu - s_t)\\,dt + \\sigma\\,dW_t, \\qquad \\text{discrétisé en } s_t = c + \\phi s_{t-1} + \\varepsilon_t \\text{ avec } \\phi = e^{-\\theta\\Delta t}.$$ La **demi-vie** de retour à la moyenne vaut : $$\\tau_{1/2} = \\frac{\\ln 2}{\\theta} = -\\frac{\\Delta t\\,\\ln 2}{\\ln \\phi} \\quad (\\text{soit } -\\frac{\\ln 2}{\\ln \\phi}\\text{ en nombre de périodes pour }\\Delta t = 1,\\; 0 < \\phi < 1).$$ Le signal de trading utilise le z-score glissant $z_t = (s_t - \\hat\\mu_t)/\\hat\\sigma_t$ (vendre le spread si $z_t > +z_{\\text{in}}$, acheter si $z_t < -z_{\\text{in}}$).",
+      "proof": "En temps continu, la solution de l'EDS d'Ornstein–Uhlenbeck vérifie $\\mathbb{E}[s_t - \\mu \\mid s_0] = (s_0 - \\mu)e^{-\\theta t}$. L'écart à la moyenne est divisé par 2 lorsque $e^{-\\theta \\tau_{1/2}} = 1/2$, soit $\\tau_{1/2} = \\ln(2)/\\theta$. En temps discret ($\\Delta t = 1$), $\\phi = e^{-\\theta} \\implies \\theta = -\\ln \\phi$, d'où $\\tau_{1/2} = -\\ln(2)/\\ln(\\phi)$. Pour $\\phi$ proche de 1, $-\\ln \\phi \\approx 1 - \\phi$, donnant l'approximation $\\tau_{1/2} \\approx \\ln(2)/(1 - \\phi)$.",
+      "assumptions": [
+        "Pour le pairs trading, la relation de cointégration (vecteur β) est supposée stable hors échantillon.",
+        "Pour τ₁/₂ > 0 fini, le spread doit être stationnaire (0 < φ < 1) ; si φ ≥ 1, il n'y a pas de retour à la moyenne.",
+        "L'estimation de μ̂ₜ et σ̂ₜ doit être strictement causale (fenêtre glissante passée) pour éviter tout biais d'anticipation."
+      ],
+      "limits": "Le momentum subit des krachs violents (momentum crashes, Daniel & Moskowitz 2016) lors des rebonds brusques après un marché baissier, car sa jambe short est chargée en titres à bêta élevé. Le pairs trading subit le risque de rupture structurelle (fusion, défaut, changement de régime) où le spread diverge définitivement au lieu de converger.",
+      "example": "Un spread cointégré estimé par régression AR(1) quotidienne présente $\\hat\\phi = 0{,}90$. Sa vitesse de rappel vaut $\\hat\\theta = -\\ln(0{,}90) = 0{,}1054\\,\\text{j}^{-1}$, et sa demi-vie exacte est $\\tau_{1/2} = -\\ln(2)/\\ln(0{,}90) = 6{,}58$ jours ouvrés (l'approximation $\\ln(2)/(1 - 0{,}90) = 6{,}93$ jours surestime légèrement la demi-vie). La fenêtre glissante du z-score est typiquement choisie de l'ordre de $2$ à $5$ fois $\\tau_{1/2}$.",
+      "check": {
+        "q": "Pourquoi le signal classique de momentum actions 12-1 mois exclut-il le rendement du mois le plus récent ?",
+        "o": [
+          "Parce que les données du dernier mois ne sont jamais disponibles à temps.",
+          "Pour éviter l'effet de retournement court terme (microstructure, rebond de liquidité) qui va en sens inverse du momentum.",
+          "Pour réduire le nombre de titres dans l'univers d'investissement.",
+          "Parce que la volatilité du dernier mois est toujours nulle."
+        ],
+        "a": 1,
+        "e": "À l'horizon d'une semaine à un mois, les actions présentent un retournement court terme (short-term reversal) lié aux flux de liquidité et à la microstructure ; exclure le dernier mois améliore nettement le ratio de Sharpe du momentum 12 mois.",
+        "oe": [
+          "Les prix de clôture du mois écoulé sont immédiatement disponibles.",
+          "",
+          "Exclure un mois de calcul ne change pas la taille de l'univers.",
+          "La volatilité mensuelle n'est évidemment pas nulle."
+        ]
+      }
+    },
+    {
+      "id": "s4-biais-backtest",
+      "title": "Biais classiques du backtest : survie, anticipation et données",
+      "intuition": "Un backtest est une expérience historique : la moindre fuite d'information future dans le signal ou dans la sélection de l'univers transforme une stratégie médiocre en machine à cash illusoire. Avant de calculer un Sharpe, on audite les données et l'horodatage.",
+      "statement": "Les quatre biais structurants d'un backtest sont : 1) **Biais de survie** (*survivorship bias*) : tester sur les seuls titres encore cotés aujourd'hui (ou fonds survivants), en excluant faillites et radiations : $$\\text{Biais} = \\bar r_{\\text{survivants}} - \\bar r_{\\text{univers complet}} = (1 - p_{\\text{surv}})(\\bar r_{\\text{surv}} - \\bar r_{\\text{disparus}}).$$ 2) **Biais d'anticipation** (*look-ahead bias*) : utiliser en $t$ une information connue seulement en $t+1$ (signal calculé sur la clôture $t$ et exécuté à la clôture $t$, normalisation sur moyenne/écart-type de tout l'échantillon, bilan annuel publié 60–90 jours après la clôture fiscale mais daté au 31 décembre). 3) **Données non *point-in-time*** : révisions macroéconomiques ou comptables rétroactives. 4) **Ajustement erroné des opérations sur titres** : dividendes non réinvestis, *splits* mal ajustés.",
+      "proof": "Si une fraction $p$ des entités survit avec un rendement moyen $\\mu_s$ et une fraction $1 - p$ disparaît avec un rendement moyen $\\mu_d < \\mu_s$, la vraie moyenne de l'univers est $\\mu = p\\mu_s + (1 - p)\\mu_d$. L'observateur qui ne conserve que les survivants mesure $\\mu_s$, soit une surestimation $\\mu_s - \\mu = (1 - p)(\\mu_s - \\mu_d) > 0$. Pour le look-ahead, l'exécution honnête impose strictement $r_{\\text{strat}, t} = w_{t-1} \\cdot r_t$ (décalage `shift(1)`).",
+      "assumptions": [
+        "Les prix d'exécution simulés (ouverture t+1, VWAP, ou clôture t+1) doivent être réellement atteignables après réception du signal.",
+        "Les bases fondamentales et macro doivent être horodatées à leur date de publication publique (point-in-time), jamais à la fin de période comptable.",
+        "Les titres radiés doivent inclure leur rendement terminal (souvent −50 % à −100 % en cas de faillite)."
+      ],
+      "limits": "Même avec un `shift(1)` parfait, un biais d'anticipation subtil subsiste si les paramètres de normalisation (moyenne, volatilité, composantes principales, vecteurs de cointégration ou hyperparamètres) sont estimés sur l'ensemble de la période au lieu d'une fenêtre strictement passée (expanding ou rolling).",
+      "example": "Dans un univers fictif de 100 fonds, 80 survivent avec un rendement moyen annuel de $+9{,}0\\,\\%$ et 20 sont liquidés après une perte moyenne de $-15{,}0\\,\\%$. Le vrai rendement moyen est $0{,}80 \\times 9\\,\\% + 0{,}20 \\times (-15\\,\\%) = +4{,}20\\,\\%$. Ne mesurer que les survivants crée un biais de survie de $+9{,}0\\,\\% - 4{,}20\\,\\% = +4{,}80\\,\\%$ par an. Dans `py1`, oublier le `shift(1)` sur un signal simple fait passer le Sharpe apparent de $2{,}19$ à $20{,}45$.",
+      "check": {
+        "q": "Un chercheur calcule les z-scores d'un facteur comptable en utilisant les états financiers annuels au 31 décembre dès le 2 janvier suivant, et standardise les rendements sur la volatilité calculée sur toute la période 2010–2024. Quel(s) biais commet-il ?",
+        "o": [
+          "Aucun biais si les ordres sont exécutés à l'ouverture du 3 janvier.",
+          "Uniquement un biais de survie.",
+          "Un double biais d'anticipation (données comptables non encore publiées + normalisation sur le futur).",
+          "Uniquement un biais d'échantillonnage aléatoire."
+        ],
+        "a": 2,
+        "e": "Les comptes annuels au 31 décembre ne sont publiés que 1 à 3 mois plus tard (point-in-time), et utiliser la volatilité de 2010–2024 injecte l'information future dans les dates passées : double biais d'anticipation.",
+        "oe": [
+          "Décaler d'un jour ne corrige ni les 60–90 jours de délai de publication comptable ni la normalisation sur toute la période.",
+          "Le biais de survie concerne les titres disparus, pas la fuite d'information future.",
+          "",
+          "Ce n'est pas du bruit aléatoire mais une erreur méthodologique systématique."
+        ]
+      }
+    },
+    {
+      "id": "s5-surapprentissage-dsr",
+      "title": "Surapprentissage de backtest, PSR, DSR et validation purgée",
+      "intuition": "Si l'on teste 100 variantes d'une stratégie sur du pur bruit blanc, la meilleure affichera mécaniquement un ratio de Sharpe impressionnant. Le Deflated Sharpe Ratio (DSR) corrige le Sharpe observé du nombre d'essais tentés et de la non-normalité des rendements.",
+      "statement": "Le **Probabilistic Sharpe Ratio** (PSR, Bailey & López de Prado 2012) donne la probabilité que le vrai ratio de Sharpe dépasse un seuil $\\text{SR}_0$, en tenant compte de l'asymétrie $\\gamma_3$ et de la kurtosis totale $\\gamma_4$ ($\\gamma_4 = 3$ sous loi normale) sur $T$ observations ($\\widehat{\\text{SR}}$ et $\\text{SR}_0$ étant exprimés à la fréquence des $T$ observations, non annualisés, cohérente avec $\\gamma_3$ et $\\gamma_4$) : $$\\text{PSR}(\\text{SR}_0) = \\Phi\\!\\left(\\frac{(\\widehat{\\text{SR}} - \\text{SR}_0)\\sqrt{T - 1}}{\\sqrt{1 - \\gamma_3 \\widehat{\\text{SR}} + \\frac{\\gamma_4 - 1}{4}\\widehat{\\text{SR}}^2}}\\right).$$ Le **Deflated Sharpe Ratio** (DSR, 2014) remplace $\\text{SR}_0$ par l'espérance du maximum de $N \\ge 2$ essais indépendants centrés sous $H_0$ d'écart-type cross-sectionnel $\\sigma_{\\text{SR}}$ (non annualisé) : $$\\text{SR}^* \\approx \\sigma_{\\text{SR}}\\left[(1 - \\gamma)\\Phi^{-1}\\!\\left(1 - \\frac{1}{N}\\right) + \\gamma\\,\\Phi^{-1}\\!\\left(1 - \\frac{1}{Ne}\\right)\\right], \\qquad \\text{DSR} = \\text{PSR}(\\text{SR}^*),$$ où $\\gamma \\approx 0{,}5772$ est la constante d'Euler–Mascheroni. Pour les données financières à labels chevauchants, on remplace la validation croisée standard par une **validation croisée purgée avec embargo** (*Purged K-Fold CV*).",
+      "proof": "Par méthode delta (Lo 2002 ; Mertens 2002), la variance asymptotique de $\\widehat{\\text{SR}}$ pour des rendements i.i.d. non gaussiens est $\\frac{1}{T}\\!\\left(1 - \\gamma_3 \\text{SR} + \\frac{\\gamma_4 - 1}{4}\\text{SR}^2\\right)$ (l'estimation en échantillon fini utilise $T - 1$). Par théorie des valeurs extrêmes (loi de Gumbel pour le maximum de $N$ normales standards), $\\mathbb{E}[\\max_{1\\le n\\le N} Z_n] \\approx (1-\\gamma)\\Phi^{-1}(1-1/N) + \\gamma\\Phi^{-1}(1-1/(Ne))$. En remplaçant $\\text{SR}_0$ par $\\text{SR}^*$, le DSR mesure la probabilité que le meilleur essai batte le simple effet de sélection multiple.",
+      "assumptions": [
+        "Les rendements sont supposés i.i.d. dans la formule standard du PSR (en cas d'autocorrélation, la variance de SR̂ est plus élevée).",
+        "N désigne le nombre effectif d'essais indépendants, pas le nombre brut de combinaisons fortement corrélées.",
+        "L'asymétrie γ₃ et la kurtosis totale γ₄ doivent être estimées sur la même fréquence que SR̂ (ex. mensuelle)."
+      ],
+      "limits": "En pratique, les chercheurs tiennent rarement un registre exhaustif de tous les essais écartés (biais de tiroir / file-drawer problem), ce qui rend N difficile à connaître exactement. Harvey, Liu et Zhu (2016) recommandent en conséquence un seuil minimal de statistique t > 3,0 (au lieu de 1,96) pour tout nouveau facteur.",
+      "example": "Une stratégie affiche un Sharpe annualisé de $1{,}20$ sur $T = 60$ mois ($\\widehat{\\text{SR}}_m = 1{,}20/\\sqrt{12} = 0{,}3464$), avec $\\gamma_3 = -0{,}5$ et $\\gamma_4 = 4{,}5$. L'erreur-type de $\\widehat{\\text{SR}}_m$ vaut $\\text{SE} = \\sqrt{(1 - (-0{,}5)(0{,}3464) + 0{,}875 \\times 0{,}3464^2)/59} = 0{,}1472$, donnant $\\text{PSR}(0) = \\Phi(0{,}3464/0{,}1472) = 99{,}07\\,\\%$ (apparemment très significatif). Mais si c'est la meilleure de $N = 100$ stratégies testées ($\\sigma_{\\text{SR}} = 0{,}10$ mensuel), $\\mathbb{E}[\\max Z] = 2{,}5306$ et $\\text{SR}^* = 0{,}2531$ (soit $0{,}88$ annualisé) : le **DSR chute à $73{,}70\\,\\%$**, loin du seuil de $95\\,\\%$ !",
+      "check": {
+        "q": "Une stratégie a un PSR(0) de 99 %, mais provient du meilleur résultat parmi 100 essais indépendants, ce qui ramène son DSR à 74 %. Que conclure ?",
+        "o": [
+          "La stratégie est validée au seuil de 95 % grâce à son PSR de 99 %.",
+          "L'avantage observé peut aisément résulter de la sélection multiple (surapprentissage) et n'est pas significatif à 95 %.",
+          "Il faut augmenter le levier pour faire remonter le DSR au-dessus de 95 %.",
+          "La kurtosis est nécessairement inférieure à 3."
+        ],
+        "a": 1,
+        "e": "Le DSR corrige les tests multiples : à 74 %, on ne peut pas rejeter au seuil de 95 % l'hypothèse que le Sharpe observé provienne du simple hasard parmi 100 essais. Par ailleurs, le levier ne change pas le Sharpe (hors coûts).",
+        "oe": [
+          "Le PSR(0) ignore les 99 autres essais testés et surestime massivement la significativité.",
+          "",
+          "Multiplier le levier multiplie rendement et volatilité par le même facteur, laissant le Sharpe et le DSR inchangés.",
+          "Le DSR peut être faible même avec des rendements parfaitement gaussiens (γ₄ = 3)."
+        ]
+      }
+    },
+    {
+      "id": "s6-couts-turnover-capacite",
+      "title": "Coûts de transaction, turnover, impact de marché et capacité",
+      "intuition": "Une stratégie à fort turnover peut sembler brillante en brut et perdre de l'argent en net. Plus l'encours géré (AUM) grossit, plus les ordres déplacent les prix contre soi : toute stratégie a une capacité maximale au-delà de laquelle son alpha net s'annule.",
+      "statement": "Pour un **turnover annuel simple** $\\text{TO}$ (rotation un sens, ex. $\\text{TO} = 1$ signifie $100\\,\\%$ d'achats et $100\\,\\%$ de ventes dans l'année, soit $2\\,\\text{TO}$ de volume total échangé) et un coût unitaire aller simple $c$ (commissions + demi-*bid-ask spread* + *slippage*), le rendement net et le Sharpe net s'écrivent : $$r_{\\text{net}} = r_{\\text{brut}} - 2\\,\\text{TO}\\cdot c, \\qquad \\text{SR}_{\\text{net}} = \\text{SR}_{\\text{brut}} - \\frac{2\\,\\text{TO}\\cdot c}{\\sigma}.$$ Le coût d'**impact de marché** suit la **loi empirique racine carrée** (Almgren et al.) : $$\\frac{\\Delta P}{P} \\approx Y \\cdot \\sigma_d \\cdot \\sqrt{\\frac{Q}{V}},$$ où $Y \\in [0{,}5 ; 1]$ est une constante sans dimension, $\\sigma_d$ la volatilité journalière, $Q$ la taille de l'ordre et $V$ le volume journalier moyen (*ADV*). Comme l'impact croît en $\\sqrt{\\text{AUM}}$, le rendement net décroît avec l'encours et définit la **capacité** de la stratégie.",
+      "proof": "À chaque rééquilibrage, le coût payé est $\\sum_i |w_{i,t} - w_{i,t-1}|\\cdot c_i$. En définissant le turnover annuel simple $\\text{TO} = \\frac{1}{2}\\sum_t \\sum_i |w_{i,t} - w_{i,t-1}|$ (sur un an), le volume total négocié (achats + ventes) vaut $2\\,\\text{TO}$, d'où la charge annuelle $2\\,\\text{TO}\\cdot c$. En divisant $r_{\\text{net}} = r_{\\text{brut}} - 2\\,\\text{TO}\\cdot c$ par $\\sigma$ (supposée peu affectée par un coût déterministe), on obtient $\\text{SR}_{\\text{net}} = \\text{SR}_{\\text{brut}} - 2\\,\\text{TO}\\cdot c / \\sigma$. Le turnover d'équilibre ($\\text{SR}_{\\text{net}} = 0$) vaut $\\text{TO}_{\\text{eq}} = r_{\\text{brut}}/(2c)$ (où $r_{\\text{brut}}$ désigne le rendement excédentaire brut, soit $r_f = 0$ ou portefeuille long-short autofinancé).",
+      "assumptions": [
+        "La convention de turnover (simple = un sens vs double = achats + ventes) doit être explicitement fixée pour éviter un facteur 2 d'erreur.",
+        "La loi racine carrée suppose un ordre exécuté sur une fraction modérée du volume journalier (typiquement Q/V ≤ 10 %).",
+        "Le coût d'emprunt des titres (borrow fee) pour la jambe short s'ajoute aux coûts de transaction."
+      ],
+      "limits": "En période de stress de marché, les spreads s'écartent, le volume disponible au carnet s'effondre et l'impact devient super-linéaire. Modéliser un coût fixe constant (ex. 5 bps) sous-estime fortement les coûts réels des stratégies sur petites capitalisations ou à haute fréquence.",
+      "example": "Une stratégie affiche un Sharpe brut de $1{,}50$ pour $\\sigma = 15\\,\\%$ ($r_{\\text{brut}} = 22{,}50\\,\\%$), un turnover annuel simple $\\text{TO} = 8\\times$ et un coût aller simple $c = 10$ bps ($0{,}10\\,\\%$). Les coûts annuels valent $2 \\times 8 \\times 0{,}10\\,\\% = 1{,}60\\,\\%$, d'où $r_{\\text{net}} = 20{,}90\\,\\%$ et $\\text{SR}_{\\text{net}} = 1{,}39$. Le turnover d'équilibre est $\\text{TO}_{\\text{eq}} = 22{,}50\\,\\% / (2 \\times 0{,}10\\,\\%) = 112{,}5\\times$. Pour un ordre représentant $Q/V = 4\\,\\%$ de l'ADV sur un titre de volatilité journalière $\\sigma_d = 2\\,\\%$ avec $Y = 0{,}5$, l'impact de marché estimé vaut $0{,}5 \\times 2\\,\\% \\times \\sqrt{0{,}04} = 0{,}20\\,\\%$ ($20$ bps).",
+      "check": {
+        "q": "Si l'encours géré (AUM) d'une stratégie est multiplié par 4 (à turnover constant), comment évolue le coût unitaire d'impact de marché selon la loi racine carrée ?",
+        "o": [
+          "Il reste inchangé.",
+          "Il est multiplié par 2 (√4).",
+          "Il est multiplié par 4.",
+          "Il est divisé par 2."
+        ],
+        "a": 1,
+        "e": "La taille d'ordre Q étant proportionnelle à l'AUM, multiplier AUM par 4 multiplie √(Q/V) par √4 = 2.",
+        "oe": [
+          "Seules les commissions proportionnelles restent constantes ; l'impact de marché augmente avec la taille d'ordre.",
+          "",
+          "Ce serait vrai sous une loi linéaire (Kyle), pas sous la loi empirique racine carrée.",
+          "Un ordre plus grand déplace davantage le marché, pas moins."
+        ]
+      }
+    },
+    {
+      "id": "s7-dimensionnement-kelly",
+      "title": "Dimensionnement de position, critère de Kelly et volatility targeting",
+      "intuition": "Même avec une espérance de gain positive, miser trop gros mène à la ruine géométrique. Le critère de Kelly maximise le taux de croissance composé du capital à long terme, mais sa sensibilité aux erreurs d'estimation conduit en pratique à appliquer un demi-Kelly et un ciblage de volatilité.",
+      "statement": "En temps continu, pour un actif de rendement excédentaire $\\mu_e = \\mu - r_f$ et de volatilité $\\sigma$, le taux de croissance géométrique excédentaire d'un levier constant $f$ est : $$g(f) - r_f = f\\mu_e - \\frac{1}{2}f^2\\sigma^2.$$ Il est maximisé par la **fraction optimale de Kelly** : $$f^* = \\frac{\\mu_e}{\\sigma^2}, \\qquad g_{\\max} - r_f = \\frac{\\mu_e^2}{2\\sigma^2} = \\frac{\\text{SR}^2}{2}.$$ Pour un pari binaire de probabilité de gain $p$ ($q = 1-p$) offrant $b$ euros net pour 1 euro misé : $f^* = \\frac{pb - q}{b}$. En pratique, le **demi-Kelly** ($f = f^*/2$) conserve **$75\\,\\%$ du taux de croissance maximal** pour seulement **$25\\,\\%$ de la variance**. Complémentaire, le **volatility targeting** ajuste dynamiquement le poids : $$w_t = \\min\\!\\left(w_{\\max},\\; \\frac{\\sigma_{\\text{cible}}}{\\hat\\sigma_{t-1}}\\right).$$",
+      "proof": "En dérivant $g(f) - r_f = f\\mu_e - \\frac{1}{2}f^2\\sigma^2$ par rapport à $f$ : $g'(f) = \\mu_e - f\\sigma^2 = 0 \\implies f^* = \\mu_e/\\sigma^2$, et $g''(f) = -\\sigma^2 < 0$ (maximum global). Pour une fraction $f = k f^*$, $g(k f^*) - r_f = k(2 - k)\\,\\frac{\\mu_e^2}{2\\sigma^2}$ : à $k = 0{,}5$, $k(2-k) = 0{,}75$ ($75\\,\\%$ de $g_{\\max} - r_f$) tandis que la variance $(f\\sigma)^2 = k^2 (f^*\\sigma)^2$ vaut $0{,}25$ ($25\\,\\%$). À $k = 2$, $g(2f^*) - r_f = 0$, et pour $k > 2$, $g(f) - r_f < 0$ (ruine asymptotique en excès de $r_f$).",
+      "assumptions": [
+        "Le modèle continu suppose des rendements log-normaux sans sauts ; en présence de queues épaisses, f* doit être réduit.",
+        "μₑ et σ sont supposés connus exactement ; l'incertitude d'estimation sur μₑ est la raison principale du recours au Kelly fractionnaire.",
+        "Le volatility targeting suppose la persistance de la volatilité (clustering GARCH) et un plafonnement du levier maximal."
+      ],
+      "limits": "Le plein Kelly produit des drawdowns extrêmes (la probabilité de subir un drawdown de −50 % avant de doubler le capital est de 50 % en plein Kelly). Surestimer μₑ d'un facteur 2 fait basculer à k = 2 (croissance excédentaire nulle) voire k > 2 (destruction de capital).",
+      "example": "Pour une stratégie offrant $\\mu_e = 8\\,\\%$ et $\\sigma = 20\\,\\%$ ($\\text{SR} = 0{,}40$), le plein Kelly vaut $f^* = 0{,}08 / 0{,}20^2 = 2{,}00\\times$ et donne $g_{\\max} - r_f = 8{,}00\\,\\%$ (pour une volatilité réalisée de $40\\,\\%$). En **demi-Kelly** ($f = 1{,}00\\times$), la croissance géométrique excédentaire reste à $6{,}00\\,\\%$ ($75\\,\\%$ du max) avec une volatilité divisée par 2 ($20\\,\\%$, soit $25\\,\\%$ de la variance). Sur un pari binaire $p = 55\\,\\%$, $b = 1$, $f^* = (0{,}55 - 0{,}45)/1 = 10\\,\\%$. En *volatility targeting* à $\\sigma_{\\text{cible}} = 12\\,\\%$, si $\\hat\\sigma_{t-1} = 18\\,\\%$, on réduit l'exposition à $w_t = 12/18 = 66{,}7\\,\\%$.",
+      "check": {
+        "q": "Quelle fraction de la croissance géométrique excédentaire maximale et de la variance obtient-on en appliquant un demi-Kelly (f = f*/2) par rapport au plein Kelly ?",
+        "o": [
+          "50 % de la croissance et 50 % de la variance.",
+          "75 % de la croissance et 25 % de la variance.",
+          "75 % de la croissance et 50 % de la variance.",
+          "25 % de la croissance et 75 % de la variance."
+        ],
+        "a": 1,
+        "e": "g(k·f*) / g(f*) = k(2 − k) = 0,5 × 1,5 = 75 %, et la variance est proportionnelle à k² = 0,25 = 25 %.",
+        "oe": [
+          "La croissance est une parabole concave en k, pas linéaire : à k = 0,5, on obtient 75 %, pas 50 %.",
+          "",
+          "La volatilité est divisée par 2 (50 %), mais la variance est divisée par 4 (25 %).",
+          "C'est l'inverse : on perd peu de croissance et on élimine 75 % de la variance."
+        ]
+      }
+    },
+    {
+      "id": "s8-evaluation-suivi-live",
+      "title": "Évaluation robuste, autocorrélation (Lo 2002) et passage en production",
+      "intuition": "Annualiser un ratio de Sharpe mensuel en multipliant par √12 suppose des rendements indépendants. Or les stratégies illiquides ou lissées présentent une autocorrélation positive qui gonfle artificiellement le Sharpe apparent. Le passage en live exige enfin un suivi strict du drawdown et de la dérive d'alpha.",
+      "statement": "Pour $q$ périodes par an ($q = 12$ en mensuel), **Lo (2002)** montre que le facteur d'annualisation exact du ratio de Sharpe sous autocorrélation $\\rho_k = \\operatorname{Corr}(r_t, r_{t-k})$ est : $$\\eta(q) = \\frac{q}{\\sqrt{q + 2\\sum_{k=1}^{q-1}(q - k)\\rho_k}}, \\qquad \\text{SR}_{\\text{Lo}} = \\eta(q)\\cdot\\text{SR}_1.$$ Si $\\rho_k > 0$, $\\eta(q) < \\sqrt{q}$ : l'annualisation naïve surestime le Sharpe. On complète le Sharpe par le **ratio de Sortino** (volatilité baissière $\\sigma_-$ uniquement), le **Maximum Drawdown** $\\text{MDD} = \\max_{t}\\left(1 - V_t / \\max_{s \\le t} V_s\\right)$ et le **ratio de Calmar** $= \\text{CAGR}/\\text{MDD}$. Avant le capital réel, on impose : *paper trading* (vérification de l'exécution et du *slippage*), suivi de l'écart *live* vs backtest, et **règles de *kill-switch*** (arrêt automatique si le drawdown ou les coûts dépassent un seuil pré-défini).",
+      "proof": "La somme de $q$ rendements excédentaires additifs (ou log-rendements, comme dans Lo 2002) stationnaires de variance $\\sigma^2$ a pour variance $\\operatorname{Var}(\\sum_{t=1}^q r_t) = q\\sigma^2 + 2\\sigma^2\\sum_{k=1}^{q-1}(q - k)\\rho_k$, tandis que son espérance vaut $q\\mu$. Le ratio $\\frac{q\\mu}{\\sqrt{\\operatorname{Var}(\\sum r_t)}}$ égale donc $\\frac{\\mu}{\\sigma}\\cdot\\frac{q}{\\sqrt{q + 2\\sum_{k=1}^{q-1}(q-k)\\rho_k}} = \\text{SR}_1\\cdot\\eta(q)$. Quand $\\rho_k = 0$ pour tout $k \\ge 1$, on retrouve $\\eta(q) = q/\\sqrt{q} = \\sqrt{q}$.",
+      "assumptions": [
+        "Les rendements sont supposés faiblement stationnaires (covariance dépendant uniquement du retard k).",
+        "Le ratio de Calmar suppose un horizon suffisant (≥ 3 ans) car le MDD est une statistique d'ordre très variable sur fenêtre courte.",
+        "Les seuils de kill-switch doivent être calibrés ex ante (par simulation) pour éviter de couper une stratégie saine dans un drawdown normal."
+      ],
+      "limits": "En production, une dégradation du Sharpe de 30 % à 50 % entre in-sample et out-of-sample / live est courante même sur des stratégies honnêtes (alpha decay, concurrence, coûts d'exécution). Modifier les paramètres après coup pour effacer une mauvaise période en live est une forme de surapprentissage en temps réel.",
+      "example": "Un fonds affiche un Sharpe mensuel $\\text{SR}_m = 0{,}30$ avec une autocorrélation AR(1) $\\rho_k = 0{,}25^k$. L'annualisation naïve donne $0{,}30\\sqrt{12} = 1{,}04$. Avec la correction de Lo ($q = 12$, $\\sum_{k=1}^{11}(12-k)0{,}25^k = 3{,}5556$), $\\eta(12) = 12/\\sqrt{12 + 7{,}111} = 2{,}745$ (au lieu de $3{,}464$), d'où $\\text{SR}_{\\text{Lo}} = 0{,}30 \\times 2{,}745 = 0{,}82$ (surestimation naïve de $+26\\,\\%$). Avec un CAGR de $14\\,\\%$ et un MDD de $20\\,\\%$, le ratio de Calmar vaut $14/20 = 0{,}70$.",
+      "check": {
+        "q": "Des rendements mensuels présentent une autocorrélation positive (ρ₁ = +0,25) due à l'illiquidité des actifs. Que fait l'annualisation naïve SR_m × √12 par rapport au vrai Sharpe annuel ?",
+        "o": [
+          "Elle sous-estime le vrai Sharpe annuel.",
+          "Elle surestime le vrai Sharpe annuel.",
+          "Elle donne exactement le vrai Sharpe annuel.",
+          "Elle inverse le signe du Sharpe."
+        ],
+        "a": 1,
+        "e": "Une autocorrélation positive augmente la variance des rendements cumulés sur 12 mois au-delà de 12 σ², donc η(12) < √12 et l'annualisation naïve surestime le Sharpe.",
+        "oe": [
+          "C'est une autocorrélation négative (retour à la moyenne) qui conduit à sous-estimer le Sharpe annuel.",
+          "",
+          "L'égalité η(12) = √12 ne vaut que si toutes les autocorrélations sont nulles.",
+          "Le facteur η(q) est toujours strictement positif."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-turnover-decay",
+      "type": "turnover-decay",
+      "title": "Érosion du Sharpe par le turnover et les coûts de transaction",
+      "description": "Faites varier le Sharpe brut, le coût unitaire aller simple (bps) et le turnover annuel simple (×) pour observer la chute linéaire du Sharpe net et le seuil de turnover d'équilibre (SR = 0).",
+      "takeaway": "À σ = 15 %, Sharpe brut = 1,5 et coût = 20 bps aller simple, chaque rotation supplémentaire ampute le Sharpe de 0,027 point et l'alpha disparaît totalement au-delà de 56,25× de turnover annuel simple.",
+      "dataNote": "Modèle analytique sur données fictives (σ = 15 % fixe, coût annuel = 2 × TO × c)."
+    },
+    {
+      "id": "lab-kelly-growth",
+      "type": "kelly-growth",
+      "title": "Critère de Kelly : parabole de croissance géométrique",
+      "description": "Ajustez le rendement excédentaire μ − r_f, la volatilité σ et la fraction de Kelly k = f / f* pour comparer sous-Kelly, plein Kelly et sur-Kelly.",
+      "takeaway": "Le demi-Kelly (k = 0,5) capture 75 % de la croissance géométrique maximale avec seulement 25 % de la variance ; au-delà de k = 2, la croissance géométrique excédentaire devient négative.",
+      "dataNote": "Modèle analytique continu sur données fictives : g(f) − r_f = f(μ − r_f) − ½ f² σ²."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-signal-backtest-net",
+      "title": "Backtest sans biais d'anticipation et impact des coûts",
+      "context": "Simule une série de rendements autocorrélés (1 000 jours), compare le ratio de Sharpe biaisé (look-ahead), le Sharpe brut honnête (décalage d'un jour) et le Sharpe net après coûts de transaction (10 bps aller simple).",
+      "dataNote": "Série de rendements entièrement simulée par générateur pseudo-aléatoire (seed = 42).",
+      "packages": [
+        "numpy"
+      ],
+      "hints": [
+        "Le signal biaisé multiplie directement sig_raw * rets sans décalage temporel.",
+        "Le signal honnête utilise pos[1:] = sig_raw[:-1] (position décidée en t−1, rendement réalisé en t).",
+        "Le coût journalier vaut np.abs(np.diff(pos, prepend=0)) * cost_1w (coût unitaire appliqué à chaque changement absolu de position)."
+      ],
+      "starter": "import numpy as np\n\ndef backtest_comparaison(seed=42, n=1000, cost_1w=0.0010):\n    rng = np.random.default_rng(seed)\n    eps = rng.normal(0, 0.012, n)\n    rets = np.zeros(n)\n    for t in range(1, n):\n        rets[t] = 0.0003 + 0.08 * rets[t - 1] + eps[t]\n    sig_raw = np.sign(rets)\n\n    # 1. Backtest biaisé (look-ahead)\n    r_biased = ___ * rets\n\n    # 2. Backtest honnête (décalage d'un jour)\n    pos = np.zeros(n)\n    pos[1:] = ___\n    r_honest = pos * rets\n\n    # 3. Backtest net après coûts\n    to_daily = np.abs(np.diff(pos, prepend=0))\n    r_net = r_honest - ___\n\n    sr = lambda x: float(np.mean(x) / np.std(x, ddof=1) * np.sqrt(252))\n    ann_to = float(np.mean(to_daily) * 252)\n    return sr(r_biased), sr(r_honest), sr(r_net), ann_to\n\nsr_b, sr_h, sr_n, to = backtest_comparaison()\nprint(f\"SR biaisé={sr_b:.2f}, SR honnête={sr_h:.2f}, SR net={sr_n:.2f}, Turnover={to:.1f}x\")\n",
+      "solution": "import numpy as np\n\ndef backtest_comparaison(seed=42, n=1000, cost_1w=0.0010):\n    rng = np.random.default_rng(seed)\n    eps = rng.normal(0, 0.012, n)\n    rets = np.zeros(n)\n    for t in range(1, n):\n        rets[t] = 0.0003 + 0.08 * rets[t - 1] + eps[t]\n    sig_raw = np.sign(rets)\n\n    # 1. Backtest biaisé (look-ahead)\n    r_biased = sig_raw * rets\n\n    # 2. Backtest honnête (décalage d'un jour)\n    pos = np.zeros(n)\n    pos[1:] = sig_raw[:-1]\n    r_honest = pos * rets\n\n    # 3. Backtest net après coûts\n    to_daily = np.abs(np.diff(pos, prepend=0))\n    r_net = r_honest - to_daily * cost_1w\n\n    sr = lambda x: float(np.mean(x) / np.std(x, ddof=1) * np.sqrt(252))\n    ann_to = float(np.mean(to_daily) * 252)\n    return sr(r_biased), sr(r_honest), sr(r_net), ann_to\n\nsr_b, sr_h, sr_n, to = backtest_comparaison()\nprint(f\"SR biaisé={sr_b:.2f}, SR honnête={sr_h:.2f}, SR net={sr_n:.2f}, Turnover={to:.1f}x\")\n",
+      "tests": "sr_b, sr_h, sr_n, to = backtest_comparaison()\nassert abs(sr_b - 20.45) < 0.1, f'sr_b={sr_b}'\nassert abs(sr_h - 2.19) < 0.05, f'sr_h={sr_h}'\nassert abs(sr_n - 1.02) < 0.05, f'sr_n={sr_n}'\nassert abs(to - 220.5) < 1.0, f'to={to}'\nprint('OK py1')\n",
+      "explain": "Sans décalage temporel, le signal utilise le signe du rendement du jour même et produit un Sharpe absurde de $20{,}45$. Avec `shift(1)`, le Sharpe brut honnête est de $2{,}19$ ; mais le turnover élevé ($220{,}5\\times$ de volume absolu annuel) à $10$ bps ampute plus de la moitié du Sharpe, le ramenant à $1{,}02$ en net."
+    },
+    {
+      "id": "py2-pairs-ou-halflife",
+      "title": "Pairs trading : demi-vie d'Ornstein–Uhlenbeck et z-score causal",
+      "context": "Estime le paramètre AR(1) φ̂ et la demi-vie exacte τ₁/₂ d'un spread stationnaire simulé (750 jours), puis backteste une stratégie de retour à la moyenne à z-score glissant strictement causal (fenêtre 60 jours).",
+      "dataNote": "Spread Ornstein–Uhlenbeck discret entièrement simulé (seed = 7, φ = 0,90).",
+      "packages": [
+        "numpy"
+      ],
+      "hints": [
+        "Estimez φ̂ par MCO de s[1:] sur [1, s[:-1]] (np.linalg.lstsq).",
+        "La demi-vie exacte vaut -np.log(2) / np.log(phi_hat).",
+        "À la date t, calculez le z-score de s[t-1] sur la fenêtre strictement passée s[t-w:t], puis multipliez pos[w:] par (s[w:] - s[w-1:-1])."
+      ],
+      "starter": "import numpy as np\n\ndef pairs_ou_backtest(seed=7, n=750, w=60):\n    rng = np.random.default_rng(seed)\n    s = np.zeros(n)\n    for t in range(1, n):\n        s[t] = 0.90 * s[t - 1] + rng.normal(0, 1.0)\n\n    X = np.column_stack([np.ones(n - 1), s[:-1]])\n    phi_hat = float(np.linalg.lstsq(X, s[1:], rcond=None)[0][1])\n    hl_hat = float(___)\n\n    pos = np.zeros(n)\n    for t in range(w, n):\n        win = s[t - w:t]\n        z = (s[t - 1] - np.mean(win)) / np.std(win, ddof=1)\n        if z > 1.0:\n            pos[t] = ___\n        elif z < -1.0:\n            pos[t] = ___\n    pnl = pos[w:] * (s[w:] - s[w - 1:-1])\n    sr = float(np.mean(pnl) / np.std(pnl, ddof=1) * np.sqrt(252))\n    return phi_hat, hl_hat, sr\n\nphi_h, hl, sr = pairs_ou_backtest()\nprint(f\"phi_hat={phi_h:.4f}, demi-vie={hl:.2f} j, SR={sr:.2f}\")\n",
+      "solution": "import numpy as np\n\ndef pairs_ou_backtest(seed=7, n=750, w=60):\n    rng = np.random.default_rng(seed)\n    s = np.zeros(n)\n    for t in range(1, n):\n        s[t] = 0.90 * s[t - 1] + rng.normal(0, 1.0)\n\n    X = np.column_stack([np.ones(n - 1), s[:-1]])\n    phi_hat = float(np.linalg.lstsq(X, s[1:], rcond=None)[0][1])\n    hl_hat = float(-np.log(2) / np.log(phi_hat))\n\n    pos = np.zeros(n)\n    for t in range(w, n):\n        win = s[t - w:t]\n        z = (s[t - 1] - np.mean(win)) / np.std(win, ddof=1)\n        if z > 1.0:\n            pos[t] = -1.0\n        elif z < -1.0:\n            pos[t] = 1.0\n    pnl = pos[w:] * (s[w:] - s[w - 1:-1])\n    sr = float(np.mean(pnl) / np.std(pnl, ddof=1) * np.sqrt(252))\n    return phi_hat, hl_hat, sr\n\nphi_h, hl, sr = pairs_ou_backtest()\nprint(f\"phi_hat={phi_h:.4f}, demi-vie={hl:.2f} j, SR={sr:.2f}\")\n",
+      "tests": "phi_h, hl, sr = pairs_ou_backtest()\nassert abs(phi_h - 0.9114) < 0.002, f'phi={phi_h}'\nassert abs(hl - 7.47) < 0.05, f'hl={hl}'\nassert abs(sr - 2.76) < 0.05, f'sr={sr}'\nprint('OK py2')\n",
+      "explain": "L'estimation AR(1) retrouve $\\hat\\phi = 0{,}9114$ et une demi-vie de $7{,}47$ jours (proche des $6{,}58$ jours théoriques pour $\\phi = 0{,}90$). La règle contrariante (short si $z > 1$, long si $z < -1$) sur fenêtre glissante strictement causale obtient un Sharpe brut de $2{,}76$ avant coûts."
+    },
+    {
+      "id": "py3-dsr-kelly-voltarget",
+      "title": "Deflated Sharpe Ratio (DSR) et critère de Kelly",
+      "context": "Implémente le PSR et le DSR de Bailey & López de Prado (2014) sur une stratégie mensuelle fictive (T = 60, N = 100 essais), puis calcule la fraction de Kelly f* et la croissance géométrique plein vs demi-Kelly.",
+      "dataNote": "Paramètres analytiques fictifs (T = 60 mois, SR = 1,20, γ₃ = −0,5, γ₄ = 4,5, N = 100).",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "hints": [
+        "L'erreur-type du Sharpe mensuel vaut np.sqrt((1 - skew*sr_m + ((kurt - 1)/4)*sr_m**2) / (T - 1)).",
+        "E[max Z] = (1 - gamma)*norm.ppf(1 - 1/N) + gamma*norm.ppf(1 - 1/(N*np.e)) avec gamma = 0.5772156649.",
+        "En continu, f* = mu_e / sigma**2 et g(f) − r_f = f*mu_e − 0.5*(f**2)*(sigma**2)."
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\ndef dsr_et_kelly():\n    T, sr_ann, skew, kurt = 60, 1.20, -0.5, 4.5\n    N, sigma_sr, gamma = 100, 0.10, 0.5772156649\n    sr_m = sr_ann / np.sqrt(12)\n    se = np.sqrt((1 - skew * sr_m + ((kurt - 1) / 4) * sr_m**2) / (T - 1))\n    psr = float(norm.cdf(sr_m / se))\n    e_max_z = (1 - gamma) * norm.ppf(1 - 1 / N) + gamma * norm.ppf(1 - 1 / (N * np.e))\n    sr_star = ___\n    dsr = float(norm.cdf((sr_m - sr_star) / se))\n\n    mu_e, sig = 0.08, 0.20\n    f_star = ___\n    g_full = f_star * mu_e - 0.5 * (f_star**2) * (sig**2)\n    g_half = (0.5 * f_star) * mu_e - 0.5 * ((0.5 * f_star)**2) * (sig**2)\n    return psr, dsr, float(f_star), float(g_full), float(g_half)\n\npsr, dsr, fs, gf, gh = dsr_et_kelly()\nprint(f\"PSR={psr*100:.2f} %, DSR={dsr*100:.2f} % | f*={fs:.2f}x, g_full={gf*100:.2f} %, g_half={gh*100:.2f} %\")\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\ndef dsr_et_kelly():\n    T, sr_ann, skew, kurt = 60, 1.20, -0.5, 4.5\n    N, sigma_sr, gamma = 100, 0.10, 0.5772156649\n    sr_m = sr_ann / np.sqrt(12)\n    se = np.sqrt((1 - skew * sr_m + ((kurt - 1) / 4) * sr_m**2) / (T - 1))\n    psr = float(norm.cdf(sr_m / se))\n    e_max_z = (1 - gamma) * norm.ppf(1 - 1 / N) + gamma * norm.ppf(1 - 1 / (N * np.e))\n    sr_star = sigma_sr * e_max_z\n    dsr = float(norm.cdf((sr_m - sr_star) / se))\n\n    mu_e, sig = 0.08, 0.20\n    f_star = mu_e / (sig**2)\n    g_full = f_star * mu_e - 0.5 * (f_star**2) * (sig**2)\n    g_half = (0.5 * f_star) * mu_e - 0.5 * ((0.5 * f_star)**2) * (sig**2)\n    return psr, dsr, float(f_star), float(g_full), float(g_half)\n\npsr, dsr, fs, gf, gh = dsr_et_kelly()\nprint(f\"PSR={psr*100:.2f} %, DSR={dsr*100:.2f} % | f*={fs:.2f}x, g_full={gf*100:.2f} %, g_half={gh*100:.2f} %\")\n",
+      "tests": "psr, dsr, fs, gf, gh = dsr_et_kelly()\nassert abs(psr - 0.9907) < 0.001, f'psr={psr}'\nassert abs(dsr - 0.7370) < 0.002, f'dsr={dsr}'\nassert abs(fs - 2.00) < 1e-6\nassert abs(gf - 0.08) < 1e-6\nassert abs(gh - 0.06) < 1e-6\nprint('OK py3')\n",
+      "explain": "Le $\\text{PSR}(0)$ atteint $99{,}07\\,\\%$, mais après prise en compte de $100$ essais ($\\text{SR}^* = 0{,}2531$ mensuel), le DSR retombe à $73{,}70\\,\\%$. Côté dimensionnement, $f^* = 2{,}00\\times$ donne $g_{\\max} - r_f = 8{,}00\\,\\%$, tandis que le demi-Kelly ($1{,}00\\times$) conserve $6{,}00\\,\\%$ ($75\\,\\%$ du max) pour un quart de la variance."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m11-calc1",
+      "category": "Alpha & IC",
+      "title": "Loi fondamentale de la gestion active et règle d'alpha",
+      "prompt": "Une stratégie quantitative a un IC = 0,05, un breadth effectif BR = 400 paris indépendants/an et un coefficient de transfert TC = 0,80. Calculez l'IR sans contraintes, l'IR avec contraintes, puis l'alpha attendu d'un titre de volatilité résiduelle σᵢ = 25 % et de z-score zᵢ = +1,6.",
+      "inputs": [
+        {
+          "label": "Paramètres du signal",
+          "value": "IC = 0,05, BR = 400, TC = 0,80"
+        },
+        {
+          "label": "Titre i",
+          "value": "σᵢ = 25 %, zᵢ = +1,6"
+        }
+      ],
+      "steps": [
+        {
+          "title": "IR sans et avec contraintes",
+          "detail": "Appliquer IR = IC √BR puis multiplier par TC.",
+          "latex": "\\text{IR} = 0{,}05\\sqrt{400} = 1{,}00, \\qquad \\text{IR}_{\\text{TC}} = 0{,}80 \\times 1{,}00 = 0{,}80"
+        },
+        {
+          "title": "Alpha attendu du titre i",
+          "detail": "Appliquer la règle de Grinold αᵢ = IC · σᵢ · zᵢ.",
+          "latex": "\\alpha_i = 0{,}05 \\times 25\\,\\% \\times 1{,}6 = +2{,}00\\,\\%"
+        }
+      ],
+      "answer": "IR = 1,00 (0,80 avec TC) ; αᵢ = +2,00 %.",
+      "trap": "Oublier le coefficient de transfert TC ou prendre le nombre de titres en portefeuille à la place du breadth indépendant BR."
+    },
+    {
+      "id": "quant-m11-calc2",
+      "category": "Retour à la moyenne",
+      "title": "Demi-vie d'Ornstein–Uhlenbeck d'un spread cointégré",
+      "prompt": "Une régression AR(1) quotidienne sur un spread stationnaire donne φ̂ = 0,90. Calculez la vitesse de rappel continue θ̂ et la demi-vie exacte τ₁/₂ (en jours ouvrés), puis comparez à l'approximation ln(2)/(1 − φ̂).",
+      "inputs": [
+        {
+          "label": "Coefficient AR(1) quotidien",
+          "value": "φ̂ = 0,90"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Vitesse de rappel et demi-vie exacte",
+          "detail": "θ̂ = −ln(φ̂) et τ₁/₂ = ln(2)/θ̂.",
+          "latex": "\\hat\\theta = -\\ln(0{,}90) = 0{,}1054\\,\\text{j}^{-1}, \\qquad \\tau_{1/2} = \\frac{\\ln 2}{0{,}10536} = 6{,}58\\text{ jours}"
+        },
+        {
+          "title": "Comparaison à l'approximation linéaire",
+          "detail": "Approximation −ln(φ) ≈ 1 − φ.",
+          "latex": "\\tau_{1/2}^{\\text{approx}} = \\frac{\\ln 2}{1 - 0{,}90} = 6{,}93\\text{ jours}"
+        }
+      ],
+      "answer": "θ̂ = 0,1054 j⁻¹ ; τ₁/₂ = 6,58 jours (approx. 6,93 jours).",
+      "trap": "Utiliser l'approximation 1 − φ lorsque φ n'est pas très proche de 1 (ici +0,35 jour de surestimation) ou appliquer la formule à un spread non stationnaire (φ ≥ 1)."
+    },
+    {
+      "id": "quant-m11-calc3",
+      "category": "Biais de backtest",
+      "title": "Biais de survie sur un univers de fonds",
+      "prompt": "Sur 100 fonds lancés il y a 5 ans, 80 survivent avec un rendement moyen annualisé de +9,0 % et 20 ont été liquidés avec un rendement moyen de −15,0 %. Calculez le vrai rendement moyen de l'univers et l'ampleur du biais de survie.",
+      "inputs": [
+        {
+          "label": "Survivants (80 %)",
+          "value": "+9,0 %/an"
+        },
+        {
+          "label": "Liquidés (20 %)",
+          "value": "−15,0 %/an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendement moyen réel de l'univers complet",
+          "detail": "Moyenne pondérée des survivants et des fonds liquidés.",
+          "latex": "r_{\\text{vrai}} = 0{,}80(9{,}0\\,\\%) + 0{,}20(-15{,}0\\,\\%) = +4{,}20\\,\\%"
+        },
+        {
+          "title": "Biais de survie",
+          "detail": "Écart entre moyenne des survivants et vraie moyenne.",
+          "latex": "\\text{Biais} = 9{,}00\\,\\% - 4{,}20\\,\\% = +4{,}80\\,\\%\\text{/an}"
+        }
+      ],
+      "answer": "Rendement réel = +4,20 % ; biais de survie = +4,80 %/an.",
+      "trap": "Sous-estimer le biais de survie parce que la part de fonds liquidés (20 %) paraît modeste : leur rendement très négatif pèse lourdement."
+    },
+    {
+      "id": "quant-m11-calc4",
+      "category": "Coûts & Impact",
+      "title": "Sharpe net, turnover d'équilibre et impact de marché",
+      "prompt": "Une stratégie a un Sharpe brut de 1,50, σ = 15 %, un turnover annuel simple TO = 8× et un coût unitaire aller simple c = 10 bps. Calculez le rendement net, le Sharpe net et le turnover d'équilibre (SR = 0). Calculez aussi l'impact de marché (loi racine carrée, Y = 0,5) pour un ordre Q/V = 4 % sur un titre de volatilité journalière σ_d = 2 %.",
+      "inputs": [
+        {
+          "label": "Stratégie",
+          "value": "SR_brut = 1,50, σ = 15 %, TO = 8× (simple), c = 10 bps"
+        },
+        {
+          "label": "Ordre",
+          "value": "Y = 0,5, σ_d = 2 %, Q/V = 4 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Coûts annuels et Sharpe net",
+          "detail": "Volume total négocié = 2 × TO.",
+          "latex": "r_{\\text{brut}} = 22{,}50\\,\\%, \\quad \\text{Coûts} = 2 \\times 8 \\times 0{,}10\\,\\% = 1{,}60\\,\\%, \\quad \\text{SR}_{\\text{net}} = \\frac{20{,}90\\,\\%}{15\\,\\%} = 1{,}39"
+        },
+        {
+          "title": "Turnover d'équilibre et impact de marché",
+          "detail": "TO_eq = r_brut/(2c) et ΔP/P = Y σ_d √(Q/V).",
+          "latex": "\\text{TO}_{\\text{eq}} = \\frac{22{,}50\\,\\%}{0{,}20\\,\\%} = 112{,}5\\times, \\qquad \\frac{\\Delta P}{P} = 0{,}5 \\times 2\\,\\% \\times \\sqrt{0{,}04} = 0{,}20\\,\\%\\;(20\\text{ bps})"
+        }
+      ],
+      "answer": "r_net = 20,90 %, SR_net = 1,39, TO_eq = 112,5× ; impact = 20 bps.",
+      "trap": "Oublier le facteur 2 reliant turnover simple (un sens) et volume total négocié (achats + ventes)."
+    },
+    {
+      "id": "quant-m11-calc5",
+      "category": "Dimensionnement",
+      "title": "Critère de Kelly (continu et binaire) et volatility targeting",
+      "prompt": "Une stratégie offre μ_e = 8 % et σ = 20 %. Calculez le plein Kelly f*, la croissance géométrique excédentaire plein Kelly et demi-Kelly. Calculez aussi f* pour un pari binaire (p = 55 %, gain net b = 1 pour 1) et le poids en volatility targeting si σ_cible = 12 % et σ̂ = 18 %.",
+      "inputs": [
+        {
+          "label": "Stratégie continue",
+          "value": "μ_e = 8 %, σ = 20 %"
+        },
+        {
+          "label": "Pari binaire & Vol target",
+          "value": "p = 55 %, b = 1 ; σ_cible = 12 %, σ̂ = 18 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Plein Kelly et demi-Kelly continus",
+          "detail": "f* = μ_e/σ² et g(f) − r_f = fμ_e − ½f²σ².",
+          "latex": "f^* = \\frac{0{,}08}{0{,}04} = 2{,}00\\times, \\quad g_{\\max} - r_f = 8{,}00\\,\\%, \\quad g_{\\text{demi}} - r_f = 6{,}00\\,\\%"
+        },
+        {
+          "title": "Kelly binaire et volatility targeting",
+          "detail": "f*_bin = (pb − q)/b et w = σ_cible / σ̂.",
+          "latex": "f^*_{\\text{bin}} = \\frac{0{,}55 - 0{,}45}{1} = 10\\,\\%, \\qquad w_{\\text{VT}} = \\frac{12\\,\\%}{18\\,\\%} = 66{,}7\\,\\%"
+        }
+      ],
+      "answer": "f* = 2,00× (g = 8,00 %, demi-Kelly 6,00 %) ; f*_bin = 10 % ; w_VT = 66,7 %.",
+      "trap": "Confondre volatilité (σ) et variance (σ²) au dénominateur de f* = μ_e / σ²."
+    },
+    {
+      "id": "quant-m11-calc6",
+      "category": "Évaluation",
+      "title": "Correction d'autocorrélation de Lo (2002) et ratio de Calmar",
+      "prompt": "Des rendements mensuels ont un Sharpe mensuel SR_m = 0,30 et suivent un AR(1) d'autocorrélation ρ₁ = 0,25 (ρ_k = 0,25^k). Comparez le Sharpe annualisé naïf au Sharpe corrigé de Lo (2002) (on donne Σ_{k=1}^{11} (12 − k) 0,25^k = 3,5556). Calculez le ratio de Calmar si CAGR = 14 % et MDD = 20 %.",
+      "inputs": [
+        {
+          "label": "Rendements mensuels",
+          "value": "SR_m = 0,30, ρ_k = 0,25^k, q = 12"
+        },
+        {
+          "label": "Drawdown",
+          "value": "CAGR = 14 %, MDD = 20 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sharpe naïf vs Sharpe corrigé de Lo",
+          "detail": "η(12) = 12 / √(12 + 2 × 3,5556).",
+          "latex": "\\text{SR}_{\\text{naïf}} = 0{,}30\\sqrt{12} = 1{,}04, \\qquad \\eta(12) = \\frac{12}{\\sqrt{19{,}1111}} = 2{,}745, \\qquad \\text{SR}_{\\text{Lo}} = 0{,}82"
+        },
+        {
+          "title": "Ratio de Calmar",
+          "detail": "Calmar = CAGR / MDD.",
+          "latex": "\\text{Calmar} = \\frac{14\\,\\%}{20\\,\\%} = 0{,}70"
+        }
+      ],
+      "answer": "SR_naïf = 1,04 vs SR_Lo = 0,82 ; Calmar = 0,70.",
+      "trap": "Multiplier machinalement un Sharpe mensuel par √12 sur des actifs illiquides à rendements autocorrélés."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-ir-flam",
+      "name": "Loi fondamentale de la gestion active (Grinold–Kahn–Clarke)",
+      "tag": "Alpha",
+      "summary": "Relie le ratio d'information à la précision du signal (IC), au nombre de paris indépendants (BR) et aux contraintes (TC).",
+      "latex": "\\text{IR} = \\text{TC} \\cdot \\text{IC} \\cdot \\sqrt{\\text{BR}}",
+      "vars": [
+        {
+          "sym": "\\text{TC}",
+          "desc": "Coefficient de transfert dans [0, 1]"
+        },
+        {
+          "sym": "\\text{IC}",
+          "desc": "Coefficient d'information (corrélation signal / rendement)"
+        },
+        {
+          "sym": "\\text{BR}",
+          "desc": "Nombre de paris indépendants par an"
+        }
+      ],
+      "assumptions": [
+        "Paris statistiquement indépendants et IC constant."
+      ],
+      "example": {
+        "given": "IC = 0,05, BR = 400, TC = 0,80.",
+        "calcLatex": "\\text{IR} = 0{,}80 \\times 0{,}05 \\times \\sqrt{400}",
+        "result": "IR = 0,80"
+      },
+      "pitfall": "Ne pas confondre nombre de titres en portefeuille et nombre de paris indépendants.",
+      "qcmIds": [
+        "quant-m11-q01",
+        "quant-m11-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-alpha-ic",
+      "name": "Règle d'alpha de Grinold",
+      "tag": "Alpha",
+      "summary": "Convertit un score standardisé en espérance d'alpha proportionnelle à la volatilité résiduelle.",
+      "latex": "\\alpha_i = \\text{IC} \\cdot \\sigma_i \\cdot z_i",
+      "vars": [
+        {
+          "sym": "\\sigma_i",
+          "desc": "Volatilité résiduelle de l'actif i"
+        },
+        {
+          "sym": "z_i",
+          "desc": "Score standardisé (moyenne 0, variance 1)"
+        }
+      ],
+      "assumptions": [
+        "Relation linéaire entre score zᵢ et rendement résiduel."
+      ],
+      "example": {
+        "given": "IC = 0,05, σᵢ = 25 %, zᵢ = +1,6.",
+        "calcLatex": "\\alpha_i = 0{,}05 \\times 25\\,\\% \\times 1{,}6",
+        "result": "αᵢ = +2,00 %"
+      },
+      "pitfall": "Oublier de multiplier par σᵢ donne la même prévision d'alpha à un titre calme et à un titre volatil.",
+      "qcmIds": [
+        "quant-m11-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-zscore-ls",
+      "name": "Poids d'un portefeuille long-short dollar-neutre",
+      "tag": "Facteurs",
+      "summary": "Normalisation d'un z-score cross-sectionnel en portefeuille 100 % long / 100 % short.",
+      "latex": "w_{i,t} = \\frac{z_{i,t}}{\\frac{1}{2}\\sum_{j=1}^N |z_{j,t}|}, \\qquad \\sum_{i=1}^N w_{i,t} = 0",
+      "vars": [
+        {
+          "sym": "z_{i,t}",
+          "desc": "Z-score cross-sectionnel centré et winsorisé"
+        },
+        {
+          "sym": "w_{i,t}",
+          "desc": "Poids de l'actif i (exposition brute totale 200 %)"
+        }
+      ],
+      "assumptions": [
+        "Z-scores centrés (Σz = 0) et vente à découvert disponible."
+      ],
+      "example": {
+        "given": "z = (−1,5, −0,5, 0, 0,5, 1,5), r = (−2 %, 0 %, 1 %, 2 %, 5 %).",
+        "calcLatex": "r_{\\text{LS}} = (-0{,}75)(-2\\,\\%) + 0{,}25(2\\,\\%) + 0{,}75(5\\,\\%)",
+        "result": "r_LS = +5,75 %"
+      },
+      "pitfall": "Dollar-neutre n'implique pas bêta-neutre ni neutre aux secteurs.",
+      "qcmIds": [
+        "quant-m11-q04",
+        "quant-m11-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-ou-halflife",
+      "name": "Demi-vie d'Ornstein–Uhlenbeck",
+      "tag": "Mean reversion",
+      "summary": "Temps moyen nécessaire pour qu'un spread stationnaire réduise de moitié son écart à la moyenne.",
+      "latex": "\\tau_{1/2} = \\frac{\\ln 2}{\\theta} = -\\frac{\\ln 2}{\\ln \\phi} \\qquad (\\Delta t = 1,\\; 0 < \\phi < 1)",
+      "vars": [
+        {
+          "sym": "\\theta",
+          "desc": "Vitesse de rappel continue"
+        },
+        {
+          "sym": "\\phi",
+          "desc": "Coefficient AR(1) discret (φ = e^{−θΔt})"
+        }
+      ],
+      "assumptions": [
+        "Spread stationnaire (0 < φ < 1)."
+      ],
+      "example": {
+        "given": "φ = 0,90 en pas quotidien.",
+        "calcLatex": "\\tau_{1/2} = -\\frac{\\ln 2}{\\ln 0{,}90}",
+        "result": "τ₁/₂ = 6,58 jours"
+      },
+      "pitfall": "Si φ ≥ 1, la formule n'a aucun sens (absence de retour à la moyenne).",
+      "qcmIds": [
+        "quant-m11-q06",
+        "quant-m11-q07",
+        "quant-m11-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-surv-bias",
+      "name": "Biais de survie",
+      "tag": "Backtest",
+      "summary": "Surestimation du rendement moyen lorsqu'on exclut les titres ou fonds disparus de l'échantillon.",
+      "latex": "\\text{Biais} = \\bar r_{\\text{surv}} - \\bar r_{\\text{total}} = (1 - p_{\\text{surv}})(\\bar r_{\\text{surv}} - \\bar r_{\\text{disp}})",
+      "vars": [
+        {
+          "sym": "p_{\\text{surv}}",
+          "desc": "Proportion d'entités survivantes"
+        },
+        {
+          "sym": "\\bar r_{\\text{disp}}",
+          "desc": "Rendement moyen des entités radiées ou liquidées"
+        }
+      ],
+      "assumptions": [
+        "Univers initial complet reconstitué (survivants + disparus)."
+      ],
+      "example": {
+        "given": "80 % survivants (+9 %), 20 % liquidés (−15 %).",
+        "calcLatex": "\\text{Biais} = 0{,}20 \\times (9\\,\\% - (-15\\,\\%))",
+        "result": "Biais = +4,80 %/an"
+      },
+      "pitfall": "Utiliser la composition actuelle d'un indice (ex. S&P 500 d'aujourd'hui) pour backtester le passé introduit un biais majeur.",
+      "qcmIds": [
+        "quant-m11-q09",
+        "quant-m11-q10"
+      ]
+    },
+    {
+      "id": "quant-fm-psr",
+      "name": "Probabilistic Sharpe Ratio (PSR)",
+      "tag": "Surapprentissage",
+      "summary": "Probabilité que le vrai Sharpe dépasse un seuil SR₀ en tenant compte de T, de l'asymétrie et de la kurtosis.",
+      "latex": "\\text{PSR}(\\text{SR}_0) = \\Phi\\!\\left(\\frac{(\\widehat{\\text{SR}} - \\text{SR}_0)\\sqrt{T - 1}}{\\sqrt{1 - \\gamma_3 \\widehat{\\text{SR}} + \\frac{\\gamma_4 - 1}{4}\\widehat{\\text{SR}}^2}}\\right)",
+      "vars": [
+        {
+          "sym": "\\gamma_3",
+          "desc": "Asymétrie des rendements"
+        },
+        {
+          "sym": "\\gamma_4",
+          "desc": "Kurtosis totale (3 sous loi normale)"
+        },
+        {
+          "sym": "T",
+          "desc": "Nombre d'observations à la fréquence de SR̂"
+        }
+      ],
+      "assumptions": [
+        "Rendements i.i.d. à la fréquence de calcul de SR̂."
+      ],
+      "example": {
+        "given": "T = 60 mois, SR_ann = 1,20, γ₃ = −0,5, γ₄ = 4,5, SR₀ = 0.",
+        "calcLatex": "\\text{PSR}(0) = \\Phi(0{,}3464 / 0{,}1472)",
+        "result": "PSR(0) = 99,07 %"
+      },
+      "pitfall": "Utiliser un Sharpe annualisé (au lieu du Sharpe par période cohérent avec T, γ₃ et γ₄) ou la kurtosis en excès (au lieu de la kurtosis totale γ₄) fausse le PSR.",
+      "qcmIds": [
+        "quant-m11-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-dsr",
+      "name": "Deflated Sharpe Ratio (DSR)",
+      "tag": "Surapprentissage",
+      "summary": "Correction du PSR contre les tests multiples via l'espérance du maximum de N essais indépendants.",
+      "latex": "\\text{SR}^* \\approx \\sigma_{\\text{SR}}\\!\\left[(1 - \\gamma)\\Phi^{-1}\\!\\left(1 - \\frac{1}{N}\\right) + \\gamma\\,\\Phi^{-1}\\!\\left(1 - \\frac{1}{Ne}\\right)\\right], \\quad \\text{DSR} = \\text{PSR}(\\text{SR}^*)",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Nombre effectif d'essais indépendants"
+        },
+        {
+          "sym": "\\sigma_{\\text{SR}}",
+          "desc": "Écart-type des Sharpe entre les essais"
+        },
+        {
+          "sym": "\\gamma",
+          "desc": "Constante d'Euler–Mascheroni (≈ 0,5772)"
+        }
+      ],
+      "assumptions": [
+        "N ≥ 2 essais indépendants centrés sous H₀ ; N inclut tous les essais tentés, y compris ceux écartés (file-drawer)."
+      ],
+      "example": {
+        "given": "N = 100 essais, σ_SR = 0,10 (mensuel), même stratégie que PSR.",
+        "calcLatex": "\\text{SR}^* = 0{,}10 \\times 2{,}5306 = 0{,}2531",
+        "result": "DSR = 73,70 %"
+      },
+      "pitfall": "Sous-estimer N (biais de tiroir) rend le DSR trop optimiste.",
+      "qcmIds": [
+        "quant-m11-q12",
+        "quant-m11-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-net-sharpe",
+      "name": "Sharpe net après turnover et coûts",
+      "tag": "Coûts",
+      "summary": "Impact linéaire du turnover annuel simple et du coût unitaire aller simple sur le ratio de Sharpe.",
+      "latex": "\\text{SR}_{\\text{net}} = \\text{SR}_{\\text{brut}} - \\frac{2\\,\\text{TO}\\cdot c}{\\sigma}",
+      "vars": [
+        {
+          "sym": "\\text{TO}",
+          "desc": "Turnover annuel simple (un sens)"
+        },
+        {
+          "sym": "c",
+          "desc": "Coût unitaire aller simple"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité annuelle de la stratégie"
+        }
+      ],
+      "assumptions": [
+        "Coût unitaire c constant et volatilité σ peu affectée par les coûts."
+      ],
+      "example": {
+        "given": "SR_brut = 1,50, σ = 15 %, TO = 8×, c = 10 bps.",
+        "calcLatex": "\\text{SR}_{\\text{net}} = 1{,}50 - \\frac{2 \\times 8 \\times 0{,}10\\,\\%}{15\\,\\%}",
+        "result": "SR_net = 1,39"
+      },
+      "pitfall": "Oublier le facteur 2 quand TO est défini en un sens (achats = ventes = TO, donc volume total = 2·TO).",
+      "qcmIds": [
+        "quant-m11-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-market-impact",
+      "name": "Loi racine carrée d'impact de marché",
+      "tag": "Coûts",
+      "summary": "Relie l'impact de marché d'un ordre à la volatilité journalière et à sa part du volume journalier (ADV).",
+      "latex": "\\frac{\\Delta P}{P} \\approx Y \\cdot \\sigma_d \\cdot \\sqrt{\\frac{Q}{V}}",
+      "vars": [
+        {
+          "sym": "Y",
+          "desc": "Constante empirique sans dimension (≈ 0,5 à 1)"
+        },
+        {
+          "sym": "\\sigma_d",
+          "desc": "Volatilité journalière du titre"
+        },
+        {
+          "sym": "Q/V",
+          "desc": "Taille de l'ordre rapportée au volume journalier moyen (ADV)"
+        }
+      ],
+      "assumptions": [
+        "Exécution lissée sur une fraction modérée de l'ADV (Q/V ≤ 10 %)."
+      ],
+      "example": {
+        "given": "Y = 0,5, σ_d = 2 %, Q/V = 4 %.",
+        "calcLatex": "\\frac{\\Delta P}{P} = 0{,}5 \\times 2\\,\\% \\times \\sqrt{0{,}04}",
+        "result": "Impact = 20 bps (0,20 %)"
+      },
+      "pitfall": "L'impact croît avec √AUM : une stratégie profitable à 10 M€ peut perdre de l'argent à 500 M€.",
+      "qcmIds": [
+        "quant-m11-q15",
+        "quant-m11-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-kelly-cont",
+      "name": "Critère de Kelly en temps continu",
+      "tag": "Dimensionnement",
+      "summary": "Levier maximisant le taux de croissance géométrique composé à long terme.",
+      "latex": "f^* = \\frac{\\mu - r_f}{\\sigma^2}, \\qquad g(f) - r_f = f(\\mu - r_f) - \\frac{1}{2}f^2\\sigma^2",
+      "vars": [
+        {
+          "sym": "f^*",
+          "desc": "Levier optimal de plein Kelly"
+        },
+        {
+          "sym": "\\mu - r_f",
+          "desc": "Rendement excédentaire espéré"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité annuelle"
+        }
+      ],
+      "assumptions": [
+        "Rendements log-normaux continus, paramètres connus sans erreur."
+      ],
+      "example": {
+        "given": "μ − r_f = 8 %, σ = 20 %.",
+        "calcLatex": "f^* = \\frac{0{,}08}{0{,}20^2} = 2{,}00\\times",
+        "result": "f* = 2,00× (g_max = 8,00 %, demi-Kelly 6,00 %)"
+      },
+      "pitfall": "Dépasser 2 f* rend le taux de croissance géométrique excédentaire négatif.",
+      "qcmIds": [
+        "quant-m11-q17",
+        "quant-m11-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-kelly-bin",
+      "name": "Critère de Kelly pour un pari binaire",
+      "tag": "Dimensionnement",
+      "summary": "Fraction optimale du capital à miser sur un pari binaire répétable.",
+      "latex": "f^* = \\frac{pb - q}{b} = p - \\frac{q}{b} \\qquad (q = 1 - p)",
+      "vars": [
+        {
+          "sym": "p",
+          "desc": "Probabilité de gain"
+        },
+        {
+          "sym": "b",
+          "desc": "Gain net par euro misé"
+        }
+      ],
+      "assumptions": [
+        "Paris indépendants, perte totale de la mise en cas d'échec."
+      ],
+      "example": {
+        "given": "p = 55 %, b = 1.",
+        "calcLatex": "f^* = \\frac{0{,}55 \\times 1 - 0{,}45}{1}",
+        "result": "f* = 10 %"
+      },
+      "pitfall": "Si pb ≤ q (espérance nulle ou négative), ne pas parier (f* ≤ 0).",
+      "qcmIds": [
+        "quant-m11-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-vol-target",
+      "name": "Ciblage de volatilité (Volatility Targeting)",
+      "tag": "Dimensionnement",
+      "summary": "Ajustement dynamique de l'exposition pour stabiliser le risque ex ante.",
+      "latex": "w_t = \\min\\!\\left(w_{\\max},\\; \\frac{\\sigma_{\\text{cible}}}{\\hat\\sigma_{t-1}}\\right)",
+      "vars": [
+        {
+          "sym": "\\sigma_{\\text{cible}}",
+          "desc": "Volatilité annualisée visée"
+        },
+        {
+          "sym": "\\hat\\sigma_{t-1}",
+          "desc": "Volatilité prévue de façon causale (EWMA/GARCH)"
+        },
+        {
+          "sym": "w_{\\max}",
+          "desc": "Plafond de levier"
+        }
+      ],
+      "assumptions": [
+        "Persistance de la volatilité (clustering) ; estimation strictement causale."
+      ],
+      "example": {
+        "given": "σ_cible = 12 %, σ̂_{t−1} = 18 %.",
+        "calcLatex": "w_t = \\frac{12\\,\\%}{18\\,\\%}",
+        "result": "w_t = 66,7 %"
+      },
+      "pitfall": "Sans plafond w_max, une période de calme anormal pousse à un levier extrême juste avant un choc.",
+      "qcmIds": [
+        "quant-m11-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-lo-sharpe",
+      "name": "Annualisation du Sharpe corrigée de Lo (2002)",
+      "tag": "Évaluation",
+      "summary": "Facteur d'annualisation exact du ratio de Sharpe en présence d'autocorrélation des rendements.",
+      "latex": "\\text{SR}_{\\text{Lo}} = \\frac{q}{\\sqrt{q + 2\\sum_{k=1}^{q-1}(q - k)\\rho_k}}\\,\\text{SR}_1",
+      "vars": [
+        {
+          "sym": "q",
+          "desc": "Nombre de périodes par an (12 en mensuel)"
+        },
+        {
+          "sym": "\\rho_k",
+          "desc": "Autocorrélation d'ordre k des rendements"
+        }
+      ],
+      "assumptions": [
+        "Rendements faiblement stationnaires."
+      ],
+      "example": {
+        "given": "q = 12, SR_m = 0,30, ρ_k = 0,25^k.",
+        "calcLatex": "\\text{SR}_{\\text{Lo}} = 0{,}30 \\times \\frac{12}{\\sqrt{19{,}1111}}",
+        "result": "SR_Lo = 0,82 (vs 1,04 naïf)"
+      },
+      "pitfall": "Multiplier par √12 en présence d'autocorrélation positive surestime le Sharpe annuel.",
+      "qcmIds": [
+        "quant-m11-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-sortino",
+      "name": "Ratio de Sortino",
+      "tag": "Évaluation",
+      "summary": "Ratio rendement-risque ne pénalisant que la volatilité baissière sous un seuil minimal acceptable.",
+      "latex": "\\text{Sortino} = \\frac{r_p - r_{\\text{MAR}}}{\\sigma_-}, \\qquad \\sigma_- = \\sqrt{\\frac{1}{T}\\sum_{t=1}^T \\min(r_t - r_{\\text{MAR}}, 0)^2}",
+      "vars": [
+        {
+          "sym": "r_{\\text{MAR}}",
+          "desc": "Seuil de rendement minimal acceptable"
+        },
+        {
+          "sym": "\\sigma_-",
+          "desc": "Semi-déviation baissière annualisée"
+        }
+      ],
+      "assumptions": [
+        "Seules les déviations sous r_MAR constituent du risque pour l'investisseur."
+      ],
+      "example": {
+        "given": "r_p = 12 %, r_MAR = 2 %, σ₋ = 8 %.",
+        "calcLatex": "\\text{Sortino} = \\frac{12\\,\\% - 2\\,\\%}{8\\,\\%}",
+        "result": "Sortino = 1,25"
+      },
+      "pitfall": "Ne pas diviser par le seul nombre de périodes négatives (il faut diviser par T total dans σ₋).",
+      "qcmIds": [
+        "quant-m11-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-calmar-mdd",
+      "name": "Ratio de Calmar et Maximum Drawdown",
+      "tag": "Évaluation",
+      "summary": "Rapport entre le taux de croissance annuel composé et la pire perte pic-à-creux.",
+      "latex": "\\text{Calmar} = \\frac{\\text{CAGR}}{\\text{MDD}}, \\qquad \\text{MDD} = \\max_{t}\\!\\left(1 - \\frac{V_t}{\\max_{s \\le t} V_s}\\right)",
+      "vars": [
+        {
+          "sym": "\\text{CAGR}",
+          "desc": "Taux de croissance annuel composé"
+        },
+        {
+          "sym": "\\text{MDD}",
+          "desc": "Perte maximale pic-à-creux"
+        }
+      ],
+      "assumptions": [
+        "Horizon suffisant (usuellement ≥ 3 ans) pour stabiliser le MDD."
+      ],
+      "example": {
+        "given": "CAGR = 14 %, MDD = 20 %.",
+        "calcLatex": "\\text{Calmar} = \\frac{14\\,\\%}{20\\,\\%}",
+        "result": "Calmar = 0,70"
+      },
+      "pitfall": "Un backtest court sans crise affiche un Calmar flatteur qui s'effondre au premier choc de marché.",
+      "qcmIds": [
+        "quant-m11-q23",
+        "quant-m11-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m11-q01",
+      "num": true,
+      "topicSub": "Alpha & IC",
+      "q": "Selon la loi fondamentale de Grinold–Kahn–Clarke, que vaut l'IR pour IC = 0,05, BR = 400 et TC = 0,80 ?",
+      "o": [
+        "0,50",
+        "0,80",
+        "1,00",
+        "1,25"
+      ],
+      "a": 1,
+      "e": "IR = TC × IC × √BR = 0,80 × 0,05 × 20 = 0,80.",
+      "oe": [
+        "0,50 sous-estime √400.",
+        "",
+        "1,00 oublie le coefficient de transfert TC = 0,80.",
+        "1,25 divise par TC au lieu de multiplier."
+      ]
+    },
+    {
+      "id": "quant-m11-q02",
+      "num": false,
+      "topicSub": "Alpha & IC",
+      "q": "Pourquoi le Rank IC (corrélation de Spearman) est-il souvent préféré à l'IC de Pearson en recherche factorielle ?",
+      "o": [
+        "Il est toujours supérieur à l'IC de Pearson.",
+        "Il est robuste aux valeurs extrêmes (outliers) dans les signaux et les rendements.",
+        "Il dispense de calculer des rendements hors échantillon.",
+        "Il suppose que les rendements suivent une loi normale."
+      ],
+      "a": 1,
+      "e": "Le Rank IC ne dépend que des rangs des signaux et des rendements, limitant l'influence d'un titre atypique.",
+      "oe": [
+        "Il peut être inférieur ou supérieur à l'IC de Pearson.",
+        "",
+        "Il ne remplace jamais la validation hors échantillon.",
+        "C'est une mesure non paramétrique sans hypothèse de normalité."
+      ]
+    },
+    {
+      "id": "quant-m11-q03",
+      "num": true,
+      "topicSub": "Alpha & IC",
+      "q": "Selon la règle d'alpha de Grinold (αᵢ = IC · σᵢ · zᵢ), quel est l'alpha prévu pour IC = 0,05, σᵢ = 25 % et zᵢ = +1,6 ?",
+      "o": [
+        "+1,00 %",
+        "+2,00 %",
+        "+3,20 %",
+        "+4,00 %"
+      ],
+      "a": 1,
+      "e": "αᵢ = 0,05 × 25 % × 1,6 = +2,00 %.",
+      "oe": [
+        "Oublie une partie du z-score.",
+        "",
+        "Confond 25 % et 40 %.",
+        "Double le produit."
+      ]
+    },
+    {
+      "id": "quant-m11-q04",
+      "num": false,
+      "topicSub": "Facteurs",
+      "q": "Que signifie une exposition brute de 200 % sur un portefeuille long-short dollar-neutre ?",
+      "o": [
+        "200 % investi long et 0 % short.",
+        "100 % investi long et 100 % vendu à découvert (Σw = 0, Σ|w| = 2).",
+        "50 % investi long et 50 % vendu à découvert.",
+        "Un levier de 200× sur les capitaux propres."
+      ],
+      "a": 1,
+      "e": "Exposition nette = +100 % − 100 % = 0 % (dollar-neutre) ; exposition brute = |+100 %| + |−100 %| = 200 %.",
+      "oe": [
+        "Un portefeuille 200 % long n'est pas dollar-neutre.",
+        "",
+        "50 % long / 50 % short donne une exposition brute de 100 %.",
+        "200 % correspond à un levier brut de 2×, pas 200×."
+      ]
+    },
+    {
+      "id": "quant-m11-q05",
+      "num": false,
+      "topicSub": "Facteurs",
+      "q": "Dans la construction d'un facteur cross-sectionnel, quel est le rôle de la winsorization (ex. à ±3σ) ?",
+      "o": [
+        "Supprimer définitivement les petites capitalisations de l'univers.",
+        "Plafonner les valeurs extrêmes du signal afin qu'une anomalie comptable ne domine pas les poids.",
+        "Augmenter artificiellement la dispersion des z-scores.",
+        "Éliminer le biais de survie."
+      ],
+      "a": 1,
+      "e": "La winsorization ramène les valeurs extrêmes aux bornes choisies sans exclure le titre de l'univers.",
+      "oe": [
+        "Elle ne filtre pas la capitalisation boursière.",
+        "",
+        "Elle réduit au contraire la dispersion due aux outliers.",
+        "Elle n'a aucun lien avec les titres radiés."
+      ]
+    },
+    {
+      "id": "quant-m11-q06",
+      "num": false,
+      "topicSub": "Momentum",
+      "q": "Quelle propriété caractérise les « momentum crashes » (Daniel & Moskowitz) ?",
+      "o": [
+        "Des pertes brutales du momentum lors des rebonds rapides après un marché baissier.",
+        "Une performance négative systématique en période de faible volatilité.",
+        "Une asymétrie fortement positive des rendements du momentum.",
+        "La disparition complète du momentum sur les matières premières uniquement."
+      ],
+      "a": 0,
+      "e": "Après un krach, la jambe short du momentum est chargée en titres à fort bêta qui rebondissent violemment lors de la reprise.",
+      "oe": [
+        "",
+        "Le momentum fonctionne au contraire bien en régime calme tendanciel.",
+        "Les momentum crashes créent une asymétrie fortement négative.",
+        "Le phénomène est documenté sur les actions."
+      ]
+    },
+    {
+      "id": "quant-m11-q07",
+      "num": true,
+      "topicSub": "Mean reversion",
+      "q": "Un spread stationnaire estimé par AR(1) quotidien a φ̂ = 0,90. Quelle est sa demi-vie exacte de retour à la moyenne ?",
+      "o": [
+        "3,12 jours",
+        "6,58 jours",
+        "9,00 jours",
+        "10,54 jours"
+      ],
+      "a": 1,
+      "e": "τ₁/₂ = −ln(2) / ln(0,90) = 0,69315 / 0,10536 = 6,58 jours.",
+      "oe": [
+        "Erreur de logarithme (base 10 au lieu de ln).",
+        "",
+        "Confond 1/(1−φ) − 1 avec la demi-vie.",
+        "Confond 1/θ ≈ 9,49 ou 100×θ avec la demi-vie."
+      ]
+    },
+    {
+      "id": "quant-m11-q08",
+      "num": false,
+      "topicSub": "Mean reversion",
+      "q": "Quel est le principal risque spécifique d'une stratégie de pairs trading (retour à la moyenne sur spread) ?",
+      "o": [
+        "Le spread retourne trop vite à sa moyenne.",
+        "Une rupture structurelle (défaut, M&A, changement de régime) brise la cointégration et fait diverger le spread.",
+        "La stratégie est systématiquement corrélée à +1 avec le marché actions.",
+        "Le signal a un bêta nul donc une volatilité nulle."
+      ],
+      "a": 1,
+      "e": "En cas de rupture de cointégration, le spread ne revient plus à sa moyenne et une règle contrariante accumule des pertes croissantes.",
+      "oe": [
+        "Un retour rapide génère au contraire des gains plus fréquents.",
+        "",
+        "Une paire long-short a généralement un bêta de marché faible.",
+        "Un bêta nul n'implique nullement une volatilité nulle."
+      ]
+    },
+    {
+      "id": "quant-m11-q09",
+      "num": true,
+      "topicSub": "Backtest",
+      "q": "Dans un univers où 80 % des fonds survivent (+9 %/an) et 20 % sont liquidés (−15 %/an), quel est le biais de survie si l'on n'observe que les survivants ?",
+      "o": [
+        "+2,40 %/an",
+        "+4,20 %/an",
+        "+4,80 %/an",
+        "+6,00 %/an"
+      ],
+      "a": 2,
+      "e": "Rendement réel = 0,8×9 % + 0,2×(−15 %) = 4,20 % ; biais = 9,00 % − 4,20 % = +4,80 %/an.",
+      "oe": [
+        "Sous-estime l'écart (oublie le signe négatif de −15 %).",
+        "4,20 % est le rendement réel, pas le biais.",
+        "",
+        "6,00 % surestime la part des liquidés."
+      ]
+    },
+    {
+      "id": "quant-m11-q10",
+      "num": false,
+      "topicSub": "Backtest",
+      "q": "Quelle pratique élimine le biais d'anticipation lié aux données comptables dans un backtest actions ?",
+      "o": [
+        "Utiliser les chiffres comptables révisés à la date de fin d'exercice fiscal.",
+        "Utiliser une base point-in-time horodatée à la date réelle de publication publique.",
+        "Moyenniser les résultats de l'année N et de l'année N+1.",
+        "Retirer les entreprises publiant en retard."
+      ],
+      "a": 1,
+      "e": "Une base point-in-time garantit que le modèle ne voit à la date t que les chiffres effectivement publiés et non révisés ultérieurement.",
+      "oe": [
+        "Utiliser des chiffres révisés à la clôture fiscale crée un double look-ahead.",
+        "",
+        "Inclure l'année N+1 introduit directement le futur.",
+        "Retirer les retardataires introduit un biais de sélection."
+      ]
+    },
+    {
+      "id": "quant-m11-q11",
+      "num": false,
+      "topicSub": "Surapprentissage",
+      "q": "Dans la formule du Probabilistic Sharpe Ratio (PSR), comment une asymétrie négative (γ₃ < 0) et des queues épaisses (γ₄ > 3) affectent-elles l'erreur-type d'un Sharpe positif ?",
+      "o": [
+        "Elles réduisent l'erreur-type et augmentent le PSR.",
+        "Elles augmentent l'erreur-type et réduisent le PSR.",
+        "Elles n'ont aucun effet sur le PSR.",
+        "Elles changent le signe du Sharpe."
+      ],
+      "a": 1,
+      "e": "Dans √(1 − γ₃ SR̂ + ((γ₄ − 1)/4) SR̂²), γ₃ < 0 rend −γ₃ SR̂ positif et γ₄ > 3 augmente le terme quadratique : l'erreur-type croît et le PSR diminue.",
+      "oe": [
+        "C'est l'inverse : des queues épaisses et une asymétrie négative rendent le Sharpe plus incertain.",
+        "",
+        "Le PSR intègre explicitement γ₃ et γ₄.",
+        "L'erreur-type est positive et ne change pas le signe du numérateur."
+      ]
+    },
+    {
+      "id": "quant-m11-q12",
+      "num": false,
+      "topicSub": "Surapprentissage",
+      "q": "Que mesure le Deflated Sharpe Ratio (DSR) de Bailey & López de Prado (2014) ?",
+      "o": [
+        "Le Sharpe ajusté de l'inflation des prix à la consommation.",
+        "La probabilité que le vrai Sharpe dépasse le maximum attendu par pur hasard sur N essais indépendants.",
+        "Le Sharpe divisé par le turnover annuel.",
+        "Le rapport entre le Sharpe in-sample et le Sharpe de l'indice S&P 500."
+      ],
+      "a": 1,
+      "e": "Le DSR applique le PSR contre un seuil SR* égal à l'espérance du maximum de N essais indépendants (correction des tests multiples).",
+      "oe": [
+        "« Deflated » fait référence à la déflation du biais de sélection multiple, pas à l'IPC.",
+        "",
+        "Le DSR corrige les tests multiples, pas le turnover.",
+        "Le DSR est une probabilité dans [0, 1], pas un ratio de Sharpe."
+      ]
+    },
+    {
+      "id": "quant-m11-q13",
+      "num": false,
+      "topicSub": "Surapprentissage",
+      "q": "Pourquoi utilise-t-on une validation croisée purgée avec embargo (Purged K-Fold CV) en finance quantitative ?",
+      "o": [
+        "Pour accélérer le calcul sur GPU.",
+        "Pour empêcher la fuite d'information entre train et test lorsque les labels se chevauchent dans le temps ou sont autocorrélés.",
+        "Pour garantir un Sharpe supérieur à 2,0.",
+        "Pour remplacer le calcul des coûts de transaction."
+      ],
+      "a": 1,
+      "e": "La purge supprime du jeu d'entraînement les observations dont l'horizon de label chevauche le bloc de test ; l'embargo ajoute une zone tampon juste après le test.",
+      "oe": [
+        "La purge est une méthode statistique anti-fuite, pas une optimisation matérielle.",
+        "",
+        "Elle tend au contraire à réduire les Sharpe artificiellement gonflés.",
+        "Elle ne modélise pas les coûts de transaction."
+      ]
+    },
+    {
+      "id": "quant-m11-q14",
+      "num": true,
+      "topicSub": "Coûts",
+      "q": "Pour SR_brut = 1,50, σ = 15 %, un turnover annuel simple TO = 8× et un coût aller simple c = 10 bps, quel est le Sharpe net ?",
+      "o": [
+        "1,15",
+        "1,39",
+        "1,45",
+        "1,50"
+      ],
+      "a": 1,
+      "e": "Coût annuel = 2 × 8 × 0,10 % = 1,60 % ; SR_net = 1,50 − 1,60 % / 15 % = 1,50 − 0,1067 = 1,39.",
+      "oe": [
+        "Surestime le coût unitaire.",
+        "",
+        "1,45 oublie le facteur 2 sur le turnover simple (0,80 % / 15 % = 0,053).",
+        "1,50 ignore totalement les coûts."
+      ]
+    },
+    {
+      "id": "quant-m11-q15",
+      "num": true,
+      "topicSub": "Coûts",
+      "q": "Selon la loi racine carrée d'impact de marché (Y = 0,5, σ_d = 2 %, Q/V = 4 %), quel est l'impact estimé ?",
+      "o": [
+        "5 bps",
+        "10 bps",
+        "20 bps",
+        "40 bps"
+      ],
+      "a": 2,
+      "e": "ΔP/P = 0,5 × 0,02 × √0,04 = 0,5 × 0,02 × 0,20 = 0,0020 = 20 bps.",
+      "oe": [
+        "Oublie la racine carrée sur Q/V (0,5 × 2 % × 4 % = 4 bps).",
+        "Divise indûment par 2.",
+        "",
+        "40 bps oublie le facteur Y = 0,5."
+      ]
+    },
+    {
+      "id": "quant-m11-q16",
+      "num": false,
+      "topicSub": "Coûts",
+      "q": "Quelle affirmation sur la capacité d'une stratégie quantitative est exacte ?",
+      "o": [
+        "Plus le turnover est élevé et l'univers peu liquide, plus la capacité est faible.",
+        "La capacité est infinie dès que le Sharpe brut dépasse 2,0.",
+        "La capacité augmente proportionnellement au carré du coût d'impact.",
+        "La capacité ne dépend pas de l'ADV des titres négociés."
+      ],
+      "a": 0,
+      "e": "Un fort turnover sur des titres peu liquides (faible ADV) fait exploser Q/V et donc l'impact de marché dès que l'encours croît.",
+      "oe": [
+        "",
+        "Un Sharpe brut élevé peut s'effondrer dès quelques millions d'euros si l'univers est illiquide.",
+        "La capacité diminue quand le coût d'impact augmente.",
+        "L'ADV est le déterminant central de la capacité."
+      ]
+    },
+    {
+      "id": "quant-m11-q17",
+      "num": true,
+      "topicSub": "Dimensionnement",
+      "q": "Pour une stratégie de rendement excédentaire μ_e = 8 % et de volatilité σ = 20 %, quelle est la fraction optimale de Kelly f* ?",
+      "o": [
+        "0,40×",
+        "1,00×",
+        "2,00×",
+        "4,00×"
+      ],
+      "a": 2,
+      "e": "f* = μ_e / σ² = 0,08 / 0,04 = 2,00×.",
+      "oe": [
+        "0,40 est le ratio de Sharpe μ_e / σ (oubli du carré sur σ).",
+        "1,00× correspond au demi-Kelly.",
+        "",
+        "4,00× correspond à 2 f* (croissance excédentaire nulle)."
+      ]
+    },
+    {
+      "id": "quant-m11-q18",
+      "num": false,
+      "topicSub": "Dimensionnement",
+      "q": "Que se passe-t-il en temps continu si l'on applique un levier f > 2 f* (plus du double du plein Kelly) ?",
+      "o": [
+        "Le taux de croissance géométrique excédentaire double.",
+        "Le taux de croissance géométrique excédentaire devient strictement négatif.",
+        "La volatilité du portefeuille diminue.",
+        "Le ratio de Sharpe devient négatif."
+      ],
+      "a": 1,
+      "e": "g(f) − r_f = fμ_e − ½f²σ² = k(2 − k)·g_max < 0 dès que k = f/f* > 2 : le sur-levier détruit le capital composé.",
+      "oe": [
+        "La parabole est décroissante au-delà de f* et passe sous zéro à 2 f*.",
+        "",
+        "La volatilité f·σ augmente linéairement avec f.",
+        "Le ratio de Sharpe instantané reste inchangé (indépendant du levier f > 0)."
+      ]
+    },
+    {
+      "id": "quant-m11-q19",
+      "num": true,
+      "topicSub": "Dimensionnement",
+      "q": "Pour un pari binaire avec p = 55 % de chances de gagner 1 € net pour 1 € misé (b = 1), que vaut la mise optimale de Kelly ?",
+      "o": [
+        "5 %",
+        "10 %",
+        "20 %",
+        "55 %"
+      ],
+      "a": 1,
+      "e": "f* = (pb − q)/b = (0,55 × 1 − 0,45)/1 = 10 %.",
+      "oe": [
+        "5 % correspond au demi-Kelly.",
+        "",
+        "20 % double l'avantage 2p − 1.",
+        "55 % confond p avec f*."
+      ]
+    },
+    {
+      "id": "quant-m11-q20",
+      "num": true,
+      "topicSub": "Dimensionnement",
+      "q": "En volatility targeting avec σ_cible = 12 %, si la volatilité prévue passe de 12 % à 18 %, quelle exposition w_t applique-t-on ?",
+      "o": [
+        "150 %",
+        "100 %",
+        "66,7 %",
+        "33,3 %"
+      ],
+      "a": 2,
+      "e": "w_t = σ_cible / σ̂_{t−1} = 12 % / 18 % = 66,7 % : on réduit l'exposition quand la volatilité monte.",
+      "oe": [
+        "150 % inverse le ratio (18/12) et augmente le risque en crise.",
+        "100 % ignore la hausse de volatilité.",
+        "",
+        "33,3 % est la baisse d'exposition (1 − 66,7 %), pas l'exposition restante."
+      ]
+    },
+    {
+      "id": "quant-m11-q21",
+      "num": false,
+      "topicSub": "Évaluation",
+      "q": "Selon Lo (2002), pourquoi un fonds de dette illiquide à valorisations lissées affiche-t-il un Sharpe annualisé naïf artificiellement élevé ?",
+      "o": [
+        "Parce que le lissage crée une autocorrélation positive des rendements mensuels, qui sous-estime la vraie variance annuelle.",
+        "Parce que le lissage crée une autocorrélation négative.",
+        "Parce que le taux sans risque est omis.",
+        "Parce que la moyenne mensuelle est multipliée par 12 au lieu de √12."
+      ],
+      "a": 0,
+      "e": "L'autocorrélation positive augmente la variance des rendements cumulés sur 12 mois ; diviser par √12 σ_m au lieu de √(12 + 2Σ(12−k)ρ_k) σ_m gonfle le Sharpe.",
+      "oe": [
+        "",
+        "Le lissage comptable crée une autocorrélation positive, pas négative.",
+        "Le problème porte sur la variance au dénominateur.",
+        "Multiplier la moyenne par 12 et l'écart-type par √12 donne bien le facteur √12."
+      ]
+    },
+    {
+      "id": "quant-m11-q22",
+      "num": false,
+      "topicSub": "Évaluation",
+      "q": "Quelle est la différence principale entre le ratio de Sortino et le ratio de Sharpe ?",
+      "o": [
+        "Le Sortino utilise le drawdown maximal au dénominateur.",
+        "Le Sortino ne pénalise au dénominateur que la semi-déviation baissière sous un seuil MAR, pas la volatilité haussière.",
+        "Le Sortino ignore le rendement moyen du portefeuille.",
+        "Le Sortino est toujours inférieur au Sharpe."
+      ],
+      "a": 1,
+      "e": "Le Sortino remplace σ par σ₋ (volatilité des seuls écarts négatifs sous r_MAR).",
+      "oe": [
+        "Utiliser le MDD au dénominateur définit le ratio de Calmar.",
+        "",
+        "Le numérateur du Sortino est bien r_p − r_MAR.",
+        "Comme σ₋ ≤ σ (pour r_MAR = r̄), le Sortino est souvent supérieur au Sharpe."
+      ]
+    },
+    {
+      "id": "quant-m11-q23",
+      "num": true,
+      "topicSub": "Évaluation",
+      "q": "Une stratégie a un CAGR de 14 % et un Maximum Drawdown de 20 %. Que vaut son ratio de Calmar ?",
+      "o": [
+        "0,35",
+        "0,70",
+        "1,43",
+        "2,80"
+      ],
+      "a": 1,
+      "e": "Calmar = CAGR / MDD = 14 % / 20 % = 0,70.",
+      "oe": [
+        "Divise indûment par 2.",
+        "",
+        "1,43 inverse le ratio (20 / 14).",
+        "2,80 multiplie les pourcentages."
+      ]
+    },
+    {
+      "id": "quant-m11-q24",
+      "num": false,
+      "topicSub": "Évaluation",
+      "q": "Quel est l'intérêt principal d'une phase de paper trading avant le déploiement en capital réel ?",
+      "o": [
+        "Optimiser une nouvelle fois les hyperparamètres sur les données passées.",
+        "Vérifier en temps réel l'absence de fuite de données, la latence, le flux d'ordres et le slippage réel sans risquer de capital.",
+        "Garantir un rendement futur identique au backtest.",
+        "Éviter d'avoir besoin d'un kill-switch en production."
+      ],
+      "a": 1,
+      "e": "Le paper trading teste l'ensemble de la chaîne de données et d'exécution en conditions réelles hors échantillon avant d'engager des fonds.",
+      "oe": [
+        "Ré-optimiser sur le passé aggrave le surapprentissage.",
+        "",
+        "Aucun test ne garantit la performance future.",
+        "Le kill-switch reste indispensable en production."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m11-fc01",
+      "question": "Énoncer la loi fondamentale de la gestion active (avec TC).",
+      "expectation": "Formule IR = TC · IC · √BR et piège sur BR.",
+      "clues": [
+        "Grinold–Kahn (1989) + Clarke et al. (2002)."
+      ],
+      "bullets": [
+        {
+          "text": "IR = TC × IC × √BR (IC : précision, BR : paris indépendants/an, TC : transfert).",
+          "depth": 0
+        },
+        {
+          "text": "BR mesure des décisions indépendantes, pas le nombre de titres ou de jours.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc02",
+      "question": "Règle d'alpha de Grinold.",
+      "expectation": "Convertir un z-score en espérance d'alpha.",
+      "clues": [
+        "Produit de trois termes."
+      ],
+      "bullets": [
+        {
+          "text": "αᵢ = IC × σᵢ × zᵢ (σᵢ = volatilité résiduelle, zᵢ = score standardisé).",
+          "depth": 0
+        },
+        {
+          "text": "Ex. : IC = 0,05, σᵢ = 25 %, zᵢ = +1,6 ⇒ αᵢ = +2,00 %.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m11-fc03",
+      "question": "Différence entre dollar-neutre et bêta-neutre.",
+      "expectation": "Expliquer pourquoi Σw = 0 ne garantit pas β_net = 0.",
+      "clues": [
+        "Exemple du facteur Low-Vol."
+      ],
+      "bullets": [
+        {
+          "text": "Dollar-neutre : Σwᵢ = 0 (ex. +100 % long, −100 % short).",
+          "depth": 0
+        },
+        {
+          "text": "Bêta-neutre : Σwᵢ βᵢ = 0 (indispensable si la jambe long et la jambe short ont des bêtas différents).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc04",
+      "question": "Pourquoi le momentum 12-1 mois exclut-il le dernier mois ?",
+      "expectation": "Retournement court terme vs tendance moyen terme.",
+      "clues": [
+        "Microstructure et flux de liquidité à 1 mois."
+      ],
+      "bullets": [
+        {
+          "text": "Les rendements à 1 mois présentent un retournement court terme (short-term reversal).",
+          "depth": 0
+        },
+        {
+          "text": "Sauter le mois t−1 → t évite de contrarier le momentum 2–12 mois.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc05",
+      "question": "Demi-vie d'Ornstein–Uhlenbeck d'un spread AR(1).",
+      "expectation": "Formule exacte et exemple φ = 0,90.",
+      "clues": [
+        "θ = −ln(φ)."
+      ],
+      "bullets": [
+        {
+          "text": "τ₁/₂ = ln(2)/θ = −ln(2)/ln(φ) pour 0 < φ < 1.",
+          "depth": 0
+        },
+        {
+          "text": "Pour φ = 0,90 : τ₁/₂ = 6,58 jours (approx. ln(2)/(1−φ) = 6,93 j).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m11-fc06",
+      "question": "Qu'est-ce qu'un momentum crash ?",
+      "expectation": "Mécanisme de perte brutale du momentum après un krach.",
+      "clues": [
+        "Daniel & Moskowitz (2016)."
+      ],
+      "bullets": [
+        {
+          "text": "Après une baisse prolongée, la jambe short est chargée en titres à fort bêta.",
+          "depth": 0
+        },
+        {
+          "text": "Lors d'un rebond brutal, ces titres explosent à la hausse et créent une perte asymétrique violente.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc07",
+      "question": "Définir le biais de survie et donner sa formule.",
+      "expectation": "Exclusion des titres/fonds disparus et impact sur la moyenne.",
+      "clues": [
+        "Proportion 1 − p_surv."
+      ],
+      "bullets": [
+        {
+          "text": "Biais = (1 − p_surv)(r̄_surv − r̄_disp).",
+          "depth": 0
+        },
+        {
+          "text": "Toujours inclure les titres radiés et leur rendement terminal dans l'univers historique.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc08",
+      "question": "Trois formes courantes de biais d'anticipation (look-ahead).",
+      "expectation": "Décalage d'exécution, normalisation future, dates comptables.",
+      "clues": [
+        "shift(1), fenêtre glissante, point-in-time."
+      ],
+      "bullets": [
+        {
+          "text": "Oublier shift(1) : exécuter à la clôture t un signal calculé sur la clôture t.",
+          "depth": 0
+        },
+        {
+          "text": "Normaliser (z-score, PCA, cointégration) sur tout l'échantillon au lieu d'une fenêtre causale.",
+          "depth": 0
+        },
+        {
+          "text": "Utiliser des comptes annuels à la date de clôture fiscale au lieu de leur date de publication.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc09",
+      "question": "Différence entre PSR et DSR.",
+      "expectation": "Seuil fixe vs seuil ajusté des N tests multiples.",
+      "clues": [
+        "Bailey & López de Prado (2012, 2014)."
+      ],
+      "bullets": [
+        {
+          "text": "PSR(SR₀) : probabilité que le vrai Sharpe dépasse SR₀ compte tenu de T, γ₃ et γ₄.",
+          "depth": 0
+        },
+        {
+          "text": "DSR = PSR(SR*) : remplace SR₀ par l'espérance du maximum de N essais indépendants.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc10",
+      "question": "Principe de la Purged K-Fold CV avec embargo.",
+      "expectation": "Éviter les fuites temporelles sur labels chevauchants.",
+      "clues": [
+        "López de Prado (2018)."
+      ],
+      "bullets": [
+        {
+          "text": "Purge : retire du train toute observation dont l'horizon de label chevauche le bloc de test.",
+          "depth": 0
+        },
+        {
+          "text": "Embargo : ajoute une zone tampon juste après le test pour couper l'autocorrélation.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc11",
+      "question": "Sharpe net en fonction du turnover simple TO et du coût c.",
+      "expectation": "Formule avec facteur 2 et turnover d'équilibre.",
+      "clues": [
+        "Volume total = 2 × TO."
+      ],
+      "bullets": [
+        {
+          "text": "SR_net = SR_brut − (2 × TO × c) / σ.",
+          "depth": 0
+        },
+        {
+          "text": "Turnover d'équilibre (SR = 0) : TO_eq = r_brut / (2c).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc12",
+      "question": "Loi racine carrée d'impact de marché.",
+      "expectation": "Formule et implication pour la capacité.",
+      "clues": [
+        "Almgren et al."
+      ],
+      "bullets": [
+        {
+          "text": "ΔP/P ≈ Y × σ_d × √(Q / V) (Y ∈ [0,5 ; 1], Q/V = part de l'ADV).",
+          "depth": 0
+        },
+        {
+          "text": "Multiplier l'AUM par 4 double le coût unitaire d'impact, plafonnant la capacité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m11-fc13",
+      "question": "Propriété clé du demi-Kelly (f = f*/2).",
+      "expectation": "Compromis croissance géométrique / variance.",
+      "clues": [
+        "k(2 − k) et k²."
+      ],
+      "bullets": [
+        {
+          "text": "f* = (μ − r_f)/σ² ; à k = 0,5, on conserve 75 % de la croissance géométrique maximale.",
+          "depth": 0
+        },
+        {
+          "text": "La variance est réduite à 25 % (volatilité divisée par 2), protégeant contre l'erreur d'estimation sur μ.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m11-fc14",
+      "question": "Règle du volatility targeting et son garde-fou.",
+      "expectation": "Formule w_t et plafond de levier.",
+      "clues": [
+        "Clustering de volatilité."
+      ],
+      "bullets": [
+        {
+          "text": "w_t = min(w_max, σ_cible / σ̂_{t−1}).",
+          "depth": 0
+        },
+        {
+          "text": "Réduit le risque en crise ; exige un plafond w_max pour éviter un sur-levier en période calme.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc15",
+      "question": "Correction de Lo (2002) sur l'annualisation du Sharpe.",
+      "expectation": "Effet de l'autocorrélation positive sur le Sharpe annuel.",
+      "clues": [
+        "Facteur η(q) vs √q."
+      ],
+      "bullets": [
+        {
+          "text": "η(q) = q / √(q + 2 Σ (q − k) ρ_k).",
+          "depth": 0
+        },
+        {
+          "text": "Si ρ_k > 0 (actifs illiquides/lissés), η(q) < √q : l'annualisation naïve surestime le Sharpe.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m11-fc16",
+      "question": "Distinction Sharpe, Sortino et Calmar.",
+      "expectation": "Dénominateur de risque propre à chaque ratio.",
+      "clues": [
+        "Volatilité totale, baissière, pic-à-creux."
+      ],
+      "bullets": [
+        {
+          "text": "Sharpe : excès de rendement / volatilité totale σ.",
+          "depth": 0
+        },
+        {
+          "text": "Sortino : excès sur MAR / semi-déviation baissière σ₋ ; Calmar : CAGR / MDD.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Un candidat vous présente un backtest actions long-short avec un ratio de Sharpe de 3,2 sur 10 ans. Quels sont les 5 contrôles immédiats que vous effectuez avant d'y croire ?",
+      "expected": [
+        "**Biais d'anticipation (look-ahead)** : vérifier le décalage `shift(1)`, les dates *point-in-time* des données comptables et la causalité stricte des normalisations (moyenne, volatilité, PCA).",
+        "**Biais de survie** : s'assurer que les titres radiés ou faillis figurent dans l'univers historique avec leur rendement terminal.",
+        "**Coûts, borrow fee et capacité** : auditer le turnover réel, le *bid-ask spread*, l'impact racine carrée $\\propto \\sqrt{Q/V}$ et le coût d'emprunt de la jambe *short*.",
+        "**Tests multiples et surapprentissage** : demander le nombre total d'essais tentés, calculer le DSR, vérifier la stabilité autour des hyperparamètres et la performance hors échantillon.",
+        "**Concentration et expositions cachées** : vérifier que le P&L ne vient pas de 3 titres, d'un mois atypique ou d'une exposition cachée au bêta/secteurs."
+      ],
+      "followups": [
+        "Comment estimeriez-vous la capacité maximale de cette stratégie en millions d'euros ?",
+        "Que feriez-vous si le Sharpe hors échantillon tombait de 3,2 à 1,4 ?"
+      ]
+    },
+    {
+      "question": "Pourquoi presque aucun fonds quantitatif n'applique le plein Kelly, alors qu'il est mathématiquement optimal ?",
+      "expected": [
+        "**Erreur d'estimation sur $\\mu$** : le plein Kelly $f^* = (\\mu - r_f)/\\sigma^2$ suppose les paramètres connus sans erreur ; surestimer $\\mu$ d'un facteur 2 fait basculer à $2f^*$ où la croissance géométrique excédentaire s'annule (et devient négative au-delà).",
+        "**Drawdowns extrêmes** : en plein Kelly continu, la probabilité de subir un drawdown de $-50\\,\\%$ avant de doubler le capital est de $50\\,\\%$, ce qui est inacceptable pour les investisseurs.",
+        "**Queues épaisses et sauts** : la formule continue ignore les sauts de marché qui peuvent liquider un portefeuille sur-levierisé.",
+        "**Compromis du demi-Kelly** : à $f = f^*/2$, on conserve $75\\,\\%$ du taux de croissance maximal pour seulement $25\\,\\%$ de la variance (volatilité divisée par 2)."
+      ],
+      "followups": [
+        "Comment s'écrit le critère de Kelly pour un portefeuille multi-actifs corrélés ?",
+        "Quelle est la relation entre le critère de Kelly et le portefeuille tangent de Markowitz ?"
+      ]
+    },
+    {
+      "question": "Comment distinguer en production un drawdown normal d'une disparition structurelle de l'alpha (alpha decay) ?",
+      "expected": [
+        "**Comparer à la distribution du backtest honnête** : situer le drawdown actuel dans la distribution simulée (bootstrap par blocs ou Monte Carlo) plutôt que de réagir à une perte isolée.",
+        "**Suivre l'IC réalisé glissant** : mesurer si le Rank IC du signal avant coûts reste positif ou s'est effondré vers zéro.",
+        "**Décomposer brut vs coûts** : vérifier si l'alpha brut est intact mais absorbé par une hausse du *slippage*, de l'impact ou du *borrow fee* (crowding).",
+        "**Appliquer un kill-switch gradué calibré ex ante** : réduire l'exposition par paliers (ex. $-50\\,\\%$) avant arrêt complet, sans jamais ré-optimiser les paramètres sur les pertes récentes."
+      ],
+      "followups": [
+        "Comment le crowding d'un facteur se manifeste-t-il dans les corrélations cross-sectionnelles ?",
+        "Pourquoi une autocorrélation positive des rendements mensuels peut-elle masquer un risque de drawdown ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "R. C. Grinold et R. N. Kahn",
+      "title": "Active Portfolio Management",
+      "edition": "McGraw-Hill, 2e éd., 1999",
+      "chapter": "ch. 6 (loi fondamentale), ch. 10 (règle d'alpha), ch. 14 (construction)",
+      "note": "Référence fondatrice sur IR = IC √BR et la transformation de signaux en portefeuilles. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "M. López de Prado",
+      "title": "Advances in Financial Machine Learning",
+      "edition": "Wiley, 2018",
+      "chapter": "ch. 7 (Purged K-Fold CV), ch. 11–14 (dangers du backtest et statistiques)",
+      "note": "Discipline complète contre le surapprentissage de backtest et les fuites temporelles. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "D. H. Bailey et M. López de Prado",
+      "title": "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality",
+      "edition": "Journal of Portfolio Management, 40(5), 2014",
+      "chapter": "article complet",
+      "note": "Dérivation du PSR et du DSR pour corriger les tests multiples. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "C. R. Harvey, Y. Liu et H. Zhu",
+      "title": "… and the Cross-Section of Expected Returns",
+      "edition": "Review of Financial Studies, 29(1), 2016",
+      "chapter": "sections 1–4",
+      "note": "Tests multiples dans le zoo des facteurs et seuil recommandé t > 3,0. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "A. W. Lo",
+      "title": "The Statistics of Sharpe Ratios",
+      "edition": "Financial Analysts Journal, 58(4), 2002",
+      "chapter": "sections sur l'autocorrélation",
+      "note": "Variance asymptotique du Sharpe et correction d'annualisation η(q). Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "A. Kakkar, A. Sahni et R. Shanmugamani",
+      "title": "Trading Decoded",
+      "edition": "2020",
+      "chapter": "stratégies systématiques et exécution",
+      "note": "Ouvrage listé dans le projet (non relu directement dans cet environnement cloud)."
+    }
+  ]
+}
