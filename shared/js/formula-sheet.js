@@ -12,7 +12,8 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 const codeOf = mod => mod.shortCode || `M${mod.number}`;
 
 // Une formule composée (« … \\qquad … ») occupe une ligne par partie : elle tient sur téléphone et à l'impression.
-const eqHtml = tex => `<div class="fs-eq">${String(tex).split(/\s*(?:;\s*)?\\qquad(?:\s*;)?(?:\s*\\qquad)*\s*/).filter(Boolean).map(t => renderLatexToHtml(t, true)).join("")}</div>`;
+const splitTex = tex => String(tex).split(/\s*(?:;\s*)?\\qquad(?:\s*;)?(?:\s*\\qquad)*\s*/).filter(Boolean);
+const eqHtml = tex => `<div class="fs-eq">${splitTex(tex).map(t => renderLatexToHtml(t, true)).join("")}</div>`;
 
 // Réduit (jusqu'à 72 %) les formules plus larges que leur fiche ; au-delà, elles défilent.
 function fitEquations(root) {
@@ -56,7 +57,7 @@ export function createFormulaSheet({ modules, platformTitle, onLaunchLinkedQuiz 
     return [
       ex ? block("Exemple chiffré", `
         <div>${highlightFigures(ex.given)}</div>
-        ${ex.calcLatex ? `<div class="fs-scroll">${renderLatexToHtml(ex.calcLatex, false)}</div>` : ""}
+        ${ex.calcLatex ? splitTex(ex.calcLatex).map(t => `<div class="fs-scroll">${renderLatexToHtml(t, false)}</div>`).join("") : ""}
         <div class="fs-result">Résultat : ${highlightFigures(ex.result)}</div>`) : "",
       (fm.assumptions || []).length ? block("Conditions d'usage", `<ul>${fm.assumptions.map(h => `<li>${highlightFigures(h)}</li>`).join("")}</ul>`) : "",
       fm.pitfall ? `<div class="fs-block is-pitfall"><div class="fs-label">Erreur fréquente</div><div>${highlightFigures(fm.pitfall)}</div></div>` : ""
