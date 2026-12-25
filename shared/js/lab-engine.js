@@ -1280,7 +1280,133 @@ function labKupiecBacktest(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest };
+/* ---------- Labo : Sensibilité DCF (WACC, g et valeur terminale) ---------- */
+function labDcfSensitivity(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("dcf-wacc", "WACC (%)", 6.0, 14.0, 0.25, 9.0)}
+        ${slider("dcf-g", "Croissance terminale g (%)", 0.0, 4.5, 0.25, 2.0)}
+        ${slider("dcf-gr", "Croissance FCFF ans 1–5 (%)", 0.0, 15.0, 1.0, 6.0)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="dcf-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> valeur par action selon le WACC · <span class="qt-key" style="background:var(--chart-2)"></span> référence g = 2,0 %</div>
+      </div>
+      <div class="qt-lab-plot" id="dcf-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const fcf0 = 100, netDebt = 300, shares = 50;
+  function dcfVal(wacc, g, gr) {
+    if (wacc <= g) return { ev: Infinity, eq: Infinity, perShare: Infinity, tvShare: 100 };
+    let pvExp = 0, fcf = fcf0;
+    for (let t = 1; t <= 5; t++) {
+      fcf *= (1 + gr);
+      pvExp += fcf / Math.pow(1 + wacc, t);
+    }
+    const tv = (fcf * (1 + g)) / (wacc - g);
+    const pvTv = tv / Math.pow(1 + wacc, 5);
+    const ev = pvExp + pvTv;
+    const eq = Math.max(ev - netDebt, 0);
+    return { ev, eq, perShare: eq / shares, tvShare: (pvTv / ev) * 100 };
+  }
+  function update() {
+    const wacc = get("dcf-wacc") / 100, g = get("dcf-g") / 100, gr = get("dcf-gr") / 100;
+    el.querySelector("#dcf-wacc-out").textContent = `${fr(wacc * 100)} %`;
+    el.querySelector("#dcf-g-out").textContent = `${fr(g * 100)} %`;
+    el.querySelector("#dcf-gr-out").textContent = `${fr(gr * 100, 0)} %`;
+    const cur = dcfVal(wacc, g, gr);
+    const ptsCur = [], ptsRef = [];
+    for (let w = 6.0; w <= 14.001; w += 0.25) {
+      ptsCur.push([w, dcfVal(w / 100, g, gr).perShare]);
+      ptsRef.push([w, dcfVal(w / 100, 0.02, gr).perShare]);
+    }
+    el.querySelector("#dcf-plot").innerHTML = curveSvg({
+      series: [{ pts: ptsCur, color: "var(--chart-1)", width: 2.4 }, { pts: ptsRef, color: "var(--chart-2)", dash: true }],
+      marker: wacc * 100,
+      xLabel: "WACC (%)", yLabel: "valeur par action (€)",
+      title: `Sensibilité DCF (FCFF₀ = 100 M€, g = ${fr(g * 100)} %, croissance 1–5 = ${fr(gr * 100, 0)} %)`
+    });
+    el.querySelector("#dcf-out").innerHTML = `
+      <div>Valeur d'entreprise (EV) : <strong>${fr(cur.ev, 0)} M€</strong> · Fonds propres : <strong>${fr(cur.eq, 0)} M€</strong></div>
+      <div>Valeur par action : <strong>${fr(cur.perShare)} €</strong> · Poids de la valeur terminale : <strong>${fr(cur.tvShare, 1)} %</strong></div>
+      <div class="fp-muted">La valeur terminale représente souvent plus de 70 % de l'EV : un petit écart sur le WACC ou g déplace massivement la valorisation.</div>`;
+  }
+  ["dcf-wacc", "dcf-g", "dcf-gr"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Modèle LBO (levier, multiple de sortie et TRI) ---------- */
+function labLboReturns(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("lbo-lev", "Levier initial Dette / EBITDA (×)", 2.0, 6.0, 0.5, 4.5)}
+        ${slider("lbo-mult", "Multiple de sortie EV / EBITDA (×)", 6.0, 12.0, 0.5, 8.5)}
+        ${slider("lbo-gr", "Croissance annuelle EBITDA (%)", 0.0, 12.0, 1.0, 6.0)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="lbo-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> TRI 5 ans selon multiple de sortie · <span class="qt-key" style="background:var(--chart-2)"></span> objectif indicatif 20 %</div>
+      </div>
+      <div class="qt-lab-plot" id="lbo-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const ebitda0 = 100, entryMult = 8.0, rDebt = 0.06, tax = 0.25, da = 15, capex = 20, dBfr = 5;
+  function lboSim(lev, exitMult, gr) {
+    const ev0 = ebitda0 * entryMult;
+    let debt = ebitda0 * lev, cash = 0;
+    const eq0 = ev0 - debt;
+    let ebitda = ebitda0;
+    for (let t = 1; t <= 5; t++) {
+      ebitda *= (1 + gr);
+      const interest = debt * rDebt;
+      const ebt = ebitda - da - interest;
+      const taxes = Math.max(ebt, 0) * tax;
+      const fcfSweep = (ebitda - da - interest - taxes) + da - capex - dBfr;
+      if (fcfSweep >= debt) {
+        cash += fcfSweep - debt;
+        debt = 0;
+      } else {
+        debt -= fcfSweep;
+      }
+    }
+    const netDebt5 = debt - cash;
+    const ev5 = ebitda * exitMult;
+    const eq5 = Math.max(ev5 - netDebt5, 0);
+    const moic = eq5 / eq0;
+    const irr = moic > 0 ? (Math.pow(moic, 0.2) - 1) * 100 : -100;
+    return { eq0, netDebt5, eq5, moic, irr, ebitda5: ebitda };
+  }
+  function update() {
+    const lev = get("lbo-lev"), exitMult = get("lbo-mult"), gr = get("lbo-gr") / 100;
+    el.querySelector("#lbo-lev-out").textContent = `${fr(lev, 1)}×`;
+    el.querySelector("#lbo-mult-out").textContent = `${fr(exitMult, 1)}×`;
+    el.querySelector("#lbo-gr-out").textContent = `${fr(gr * 100, 0)} %`;
+    const cur = lboSim(lev, exitMult, gr);
+    const pts = [];
+    for (let m = 6.0; m <= 12.001; m += 0.25) {
+      pts.push([m, lboSim(lev, m, gr).irr]);
+    }
+    const ndLabel = cur.netDebt5 >= 0
+      ? `dette nette résiduelle ${fr(cur.netDebt5, 0)} M€`
+      : `trésorerie nette ${fr(-cur.netDebt5, 0)} M€`;
+    el.querySelector("#lbo-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[6.0, 20], [12.0, 20]], color: "var(--chart-2)", dash: true }],
+      marker: exitMult,
+      xLabel: "multiple de sortie EV / EBITDA (×)", yLabel: "TRI fonds propres (%)",
+      title: `TRI d'un LBO 5 ans (entrée 8,0×, levier ${fr(lev, 1)}×, croissance ${fr(gr * 100, 0)} %)`
+    });
+    el.querySelector("#lbo-out").innerHTML = `
+      <div>Fonds propres : entrée <strong>${fr(cur.eq0, 0)} M€</strong> → sortie <strong>${fr(cur.eq5, 0)} M€</strong> (${ndLabel})</div>
+      <div>MoIC : <strong>${fr(cur.moic, 2)}×</strong> · TRI 5 ans : <strong>${fr(cur.irr, 1)} %</strong></div>
+      <div class="fp-muted">Le levier amplifie le TRI lorsque la valeur augmente, mais expose les fonds propres à une forte perte si le multiple se contracte.</div>`;
+  }
+  ["lbo-lev", "lbo-mult", "lbo-gr"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
