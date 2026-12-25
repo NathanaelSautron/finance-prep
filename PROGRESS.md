@@ -25,7 +25,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **controleur-originalite** : premier passage non validé (12 reprises graves, une vingtaine de moyennes). Les 12 graves et la plupart des moyennes ont été réécrites. Second passage : 1 grave et 4 moyennes restantes, corrigées ensuite comme demandé, sans troisième passage. La partie anglaise des fiches n'a pas été comparée en détail.
 - **Écarts assumés avec les fiches** : s² est sans biais, mais pas s ; 2y1y se lit « départ, puis durée » ; sous le modèle lognormal, exp(ln S₀ + (μ − σ²/2)T) est la médiane, pas la moyenne ; Cholesky est une factorisation, pas une copule ; le nombre de covariances croît comme le carré de n.
 - **Technique** : `shared/js/synthesis-engine.js`, `shared/css/synthesis.css` ; champ `group` (chapitre) sur les cartes, calculs, formules et flashcards ; clé `synthRead` ajoutée dans `fp_cfa_v1` sans toucher au reste ; `npm run check` contrôle les données CFA et ouvre chaque page de T2.
-- **Reste sur T2** : QCM originaux, chapitre par chapitre.
+- **QCM originaux de T2** (branche `cfa-quant-qcm`) : chapitre r01 fait, 18 questions (`cfa-t02-r01-o01` à `o18`). `verificateur-cfa` : 18/18 sans voir les réponses, puis 18/18 après corrections d'énoncés. La convention du rendement brut (après frais de transaction, avant frais de gestion) n'a pas été contrôlée dans le texte officiel. Le `qcmSub` de r01 pointe vers ces questions : l'entraînement du chapitre n'utilise plus l'ancienne banque, qui reste dans les séries générales.
+- **Reste sur T2** : QCM originaux de r02 à r11.
 - **Prochaine étape** : finir T2 (choix de l'utilisateur, 25/12/2026), puis un autre topic. Proposition : T7 Fixed Income.
 
 ### État mesuré de la partie CFA (25/12/2026)
@@ -35,7 +36,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | Topic | Poids | Synthèses | Flashcards | Calculs | Formules | QCM | Suspects |
 |---|---|---|---|---|---|---|---|
 | T1 Ethical and Professional Standards | 10–15 % | 3 | 8 | 0 | 0 | 907 | 0 |
-| T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 43 | 998 | 217 |
+| T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 43 | 1016 (dont 18 originaux) | 217 |
 | T3 Economics | 6–9 % | 15 | 6 | 2 | 3 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 28 | 8 | 3 | 4 | 1071 | 31 |
 | T5 Corporate Finance | 6–9 % | 12 | 6 | 2 | 3 | 636 | 30 |
