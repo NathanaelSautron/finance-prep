@@ -234,3 +234,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Cité de mémoire** : seuil HHI de 1 800, révision annuelle des classifications GICS, ICB et TRBC, nom du propriétaire de TRBC (R47) ; détails des stratégies de Porter (R48).
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement. Les réécritures du second passage n'ont pas été recomparées aux notes.
 - **Dernières retouches** (R43, R46 à R49) : non relues par un second vérificateur.
+
+## 9. CFA T7 Fixed Income, synthèses : doutes (25/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée.
+- **Conventions à confirmer** : FCF = CFO − investissements + intérêts nets (R66, et formule `cfa-fm-ficorpcf`, dont l'exemple a été corrigé) ; sigles CFR et CCR (R66) ; portée de la *negative pledge* (R51) ; *sustainability-linked bonds* distinguées des *green bonds* (R51 à R53).
+- **Coquille probable de la source** : convexité d'un flux calculée avec t(t+1)/(1+r)², et non t(t+2) (R62).
+- **Peut-être daté** : une ligne de crédit de moins d'un an demande moins de fonds propres à la banque (R54) ; les règles de Bâle III finalisées seraient plus uniformes.
+- **À confirmer** : accès au marché des émetteurs risqués (R53) ; coupons des CMBS surtout fixes aux États-Unis et variables en Europe (R69).
+- **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement. Les réécritures du second passage n'ont pas été recomparées à toutes les notes.
+- **Dernières retouches** (R54, R56, R57, R59, R60, R63, R66, R68, R69) : non relues par un second vérificateur.

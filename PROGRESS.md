@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 25 décembre 2026, 12 synthèses CFA T6 Equity Investments.
+Dernière mise à jour : 25 décembre 2026, 19 synthèses CFA T7 Fixed Income.
 
 ## Où en est-on
 
@@ -20,8 +20,9 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (formules T5 déjà fusionnées, PR #28) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T4 Financial Statement Analysis | **synthèses refaites**, fusionnées (PR #30) : 13 synthèses (R27 à R38, plus R26b hors programme 2027) ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T6 Equity Investments | **synthèses refaites**, branche `claude/project-thread-7ax0en` (formules T6 déjà fusionnées) : 12 synthèses (R39 à R50), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T1, T7 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T6 Equity Investments | **synthèses refaites**, fusionnées (PR #31) : 12 synthèses (R39 à R50), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T7 Fixed Income | **synthèses refaites**, branche `claude/project-thread-uonc0y` (formules T7 déjà fusionnées) : 19 synthèses (R51 à R69), 12 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T1, T8 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -45,7 +46,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T4 Financial Statement Analysis | 11–14 % | 13 | 8 | 3 | 4 | 1071 | 31 |
 | T5 Corporate Finance | 6–9 % | 7 | 6 | 2 | 3 | 636 | 30 |
 | T6 Equities | 11–14 % | 12 | 8 | 3 | 4 | 1087 | 122 |
-| T7 Fixed Income | 11–14 % | 3 | 8 | 3 | 4 | 1701 | 124 |
+| T7 Fixed Income | 11–14 % | 19 | 8 | 3 | 4 | 1701 | 124 |
 | T8 Derivatives and Risk Management | 6–9 % | 2 | 6 | 3 | 3 | 908 | 290 |
 | T9 Alternative Investments | 6–9 % | 2 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 2 | 8 | 2 | 4 | 547 | 56 |
@@ -61,6 +62,16 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Écarts assumés avec les notes** : Cournot et Stackelberg présentés en quantités (la version en prix est signalée) ; cibles de la Fed et de la Banque du Japon à 2 % ; réserves obligatoires américaines à 0 % depuis mars 2020.
 - **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
 - **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
+
+### T7 Fixed Income (25/12/2026)
+
+- **Fait** : 19 synthèses, une par reading (R51 à R69), à la place des 3 anciennes. Les 8 flashcards et 3 calculs gardent identifiant et contenu ; ils ont reçu un `group`. `formulaChapters` est retiré : les 66 formules se rattachent aux synthèses. QCM non modifiés.
+- **Sources** : notes de l'utilisateur (édition 2027) et ses fiches 2024 pour quelques compléments, hors dépôt, utilisées pour le périmètre seulement. Exemples et chiffres originaux, entités fictives. Aucun écart de fond repéré entre les deux éditions.
+- **verificateur-cfa** : 46 énoncés recalculés sans les réponses ; un exemple faux (R66), remplacé, et un arrondi (R64), corrigé. Trois relectures : 1 grave et 7 moyennes, puis 8 moyennes sur les retouches, puis 1 moyenne ; toutes corrigées. Les toutes dernières corrections n'ont pas été relues par un tiers.
+- **Complétude et originalité** (lecteur-sources) : premier passage, une douzaine de reprises graves, réécrites, et quelques oublis, comblés. Second passage : aucune grave, 12 moyennes, réécrites. Fiches 2024 comparées à part : 2 puces trop proches, réécrites.
+- **Formule corrigée** : l'exemple de `cfa-fm-ficorpcf` (FCF) ajoute maintenant les intérêts nets, comme la définition des notes.
+- **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T7. Les 19 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
+- **Prochaine étape** : relecture par l'utilisateur.
 
 ### T6 Equity Investments (25/12/2026)
 
