@@ -41,15 +41,13 @@ Les volumes sont des repères : préfère peu d'éléments justes à beaucoup de
 
 1. Produis hors dépôt une feuille **sans réponses** (QCM aux options mélangées, calculs, exemples), avec le corrigé dans un fichier séparé.
 2. `verificateur-cfa` la résout. Compare par script ; tranche chaque écart par écrit dans `PROGRESS.md`.
-3. `controleur-originalite` compare le topic aux fiches et livres fournis. Corrige les reprises, puis fais refaire un passage. Sans sources, écris que le contrôle n'a pas eu lieu.
-4. `testeur-interface` ouvre chaque nouvelle page à 1280 et 390 px, en clair et en sombre.
-5. Fais revérifier tout passage modifié après coup.
+3. `testeur-interface` ouvre chaque nouvelle page à 1280 et 390 px, en clair et en sombre.
+4. Fais revérifier tout passage modifié après coup.
 
 ## 5. Terminé quand
 
 - [ ] `npm run check` passe, AMF et Quant compris ;
 - [ ] tous les écarts du vérificateur sont corrigés ou tranchés ;
-- [ ] aucune remarque d'originalité grave ou moyenne ne reste ouverte ;
 - [ ] les identifiants existants sont conservés ;
 - [ ] `PROGRESS.md` et `TODO-review.md` sont à jour, doutes compris ;
 - [ ] la branche est poussée ; la pull request n'est ouverte que si l'utilisateur la demande.

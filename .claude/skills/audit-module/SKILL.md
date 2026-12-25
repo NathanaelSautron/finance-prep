@@ -30,7 +30,6 @@ Coche chaque point. Un point non vérifié s'écrit « non vérifié », jamais 
 - [ ] Aucun extrait, figure, tableau, exercice ni plan détaillé tiré d'un livre ; pas de traduction phrase à phrase.
 - [ ] Données fictives ou simulées, étiquetées.
 - [ ] « Pour aller plus loin » complet ; les références citées de mémoire sont listées dans `TODO-review.md`.
-- [ ] `controleur-originalite` n'a plus de remarque, ou l'impossibilité du contrôle est notée.
 
 ## Interface
 

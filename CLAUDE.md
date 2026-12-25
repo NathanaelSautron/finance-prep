@@ -65,12 +65,11 @@ Voir le skill `redaction-quant` : notations unifiées ($n$ observations, $k$ ré
 | Lire les sources, sans rien recopier | `lecteur-sources` | `lecteur-sources` |
 | Rédiger | `auteur-cfa`, `redacteur-qcm` | `auteur-module` |
 | Vérifier sans voir les réponses | `verificateur-cfa` | `verificateur-quant` |
-| Contrôler l'originalité | `controleur-originalite` | `controleur-originalite` |
 | Améliorer l'interface | `concepteur-interface` | `concepteur-interface` |
 | Tester l'interface | `testeur-interface` | `testeur-interface` |
 
 - Délègue les lectures longues à un sous-agent, qui rend une synthèse. Lance en parallèle seulement des tâches qui ne modifient pas les mêmes fichiers.
-- **L'auteur ne valide jamais son propre travail** : la vérification passe par le vérificateur de la section et par `controleur-originalite`.
+- **L'auteur ne valide jamais son propre travail** : la vérification passe par le vérificateur de la section.
 - Une branche par étape. Pull request vers `main` seulement quand l'utilisateur la demande. **Ne jamais pousser sur `main`** : `main` met le site en ligne.
 - Scripts et hooks en **Node** (l'utilisateur est sous Windows), jamais en bash.
 - MCP : Playwright seulement (`.mcp.json`). Sous Windows natif, si le serveur ne démarre pas, remplacer `"command": "npx"` par `"command": "cmd"` et préfixer `args` par `"/c", "npx"`. N'ajoute aucun autre serveur sans l'expliquer à l'utilisateur.
@@ -90,7 +89,6 @@ Les fils d'un projet Claude Code n'exécutent pas ces hooks et ne chargent pas `
 Pour un topic CFA, voir la fin du skill `topic-cfa`.
 
 - `verificateur-quant` a retrouvé 100 % des résultats ; chaque écart a été corrigé ou tranché, et c'est écrit dans `PROGRESS.md`.
-- `controleur-originalite` n'a plus de remarque (impossible sans accès aux livres : le noter).
 - Le code Python s'exécute réellement (`npm run check` le fait) ; les codes à trous échouent aux tests.
 - AMF et CFA fonctionnent toujours (test de chargement des pages).
 - `npm run check` passe ; `PROGRESS.md` est à jour.

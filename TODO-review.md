@@ -68,6 +68,65 @@ Restent citées **de mémoire**, à confronter à l'original :
   - H. Lütkepohl, *New Introduction to Multiple Time Series Analysis*, Springer, 2005 (ch. 2, 6–8) ;
   - B. E. Hansen, *Econometrics* (version PDF de l'auteur) : numéros de chapitres (14, 15, 16) cités de mémoire, à confronter au PDF.
 
+### 4.8 Module M5 Portefeuille et évaluation des actifs (24/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M5 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - H. Markowitz, « Portfolio Selection », *Journal of Finance*, 7(1), 1952 ;
+  - W. F. Sharpe, « Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk », *Journal of Finance*, 19(3), 1964 ;
+  - E. F. Fama et K. R. French, « Common Risk Factors in the Returns on Stocks and Bonds » (*Journal of Financial Economics*, 33(1), 1993) et « A Five-Factor Asset Pricing Model » (*JFE*, 116(1), 2015) ;
+  - F. Black et R. Litterman, « Global Portfolio Optimization », *Financial Analysts Journal*, 48(5), 1992 (et He et Litterman, 1999) ;
+  - R. C. Grinold et R. N. Kahn, *Active Portfolio Management*, McGraw-Hill, 2e éd., 2000 (ch. 5, 6, 16) ;
+  - O. Ledoit et M. Wolf, « Honey, I Shrunk the Sample Covariance Matrix », *Journal of Portfolio Management*, 30(4), 2004.
+
+### 4.9 Module M6 Taux et obligations (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M6 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - B. Tuckman et A. Serrat, *Fixed Income Securities: Tools for Today's Markets*, Wiley, 3e ou 4e éd., 2012 / 2022 (ch. 1–5 et 7–9) ;
+  - J. C. Hull, *Options, Futures, and Other Derivatives*, Pearson, 10e ou 11e éd., 2018 / 2022 (ch. 4, 7, 24–25, 31) ;
+  - D. Brigo et F. Mercurio, *Interest Rate Models — Theory and Practice*, Springer, 2e éd., 2006 (ch. 1 et 3) ;
+  - O. Vasicek, « An Equilibrium Characterization of the Term Structure », *Journal of Financial Economics*, 5(2), 1977 (et Cox, Ingersoll et Ross, *Econometrica*, 1985) ;
+  - R. C. Merton, « On the Pricing of Corporate Debt: The Risk Structure of Interest Rates », *Journal of Finance*, 29(2), 1974 ;
+  - F. J. Fabozzi, *Fixed Income Mathematics*, McGraw-Hill, 4e ou 5e éd.
+
+### 4.10 Module M7 Dérivés (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M7 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - J. C. Hull, *Options, Futures, and Other Derivatives*, Pearson, 10e ou 11e éd., 2018 / 2022 (ch. 5, 11–15, 19–20, 26) ;
+  - S. E. Shreve, *Stochastic Calculus for Finance I & II*, Springer, 2004 ;
+  - T. Björk, *Arbitrage Theory in Continuous Time*, Oxford University Press, 4e éd., 2019 (ch. 4–10) ;
+  - F. Black et M. Scholes, « The Pricing of Options and Corporate Liabilities », *Journal of Political Economy*, 81(3), 1973 (et R. C. Merton, *Bell Journal*, 1973) ;
+  - J. Gatheral, *The Volatility Surface: A Practitioner's Guide*, Wiley, 2006 (ch. 1–3) ;
+  - E. G. Haug, *The Complete Guide to Option Pricing Formulas*, McGraw-Hill, 2e éd., 2007.
+
+### 4.11 Module M8 Méthodes numériques (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M8 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - P. Glasserman, *Monte Carlo Methods in Financial Engineering*, Springer, 2004 (ch. 1–2, 4–8) ;
+  - D. Tavella et C. Randall, *Pricing Financial Instruments: The Finite Difference Method*, Wiley, 2000 (ch. 2–5) ;
+  - F. A. Longstaff et E. S. Schwartz, « Valuing American Options by Simulation: A Simple Least-Squares Approach », *Review of Financial Studies*, 14(1), 2001 ;
+  - P. Carr et D. B. Madan, « Option Valuation Using the Fast Fourier Transform », *Journal of Computational Finance*, 2(4), 1999 (et Fang et Oosterlee, *SIAM J. Sci. Comput.*, 2008) ;
+  - P. E. Kloeden et E. Platen, *Numerical Solution of Stochastic Differential Equations*, Springer, 1992 (ch. 9–10) ;
+  - R. Cont et P. Tankov, *Financial Modelling with Jump Processes*, Chapman & Hall / CRC, 2004 (ch. 11–13).
+
+### 4.12 Module M9 Gestion des risques (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M9 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - A. J. McNeil, R. Frey et P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and Tools*, Princeton University Press, 2e éd., 2015 (ch. 2, 5, 7) ;
+  - P. Jorion, *Value at Risk: The New Benchmark for Managing Financial Risk*, McGraw-Hill, 3e éd., 2006 ;
+  - P. Artzner, F. Delbaen, J.-M. Eber et D. Heath, « Coherent Measures of Risk », *Mathematical Finance*, 9(3), 1999 ;
+  - P. F. Christoffersen, « Evaluating Interval Forecasts », *International Economic Review*, 39(4), 1998 (et P. H. Kupiec, *Journal of Derivatives*, 1995) ;
+  - J. Gregory, *The xVA Challenge: Counterparty Credit Risk, Funding, Collateral, and Capital*, Wiley, 4e éd., 2020 ;
+  - R. B. Nelsen, *An Introduction to Copulas*, Springer, 2e éd., 2006 (ch. 2, 4, 5).
+
+### 4.13 Module M10 Modélisation financière (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M10 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres (notamment Rees 2018) reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - J. Rosenbaum et J. Pearl, *Investment Banking: Valuation, LBOs, M&A, and IPOs*, Wiley, 3e éd., 2020 ;
+  - T. Koller, M. Goedhart et D. Wessels (McKinsey & Company), *Valuation: Measuring and Managing the Value of Companies*, Wiley, 7e éd., 2020 ;
+  - A. Damodaran, *Investment Valuation: Tools and Techniques for Determining the Value of Any Asset*, Wiley, 3e éd., 2012 ;
+  - M. Rees, *Principles of Financial Modelling: Model Design and Best Practices using Excel and VBA*, Wiley, 2018 ;
+  - S. Benninga, *Financial Modeling*, MIT Press, 4e éd., 2014.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
