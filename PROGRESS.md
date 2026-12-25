@@ -18,7 +18,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 |---|---|
 | T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 113 formules, 9 figures |
 | T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (part de celle des formules T5) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (formules T5 déjà fusionnées, PR #28) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T1, T4, T6 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
