@@ -1,0 +1,1819 @@
+{
+  "id": "m09-risques",
+  "number": 9,
+  "shortCode": "M9",
+  "name": "Gestion des risques",
+  "level": "Avancé",
+  "duration": "10 à 12 h",
+  "prerequisites": [
+    "m02-probas",
+    "m04-series",
+    "m07-derives"
+  ],
+  "tracks": [
+    "gestion-actifs",
+    "derives"
+  ],
+  "status": "publie",
+  "summary": "VaR, Expected Shortfall, backtesting, stress tests, valeurs extrêmes, copules.",
+  "objective": "À la fin du module, tu sais calculer et critiquer la VaR et l'Expected Shortfall, tester un modèle de risque par backtesting (Kupiec, Christoffersen), décomposer le risque par position (VaR marginale et composante), modéliser les krachs par la théorie des valeurs extrêmes (POT / GPD) et les copules (dépendance de queue), concevoir des stress tests (y compris liquidité) et valoriser le risque de contrepartie (CVA).",
+  "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en gestion quantitative des risques ; toutes les données chiffrées et séries sont fictives ou simulées, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
+  "why": {
+    "question": "Pourquoi les modèles de risque échouent-ils précisément le jour où l'on a le plus besoin d'eux ?",
+    "text": "En régime calme, la volatilité est modérée, les corrélations semblent stables et la loi normale décrit assez bien les fluctuations quotidiennes. En crise, tout bascule simultanément : la volatilité explose, les pertes extrêmes sont bien plus fréquentes que ne le prévoit la cloche gaussienne, la liquidité s'évapore et des actifs habituellement diversifiés plongent ensemble.\n\nC'est pourquoi la gestion quantitative des risques ne se résume jamais à une simple VaR gaussienne : elle combine **Expected Shortfall**, **backtesting** rigoureux, **théorie des valeurs extrêmes**, **copules à dépendance de queue**, **stress tests** et suivi du risque de contrepartie.\n\nCe module donne les outils mathématiques et pratiques pour mesurer, décomposer et éprouver les risques extrêmes."
+  },
+  "steps": [
+    {
+      "id": "s1-var-definition",
+      "title": "Value-at-Risk (VaR) : définition, méthodes et horizon",
+      "intuition": "La Value-at-Risk répond à une question simple : « quelle perte maximale ne devrait pas être dépassée sur un horizon donné (ex. 1 jour ou 10 jours) avec une probabilité de confiance élevée (ex. 95 % ou 99 %) ? » C'est un quantile de la distribution des pertes, facile à communiquer mais qui ne dit rien de ce qui se passe au-delà du seuil.",
+      "statement": "En notant $L = -\\Delta V$ la perte sur l'horizon choisi (positive lorsqu'on perd de l'argent) et $F_L$ sa fonction de répartition :\n\n- **Définition** au niveau de confiance $\\alpha \\in ]0, 1[$ :\n$$\\text{VaR}_\\alpha(L) = \\inf\\{x \\in \\mathbb R : F_L(x) \\ge \\alpha\\}$$\n- **Trois approches de calcul** :\n  1. **Paramétrique (variance-covariance)** : si $L \\sim \\mathcal N(\\mu_L, \\sigma_L^2)$, $\\text{VaR}_\\alpha = \\mu_L + z_\\alpha \\sigma_L$ ($z_{95\\,\\%} = 1{,}645$, $z_{97{,}5\\,\\%} = 1{,}960$, $z_{99\\,\\%} = 2{,}326$).\n  2. **Simulation historique** : quantile empirique des pertes reconstituées sur les $T$ derniers jours (aucune hypothèse paramétrique, mais figée sur le passé récent).\n  3. **Simulation de Monte-Carlo** : réévaluation complète (*full revaluation*) sur $N$ scénarios simulés (indispensable pour les portefeuilles fortement non linéaires d'options).\n- **Règle de la racine du temps** : $\\text{VaR}_{\\alpha, h\\text{ jours}} = \\sqrt{h}\\,\\text{VaR}_{\\alpha, 1\\text{ jour}}$ (valable uniquement pour des pertes **i.i.d. gaussiennes** de moyenne nulle).",
+      "assumptions": [
+        "VaR paramétrique gaussienne : linéarité du portefeuille (delta-normale) et normalité des facteurs de risque.",
+        "Règle √h : accroissements indépendants, identiquement distribués, centrés et gaussiens (échoue sous autocorrélation, regroupement de volatilité GARCH ou non-linéarités)."
+      ],
+      "proof": "Si $L \\sim \\mathcal N(\\mu_L, \\sigma_L^2)$, alors $(L - \\mu_L)/\\sigma_L \\sim \\mathcal N(0, 1)$, donc $\\mathbb P(L \\le \\mu_L + z_\\alpha \\sigma_L) = \\Phi(z_\\alpha) = \\alpha$. Sur $h$ jours de pertes i.i.d. centrées $L_1, \\dots, L_h \\sim \\mathcal N(0, \\sigma^2)$, la somme $L^{(h)} = \\sum_{t=1}^h L_t$ suit $\\mathcal N(0, h\\sigma^2)$, d'où $\\text{VaR}_{\\alpha, h} = z_\\alpha \\sqrt{h}\\,\\sigma = \\sqrt{h}\\,\\text{VaR}_{\\alpha, 1}$.",
+      "example": "Portefeuille **fictif** de $V_0 = 10\\text{ M EUR}$, perte journalière gaussienne centrée de volatilité $\\sigma = 1{,}2\\,\\%$ ($120\\,000$ €) :\n- $\\text{VaR}_{95\\,\\%, 1\\text{j}} = 1{,}6449 \\times 120\\,000 = 197\\,382$ €.\n- $\\text{VaR}_{99\\,\\%, 1\\text{j}} = 2{,}3263 \\times 120\\,000 = 279\\,162$ €.\n- Passage à $10$ jours par $\\sqrt{10}$ : $\\text{VaR}_{99\\,\\%, 10\\text{j}} = \\sqrt{10} \\times 279\\,162 = 882\\,787$ €.",
+      "limits": "La VaR ignore totalement l'ampleur des pertes dans les $(1 - \\alpha)$ pires cas : deux portefeuilles ayant la même VaR 99 % peuvent avoir des pertes catastrophiques très différentes au-delà du quantile. Sur un portefeuille d'options (Gamma élevé), la VaR delta-normale doit être remplacée par une approximation delta-gamma ou une réévaluation complète.",
+      "check": {
+        "q": "Sous quelles conditions la règle de passage d'une VaR 1 jour à une VaR h jours par multiplication par √h est-elle exacte ?",
+        "o": [
+          "Toujours, quelle que soit la loi des rendements",
+          "Lorsque les pertes journalières sont i.i.d. gaussiennes de moyenne nulle (et le portefeuille linéaire)",
+          "Uniquement lorsque les rendements sont fortement autocorrélés positivement",
+          "Uniquement pour la simulation historique"
+        ],
+        "a": 1,
+        "e": "La règle √h repose sur l'additivité des variances (indépendance) et la stabilité de la loi normale centrée par addition ; en présence d'autocorrélation positive ou de sauts, elle sous-estime le risque à h jours.",
+        "oe": [
+          "Pour des lois à queues épaisses non gaussiennes ou autocorrélées, le quantile ne varie pas exactement en √h.",
+          "",
+          "Une autocorrélation positive fait croître l'écart-type plus vite que √h.",
+          "La règle √h est une propriété gaussienne i.i.d., pas propre à la simulation historique."
+        ]
+      }
+    },
+    {
+      "id": "s2-expected-shortfall",
+      "title": "Expected Shortfall (CVaR) et mesures cohérentes de risque",
+      "intuition": "La VaR s'arrête au seuil de la falaise sans regarder sa hauteur — pire encore, elle peut parfois augmenter lorsqu'on diversifie deux actifs risqués. L'Expected Shortfall (ou CVaR) mesure la perte **moyenne** au-delà de la VaR et respecte tous les axiomes d'une mesure de risque cohérente.",
+      "statement": "- **Mesure de risque cohérente** (Artzner, Delbaen, Eber et Heath, 1999) : une application $\\rho(L)$ est cohérente si elle vérifie quatre axiomes :\n  1. **Monotonicité** : $L_1 \\le L_2 \\implies \\rho(L_1) \\le \\rho(L_2)$.\n  2. **Invariance par translation** : $\\rho(L - c) = \\rho(L) - c$ (en convention de perte $L$, ajouter du cash $c > 0$ réduit la perte et donc le risque de $c$).\n  3. **Homogénéité positive** : $\\rho(\\lambda L) = \\lambda\\rho(L)$ pour $\\lambda \\ge 0$.\n  4. **Sous-additivité** : $\\rho(L_1 + L_2) \\le \\rho(L_1) + \\rho(L_2)$ (la diversification ne peut jamais augmenter le risque).\n- **Expected Shortfall (ES / CVaR)** au niveau $\\alpha$ :\n$$\\text{ES}_\\alpha(L) = \\frac{1}{1 - \\alpha}\\int_\\alpha^1 \\text{VaR}_u(L)\\,du$$\n  Pour une loi continue, $\\text{ES}_\\alpha(L) = \\mathbb E[L \\mid L \\ge \\text{VaR}_\\alpha(L)]$. Pour $L \\sim \\mathcal N(\\mu_L, \\sigma_L^2)$ :\n$$\\text{ES}_\\alpha(L) = \\mu_L + \\sigma_L\\frac{\\phi(z_\\alpha)}{1 - \\alpha}$$",
+      "assumptions": [
+        "L'intégrabilité E[|L|] < ∞ est requise pour que l'Expected Shortfall soit fini (contrairement à la VaR qui existe toujours).",
+        "L'égalité ES = E[L | L ≥ VaR] vaut pour les distributions continues (pour une loi discrète, la définition intégrale assure la cohérence)."
+      ],
+      "proof": "Pour $L \\sim \\mathcal N(\\mu_L, \\sigma_L^2)$, notons $Z = (L - \\mu_L)/\\sigma_L$. Alors $\\mathbb E[Z \\mid Z \\ge z_\\alpha] = \\frac{1}{1 - \\alpha}\\int_{z_\\alpha}^{+\\infty} z\\,\\frac{1}{\\sqrt{2\\pi}}e^{-z^2/2}\\,dz = \\frac{1}{1 - \\alpha}\\left[-\\frac{1}{\\sqrt{2\\pi}}e^{-z^2/2}\\right]_{z_\\alpha}^{+\\infty} = \\frac{\\phi(z_\\alpha)}{1 - \\alpha}$, d'où $\\text{ES}_\\alpha = \\mu_L + \\sigma_L \\frac{\\phi(z_\\alpha)}{1 - \\alpha}$. Pour montrer que la VaR **viole la sous-additivité**, considérons deux obligations indépendantes faisant chacune défaut avec probabilité $4\\,\\%$ (perte $100$, sinon $0$) : à $\\alpha = 95\\,\\%$, $\\text{VaR}_{95\\,\\%}(L_1) = \\text{VaR}_{95\\,\\%}(L_2) = 0$ (car $\\mathbb P(L_i = 0) = 96\\,\\% \\ge 95\\,\\%$), mais pour le portefeuille $L_1 + L_2$, $\\mathbb P(L_1 + L_2 = 0) = 0{,}96^2 = 92{,}16\\,\\% < 95\\,\\%$, donc $\\text{VaR}_{95\\,\\%}(L_1 + L_2) = 100 > 0 + 0$.",
+      "example": "- **Portefeuille gaussien** ($V_0 = 10\\text{ M EUR}$, $\\sigma = 120\\,000$ €) : à $\\alpha = 97{,}5\\,\\%$, $\\text{ES}_{97{,}5\\,\\%} = 2{,}3378 \\times 120\\,000 = 280\\,536$ € (très proche de la $\\text{VaR}_{99\\,\\%} = 279\\,162$ €) ; à $\\alpha = 99\\,\\%$, $\\text{ES}_{99\\,\\%} = 2{,}6652 \\times 120\\,000 = 319\\,826$ €.\n- **Contre-exemple crédit** ($p = 4\\,\\%$, perte $100$) : $\\text{ES}_{95\\,\\%}(L_1) = 80$, et $\\text{ES}_{95\\,\\%}(L_1 + L_2) = (0{,}0016 \\times 200 + 0{,}0484 \\times 100)/0{,}05 = 103{,}20 \\le 80 + 80 = 160$ (sous-additivité respectée).",
+      "limits": "L'Expected Shortfall est plus difficile à estimer avec précision dans les queues extrêmes (très sensible aux quelques pires observations) et n'est pas **élicitable** seul (il ne minimise pas une fonction de perte propre univariée), bien que le couple $(\\text{VaR}_\\alpha, \\text{ES}_\\alpha)$ soit conjointement élicitable (Fissler-Ziegel).",
+      "check": {
+        "q": "Quel axiome de cohérence (Artzner et al., 1999) la Value-at-Risk peut-elle violer, notamment sur des portefeuilles de crédit ou d'options ?",
+        "o": [
+          "La monotonicité",
+          "L'invariance par translation",
+          "L'homogénéité positive",
+          "La sous-additivité (elle peut pénaliser la diversification)"
+        ],
+        "a": 3,
+        "e": "La VaR vérifie monotonicité, invariance par translation et homogénéité positive, mais peut violer la sous-additivité sur des pertes asymétriques ou discrètes (ex. deux obligations avec p = 4 % à α = 95 %).",
+        "oe": [
+          "La VaR est bien monotone : si L₁ ≤ L₂ partout, alors VaR(L₁) ≤ VaR(L₂).",
+          "Ajouter une constante c décale tous les quantiles exactement de c.",
+          "Multiplier une perte par λ > 0 multiplie le quantile exactement par λ.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s3-backtesting",
+      "title": "Backtesting de la VaR : Kupiec et Christoffersen",
+      "intuition": "Un modèle de VaR à 99 % doit être dépassé environ 1 % des jours (2,5 fois par an sur 250 jours) — ni beaucoup plus souvent (sous-estimation du risque), ni en rafales consécutives pendant une crise. Le backtesting vérifie formellement ces deux propriétés sur les réalisations passées.",
+      "statement": "Soit $I_t = \\mathbf 1_{\\{L_t > \\text{VaR}_{\\alpha, t}\\}}$ l'indicateur d'exception sur $T$ jours, $x = \\sum_{t=1}^T I_t$, $p = 1 - \\alpha$ et $\\hat p = x/T$ :\n\n- **Test de couverture inconditionnelle de Kupiec (1995)** ($H_0 : \\mathbb P(I_t = 1) = p$) :\n$$LR_{\\text{uc}} = -2\\ln\\frac{(1 - p)^{T - x} p^x}{(1 - \\hat p)^{T - x} \\hat p^x} \\xrightarrow{d} \\chi^2_1 \\quad (\\text{seuil } 5\\,\\% : 3{,}84)$$\n- **Test d'indépendance de Christoffersen (1998)** : compte les transitions $(n_{00}, n_{01}, n_{10}, n_{11})$ entre jours consécutifs, avec $\\hat\\pi_0 = \\frac{n_{01}}{n_{00}+n_{01}}$, $\\hat\\pi_1 = \\frac{n_{11}}{n_{10}+n_{11}}$ et $\\hat\\pi = \\frac{n_{01}+n_{11}}{T - 1}$ :\n$$LR_{\\text{ind}} = -2\\ln\\frac{(1-\\hat\\pi)^{n_{00}+n_{10}}\\hat\\pi^{n_{01}+n_{11}}}{(1-\\hat\\pi_0)^{n_{00}}\\hat\\pi_0^{n_{01}}(1-\\hat\\pi_1)^{n_{10}}\\hat\\pi_1^{n_{11}}} \\xrightarrow{d} \\chi^2_1$$\n- **Test de couverture conditionnelle** : $LR_{\\text{cc}} = LR_{\\text{uc}} + LR_{\\text{ind}} \\xrightarrow{d} \\chi^2_2$ (seuil $5\\,\\%$ : $5{,}99$).",
+      "assumptions": [
+        "Sous H₀ (modèle bien spécifié), les exceptions I_t sont i.i.d. Bernoulli(p).",
+        "Validité asymptotique des lois χ²₁ et χ²₂ (à T = 250 et p = 1 %, le nombre attendu d'exceptions est faible : 2,5, ce qui limite la puissance des tests)."
+      ],
+      "proof": "Sous $H_0$, la vraisemblance de $(I_1, \\dots, I_T)$ vaut $L_0 = (1-p)^{T-x}p^x$ ; sous l'alternative libre, le maximum de vraisemblance est atteint en $\\hat p = x/T$, donnant $L_1 = (1-\\hat p)^{T-x}\\hat p^x$. Par le théorème de Wilks, $-2\\ln(L_0/L_1) \\xrightarrow{d} \\chi^2_1$. Pour l'indépendance, $H_0$ impose $\\pi_0 = \\pi_1 = \\pi$ (1 paramètre) contre une chaîne de Markov à 2 états ($\\pi_0, \\pi_1$, 2 paramètres), d'où $\\chi^2_1$ ; les deux rapports de vraisemblance s'additionnent pour tester conjointement $H_0 : \\pi_0 = \\pi_1 = p$ ($\\chi^2_2$).",
+      "example": "Backtest **fictif** d'une VaR $99\\,\\%$ sur $T = 250$ jours ($p = 1\\,\\%$, attendu $2{,}5$ exceptions) :\n- Avec $x = 5$ exceptions ($\\hat p = 2{,}0\\,\\%$), $LR_{\\text{uc}} = 1{,}96$ ($p = 0{,}16$, non rejeté) ; avec $x = 7$ exceptions ($2{,}8\\,\\%$), $LR_{\\text{uc}} = 5{,}50$ ($p = 0{,}019$, rejeté à $5\\,\\%$) ; avec $x = 10$ exceptions ($4{,}0\\,\\%$), $LR_{\\text{uc}} = 12{,}96$ ($p = 0{,}0003$).\n- Si parmi $x = 7$ exceptions, $4$ surviennent consécutivement (soit $3$ transitions consécutives $1 \\to 1$ : $n_{00}=238, n_{01}=4, n_{10}=4, n_{11}=3$), alors $\\hat\\pi_1 = 42{,}9\\,\\%$ vs $\\hat\\pi_0 = 1{,}65\\,\\%$, $LR_{\\text{ind}} = 13{,}49$ ($p = 0{,}0002$) et $LR_{\\text{cc}} = 18{,}98$ ($p = 0{,}0001$).",
+      "limits": "À $\\alpha = 99\\,\\%$ sur $1$ an ($T = 250$), le test de Kupiec a une **faible puissance statistique** : un modèle qui sous-estime la volatilité de $20\\,\\%$ peut passer sans être rejeté. De plus, Christoffersen ne teste que la dépendance d'ordre 1 (jour suivant), pas les regroupements espacés de quelques jours.",
+      "check": {
+        "q": "Un modèle de VaR 99 % affiche exactement 3 exceptions sur 250 jours (Kupiec accepté), mais ces 3 exceptions surviennent 3 jours de suite lors d'un krach. Quel test permet de détecter cette défaillance ?",
+        "o": [
+          "Le test de Kupiec seul",
+          "Le test d'indépendance de Christoffersen (LR_ind), qui détecte le regroupement des exceptions",
+          "La règle de la racine du temps √h",
+          "La parité call-put"
+        ],
+        "a": 1,
+        "e": "Kupiec ne regarde que le nombre total x d'exceptions ; le test d'indépendance de Christoffersen (via la matrice de transitions n_00, n_01, n_10, n_11) détecte que la probabilité d'exception après une exception (π₁) dépasse fortement π₀.",
+        "oe": [
+          "Kupiec est totalement invariant à l'ordre chronologique des exceptions.",
+          "",
+          "La règle √h sert à changer d'horizon, pas à backtester l'indépendance.",
+          "Sans rapport avec le backtesting de la VaR."
+        ]
+      }
+    },
+    {
+      "id": "s4-risque-marginal-composant",
+      "title": "Décomposition du risque : VaR marginale, incrémentale et composante",
+      "intuition": "Connaître la VaR totale d'un portefeuille ne dit pas quelle position en est responsable. Une action volatile mais négativement corrélée au reste du portefeuille peut en réalité *réduire* la VaR globale. La décomposition d'Euler attribue exactement chaque euro de VaR à chaque ligne.",
+      "statement": "Pour un portefeuille de positions en euros $W = (W_1, \\dots, W_N)^\\top$ et matrice de covariance $\\Sigma$ (pertes gaussiennes centrées, $\\sigma_p = \\sqrt{W^\\top \\Sigma W}$, $\\text{VaR}_p = z_\\alpha \\sigma_p$) :\n\n- **VaR marginale** (dérivée par rapport à $W_i$, sensibilité pour $+1$ € investi sur $i$) :\n$$\\text{MVaR}_i = \\frac{\\partial \\text{VaR}_p}{\\partial W_i} = z_\\alpha \\frac{(\\Sigma W)_i}{\\sigma_p} = \\frac{\\text{VaR}_p}{V_p}\\,\\beta_i$$\n  où $\\beta_i = \\frac{\\text{Cov}(R_i, R_p)}{\\sigma_{R_p}^2}$ est le bêta de l'actif $i$ par rapport au portefeuille.\n- **VaR composante** (contribution additive de la position $i$) :\n$$\\text{CVaR}_i = W_i\\,\\text{MVaR}_i, \\qquad \\sum_{i=1}^N \\text{CVaR}_i = \\text{VaR}_p$$\n- **VaR incrémentale** : variation exacte $\\text{VaR}(W) - \\text{VaR}(W_{-i})$ lorsqu'on retire (ou ajoute) une position **entière** (diffère de $\\text{CVaR}_i$ pour les grosses positions).",
+      "assumptions": [
+        "Homogénéité de degré 1 de la mesure de risque (vérifiée pour la VaR gaussienne et pour l'Expected Shortfall en général).",
+        "Attention terminologique : ici CVaR_i désigne la « Component VaR » (contribution de la ligne i), à ne pas confondre avec la Conditional VaR (= Expected Shortfall)."
+      ],
+      "proof": "La fonction $f(W) = z_\\alpha \\sqrt{W^\\top \\Sigma W}$ est positivement homogène de degré $1$ : $f(\\lambda W) = \\lambda f(W)$ pour tout $\\lambda > 0$. Par le théorème d'Euler sur les fonctions homogènes, $\\sum_{i=1}^N W_i \\frac{\\partial f}{\\partial W_i} = f(W)$, soit exactement $\\sum_{i=1}^N W_i\\,\\text{MVaR}_i = \\text{VaR}_p$. Le même théorème s'applique à l'Expected Shortfall, où $\\frac{\\partial \\text{ES}_\\alpha}{\\partial W_i} = \\mathbb E[l_i \\mid L_p \\ge \\text{VaR}_\\alpha(L_p)]$ (espérance de perte par euro investi sur la ligne $i$ lors des pires scénarios du portefeuille).",
+      "example": "Portefeuille **fictif** à deux positions : $W_1 = 6\\text{ M EUR}$ ($\\sigma_1 = 1{,}0\\,\\%$/j), $W_2 = 4\\text{ M EUR}$ ($\\sigma_2 = 2{,}0\\,\\%$/j), corrélation $\\rho = 0{,}50$, $\\alpha = 99\\,\\%$ ($z = 2{,}3263$) :\n- $\\sigma_p = 121\\,655$ €, $\\text{VaR}_p = 283\\,012$ €.\n- $\\text{MVaR}_1 = 1{,}912\\,\\%$, $\\text{MVaR}_2 = 4{,}207\\,\\%$.\n- VaR composantes : $\\text{CVaR}_1 = 114\\,735$ € ($40{,}5\\,\\%$) et $\\text{CVaR}_2 = 168\\,278$ € ($59{,}5\\,\\%$), somme $= 283\\,012$ € exacte. Bien que la ligne $2$ ne pèse que $40\\,\\%$ du capital, elle porte près de $60\\,\\%$ du risque.",
+      "limits": "La VaR composante est une approximation linéaire locale : si l'on supprime totalement une grosse position, la VaR réelle du portefeuille varie selon la **VaR incrémentale** (qui tient compte de la réorganisation de la diversification), et non exactement de $\\text{CVaR}_i$.",
+      "check": {
+        "q": "Un actif a un bêta négatif (β_i < 0) par rapport au portefeuille total. Quel est le signe de sa VaR marginale (MVaR_i) dans le cadre gaussien centré ?",
+        "o": [
+          "Strictement positif",
+          "Nul",
+          "Strictement négatif : augmenter légèrement cette position réduit la VaR totale du portefeuille",
+          "Indéterminé sans connaître son rendement espéré"
+        ],
+        "a": 2,
+        "e": "Comme MVaR_i = (VaR_p / V_p) × β_i, un bêta négatif implique MVaR_i < 0 : cet actif joue un rôle de couverture et réduit la VaR globale lorsqu'on l'ajoute en petite quantité.",
+        "oe": [
+          "MVaR_i a exactement le signe de β_i (donc négatif ici).",
+          "MVaR_i n'est nul que si β_i = 0.",
+          "",
+          "Dans le cadre centré, MVaR_i dépend uniquement de la covariance avec le portefeuille, pas du rendement espéré."
+        ]
+      }
+    },
+    {
+      "id": "s5-valeurs-extremes",
+      "title": "Théorie des valeurs extrêmes (EVT) : GEV et POT / GPD",
+      "intuition": "Pour estimer une perte qui n'arrive qu'une fois tous les 200 jours, ajuster une loi sur l'ensemble des données (95 % de jours calmes) écrase l'information utile des krachs. La théorie des valeurs extrêmes (EVT) se concentre uniquement sur la queue de distribution grâce à des théorèmes limites universels, analogues au TCL mais pour les extrêmes.",
+      "statement": "Deux approches fondent l'EVT :\n\n1. **Maxima par blocs (Fisher-Tippett-Gnedenko)** : le maximum normalisé d'un grand bloc converge vers la loi **GEV** (paramètre de queue $\\xi$ : $\\xi = 0$ Gumbel, $\\xi > 0$ **Fréchet** à queues lourdes financières, $\\xi < 0$ Weibull à support borné).\n2. **Dépassements de seuil (*Peaks Over Threshold*, POT — Pickands-Balkema-de Haan)** : au-dessus d'un seuil élevé $u$, les excès $Y = L - u \\mid L > u$ convergent vers la **loi de Pareto généralisée (GPD)** de paramètres $(\\xi, \\beta > 0)$ :\n$$G_{\\xi, \\beta}(y) = 1 - \\left(1 + \\xi\\frac{y}{\\beta}\\right)^{-1/\\xi} \\quad (\\xi \\neq 0)$$\nEn notant $N_u / N$ la fraction d'observations dépassant $u$ (pour $\\alpha > 1 - N_u/N$ et $\\xi < 1$) :\n$$\\text{VaR}_\\alpha^{\\text{POT}} = u + \\frac{\\beta}{\\xi}\\left[\\left(\\frac{1 - \\alpha}{N_u/N}\\right)^{-\\xi} - 1\\right], \\qquad \\text{ES}_\\alpha^{\\text{POT}} = \\frac{\\text{VaR}_\\alpha^{\\text{POT}} + \\beta - \\xi u}{1 - \\xi}$$",
+      "assumptions": [
+        "Seuil u suffisamment élevé pour que l'approximation asymptotique GPD soit valide, mais assez bas pour garder suffisamment d'excès N_u (compromis biais-variance).",
+        "ξ < 1 pour que l'espérance de la queue (et donc l'Expected Shortfall) soit finie ; ξ ≠ 0 dans les formules ci-dessus (pour ξ → 0, limite exponentielle)."
+      ],
+      "proof": "Sous l'approximation POT, $\\mathbb P(L > x) = \\mathbb P(L > u)\\,\\mathbb P(L - u > x - u \\mid L > u) \\approx \\frac{N_u}{N}\\left(1 + \\xi\\frac{x - u}{\\beta}\\right)^{-1/\\xi}$. En posant $\\mathbb P(L > \\text{VaR}_\\alpha) = 1 - \\alpha$ et en inversant par rapport à $x$, on obtient directement $\\text{VaR}_\\alpha^{\\text{POT}}$. Par la propriété de stabilité de la GPD au-dessus d'un seuil plus élevé $v = \\text{VaR}_\\alpha > u$, les excès $L - v \\mid L > v$ suivent encore une GPD de même indice $\\xi$ et d'échelle $\\beta + \\xi(v - u)$, dont la moyenne vaut $\\frac{\\beta + \\xi(v - u)}{1 - \\xi}$ (pour $\\xi < 1$) ; ajouter $v$ donne exactement $\\text{ES}_\\alpha^{\\text{POT}}$.",
+      "example": "Paramètres POT **fictifs** : seuil $u = 2{,}5\\,\\%$ dépassé par $N_u/N = 5\\,\\%$ des jours, $\\xi = 0{,}25$ (queue Fréchet), $\\beta = 0{,}80\\,\\%$ :\n- À $\\alpha = 99{,}5\\,\\%$ (ratio $(1 - \\alpha)/(N_u/N) = 0{,}10$) :\n$$\\text{VaR}_{99{,}5\\,\\%}^{\\text{POT}} = 2{,}5\\,\\% + \\frac{0{,}80\\,\\%}{0{,}25}(10^{0{,}25} - 1) = 4{,}99\\,\\%, \\qquad \\text{ES}_{99{,}5\\,\\%}^{\\text{POT}} = \\frac{4{,}99 + 0{,}80 - 0{,}25(2{,}5)}{0{,}75} = 6{,}89\\,\\%$$",
+      "limits": "Le choix du seuil $u$ (souvent guidé par le *mean excess plot* ou le diagramme de Hill) est délicat : trop bas, la GPD est biaisée ; trop haut, l'estimation de $\\xi$ a une variance énorme. L'EVT univariée suppose aussi des observations stationnaires : en pratique, on l'applique aux **résidus standardisés d'un GARCH** (EVT conditionnelle de McNeil-Frey).",
+      "check": {
+        "q": "Dans la méthode POT (loi de Pareto généralisée GPD), quelle condition sur le paramètre de forme ξ est indispensable pour que l'Expected Shortfall soit fini ?",
+        "o": [
+          "ξ = 0 uniquement",
+          "ξ < 1 (sinon l'espérance de la queue est infinie)",
+          "ξ > 1",
+          "ξ < 0"
+        ],
+        "a": 1,
+        "e": "La moyenne d'une GPD vaut β / (1 − ξ) et n'est finie que pour ξ < 1 (pour les rendements financiers, on observe typiquement ξ ∈ [0,1 ; 0,4]).",
+        "oe": [
+          "ξ = 0 est le cas exponentiel (queues légères) ; l'ES est aussi fini pour 0 < ξ < 1.",
+          "",
+          "Pour ξ ≥ 1, la queue est trop épaisse et l'espérance (donc l'ES) diverge vers +∞.",
+          "ξ < 0 correspond à un support borné (Weibull), cas trop restrictif en finance."
+        ]
+      }
+    },
+    {
+      "id": "s6-copules-dependance",
+      "title": "Copules, dépendance de queue et contagion en crise",
+      "intuition": "Deux actifs peuvent avoir exactement les mêmes lois marginales et exactement la même corrélation de Pearson, tout en se comportant très différemment en krach : l'un s'effondre en même temps que l'autre (contagion), l'autre non. Les **copules** isolent purement cette structure de dépendance — et révèlent le talon d'Achille de la copule gaussienne.",
+      "statement": "- **Théorème de Sklar (1959)** : toute fonction de répartition jointe $F(x_1, \\dots, x_d)$ s'écrit à l'aide de ses marginales $F_i$ et d'une **copule** $C : [0, 1]^d \\to [0, 1]$ :\n$$F(x_1, \\dots, x_d) = C\\big(F_1(x_1), \\dots, F_d(x_d)\\big)$$\n  ($C$ est unique lorsque les marginales sont continues).\n- **Mesures de concordance** (invariantes par transformation strictement croissante) : **$\\tau$ de Kendall** et **$\\rho_S$ de Spearman**, contrairement à la corrélation de Pearson qui ne mesure que la dépendance linéaire.\n- **Coefficients de dépendance de queue** (probabilité limite d'un événement extrême conjoint) :\n$$\\lambda_L = \\lim_{u \\to 0^+} \\mathbb P(U_2 \\le u \\mid U_1 \\le u), \\qquad \\lambda_U = \\lim_{u \\to 1^-} \\mathbb P(U_2 > u \\mid U_1 > u)$$\n- **Copules usuelles** :\n  - **Gaussienne** ($|\\rho| < 1$) : $\\lambda_L = \\lambda_U = 0$ (**indépendance asymptotique des extrêmes**).\n  - **Student** ($\\nu$ ddl, $\\rho$) : $\\lambda_L = \\lambda_U = 2\\,t_{\\nu+1}\\!\\left(-\\sqrt{\\frac{(\\nu+1)(1-\\rho)}{1+\\rho}}\\right) > 0$.\n  - **Clayton** ($\\theta > 0$) : $\\lambda_L = 2^{-1/\\theta} > 0$, $\\lambda_U = 0$ (dépendance asymétrique dans les krachs).",
+      "assumptions": [
+        "Marginales continues pour l'unicité de la copule dans le théorème de Sklar.",
+        "Pour la copule gaussienne, λ_L = λ_U = 0 pour tout ρ ∈ ]−1, 1[ (même ρ = 0,90 !)."
+      ],
+      "proof": "Par changement de variable $U_i = F_i(X_i) \\sim \\mathcal U([0, 1])$ (pour $F_i$ continue), la loi jointe de $(U_1, \\dots, U_d)$ est précisément $C(u_1, \\dots, u_d) = \\mathbb P(U_1 \\le u_1, \\dots, U_d \\le u_d)$, ce qui sépare complètement les marginales de la dépendance. Pour la dépendance de queue inférieure, $\\mathbb P(U_2 \\le u \\mid U_1 \\le u) = C(u, u)/u$, dont la limite en $0^+$ (par règle de l'Hôpital) donne $\\lambda_L = 0$ pour la copule gaussienne ($\\rho < 1$) mais $\\lambda_L > 0$ pour la Student (à cause du facteur de choc de variance commun $W \\sim \\chi^2_\\nu$ qui frappe simultanément tous les actifs).",
+      "example": "À corrélation identique $\\rho = 0{,}60$ :\n- Copule **gaussienne** : $\\lambda_L = 0\\,\\%$.\n- Copule de **Student** ($\\nu = 4$) : $\\lambda_L = 31{,}44\\,\\%$ (et encore $12{,}55\\,\\%$ à $\\nu = 10$).\n- Copule de **Clayton** ($\\theta = 2$) : $\\lambda_L = 2^{-1/2} = 70{,}71\\,\\%$, $\\lambda_U = 0\\,\\%$.\nEn simulation (`py3`, marginales identiques $\\mathcal N(0, 1)$, $\\rho = 0{,}60$), la probabilité que les deux actifs dépassent simultanément leur quantile $99\\,\\%$ est plus de $2\\times$ plus élevée sous Student ($\\nu = 4$) que sous gaussienne.",
+      "limits": "La copule gaussienne à un facteur (très utilisée avant 2008 pour les tranches de CDO) sous-estimait drastiquement la probabilité de défauts simultanés en crise. Les copules archimédiennes simples (Clayton, Gumbel) s'étendent mal en grande dimension ($d > 3$) : on recourt alors aux copules de Student ou aux **vine copulas**.",
+      "check": {
+        "q": "Quelle est la valeur du coefficient de dépendance de queue inférieure λ_L d'une copule gaussienne de corrélation ρ = 0,80 ?",
+        "o": [
+          "0,80",
+          "0,40",
+          "0 (indépendance asymptotique des extrêmes pour tout ρ < 1)",
+          "1"
+        ],
+        "a": 2,
+        "e": "Propriété fondamentale de la copule gaussienne : pour tout ρ < 1 (même très élevé), λ_L = λ_U = 0, ce qui conduit à sous-estimer la contagion en krach extrême.",
+        "oe": [
+          "La corrélation de Pearson ρ ne mesure pas la dépendance de queue.",
+          "λ_L n'est pas égale à ρ/2.",
+          "",
+          "λ_L = 1 ne se produit que pour la comonotonicité parfaite (ρ = 1)."
+        ]
+      }
+    },
+    {
+      "id": "s7-stress-tests-liquidite",
+      "title": "Stress tests, scénarios inversés et risque de liquidité",
+      "intuition": "Tout modèle statistique extrapole le passé ; il reste aveugle aux chocs inédits ou aux ruptures de régime. Les stress tests posent directement la question « que perdons-nous si tel scénario extrême se réalise ? » — en intégrant le fait qu'en crise, vendre vite coûte cher (risque de liquidité).",
+      "statement": "- **Trois familles de stress tests** :\n  1. **Historiques** : rejouer les chocs d'épisodes passés (krach 2008, choc Covid mars 2020, remontée rapide des taux 2022) sur le portefeuille actuel.\n  2. **Hypothétiques** : chocs macroéconomiques ou de marché construits sur mesure (ex. actions $-30\\,\\%$, spreads $+300$ pb, taux $+200$ pb).\n  3. **Stress tests inversés (*reverse stress testing*)** : partir d'un seuil de perte critique (ex. insolvabilité ou perte de $20\\,\\%$ des fonds propres) et rechercher les combinaisons de chocs plausibles qui y mènent.\n- **Risque de liquidité** :\n  - **Liquidité de marché** : coût de liquidation d'une position (fourchette *bid-ask* qui s'élargit en crise et impact de marché). La **VaR ajustée de la liquidité (LVaR)** pour un spread relatif $s$ de moyenne $\\bar s$ et volatilité $\\sigma_s$ s'écrit :\n$$\\text{LVaR}_\\alpha = \\text{VaR}_\\alpha + \\frac{1}{2}\\,V_0\\,(\\bar s + z_\\alpha \\sigma_s)$$\n  - **Liquidité de financement** : incapacité à renouveler les financements ou à honorer les appels de marge, pouvant déclencher une spirale de ventes forcées (*fire sales*).",
+      "assumptions": [
+        "Formule LVaR exogène : position petite devant le volume quotidien (pas d'impact de marché endogène) et normalité du spread s.",
+        "Stress tests : n'attribuent pas directement de probabilité aux scénarios (complémentaires à VaR/ES)."
+      ],
+      "proof": "Liquider une position de valeur $V_0$ au prix *bid* plutôt qu'au prix *mid* coûte un demi-spread $\\frac{1}{2} V_0 s$. Si le spread relatif $s$ est aléatoire de moyenne $\\bar s$ et d'écart-type $\\sigma_s$, son quantile au niveau $\\alpha$ vaut $\\bar s + z_\\alpha \\sigma_s$, d'où un coût de liquidation stressé $\\text{LC}_\\alpha = \\frac{1}{2} V_0 (\\bar s + z_\\alpha \\sigma_s)$ qui s'ajoute de manière conservatrice à la VaR de marché (hypothèse implicite de corrélation maximale entre choc de prix et élargissement du spread).",
+      "example": "Position **fictive** de $V_0 = 10\\text{ M EUR}$, $\\text{VaR}_{99\\,\\%} = 279\\,162$ € (étape 1), spread *bid-ask* relatif moyen $\\bar s = 0{,}40\\,\\%$ et volatilité $\\sigma_s = 0{,}20\\,\\%$ :\n- Coût de liquidité à $99\\,\\%$ : $\\text{LC}_{99\\,\\%} = \\frac{1}{2}(10\\,000\\,000)(0{,}004 + 2{,}3263 \\times 0{,}002) = 43\\,263$ €.\n- $\\text{LVaR}_{99\\,\\%} = 279\\,162 + 43\\,263 = 322\\,425$ € (surcoût de $+15{,}5\\,\\%$ sur la VaR seule).",
+      "limits": "La formule LVaR ci-dessus suppose une liquidation instantanée sans impact de prix endogène : pour une grosse position représentant plusieurs jours de volume moyen, il faut étaler la liquidation sur plusieurs jours (modèle d'Almgren-Chriss). Les stress tests historiques peuvent aussi donner un faux sentiment de sécurité face à une crise de nature nouvelle.",
+      "check": {
+        "q": "En quoi consiste un stress test inversé (reverse stress test) ?",
+        "o": [
+          "Tester uniquement des scénarios favorables de hausse des marchés",
+          "Partir d'un résultat critique (ex. perte menaçant la survie du fonds) et identifier les scénarios de marché plausibles capables de le provoquer",
+          "Diviser la VaR par √h pour revenir à un horizon d'un jour",
+          "Calculer la VaR sans tenir compte des corrélations"
+        ],
+        "a": 1,
+        "e": "Contrairement au stress test classique (scénario → perte), le reverse stress test part de la perte fatale pour découvrir les vulnérabilités cachées et les combinaisons de risques qui pourraient y conduire.",
+        "oe": [
+          "Il vise au contraire les scénarios de rupture les plus dangereux.",
+          "",
+          "Rien à voir avec la règle de la racine du temps.",
+          "Les ruptures de corrélation sont précisément au cœur des scénarios identifiés."
+        ]
+      }
+    },
+    {
+      "id": "s8-risque-contrepartie-cva",
+      "title": "Risque de contrepartie (CVA) et risque de modèle",
+      "intuition": "Sur un produit dérivé de gré à gré (swap, forward, option), vous n'avez pas seulement un risque de marché : si votre contrepartie fait faillite le jour où le contrat vous est favorable ($V_t > 0$), vous perdez votre gain latent. La CVA est le prix de marché de ce risque de contrepartie.",
+      "statement": "- **Exposition de crédit** d'un portefeuille de dérivés de valeur de marché $V_t$ :\n  - Exposition positive : $E_t = \\max(V_t, 0)$ (si $V_t < 0$, vous devez de l'argent et ne perdez rien au défaut de la contrepartie).\n  - **Exposition attendue (*Expected Exposure*)** : $\\text{EE}(t) = \\mathbb E^{\\mathbb Q}[\\max(V_t, 0)]$.\n  - **Exposition future potentielle (*PFE*)** : quantile de $E_t$ au niveau $\\alpha$ (ex. $95\\,\\%$ ou $99\\,\\%$, analogue à une VaR de contrepartie).\n- **CVA (*Credit Valuation Adjustment*) unilatérale** (sous indépendance entre exposition $V_t$ et défaut de la contrepartie, taux de recouvrement $R$, courbe de survie $Q(t)$) :\n$$\\text{CVA} \\approx (1 - R)\\sum_{i=1}^M P(0, t_i)\\,\\text{EE}(t_i)\\,\\big(Q(t_{i-1}) - Q(t_i)\\big)$$\n- **Atténuation** : accords de compensation (**netting**, $\\max(\\sum V_k, 0) \\le \\sum \\max(V_k, 0)$), appels de marge / collatéral (**CSA**) et compensation centrale (**CCP**).",
+      "assumptions": [
+        "Indépendance entre l'exposition V_t et le défaut de la contrepartie (si corrélation positive, il y a wrong-way risk et la CVA réelle est beaucoup plus élevée).",
+        "Discrétisation sur M dates t_1, …, t_M avec EE(t_i) calculée sous la mesure risque-neutre Q (actualisée par P(0, t_i) sous indépendance taux-exposition)."
+      ],
+      "proof": "Par définition, la perte actualisée en cas de défaut de la contrepartie à l'instant $\\tau \\le T$ vaut $(1 - R) D(0, \\tau)\\max(V_\\tau, 0)$ où $D(0, \\tau) = e^{-\\int_0^\\tau r_s\\,ds}$. Sous indépendance entre $\\tau$, les taux $r_t$ et $V_t$, l'espérance risque-neutre $\\mathbb E^{\\mathbb Q}[(1-R)D(0, \\tau)\\max(V_\\tau, 0)\\mathbf 1_{\\{\\tau \\le T\\}}]$ se factorise en $(1 - R)\\int_0^T P(0, t)\\,\\text{EE}(t)\\,(-dQ(t))$, dont la discrétisation sur $[t_{i-1}, t_i]$ donne directement la formule de la CVA.",
+      "example": "Dérivé **fictif** de maturité $3$ ans sans collatéral : $\\text{EE} = [200\\,000 ; 300\\,000 ; 150\\,000]$ € aux dates $t = 1, 2, 3$ ans, facteurs d'actualisation $P(0, t) = [0{,}97 ; 0{,}94 ; 0{,}91]$, intensité de défaut $\\lambda = 2\\,\\%$, recouvrement $R = 40\\,\\%$ ($\\text{LGD} = 60\\,\\%$) :\n- Probabilités marginales de défaut $\\Delta Q_i = e^{-0{,}02(i-1)} - e^{-0{,}02 i} = [1{,}980\\,\\% ; 1{,}941\\,\\% ; 1{,}902\\,\\%]$.\n- $\\text{CVA} = 0{,}60\\big(0{,}97(200\\,000)(0{,}01980) + 0{,}94(300\\,000)(0{,}01941) + 0{,}91(150\\,000)(0{,}01902)\\big) = 7\\,147$ €.",
+      "limits": "En présence de **wrong-way risk** (ex. acheter une protection CDS auprès d'une banque fortement corrélée à l'émetteur, ou prêter en devise forte à un souverain qui fait défaut quand sa devise s'effondre), la factorisation $\\text{EE}(t) \\times \\Delta Q$ sous-estime gravement la CVA. Enfin, la gouvernance du **risque de modèle** impose une validation indépendante, des backtests réguliers et des réserves d'incertitude.",
+      "check": {
+        "q": "Pourquoi un accord de compensation (netting) entre deux contreparties ayant plusieurs swaps de signes opposés réduit-il la CVA ?",
+        "o": [
+          "Parce qu'il réduit la probabilité de défaut de la contrepartie",
+          "Parce que max(Σ V_k, 0) ≤ Σ max(V_k, 0) : les contrats en perte compensent les contrats en gain, réduisant l'exposition positive attendue EE(t)",
+          "Parce qu'il porte le taux de recouvrement R à 100 %",
+          "Parce qu'il supprime le risque de taux sans risque"
+        ],
+        "a": 1,
+        "e": "Sans netting, on perd la somme de tous les contrats positifs tout en devant payer les contrats négatifs ; avec netting, on ne compense que le solde net max(Σ V_k, 0), toujours inférieur ou égal à la somme des expositions positives individuelles.",
+        "oe": [
+          "Le netting réduit l'exposition EE(t), pas la probabilité de défaut de la contrepartie.",
+          "",
+          "Le taux de recouvrement R dépend de la séniorité de la créance, pas du netting.",
+          "Le netting agit sur le risque de contrepartie, pas sur les taux sans risque."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-var-es-tails",
+      "type": "var-es-tails",
+      "title": "VaR vs Expected Shortfall : queues épaisses (Student vs Normale)",
+      "description": "Fais varier le niveau de confiance α et les degrés de liberté ν d'une loi de Student réduite (de variance 1, sur données fictives) pour mesurer à quel point la loi normale sous-estime la VaR et surtout l'Expected Shortfall dans les queues extrêmes.",
+      "dataNote": "Distributions théoriques entièrement fictives (Student réduite à variance 1 vs Normale standard).",
+      "takeaway": "À variance égale, une loi de Student à faible ν (ex. ν = 4) a une VaR plus élevée à α = 99 %, mais l'écart explose encore davantage sur l'Expected Shortfall (perte moyenne au-delà du quantile)."
+    },
+    {
+      "id": "lab-kupiec-backtest",
+      "type": "kupiec-backtest",
+      "title": "Backtesting de la VaR : courbe du test de Kupiec (LR_uc)",
+      "description": "Fais varier le nombre de jours T et le nombre d'exceptions observées x d'une VaR 99 % fictive pour visualiser la statistique de Kupiec LR_uc, le seuil critique χ²₁ (3,84) et la zone de non-rejet à 95 %.",
+      "dataNote": "Calcul analytique de la statistique de Kupiec sur des données entièrement fictives.",
+      "takeaway": "Sur T = 250 jours à α = 99 % (2,5 exceptions attendues), la zone de non-rejet à 95 % s'étend de 1 à 6 exceptions (x = 0 est aussi rejeté avec LR_uc = 5,03 > 3,84, et x ≥ 7 est rejeté) mais reste aveugle à leur regroupement."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-var-es-backtest",
+      "title": "VaR, Expected Shortfall et backtesting (Kupiec & Christoffersen)",
+      "context": "Sur une série simulée de T = 500 pertes journalières (graine 42, régime calme σ = 1 % + épisode de krach de 5 jours consécutifs), calcule VaR et ES 99 % (paramétrique vs historique) puis teste une VaR fixe calibrée sur le régime calme par Kupiec (LR_uc) et Christoffersen (LR_ind, LR_cc).",
+      "dataNote": "Série de pertes entièrement simulée (graine fixe 42) avec épisode de stress synthétique.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm, chi2\n\nrng = np.random.default_rng(42)\nT = 500\nL = 0.010 * rng.standard_normal(T)\nL[250:255] = np.array([0.031, 0.038, 0.029, 0.034, 0.026])  # épisode de krach fictif\n\n# 1) VaR et ES 99 % paramétriques gaussiennes vs historiques\nmu_hat, sd_hat = float(np.mean(L)), float(np.std(L, ddof=1))\nz99 = norm.ppf(0.99)\nvar_param = ___  # TODO\nes_param = ___   # TODO\nvar_hist = float(np.quantile(L, 0.99))\nes_hist = float(np.mean(L[L >= var_hist]))\n\n# 2) Backtesting d'une VaR 99 % naïve fixe (calibrée sur sigma = 1 %)\nvar_model = z99 * 0.010\nexc = (L > var_model).astype(int)\nx = int(np.sum(exc))\np, ph = 0.01, x / T\nlr_uc = ___  # TODO : statistique de Kupiec\n\n# 3) Test d'indépendance de Christoffersen\nn00 = int(np.sum((exc[:-1] == 0) & (exc[1:] == 0)))\nn01 = int(np.sum((exc[:-1] == 0) & (exc[1:] == 1)))\nn10 = int(np.sum((exc[:-1] == 1) & (exc[1:] == 0)))\nn11 = int(np.sum((exc[:-1] == 1) & (exc[1:] == 1)))\npi0 = n01 / (n00 + n01)\npi1 = n11 / (n10 + n11)\npi = (n01 + n11) / (T - 1)\nlr_ind = ___  # TODO : statistique d'indépendance\nlr_cc = lr_uc + lr_ind\n\nprint(f'Param : VaR={var_param*100:.2f} %, ES={es_param*100:.2f} % | Hist : VaR={var_hist*100:.2f} %, ES={es_hist*100:.2f} %')\nprint(f'Backtest : x={x} | LR_uc={lr_uc:.2f} (p={1-chi2.cdf(lr_uc,1):.4f}) | LR_ind={lr_ind:.2f} | LR_cc={lr_cc:.2f}')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm, chi2\n\nrng = np.random.default_rng(42)\nT = 500\nL = 0.010 * rng.standard_normal(T)\nL[250:255] = np.array([0.031, 0.038, 0.029, 0.034, 0.026])  # épisode de krach fictif\n\n# 1) VaR et ES 99 % paramétriques gaussiennes vs historiques\nmu_hat, sd_hat = float(np.mean(L)), float(np.std(L, ddof=1))\nz99 = norm.ppf(0.99)\nvar_param = mu_hat + z99 * sd_hat\nes_param = mu_hat + sd_hat * norm.pdf(z99) / 0.01\nvar_hist = float(np.quantile(L, 0.99))\nes_hist = float(np.mean(L[L >= var_hist]))\n\n# 2) Backtesting d'une VaR 99 % naïve fixe (calibrée sur sigma = 1 %)\nvar_model = z99 * 0.010\nexc = (L > var_model).astype(int)\nx = int(np.sum(exc))\np, ph = 0.01, x / T\nll0 = (T - x) * np.log(1.0 - p) + x * np.log(p)\nll1 = (T - x) * np.log(1.0 - ph) + x * np.log(ph)\nlr_uc = float(-2.0 * (ll0 - ll1))\n\n# 3) Test d'indépendance de Christoffersen\nn00 = int(np.sum((exc[:-1] == 0) & (exc[1:] == 0)))\nn01 = int(np.sum((exc[:-1] == 0) & (exc[1:] == 1)))\nn10 = int(np.sum((exc[:-1] == 1) & (exc[1:] == 0)))\nn11 = int(np.sum((exc[:-1] == 1) & (exc[1:] == 1)))\npi0 = n01 / (n00 + n01)\npi1 = n11 / (n10 + n11)\npi = (n01 + n11) / (T - 1)\nll_i0 = (n00 + n10) * np.log(1.0 - pi) + (n01 + n11) * np.log(pi)\nll_i1 = n00 * np.log(1.0 - pi0) + n01 * np.log(pi0) + n10 * np.log(1.0 - pi1) + n11 * np.log(pi1)\nlr_ind = float(-2.0 * (ll_i0 - ll_i1))\nlr_cc = lr_uc + lr_ind\n\nprint(f'Param : VaR={var_param*100:.2f} %, ES={es_param*100:.2f} % | Hist : VaR={var_hist*100:.2f} %, ES={es_hist*100:.2f} %')\nprint(f'Backtest : x={x} | LR_uc={lr_uc:.2f} (p={1-chi2.cdf(lr_uc,1):.4f}) | LR_ind={lr_ind:.2f} | LR_cc={lr_cc:.2f}')\n",
+      "tests": "assert abs(var_param * 100 - 2.36) < 0.02\nassert abs(es_param * 100 - 2.70) < 0.02\nassert abs(es_hist * 100 - 3.22) < 0.02\nassert x == 10\nassert abs(lr_uc - 3.91) < 0.05\nassert abs(lr_ind - 19.81) < 0.05\nassert abs(lr_cc - 23.72) < 0.05\n",
+      "hints": [
+        "ES gaussienne : mu_hat + sd_hat * norm.pdf(z99) / 0.01.",
+        "LR_uc = -2 * (ll0 - ll1) et LR_ind = -2 * (ll_i0 - ll_i1) en log-vraisemblance."
+      ],
+      "explain": "L'épisode de 5 jours de krach fait grimper l'ES historique à $3{,}22\\,\\%$ (contre $2{,}70\\,\\%$ en paramétrique gaussienne). Au backtest ($x = 10$ exceptions sur $500$ jours), Kupiec rejette à peine à $5\\,\\%$ ($LR_{\\text{uc}} = 3{,}91$, $p = 0{,}048$), mais Christoffersen explose ($LR_{\\text{ind}} = 19{,}81$, $LR_{\\text{cc}} = 23{,}72$, $p < 10^{-4}$) en sanctionnant le regroupement des 5 exceptions consécutives."
+    },
+    {
+      "id": "py2-evt-pot-gpd",
+      "title": "Théorie des valeurs extrêmes : ajustement POT / GPD",
+      "context": "Simule N = 10 000 pertes journalières issues d'une loi de Student réduite (ν = 4, σ = 1 %, graine 17), ajuste une loi de Pareto généralisée (GPD) sur les dépassements du quantile 95 % et compare VaR 99,5 % et ES 99,5 % par POT à la loi normale et aux valeurs théoriques exactes.",
+      "dataNote": "Échantillon entièrement simulé (graine fixe 17) à partir d'une Student(4) réduite.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm, genpareto, t as student_t\n\nrng = np.random.default_rng(17)\nN, nu, alpha = 10000, 4, 0.995\nL = 0.01 * np.sqrt((nu - 2) / nu) * rng.standard_t(nu, size=N)\n\n# 1) Seuil u (quantile 95 %) et excès au-dessus de u\nu = float(np.quantile(L, 0.95))\nexc = L[L > u] - u\np_u = len(exc) / N\n\n# 2) Ajustement GPD par maximum de vraisemblance (floc=0)\nxi, _, beta = genpareto.fit(exc, floc=0)\n\n# 3) VaR et ES 99,5 % par la formule POT\nvar_pot = ___  # TODO\nes_pot = ___   # TODO\n\n# Comparaison Normale et valeur exacte Student(4) réduite\nsd_emp = float(np.std(L, ddof=1))\nvar_norm = norm.ppf(alpha) * sd_emp\nes_norm = sd_emp * norm.pdf(norm.ppf(alpha)) / (1.0 - alpha)\n\nprint(f'GPD : u={u*100:.2f} %, xi={xi:.3f}, beta={beta*100:.3f} %')\nprint(f'VaR 99,5 % : Norm={var_norm*100:.2f} %, POT={var_pot*100:.2f} % (exact Student = 3,26 %)')\nprint(f'ES  99,5 % : Norm={es_norm*100:.2f} %, POT={es_pot*100:.2f} % (exact Student = 4,47 %)')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm, genpareto, t as student_t\n\nrng = np.random.default_rng(17)\nN, nu, alpha = 10000, 4, 0.995\nL = 0.01 * np.sqrt((nu - 2) / nu) * rng.standard_t(nu, size=N)\n\n# 1) Seuil u (quantile 95 %) et excès au-dessus de u\nu = float(np.quantile(L, 0.95))\nexc = L[L > u] - u\np_u = len(exc) / N\n\n# 2) Ajustement GPD par maximum de vraisemblance (floc=0)\nxi, _, beta = genpareto.fit(exc, floc=0)\n\n# 3) VaR et ES 99,5 % par la formule POT\nvar_pot = float(u + (beta / xi) * (((1.0 - alpha) / p_u) ** (-xi) - 1.0))\nes_pot = float((var_pot + beta - xi * u) / (1.0 - xi))\n\n# Comparaison Normale et valeur exacte Student(4) réduite\nsd_emp = float(np.std(L, ddof=1))\nvar_norm = float(norm.ppf(alpha) * sd_emp)\nes_norm = float(sd_emp * norm.pdf(norm.ppf(alpha)) / (1.0 - alpha))\n\nprint(f'GPD : u={u*100:.2f} %, xi={xi:.3f}, beta={beta*100:.3f} %')\nprint(f'VaR 99,5 % : Norm={var_norm*100:.2f} %, POT={var_pot*100:.2f} % (exact Student = 3,26 %)')\nprint(f'ES  99,5 % : Norm={es_norm*100:.2f} %, POT={es_pot*100:.2f} % (exact Student = 4,47 %)')\n",
+      "tests": "assert abs(var_pot * 100 - 3.30) < 0.05\nassert abs(es_pot * 100 - 4.33) < 0.05\nassert var_pot > var_norm * 1.25\nassert es_pot > es_norm * 1.45\n",
+      "hints": [
+        "var_pot = u + (beta / xi) * (((1 - alpha) / p_u) ** (-xi) - 1).",
+        "es_pot = (var_pot + beta - xi * u) / (1 - xi)."
+      ],
+      "explain": "Sur cette queue lourde Student($\\nu=4$), la loi normale sous-estime massivement le risque extrême ($\\text{VaR}_{99{,}5\\,\\%} = 2{,}53\\,\\%$, $\\text{ES}_{99{,}5\\,\\%} = 2{,}84\\,\\%$). L'ajustement POT / GPD retrouve très fidèlement les vraies valeurs théoriques : $\\text{VaR}^{\\text{POT}} = 3{,}30\\,\\%$ (exact $3{,}26\\,\\%$) et $\\text{ES}^{\\text{POT}} = 4{,}33\\,\\%$ (exact $4{,}47\\,\\%$)."
+    },
+    {
+      "id": "py3-copule-gauss-student",
+      "title": "Copule gaussienne vs copule de Student : pertes jointes extrêmes",
+      "context": "Simule N = 20 000 paires de pertes (graine 99, corrélation ρ = 0,60) ayant exactement les mêmes marginales N(0, 1), d'abord sous copule gaussienne puis sous copule de Student (ν = 4). Compare la probabilité de dépassement conjoint du quantile 99 % et l'ES 99 % du portefeuille équipondéré.",
+      "dataNote": "Paires de pertes entièrement simulées (graine fixe 99) à marginales N(0, 1) identiques.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm, t as student_t\n\nrng = np.random.default_rng(99)\nN, rho, nu = 20000, 0.60, 4\nZ = rng.standard_normal((N, 2))\n\n# 1) Copule gaussienne (marginales N(0, 1))\nG1 = Z[:, 0]\nG2 = rho * Z[:, 0] + np.sqrt(1.0 - rho ** 2) * Z[:, 1]\n\n# 2) Copule de Student (nu = 4) ramenée à marginales exactement N(0, 1)\nW = rng.chisquare(nu, size=N)\nT1 = G1 / np.sqrt(W / nu)\nT2 = G2 / np.sqrt(W / nu)\nU1 = student_t.cdf(T1, nu)\nU2 = student_t.cdf(T2, nu)\nS1 = ___  # TODO : norm.ppf(np.clip(U1, 1e-12, 1 - 1e-12))\nS2 = ___  # TODO : norm.ppf(np.clip(U2, 1e-12, 1 - 1e-12))\n\n# 3) Probabilité de dépassement conjoint > z_99 % et ES 99 % du portefeuille 50/50\nthr = norm.ppf(0.99)\np_joint_g = ___  # TODO\np_joint_t = ___  # TODO\nLp_g, Lp_t = 0.5 * (G1 + G2), 0.5 * (S1 + S2)\nes_g = float(np.mean(Lp_g[Lp_g >= np.quantile(Lp_g, 0.99)]))\nes_t = float(np.mean(Lp_t[Lp_t >= np.quantile(Lp_t, 0.99)]))\n\nprint(f'P(L1 > z99 et L2 > z99) : Gauss={p_joint_g*100:.3f} %, Student={p_joint_t*100:.3f} % (ratio {p_joint_t/p_joint_g:.2f}x)')\nprint(f'ES 99 % portefeuille 50/50 : Gauss={es_g:.3f}, Student={es_t:.3f}')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm, t as student_t\n\nrng = np.random.default_rng(99)\nN, rho, nu = 20000, 0.60, 4\nZ = rng.standard_normal((N, 2))\n\n# 1) Copule gaussienne (marginales N(0, 1))\nG1 = Z[:, 0]\nG2 = rho * Z[:, 0] + np.sqrt(1.0 - rho ** 2) * Z[:, 1]\n\n# 2) Copule de Student (nu = 4) ramenée à marginales exactement N(0, 1)\nW = rng.chisquare(nu, size=N)\nT1 = G1 / np.sqrt(W / nu)\nT2 = G2 / np.sqrt(W / nu)\nU1 = student_t.cdf(T1, nu)\nU2 = student_t.cdf(T2, nu)\nS1 = norm.ppf(np.clip(U1, 1e-12, 1.0 - 1e-12))\nS2 = norm.ppf(np.clip(U2, 1e-12, 1.0 - 1e-12))\n\n# 3) Probabilité de dépassement conjoint > z_99 % et ES 99 % du portefeuille 50/50\nthr = norm.ppf(0.99)\np_joint_g = float(np.mean((G1 > thr) & (G2 > thr)))\np_joint_t = float(np.mean((S1 > thr) & (S2 > thr)))\nLp_g, Lp_t = 0.5 * (G1 + G2), 0.5 * (S1 + S2)\nes_g = float(np.mean(Lp_g[Lp_g >= np.quantile(Lp_g, 0.99)]))\nes_t = float(np.mean(Lp_t[Lp_t >= np.quantile(Lp_t, 0.99)]))\n\nprint(f'P(L1 > z99 et L2 > z99) : Gauss={p_joint_g*100:.3f} %, Student={p_joint_t*100:.3f} % (ratio {p_joint_t/p_joint_g:.2f}x)')\nprint(f'ES 99 % portefeuille 50/50 : Gauss={es_g:.3f}, Student={es_t:.3f}')\n",
+      "tests": "assert abs(p_joint_g * 100 - 0.165) < 0.01\nassert abs(p_joint_t * 100 - 0.340) < 0.01\nassert p_joint_t > p_joint_g * 1.8\nassert es_t > es_g + 0.10\n",
+      "hints": [
+        "Passer par U = student_t.cdf(T, nu) puis S = norm.ppf(U) garantit des marginales N(0, 1) identiques tout en conservant la copule de Student.",
+        "Utilise np.mean((S1 > thr) & (S2 > thr)) pour la fréquence de krach simultané."
+      ],
+      "explain": "À marginales rigoureusement identiques $\\mathcal N(0, 1)$ et même corrélation $\\rho = 0{,}60$, la probabilité que les deux actifs dépassent simultanément leur quantile $99\\,\\%$ double sous copule de Student ($0{,}340\\,\\%$ contre $0{,}165\\,\\%$, ratio $2{,}06\\times$), et l'ES 99 % du portefeuille équipondéré passe de $2{,}330$ à $2{,}473$."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m09-calc1",
+      "category": "VaR et ES",
+      "title": "VaR 1 jour, VaR 10 jours et Expected Shortfall gaussiennes",
+      "prompt": "Un portefeuille fictif de 10 M€ a une perte journalière gaussienne centrée d'écart-type 1,2 % (120 000 €). Calcule la VaR 99 % à 1 jour, la VaR 99 % à 10 jours (règle √h), l'ES 97,5 % et l'ES 99 % à 1 jour.",
+      "inputs": [
+        {
+          "label": "Portefeuille",
+          "value": "V₀ = 10 M€, σ_L = 120 000 €/jour, μ_L = 0"
+        },
+        {
+          "label": "Quantiles / facteurs",
+          "value": "z_99 = 2,3263, φ(z_97,5)/0,025 = 2,3378, φ(z_99)/0,01 = 2,6652"
+        }
+      ],
+      "steps": [
+        {
+          "title": "VaR 99 % à 1 jour et à 10 jours",
+          "detail": "Multiplication par z_99 puis par √10.",
+          "latex": "\\text{VaR}_{99\\,\\%,1\\text{j}} = 2{,}3263 \\times 120\\,000 = 279\\,162\\text{ EUR},\\quad \\text{VaR}_{99\\,\\%,10\\text{j}} = \\sqrt{10} \\times 279\\,162 = 882\\,787\\text{ EUR}"
+        },
+        {
+          "title": "Expected Shortfall à 97,5 % et 99 %",
+          "detail": "σ_L × φ(z_α)/(1 − α).",
+          "latex": "\\text{ES}_{97{,}5\\,\\%} = 2{,}3378 \\times 120\\,000 = 280\\,536\\text{ EUR},\\quad \\text{ES}_{99\\,\\%} = 2{,}6652 \\times 120\\,000 = 319\\,826\\text{ EUR}"
+        }
+      ],
+      "answer": "VaR 99 % 1j = 279 162 € ; 10j = 882 787 € ; ES 97,5 % = 280 536 € ; ES 99 % = 319 826 €.",
+      "trap": "Appliquer la règle √10 si la volatilité présente un fort regroupement GARCH ou si les rendements sont autocorrélés."
+    },
+    {
+      "id": "quant-m09-calc2",
+      "category": "Backtesting",
+      "title": "Statistique de Kupiec (LR_uc) pour une VaR 99 %",
+      "prompt": "Sur T = 250 jours ouvrés, une VaR 99 % (p = 1 %) subit x = 10 exceptions (p̂ = 4 %). Calcule la statistique de Kupiec LR_uc et conclus au seuil de 5 % (seuil critique χ²₁ = 3,84).",
+      "inputs": [
+        {
+          "label": "Backtest",
+          "value": "T = 250, x = 10, p = 0,01, p̂ = 0,04"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Log-vraisemblances sous H₀ et H₁",
+          "detail": "Calcul de (T − x) ln(1 − p) + x ln(p) pour p = 0,01 et p̂ = 0,04.",
+          "latex": "\\ell_0 = 240\\ln(0{,}99) + 10\\ln(0{,}01) = -48{,}464,\\quad \\ell_1 = 240\\ln(0{,}96) + 10\\ln(0{,}04) = -41{,}986"
+        },
+        {
+          "title": "Statistique LR_uc et décision",
+          "detail": "LR_uc = −2(ℓ₀ − ℓ₁) comparée à 3,84.",
+          "latex": "LR_{\\text{uc}} = -2(-48{,}464 + 41{,}986) = 12{,}96 > 3{,}84\\quad (p = 0{,}0003)"
+        }
+      ],
+      "answer": "LR_uc = 12,96 > 3,84 : modèle fortement rejeté au seuil de 5 % (p = 0,0003).",
+      "trap": "Oublier le facteur 2 dans −2(ℓ₀ − ℓ₁) ou utiliser log₁₀ au lieu du logarithme népérien ln."
+    },
+    {
+      "id": "quant-m09-calc3",
+      "category": "Décomposition",
+      "title": "VaR marginale et VaR composante (Euler)",
+      "prompt": "Un portefeuille fictif comporte W₁ = 6 M€ (σ₁ = 1 %/j) et W₂ = 4 M€ (σ₂ = 2 %/j), avec ρ = 0,50. À α = 99 % (z = 2,3263), calcule σ_p, VaR_p, les VaR marginales et les VaR composantes en euros et en %.",
+      "inputs": [
+        {
+          "label": "Positions",
+          "value": "W₁ = 6 M€ (σ₁ = 1 %), W₂ = 4 M€ (σ₂ = 2 %), ρ = 0,50"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Volatilité et VaR totale du portefeuille",
+          "detail": "σ_p² = (60k)² + (80k)² + 2(0,5)(60k)(80k).",
+          "latex": "\\sigma_p = \\sqrt{3{,}6 + 6{,}4 + 4{,}8}\\times 10^5 = 121\\,655\\text{ EUR},\\quad \\text{VaR}_p = 283\\,012\\text{ EUR}"
+        },
+        {
+          "title": "VaR marginales et composantes",
+          "detail": "MVaR = z (Σ W) / σ_p et CVaR_i = W_i MVaR_i.",
+          "latex": "\\text{CVaR}_1 = 114\\,735\\text{ EUR}\\ (40{,}5\\,\\%),\\quad \\text{CVaR}_2 = 168\\,278\\text{ EUR}\\ (59{,}5\\,\\%)"
+        }
+      ],
+      "answer": "VaR_p = 283 012 € ; CVaR₁ = 114 735 € (40,5 %) ; CVaR₂ = 168 278 € (59,5 %).",
+      "trap": "Croire que la ligne 2 (40 % du capital) ne représente que 40 % du risque : elle porte près de 60 % de la VaR."
+    },
+    {
+      "id": "quant-m09-calc4",
+      "category": "Valeurs extrêmes",
+      "title": "VaR et Expected Shortfall par la méthode POT / GPD",
+      "prompt": "Sur un portefeuille fictif, le seuil u = 2,5 % est dépassé par N_u/N = 5 % des observations, et l'ajustement GPD donne ξ = 0,25 et β = 0,80 %. Calcule VaR 99,5 % et ES 99,5 % par POT.",
+      "inputs": [
+        {
+          "label": "Paramètres POT",
+          "value": "u = 2,5 %, N_u/N = 5 %, ξ = 0,25, β = 0,80 %, α = 99,5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "VaR 99,5 % POT",
+          "detail": "Ratio (1 − α)/(N_u/N) = 0,005 / 0,05 = 0,10 ; 0,10^(−0,25) = 10^0,25 = 1,7783.",
+          "latex": "\\text{VaR}_{99{,}5\\,\\%}^{\\text{POT}} = 2{,}5\\,\\% + \\frac{0{,}80\\,\\%}{0{,}25}(1{,}7783 - 1) = 4{,}99\\,\\%"
+        },
+        {
+          "title": "ES 99,5 % POT",
+          "detail": "(VaR + β − ξ u) / (1 − ξ).",
+          "latex": "\\text{ES}_{99{,}5\\,\\%}^{\\text{POT}} = \\frac{4{,}99\\,\\% + 0{,}80\\,\\% - 0{,}25(2{,}5\\,\\%)}{1 - 0{,}25} = 6{,}89\\,\\%"
+        }
+      ],
+      "answer": "VaR 99,5 % = 4,99 % ; ES 99,5 % = 6,89 %.",
+      "trap": "Inverser le signe de l'exposant −ξ dans ((1 − α)/(N_u/N))^(−ξ) : comme le ratio est < 1, la puissance −ξ est > 1."
+    },
+    {
+      "id": "quant-m09-calc5",
+      "category": "Liquidité",
+      "title": "VaR ajustée de la liquidité (LVaR)",
+      "prompt": "Pour une position fictive de 10 M€ dont la VaR 99 % vaut 279 162 €, le spread bid-ask relatif a une moyenne de 0,40 % et une volatilité de 0,20 %. Calcule le coût de liquidité stressé à 99 % et la LVaR 99 %.",
+      "inputs": [
+        {
+          "label": "Position et VaR",
+          "value": "V₀ = 10 M€, VaR_99 = 279 162 €"
+        },
+        {
+          "label": "Spread bid-ask",
+          "value": "s̄ = 0,40 %, σ_s = 0,20 %, z_99 = 2,3263"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Coût de liquidité à 99 %",
+          "detail": "(1/2) V₀ (s̄ + z_99 σ_s).",
+          "latex": "\\text{LC}_{99\\,\\%} = 0{,}5 \\times 10^7 \\times (0{,}004 + 2{,}3263 \\times 0{,}002) = 43\\,263\\text{ EUR}"
+        },
+        {
+          "title": "LVaR 99 %",
+          "detail": "Somme de la VaR de marché et du coût de liquidité.",
+          "latex": "\\text{LVaR}_{99\\,\\%} = 279\\,162 + 43\\,263 = 322\\,425\\text{ EUR}\\quad (+15{,}5\\,\\%)"
+        }
+      ],
+      "answer": "LC 99 % = 43 263 € ; LVaR 99 % = 322 425 € (+15,5 %).",
+      "trap": "Oublier le facteur 1/2 devant le spread bid-ask (on paie un demi-spread par rapport au prix mid)."
+    },
+    {
+      "id": "quant-m09-calc6",
+      "category": "Contrepartie",
+      "title": "Calcul d'une CVA unilatérale sur 3 ans",
+      "prompt": "Un portefeuille dérivé fictif présente des expositions attendues EE = [200k ; 300k ; 150k] € à t = 1, 2, 3 ans, actualisées par P(0, t) = [0,97 ; 0,94 ; 0,91]. La contrepartie a λ = 2 %/an et R = 40 %. Calcule la CVA.",
+      "inputs": [
+        {
+          "label": "Expositions EE",
+          "value": "200 000 €, 300 000 €, 150 000 €"
+        },
+        {
+          "label": "Facteurs & crédit",
+          "value": "P = [0,97 ; 0,94 ; 0,91], λ = 2 %, LGD = 60 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Probabilités marginales de défaut ΔQ_i",
+          "detail": "exp(−0,02(i − 1)) − exp(−0,02 i).",
+          "latex": "\\Delta Q_1 = 1{,}980\\,\\%,\\quad \\Delta Q_2 = 1{,}941\\,\\%,\\quad \\Delta Q_3 = 1{,}902\\,\\%"
+        },
+        {
+          "title": "Somme actualisée pondérée par LGD = 60 %",
+          "detail": "0,60 × Σ P(0, t_i) EE(t_i) ΔQ_i.",
+          "latex": "\\text{CVA} = 0{,}60(3\\,841 + 5\\,474 + 2\\,596) = 7\\,147\\text{ EUR}"
+        }
+      ],
+      "answer": "CVA = 7 147 €.",
+      "trap": "Utiliser la probabilité cumulée de défaut 1 − Q(t_i) au lieu de la probabilité marginale Q(t_{i−1}) − Q(t_i) sur chaque intervalle."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-var-param",
+      "name": "VaR paramétrique gaussienne et règle √h",
+      "tag": "VaR",
+      "summary": "Quantile de perte sous loi normale et passage à h jours i.i.d.",
+      "latex": "\\text{VaR}_\\alpha = \\mu_L + z_\\alpha\\,\\sigma_L, \\qquad \\text{VaR}_{\\alpha, h} = \\sqrt{h}\\,\\text{VaR}_{\\alpha, 1}",
+      "vars": [
+        {
+          "sym": "z_\\alpha",
+          "desc": "Quantile de la loi normale standard (1,645 à 95 % ; 2,326 à 99 %)"
+        },
+        {
+          "sym": "\\sigma_L",
+          "desc": "Écart-type de la perte sur 1 jour"
+        }
+      ],
+      "assumptions": [
+        "Pertes i.i.d. gaussiennes centrées (pour √h) et portefeuille linéaire."
+      ],
+      "example": {
+        "given": "V_0 = 10 M€, σ_L = 120 000 €/j, α = 99 %, h = 10 jours.",
+        "calcLatex": "\\text{VaR}_{1\\text{j}} = 279\\,162\\text{ EUR},\\quad \\text{VaR}_{10\\text{j}} = \\sqrt{10} \\times 279\\,162",
+        "result": "VaR 10j = 882 787 €"
+      },
+      "pitfall": "La VaR ne dit rien de la gravité des pertes au-delà du quantile et n'est pas sous-additive en général.",
+      "qcmIds": [
+        "quant-m09-q01",
+        "quant-m09-q02",
+        "quant-m09-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-es-gauss",
+      "name": "Expected Shortfall (CVaR) générale et gaussienne",
+      "tag": "Expected Shortfall",
+      "summary": "Perte moyenne dans la queue au-delà de la VaR (mesure cohérente).",
+      "latex": "\\text{ES}_\\alpha(L) = \\frac{1}{1 - \\alpha}\\int_\\alpha^1 \\text{VaR}_u(L)\\,du, \\qquad \\text{ES}_\\alpha^{\\mathcal N} = \\mu_L + \\sigma_L\\frac{\\phi(z_\\alpha)}{1 - \\alpha}",
+      "vars": [
+        {
+          "sym": "\\phi(z_\\alpha)",
+          "desc": "Densité normale standard évaluée au quantile z_α"
+        },
+        {
+          "sym": "1 - \\alpha",
+          "desc": "Probabilité de queue"
+        }
+      ],
+      "assumptions": [
+        "Espérance finie E[|L|] < ∞ ; cohérente pour toute distribution."
+      ],
+      "example": {
+        "given": "σ_L = 120 000 €/j, μ_L = 0, α = 97,5 % et 99 %.",
+        "calcLatex": "\\text{ES}_{97{,}5\\,\\%} = 2{,}3378\\,\\sigma_L,\\quad \\text{ES}_{99\\,\\%} = 2{,}6652\\,\\sigma_L",
+        "result": "280 536 € (97,5 %) et 319 826 € (99 %)"
+      },
+      "pitfall": "Confondre ES (Conditional VaR) avec la Component VaR d'une position dans un portefeuille.",
+      "qcmIds": [
+        "quant-m09-q04",
+        "quant-m09-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-coherence",
+      "name": "Axiome de sous-additivité (cohérence)",
+      "tag": "Expected Shortfall",
+      "summary": "Condition assurant que la diversification ne pénalise jamais un portefeuille.",
+      "latex": "\\rho(L_1 + L_2) \\le \\rho(L_1) + \\rho(L_2)",
+      "vars": [
+        {
+          "sym": "\\rho",
+          "desc": "Mesure de risque (vérifié par ES, violé parfois par VaR)"
+        }
+      ],
+      "assumptions": [
+        "Avec monotonicité, invariance par translation et homogénéité positive (Artzner et al., 1999)."
+      ],
+      "example": {
+        "given": "2 obligations indépendantes (p = 4 %, perte 100), α = 95 %.",
+        "calcLatex": "\\text{VaR}(L_1 + L_2) = 100 > 0 + 0,\\quad \\text{ES}(L_1 + L_2) = 103{,}2 \\le 80 + 80",
+        "result": "ES cohérente, VaR non sous-additive"
+      },
+      "pitfall": "Croire que la VaR est toujours sous-additive (elle l'est notamment pour les lois elliptiques (pour α ≥ 50 %), comme la normale ou la Student).",
+      "qcmIds": [
+        "quant-m09-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-kupiec",
+      "name": "Test de couverture inconditionnelle de Kupiec",
+      "tag": "Backtesting",
+      "summary": "Rapport de vraisemblance sur la fréquence observée p̂ = x/T des exceptions.",
+      "latex": "LR_{\\text{uc}} = -2\\ln\\frac{(1 - p)^{T - x} p^x}{(1 - \\hat p)^{T - x}\\hat p^x} \\xrightarrow{d} \\chi^2_1",
+      "vars": [
+        {
+          "sym": "x, T",
+          "desc": "Nombre d'exceptions observées sur T jours"
+        },
+        {
+          "sym": "p = 1 - \\alpha",
+          "desc": "Taux d'exception théorique (ex. 1 %)"
+        }
+      ],
+      "assumptions": [
+        "Exceptions i.i.d. Bernoulli(p) sous H₀ ; seuil critique 3,84 à 5 %."
+      ],
+      "example": {
+        "given": "T = 250 jours, p = 1 %, x = 10 exceptions.",
+        "calcLatex": "LR_{\\text{uc}} = 12{,}96 > 3{,}84",
+        "result": "Rejeté à 5 % (p = 0,0003)"
+      },
+      "pitfall": "Kupiec est aveugle au regroupement des exceptions dans le temps et peu puissant sur 250 jours.",
+      "qcmIds": [
+        "quant-m09-q07",
+        "quant-m09-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-christoffersen",
+      "name": "Test d'indépendance et couverture conditionnelle (Christoffersen)",
+      "tag": "Backtesting",
+      "summary": "Détection du regroupement des exceptions via une chaîne de Markov à 2 états.",
+      "latex": "LR_{\\text{cc}} = LR_{\\text{uc}} + LR_{\\text{ind}} \\xrightarrow{d} \\chi^2_2",
+      "vars": [
+        {
+          "sym": "LR_{\\text{ind}}",
+          "desc": "Statistique d'indépendance (H₀ : π₀ = π₁), loi χ²₁"
+        },
+        {
+          "sym": "LR_{\\text{cc}}",
+          "desc": "Couverture conditionnelle conjointe (seuil 5 % : 5,99)"
+        }
+      ],
+      "assumptions": [
+        "Dépendance markovienne d'ordre 1 testée via les transitions (n_00, n_01, n_10, n_11)."
+      ],
+      "example": {
+        "given": "T = 250, x = 7 dont 4 consécutives (n_11 = 3) (LR_uc = 5,50, LR_ind = 13,49).",
+        "calcLatex": "LR_{\\text{cc}} = 5{,}50 + 13{,}49 = 18{,}98 > 5{,}99",
+        "result": "Rejet net du regroupement (p = 0,0001)"
+      },
+      "pitfall": "Ne tester que la dépendance au jour j+1 peut manquer un regroupement espacé de 2 ou 3 jours.",
+      "qcmIds": [
+        "quant-m09-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-var-euler",
+      "name": "VaR marginale et VaR composante (Euler)",
+      "tag": "Décomposition",
+      "summary": "Allocation additive exacte de la VaR totale entre les lignes du portefeuille.",
+      "latex": "\\text{MVaR}_i = z_\\alpha\\frac{(\\Sigma W)_i}{\\sigma_p} = \\frac{\\text{VaR}_p}{V_p}\\beta_i, \\qquad \\text{CVaR}_i = W_i\\,\\text{MVaR}_i, \\qquad \\sum_{i=1}^N \\text{CVaR}_i = \\text{VaR}_p",
+      "vars": [
+        {
+          "sym": "W_i",
+          "desc": "Montant en euros investi sur la position i"
+        },
+        {
+          "sym": "\\beta_i",
+          "desc": "Bêta de l'actif i par rapport au portefeuille"
+        }
+      ],
+      "assumptions": [
+        "Homogénéité de degré 1 (VaR gaussienne ou ES)."
+      ],
+      "example": {
+        "given": "W₁ = 6 M€ (1 %), W₂ = 4 M€ (2 %), ρ = 0,50, α = 99 %.",
+        "calcLatex": "\\text{CVaR}_1 = 114\\,735\\text{ EUR},\\quad \\text{CVaR}_2 = 168\\,278\\text{ EUR}",
+        "result": "Somme = 283 012 € (40,5 % / 59,5 %)"
+      },
+      "pitfall": "Confondre VaR composante (infinitésimale mise à l'échelle) et VaR incrémentale (retrait complet d'une grosse ligne).",
+      "qcmIds": [
+        "quant-m09-q10",
+        "quant-m09-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-gpd",
+      "name": "Loi de Pareto généralisée (GPD — dépassements de seuil)",
+      "tag": "Valeurs extrêmes",
+      "summary": "Loi limite des excès L − u au-dessus d'un seuil élevé u.",
+      "latex": "G_{\\xi, \\beta}(y) = 1 - \\left(1 + \\xi\\frac{y}{\\beta}\\right)^{-1/\\xi} \\quad (\\xi \\neq 0)",
+      "vars": [
+        {
+          "sym": "\\xi",
+          "desc": "Indice de queue (> 0 : queues épaisses Fréchet ; = 0 : exponentielle)"
+        },
+        {
+          "sym": "\\beta > 0",
+          "desc": "Paramètre d'échelle des dépassements"
+        }
+      ],
+      "assumptions": [
+        "Seuil u élevé ; excès i.i.d. (en pratique appliquée aux résidus standardisés GARCH)."
+      ],
+      "example": {
+        "given": "Student(4) réduite (N = 10 000, u = quantile 95 %).",
+        "calcLatex": "\\hat\\xi = 0{,}133,\\quad \\hat\\beta = 0{,}657\\,\\%",
+        "result": "Queue lourde capturée bien au-delà de la normale"
+      },
+      "pitfall": "Choisir u trop bas (biais) ou trop haut (variance explosive de ξ̂).",
+      "qcmIds": [
+        "quant-m09-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-pot-var-es",
+      "name": "VaR et Expected Shortfall par POT / GPD",
+      "tag": "Valeurs extrêmes",
+      "summary": "Extrapolation des quantiles et pertes moyennes extrêmes au-delà de u.",
+      "latex": "\\text{VaR}_\\alpha^{\\text{POT}} = u + \\frac{\\beta}{\\xi}\\left[\\left(\\frac{1 - \\alpha}{N_u/N}\\right)^{-\\xi} - 1\\right], \\qquad \\text{ES}_\\alpha^{\\text{POT}} = \\frac{\\text{VaR}_\\alpha^{\\text{POT}} + \\beta - \\xi u}{1 - \\xi}",
+      "vars": [
+        {
+          "sym": "N_u / N",
+          "desc": "Proportion empirique d'observations dépassant u"
+        },
+        {
+          "sym": "\\xi < 1",
+          "desc": "Condition nécessaire pour un ES fini"
+        }
+      ],
+      "assumptions": [
+        "α > 1 − N_u/N, ξ ≠ 0 et ξ < 1 pour ES."
+      ],
+      "example": {
+        "given": "u = 2,5 %, N_u/N = 5 %, ξ = 0,25, β = 0,80 %, α = 99,5 %.",
+        "calcLatex": "\\text{VaR} = 4{,}99\\,\\%,\\qquad \\text{ES} = \\frac{4{,}99 + 0{,}80 - 0{,}625}{0{,}75}",
+        "result": "VaR = 4,99 %, ES = 6,89 %"
+      },
+      "pitfall": "Appliquer la formule d'ES quand ξ̂ ≥ 1 (le dénominateur 1 − ξ devient nul ou négatif).",
+      "qcmIds": [
+        "quant-m09-q13",
+        "quant-m09-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-sklar",
+      "name": "Théorème de Sklar (copules)",
+      "tag": "Copules",
+      "summary": "Séparation d'une loi jointe entre ses lois marginales et sa copule C.",
+      "latex": "F(x_1, \\dots, x_d) = C\\big(F_1(x_1), \\dots, F_d(x_d)\\big)",
+      "vars": [
+        {
+          "sym": "F_i",
+          "desc": "Fonction de répartition marginale de la variable i"
+        },
+        {
+          "sym": "C",
+          "desc": "Copule (loi jointe sur [0, 1]^d à marginales uniformes)"
+        }
+      ],
+      "assumptions": [
+        "Unicité de C si les marginales F_i sont continues."
+      ],
+      "example": {
+        "given": "Marginales N(0, 1) couplées par copule Student(4, ρ = 0,60).",
+        "calcLatex": "P(L_1 > z_{99}, L_2 > z_{99}) = 0{,}340\\,\\% \\text{ vs } 0{,}165\\,\\%\\text{ (Gauss)}",
+        "result": "Risque de krach simultané doublé à marginales identiques"
+      },
+      "pitfall": "Croire que connaître les marginales et la matrice de corrélation de Pearson fixe la loi jointe.",
+      "qcmIds": [
+        "quant-m09-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-tail-dep",
+      "name": "Dépendance de queue (Student, Clayton, Gauss)",
+      "tag": "Copules",
+      "summary": "Probabilité limite d'un événement extrême simultané entre deux actifs.",
+      "latex": "\\lambda_L^{\\text{Gauss}} = 0, \\quad \\lambda_L^{t} = 2\\,t_{\\nu+1}\\!\\left(-\\sqrt{\\frac{(\\nu+1)(1-\\rho)}{1+\\rho}}\\right), \\quad \\lambda_L^{\\text{Clayton}} = 2^{-1/\\theta}",
+      "vars": [
+        {
+          "sym": "\\lambda_L",
+          "desc": "Coefficient de dépendance de queue inférieure"
+        },
+        {
+          "sym": "\\nu, \\theta",
+          "desc": "Degrés de liberté (Student) ou paramètre (Clayton > 0)"
+        }
+      ],
+      "assumptions": [
+        "|ρ| < 1 pour Gauss et Student ; θ > 0 pour Clayton."
+      ],
+      "example": {
+        "given": "ρ = 0,60 (Student ν = 4) ; θ = 2 (Clayton).",
+        "calcLatex": "\\lambda_L^{t(4)} = 31{,}44\\,\\%,\\qquad \\lambda_L^{\\text{Clayton}(2)} = 70{,}71\\,\\%",
+        "result": "Forte dépendance extrême (vs 0 % en gaussienne)"
+      },
+      "pitfall": "Penser qu'une corrélation gaussienne de 0,90 crée une dépendance de queue asymptotique (λ_L reste 0).",
+      "qcmIds": [
+        "quant-m09-q16",
+        "quant-m09-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-lvar",
+      "name": "VaR ajustée de la liquidité (LVaR)",
+      "tag": "Liquidité",
+      "summary": "Ajout du coût de liquidation stressé (demi-spread) à la VaR de marché.",
+      "latex": "\\text{LVaR}_\\alpha = \\text{VaR}_\\alpha + \\frac{1}{2}\\,V_0\\,(\\bar s + z_\\alpha\\,\\sigma_s)",
+      "vars": [
+        {
+          "sym": "\\bar s, \\sigma_s",
+          "desc": "Moyenne et écart-type du spread bid-ask relatif"
+        },
+        {
+          "sym": "V_0",
+          "desc": "Valeur de marché de la position"
+        }
+      ],
+      "assumptions": [
+        "Liquidité exogène (position petite devant le volume du marché) et spread gaussien."
+      ],
+      "example": {
+        "given": "V_0 = 10 M€, VaR_99 = 279 162 €, s̄ = 0,40 %, σ_s = 0,20 %.",
+        "calcLatex": "\\text{LVaR}_{99\\,\\%} = 279\\,162 + 43\\,263",
+        "result": "322 425 € (+15,5 %)"
+      },
+      "pitfall": "Oublier le facteur 1/2 devant le spread bid-ask ou ignorer l'impact endogène des grosses positions.",
+      "qcmIds": [
+        "quant-m09-q18",
+        "quant-m09-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-cva",
+      "name": "CVA unilatérale (Credit Valuation Adjustment)",
+      "tag": "Contrepartie",
+      "summary": "Prix de marché du risque de défaut de la contrepartie sur un portefeuille de dérivés.",
+      "latex": "\\text{CVA} \\approx (1 - R)\\sum_{i=1}^M P(0, t_i)\\,\\text{EE}(t_i)\\,\\big(Q(t_{i-1}) - Q(t_i)\\big)",
+      "vars": [
+        {
+          "sym": "\\text{EE}(t_i)",
+          "desc": "Exposition positive attendue E^Q[max(V_{t_i}, 0)]"
+        },
+        {
+          "sym": "Q(t_{i-1}) - Q(t_i)",
+          "desc": "Probabilité marginale de défaut sur ]t_{i-1}, t_i]"
+        }
+      ],
+      "assumptions": [
+        "Indépendance entre exposition V_t et défaut (pas de wrong-way risk)."
+      ],
+      "example": {
+        "given": "EE = [200k ; 300k ; 150k], P = [0,97 ; 0,94 ; 0,91], λ = 2 %, R = 40 %.",
+        "calcLatex": "\\text{CVA} = 0{,}60(3\\,841 + 5\\,474 + 2\\,596)",
+        "result": "CVA = 7 147 €"
+      },
+      "pitfall": "Oublier le wrong-way risk qui invalide la séparation EE(t) × ΔQ et peut multiplier la CVA.",
+      "qcmIds": [
+        "quant-m09-q20",
+        "quant-m09-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-netting",
+      "name": "Effet de la compensation (netting)",
+      "tag": "Contrepartie",
+      "summary": "Réduction de l'exposition positive grâce à la compensation des gains et pertes.",
+      "latex": "\\max\\!\\left(\\sum_{k=1}^K V_k,\\,0\\right) \\le \\sum_{k=1}^K \\max(V_k, 0)",
+      "vars": [
+        {
+          "sym": "V_k",
+          "desc": "Valeur de marché du contrat k avec la même contrepartie"
+        }
+      ],
+      "assumptions": [
+        "Accord-cadre de compensation juridiquement opposable (ex. ISDA Master Agreement)."
+      ],
+      "example": {
+        "given": "Deux swaps avec la même banque : V_1 = +5 M€, V_2 = −3 M€.",
+        "calcLatex": "\\text{Avec netting : } \\max(5 - 3, 0) = 2\\text{ M EUR} \\le 5 + 0 = 5\\text{ M EUR}",
+        "result": "Exposition réduite de 60 %"
+      },
+      "pitfall": "Compter sur le netting sans vérifier la validité juridique dans la juridiction de la contrepartie.",
+      "qcmIds": [
+        "quant-m09-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-pfe",
+      "name": "Potential Future Exposure (PFE)",
+      "tag": "Contrepartie",
+      "summary": "Quantile élevé de l'exposition positive future à un horizon t.",
+      "latex": "\\text{PFE}_\\alpha(t) = \\inf\\{x \\ge 0 : \\mathbb P(\\max(V_t, 0) \\le x) \\ge \\alpha\\}",
+      "vars": [
+        {
+          "sym": "V_t",
+          "desc": "Valeur de marché future simulée du portefeuille"
+        },
+        {
+          "sym": "\\alpha",
+          "desc": "Niveau de confiance (souvent 95 % ou 99 %)"
+        }
+      ],
+      "assumptions": [
+        "Calculée en général sous la mesure historique P pour les limites internes de crédit (contrairement à la CVA sous Q)."
+      ],
+      "example": {
+        "given": "Swap de taux 5 ans : profil PFE en cloche (nul à t = 0 et t = T, pic vers T/3).",
+        "calcLatex": "\\text{Effet diffusion } (\\sqrt{t}) \\text{ vs amortissement } (T - t)",
+        "result": "Profil d'exposition caractéristique en bosse"
+      },
+      "pitfall": "Confondre PFE (quantile de risque de limite) et EE (moyenne utilisée pour le pricing CVA).",
+      "qcmIds": [
+        "quant-m09-q23"
+      ]
+    },
+    {
+      "id": "quant-fm-es-euler",
+      "name": "Contribution marginale à l'Expected Shortfall",
+      "tag": "Décomposition",
+      "summary": "Espérance conditionnelle de perte d'une position lors des pires scénarios du portefeuille.",
+      "latex": "\\frac{\\partial \\text{ES}_\\alpha(L_p)}{\\partial W_i} = \\mathbb E\\big[l_i \\mid L_p \\ge \\text{VaR}_\\alpha(L_p)\\big]",
+      "vars": [
+        {
+          "sym": "l_i",
+          "desc": "Perte par euro investi sur la position i"
+        },
+        {
+          "sym": "L_p",
+          "desc": "Perte totale du portefeuille"
+        }
+      ],
+      "assumptions": [
+        "Distribution continue ; directement estimable sur les pires scénarios d'une simulation historique ou Monte-Carlo."
+      ],
+      "example": {
+        "given": "Portefeuille non gaussien simulé sur 10 000 scénarios (α = 99 %).",
+        "calcLatex": "\\text{Moyenne de } W_i l_i \\text{ sur les } 100 \\text{ pires jours du portefeuille}",
+        "result": "Allocation exacte même avec options et queues épaisses"
+      },
+      "pitfall": "Prendre les 100 pires jours de la ligne i isolément au lieu des 100 pires jours du portefeuille global L_p.",
+      "qcmIds": [
+        "quant-m09-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m09-q01",
+      "num": true,
+      "topicSub": "VaR",
+      "q": "Un portefeuille de 10 M€ a une perte journalière gaussienne centrée d'écart-type 120 000 €. Quelle est sa VaR 99 % à 1 jour (z_99 = 2,3263) ?",
+      "o": [
+        "197 382 €",
+        "235 196 €",
+        "279 162 €",
+        "319 826 €"
+      ],
+      "a": 2,
+      "e": "VaR_99 = 2,3263 × 120 000 ≈ 279 162 €.",
+      "oe": [
+        "197 382 € correspond à α = 95 % (z = 1,6449).",
+        "235 196 € correspond à α = 97,5 % (z = 1,9600).",
+        "",
+        "319 826 € est l'Expected Shortfall 99 %, pas la VaR 99 %."
+      ]
+    },
+    {
+      "id": "quant-m09-q02",
+      "num": false,
+      "topicSub": "VaR",
+      "q": "Pourquoi la VaR paramétrique delta-normale est-elle insuffisante pour un portefeuille contenant de nombreuses options vendues à la monnaie ?",
+      "o": [
+        "Parce que les options n'ont pas de Delta",
+        "Parce que la forte non-linéarité (Gamma négatif) rend la distribution des pertes très asymétrique et non gaussienne",
+        "Parce que la VaR delta-normale est toujours plus élevée que la VaR Monte-Carlo",
+        "Parce que les options ne peuvent pas être valorisées par Monte-Carlo"
+      ],
+      "a": 1,
+      "e": "Une position short Gamma perd de façon accélérée sur les grands mouvements dans les deux sens : l'approximation linéaire delta-normale sous-estime fortement le risque de queue (il faut delta-gamma ou réévaluation complète).",
+      "oe": [
+        "Les options ont bien un Delta, mais leur Gamma est très élevé à la monnaie.",
+        "",
+        "Au contraire, pour une position short Gamma, la VaR delta-normale sous-estime gravement le risque.",
+        "Monte-Carlo avec réévaluation complète est justement la méthode adaptée."
+      ]
+    },
+    {
+      "id": "quant-m09-q03",
+      "num": false,
+      "topicSub": "VaR",
+      "q": "Si les rendements journaliers présentent une autocorrélation positive marquée, comment la règle √h (passage de 1 jour à 10 jours) se comporte-t-elle ?",
+      "o": [
+        "Elle surestime la VaR à 10 jours",
+        "Elle sous-estime la VaR à 10 jours, car la variance sur h jours croît plus vite que h σ²",
+        "Elle reste rigoureusement exacte",
+        "Elle annule la VaR"
+      ],
+      "a": 1,
+      "e": "Avec une autocorrélation positive, les termes croisés 2 Cov(L_t, L_s) > 0 font croître Var(Σ L_t) plus vite que h σ², donc √h sous-estime le risque multi-jours.",
+      "oe": [
+        "Elle surestime seulement en cas d'autocorrélation négative (retour à la moyenne).",
+        "",
+        "Elle n'est exacte qu'en l'absence d'autocorrélation (i.i.d. gaussien).",
+        "La VaR reste positive."
+      ]
+    },
+    {
+      "id": "quant-m09-q04",
+      "num": true,
+      "topicSub": "Expected Shortfall",
+      "q": "Pour une perte gaussienne centrée d'écart-type σ = 120 000 €, que vaut l'Expected Shortfall à 99 % (φ(2,3263)/0,01 = 2,6652) ?",
+      "o": [
+        "279 162 €",
+        "280 536 €",
+        "319 826 €",
+        "360 000 €"
+      ],
+      "a": 2,
+      "e": "ES_99 = 2,6652 × 120 000 ≈ 319 826 €.",
+      "oe": [
+        "279 162 € est la VaR 99 %, pas l'ES 99 %.",
+        "280 536 € est l'ES 97,5 %.",
+        "",
+        "360 000 € correspond à 3 σ."
+      ]
+    },
+    {
+      "id": "quant-m09-q05",
+      "num": false,
+      "topicSub": "Expected Shortfall",
+      "q": "Sous loi normale centrée, quel niveau de confiance d'Expected Shortfall donne approximativement le même chiffre que la VaR à 99 % ?",
+      "o": [
+        "ES à 90 %",
+        "ES à 95 %",
+        "ES à 97,5 %",
+        "ES à 99,9 %"
+      ],
+      "a": 2,
+      "e": "Sous loi normale, VaR_99 = 2,326 σ et ES_97,5 = 2,338 σ sont quasi identiques (c'est l'une des raisons du passage réglementaire de la VaR 99 % à l'ES 97,5 %).",
+      "oe": [
+        "ES_90 = 1,755 σ, bien inférieur à 2,326 σ.",
+        "ES_95 = 2,063 σ, inférieur à 2,326 σ.",
+        "",
+        "ES_99,9 = 3,367 σ, bien supérieur."
+      ]
+    },
+    {
+      "id": "quant-m09-q06",
+      "num": false,
+      "topicSub": "Expected Shortfall",
+      "q": "Deux obligations indépendantes ont chacune une probabilité de défaut de 4 % (perte 100, sinon 0). Quelle est la VaR à 95 % d'une obligation seule, puis du portefeuille réunissant les deux ?",
+      "o": [
+        "0 seule et 0 ensemble",
+        "0 seule et 100 ensemble (violation de la sous-additivité)",
+        "100 seule et 100 ensemble",
+        "4 seule et 8 ensemble"
+      ],
+      "a": 1,
+      "e": "Pour une obligation, P(L=0) = 96 % ≥ 95 % ⇒ VaR_95 = 0. Ensemble, P(L₁+L₂=0) = 0,96² = 92,16 % < 95 % et P(L₁+L₂ ≤ 100) = 99,84 % ⇒ VaR_95 = 100 > 0 + 0.",
+      "oe": [
+        "La probabilité de zéro défaut simultané tombe à 92,16 % < 95 %.",
+        "",
+        "Une obligation seule ne fait défaut que dans 4 % des cas (< 5 %), donc sa VaR 95 % vaut 0.",
+        "4 est l'espérance de perte, pas le quantile à 95 %."
+      ]
+    },
+    {
+      "id": "quant-m09-q07",
+      "num": true,
+      "topicSub": "Backtesting",
+      "q": "Pour une VaR 99 % testée sur T = 250 jours, combien d'exceptions attend-on en moyenne sous un modèle bien calibré, et à partir de combien d'exceptions le test de Kupiec rejette-t-il à 5 % ?",
+      "o": [
+        "2,5 attendues ; rejet dès 4 exceptions",
+        "2,5 attendues ; rejet dès 7 exceptions (LR_uc = 5,50 > 3,84)",
+        "5 attendues ; rejet dès 10 exceptions",
+        "1 attendue ; rejet dès 2 exceptions"
+      ],
+      "a": 1,
+      "e": "E[x] = 250 × 0,01 = 2,5. À x = 6, LR_uc = 3,56 ≤ 3,84 (non rejeté) ; à x = 7, LR_uc = 5,50 > 3,84 (rejeté à 5 %).",
+      "oe": [
+        "À x = 4, LR_uc = 0,79 < 3,84 (non rejeté).",
+        "",
+        "5 attendues correspondrait à T = 500 jours ou α = 98 %.",
+        "1 % de 250 vaut 2,5, pas 1."
+      ]
+    },
+    {
+      "id": "quant-m09-q08",
+      "num": false,
+      "topicSub": "Backtesting",
+      "q": "Quelle est la loi asymptotique sous H₀ de la statistique de Kupiec LR_uc et de celle de couverture conditionnelle de Christoffersen LR_cc ?",
+      "o": [
+        "Normale standard pour les deux",
+        "χ²₁ pour Kupiec et χ²₂ pour Christoffersen (LR_cc)",
+        "χ²₂ pour Kupiec et χ²₁ pour Christoffersen",
+        "Student à 250 degrés de liberté"
+      ],
+      "a": 1,
+      "e": "Kupiec teste 1 restriction (p̂ = p ⇒ χ²₁) ; Christoffersen LR_cc = LR_uc + LR_ind teste conjointement 2 restrictions (π₀ = π₁ = p ⇒ χ²₂).",
+      "oe": [
+        "Un rapport de vraisemblance −2 ln(L₀/L₁) suit asymptotiquement une loi du χ² (théorème de Wilks).",
+        "",
+        "Les degrés de liberté sont inversés.",
+        "Ce ne sont pas des tests de Student."
+      ]
+    },
+    {
+      "id": "quant-m09-q09",
+      "num": false,
+      "topicSub": "Backtesting",
+      "q": "Pourquoi un modèle de VaR historique à fenêtre longue (ex. 2 ans) échoue-t-il souvent au test d'indépendance de Christoffersen au début d'une crise ?",
+      "o": [
+        "Parce qu'il réagit trop vite à la hausse de volatilité",
+        "Parce que sa VaR s'ajuste trop lentement au changement de régime de volatilité, provoquant des exceptions regroupées plusieurs jours de suite",
+        "Parce qu'il suppose une loi normale",
+        "Parce qu'il interdit les pertes négatives"
+      ],
+      "a": 1,
+      "e": "L'effet « fenêtre glissante » (poids égaux sur 500 jours) rend la VaR historique lente à réagir quand la volatilité double brutalement, créant des rafales d'exceptions sanctionnées par LR_ind.",
+      "oe": [
+        "Au contraire, un modèle GARCH ou EWMA réagit vite ; l'historique équipondéré est lent.",
+        "",
+        "La simulation historique est non paramétrique.",
+        "Sans rapport avec le regroupement d'exceptions."
+      ]
+    },
+    {
+      "id": "quant-m09-q10",
+      "num": false,
+      "topicSub": "Décomposition",
+      "q": "Quelle propriété mathématique garantit que la somme des VaR composantes Σ W_i (∂VaR_p / ∂W_i) est exactement égale à la VaR totale du portefeuille ?",
+      "o": [
+        "Le théorème central limite",
+        "Le théorème d'Euler sur les fonctions positivement homogènes de degré 1",
+        "Le théorème de Sklar",
+        "Le lemme d'Itô"
+      ],
+      "a": 1,
+      "e": "Puisque VaR_p(λ W) = λ VaR_p(W) pour tout λ > 0 (homogénéité positive de degré 1), le théorème d'Euler assure Σ W_i ∂VaR_p/∂W_i = VaR_p.",
+      "oe": [
+        "Le TCL porte sur la convergence en loi d'une somme de variables aléatoires.",
+        "",
+        "Le théorème de Sklar porte sur les copules.",
+        "Le lemme d'Itô porte sur le calcul stochastique."
+      ]
+    },
+    {
+      "id": "quant-m09-q11",
+      "num": false,
+      "topicSub": "Décomposition",
+      "q": "Quelle est la différence entre la VaR composante et la VaR incrémentale d'une position i ?",
+      "o": [
+        "Aucune, elles sont toujours strictement égales",
+        "La VaR composante est une allocation additive locale (W_i × MVaR_i), tandis que la VaR incrémentale mesure l'impact exact du retrait complet de la position i",
+        "La VaR incrémentale est toujours nulle",
+        "La VaR composante ne s'applique qu'aux obligations"
+      ],
+      "a": 1,
+      "e": "Elles ne coïncident que pour une position infinitésimale ; pour une grosse position, la supprimer change la structure de diversification (VaR(W) − VaR(W_{-i}) ≠ W_i MVaR_i).",
+      "oe": [
+        "Elles diffèrent dès que la position i représente une part non négligeable du portefeuille.",
+        "",
+        "La VaR incrémentale est généralement non nulle (et même négative pour une couverture).",
+        "La décomposition d'Euler s'applique à toute classe d'actifs."
+      ]
+    },
+    {
+      "id": "quant-m09-q12",
+      "num": false,
+      "topicSub": "Valeurs extrêmes",
+      "q": "Dans la loi de Pareto généralisée (GPD), quel signe du paramètre de forme ξ correspond aux distributions à queues épaisses typiques des rendements financiers ?",
+      "o": [
+        "ξ < 0 (queue bornée de type Weibull)",
+        "ξ = 0 (queue exponentielle de type Gumbel)",
+        "ξ > 0 (queue lourde en loi de puissance de type Fréchet)",
+        "ξ = −1"
+      ],
+      "a": 2,
+      "e": "Un indice ξ > 0 (typiquement 0,1 à 0,4 sur les marchés financiers) caractérise une décroissance en loi de puissance (queues lourdes de Fréchet).",
+      "oe": [
+        "ξ < 0 impose une perte maximale finie, irréaliste pour des rendements financiers.",
+        "ξ = 0 correspond aux queues légères (normale, exponentielle).",
+        "",
+        "ξ = −1 correspond à une loi uniforme bornée."
+      ]
+    },
+    {
+      "id": "quant-m09-q13",
+      "num": false,
+      "topicSub": "Valeurs extrêmes",
+      "q": "Quel compromis gouverne le choix du seuil u dans la méthode POT (Peaks Over Threshold) ?",
+      "o": [
+        "Un seuil u trop bas introduit un biais (l'asymptotique GPD ne tient pas encore) ; un seuil u trop haut laisse trop peu d'excès et fait exploser la variance d'estimation",
+        "Plus u est bas, meilleure est toujours l'estimation",
+        "Le seuil u doit toujours être égal à zéro",
+        "Le choix de u n'a aucun effet sur ξ̂ et β̂"
+      ],
+      "a": 0,
+      "e": "C'est un compromis biais-variance classique : en pratique, on choisit souvent u autour du 90e ou 95e centile (après filtrage GARCH) en vérifiant la stabilité sur le mean excess plot.",
+      "oe": [
+        "",
+        "Un seuil trop bas mélange le cœur de la distribution avec la queue et biaise la GPD.",
+        "u = 0 revient à modéliser toutes les pertes positives, pas seulement les extrêmes.",
+        "Les paramètres estimés sont au contraire très sensibles au choix de u."
+      ]
+    },
+    {
+      "id": "quant-m09-q14",
+      "num": false,
+      "topicSub": "Valeurs extrêmes",
+      "q": "Pourquoi applique-t-on souvent l'EVT (POT / GPD) aux résidus standardisés d'un modèle GARCH plutôt qu'aux rendements bruts ?",
+      "o": [
+        "Pour supprimer les queues épaisses",
+        "Parce que le filtrage GARCH retire le regroupement de volatilité et produit des innovations approximativement i.i.d. sur lesquelles l'EVT conditionnelle est valide",
+        "Parce que la GPD exige des données gaussiennes",
+        "Pour forcer ξ = 0"
+      ],
+      "a": 1,
+      "e": "L'approche de McNeil et Frey (2000) combine GARCH (dynamique de volatilité conditionnelle) et EVT sur les résidus standardisés (queues épaisses des innovations) pour obtenir une VaR/ES réactive et réaliste.",
+      "oe": [
+        "Les résidus GARCH conservent souvent des queues plus épaisses que la normale (ξ > 0).",
+        "",
+        "La GPD modélise justement les queues non gaussiennes.",
+        "On laisse ξ libre d'être positif."
+      ]
+    },
+    {
+      "id": "quant-m09-q15",
+      "num": false,
+      "topicSub": "Copules",
+      "q": "Que permet de faire le théorème de Sklar (1959) en modélisation des risques multivariés ?",
+      "o": [
+        "Démontrer que tous les actifs suivent une loi normale",
+        "Séparer complètement la modélisation des lois marginales de chaque actif et celle de leur structure de dépendance (la copule C)",
+        "Éliminer le besoin de calculer des corrélations",
+        "Remplacer la VaR par la moyenne arithmétique"
+      ],
+      "a": 1,
+      "e": "Grâce à F(x₁, …, x_d) = C(F₁(x₁), …, F_d(x_d)), on peut combiner par exemple des marginales Student ou GPD avec une copule de Student ou de Clayton.",
+      "oe": [
+        "Sklar s'applique à n'importe quelles lois marginales, pas seulement normales.",
+        "",
+        "La copule intègre justement des paramètres de dépendance (corrélation de rang, dépendance de queue).",
+        "Sans rapport avec la moyenne arithmétique."
+      ]
+    },
+    {
+      "id": "quant-m09-q16",
+      "num": false,
+      "topicSub": "Copules",
+      "q": "Parmi ces copules, laquelle possède une dépendance de queue inférieure strictement positive (λ_L > 0) mais une dépendance de queue supérieure nulle (λ_U = 0) ?",
+      "o": [
+        "La copule gaussienne",
+        "La copule de Student",
+        "La copule de Clayton (θ > 0)",
+        "La copule d'indépendance"
+      ],
+      "a": 2,
+      "e": "La copule de Clayton capture la contagion asymétrique dans les krachs (λ_L = 2^(−1/θ) > 0, λ_U = 0), alors que la Student est symétrique (λ_L = λ_U > 0) et la gaussienne a λ_L = λ_U = 0.",
+      "oe": [
+        "La copule gaussienne a λ_L = λ_U = 0.",
+        "La copule de Student est symétrique : λ_L = λ_U > 0.",
+        "",
+        "La copule d'indépendance a λ_L = λ_U = 0."
+      ]
+    },
+    {
+      "id": "quant-m09-q17",
+      "num": false,
+      "topicSub": "Copules",
+      "q": "Pourquoi le τ de Kendall et le ρ de Spearman sont-ils préférés à la corrélation de Pearson pour calibrer une copule ?",
+      "o": [
+        "Parce qu'ils dépendent uniquement de la copule et sont invariants par toute transformation strictement croissante des marginales",
+        "Parce qu'ils valent toujours 1",
+        "Parce que la corrélation de Pearson n'existe pas pour la loi normale",
+        "Parce qu'ils suppriment la dépendance de queue"
+      ],
+      "a": 0,
+      "e": "Ce sont des mesures de concordance basées sur les rangs : elles ne dépendent que de C (pas des marginales) et existent même lorsque les variances sont infinies.",
+      "oe": [
+        "",
+        "Ils varient dans [−1, 1] selon la dépendance.",
+        "La corrélation de Pearson existe parfaitement pour la loi normale, mais échoue si les marginales sont transformées non linéairement.",
+        "Ils ne suppriment pas la dépendance de queue."
+      ]
+    },
+    {
+      "id": "quant-m09-q18",
+      "num": true,
+      "topicSub": "Liquidité",
+      "q": "Une position de 10 M€ a une VaR 99 % de 279 162 €. Le spread bid-ask relatif a une moyenne de 0,40 % et un écart-type de 0,20 % (z_99 = 2,3263). Quel est le coût de liquidité stressé à 99 % ?",
+      "o": [
+        "20 000 €",
+        "43 263 €",
+        "86 526 €",
+        "23 263 €"
+      ],
+      "a": 1,
+      "e": "LC_99 = 0,5 × 10 000 000 × (0,004 + 2,3263 × 0,002) = 5 000 000 × 0,0086526 ≈ 43 263 €.",
+      "oe": [
+        "20 000 € correspond au demi-spread moyen seul (sans la volatilité σ_s).",
+        "",
+        "86 526 € oublie le facteur 1/2 (demi-spread par rapport au prix mid).",
+        "23 263 € oublie le spread moyen s̄ = 0,40 %."
+      ]
+    },
+    {
+      "id": "quant-m09-q19",
+      "num": false,
+      "topicSub": "Liquidité",
+      "q": "Comment la liquidité de financement et la liquidité de marché peuvent-elles s'alimenter mutuellement en période de crise ?",
+      "o": [
+        "Elles sont toujours totalement indépendantes",
+        "Les appels de marge (liquidité de financement) forcent des ventes d'actifs qui creusent les spreads et font baisser les prix (liquidité de marché), déclenchant de nouveaux appels de marge",
+        "La baisse des prix supprime automatiquement les appels de marge",
+        "Le risque de financement n'existe que pour les actions sans dividende"
+      ],
+      "a": 1,
+      "e": "C'est la spirale de liquidité (Brunnermeier-Pedersen) : ventes forcées (fire sales) → baisse des prix et élargissement des décotes (haircuts) → nouveaux appels de marge.",
+      "oe": [
+        "En crise, leur interaction est précisément l'un des principaux amplificateurs systémiques.",
+        "",
+        "Au contraire, la baisse des prix réduit la valeur du collatéral et augmente les appels de marge.",
+        "Le risque de financement concerne tout portefeuille à effet de levier ou collatéralisé."
+      ]
+    },
+    {
+      "id": "quant-m09-q20",
+      "num": false,
+      "topicSub": "Contrepartie",
+      "q": "Dans le calcul de la CVA unilatérale, pourquoi utilise-t-on E_t = max(V_t, 0) plutôt que V_t ?",
+      "o": [
+        "Parce que V_t est toujours négatif",
+        "Parce que si la contrepartie fait défaut lorsque V_t < 0 (vous lui devez de l'argent), vous restez tenu de payer votre dette sans subir de perte de crédit",
+        "Pour doubler artificiellement la CVA",
+        "Parce que la CVA ne concerne que les options achetées"
+      ],
+      "a": 1,
+      "e": "En cas de faillite de la contrepartie, le liquidateur réclame les montants que vous devez (V_t < 0) mais ne vous rembourse qu'une fraction R de ce qu'elle vous doit (V_t > 0) : l'exposition est donc asymétrique, comme une option sur V_t.",
+      "oe": [
+        "Un swap peut avoir une valeur positive ou négative selon l'évolution des taux.",
+        "",
+        "C'est la réalité juridique de la liquidation, pas un artifice de calcul.",
+        "La CVA concerne tout dérivé de gré à gré (swaps, forwards, options)."
+      ]
+    },
+    {
+      "id": "quant-m09-q21",
+      "num": false,
+      "topicSub": "Contrepartie",
+      "q": "Quel est l'effet du risque de mauvaise direction (wrong-way risk) sur la CVA réelle par rapport à la formule factorisée (1 − R) Σ P(0, t_i) EE(t_i) ΔQ_i ?",
+      "o": [
+        "Il réduit la CVA réelle",
+        "Il augmente la CVA réelle, car l'exposition V_t tend à être particulièrement élevée au moment où la contrepartie fait défaut",
+        "Il n'a aucun effet sur la CVA",
+        "Il rend la CVA négative"
+      ],
+      "a": 1,
+      "e": "La formule factorisée suppose l'indépendance entre exposition et défaut ; sous wrong-way risk (corrélation positive entre exposition et probabilité de défaut), E[max(V_τ, 0) | τ = t] > EE(t), ce qui accroît fortement la CVA.",
+      "oe": [
+        "C'est le right-way risk (corrélation favorable) qui réduit la CVA.",
+        "",
+        "Le wrong-way risk peut multiplier la CVA par un facteur important.",
+        "La CVA unilatérale est toujours positive ou nulle."
+      ]
+    },
+    {
+      "id": "quant-m09-q22",
+      "num": true,
+      "topicSub": "Contrepartie",
+      "q": "Vous détenez deux swaps avec la même contrepartie : le premier vaut +5 M€ et le second −3 M€. Quelle est votre exposition courante sans netting, puis avec accord de netting ?",
+      "o": [
+        "2 M€ sans netting et 5 M€ avec netting",
+        "5 M€ sans netting et 2 M€ avec netting",
+        "8 M€ sans netting et 2 M€ avec netting",
+        "5 M€ dans les deux cas"
+      ],
+      "a": 1,
+      "e": "Sans netting : max(5, 0) + max(−3, 0) = 5 M€. Avec netting : max(5 − 3, 0) = 2 M€ (réduction de 60 %).",
+      "oe": [
+        "Les deux chiffres sont inversés : le netting réduit l'exposition.",
+        "",
+        "On n'additionne pas les valeurs absolues |5| + |−3| = 8 M€.",
+        "Le netting compense précisément les +5 M€ et −3 M€."
+      ]
+    },
+    {
+      "id": "quant-m09-q23",
+      "num": false,
+      "topicSub": "Contrepartie",
+      "q": "Pourquoi le profil de PFE (Potential Future Exposure) d'un swap de taux vanille a-t-il typiquement une forme en cloche (bosse) en fonction du temps ?",
+      "o": [
+        "Parce que le nominal du swap augmente puis diminue",
+        "À cause de deux effets opposés : la diffusion des taux accroît l'incertitude au début (√t), puis l'amortissement de la duration résiduelle ramène l'exposition à zéro à l'échéance (T − t)",
+        "Parce que le taux de recouvrement vaut 0 au milieu de la vie du swap",
+        "Parce que la CVA est maximale à t = 0"
+      ],
+      "a": 1,
+      "e": "À t = 0, le swap au pair vaut 0 ; ensuite la volatilité fait dériver les taux (effet √t), puis le nombre de flux restants décroît (effet T − t) jusqu'à ramener la valeur à 0 en T.",
+      "oe": [
+        "Le nominal d'un swap vanille est constant.",
+        "",
+        "Le taux de recouvrement ne varie pas en cloche.",
+        "La PFE est nulle à t = 0 pour un swap au pair."
+      ]
+    },
+    {
+      "id": "quant-m09-q24",
+      "num": false,
+      "topicSub": "Décomposition",
+      "q": "Pour estimer la contribution de la position i à l'Expected Shortfall 99 % d'un portefeuille simulé sur 10 000 scénarios, quelle moyenne calcule-t-on ?",
+      "o": [
+        "La moyenne des 100 pires pertes de la position i prise isolément",
+        "La moyenne de la perte de la position i sur les 100 scénarios où la perte totale du portefeuille L_p est la plus élevée",
+        "L'écart-type de la position i multiplié par 2,33",
+        "La médiane de la position i"
+      ],
+      "a": 1,
+      "e": "Par la formule d'Euler pour l'ES, ∂ES/∂W_i = E[l_i | L_p ≥ VaR_α(L_p)] : on conditionne bien sur les pires scénarios du portefeuille global L_p.",
+      "oe": [
+        "Conditionner sur les pires scénarios de la ligne i isolée donne son ES autonome (qui ignore la diversification et ne somme pas à ES_p).",
+        "",
+        "C'est une VaR gaussienne autonome, pas une contribution à l'ES.",
+        "La médiane ne mesure pas le risque de queue."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m09-fc01",
+      "question": "Définition de la VaR et limites de la règle de la racine du temps √h ?",
+      "expectation": "Quantile de perte et hypothèses i.i.d. gaussiennes",
+      "clues": [
+        "Autocorrélation / GARCH"
+      ],
+      "bullets": [
+        {
+          "text": "VaR_α(L) = inf{x : F_L(x) ≥ α} ; aveugle à la gravité des pertes au-delà du seuil",
+          "depth": 0
+        },
+        {
+          "text": "VaR_h = √h VaR_1 suppose des pertes i.i.d. gaussiennes centrées (échoue sous autocorrélation ou GARCH)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc02",
+      "question": "Quels sont les quatre axiomes d'une mesure de risque cohérente (Artzner et al., 1999) ?",
+      "expectation": "Monotonicité, translation, homogénéité, sous-additivité",
+      "clues": [
+        "VaR viole le 4e"
+      ],
+      "bullets": [
+        {
+          "text": "Monotonicité, invariance par translation, homogénéité positive et sous-additivité",
+          "depth": 0
+        },
+        {
+          "text": "La VaR peut violer la sous-additivité ; l'Expected Shortfall vérifie les quatre axiomes",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc03",
+      "question": "Formule de l'Expected Shortfall gaussienne et équivalence approchée avec la VaR 99 % ?",
+      "expectation": "μ + σ φ(z_α)/(1 − α) et ES 97,5 %",
+      "clues": [
+        "2,34 σ vs 2,33 σ"
+      ],
+      "bullets": [
+        {
+          "text": "ES_α = μ_L + σ_L φ(z_α) / (1 − α)",
+          "depth": 0
+        },
+        {
+          "text": "Sous loi normale, ES_97,5 % (2,338 σ) ≈ VaR_99 % (2,326 σ)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc04",
+      "question": "Que teste Kupiec (LR_uc) et quelle est sa limite principale ?",
+      "expectation": "Fréquence globale vs regroupement",
+      "clues": [
+        "χ²₁"
+      ],
+      "bullets": [
+        {
+          "text": "Teste H₀ : P(I_t = 1) = p via LR_uc ~ χ²₁ (seuil 5 % : 3,84 ; sur 250 j à 99 %, rejet dès 7 exceptions)",
+          "depth": 0
+        },
+        {
+          "text": "Totalement aveugle au regroupement des exceptions dans le temps et peu puissant à T = 250",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc05",
+      "question": "Que teste Christoffersen (LR_ind et LR_cc) ?",
+      "expectation": "Indépendance et couverture conditionnelle",
+      "clues": [
+        "χ²₁ et χ²₂"
+      ],
+      "bullets": [
+        {
+          "text": "LR_ind (~ χ²₁) teste π₀ = π₁ sur les transitions (n_00, n_01, n_10, n_11)",
+          "depth": 0
+        },
+        {
+          "text": "LR_cc = LR_uc + LR_ind (~ χ²₂, seuil 5 % : 5,99) teste conjointement fréquence et indépendance",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc06",
+      "question": "Lien entre VaR marginale, VaR composante et bêta de portefeuille ?",
+      "expectation": "Théorème d'Euler",
+      "clues": [
+        "Σ CVaR_i = VaR_p"
+      ],
+      "bullets": [
+        {
+          "text": "MVaR_i = (VaR_p / V_p) β_i ; négative si β_i < 0 (position de couverture)",
+          "depth": 0
+        },
+        {
+          "text": "CVaR_i = W_i MVaR_i somme exactement à VaR_p par homogénéité de degré 1",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc07",
+      "question": "Différence entre VaR composante et VaR incrémentale ?",
+      "expectation": "Allocation locale vs retrait total",
+      "clues": [
+        "Grosse position"
+      ],
+      "bullets": [
+        {
+          "text": "VaR composante : W_i × ∂VaR_p/∂W_i (allocation additive exacte)",
+          "depth": 0
+        },
+        {
+          "text": "VaR incrémentale : VaR(W) − VaR(W_{-i}) (impact exact du retrait complet de la ligne i)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc08",
+      "question": "Contribution d'une position i à l'Expected Shortfall d'un portefeuille ?",
+      "expectation": "Espérance conditionnelle sur les pires jours de L_p",
+      "clues": [
+        "Euler pour ES"
+      ],
+      "bullets": [
+        {
+          "text": "∂ES_α/∂W_i = E[l_i | L_p ≥ VaR_α(L_p)]",
+          "depth": 0
+        },
+        {
+          "text": "Conditionner sur les pires scénarios du portefeuille global L_p (pas de la ligne i seule)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc09",
+      "question": "Les deux théorèmes fondamentaux de la théorie des valeurs extrêmes (EVT) ?",
+      "expectation": "GEV (maxima) et GPD (POT)",
+      "clues": [
+        "ξ > 0 Fréchet"
+      ],
+      "bullets": [
+        {
+          "text": "Maxima par blocs : loi GEV (Fisher-Tippett-Gnedenko) ; ξ > 0 = queues lourdes Fréchet",
+          "depth": 0
+        },
+        {
+          "text": "Dépassements de seuil (POT) : loi GPD (Pickands-Balkema-de Haan) ; nécessite ξ < 1 pour un ES fini",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc10",
+      "question": "Pourquoi combiner GARCH et EVT (approche de McNeil-Frey) ?",
+      "expectation": "Volatilité conditionnelle + queues lourdes",
+      "clues": [
+        "Résidus standardisés"
+      ],
+      "bullets": [
+        {
+          "text": "GARCH filtre le regroupement de volatilité pour obtenir des résidus approximativement i.i.d.",
+          "depth": 0
+        },
+        {
+          "text": "POT / GPD modélise ensuite les queues épaisses des innovations standardisées",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc11",
+      "question": "Énoncé du théorème de Sklar et rôle des corrélations de rang ?",
+      "expectation": "Séparation marginales / copule",
+      "clues": [
+        "Kendall / Spearman"
+      ],
+      "bullets": [
+        {
+          "text": "F(x₁, …, x_d) = C(F₁(x₁), …, F_d(x_d)) (copule C unique pour marginales continues)",
+          "depth": 0
+        },
+        {
+          "text": "τ de Kendall et ρ de Spearman ne dépendent que de la copule (invariants par transformation croissante)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc12",
+      "question": "Comparaison de la dépendance de queue des copules gaussienne, Student et Clayton ?",
+      "expectation": "λ_L = 0 vs symétrique vs asymétrique",
+      "clues": [
+        "Contagion en krach"
+      ],
+      "bullets": [
+        {
+          "text": "Gaussienne (ρ < 1) : λ_L = λ_U = 0 (indépendance asymptotique des extrêmes)",
+          "depth": 0
+        },
+        {
+          "text": "Student : λ_L = λ_U > 0 ; Clayton : λ_L = 2^(−1/θ) > 0, λ_U = 0",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc13",
+      "question": "Qu'est-ce qu'un stress test inversé (reverse stress test) ?",
+      "expectation": "De la perte fatale aux scénarios",
+      "clues": [
+        "Vulnérabilités cachées"
+      ],
+      "bullets": [
+        {
+          "text": "Part d'un seuil de perte critique (ex. rupture de capital) et cherche les scénarios plausibles qui le déclenchent",
+          "depth": 0
+        },
+        {
+          "text": "Complète les stress tests historiques et hypothétiques",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc14",
+      "question": "Formule de la LVaR (VaR ajustée de la liquidité) ?",
+      "expectation": "VaR + demi-spread stressé",
+      "clues": [
+        "(1/2) V_0"
+      ],
+      "bullets": [
+        {
+          "text": "LVaR_α = VaR_α + (1/2) V_0 (s̄ + z_α σ_s)",
+          "depth": 0
+        },
+        {
+          "text": "Valable pour une liquidité exogène (petite position) ; ignorer le facteur 1/2 surestime le coût",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc15",
+      "question": "Définition de la CVA unilatérale et différence entre EE et PFE ?",
+      "expectation": "Moyenne (pricing) vs quantile (limite)",
+      "clues": [
+        "max(V_t, 0)"
+      ],
+      "bullets": [
+        {
+          "text": "CVA ≈ (1 − R) Σ P(0, t_i) EE(t_i) (Q(t_{i-1}) − Q(t_i)) sous indépendance exposition-défaut",
+          "depth": 0
+        },
+        {
+          "text": "EE(t) = moyenne de max(V_t, 0) sous Q (pricing) ; PFE_α(t) = quantile élevé sous P (limites de crédit)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m09-fc16",
+      "question": "Comment le netting et le wrong-way risk agissent-ils sur la CVA ?",
+      "expectation": "Réduction vs amplification",
+      "clues": [
+        "max(Σ V_k, 0)"
+      ],
+      "bullets": [
+        {
+          "text": "Netting réduit l'exposition : max(Σ V_k, 0) ≤ Σ max(V_k, 0)",
+          "depth": 0
+        },
+        {
+          "text": "Wrong-way risk (exposition forte quand la contrepartie défaut) amplifie fortement la CVA au-delà de la formule factorisée",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Votre modèle de VaR 99 % passe le test de Kupiec sur les 250 derniers jours (4 exceptions), mais votre comité des risques reste inquiet. Quelles vérifications complémentaires proposez-vous ?",
+      "expected": [
+        "Tester l'indépendance des exceptions (Christoffersen $LR_{\\text{ind}}$ et $LR_{\\text{cc}}$) : 4 exceptions regroupées sur une seule semaine signalent un modèle trop lent face aux changements de régime de volatilité.",
+        "Contrôler la **gravité** des exceptions (comparer les pertes réalisées lors des dépassements à l'Expected Shortfall prévue) : Kupiec ne regarde pas si la perte a dépassé la VaR de $1\\,\\%$ ou de $300\\,\\%$.",
+        "Compléter par des stress tests (historiques, hypothétiques et inversés), vérifier la sensibilité aux hypothèses de queues (EVT) et de dépendance (copule de Student), et tester le backtesting sur des horizons plus longs ($500$–$1\\,000$ jours) car Kupiec a peu de puissance à $T = 250$."
+      ],
+      "followups": [
+        "Pourquoi est-il plus difficile de backtester l'Expected Shortfall que la VaR ?",
+        "Quelle différence entre backtesting sur P&L hypothétique (clean P&L) et P&L réel (dirty P&L) ?"
+      ]
+    },
+    {
+      "question": "Expliquez intuitivement pourquoi la copule gaussienne a échoué à anticiper les pertes sur les tranches seniors de CDO en 2008, alors même que la corrélation calibrée semblait élevée.",
+      "expected": [
+        "La copule gaussienne a une dépendance de queue strictement nulle ($\\lambda_L = \\lambda_U = 0$) pour tout $\\rho < 1$ : plus l'événement est extrême, plus les actifs deviennent asymptotiquement indépendants.",
+        "Or une tranche senior (ex. $30\\,\\%$–$100\\,\\%$) n'est touchée que lors d'un événement extrême conjoint (beaucoup de défauts simultanés) : la copule gaussienne lui attribuait donc une probabilité de perte quasi nulle.",
+        "En crise systémique, un choc macroéconomique commun frappe tous les emprunteurs en même temps (ce que capturent une copule de Student via $\\lambda_L > 0$, une copule de Clayton ou des facteurs à sauts)."
+      ],
+      "followups": [
+        "À corrélation de Pearson identique, quel effet a le passage d'une copule gaussienne à une copule de Student sur la tranche equity vs la tranche senior ?",
+        "Comment estime-t-on les paramètres d'une copule en pratique ?"
+      ]
+    },
+    {
+      "question": "Vous êtes une banque européenne qui conclut un swap de change (recevoir EUR, payer devise émergente) avec une banque locale de ce pays émergent. Pourquoi y a-t-il un wrong-way risk majeur sur la CVA ?",
+      "expected": [
+        "Si le pays émergent traverse une crise souveraine, sa devise s'effondre face à l'euro : la valeur de marché $V_t$ du swap (recevoir EUR / payer devise faible) devient fortement **positive** pour vous.",
+        "Simultanément, la crise souveraine fait grimper la probabilité de défaut de la banque locale (qui détient de la dette souveraine et subit la crise domestique).",
+        "L'exposition $E_t = \\max(V_t, 0)$ et la probabilité de défaut de la contrepartie sont donc **positivement corrélées** : la formule CVA factorisée sous-estime fortement la perte attendue (il faut simuler conjointement taux de change et intensité de défaut, et exiger un collatéral en EUR / CSA strict)."
+      ],
+      "followups": [
+        "Quel serait un exemple de right-way risk (corrélation favorable) ?",
+        "En quoi le passage par une chambre de compensation (CCP) transforme-t-il ce risque ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "A. J. McNeil, R. Frey et P. Embrechts",
+      "title": "Quantitative Risk Management: Concepts, Techniques and Tools",
+      "edition": "Princeton University Press, 2e édition, 2015",
+      "chapter": "ch. 2 (mesures cohérentes, VaR, ES), ch. 5 (EVT / POT), ch. 7 (copules)",
+      "note": "Référence mathématique majeure de la gestion quantitative des risques. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "P. Jorion",
+      "title": "Value at Risk: The New Benchmark for Managing Financial Risk",
+      "edition": "McGraw-Hill, 3e édition, 2006",
+      "chapter": "chapitres sur VaR, backtesting, VaR marginale/composante et stress tests",
+      "note": "Référence de pratique sur la VaR et la décomposition du risque. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "P. Artzner, F. Delbaen, J.-M. Eber et D. Heath",
+      "title": "Coherent Measures of Risk",
+      "edition": "Mathematical Finance, vol. 9, no 3, 1999",
+      "chapter": "article entier",
+      "note": "Article fondateur de l'axiomatique des mesures cohérentes. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "P. F. Christoffersen",
+      "title": "Evaluating Interval Forecasts",
+      "edition": "International Economic Review, vol. 39, no 4, 1998 (et P. H. Kupiec, J. Derivatives, 1995)",
+      "chapter": "articles entiers",
+      "note": "Articles fondateurs des tests de backtesting LR_uc, LR_ind et LR_cc. Références citées de mémoire, non relues."
+    },
+    {
+      "author": "J. Gregory",
+      "title": "The xVA Challenge: Counterparty Credit Risk, Funding, Collateral, and Capital",
+      "edition": "Wiley, 4e édition, 2020",
+      "chapter": "chapitres sur EE, PFE, netting, collatéral, CVA et wrong-way risk",
+      "note": "Référence pratique sur le risque de contrepartie et la CVA. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "R. B. Nelsen",
+      "title": "An Introduction to Copulas",
+      "edition": "Springer, 2e édition, 2006",
+      "chapter": "ch. 2 (Sklar), ch. 4 (copules archimédiennes), ch. 5 (concordance et dépendance de queue)",
+      "note": "Introduction mathématique claire aux copules. Référence citée de mémoire, non relue."
+    }
+  ]
+}

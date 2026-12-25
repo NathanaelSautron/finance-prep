@@ -1,0 +1,1826 @@
+{
+  "id": "m08-numerique",
+  "number": 8,
+  "shortCode": "M8",
+  "name": "Méthodes numériques",
+  "level": "Avancé",
+  "duration": "10 à 12 h",
+  "prerequisites": [
+    "m07-derives"
+  ],
+  "tracks": [
+    "derives"
+  ],
+  "status": "publie",
+  "summary": "Monte-Carlo, réduction de variance, différences finies, calibration.",
+  "objective": "À la fin du module, tu sais concevoir une simulation de Monte-Carlo et en quantifier l'incertitude, discrétiser une EDS (Euler-Maruyama, Milstein), accélérer la convergence (antithétiques, variable de contrôle, Quasi-Monte-Carlo), estimer des grecques par simulation (CRN, pathwise, rapport de vraisemblance), valoriser une option américaine par Longstaff-Schwartz, résoudre l'EDP de Black-Scholes par différences finies (explicite, implicite, Crank-Nicolson) et calibrer un modèle sur des prix de marché.",
+  "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en finance numérique ; toutes les données chiffrées et simulations sont fictives, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
+  "why": {
+    "question": "Comment valorise-t-on un produit dérivé lorsqu'aucune formule fermée n'existe ?",
+    "text": "Dès que l'on sort d'une vanille européenne sous Black-Scholes — option asiatique arithmétique, panier multi-actifs, exercice américain, modèle à volatilité stochastique ou locale — il n'existe plus de formule fermée. Il faut alors recourir aux **méthodes numériques**.\n\nEn pratique, le choix de la méthode obéit à la géométrie du problème : les **différences finies** excellent en petite dimension ($d \\le 2$) et gèrent naturellement l'exercice anticipé ; **Monte-Carlo** domine en grande dimension et sur les payoffs dépendant de la trajectoire ; **Fourier / FFT** accélère massivement la calibration.\n\nCe module rassemble les algorithmes standards d'un desk quantitatif : précision, stabilité, réduction de variance, grecques numériques et calibration."
+  },
+  "steps": [
+    {
+      "id": "s1-monte-carlo",
+      "title": "Simulation de Monte-Carlo et convergence en 1/√N",
+      "intuition": "Puisque le prix d'un dérivé est une espérance sous la mesure risque-neutre $\\mathbb Q$, il suffit de simuler $N$ scénarios indépendants du sous-jacent et de prendre la moyenne des payoffs actualisés. La méthode est universelle et insensible au nombre d'actifs, mais sa précision progresse lentement : diviser l'erreur par 10 exige 100 fois plus de trajectoires.",
+      "statement": "Pour valoriser $V_0 = \\mathbb E^{\\mathbb Q}[Y]$ où $Y = e^{-rT} H_T$ est le payoff actualisé (de variance finie $\\sigma_Y^2$) :\n\n- **Estimateur de Monte-Carlo** sur $N$ tirages i.i.d. $Y_1, \\dots, Y_N$ :\n$$\\hat V_N = \\frac{1}{N}\\sum_{i=1}^N Y_i, \\qquad \\hat s_Y^2 = \\frac{1}{N - 1}\\sum_{i=1}^N (Y_i - \\hat V_N)^2$$\n- **Erreur-type et intervalle de confiance asymptotique à $95\\,\\%$** (par le TCL) :\n$$\\text{SE}(\\hat V_N) = \\frac{\\hat s_Y}{\\sqrt{N}}, \\qquad \\text{IC}_{95\\,\\%} = \\left[\\hat V_N - 1{,}96\\frac{\\hat s_Y}{\\sqrt{N}}\\,;\\,\\hat V_N + 1{,}96\\frac{\\hat s_Y}{\\sqrt{N}}\\right]$$\n- **Vitesse de convergence** : $O(1/\\sqrt{N})$, **indépendante de la dimension $d$** (nombre d'actifs ou de facteurs).",
+      "assumptions": [
+        "Tirages i.i.d. sous la mesure risque-neutre Q ; variance du payoff actualisé finie (σ_Y² < ∞).",
+        "Validité asymptotique de l'IC 95 % par le théorème central limite pour N suffisamment grand."
+      ],
+      "proof": "Par linéarité, $\\mathbb E[\\hat V_N] = \\frac{1}{N}\\sum \\mathbb E[Y_i] = V_0$ (sans biais). Par indépendance, $\\text{Var}(\\hat V_N) = \\frac{1}{N^2}\\sum \\text{Var}(Y_i) = \\sigma_Y^2 / N$, donc l'écart-type vaut $\\sigma_Y / \\sqrt{N}$. Le théorème central limite assure $\\sqrt{N}(\\hat V_N - V_0)/\\hat s_Y \\xrightarrow{d} \\mathcal N(0, 1)$, ce qui justifie l'intervalle à $\\pm 1{,}96\\,\\hat s_Y/\\sqrt{N}$.",
+      "example": "Call européen ATM **fictif** ($S_0 = K = 100$ €, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, prix exact $10{,}45$ €) simulé sur $N = 10\\,000$ tirages (graine 42) :\n- $\\hat V = 10{,}35$ €, $\\hat s_Y = 14{,}77$ €, erreur-type $= 14{,}77/100 = 0{,}148$ €, $\\text{IC}_{95\\,\\%} = [10{,}06 ; 10{,}63]$ €.\n- Pour réduire l'erreur-type à $\\le 0{,}015$ € (diviser par $10$), il faut environ $(14{,}77/0{,}015)^2 \\approx 970\\,000$ tirages (soit près de $100\\times$ plus).",
+      "limits": "La convergence en $1/\\sqrt{N}$ est lente pour une haute précision en petite dimension ($d = 1$ ou $2$), où les différences finies ou les arbres sont beaucoup plus rapides. De plus, Monte-Carlo standard ne gère pas directement l'exercice anticipé des options américaines.",
+      "check": {
+        "q": "Une simulation de Monte-Carlo avec N = 10 000 trajectoires donne une erreur-type de 0,20 €. Combien de trajectoires faut-il environ pour ramener l'erreur-type à 0,05 € (divisée par 4) ?",
+        "o": [
+          "20 000 trajectoires",
+          "40 000 trajectoires",
+          "80 000 trajectoires",
+          "160 000 trajectoires"
+        ],
+        "a": 3,
+        "e": "L'erreur-type décroît en 1/√N : pour la diviser par 4, il faut multiplier le nombre de trajectoires par 4² = 16, soit 160 000 trajectoires.",
+        "oe": [
+          "20 000 ne divise l'erreur-type que par √2 ≈ 1,41.",
+          "40 000 ne divise l'erreur-type que par √4 = 2.",
+          "80 000 ne divise l'erreur-type que par √8 ≈ 2,83.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s2-discretisation-eds",
+      "title": "Discrétisation d'EDS : Euler-Maruyama, Milstein et simulation exacte",
+      "intuition": "Pour le mouvement brownien géométrique, on connaît la solution exacte en un pas. Mais pour des modèles plus riches (volatilité locale, Heston, CIR), il faut avancer petit pas par petit pas : le schéma d'Euler-Maruyama est le plus simple, tandis que le schéma de Milstein ajoute un terme d'Itô d'ordre 2 pour mieux suivre chaque trajectoire.",
+      "statement": "Pour une EDS $dX_t = a(t, X_t)\\,dt + b(t, X_t)\\,dW_t$ discrétisée sur un pas $\\Delta t$ avec $Z \\sim \\mathcal N(0, 1)$ :\n\n- **Schéma d'Euler-Maruyama** (convergence **forte** d'ordre $0{,}5$, convergence **faible** d'ordre $1$) :\n$$X_{n+1} = X_n + a(t_n, X_n)\\,\\Delta t + b(t_n, X_n)\\sqrt{\\Delta t}\\,Z$$\n- **Schéma de Milstein** (convergence **forte** d'ordre $1$ et faible d'ordre $1$, en 1D) :\n$$X_{n+1} = X_n + a(t_n, X_n)\\,\\Delta t + b(t_n, X_n)\\sqrt{\\Delta t}\\,Z + \\frac{1}{2}b(t_n, X_n)b_x(t_n, X_n)\\,\\Delta t\\,(Z^2 - 1)$$\n- **Convergence forte vs faible** : la convergence forte mesure l'erreur trajectoire par trajectoire $\\mathbb E[|X_T^{\\Delta t} - X_T|] = O(\\Delta t^\\gamma)$ (utile pour les options dépendant de la trajectoire) ; la convergence faible mesure l'erreur sur les espérances $|\\mathbb E[g(X_T^{\\Delta t})] - \\mathbb E[g(X_T)]| = O(\\Delta t^\\beta)$ (suffisante pour les prix d'options européennes).",
+      "assumptions": [
+        "Coefficients a et b suffisamment réguliers (Lipschitz, croissance linéaire) ; b dérivable en x pour Milstein.",
+        "Pour un processus positif comme CIR (√r_t), une troncature (ex. full truncation) est nécessaire pour éviter les valeurs négatives sous Euler."
+      ],
+      "proof": "En développant l'intégrale stochastique $\\int_{t_n}^{t_{n+1}} b(X_s)\\,dW_s$ par le lemme d'Itô autour de $X_n$, le premier terme correctif vaut $b(X_n) b_x(X_n)\\int_{t_n}^{t_{n+1}}(W_s - W_{t_n})\\,dW_s$. Or d'après Itô appliqué à $(W_s - W_{t_n})^2$, cette intégrale vaut exactement $\\frac{1}{2}\\big((W_{t_{n+1}} - W_{t_n})^2 - \\Delta t\\big) = \\frac{1}{2}\\Delta t(Z^2 - 1)$, ce qui donne immédiatement le schéma de Milstein.",
+      "example": "MBG **fictif** sur un pas $\\Delta t = 0{,}25$ an ($S_0 = 100$ €, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, tirage $Z = 1{,}5$) :\n- Solution exacte : $100\\exp((0{,}05 - 0{,}02)\\times 0{,}25 + 0{,}20\\times 0{,}5\\times 1{,}5) = 117{,}06$ €.\n- Euler-Maruyama : $100(1 + 0{,}0125 + 0{,}15) = 116{,}25$ € (erreur $-0{,}81$ €).\n- Milstein : $116{,}25 + \\frac{1}{2}(0{,}20^2)(100)(0{,}25)(1{,}5^2 - 1) = 116{,}88$ € (erreur $-0{,}18$ €, plus de $4\\times$ plus faible).",
+      "limits": "En dimension $d > 1$ avec plusieurs browniens corrélés, le schéma de Milstein fait apparaître des **aires de Lévy** ($\\int W^{(i)} dW^{(j)}$) difficiles à simuler, si bien qu'en pratique on utilise souvent Euler-Maruyama (avec pas fin ou changement de variable $\\ln S$), ou des schémas dédiés (ex. QE d'Andersen pour Heston).",
+      "check": {
+        "q": "Quelle est la principale différence entre le schéma d'Euler-Maruyama et le schéma de Milstein en dimension 1 (sous hypothèses de régularité usuelles) ?",
+        "o": [
+          "Milstein élimine totalement l'erreur de Monte-Carlo en 1/√N",
+          "Milstein ajoute un terme en (1/2) b b_x Δt (Z² − 1) qui fait passer la convergence forte de l'ordre 0,5 à l'ordre 1",
+          "Euler-Maruyama est exact pour toutes les EDS linéaires",
+          "Milstein ne nécessite aucun tirage aléatoire"
+        ],
+        "a": 1,
+        "e": "Le terme d'Itô supplémentaire de Milstein fait passer l'ordre de convergence forte de 0,5 (Euler) à 1,0, tout en conservant le même coût de tirage gaussien en 1D.",
+        "oe": [
+          "Milstein réduit le biais de discrétisation en Δt, pas l'erreur statistique en 1/√N.",
+          "",
+          "Même pour le MBG (EDS linéaire), Euler-Maruyama a un biais de discrétisation ; c'est le passage à ln(S) qui rend la simulation exacte.",
+          "Milstein utilise le même tirage gaussien Z qu'Euler-Maruyama."
+        ]
+      }
+    },
+    {
+      "id": "s3-reduction-variance",
+      "title": "Réduction de variance : antithétiques, contrôle et importance sampling",
+      "intuition": "Plutôt que d'augmenter brutalement le nombre de trajectoires $N$, on peut réduire directement la variance $\\sigma_Y^2$ de l'estimateur : apparier chaque scénario avec son opposé (antithétiques), corriger l'erreur aléatoire à l'aide d'un produit proche dont on connaît le prix exact (variable de contrôle), ou concentrer les tirages dans la zone qui paie (importance sampling).",
+      "statement": "- **Variables antithétiques** : on simule chaque paire $(Z, -Z)$ et on moyenne $Y_i^{\\text{anti}} = \\frac{1}{2}(Y(Z_i) + Y(-Z_i))$. À nombre total d'évaluations égal ($2N$ évaluations), le facteur de réduction de variance vaut :\n$$\\frac{\\text{Var}(\\hat V_{\\text{std}, 2N})}{\\text{Var}(\\hat V_{\\text{anti}, N})} = \\frac{1}{1 + \\rho}, \\qquad \\rho = \\text{Corr}(Y(Z), Y(-Z))$$\n  Efficace dès que $\\rho < 0$ (garanti pour tout payoff monotone en $Z$).\n- **Variable de contrôle** : si $X$ est simulée sur les mêmes trajectoires avec une espérance exacte connue $\\mathbb E[X]$, on pose $Y_c = Y - c(X - \\mathbb E[X])$. Le coefficient optimal $c^* = \\frac{\\text{Cov}(Y, X)}{\\text{Var}(X)}$ réduit la variance par un facteur :\n$$\\frac{\\text{Var}(Y)}{\\text{Var}(Y_{c^*})} = \\frac{1}{1 - R^2}$$\n  où $R = \\text{Corr}(Y, X)$.\n- **Importance sampling** : on change la loi de tirage pour échantillonner plus souvent les événements rares (ex. décaler la moyenne de $Z$ vers le strike pour un call très OTM) et on pondère chaque payoff par le rapport de vraisemblance $L(Z)$ pour rester sans biais.",
+      "assumptions": [
+        "Antithétiques : tirages symétriques (Z et −Z de même loi) ; réduction garantie si payoff monotone.",
+        "Variable de contrôle : E[X] connue exactement ; pour éviter un léger biais en échantillon fini, c* peut être estimé sur un court tirage pilote indépendant."
+      ],
+      "proof": "Pour la variable de contrôle, $\\mathbb E[Y_c] = \\mathbb E[Y] - c(\\mathbb E[X] - \\mathbb E[X]) = \\mathbb E[Y]$ (sans biais pour tout $c$ déterministe). Sa variance vaut $\\text{Var}(Y) - 2c\\,\\text{Cov}(Y, X) + c^2\\,\\text{Var}(X)$, parabole en $c$ minimisée en $c^* = \\text{Cov}(Y, X)/\\text{Var}(X)$, de minimum $\\text{Var}(Y)(1 - \\rho_{XY}^2) = \\text{Var}(Y)(1 - R^2)$.",
+      "example": "- **Antithétiques** : si $\\rho = -0{,}60$, la variance à nombre d'évaluations égal est divisée par $1/(1 - 0{,}60) = 2{,}5$.\n- **Variable de contrôle** : pour un call asiatique arithmétique contrôlé par le call asiatique géométrique (prix analytique exact), la corrélation dépasse $R = 0{,}9995$ ($R^2 > 0{,}999$), divisant la variance par plus de $1\\,000$ (erreur-type divisée par plus de $30$, équivalent à $1\\,000\\times$ plus de trajectoires gratuites).",
+      "limits": "Les variables antithétiques échouent sur des payoffs **symétriques** en $Z$ (ex. straddle ATM où $\\rho > 0$ peut même dégrader la variance). L'*importance sampling* mal choisi peut créer des poids extrêmes qui font exploser la variance au lieu de la réduire.",
+      "check": {
+        "q": "Vous utilisez une variable de contrôle X (d'espérance exacte connue) dont la corrélation avec le payoff Y vaut R = 0,99 (donc R² ≈ 0,98). Par quel facteur environ l'erreur-type de votre estimation Monte-Carlo est-elle divisée ?",
+        "o": [
+          "Par environ 2",
+          "Par environ 7 (variance divisée par ~50)",
+          "Par 50",
+          "Par 100"
+        ],
+        "a": 1,
+        "e": "La variance est multipliée par 1 − R² = 1 − 0,9801 = 0,0199 (divisée par ~50,3), donc l'erreur-type (racine de la variance) est divisée par √50,3 ≈ 7,1.",
+        "oe": [
+          "Un facteur 2 sur l'erreur-type correspondrait à R² = 0,75 seulement.",
+          "",
+          "50 est le facteur de réduction de la variance, pas de l'erreur-type.",
+          "100 sur l'erreur-type exigerait R² = 0,9999."
+        ]
+      }
+    },
+    {
+      "id": "s4-quasi-mc-sensibilites",
+      "title": "Quasi-Monte-Carlo et calcul des grecques par simulation",
+      "intuition": "Les nombres pseudo-aléatoires laissent par hasard des « trous » et des « paquets » dans l'espace. Les suites à discrépance faible (Quasi-Monte-Carlo) remplissent l'espace de façon ultra-régulière pour converger presque en $1/N$. Quant aux grecques, il faut absolument réutiliser les mêmes tirages aléatoires entre $S+h$ et $S-h$, sous peine d'être noyé dans le bruit.",
+      "statement": "- **Quasi-Monte-Carlo (QMC)** : remplace les tirages pseudo-aléatoires par des suites déterministes à discrépance faible (Sobol, Halton). L'erreur théorique (inégalité de Koksma-Hlawka) est en $O\\big((\\ln N)^d / N\\big)$, proche de $1/N$ en dimension modérée $d$. On estime l'incertitude via le **QMC randomisé** (décalage aléatoire ou *scrambling* d'Owen).\n- **Grecques par Monte-Carlo** :\n  1. **Différences finies avec nombres aléatoires communs (CRN)** : $\\hat\\Delta = \\frac{\\hat V(S_0 + h; Z) - \\hat V(S_0 - h; Z)}{2h}$ avec les **mêmes** tirages $Z$ (biais $O(h^2)$ pour un payoff lisse, variance fortement réduite).\n  2. **Méthode trajectorielle (*pathwise* / IPA)** : on dérive directement le payoff trajectoire par trajectoire, ex. pour un call sous MBG : $\\hat\\Delta_{\\text{PW}} = e^{-rT}\\,\\mathbf 1_{\\{S_T > K\\}}\\frac{S_T}{S_0}$ (sans biais, variance minimale, mais exige un payoff continu).\n  3. **Rapport de vraisemblance (*Likelihood Ratio Method*, LRM)** : on dérive la densité $p(S_T; S_0)$ au lieu du payoff : $\\hat\\Delta_{\\text{LRM}} = e^{-rT} H(S_T)\\frac{Z}{S_0\\sigma\\sqrt{T}}$ (fonctionne même pour un payoff **discontinu** comme une option digitale).",
+      "assumptions": [
+        "QMC : dimension effective modérée (sinon réduction par pont brownien ou ACP) ; pas d'intervalle de confiance direct sans randomisation.",
+        "Pathwise : payoff lipschitzien (dérivable presque partout à dérivée dominée) (échoue sur une digitale) ; LRM : densité connue et lisse en le paramètre."
+      ],
+      "proof": "Pour la différence finie, $\\text{Var}(Y(S_0+h) - Y(S_0-h)) = \\text{Var}(Y_+) + \\text{Var}(Y_-) - 2\\,\\text{Cov}(Y_+, Y_-)$. Avec tirages indépendants, la covariance est nulle et la variance de $\\hat\\Delta$ explose en $O(1/(N h^2))$ quand $h \\to 0$. Avec les mêmes tirages $Z$ (CRN), $\\text{Cov}(Y_+, Y_-)$ est très proche de $\\text{Var}(Y)$, ce qui annule l'essentiel du bruit et maintient une variance $O(1/N)$ pour un payoff continu.",
+      "example": "Estimation du Delta d'un call ATM **fictif** ($S_0 = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$, vrai $\\Delta = 0{,}6368$) par différence finie centrale ($h = 1$ €, $N = 5\\,000$ tirages) :\n- Avec **CRN** (mêmes tirages $Z$) : $\\hat\\Delta = 0{,}6396$ (erreur-type $0{,}0081$).\n- Avec tirages **indépendants** : $\\hat\\Delta = 0{,}4882$ (erreur-type $0{,}1491$, soit $18\\times$ plus grande et variance $340\\times$ supérieure).",
+      "limits": "En très haute dimension ($d > 50$ sur de nombreux pas de temps), le QMC naïf perd son avantage si les premières composantes de Sobol ne sont pas affectées aux facteurs les plus influents (pont brownien / ACP). La méthode LRM a souvent une variance plus élevée que *pathwise* lorsque cette dernière est applicable.",
+      "check": {
+        "q": "Vous voulez estimer par Monte-Carlo le Delta d'une option digitale (payoff discontinu M · 1_{S_T > K}). Quelle méthode reste sans biais et directement applicable sans lisser le payoff ?",
+        "o": [
+          "La méthode trajectorielle (pathwise) directe sur le payoff discontinu",
+          "La méthode du rapport de vraisemblance (Likelihood Ratio Method, LRM)",
+          "Les différences finies avec tirages indépendants et h = 0,0001",
+          "Les variables antithétiques seules"
+        ],
+        "a": 1,
+        "e": "La dérivée trajectorielle d'une fonction indicatrice est nulle presque partout (elle rate le saut en K, donnant un estimateur pathwise biaisé égal à 0), alors que LRM dérive la densité lisse p(S_T; S_0) et reste exacte et sans biais.",
+        "oe": [
+          "Pathwise échoue sur un payoff discontinu car la dérivée de l'indicatrice est nulle presque partout.",
+          "",
+          "Avec tirages indépendants et h très petit, la variance explose en 1/h².",
+          "Les antithétiques réduisent la variance du prix mais ne résolvent pas la discontinuité du Delta."
+        ]
+      }
+    },
+    {
+      "id": "s5-longstaff-schwartz",
+      "title": "Options américaines par Monte-Carlo (Longstaff-Schwartz)",
+      "intuition": "Monte-Carlo avance naturellement du présent vers le futur, alors qu'une option américaine demande de remonter du futur vers le présent pour décider à chaque date s'il vaut mieux exercer ou attendre. L'idée géniale de Longstaff et Schwartz (2001) est d'estimer la valeur de continuation par une simple régression linéaire sur les trajectoires déjà simulées.",
+      "statement": "Pour valoriser une option américaine (ou bermudéenne à dates $t_1 < \\dots < t_M = T$) par **Longstaff-Schwartz (LSM, 2001)** :\n\n1. Simuler $N$ trajectoires $(S_{i, t_m})$ sous $\\mathbb Q$ et initialiser les flux terminaux $CF_i = h(S_{i, T})$.\n2. Pour $m = M - 1, \\dots, 1$ (remontée rétrograde) :\n   - Actualiser les flux futurs d'un pas : $CF_i \\leftarrow e^{-r\\Delta t} CF_i$.\n   - Sélectionner uniquement les trajectoires **dans la monnaie** ($h(S_{i, t_m}) > 0$).\n   - Régresser par MCO $CF_i$ sur une base de fonctions $\\psi_0(S), \\dots, \\psi_K(S)$ (ex. $1, S, S^2$ ou polynômes de Laguerre) pour estimer la valeur de continuation $\\hat C(S_{i, t_m})$.\n   - Si $h(S_{i, t_m}) > \\hat C(S_{i, t_m})$, remplacer $CF_i$ par $h(S_{i, t_m})$ (exercice optimal).\n3. Sur une grille uniforme ($t_1 = \\Delta t$), le prix estimé vaut $\\hat V_0 = \\max\\!\\big(h(S_0),\\,\\frac{1}{N}\\sum_{i=1}^N e^{-r\\Delta t} CF_i\\big)$.",
+      "assumptions": [
+        "Option bermudéenne à M dates d'exercice approchant l'option américaine continue quand M est grand.",
+        "Base de fonctions suffisamment riche pour capter la forme de la valeur de continuation (en pratique, polynômes de degré 2 ou 3 suffisent en 1D)."
+      ],
+      "proof": "Toute règle d'arrêt sous-optimale $\\tau$ fournit une **borne inférieure** du vrai prix américain $V_0 = \\sup_\\tau \\mathbb E^{\\mathbb Q}[e^{-r\\tau} h(S_\\tau)]$. En évaluant la frontière d'exercice estimée par LSM sur un **second jeu de trajectoires indépendant** (hors échantillon), l'estimateur obtenu est garanti être une borne inférieure sans biais de surapprentissage. Sur le même jeu de trajectoires, la régression crée un léger biais positif en échantillon fini (qui disparaît quand $N \\to \\infty$).",
+      "example": "Put bermudéen ($M = 20$ dates d'exercice) **fictif** ($S_0 = K = 100$ €, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $N = 10\\,000$ trajectoires, base $(1, S/K, (S/K)^2)$, graine 7) :\n- Prix LSM $= 6{,}00$ € (contre $5{,}57$ € pour le put européen Black-Scholes, soit $+0{,}42$ € de prime d'exercice anticipé ; le put américain continu par CRR converge vers $6{,}09$ €).",
+      "limits": "LSM est indispensable pour les options américaines multi-actifs (où les arbres et différences finies explosent en $O(M^d)$), mais en dimension 1 un arbre binomial ou un schéma aux différences finies reste beaucoup plus rapide et précis. Il faut aussi veiller au biais de surapprentissage en échantillon (validation sur un second jeu indépendant).",
+      "check": {
+        "q": "Dans l'algorithme de Longstaff-Schwartz (LSM), pourquoi restreint-on la régression de la valeur de continuation aux seules trajectoires dans la monnaie (h(S_t) > 0) ?",
+        "o": [
+          "Parce que les trajectoires hors de la monnaie ont une valeur de continuation nulle",
+          "Parce que la décision d'exercer ne se pose que dans la monnaie, et exclure les points hors de la monnaie améliore grandement la qualité de l'ajustement polynomial près de la frontière d'exercice",
+          "Pour rendre la matrice de régression diagonale",
+          "Pour obtenir une borne supérieure du prix"
+        ],
+        "a": 1,
+        "e": "Hors de la monnaie (h = 0), on n'exerce jamais : inclure ces points dans une régression de faible degré dégraderait l'approximation de la valeur de continuation dans la région où la décision d'exercice compte réellement.",
+        "oe": [
+          "Une option hors de la monnaie a toujours une valeur de continuation strictement positive (valeur temps).",
+          "",
+          "La matrice de Gram XᵀX n'est pas diagonale même sur les points dans la monnaie.",
+          "LSM fournit une politique d'arrêt (borne inférieure hors échantillon), pas une borne supérieure."
+        ]
+      }
+    },
+    {
+      "id": "s6-differences-finies",
+      "title": "Différences finies : explicite, implicite et Crank-Nicolson",
+      "intuition": "Au lieu de simuler des trajectoires au hasard, on résout directement l'EDP de Black-Scholes sur un quadrillage temps-prix en remplaçant les dérivées par des différences entre nœuds voisins. On remonte le temps depuis le payoff connu à maturité jusqu'à aujourd'hui : un schéma explicite est simple mais peut exploser si le pas de temps est trop grand ; les schémas implicite et Crank-Nicolson restent stables à tout pas.",
+      "statement": "En variable temps résiduel $\\tau = T - t$ et log-prix $x = \\ln(S/K)$ (où $\\mu = r - \\frac{1}{2}\\sigma^2$), l'EDP de Black-Scholes devient à coefficients constants :\n$$\\frac{\\partial V}{\\partial \\tau} = \\frac{1}{2}\\sigma^2 \\frac{\\partial^2 V}{\\partial x^2} + \\mu\\frac{\\partial V}{\\partial x} - r V$$\nSur une grille uniforme de pas $\\Delta \\tau$ et $\\Delta x$ :\n- **Schéma explicite** ($O(\\Delta\\tau + \\Delta x^2)$) : calcul direct nœud par nœud, mais **conditionnellement stable** (critère CFL : $\\nu = \\frac{\\sigma^2 \\Delta\\tau}{(\\Delta x)^2} \\le 1$, avec $r\\Delta\\tau$ petit et $\\Delta x \\le \\sigma^2/|\\mu|$). Diviser $\\Delta x$ par $2$ impose de diviser $\\Delta\\tau$ par $4$ ($8\\times$ plus de calculs).\n- **Schéma implicite** ($O(\\Delta\\tau + \\Delta x^2)$) : **inconditionnellement stable** ; nécessite à chaque pas de résoudre un système **tridiagonal** en $O(M)$ opérations par l'algorithme de **Thomas**.\n- **Schéma de Crank-Nicolson** (moyenne $50/50$ explicite/implicite) : **inconditionnellement stable** et d'ordre $O(\\Delta\\tau^2 + \\Delta x^2)$, résolu aussi par Thomas.",
+      "assumptions": [
+        "Conditions aux limites cohérentes aux bornes x_min et x_max de la grille (ex. V = 0 en x_min et S − K e^(−rτ) en x_max pour un call).",
+        "Dimension faible (d = 1 ou 2) : au-delà de d = 3, le nombre de nœuds M^d devient prohibitif (fléau de la dimension)."
+      ],
+      "proof": "Par analyse de stabilité de von Neumann (modes de Fourier $e^{i k j \\Delta x}$), le facteur d'amplification d'un pas du schéma explicite sur l'équation de diffusion pure $\\partial_\\tau V = \\frac{1}{2}\\sigma^2 \\partial_{xx} V$ vaut $G(\\theta) = 1 - 2\\nu\\sin^2(\\theta/2)$ avec $\\nu = \\sigma^2\\Delta\\tau/(\\Delta x)^2$. La stabilité $|G(\\theta)| \\le 1$ pour tout $\\theta$ impose $1 - 2\\nu \\ge -1 \\iff \\nu \\le 1$. Pour le schéma implicite, $G(\\theta) = (1 + 2\\nu\\sin^2(\\theta/2))^{-1} \\in ]0, 1]$ pour tout $\\nu > 0$ (stabilité inconditionnelle). Pour Crank-Nicolson, $G(\\theta) = \\frac{1 - \\nu\\sin^2(\\theta/2)}{1 + \\nu\\sin^2(\\theta/2)} \\in ]-1, 1]$.",
+      "example": "Grille log-prix **fictive** ($x \\in [-1{,}2 ; +1{,}2]$, $\\sigma = 20\\,\\%$, $T = 1$ an) :\n- Pour $M = 40$ ($\\Delta x = 0{,}06$), la limite explicite $\\Delta\\tau \\le (\\Delta x)^2/\\sigma^2 = 0{,}09$ impose $N_t \\ge 12$.\n- Si l'on double la finesse spatiale ($M = 80$, $\\Delta x = 0{,}03$), $\\Delta\\tau_{\\max}$ tombe à $0{,}0225$ ($N_t \\ge 45$). Avec Crank-Nicolson ($M = 80, N_t = 100$), le call ATM vaut $10{,}4302$ € (à $0{,}020$ € du prix exact $10{,}4506$ €).",
+      "limits": "Bien que Crank-Nicolson soit inconditionnellement stable ($|G| \\le 1$), lorsque $\\nu$ est grand, $G(\\theta) \\to -1$ pour les hautes fréquences, provoquant des **oscillations parasites** autour du coude du payoff (ou d'une option digitale). On les élimine en effectuant 2 à 4 demi-pas implicites initiaux (**amortissement de Rannacher**).",
+      "check": {
+        "q": "Pour le schéma aux différences finies explicite sur l'EDP de Black-Scholes en log-prix, que se passe-t-il pour le nombre minimal de pas de temps N_t si vous divisez le pas d'espace Δx par 2 ?",
+        "o": [
+          "Il reste inchangé",
+          "Il doit être multiplié par 2",
+          "Il doit être multiplié par 4 (car Δτ doit être proportionnel à Δx²)",
+          "Il est divisé par 2"
+        ],
+        "a": 2,
+        "e": "La condition de stabilité CFL σ² Δτ / (Δx)² ≤ 1 impose Δτ ≤ (Δx)² / σ² : diviser Δx par 2 divise Δτ_max par 4, donc multiplie N_t par 4 (et le coût total M × N_t par 8).",
+        "oe": [
+          "Garder N_t inchangé ferait quadrupler ν et déclencherait l'instabilité numérique.",
+          "Un facteur 2 correspondrait à une équation hyperbolique (ordre 1), pas parabolique (diffusion d'ordre 2).",
+          "",
+          "Réduire N_t aggraverait encore la violation du critère CFL."
+        ]
+      }
+    },
+    {
+      "id": "s7-fourier-racines",
+      "title": "Méthodes de Fourier (FFT / COS) et recherche de racines",
+      "intuition": "Dans de nombreux modèles réalistes (volatilité stochastique de Heston, modèles à sauts), on ne connaît pas la densité de $S_T$, mais on connaît explicitement sa transformée de Fourier (fonction caractéristique). La transformée de Fourier rapide (FFT) permet alors de pricer d'un seul coup toute une grille de strikes en une fraction de milliseconde.",
+      "statement": "- **Fonction caractéristique** de $X_T = \\ln S_T$ sous $\\mathbb Q$ : $\\varphi_T(u) = \\mathbb E^{\\mathbb Q}[e^{i u X_T}]$.\n- **Méthode de Carr-Madan (1999)** : pour rendre le prix du call $C(k)$ (avec $k = \\ln K$) intégrable en $k \\to -\\infty$, on l'amortit par $c_T(k) = e^{\\alpha k} C(k)$ ($\\alpha > 0$), dont la transformée de Fourier $\\psi_T(v)$ s'exprime directement à partir de $\\varphi_T(v - i(\\alpha + 1))$ :\n$$C(k) = \\frac{e^{-\\alpha k}}{\\pi}\\int_0^{+\\infty} \\operatorname{Re}\\!\\left(e^{-i v k}\\,\\psi_T(v)\\right)dv$$\n  Discrétisée par **FFT**, une seule passe calcule $N$ strikes simultanément en $O(N\\log N)$ opérations. La **méthode COS** (Fang-Oosterlee) offre une convergence exponentielle sur un intervalle tronqué $[a, b]$.\n- **Recherche de racines 1D** (ex. volatilité implicite, taux actuariel) :\n  - **Bissection** : convergence linéaire garantie ($O(2^{-n})$), sans dérivée.\n  - **Newton-Raphson** : convergence **quadratique** ($|e_{n+1}| \\propto |e_n|^2$), nécessite la dérivée (Vega), peut diverger si la dérivée est trop petite.\n  - **Méthode de Brent** : hybride robuste (bissection + sécante/interpolation quadratique), standard en production.",
+      "assumptions": [
+        "Carr-Madan : existence du moment d'ordre α + 1 (E^Q[S_T^(α+1)] < ∞) et choix judicieux du paramètre d'amortissement α.",
+        "Newton-Raphson : fonction régulière et dérivée non nulle au voisinage de la racine."
+      ],
+      "proof": "La fonction $C(k) = e^{-rT}\\int_k^{+\\infty}(e^x - e^k)q(x)\\,dx$ tend vers $S_0$ quand $k \\to -\\infty$, donc n'est pas dans $L^1(\\mathbb R)$ (sa transformée de Fourier classique diverge). Multiplier par $e^{\\alpha k}$ ($\\alpha > 0$) fait tendre $e^{\\alpha k} C(k)$ vers $0$ en $-\\infty$ et assure l'intégrabilité dès que $\\mathbb E^{\\mathbb Q}[S_T^{\\alpha+1}] < \\infty$, ce qui donne $\\psi_T(v) = \\frac{e^{-rT}\\varphi_T(v - i(\\alpha+1))}{\\alpha^2 + \\alpha - v^2 + i(2\\alpha + 1)v}$.",
+      "example": "Sous Black-Scholes, $\\varphi_T(u) = \\exp\\big(i u (\\ln S_0 + (r - \\frac{1}{2}\\sigma^2)T) - \\frac{1}{2}\\sigma^2 T u^2\\big)$. Avec une FFT de taille $N = 4\\,096$, on évalue en quelques millisecondes des centaines de strikes d'un modèle de Heston — alors que Monte-Carlo nécessiterait plusieurs secondes par calibration.",
+      "limits": "Les méthodes de Fourier s'appliquent surtout aux produits européens (ou bermudéens par COS) lorsque la fonction caractéristique est connue en forme fermée (modèles affines ou de Lévy). Elles ne s'appliquent pas directement à des payoffs complexes dépendant de la trajectoire en grande dimension.",
+      "check": {
+        "q": "Dans la méthode de Carr-Madan (FFT), pourquoi multiplie-t-on le prix du call C(k) par un facteur d'amortissement e^(αk) (avec α > 0) avant de prendre sa transformée de Fourier ?",
+        "o": [
+          "Pour convertir le call en put",
+          "Parce que C(k) tend vers S₀ > 0 quand k = ln(K) → −∞ et n'est donc pas intégrable sans amortissement",
+          "Pour éliminer le taux sans risque r",
+          "Pour rendre la fonction caractéristique réelle"
+        ],
+        "a": 1,
+        "e": "Comme C(k) ne tend pas vers 0 quand k → −∞, C(k) n'est pas de carré intégrable : le facteur e^(αk) (α > 0) force la décroissance exponentielle en −∞ et rend la transformée de Fourier bien définie.",
+        "oe": [
+          "Le facteur d'amortissement est purement analytique et ne transforme pas un call en put.",
+          "",
+          "Le facteur d'actualisation e^(−rT) reste bien présent dans ψ_T(v).",
+          "La fonction caractéristique reste complexe en général."
+        ]
+      }
+    },
+    {
+      "id": "s8-calibration",
+      "title": "Calibration de modèles, régularisation et risques",
+      "intuition": "Valoriser un dérivé exotique dans un modèle (Heston, Dupire, Hull-White) suppose d'abord de fixer ses paramètres de sorte que le modèle reproduise au plus près les prix des options vanilles liquides du marché : c'est la **calibration**. Contrairement à l'estimation statistique sur l'historique (mesure $\\mathbb P$), la calibration lit la mesure risque-neutre $\\mathbb Q$ instantanée dans les prix du jour.",
+      "statement": "Étant donnés $M$ prix de marché liquides $C_i^{\\text{mkt}}$ (strikes $K_i$, maturités $T_i$), la calibration cherche le vecteur de paramètres $\\theta$ qui minimise l'écart pondéré :\n$$\\min_{\\theta \\in \\Theta} \\; \\sum_{i=1}^M w_i\\,\\big(C_{\\text{mod}}(\\theta; K_i, T_i) - C_i^{\\text{mkt}}\\big)^2 + \\lambda\\,\\|\\theta - \\theta_0\\|^2$$\n\n- **Pondération par le Vega** : choisir $w_i = 1/\\mathcal V_i^2$ équivaut au premier ordre à minimiser l'erreur en **volatilité implicite** $\\sum_i (\\sigma_{\\text{mod}, i} - \\sigma_i^{\\text{mkt}})^2$, ce qui évite que les options à fort Vega (ATM et maturités longues) n'écrasent les options des ailes (OTM/ITM) ; en pratique on plafonne $1/\\mathcal V_i^2$ quand le Vega est quasi nul.\n- **Algorithmes** : optimisation globale (évolution différentielle, multi-start) pour échapper aux minima locaux, suivie d'un raffinement local (**Levenberg-Marquardt** ou **L-BFGS-B** avec bornes).\n- **Régularisation de Tikhonov** ($\\lambda\\|\\theta - \\theta_0\\|^2$) : stabilise un problème inverse **mal posé** (plusieurs jeux de paramètres donnent presque la même surface vanille, mais des prix très différents sur les exotiques).",
+      "assumptions": [
+        "Prix de marché nettoyés de tout arbitrage statique (pas de spread négatif, pas d'arbitrage calendaire ni papillon).",
+        "Fonction de pricing rapide (formule fermée ou FFT) car l'optimiseur l'évalue des centaines de fois."
+      ],
+      "proof": "Par développement de Taylor au premier ordre autour de $\\sigma_i^{\\text{mkt}}$, $C_{\\text{mod}}(\\theta) - C_i^{\\text{mkt}} \\approx \\mathcal V_i\\,(\\sigma_{\\text{mod}, i}(\\theta) - \\sigma_i^{\\text{mkt}})$. En élevant au carré et en divisant par $\\mathcal V_i^2$, on obtient directement $\\frac{(C_{\\text{mod}} - C_i^{\\text{mkt}})^2}{\\mathcal V_i^2} \\approx (\\sigma_{\\text{mod}, i} - \\sigma_i^{\\text{mkt}})^2$, ce qui évite d'avoir à inverser numériquement la volatilité implicite à chaque itération de l'optimiseur.",
+      "example": "Dans un modèle de Heston (5 paramètres : $v_0, \\kappa, \\theta, \\xi, \\rho$), sans régularisation, deux jeux de paramètres très différents (ex. $\\kappa$ et $\\xi$ doublés simultanément) peuvent reproduire la surface vanille à $0{,}05$ pt de vol près, tout en produisant des grecques de couverture et des prix d'options à barrière divergents. L'ajout d'une pénalité $\\lambda\\|\\theta - \\theta_{\\text{veille}}\\|^2$ stabilise les paramètres d'un jour sur l'autre.",
+      "limits": "Une erreur de calibration nulle sur les vanilles ne garantit pas un bon modèle : la **sur-calibration** ajuste le bruit des cotations illiquides et produit des paramètres instables qui font sauter les couvertures (*hedging P&L* erratique). Le **risque de modèle** se mesure en comparant plusieurs modèles calibrés sur la même surface vanille.",
+      "check": {
+        "q": "Lors de la calibration d'un modèle sur des prix d'options vanilles par moindres carrés, pourquoi pondère-t-on souvent les écarts de prix par 1 / Vega² ?",
+        "o": [
+          "Pour donner plus de poids aux options profondément dans la monnaie",
+          "Parce que (C_mod − C_mkt)² / Vega² approxime au premier ordre l'écart quadratique en volatilité implicite, sans devoir inverser Black-Scholes à chaque itération",
+          "Pour annuler la dérivée par rapport au temps",
+          "Parce que le Vega est toujours négatif"
+        ],
+        "a": 1,
+        "e": "Comme ΔC ≈ Vega × Δσ, pondérer par 1/Vega² ramène tous les strikes sur l'échelle homogène de la volatilité implicite, tout en évitant le coût d'une inversion de volatilité implicite dans la boucle d'optimisation.",
+        "oe": [
+          "Au contraire, sans cette pondération, les options chères ITM domineraient l'objectif en euros.",
+          "",
+          "La pondération par 1/Vega² ne touche pas au Thêta.",
+          "Le Vega d'une option vanille est toujours strictement positif."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-mc-convergence",
+      "type": "mc-convergence",
+      "title": "Convergence Monte-Carlo et réduction de variance antithétique",
+      "description": "Fais varier la volatilité σ et la graine de simulation d'un call européen ATM fictif (S₀ = K = 100 €, r = 5 %, T = 1 an) pour comparer la convergence de Monte-Carlo standard et de Monte-Carlo antithétique vers le prix exact Black-Scholes.",
+      "dataNote": "Trajectoires entièrement simulées par générateur pseudo-aléatoire déterministe sur des données fictives.",
+      "takeaway": "L'estimateur standard oscille encore autour de la vraie valeur même à N = 2 000 tirages (convergence lente en 1/√N). L'appariement antithétique (Z et −Z) resserre nettement l'estimation autour du prix Black-Scholes."
+    },
+    {
+      "id": "lab-fd-stability",
+      "type": "fd-stability",
+      "title": "Différences finies implicites et critère de stabilité CFL",
+      "description": "Fais varier le nombre de pas de temps Nt et le nombre de pas d'espace M sur la grille log-prix d'un call fictif (K = 100 €, r = 5 %, σ = 20 %, T = 1 an) pour comparer le schéma implicite à Black-Scholes et surveiller le nombre de Courant ν du schéma explicite.",
+      "dataNote": "Solution numérique sur grille log-prix fictive comparée à la formule exacte de Black-Scholes.",
+      "takeaway": "Lorsque M grandit sans augmenter Nt, le nombre de Courant ν = σ²Δt/(Δx)² dépasse 1 et ferait exploser un schéma explicite, alors que le schéma implicite (résolu par l'algorithme de Thomas) reste parfaitement stable."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-mc-variance-reduction",
+      "title": "Asiatique arithmétique : MC standard, antithétiques et variable de contrôle",
+      "context": "Simule N = 20 000 trajectoires mensuelles (12 pas, graine 42) d'un MBG fictif (S₀ = K = 100 €, r = 5 %, σ = 20 %, T = 1 an) pour valoriser un call asiatique arithmétique par Monte-Carlo standard, antithétiques, puis variable de contrôle (avec le call asiatique géométrique dont le prix exact est connu).",
+      "dataNote": "Trajectoires entièrement simulées (graine fixe 42) sur paramètres fictifs.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\nS0, K, r, sig, T, m, N = 100.0, 100.0, 0.05, 0.20, 1.0, 12, 20000\ndt = T / m\ndisc = np.exp(-r * T)\n\n# Prix exact analytique du call asiatique géométrique discret (m dates)\nsig_g = sig * np.sqrt((m + 1) * (2 * m + 1) / (6.0 * m * m))\nmu_g = (r - 0.5 * sig ** 2) * (m + 1) / (2.0 * m) + 0.5 * sig_g ** 2\nd1 = (np.log(S0 / K) + (mu_g + 0.5 * sig_g ** 2) * T) / (sig_g * np.sqrt(T))\nd2 = d1 - sig_g * np.sqrt(T)\ng_exact = disc * (S0 * np.exp(mu_g * T) * norm.cdf(d1) - K * norm.cdf(d2))\n\nrng = np.random.default_rng(42)\nZ = rng.standard_normal((N, m))\n\ndef sim_asian(Z_mat):\n    log_inc = (r - 0.5 * sig ** 2) * dt + sig * np.sqrt(dt) * Z_mat\n    S_paths = S0 * np.exp(np.cumsum(log_inc, axis=1))\n    A = np.mean(S_paths, axis=1)\n    G = np.exp(np.mean(np.log(S_paths), axis=1))\n    return disc * np.maximum(A - K, 0.0), disc * np.maximum(G - K, 0.0)\n\nY_std, X_geom = sim_asian(Z)\nY_opp, _ = sim_asian(-Z)\n\n# 1) Estimateur antithétique\nY_anti = ___  # TODO : 0.5 * (Y_std + Y_opp)\n\n# 2) Variable de contrôle optimale c* = Cov(Y, X) / Var(X)\nc_opt = ___   # TODO\nY_cv = ___    # TODO : Y_std - c_opt * (X_geom - g_exact)\n\np_std, se_std = float(np.mean(Y_std)), float(np.std(Y_std, ddof=1) / np.sqrt(N))\np_anti, se_anti = float(np.mean(Y_anti)), float(np.std(Y_anti, ddof=1) / np.sqrt(N))\np_cv, se_cv = float(np.mean(Y_cv)), float(np.std(Y_cv, ddof=1) / np.sqrt(N))\ngain_var = (se_std / se_cv) ** 2\n\nprint(f'Géom exact = {g_exact:.4f} | Std = {p_std:.4f} (±{se_std:.4f}) | Anti = {p_anti:.4f} (±{se_anti:.4f})')\nprint(f'Contrôle   = {p_cv:.4f} (±{se_cv:.5f}, c* = {c_opt:.4f}, gain variance = {gain_var:.0f}x)')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\nS0, K, r, sig, T, m, N = 100.0, 100.0, 0.05, 0.20, 1.0, 12, 20000\ndt = T / m\ndisc = np.exp(-r * T)\n\n# Prix exact analytique du call asiatique géométrique discret (m dates)\nsig_g = sig * np.sqrt((m + 1) * (2 * m + 1) / (6.0 * m * m))\nmu_g = (r - 0.5 * sig ** 2) * (m + 1) / (2.0 * m) + 0.5 * sig_g ** 2\nd1 = (np.log(S0 / K) + (mu_g + 0.5 * sig_g ** 2) * T) / (sig_g * np.sqrt(T))\nd2 = d1 - sig_g * np.sqrt(T)\ng_exact = disc * (S0 * np.exp(mu_g * T) * norm.cdf(d1) - K * norm.cdf(d2))\n\nrng = np.random.default_rng(42)\nZ = rng.standard_normal((N, m))\n\ndef sim_asian(Z_mat):\n    log_inc = (r - 0.5 * sig ** 2) * dt + sig * np.sqrt(dt) * Z_mat\n    S_paths = S0 * np.exp(np.cumsum(log_inc, axis=1))\n    A = np.mean(S_paths, axis=1)\n    G = np.exp(np.mean(np.log(S_paths), axis=1))\n    return disc * np.maximum(A - K, 0.0), disc * np.maximum(G - K, 0.0)\n\nY_std, X_geom = sim_asian(Z)\nY_opp, _ = sim_asian(-Z)\n\n# 1) Estimateur antithétique\nY_anti = 0.5 * (Y_std + Y_opp)\n\n# 2) Variable de contrôle optimale c* = Cov(Y, X) / Var(X)\nc_opt = float(np.cov(Y_std, X_geom, ddof=1)[0, 1] / np.var(X_geom, ddof=1))\nY_cv = Y_std - c_opt * (X_geom - g_exact)\n\np_std, se_std = float(np.mean(Y_std)), float(np.std(Y_std, ddof=1) / np.sqrt(N))\np_anti, se_anti = float(np.mean(Y_anti)), float(np.std(Y_anti, ddof=1) / np.sqrt(N))\np_cv, se_cv = float(np.mean(Y_cv)), float(np.std(Y_cv, ddof=1) / np.sqrt(N))\ngain_var = (se_std / se_cv) ** 2\n\nprint(f'Géom exact = {g_exact:.4f} | Std = {p_std:.4f} (±{se_std:.4f}) | Anti = {p_anti:.4f} (±{se_anti:.4f})')\nprint(f'Contrôle   = {p_cv:.4f} (±{se_cv:.5f}, c* = {c_opt:.4f}, gain variance = {gain_var:.0f}x)')\n",
+      "tests": "assert abs(p_cv - 6.1573) < 1e-3\nassert se_anti < se_std * 0.6\nassert se_cv < 0.002\nassert gain_var > 1000\n",
+      "hints": [
+        "c_opt = np.cov(Y_std, X_geom, ddof=1)[0, 1] / np.var(X_geom, ddof=1).",
+        "Y_cv = Y_std - c_opt * (X_geom - g_exact) est asymptotiquement sans biais sur le vrai prix arithmétique."
+      ],
+      "explain": "Le call asiatique géométrique exact vaut $5{,}9402$ €. En Monte-Carlo standard, l'asiatique arithmétique est estimé à $6{,}2443 \\pm 0{,}0609$ € ; les antithétiques ($N$ paires, soit $2N$ évaluations) ramènent l'erreur-type à $0{,}0294$ € ; la variable de contrôle géométrique ($c^* = 1{,}0314$) donne $6{,}1573 \\pm 0{,}00168$ €, soit une **réduction de variance d'un facteur $1\\,313$**."
+    },
+    {
+      "id": "py2-fd-crank-nicolson",
+      "title": "EDP de Black-Scholes par Crank-Nicolson en log-prix",
+      "context": "Implémente le schéma aux différences finies de Crank-Nicolson en log-prix x = ln(S/K) sur une grille (M = 80 pas d'espace, Nt = 100 pas de temps) pour valoriser le call européen ATM (S₀ = K = 100 €, r = 5 %, σ = 20 %, T = 1 an) et vérifie l'erreur face au prix exact Black-Scholes.",
+      "dataNote": "Grille numérique entièrement fictive comparée à la formule fermée de Black-Scholes.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\nS0, K, r, sig, T = 100.0, 100.0, 0.05, 0.20, 1.0\nM, Nt, x_max = 80, 100, 1.2\ndx = 2.0 * x_max / M\ndt = T / Nt\nxs = np.linspace(-x_max, x_max, M + 1)\nSs = K * np.exp(xs)\nV = np.maximum(Ss - K, 0.0)\n\nmu = r - 0.5 * sig ** 2\nalpha = 0.25 * dt * (sig ** 2 / dx ** 2 - mu / dx)\nbeta = -0.5 * dt * (sig ** 2 / dx ** 2 + r)\ngamma = 0.25 * dt * (sig ** 2 / dx ** 2 + mu / dx)\n\nn_int = M - 1\n# Matrices tridiagonales A (implicite) et B (explicite) de Crank-Nicolson\nA_mat = ___  # TODO : diag(1 - beta), sub(-alpha), sup(-gamma)\nB_mat = ___  # TODO : diag(1 + beta), sub(alpha), sup(gamma)\n\nfor step in range(1, Nt + 1):\n    tau_prev, tau_curr = (step - 1) * dt, step * dt\n    v_hi_prev = Ss[-1] - K * np.exp(-r * tau_prev)\n    v_hi_curr = Ss[-1] - K * np.exp(-r * tau_curr)\n    rhs = B_mat @ V[1:-1]\n    rhs[-1] += gamma * (v_hi_prev + v_hi_curr)\n    V[1:-1] = ___  # TODO : résolution de A_mat @ V_next = rhs\n    V[0] = 0.0\n    V[-1] = v_hi_curr\n\ncn_atm = float(V[M // 2])\nd1 = (r + 0.5 * sig ** 2) * T / (sig * np.sqrt(T))\nbs_atm = float(S0 * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d1 - sig * np.sqrt(T)))\nerr = abs(cn_atm - bs_atm)\nprint(f'Crank-Nicolson ATM = {cn_atm:.5f} EUR | BS exact = {bs_atm:.5f} EUR | erreur = {err:.5f} EUR')\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\nS0, K, r, sig, T = 100.0, 100.0, 0.05, 0.20, 1.0\nM, Nt, x_max = 80, 100, 1.2\ndx = 2.0 * x_max / M\ndt = T / Nt\nxs = np.linspace(-x_max, x_max, M + 1)\nSs = K * np.exp(xs)\nV = np.maximum(Ss - K, 0.0)\n\nmu = r - 0.5 * sig ** 2\nalpha = 0.25 * dt * (sig ** 2 / dx ** 2 - mu / dx)\nbeta = -0.5 * dt * (sig ** 2 / dx ** 2 + r)\ngamma = 0.25 * dt * (sig ** 2 / dx ** 2 + mu / dx)\n\nn_int = M - 1\n# Matrices tridiagonales A (implicite) et B (explicite) de Crank-Nicolson\nA_mat = np.diag(np.full(n_int, 1.0 - beta)) + np.diag(np.full(n_int - 1, -gamma), 1) + np.diag(np.full(n_int - 1, -alpha), -1)\nB_mat = np.diag(np.full(n_int, 1.0 + beta)) + np.diag(np.full(n_int - 1, gamma), 1) + np.diag(np.full(n_int - 1, alpha), -1)\n\nfor step in range(1, Nt + 1):\n    tau_prev, tau_curr = (step - 1) * dt, step * dt\n    v_hi_prev = Ss[-1] - K * np.exp(-r * tau_prev)\n    v_hi_curr = Ss[-1] - K * np.exp(-r * tau_curr)\n    rhs = B_mat @ V[1:-1]\n    rhs[-1] += gamma * (v_hi_prev + v_hi_curr)\n    V[1:-1] = np.linalg.solve(A_mat, rhs)\n    V[0] = 0.0\n    V[-1] = v_hi_curr\n\ncn_atm = float(V[M // 2])\nd1 = (r + 0.5 * sig ** 2) * T / (sig * np.sqrt(T))\nbs_atm = float(S0 * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d1 - sig * np.sqrt(T)))\nerr = abs(cn_atm - bs_atm)\nprint(f'Crank-Nicolson ATM = {cn_atm:.5f} EUR | BS exact = {bs_atm:.5f} EUR | erreur = {err:.5f} EUR')\n",
+      "tests": "assert abs(cn_atm - 10.43023) < 1e-3\nassert abs(bs_atm - 10.45058) < 1e-4\nassert err < 0.025\n",
+      "hints": [
+        "Construis les matrices tridiagonales avec np.diag(..., 0), np.diag(..., 1) et np.diag(..., -1).",
+        "À chaque pas, résous le système linéaire avec np.linalg.solve(A_mat, rhs) (en production, on pré-factorise la matrice tridiagonale en O(M))."
+      ],
+      "explain": "Sur cette grille modeste ($M = 80, N_t = 100$), Crank-Nicolson donne $10{,}4302$ € contre $10{,}4506$ € en Black-Scholes exact (erreur de $0{,}0204$ €, qui décroît quadratiquement en raffinant $\\Delta x$ et $\\Delta\\tau$)."
+    },
+    {
+      "id": "py3-lsm-american-put",
+      "title": "Put américain par Longstaff-Schwartz (LSM)",
+      "context": "Implémente l'algorithme de Longstaff-Schwartz sur N = 10 000 trajectoires et M = 20 dates d'exercice (graine 7) pour un put bermudéen fictif (S₀ = K = 100 €, r = 5 %, σ = 20 %, T = 1 an) avec régression quadratique sur les trajectoires dans la monnaie.",
+      "dataNote": "Trajectoires entièrement simulées (graine fixe 7) sur paramètres fictifs.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nS0, K, r, sig, T, N, M = 100.0, 100.0, 0.05, 0.20, 1.0, 10000, 20\ndt = T / M\ndisc = np.exp(-r * dt)\n\nrng = np.random.default_rng(7)\nZ = rng.standard_normal((N, M))\nS = S0 * np.exp(np.cumsum((r - 0.5 * sig ** 2) * dt + sig * np.sqrt(dt) * Z, axis=1))\n\n# Payoff terminal à la date M\nCF = np.maximum(K - S[:, -1], 0.0)\n\n# Remontée rétrograde de M - 2 à 0\nfor t_idx in range(M - 2, -1, -1):\n    CF = CF * disc\n    St = S[:, t_idx]\n    itm = St < K\n    if np.sum(itm) > 3:\n        x = St[itm] / K\n        X_reg = np.column_stack([np.ones_like(x), x, x ** 2])\n        coef = ___  # TODO : régression MCO de CF[itm] sur X_reg\n        cont = ___  # TODO : valeur de continuation estimée\n        ex = K - St[itm]\n        exercise = ex > cont\n        idx_itm = np.where(itm)[0]\n        CF[idx_itm[exercise]] = ex[exercise]\n\nP_lsm = ___  # TODO : moyenne des flux actualisés d'un dernier pas\nprint(f'Put bermudéen LSM (20 dates) = {P_lsm:.4f} EUR')\n",
+      "solution": "import numpy as np\n\nS0, K, r, sig, T, N, M = 100.0, 100.0, 0.05, 0.20, 1.0, 10000, 20\ndt = T / M\ndisc = np.exp(-r * dt)\n\nrng = np.random.default_rng(7)\nZ = rng.standard_normal((N, M))\nS = S0 * np.exp(np.cumsum((r - 0.5 * sig ** 2) * dt + sig * np.sqrt(dt) * Z, axis=1))\n\n# Payoff terminal à la date M\nCF = np.maximum(K - S[:, -1], 0.0)\n\n# Remontée rétrograde de M - 2 à 0\nfor t_idx in range(M - 2, -1, -1):\n    CF = CF * disc\n    St = S[:, t_idx]\n    itm = St < K\n    if np.sum(itm) > 3:\n        x = St[itm] / K\n        X_reg = np.column_stack([np.ones_like(x), x, x ** 2])\n        coef = np.linalg.lstsq(X_reg, CF[itm], rcond=None)[0]\n        cont = X_reg @ coef\n        ex = K - St[itm]\n        exercise = ex > cont\n        idx_itm = np.where(itm)[0]\n        CF[idx_itm[exercise]] = ex[exercise]\n\nP_lsm = float(np.mean(CF * disc))\nprint(f'Put bermudéen LSM (20 dates) = {P_lsm:.4f} EUR')\n",
+      "tests": "assert abs(P_lsm - 5.9969) < 1e-3\nassert P_lsm > 5.5735\n",
+      "hints": [
+        "Utilise np.linalg.lstsq(X_reg, CF[itm], rcond=None)[0] pour estimer les coefficients de régression.",
+        "N'oublie pas d'actualiser CF une dernière fois par disc = exp(-r * dt) pour ramener de t_1 à t_0."
+      ],
+      "explain": "L'algorithme LSM sur $20$ dates d'exercice donne $5{,}9969$ €, soit $+0{,}42$ € au-dessus du put européen Black-Scholes ($5{,}5735$ €) et proche du put américain continu ($6{,}09$ € ; évaluation *in-sample* ici, à valider sur un second tirage indépendant pour une borne inférieure sans biais). La régression restreinte aux trajectoires dans la monnaie capture efficacement la frontière d'exercice optimal."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m08-calc1",
+      "category": "Monte-Carlo",
+      "title": "Erreur-type, intervalle de confiance et coût quadratique",
+      "prompt": "Une simulation de Monte-Carlo de N = 10 000 tirages sur un call fictif donne une moyenne de 10,35 € et un écart-type empirique de 14,77 €. Calcule l'erreur-type, l'intervalle de confiance à 95 % et le nombre de tirages nécessaire pour abaisser l'erreur-type à 0,015 €.",
+      "inputs": [
+        {
+          "label": "Simulation",
+          "value": "N = 10 000, V̂ = 10,35 €, ŝ = 14,77 €"
+        },
+        {
+          "label": "Cible",
+          "value": "Erreur-type ≤ 0,015 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Erreur-type et IC à 95 %",
+          "detail": "SE = ŝ / √N et IC = V̂ ± 1,96 SE.",
+          "latex": "\\text{SE} = \\frac{14{,}77}{100} = 0{,}1477\\text{ EUR},\\quad \\text{IC}_{95\\,\\%} = [10{,}06\\,;\\,10{,}64]\\text{ EUR}"
+        },
+        {
+          "title": "Nombre de tirages requis pour SE ≤ 0,015 €",
+          "detail": "N = (ŝ / SE_cible)².",
+          "latex": "N = \\left(\\frac{14{,}77}{0{,}015}\\right)^2 \\approx 969\\,500\\text{ tirages}"
+        }
+      ],
+      "answer": "SE = 0,148 € ; IC 95 % = [10,06 ; 10,64] € ; N ≈ 970 000 tirages.",
+      "trap": "Croire que diviser l'erreur par 10 ne demande que 10 fois plus de tirages (il en faut 100 fois plus)."
+    },
+    {
+      "id": "quant-m08-calc2",
+      "category": "Discrétisation d'EDS",
+      "title": "Comparaison Euler-Maruyama, Milstein et solution exacte",
+      "prompt": "Pour un MBG fictif (S₀ = 100 €, r = 5 %, σ = 20 %) sur un pas Δt = 0,25 an avec le tirage Z = 1,5, calcule S_exact, S_Euler et S_Milstein et compare leurs erreurs.",
+      "inputs": [
+        {
+          "label": "Paramètres",
+          "value": "S₀ = 100 €, r = 5 %, σ = 20 %, Δt = 0,25, Z = 1,5"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Solution exacte",
+          "detail": "S₀ exp((r − σ²/2)Δt + σ√Δt Z).",
+          "latex": "S_{\\text{exact}} = 100\\exp(0{,}03 \\times 0{,}25 + 0{,}20 \\times 0{,}5 \\times 1{,}5) = 117{,}06\\text{ EUR}"
+        },
+        {
+          "title": "Euler-Maruyama",
+          "detail": "S₀ (1 + rΔt + σ√Δt Z).",
+          "latex": "S_{\\text{Euler}} = 100(1 + 0{,}0125 + 0{,}15) = 116{,}25\\text{ EUR}\\quad (\\text{erreur }-0{,}81\\text{ EUR})"
+        },
+        {
+          "title": "Milstein",
+          "detail": "Ajout du terme +(1/2) σ² S₀ Δt (Z² − 1).",
+          "latex": "S_{\\text{Milstein}} = 116{,}25 + \\frac{1}{2}(0{,}04)(100)(0{,}25)(1{,}25) = 116{,}88\\text{ EUR}\\quad (\\text{erreur }-0{,}18\\text{ EUR})"
+        }
+      ],
+      "answer": "Exact = 117,06 € ; Euler = 116,25 € (−0,81 €) ; Milstein = 116,88 € (−0,18 €).",
+      "trap": "Oublier le −1 dans (Z² − 1) du terme de Milstein (ce qui biaiserait l'espérance du pas)."
+    },
+    {
+      "id": "quant-m08-calc3",
+      "category": "Réduction de variance",
+      "title": "Facteurs de gain : antithétiques et variable de contrôle",
+      "prompt": "1) Pour un estimateur antithétique où Corr(Y(Z), Y(−Z)) = −0,60, quel est le facteur de réduction de variance à nombre d'évaluations égal ? 2) Pour une variable de contrôle de corrélation R = 0,995 avec Y, par combien l'erreur-type est-elle divisée ?",
+      "inputs": [
+        {
+          "label": "Antithétiques",
+          "value": "ρ = −0,60"
+        },
+        {
+          "label": "Contrôle",
+          "value": "R = 0,995 (R² = 0,990025)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Gain des variables antithétiques",
+          "detail": "À 2N évaluations, rapport 1 / (1 + ρ).",
+          "latex": "\\frac{1}{1 + (-0{,}60)} = \\frac{1}{0{,}40} = 2{,}50"
+        },
+        {
+          "title": "Gain de la variable de contrôle",
+          "detail": "Variance divisée par 1/(1 − R²), erreur-type divisée par 1/√(1 − R²).",
+          "latex": "\\frac{1}{1 - 0{,}995^2} = 100{,}3,\\qquad \\text{gain erreur-type} = \\sqrt{100{,}3} \\approx 10{,}0"
+        }
+      ],
+      "answer": "Antithétiques : variance divisée par 2,50 ; Contrôle : variance divisée par 100,3 (erreur-type divisée par 10,0).",
+      "trap": "Oublier de comparer les antithétiques à nombre total d'évaluations égal (facteur 1/(1 + ρ), pas 2/(1 + ρ))."
+    },
+    {
+      "id": "quant-m08-calc4",
+      "category": "Grecques MC",
+      "title": "Impact des nombres aléatoires communs (CRN) sur le Delta",
+      "prompt": "Une estimation du Delta par différence finie centrale (h = 1 €, N = 5 000) donne une erreur-type de 0,0081 avec CRN contre 0,1491 avec tirages indépendants. Quel facteur de réduction de variance apporte CRN, et combien de tirages indépendants faudrait-il pour égaler la précision de CRN ?",
+      "inputs": [
+        {
+          "label": "Erreur-type CRN",
+          "value": "0,0081 (N = 5 000)"
+        },
+        {
+          "label": "Erreur-type indépendante",
+          "value": "0,1491 (N = 5 000)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Facteur de réduction de variance",
+          "detail": "Carré du rapport des erreurs-types.",
+          "latex": "\\left(\\frac{0{,}1491}{0{,}0081}\\right)^2 = (18{,}41)^2 \\approx 339"
+        },
+        {
+          "title": "Tirages indépendants équivalents",
+          "detail": "5 000 × 339.",
+          "latex": "N_{\\text{équiv}} \\approx 5\\,000 \\times 339 \\approx 1{,}7\\text{ million de tirages}"
+        }
+      ],
+      "answer": "Variance réduite d'un facteur ~339 ; il faudrait ~1,7 million de tirages indépendants.",
+      "trap": "Réduire le pas h sans utiliser CRN : la variance explose en 1/h² et détruit l'estimation."
+    },
+    {
+      "id": "quant-m08-calc5",
+      "category": "Différences finies",
+      "title": "Condition de stabilité CFL sur une grille log-prix",
+      "prompt": "On résout l'EDP de Black-Scholes en log-prix sur x ∈ [−1,2 ; +1,2] avec σ = 20 % et T = 1 an. Calcule le pas de temps maximal Δτ_max et le nombre minimal de pas N_t du schéma explicite (critère ν = σ²Δτ/(Δx)² ≤ 1) pour M = 40 puis M = 80.",
+      "inputs": [
+        {
+          "label": "Domaine",
+          "value": "L = 2,4 (x ∈ [−1,2 ; +1,2]), σ = 20 %, T = 1 an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Grille M = 40 (Δx = 0,06)",
+          "detail": "Δτ_max = (Δx)² / σ².",
+          "latex": "\\Delta\\tau_{\\max} = \\frac{0{,}06^2}{0{,}20^2} = \\frac{0{,}0036}{0{,}04} = 0{,}09 \\implies N_t \\ge \\lceil 1/0{,}09 \\rceil = 12"
+        },
+        {
+          "title": "Grille M = 80 (Δx = 0,03)",
+          "detail": "Diviser Δx par 2 divise Δτ_max par 4.",
+          "latex": "\\Delta\\tau_{\\max} = \\frac{0{,}03^2}{0{,}20^2} = 0{,}0225 \\implies N_t \\ge \\lceil 1/0{,}0225 \\rceil = 45"
+        }
+      ],
+      "answer": "M = 40 : Δτ_max = 0,09 (N_t ≥ 12) ; M = 80 : Δτ_max = 0,0225 (N_t ≥ 45).",
+      "trap": "Oublier le facteur 1/2 déjà présent dans l'EDP (1/2 σ² ∂²V/∂x²), ce qui donne bien σ²Δτ/(Δx)² ≤ 1 (et non ≤ 0,5)."
+    },
+    {
+      "id": "quant-m08-calc6",
+      "category": "Calibration",
+      "title": "Pondération par 1/Vega² lors d'une calibration",
+      "prompt": "Deux options fictives présentent le même écart de volatilité implicite (+0,50 pt = 0,005) entre le modèle et le marché, mais leurs Vegas valent 40 € (option ATM) et 8 € (option OTM). Compare leurs erreurs de prix en euros puis leurs contributions à un objectif pondéré par 1/Vega².",
+      "inputs": [
+        {
+          "label": "Écart de vol",
+          "value": "Δσ = 0,005 (+0,50 pt) pour les deux options"
+        },
+        {
+          "label": "Vegas",
+          "value": "Vega_1 = 40 € (ATM), Vega_2 = 8 € (OTM)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Erreurs de prix quadratiques non pondérées",
+          "detail": "ΔC ≈ Vega × Δσ.",
+          "latex": "\\Delta C_1^2 \\approx (40 \\times 0{,}005)^2 = 0{,}0400,\\qquad \\Delta C_2^2 \\approx (8 \\times 0{,}005)^2 = 0{,}0016"
+        },
+        {
+          "title": "Contributions pondérées par 1/Vega²",
+          "detail": "Division par Vega² : rapport de poids 25 ramené à 1.",
+          "latex": "\\frac{\\Delta C_1^2}{40^2} = \\frac{\\Delta C_2^2}{8^2} = (0{,}005)^2 = 2{,}5 \\times 10^{-5}"
+        }
+      ],
+      "answer": "Non pondéré : l'ATM pèse 25× plus (0,0400 vs 0,0016) ; pondéré par 1/Vega² : poids égaux (2,5 × 10⁻⁵ chacune).",
+      "trap": "Calibrer en euros bruts sans pondération : l'optimiseur ignore les ailes (strikes OTM) où se joue pourtant le skew."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-mc-se",
+      "name": "Estimateur de Monte-Carlo et erreur-type",
+      "tag": "Monte-Carlo",
+      "summary": "Moyenne empirique de payoffs actualisés i.i.d. et incertitude en 1/√N.",
+      "latex": "\\hat V_N = \\frac{1}{N}\\sum_{i=1}^N Y_i, \\qquad \\text{SE}(\\hat V_N) = \\frac{\\hat s_Y}{\\sqrt{N}}",
+      "vars": [
+        {
+          "sym": "Y_i",
+          "desc": "Payoff actualisé de la trajectoire i sous Q"
+        },
+        {
+          "sym": "\\hat s_Y",
+          "desc": "Écart-type empirique des payoffs actualisés"
+        }
+      ],
+      "assumptions": [
+        "Tirages i.i.d. sous Q, variance finie σ_Y² < ∞."
+      ],
+      "example": {
+        "given": "N = 10 000, V̂ = 10,35 €, ŝ = 14,77 €.",
+        "calcLatex": "\\text{SE} = \\frac{14{,}77}{100} = 0{,}148\\text{ EUR}",
+        "result": "IC 95 % = [10,06 ; 10,64] €"
+      },
+      "pitfall": "Diviser l'erreur par k exige k² fois plus de tirages (pas k fois).",
+      "qcmIds": [
+        "quant-m08-q01",
+        "quant-m08-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-euler",
+      "name": "Schéma d'Euler-Maruyama",
+      "tag": "Discrétisation EDS",
+      "summary": "Discrétisation d'ordre fort 0,5 et d'ordre faible 1 d'une EDS.",
+      "latex": "X_{n+1} = X_n + a(t_n, X_n)\\,\\Delta t + b(t_n, X_n)\\sqrt{\\Delta t}\\,Z",
+      "vars": [
+        {
+          "sym": "a, b",
+          "desc": "Fonctions de dérive et de diffusion de l'EDS"
+        },
+        {
+          "sym": "Z",
+          "desc": "Variable normale centrée réduite N(0, 1)"
+        }
+      ],
+      "assumptions": [
+        "Coefficients réguliers ; troncature nécessaire pour les processus positifs (CIR)."
+      ],
+      "example": {
+        "given": "S_0 = 100 €, r = 5 %, σ = 20 %, Δt = 0,25, Z = 1,5.",
+        "calcLatex": "S_{\\text{Euler}} = 100(1 + 0{,}0125 + 0{,}15)",
+        "result": "116,25 € (exact : 117,06 €)"
+      },
+      "pitfall": "Utiliser Euler directement sur S_t pour un MBG alors que la simulation exacte sur ln(S_t) ne coûte pas plus cher.",
+      "qcmIds": [
+        "quant-m08-q03",
+        "quant-m08-q04"
+      ]
+    },
+    {
+      "id": "quant-fm-milstein",
+      "name": "Schéma de Milstein (1D)",
+      "tag": "Discrétisation EDS",
+      "summary": "Correction d'Itô d'ordre 2 portant la convergence forte à l'ordre 1.",
+      "latex": "X_{n+1} = X_n + a\\,\\Delta t + b\\sqrt{\\Delta t}\\,Z + \\frac{1}{2}\\,b\\,b_x\\,\\Delta t\\,(Z^2 - 1)",
+      "vars": [
+        {
+          "sym": "b_x",
+          "desc": "Dérivée partielle ∂b/∂x de la diffusion"
+        },
+        {
+          "sym": "Z^2 - 1",
+          "desc": "Terme centré issu de l'intégrale d'Itô ∫(W_s − W_t) dW_s"
+        }
+      ],
+      "assumptions": [
+        "EDS 1D (en dimension d > 1, apparition d'aires de Lévy), b dérivable en x."
+      ],
+      "example": {
+        "given": "S_0 = 100 €, r = 5 %, σ = 20 %, Δt = 0,25, Z = 1,5.",
+        "calcLatex": "116{,}25 + 0{,}5(0{,}04)(100)(0{,}25)(1{,}25)",
+        "result": "116,88 € (erreur −0,18 € vs −0,81 € pour Euler)"
+      },
+      "pitfall": "Oublier le −1 dans (Z² − 1), ce qui introduit un biais systématique sur la moyenne.",
+      "qcmIds": [
+        "quant-m08-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-antithetique",
+      "name": "Variables antithétiques",
+      "tag": "Réduction de variance",
+      "summary": "Appariement de chaque tirage Z avec −Z pour annuler les fluctuations linéaires.",
+      "latex": "Y_i^{\\text{anti}} = \\frac{Y(Z_i) + Y(-Z_i)}{2}, \\qquad \\text{Gain (à effort égal)} = \\frac{1}{1 + \\rho}",
+      "vars": [
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation entre Y(Z) et Y(−Z)"
+        }
+      ],
+      "assumptions": [
+        "Loi symétrique de Z ; réduction garantie pour les payoffs monotones (ρ < 0)."
+      ],
+      "example": {
+        "given": "ρ = −0,60 entre Y(Z) et Y(−Z).",
+        "calcLatex": "\\frac{1}{1 - 0{,}60} = 2{,}50",
+        "result": "Variance divisée par 2,5 à nombre d'évaluations égal"
+      },
+      "pitfall": "Appliquer des antithétiques sur un payoff symétrique (ex. straddle ATM) où ρ > 0 augmente la variance.",
+      "qcmIds": [
+        "quant-m08-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-controle",
+      "name": "Variable de contrôle optimale",
+      "tag": "Réduction de variance",
+      "summary": "Exploitation d'une variable corrélée X d'espérance exacte connue.",
+      "latex": "Y_c = Y - c^*(X - \\mathbb E[X]), \\qquad c^* = \\frac{\\text{Cov}(Y, X)}{\\text{Var}(X)}, \\qquad \\frac{\\text{Var}(Y_{c^*})}{\\text{Var}(Y)} = 1 - R^2",
+      "vars": [
+        {
+          "sym": "X",
+          "desc": "Variable de contrôle d'espérance exacte connue E[X]"
+        },
+        {
+          "sym": "R^2",
+          "desc": "Carré de la corrélation entre Y et X"
+        }
+      ],
+      "assumptions": [
+        "X simulée sur les mêmes tirages que Y ; E[X] connue analytiquement."
+      ],
+      "example": {
+        "given": "Asiatique arithmétique contrôlée par asiatique géométrique (R = 0,9996).",
+        "calcLatex": "c^* = 1{,}0314,\\quad \\text{gain variance} = 1\\,313\\times",
+        "result": "Erreur-type ramenée de 0,061 € à 0,0017 €"
+      },
+      "pitfall": "Confondre le facteur de réduction de variance 1/(1 − R²) avec celui de l'erreur-type 1/√(1 − R²).",
+      "qcmIds": [
+        "quant-m08-q07",
+        "quant-m08-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-qmc",
+      "name": "Convergence Quasi-Monte-Carlo (Koksma-Hlawka)",
+      "tag": "Quasi-Monte-Carlo",
+      "summary": "Borne d'erreur des suites à discrépance faible (Sobol, Halton).",
+      "latex": "\\left|\\frac{1}{N}\\sum_{i=1}^N f(u_i) - \\int_{[0,1]^d} f(u)\\,du\\right| \\le V_{\\text{HK}}(f)\\,D_N^* = O\\!\\left(\\frac{(\\ln N)^d}{N}\\right)",
+      "vars": [
+        {
+          "sym": "D_N^*",
+          "desc": "Discrépance étoile de la suite quasi-aléatoire"
+        },
+        {
+          "sym": "V_{\\text{HK}}(f)",
+          "desc": "Variation totale de f au sens de Hardy-Krause"
+        }
+      ],
+      "assumptions": [
+        "Dimension effective modérée ; fonction de variation bornée."
+      ],
+      "example": {
+        "given": "Dimension modérée d = 5, N = 10 000 points de Sobol.",
+        "calcLatex": "O(1/N) \\text{ vs } O(1/\\sqrt{N})",
+        "result": "Erreur typiquement 10× à 50× plus faible que MC standard"
+      },
+      "pitfall": "Calculer un écart-type standard sur une suite déterministe (il faut randomiser / scrambler la suite pour obtenir un IC).",
+      "qcmIds": [
+        "quant-m08-q09",
+        "quant-m08-q10"
+      ]
+    },
+    {
+      "id": "quant-fm-crn-delta",
+      "name": "Différence finie centrale avec CRN",
+      "tag": "Grecques MC",
+      "summary": "Estimation du Delta en réutilisant les mêmes tirages aléatoires Z.",
+      "latex": "\\hat\\Delta_{\\text{CRN}} = \\frac{\\hat V(S_0 + h; Z) - \\hat V(S_0 - h; Z)}{2h}",
+      "vars": [
+        {
+          "sym": "h",
+          "desc": "Pas de perturbation du sous-jacent"
+        },
+        {
+          "sym": "Z",
+          "desc": "Mêmes tirages aléatoires pour S_0 + h et S_0 − h"
+        }
+      ],
+      "assumptions": [
+        "Payoff continu pour une variance O(1/N) ; biais O(h²) pour un payoff lisse."
+      ],
+      "example": {
+        "given": "Call ATM (h = 1 €, N = 5 000 tirages).",
+        "calcLatex": "\\text{SE}_{\\text{CRN}} = 0{,}0081 \\text{ vs } \\text{SE}_{\\text{ind}} = 0{,}1491",
+        "result": "Variance réduite d'un facteur 339"
+      },
+      "pitfall": "Utiliser des tirages indépendants entre S_0 + h et S_0 − h (variance explose en 1/h²).",
+      "qcmIds": [
+        "quant-m08-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-pathwise-lrm",
+      "name": "Grecques pathwise et rapport de vraisemblance (LRM)",
+      "tag": "Grecques MC",
+      "summary": "Estimateurs sans biais du Delta sous MBG pour payoffs continus ou discontinus.",
+      "latex": "\\hat\\Delta_{\\text{PW}} = e^{-rT}\\mathbf 1_{\\{S_T > K\\}}\\frac{S_T}{S_0}, \\qquad \\hat\\Delta_{\\text{LRM}} = e^{-rT} H(S_T)\\frac{Z}{S_0\\sigma\\sqrt{T}}",
+      "vars": [
+        {
+          "sym": "\\hat\\Delta_{\\text{PW}}",
+          "desc": "Estimateur trajectoriel (call européen sous MBG)"
+        },
+        {
+          "sym": "\\hat\\Delta_{\\text{LRM}}",
+          "desc": "Estimateur par dérivée de la log-densité (valable même si H est discontinu)"
+        }
+      ],
+      "assumptions": [
+        "MBG sous Q ; pathwise exige un payoff continu, LRM exige une densité lisse."
+      ],
+      "example": {
+        "given": "Call digital cash-or-nothing (payoff discontinu en K).",
+        "calcLatex": "\\hat\\Delta_{\\text{PW}} = 0 \\text{ (biaisé) vs } \\hat\\Delta_{\\text{LRM}} \\text{ sans biais}",
+        "result": "LRM indispensable pour les digitales"
+      },
+      "pitfall": "Appliquer pathwise sur un payoff discontinu (digitale, barrière) : la dérivée ignore le saut.",
+      "qcmIds": [
+        "quant-m08-q12",
+        "quant-m08-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-lsm",
+      "name": "Règle d'exercice Longstaff-Schwartz (LSM)",
+      "tag": "Options américaines",
+      "summary": "Approximation par régression MCO de la valeur de continuation dans la monnaie.",
+      "latex": "\\hat C(S_{t_m}) = \\sum_{k=0}^P \\hat\\beta_k\\,\\psi_k(S_{t_m}), \\qquad \\text{exercice si } h(S_{t_m}) > \\hat C(S_{t_m})",
+      "vars": [
+        {
+          "sym": "\\psi_k",
+          "desc": "Fonctions de base (polynômes, Laguerre)"
+        },
+        {
+          "sym": "h(S_{t_m})",
+          "desc": "Valeur d'exercice immédiat (payoff intrinsèque)"
+        }
+      ],
+      "assumptions": [
+        "Régression restreinte aux trajectoires dans la monnaie (h > 0) ; validation hors échantillon pour éliminer le biais positif."
+      ],
+      "example": {
+        "given": "Put bermudéen 20 dates (S_0 = K = 100, r = 5 %, σ = 20 %, T = 1).",
+        "calcLatex": "\\hat P_{\\text{LSM}} = 6{,}00\\text{ EUR} > P_{\\text{eu}} = 5{,}57\\text{ EUR}",
+        "result": "Prime d'exercice anticipé = +0,42 €"
+      },
+      "pitfall": "Évaluer le prix sur le même échantillon que la régression avec un degré polynomial trop élevé (surapprentissage).",
+      "qcmIds": [
+        "quant-m08-q14",
+        "quant-m08-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-edp-log",
+      "name": "EDP de Black-Scholes en log-prix",
+      "tag": "Différences finies",
+      "summary": "Transformation x = ln(S/K) et τ = T − t donnant des coefficients constants.",
+      "latex": "\\frac{\\partial V}{\\partial \\tau} = \\frac{1}{2}\\sigma^2\\frac{\\partial^2 V}{\\partial x^2} + \\left(r - \\frac{1}{2}\\sigma^2\\right)\\frac{\\partial V}{\\partial x} - r V",
+      "vars": [
+        {
+          "sym": "\\tau = T - t",
+          "desc": "Temps résiduel jusqu'à l'échéance"
+        },
+        {
+          "sym": "x = \\ln(S/K)",
+          "desc": "Log-monnaie (coefficients indépendants de x)"
+        }
+      ],
+      "assumptions": [
+        "Black-Scholes (q = 0, r et σ constants) ; conditions aux bords sur [x_min, x_max]."
+      ],
+      "example": {
+        "given": "r = 5 %, σ = 20 %.",
+        "calcLatex": "\\frac{1}{2}\\sigma^2 = 0{,}02,\\quad r - \\frac{1}{2}\\sigma^2 = 0{,}03",
+        "result": "Matrice tridiagonale constante pré-factorisable"
+      },
+      "pitfall": "Choisir un domaine [x_min, x_max] trop étroit (les erreurs de bord contaminent le prix ATM).",
+      "qcmIds": [
+        "quant-m08-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-cfl",
+      "name": "Critère de stabilité CFL (schéma explicite)",
+      "tag": "Différences finies",
+      "summary": "Condition nécessaire et suffisante de stabilité pour la diffusion explicite.",
+      "latex": "\\nu = \\frac{\\sigma^2\\,\\Delta\\tau}{(\\Delta x)^2} \\le 1",
+      "vars": [
+        {
+          "sym": "\\nu",
+          "desc": "Nombre de Courant (pour diffusion 0,5 σ²)"
+        },
+        {
+          "sym": "\\Delta\\tau, \\Delta x",
+          "desc": "Pas de temps et pas d'espace en log-prix"
+        }
+      ],
+      "assumptions": [
+        "r Δτ petit et condition de Péclet Δx ≤ σ²/|μ| pour la positivité des coefficients."
+      ],
+      "example": {
+        "given": "σ = 20 %, Δx = 0,03 (M = 80 sur L = 2,4), T = 1.",
+        "calcLatex": "\\Delta\\tau_{\\max} = \\frac{0{,}03^2}{0{,}04} = 0{,}0225",
+        "result": "N_t ≥ 45 pas de temps requis"
+      },
+      "pitfall": "Raffiner Δx par 2 sans multiplier N_t par 4 : le schéma explicite explose en oscillations.",
+      "qcmIds": [
+        "quant-m08-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-cn",
+      "name": "Schéma de Crank-Nicolson (ordre 2)",
+      "tag": "Différences finies",
+      "summary": "Moyenne 50/50 explicite-implicite, stable et précise à l'ordre O(Δτ² + Δx²).",
+      "latex": "\\left(I - \\frac{\\Delta\\tau}{2}L\\right)V^{n+1} = \\left(I + \\frac{\\Delta\\tau}{2}L\\right)V^n",
+      "vars": [
+        {
+          "sym": "L",
+          "desc": "Opérateur discret tridiagonal de l'EDP"
+        },
+        {
+          "sym": "V^n",
+          "desc": "Vecteur des prix sur la grille au pas n"
+        }
+      ],
+      "assumptions": [
+        "Système tridiagonal résolu en O(M) par Thomas ; 2 à 4 demi-pas implicites (Rannacher) recommandés au départ."
+      ],
+      "example": {
+        "given": "Call ATM (M = 80, N_t = 100).",
+        "calcLatex": "V_{\\text{CN}} = 10{,}4302\\text{ EUR} \\text{ vs } V_{\\text{BS}} = 10{,}4506\\text{ EUR}",
+        "result": "Erreur = 0,020 €"
+      },
+      "pitfall": "Négliger l'amortissement de Rannacher sur une option digitale (oscillations parasites du Delta et Gamma).",
+      "qcmIds": [
+        "quant-m08-q18",
+        "quant-m08-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-carr-madan",
+      "name": "Valorisation par Fourier (Carr-Madan / FFT)",
+      "tag": "Méthodes spectrales",
+      "summary": "Calcul simultané d'une grille de strikes en O(N log N) via la fonction caractéristique.",
+      "latex": "C(k) = \\frac{e^{-\\alpha k}}{\\pi}\\int_0^{+\\infty}\\operatorname{Re}\\!\\left(e^{-i v k}\\,\\psi_T(v)\\right)dv, \\qquad \\alpha > 0",
+      "vars": [
+        {
+          "sym": "k = \\ln K",
+          "desc": "Log-strike de l'option"
+        },
+        {
+          "sym": "\\alpha > 0",
+          "desc": "Paramètre d'amortissement rendant e^(αk) C(k) intégrable"
+        }
+      ],
+      "assumptions": [
+        "Fonction caractéristique φ_T connue en forme fermée ; E^Q[S_T^(α+1)] < ∞."
+      ],
+      "example": {
+        "given": "Modèle de Heston, FFT N = 4 096 points.",
+        "calcLatex": "\\text{Complexité } O(N\\log N)",
+        "result": "Toute la courbe de strikes pricée en quelques millisecondes"
+      },
+      "pitfall": "Choisir α = 0 (intégrale divergente) ou α trop grand (instabilité numérique de e^(−αk)).",
+      "qcmIds": [
+        "quant-m08-q20",
+        "quant-m08-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-brent-newton",
+      "name": "Newton-Raphson vs Bissection / Brent",
+      "tag": "Recherche de racines",
+      "summary": "Convergence quadratique locale de Newton-Raphson et robustesse de Brent.",
+      "latex": "x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}, \\qquad |e_{n+1}| \\approx \\left|\\frac{f''(x^*)}{2 f'(x^*)}\\right| e_n^2",
+      "vars": [
+        {
+          "sym": "e_n = x_n - x^*",
+          "desc": "Erreur à l'itération n"
+        },
+        {
+          "sym": "f'(x_n)",
+          "desc": "Dérivée (ex. Vega pour la volatilité implicite)"
+        }
+      ],
+      "assumptions": [
+        "f de classe C², f'(x*) ≠ 0, point initial x_0 assez proche de la racine."
+      ],
+      "example": {
+        "given": "Inversion de σ_imp avec erreur initiale 10⁻².",
+        "calcLatex": "10^{-2} \\to 10^{-4} \\to 10^{-8} \\to 10^{-16}",
+        "result": "Précision machine en 4 à 6 itérations"
+      },
+      "pitfall": "Utiliser Newton-Raphson sans garde-fou quand f'(x) ≈ 0 (options très OTM) : utiliser Brent.",
+      "qcmIds": [
+        "quant-m08-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-calibration",
+      "name": "Objectif de calibration pondéré et régularisé",
+      "tag": "Calibration",
+      "summary": "Moindres carrés pondérés par 1/Vega² avec régularisation de Tikhonov.",
+      "latex": "\\min_{\\theta \\in \\Theta} \\sum_{i=1}^M \\frac{\\big(C_{\\text{mod}}(\\theta; K_i, T_i) - C_i^{\\text{mkt}}\\big)^2}{\\mathcal V_i^2} + \\lambda\\,\\|\\theta - \\theta_0\\|^2",
+      "vars": [
+        {
+          "sym": "\\mathcal V_i",
+          "desc": "Vega de marché de l'option i (ramène l'écart en vol implicite)"
+        },
+        {
+          "sym": "\\lambda\\|\\theta - \\theta_0\\|^2",
+          "desc": "Terme de régularisation de Tikhonov stabilisant θ"
+        }
+      ],
+      "assumptions": [
+        "Surface de marché sans arbitrage statique ; λ calibré pour arbitrer ajustement et stabilité."
+      ],
+      "example": {
+        "given": "Options ATM (Vega = 40) et OTM (Vega = 8) avec Δσ = 0,5 pt.",
+        "calcLatex": "\\frac{\\Delta C_1^2}{40^2} = \\frac{\\Delta C_2^2}{8^2} = 2{,}5\\times 10^{-5}",
+        "result": "Contributions homogènes sur tous les strikes"
+      },
+      "pitfall": "Sur-calibrer des cotations bruitées sans régularisation : les paramètres sautent chaque jour et déstabilisent les couvertures.",
+      "qcmIds": [
+        "quant-m08-q23",
+        "quant-m08-q24"
+      ]
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m08-q01",
+      "num": false,
+      "topicSub": "Monte-Carlo",
+      "q": "Quel est le principal avantage de la méthode de Monte-Carlo par rapport aux arbres ou aux différences finies pour valoriser une option sur un panier de 15 actions ?",
+      "o": [
+        "Sa convergence en 1/N² est toujours plus rapide",
+        "Sa vitesse de convergence O(1/√N) ne dépend pas de la dimension d = 15, alors que les grilles explosent en O(M^d)",
+        "Elle donne un prix exact sans aucune erreur statistique",
+        "Elle gère l'exercice américain sans aucune approximation"
+      ],
+      "a": 1,
+      "e": "Les grilles et arbres subissent le fléau de la dimension (M^15 nœuds est infaisable), tandis que l'erreur Monte-Carlo reste en O(1/√N) quelle que soit la dimension.",
+      "oe": [
+        "Monte-Carlo converge en 1/√N, pas en 1/N².",
+        "",
+        "Monte-Carlo comporte toujours une erreur statistique aléatoire.",
+        "L'exercice américain par Monte-Carlo exige une approximation (ex. Longstaff-Schwartz)."
+      ]
+    },
+    {
+      "id": "quant-m08-q02",
+      "num": true,
+      "topicSub": "Monte-Carlo",
+      "q": "Une simulation de Monte-Carlo (N = 10 000) donne ŝ = 14,77 €. Quelle est son erreur-type ?",
+      "o": [
+        "0,0015 €",
+        "0,0148 €",
+        "0,1477 €",
+        "1,4770 €"
+      ],
+      "a": 2,
+      "e": "SE = ŝ / √N = 14,77 / √10 000 = 14,77 / 100 = 0,1477 €.",
+      "oe": [
+        "0,0015 € divise par N au lieu de √N.",
+        "0,0148 € correspondrait à N = 1 000 000.",
+        "",
+        "1,4770 € correspondrait à N = 100."
+      ]
+    },
+    {
+      "id": "quant-m08-q03",
+      "num": false,
+      "topicSub": "Discrétisation EDS",
+      "q": "Quels sont les ordres de convergence forte et faible du schéma d'Euler-Maruyama (sous hypothèses de régularité standards) ?",
+      "o": [
+        "Forte : 1 ; Faible : 0,5",
+        "Forte : 0,5 ; Faible : 1",
+        "Forte : 1 ; Faible : 1",
+        "Forte : 2 ; Faible : 2"
+      ],
+      "a": 1,
+      "e": "Euler-Maruyama a une convergence forte d'ordre 0,5 (erreur trajectorielle en √Δt) et une convergence faible d'ordre 1 (erreur sur les espérances en Δt).",
+      "oe": [
+        "Les deux ordres sont inversés.",
+        "",
+        "L'ordre fort 1 est atteint par Milstein, pas par Euler-Maruyama (sauf diffusion constante).",
+        "Euler-Maruyama n'est pas d'ordre 2."
+      ]
+    },
+    {
+      "id": "quant-m08-q04",
+      "num": false,
+      "topicSub": "Discrétisation EDS",
+      "q": "Pourquoi le schéma d'Euler-Maruyama appliqué naïvement au modèle CIR (dr_t = κ(θ − r_t)dt + σ√r_t dW_t) peut-il planter numériquement ?",
+      "o": [
+        "Parce que κ est négatif",
+        "Parce qu'un grand tirage gaussien négatif Z peut rendre r_{n+1} < 0, rendant √r_{n+1} indéfini au pas suivant",
+        "Parce que CIR n'a pas de dérive",
+        "Parce que Δt doit être supérieur à 1"
+      ],
+      "a": 1,
+      "e": "Même si la condition de Feller assure r_t > 0 en temps continu, un pas discret d'Euler avec un tirage gaussien Z très négatif peut franchir zéro : il faut tronquer (ex. full truncation max(r, 0)).",
+      "oe": [
+        "κ > 0 dans CIR.",
+        "",
+        "CIR possède bien une dérive de rappel κ(θ − r_t).",
+        "Un Δt plus grand aggrave au contraire le franchissement de zéro."
+      ]
+    },
+    {
+      "id": "quant-m08-q05",
+      "num": true,
+      "topicSub": "Discrétisation EDS",
+      "q": "Pour un MBG (S₀ = 100 €, r = 5 %, σ = 20 %, Δt = 0,25, Z = 1,5), Euler-Maruyama donne 116,25 €. Quel terme supplémentaire ajoute le schéma de Milstein ?",
+      "o": [
+        "+0,25 €",
+        "+0,625 €",
+        "+1,125 €",
+        "−0,625 €"
+      ],
+      "a": 1,
+      "e": "(1/2) σ² S₀ Δt (Z² − 1) = 0,5 × 0,04 × 100 × 0,25 × (2,25 − 1) = 0,5 × 1,25 = +0,625 € (donnant 116,875 €, très proche de l'exact 117,058 €).",
+      "oe": [
+        "+0,25 € oublie le facteur (Z² − 1) = 1,25 et divise mal.",
+        "",
+        "+1,125 € oublie de retrancher 1 à Z² = 2,25.",
+        "Pour Z = 1,5 > 1, Z² − 1 > 0 donc la correction est positive."
+      ]
+    },
+    {
+      "id": "quant-m08-q06",
+      "num": true,
+      "topicSub": "Réduction de variance",
+      "q": "Dans une simulation avec variables antithétiques, la corrélation entre Y(Z) et Y(−Z) vaut ρ = −0,60. Par quel facteur la variance est-elle divisée à nombre total d'évaluations égal ?",
+      "o": [
+        "1,60",
+        "2,50",
+        "5,00",
+        "0,40"
+      ],
+      "a": 1,
+      "e": "À 2N évaluations au total, le rapport Var_std(2N) / Var_anti(N paires) vaut 1 / (1 + ρ) = 1 / 0,40 = 2,50.",
+      "oe": [
+        "1,60 correspond à 1 − ρ, pas 1 / (1 + ρ).",
+        "",
+        "5,00 oublie que chaque paire antithétique coûte 2 évaluations.",
+        "0,40 est le ratio Var_anti / Var_std (l'inverse du facteur de gain)."
+      ]
+    },
+    {
+      "id": "quant-m08-q07",
+      "num": false,
+      "topicSub": "Réduction de variance",
+      "q": "Quelle est la formule du coefficient optimal c* pour la variable de contrôle Y_c = Y − c(X − E[X]) ?",
+      "o": [
+        "c* = Var(X) / Cov(Y, X)",
+        "c* = Cov(Y, X) / Var(X)",
+        "c* = Cov(Y, X) / Var(Y)",
+        "c* = E[Y] / E[X]"
+      ],
+      "a": 1,
+      "e": "Minimiser Var(Y − cX) = Var(Y) − 2c Cov(Y, X) + c² Var(X) donne c* = Cov(Y, X) / Var(X) (la pente de la régression MCO de Y sur X).",
+      "oe": [
+        "C'est l'inverse du rapport correct.",
+        "",
+        "Le dénominateur est Var(X), pas Var(Y).",
+        "Le rapport des moyennes ne minimise pas la variance."
+      ]
+    },
+    {
+      "id": "quant-m08-q08",
+      "num": false,
+      "topicSub": "Réduction de variance",
+      "q": "Pourquoi le call asiatique géométrique est-il une excellente variable de contrôle pour valoriser un call asiatique arithmétique par Monte-Carlo ?",
+      "o": [
+        "Parce qu'il a exactement le même prix que l'asiatique arithmétique",
+        "Parce qu'il dispose d'une formule analytique exacte sous MBG et est corrélé à plus de 99,9 % avec le payoff arithmétique",
+        "Parce que sa variance est nulle",
+        "Parce qu'il ne dépend pas de la volatilité"
+      ],
+      "a": 1,
+      "e": "Deux conditions clés sont réunies : E[X] est connue exactement en forme fermée et R² > 0,998, ce qui divise la variance par plus de 1 000.",
+      "oe": [
+        "Par l'inégalité arithmético-géométrique, l'asiatique géométrique vaut strictement moins que l'arithmétique.",
+        "",
+        "Sa variance est positive et proche de celle de l'arithmétique.",
+        "Son prix dépend bien de la volatilité σ."
+      ]
+    },
+    {
+      "id": "quant-m08-q09",
+      "num": false,
+      "topicSub": "Quasi-Monte-Carlo",
+      "q": "Quelle est la vitesse de convergence théorique d'une intégration Quasi-Monte-Carlo (suites de Sobol) en dimension d modérée ?",
+      "o": [
+        "O(1 / √N)",
+        "O((ln N)^d / N), proche de O(1 / N)",
+        "O(1 / N²)",
+        "O(e^(−N))"
+      ],
+      "a": 1,
+      "e": "Par l'inégalité de Koksma-Hlawka, l'erreur QMC décroît en O((ln N)^d / N), nettement plus vite que 1/√N en dimension modérée.",
+      "oe": [
+        "O(1/√N) est la vitesse de Monte-Carlo pseudo-aléatoire standard.",
+        "",
+        "1/N² n'est pas atteint en général par QMC standard.",
+        "La convergence exponentielle caractérise des méthodes spectrales (COS), pas QMC."
+      ]
+    },
+    {
+      "id": "quant-m08-q10",
+      "num": false,
+      "topicSub": "Quasi-Monte-Carlo",
+      "q": "Comment obtient-on un intervalle de confiance statistique valide avec une suite de Sobol (normalement déterministe) ?",
+      "o": [
+        "En appliquant directement ŝ / √N sur la suite déterministe",
+        "En utilisant le Quasi-Monte-Carlo randomisé (ex. plusieurs réalisations indépendantes par scrambling d'Owen ou décalage aléatoire)",
+        "En multipliant le résultat par 1,96",
+        "C'est impossible"
+      ],
+      "a": 1,
+      "e": "Le QMC randomisé génère K répliques indépendantes de la suite à discrépance faible (chacune conservant la vitesse ~1/N), ce qui permet d'estimer l'erreur-type entre les K répliques.",
+      "oe": [
+        "Les points d'une suite de Sobol ne sont pas indépendants : la formule ŝ/√N n'est pas valide sur une suite déterministe unique.",
+        "",
+        "1,96 est un quantile normal, pas un estimateur d'erreur.",
+        "Le QMC randomisé résout précisément ce problème."
+      ]
+    },
+    {
+      "id": "quant-m08-q11",
+      "num": false,
+      "topicSub": "Grecques MC",
+      "q": "Que se passe-t-il si l'on estime un Delta par différence finie (V̂(S₀ + h) − V̂(S₀ − h)) / (2h) avec deux jeux de tirages aléatoires indépendants et un pas h très petit ?",
+      "o": [
+        "La précision devient excellente",
+        "La variance de l'estimateur explose en O(1 / (N h²))",
+        "Le biais disparaît et la variance reste constante",
+        "L'estimateur converge vers le Gamma"
+      ],
+      "a": 1,
+      "e": "Sans nombres aléatoires communs (CRN), le numérateur a une variance O(1/N) indépendante de h, divisée par 4h², ce qui fait exploser la variance en 1/(N h²).",
+      "oe": [
+        "Le bruit numérique noie totalement le signal dès que h est petit.",
+        "",
+        "La variance n'est pas constante sans CRN.",
+        "Le rapport estime le Delta, pas le Gamma."
+      ]
+    },
+    {
+      "id": "quant-m08-q12",
+      "num": false,
+      "topicSub": "Grecques MC",
+      "q": "Dans la méthode trajectorielle (pathwise) sous MBG, quelle est l'expression du Delta trajectoriel d'un call européen ?",
+      "o": [
+        "e^(−rT) · 1_{S_T > K}",
+        "e^(−rT) · 1_{S_T > K} · (S_T / S₀)",
+        "e^(−rT) · max(S_T − K, 0) · Z / (S₀ σ √T)",
+        "1_{S_T > K} · (K / S₀)"
+      ],
+      "a": 1,
+      "e": "Comme S_T est proportionnel à S₀ sous MBG, ∂S_T/∂S₀ = S_T/S₀, d'où ∂/∂S₀ [e^(−rT) max(S_T − K, 0)] = e^(−rT) 1_{S_T > K} (S_T / S₀).",
+      "oe": [
+        "Oublie la dérivée interne ∂S_T/∂S₀ = S_T/S₀.",
+        "",
+        "C'est la formule du rapport de vraisemblance (LRM), pas pathwise.",
+        "Le rapport est S_T/S₀, pas K/S₀, et il manque l'actualisation."
+      ]
+    },
+    {
+      "id": "quant-m08-q13",
+      "num": false,
+      "topicSub": "Grecques MC",
+      "q": "Pour quel type d'option la méthode du rapport de vraisemblance (LRM) est-elle particulièrement précieuse par rapport à la méthode pathwise ?",
+      "o": [
+        "Les contrats forward linéaires",
+        "Les options à payoff discontinu (digitales, barrières)",
+        "Uniquement les obligations zéro-coupon",
+        "Les options sans volatilité"
+      ],
+      "a": 1,
+      "e": "LRM différencie la densité de probabilité lisse plutôt que le payoff, restant donc exacte et sans biais lorsque le payoff présente un saut.",
+      "oe": [
+        "Sur un forward linéaire, pathwise est trivial et exact.",
+        "",
+        "Une obligation zéro-coupon sans option ne nécessite pas Monte-Carlo.",
+        "LRM divise par σ√T et requiert σ > 0."
+      ]
+    },
+    {
+      "id": "quant-m08-q14",
+      "num": false,
+      "topicSub": "Options américaines",
+      "q": "Comment l'algorithme de Longstaff-Schwartz (LSM) évite-t-il l'explosion exponentielle des simulations imbriquées pour une option américaine ?",
+      "o": [
+        "En remplaçant l'option américaine par une option européenne",
+        "En approximant l'espérance conditionnelle de continuation à chaque date par une régression MCO sur une base de fonctions de S_t",
+        "En utilisant uniquement 2 trajectoires",
+        "En supposant r = 0"
+      ],
+      "a": 1,
+      "e": "Au lieu de lancer des sous-simulations à chaque nœud, LSM régresse les flux futurs réalisés sur une base de polynômes de l'état courant S_t pour estimer la valeur de continuation.",
+      "oe": [
+        "Cela ignorerait totalement la prime d'exercice anticipé.",
+        "",
+        "2 trajectoires ne permettent pas d'estimer une espérance conditionnelle.",
+        "LSM fonctionne pour tout taux r."
+      ]
+    },
+    {
+      "id": "quant-m08-q15",
+      "num": false,
+      "topicSub": "Options américaines",
+      "q": "Pour obtenir une borne inférieure rigoureusement sans biais de surapprentissage avec Longstaff-Schwartz, que faut-il faire ?",
+      "o": [
+        "Augmenter le degré du polynôme jusqu'à 50",
+        "Appliquer la frontière d'exercice estimée lors de la phase de régression sur un second jeu de trajectoires indépendant",
+        "Régresser aussi sur les trajectoires hors de la monnaie",
+        "Supprimer l'actualisation des flux"
+      ],
+      "a": 1,
+      "e": "Utiliser les mêmes trajectoires pour estimer la règle d'arrêt et évaluer le prix crée un léger biais optimiste ; évaluer la règle sur un jeu neuf indépendant garantit une borne inférieure sans biais.",
+      "oe": [
+        "Un degré 50 provoquerait un surapprentissage massif.",
+        "",
+        "Inclure les points hors de la monnaie dégrade l'ajustement près de la frontière.",
+        "L'actualisation est indispensable au pricing."
+      ]
+    },
+    {
+      "id": "quant-m08-q16",
+      "num": false,
+      "topicSub": "Différences finies",
+      "q": "Quel est l'avantage principal de réécrire l'EDP de Black-Scholes en log-prix x = ln(S/K) avant de la discrétiser par différences finies ?",
+      "o": [
+        "Cela supprime le terme de dérivée seconde",
+        "Les coefficients de l'EDP deviennent constants (indépendants de x), rendant la matrice tridiagonale constante et plus facile à stabiliser",
+        "Cela rend le payoff linéaire partout",
+        "Cela permet de résoudre l'EDP en dimension 20"
+      ],
+      "a": 1,
+      "e": "En S, les coefficients dépendent de S et S² (la condition CFL dépend de S_max²) ; en x = ln(S/K), ils sont constants sur toute la grille et la matrice tridiagonale se pré-factorise une seule fois.",
+      "oe": [
+        "Le terme de diffusion (1/2) σ² ∂²V/∂x² reste bien présent.",
+        "",
+        "Le payoff max(K e^x − K, 0) reste coudé en x = 0.",
+        "Le changement de variable ne résout pas le fléau de la dimension."
+      ]
+    },
+    {
+      "id": "quant-m08-q17",
+      "num": true,
+      "topicSub": "Différences finies",
+      "q": "En log-prix avec σ = 20 % et Δx = 0,03, quel est le pas de temps maximal approximatif Δτ_max assurant la stabilité du schéma explicite (ν = σ²Δτ/(Δx)² ≤ 1) ?",
+      "o": [
+        "0,0900",
+        "0,0225",
+        "0,1500",
+        "0,0045"
+      ],
+      "a": 1,
+      "e": "Δτ_max = (Δx)² / σ² = 0,03² / 0,20² = 0,0009 / 0,04 = 0,0225 an.",
+      "oe": [
+        "0,0900 correspond à Δx = 0,06, pas 0,03.",
+        "",
+        "0,1500 = Δx / σ oublie les carrés.",
+        "0,0045 est 5 fois trop petit."
+      ]
+    },
+    {
+      "id": "quant-m08-q18",
+      "num": false,
+      "topicSub": "Différences finies",
+      "q": "Quelle est la complexité algorithmique de la résolution d'un système tridiagonal de taille M par l'algorithme de Thomas (à chaque pas d'un schéma implicite ou Crank-Nicolson) ?",
+      "o": [
+        "O(M³)",
+        "O(M²)",
+        "O(M)",
+        "O(2^M)"
+      ],
+      "a": 2,
+      "e": "L'algorithme de Thomas est une élimination de Gauss spécialisée pour les matrices tridiagonales : elle ne nécessite qu'un balayage aller et un balayage retour, soit O(M) opérations.",
+      "oe": [
+        "O(M³) est le coût d'une inversion de matrice pleine dense.",
+        "O(M²) est le coût d'un produit matrice-vecteur plein.",
+        "",
+        "O(2^M) serait exponentiel."
+      ]
+    },
+    {
+      "id": "quant-m08-q19",
+      "num": false,
+      "topicSub": "Différences finies",
+      "q": "À quoi sert l'amortissement de Rannacher dans un schéma de Crank-Nicolson ?",
+      "o": [
+        "À accélérer la simulation de Monte-Carlo",
+        "À effectuer quelques demi-pas implicites initiaux pour supprimer les oscillations parasites autour du coude ou de la discontinuité du payoff",
+        "À augmenter la volatilité implicite",
+        "À rendre le schéma explicite stable"
+      ],
+      "a": 1,
+      "e": "Crank-Nicolson n'amortit pas les hautes fréquences (facteur G → −1 quand ν est grand) ; 2 à 4 pas implicites au démarrage lissent le coude et éliminent les oscillations sur le Delta et le Gamma.",
+      "oe": [
+        "Rannacher concerne les différences finies (EDP), pas Monte-Carlo.",
+        "",
+        "Il n'altère pas les paramètres du modèle.",
+        "Il s'applique au schéma de Crank-Nicolson, pas au schéma explicite."
+      ]
+    },
+    {
+      "id": "quant-m08-q20",
+      "num": false,
+      "topicSub": "Méthodes spectrales",
+      "q": "Quelle est la complexité de la méthode de Carr-Madan (FFT) pour valoriser simultanément N strikes dans un modèle dont la fonction caractéristique est connue ?",
+      "o": [
+        "O(N²)",
+        "O(N log N)",
+        "O(N³)",
+        "O(2^N)"
+      ],
+      "a": 1,
+      "e": "La transformée de Fourier rapide (FFT) calcule simultanément les prix sur une grille de N log-strikes en O(N log N) opérations.",
+      "oe": [
+        "O(N²) est le coût d'une transformée de Fourier discrète naïve sans FFT.",
+        "",
+        "O(N³) correspond à une algèbre matricielle dense.",
+        "O(2^N) serait exponentiel."
+      ]
+    },
+    {
+      "id": "quant-m08-q21",
+      "num": false,
+      "topicSub": "Méthodes spectrales",
+      "q": "Pour quel modèle de marché les méthodes de Fourier (Carr-Madan, COS) sont-elles particulièrement adaptées ?",
+      "o": [
+        "Un modèle où seule une simulation Euler est possible sans fonction caractéristique",
+        "Un modèle affine ou de Lévy (ex. Heston, sauts de Merton) dont la fonction caractéristique φ_T(u) est connue en forme fermée",
+        "Une option américaine sur panier de 20 actions",
+        "Un contrat forward simple"
+      ],
+      "a": 1,
+      "e": "Les modèles affines (Heston) et de Lévy (Variance Gamma, Merton) possèdent une fonction caractéristique explicite, permettant un pricing ultra-rapide par FFT/COS.",
+      "oe": [
+        "Sans fonction caractéristique connue, les méthodes de Fourier ne s'appliquent pas directement.",
+        "",
+        "Pour un panier américain en dimension 20, on utilise Longstaff-Schwartz.",
+        "Un forward possède une formule fermée triviale."
+      ]
+    },
+    {
+      "id": "quant-m08-q22",
+      "num": false,
+      "topicSub": "Recherche de racines",
+      "q": "Pourquoi préfère-t-on souvent la méthode de Brent à Newton-Raphson pur en production pour inverser la volatilité implicite ?",
+      "o": [
+        "Parce que Newton-Raphson ne converge jamais",
+        "Parce que Brent combine vitesse rapide et garantie de convergence dans un intervalle encadré, même quand le Vega est proche de zéro",
+        "Parce que Brent ne nécessite aucune évaluation de Black-Scholes",
+        "Parce que Newton-Raphson a une convergence plus lente que la bissection"
+      ],
+      "a": 1,
+      "e": "Sur les options très hors de la monnaie, Vega ≈ 0 peut faire diverger Newton-Raphson ; Brent garde la racine encadrée (garantie de convergence) tout en restant très rapide.",
+      "oe": [
+        "Newton-Raphson converge quadratiquement dès que l'initialisation est raisonnable et Vega non nul.",
+        "",
+        "Brent évalue bien la fonction f(σ) = C_BS(σ) − C_mkt à chaque itération.",
+        "Newton-Raphson (quadratique) est bien plus rapide que la bissection (linéaire) près de la racine."
+      ]
+    },
+    {
+      "id": "quant-m08-q23",
+      "num": false,
+      "topicSub": "Calibration",
+      "q": "Quelle différence fondamentale oppose la calibration sur prix d'options à l'estimation économétrique sur séries historiques ?",
+      "o": [
+        "La calibration estime les paramètres sous la mesure risque-neutre Q à partir des prix du jour, tandis que l'estimation historique travaille sous la mesure P",
+        "La calibration utilise uniquement des moyennes mobiles",
+        "L'estimation historique donne toujours les mêmes paramètres que la calibration",
+        "La calibration ne concerne que les obligations"
+      ],
+      "a": 0,
+      "e": "La calibration lit la loi risque-neutre Q (incluant les primes de risque et anticipations actuelles) dans les prix liquides d'options, alors que l'historique décrit la mesure réelle P.",
+      "oe": [
+        "",
+        "La calibration résout un problème d'optimisation inverse sur la surface de volatilité.",
+        "Les paramètres sous P et sous Q diffèrent à cause des primes de risque (ex. variance risk premium).",
+        "La calibration concerne tous les modèles de dérivés (actions, taux, crédit, change)."
+      ]
+    },
+    {
+      "id": "quant-m08-q24",
+      "num": false,
+      "topicSub": "Calibration",
+      "q": "Quel est le rôle d'un terme de régularisation de Tikhonov λ ‖θ − θ₀‖² lors de la calibration d'un modèle de volatilité ?",
+      "o": [
+        "Augmenter artificiellement la volatilité implicite",
+        "Stabiliser un problème inverse mal posé pour éviter des paramètres erratiques d'un jour sur l'autre et la sur-calibration du bruit",
+        "Remplacer la méthode de Monte-Carlo",
+        "Garantir que le modèle n'a aucune erreur sur aucun strike"
+      ],
+      "a": 1,
+      "e": "La calibration est souvent mal conditionnée : la régularisation empêche les paramètres de sauter brutalement entre deux séances et stabilise les grecques de couverture.",
+      "oe": [
+        "La régularisation pénalise les écarts de paramètres, pas le niveau de volatilité.",
+        "",
+        "Elle concerne l'optimisation des paramètres, pas le choix du moteur de pricing.",
+        "Au contraire, elle accepte un léger écart sur le bruit pour éviter le surajustement."
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m08-fc01",
+      "question": "Vitesse de convergence de Monte-Carlo standard et coût pour diviser l'erreur par 10 ?",
+      "expectation": "O(1/√N) et ×100",
+      "clues": [
+        "Indépendant de d"
+      ],
+      "bullets": [
+        {
+          "text": "SE = ŝ / √N, indépendante de la dimension d",
+          "depth": 0
+        },
+        {
+          "text": "Diviser l'erreur-type par 10 exige 10² = 100 fois plus de trajectoires",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc02",
+      "question": "Différence entre convergence forte et convergence faible d'un schéma d'EDS ?",
+      "expectation": "Trajectoires vs espérances",
+      "clues": [
+        "Euler : 0,5 vs 1"
+      ],
+      "bullets": [
+        {
+          "text": "Forte : E[|X_T^(Δt) − X_T|] = O(Δt^γ) (options dépendant de la trajectoire)",
+          "depth": 0
+        },
+        {
+          "text": "Faible : |E[g(X_T^(Δt))] − E[g(X_T)]| = O(Δt^β) (prix européens)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc03",
+      "question": "Terme supplémentaire du schéma de Milstein par rapport à Euler-Maruyama (1D) ?",
+      "expectation": "Correction d'Itô d'ordre 2",
+      "clues": [
+        "Z² − 1"
+      ],
+      "bullets": [
+        {
+          "text": "+(1/2) b(X_n) b_x(X_n) Δt (Z² − 1)",
+          "depth": 0
+        },
+        {
+          "text": "Fait passer l'ordre de convergence forte de 0,5 à 1,0",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc04",
+      "question": "Quand les variables antithétiques (Z et −Z) réduisent-elles la variance ?",
+      "expectation": "Corrélation négative ρ < 0",
+      "clues": [
+        "1 / (1 + ρ)"
+      ],
+      "bullets": [
+        {
+          "text": "À nombre d'évaluations égal, facteur de gain = 1 / (1 + ρ)",
+          "depth": 0
+        },
+        {
+          "text": "Garanti pour les payoffs monotones ; peut échouer sur les payoffs symétriques (straddle)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc05",
+      "question": "Formule du coefficient optimal et du gain d'une variable de contrôle ?",
+      "expectation": "c* et 1 − R²",
+      "clues": [
+        "Cov / Var"
+      ],
+      "bullets": [
+        {
+          "text": "c* = Cov(Y, X) / Var(X) ; sans biais si E[X] est connue exactement",
+          "depth": 0
+        },
+        {
+          "text": "Variance multipliée par (1 − R²) ; exemple roi : asiatique géométrique pour l'arithmétique",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc06",
+      "question": "Principe de l'échantillonnage préférentiel (importance sampling) ?",
+      "expectation": "Événements rares et rapport de vraisemblance",
+      "clues": [
+        "Options très OTM"
+      ],
+      "bullets": [
+        {
+          "text": "Changer la loi de tirage pour échantillonner davantage la zone où le payoff est non nul",
+          "depth": 0
+        },
+        {
+          "text": "Pondérer chaque tirage par le rapport de vraisemblance pour préserver l'absence de biais",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc07",
+      "question": "Vitesse de Quasi-Monte-Carlo (Sobol) et comment obtenir un intervalle de confiance ?",
+      "expectation": "O((ln N)^d / N) et QMC randomisé",
+      "clues": [
+        "Scrambling d'Owen"
+      ],
+      "bullets": [
+        {
+          "text": "Convergence proche de 1/N en dimension effective modérée",
+          "depth": 0
+        },
+        {
+          "text": "Utiliser le QMC randomisé (K répliques indépendantes) pour estimer l'erreur-type",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc08",
+      "question": "Pourquoi les nombres aléatoires communs (CRN) sont-ils obligatoires pour les grecques par différences finies ?",
+      "expectation": "Éviter l'explosion en 1/h²",
+      "clues": [
+        "Mêmes tirages Z"
+      ],
+      "bullets": [
+        {
+          "text": "Avec tirages indépendants, Var(Δ̂) explose en O(1/(N h²)) quand h → 0",
+          "depth": 0
+        },
+        {
+          "text": "Réutiliser les mêmes Z annule l'essentiel du bruit entre S₀ + h et S₀ − h",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc09",
+      "question": "Différence entre méthode pathwise et rapport de vraisemblance (LRM) pour les grecques ?",
+      "expectation": "Dériver le payoff vs dériver la densité",
+      "clues": [
+        "Payoff discontinu"
+      ],
+      "bullets": [
+        {
+          "text": "Pathwise dérive le payoff trajectoire par trajectoire : variance faible, mais échoue sur les payoffs discontinus",
+          "depth": 0
+        },
+        {
+          "text": "LRM dérive la densité p(S_T; S₀) : sans biais même sur une digitale",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc10",
+      "question": "Principe de l'algorithme de Longstaff-Schwartz (LSM) pour une option américaine ?",
+      "expectation": "Régression MCO rétrograde dans la monnaie",
+      "clues": [
+        "Borne inférieure"
+      ],
+      "bullets": [
+        {
+          "text": "Remontée rétrograde : régression MCO des flux futurs actualisés sur (1, S, S²) uniquement sur les trajectoires ITM",
+          "depth": 0
+        },
+        {
+          "text": "Évaluer la frontière sur un second jeu indépendant pour une borne inférieure sans biais",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc11",
+      "question": "Condition de stabilité CFL du schéma explicite sur Black-Scholes en log-prix ?",
+      "expectation": "ν = σ² Δτ / (Δx)² ≤ 1",
+      "clues": [
+        "Coût × 8"
+      ],
+      "bullets": [
+        {
+          "text": "ν = σ² Δτ / (Δx)² ≤ 1 (avec rΔτ petit)",
+          "depth": 0
+        },
+        {
+          "text": "Diviser Δx par 2 impose de multiplier N_t par 4 (et le coût total par 8)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc12",
+      "question": "Avantage du schéma implicite et complexité de l'algorithme de Thomas ?",
+      "expectation": "Inconditionnellement stable, O(M)",
+      "clues": [
+        "Matrice tridiagonale"
+      ],
+      "bullets": [
+        {
+          "text": "Stable quel que soit le pas Δτ (pas de contrainte CFL)",
+          "depth": 0
+        },
+        {
+          "text": "Système tridiagonal résolu en O(M) opérations par l'algorithme de Thomas",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc13",
+      "question": "Propriétés du schéma de Crank-Nicolson et rôle de l'amortissement de Rannacher ?",
+      "expectation": "Ordre 2 et suppression des oscillations",
+      "clues": [
+        "2 à 4 pas implicites"
+      ],
+      "bullets": [
+        {
+          "text": "Moyenne 50/50 explicite/implicite : stable et d'ordre O(Δτ² + Δx²)",
+          "depth": 0
+        },
+        {
+          "text": "Rannacher : quelques demi-pas implicites initiaux pour éliminer les oscillations autour du coude à T",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc14",
+      "question": "Principe et complexité de la méthode de Carr-Madan (FFT) ?",
+      "expectation": "Fonction caractéristique et O(N log N)",
+      "clues": [
+        "Amortissement e^(αk)"
+      ],
+      "bullets": [
+        {
+          "text": "Amortit le call par e^(αk) (α > 0) pour le rendre intégrable, puis inverse la transformée par FFT",
+          "depth": 0
+        },
+        {
+          "text": "Valorise simultanément toute une grille de N strikes en O(N log N) (idéal pour Heston)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc15",
+      "question": "Pourquoi utiliser la méthode de Brent plutôt que Newton-Raphson pur en production ?",
+      "expectation": "Robustesse + rapidité",
+      "clues": [
+        "Vega ≈ 0"
+      ],
+      "bullets": [
+        {
+          "text": "Newton-Raphson est quadratique mais peut diverger quand la dérivée (Vega) est quasi nulle",
+          "depth": 0
+        },
+        {
+          "text": "Brent garde la racine encadrée (garantie de convergence) tout en conservant une vitesse superlinéaire",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m08-fc16",
+      "question": "Pourquoi pondérer la calibration par 1/Vega² et ajouter une régularisation de Tikhonov ?",
+      "expectation": "Échelle vol implicite et stabilité",
+      "clues": [
+        "Problème mal posé"
+      ],
+      "bullets": [
+        {
+          "text": "1/Vega² ramène l'erreur de prix sur l'échelle de la volatilité implicite sans inverser BS à chaque pas",
+          "depth": 0
+        },
+        {
+          "text": "Tikhonov λ‖θ − θ₀‖² stabilise les paramètres d'un jour sur l'autre et limite la sur-calibration",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "interview": [
+    {
+      "question": "Vous devez pricer trois produits : (1) un put américain sur une seule action sous volatilité locale, (2) un autocall sur le pire de 5 indices actions, (3) calibrer Heston sur 60 options vanilles chaque matin. Quelle méthode numérique choisissez-vous pour chacun, et pourquoi ?",
+      "expected": [
+        "(1) Put américain 1D sous volatilité locale : **différences finies** (Crank-Nicolson + Rannacher avec pénalité ou projection PSOR pour l'exercice anticipé) — très rapide, précision d'ordre 2, donne Delta et Gamma sur toute la grille.",
+        "(2) Autocall worst-of sur 5 indices : **Monte-Carlo** (avec réduction de variance / QMC Sobol + pont brownien) — la dimension 5 et la dépendance à la trajectoire (barrières, coupons mémoire) rendent les grilles impraticables.",
+        "(3) Calibration Heston sur 60 vanilles : **Fourier (Carr-Madan FFT ou méthode COS)** couplé à un optimiseur (multi-start + Levenberg-Marquardt / L-BFGS-B) et pondération $1/\\mathcal V^2$ — la fonction caractéristique de Heston est connue en forme fermée et FFT/COS évalue toute la surface en quelques millisecondes."
+      ],
+      "followups": [
+        "Comment géreriez-vous les grecques de l'autocall près d'une barrière de rappel ?",
+        "Que faire si la calibration Heston saute brutalement entre deux séances ?"
+      ]
+    },
+    {
+      "question": "Votre estimation Monte-Carlo du Delta d'une option digitale par différences finies donne des résultats très bruités même avec les mêmes tirages aléatoires (CRN). Pourquoi, et comment corrigez-vous le problème ?",
+      "expected": [
+        "Pour un payoff discontinu $M\\,\\mathbf 1_{\\{S_T > K\\}}$, même avec CRN, la différence $H(S_0+h) - H(S_0-h)$ vaut $0$ sur presque toutes les trajectoires et saute de $M$ sur la fraction $O(h)$ qui franchit $K$ : la variance de $\\hat\\Delta$ explose encore en $O(1/(N h))$ quand $h \\to 0$.",
+        "Corrections : utiliser la **méthode du rapport de vraisemblance (LRM)** qui dérive la densité lisse (sans biais), ou lisser le payoff par un **call spread** de largeur finie $\\varepsilon$ (qui correspond en plus à la couverture réelle du desk), ou encore conditionner analytiquement sur le dernier pas."
+      ],
+      "followups": [
+        "Quelle est la vitesse d'explosion de la variance en $h$ pour un payoff continu vs discontinu avec CRN ?",
+        "Comment estimeriez-vous le Gamma d'une digitale par LRM ?"
+      ]
+    },
+    {
+      "question": "Lors d'un schéma de Crank-Nicolson sur une option digitale ou vanille, vous observez des oscillations en dents de scie sur le Delta et le Gamma autour du strike. D'où viennent-elles et comment les éliminez-vous ?",
+      "expected": [
+        "Le facteur d'amplification de Crank-Nicolson $G(\\theta) = \\frac{1 - \\nu\\sin^2(\\theta/2)}{1 + \\nu\\sin^2(\\theta/2)}$ reste borné par $1$ (stabilité), mais tend vers $-1$ pour les hautes fréquences lorsque $\\nu = \\sigma^2\\Delta\\tau/(\\Delta x)^2$ est grand : les composantes haute fréquence du coude (ou du saut) changent de signe à chaque pas sans s'amortir.",
+        "Solution standard : **amortissement de Rannacher** (remplacer les 2 premiers pas de Crank-Nicolson par 4 demi-pas purement **implicites**, dont le facteur d'amplification tend vers $0$ en haute fréquence), et aligner le strike $K$ sur un nœud (ou milieu de cellule) de la grille."
+      ],
+      "followups": [
+        "L'amortissement de Rannacher dégrade-t-il l'ordre de convergence global $O(\\Delta\\tau^2)$ de Crank-Nicolson ?",
+        "Que change un schéma BDF2 par rapport à Crank-Nicolson ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "P. Glasserman",
+      "title": "Monte Carlo Methods in Financial Engineering",
+      "edition": "Springer, 2004",
+      "chapter": "ch. 1–2 (bases), ch. 4 (réduction de variance), ch. 5 (QMC), ch. 6 (EDS), ch. 7 (grecques), ch. 8 (LSM)",
+      "note": "Référence incontournable sur les méthodes de Monte-Carlo en finance. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "D. Tavella et C. Randall",
+      "title": "Pricing Financial Instruments: The Finite Difference Method",
+      "edition": "Wiley, 2000",
+      "chapter": "ch. 2–5 (grilles, explicite, implicite, Crank-Nicolson, Rannacher, options américaines)",
+      "note": "Présentation claire des différences finies pour les EDP financières. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "F. A. Longstaff et E. S. Schwartz",
+      "title": "Valuing American Options by Simulation: A Simple Least-Squares Approach",
+      "edition": "Review of Financial Studies, vol. 14, no 1, 2001",
+      "chapter": "article entier",
+      "note": "Article fondateur de l'algorithme LSM. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "P. Carr et D. B. Madan",
+      "title": "Option Valuation Using the Fast Fourier Transform",
+      "edition": "Journal of Computational Finance, vol. 2, no 4, 1999",
+      "chapter": "article entier (voir aussi Fang et Oosterlee, SIAM J. Sci. Comput., 2008 pour COS)",
+      "note": "Article fondateur du pricing par FFT. Références citées de mémoire, non relues."
+    },
+    {
+      "author": "P. E. Kloeden et E. Platen",
+      "title": "Numerical Solution of Stochastic Differential Equations",
+      "edition": "Springer, 1992",
+      "chapter": "ch. 9–10 (convergence forte/faible, Euler-Maruyama, Milstein)",
+      "note": "Référence mathématique sur la discrétisation des EDS. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "R. Cont et P. Tankov",
+      "title": "Financial Modelling with Jump Processes",
+      "edition": "Chapman & Hall / CRC, 2004",
+      "chapter": "ch. 11–13 (Fourier, différences finies, calibration et régularisation)",
+      "note": "Exposé clair sur les problèmes inverses et la régularisation en calibration. Référence citée de mémoire, non relue."
+    }
+  ]
+}
