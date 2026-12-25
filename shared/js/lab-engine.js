@@ -1406,7 +1406,106 @@ function labLboReturns(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns };
+/* ---------- Labo : Érosion du Sharpe par le turnover et les coûts ---------- */
+function labTurnoverDecay(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("to-sr", "Sharpe brut annualisé", 0.5, 3.0, 0.1, 1.5)}
+        ${slider("to-cost", "Coût unitaire aller simple (bps)", 2, 50, 2, 20)}
+        ${slider("to-turn", "Turnover annuel simple (×)", 0, 100, 2, 20)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="to-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> Sharpe net selon le turnover · <span class="qt-key" style="background:var(--chart-2)"></span> seuil de rentabilité (Sharpe = 0)</div>
+      </div>
+      <div class="qt-lab-plot" id="to-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  const vol = 0.15;
+  function update() {
+    const srGross = get("to-sr"), costBps = get("to-cost"), to = get("to-turn");
+    el.querySelector("#to-sr-out").textContent = fr(srGross, 1);
+    el.querySelector("#to-cost-out").textContent = `${costBps} bps`;
+    el.querySelector("#to-turn-out").textContent = `${fr(to, 0)}×`;
+    const grossRet = srGross * vol;
+    const annualCost = 2 * to * (costBps / 10000);
+    const netRet = grossRet - annualCost;
+    const srNet = netRet / vol;
+    const beTo = grossRet / (2 * (costBps / 10000));
+    const pts = [];
+    for (let t = 0; t <= 100.001; t += 2) {
+      pts.push([t, (grossRet - 2 * t * (costBps / 10000)) / vol]);
+    }
+    el.querySelector("#to-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[0, 0], [100, 0]], color: "var(--chart-2)", dash: true }],
+      marker: to,
+      xLabel: "turnover annuel simple (×)", yLabel: "ratio de Sharpe net",
+      title: `Sharpe net vs turnover (σ = 15 %, Sharpe brut = ${fr(srGross, 1)}, coût = ${costBps} bps)`
+    });
+    el.querySelector("#to-out").innerHTML = `
+      <div>Rendement excédentaire brut : <strong>${fr(grossRet * 100, 1)} %</strong> · Coûts (2 × TO × c) : <strong>${fr(annualCost * 100, 2)} %</strong></div>
+      <div>Sharpe net : <strong>${fr(srNet, 2)}</strong> · Turnover d'équilibre (SR = 0) : <strong>${fr(beTo, 1)}×</strong></div>
+      <div class="fp-muted">${srNet <= 0 ? "Les coûts de transaction absorbent intégralement l'alpha brut." : "Un signal rapide exige soit un coût unitaire très faible, soit un Sharpe brut très élevé."}</div>`;
+  }
+  ["to-sr", "to-cost", "to-turn"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : Critère de Kelly et taux de croissance géométrique ---------- */
+function labKellyGrowth(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("kel-mu", "Rendement excédentaire μ − r_f (%)", 2, 20, 1, 8)}
+        ${slider("kel-sig", "Volatilité annuelle σ (%)", 10, 40, 2, 20)}
+        ${slider("kel-k", "Fraction de Kelly k = f / f*", 0.0, 2.5, 0.1, 0.5)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="kel-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> croissance géométrique excédentaire g(f) − r_f · <span class="qt-key" style="background:var(--chart-2)"></span> seuil nul</div>
+      </div>
+      <div class="qt-lab-plot" id="kel-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",");
+  function update() {
+    const mu = get("kel-mu") / 100, sig = get("kel-sig") / 100, k = get("kel-k");
+    el.querySelector("#kel-mu-out").textContent = `${fr(mu * 100, 0)} %`;
+    el.querySelector("#kel-sig-out").textContent = `${fr(sig * 100, 0)} %`;
+    el.querySelector("#kel-k-out").textContent = `${fr(k, 1)}× f*`;
+    const fStar = mu / (sig * sig);
+    const f = k * fStar;
+    const gMax = 0.5 * (mu * mu) / (sig * sig);
+    const gCur = f * mu - 0.5 * f * f * sig * sig;
+    const pctMax = gMax > 0 ? (gCur / gMax) * 100 : 0;
+    const pts = [];
+    for (let kk = 0; kk <= 2.501; kk += 0.05) {
+      const ff = kk * fStar;
+      pts.push([kk, (ff * mu - 0.5 * ff * ff * sig * sig) * 100]);
+    }
+    el.querySelector("#kel-plot").innerHTML = curveSvg({
+      series: [{ pts, color: "var(--chart-1)", width: 2.4 }, { pts: [[0, 0], [2.5, 0]], color: "var(--chart-2)", dash: true }],
+      marker: k,
+      xLabel: "fraction de Kelly k = f / f*", yLabel: "croissance géométrique excédentaire (%)",
+      title: `Croissance excédentaire vs Kelly (f* = ${fr(fStar, 2)}×, g_max − r_f = ${fr(gMax * 100, 2)} %)`
+    });
+    const note = k > 2.0
+      ? "Zone de sur-levier critique (k > 2) : la croissance géométrique excédentaire devient négative."
+      : k > 1.0
+        ? "Sur-Kelly (1 < k ≤ 2) : plus de volatilité pour une croissance géométrique excédentaire plus faible (nulle à k = 2)."
+        : Math.abs(k - 1.0) < 1e-9
+          ? "Plein Kelly (k = 1) : croissance géométrique excédentaire maximale, mais volatilité et drawdowns élevés."
+          : "Sous-Kelly (k < 1) : à demi-Kelly (k = 0,5), on conserve 75 % de la croissance excédentaire pour 25 % de la variance.";
+    el.querySelector("#kel-out").innerHTML = `
+      <div>Plein Kelly f* : <strong>${fr(fStar, 2)}×</strong> · Levier appliqué f : <strong>${fr(f, 2)}×</strong> (volatilité ${fr(f * sig * 100, 1)} %)</div>
+      <div>Croissance géométrique excédentaire : <strong>${fr(gCur * 100, 2)} %</strong> (${fr(pctMax, 0)} % du max)</div>
+      <div class="fp-muted">${note}</div>`;
+  }
+  ["kel-mu", "kel-sig", "kel-k"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

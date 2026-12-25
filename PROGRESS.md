@@ -6,9 +6,9 @@ Dernière mise à jour : 25 décembre 2026, priorité CFA : consignes, agents et
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 rédigés et vérifiés ; leurs PR (#8 à #13) avaient été fusionnées entre branches, pas dans `main` : la branche `quant-m05-m10-main` les y amène ensemble.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives rédigé, vérifié et publié sur la branche `quant-m11-strategies` (PR #16).
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant est en pause : M5 à M10 sont fusionnés (PR #15), M11 attendra.
+- **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant est en pause : M5 à M10 sont fusionnés (PR #15), M12 attendra.
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 
@@ -61,7 +61,8 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 | M8 | Méthodes numériques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M9 | Gestion des risques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M10 | Modélisation financière | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M11 à M13 | voir `quant/data/programme.json` | | à venir |
+| M11 | Stratégies quantitatives | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M12 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
 
@@ -275,6 +276,22 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M10, curseurs des deux labos (`dcf-sensitivity`, `lbo-returns`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (10 modules, 750 identifiants, 4 112 expressions KaTeX, 0 trace FRM/GARP, 30/30 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M11
+
+- **Contenu** : 8 étapes (loi fondamentale IR/IC/TC & règle d'alpha, facteurs cross-section & neutralité dollar/bêta/secteur, momentum 12-1 & retour à la moyenne Ornstein–Uhlenbeck, biais de backtest survie/anticipation/point-in-time, surapprentissage PSR/DSR & Purged K-Fold CV, coûts/turnover/impact racine carrée & capacité, critère de Kelly & volatility targeting, évaluation Lo 2002 / Sortino / Calmar & passage en live), 2 labos SVG nouveaux (`turnover-decay`, `kelly-growth`), 3 exercices Python (backtest biaisé vs honnête vs net, pairs trading OU & z-score causal 60 j, DSR & Kelly), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources** : `../finance-sources/` n'étant pas accessible dans l'environnement cloud, le module repose sur des connaissances établies ; c'est indiqué dans `sourcesNote`, les 7 références citées de mémoire (Grinold-Kahn, López de Prado, Bailey-López de Prado, Harvey-Liu-Zhu, Lo 2002, Daniel-Moskowitz, *Trading Decoded*) figurent dans `TODO-review.md` 4.14, et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **verificateur-quant** (feuille sans réponses, options mélangées, `--seed 71`) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle) ; tous les chiffres des exemples, calculs, formules et exercices Python confirmés par exécution indépendante.
+- **Corrections appliquées** (relecture de rigueur, Parties 1 et 2) :
+  - `labKellyGrowth` dans `shared/js/lab-engine.js` : branche dédiée au point exact `k = 1` (« Plein Kelly » au lieu de « Sous-Kelly ») et harmonisation de « croissance géométrique excédentaire » (`g_max − r_f`) ;
+  - `labTurnoverDecay` & `s6` : précision « rendement excédentaire brut » ($r_f = 0$ ou portefeuille long-short autofinancé) ;
+  - `s3` & `quant-fm-ou-halflife` : unité de temps $\Delta t$ explicitée dans $\tau_{1/2} = -\Delta t \ln 2 / \ln \phi$ ($\Delta t = 1$ en nombre de périodes) ;
+  - `s5`, `quant-fm-psr` & `quant-fm-dsr` : précision sur la fréquence non annualisée de $\widehat{\text{SR}}$ et $\sigma_{\text{SR}}$ (mensuel), $N \ge 2$ essais centrés sous $H_0$ ;
+  - `s1` ($|\text{IC}| \ll 1$), `s2` (plein rang colonne de $B$ et $\mathbf{1} \in \operatorname{Im}(B)$), `s7` (plafond $w_{\max}$ et « croissance géométrique excédentaire »), `s8` (rendements excédentaires additifs) ;
+  - renommage de `quant-fm-calmar` en `quant-fm-calmar-mdd` pour unicité globale avec M5.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -295,6 +312,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **25/12/2026, phase 3 (M11)** : module M11 Stratégies quantitatives rédigé sur `quant-m11-strategies` ; deux labos (`turnover-decay`, `kelly-growth`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur mathématique grave, 1 défaut d'affichage à `k = 1` dans `labKellyGrowth` et 7 imprécisions de formulation/hypothèses corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M10)** : module M10 Modélisation financière rédigé sur `quant-m10-modelisation` ; deux labos (`dcf-sensitivity`, `lbo-returns`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (2 erreurs corrigées dont la conservation de la trésorerie excédentaire dans `labLboReturns` et un échappement `\text` en `s5`, 4 imprécisions et 4 remarques mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M9)** : module M9 Gestion des risques rédigé sur `quant-m09-risques` ; deux labos (`var-es-tails`, `kupiec-backtest`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 erreur grave sur la zone de non-rejet Kupiec `1 à 6`, 4 remarques moyennes et 3 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M8)** : module M8 Méthodes numériques rédigé sur `quant-m08-numerique` ; deux labos (`mc-convergence`, `fd-stability`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 7 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.

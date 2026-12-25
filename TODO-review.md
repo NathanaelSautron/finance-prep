@@ -127,6 +127,17 @@ Restent citées **de mémoire**, à confronter à l'original :
   - M. Rees, *Principles of Financial Modelling: Model Design and Best Practices using Excel and VBA*, Wiley, 2018 ;
   - S. Benninga, *Financial Modeling*, MIT Press, 4e éd., 2014.
 
+### 4.14 Module M11 Stratégies quantitatives (25/12/2026)
+- **Livres non accessibles** : `../finance-sources/` n'était pas présent lors de la rédaction de M11 ; le module repose sur des connaissances établies et le contrôle d'originalité contre les livres (notamment *Trading Decoded*) reste à faire si les PDF sont fournis ultérieurement.
+- **Références citées de mémoire, non relues** :
+  - R. C. Grinold et R. N. Kahn, *Active Portfolio Management*, McGraw-Hill, 2e éd., 1999 (et R. Clarke, H. de Silva et S. Thorley, *FAJ*, 2002) ;
+  - M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018 (ch. 7, 11–14) ;
+  - D. H. Bailey et M. López de Prado, « The Deflated Sharpe Ratio », *Journal of Portfolio Management*, 40(5), 2014 ;
+  - C. R. Harvey, Y. Liu et H. Zhu, « … and the Cross-Section of Expected Returns », *Review of Financial Studies*, 29(1), 2016 ;
+  - A. W. Lo, « The Statistics of Sharpe Ratios », *Financial Analysts Journal*, 58(4), 2002 ;
+  - K. Daniel et T. J. Moskowitz, « Momentum Crashes », *Journal of Financial Economics*, 122(2), 2016 ;
+  - A. Kakkar, A. Sahni et R. Shanmugamani, *Trading Decoded*, 2020.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
