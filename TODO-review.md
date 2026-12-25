@@ -154,6 +154,11 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée au formulaire seulement. Résumés, conditions et pièges relus sans calcul.
 - **Retouches finales** (piège HHI, piège et condition de deux fiches budgétaires, lettres S et D du commerce) : non relues par le vérificateur.
 
+### 4.18 Formules CFA T4 (25/12/2026)
+- **IFRS 18** : cette norme retire à la plupart des sociétés le choix de classement des intérêts et dividendes dans les flux de trésorerie. Les fiches `fcff` et `fscfperf` décrivent IAS 7. À confirmer : version retenue par le programme visé.
+- **Livre non accessible** : originalité comparée au formulaire seulement. La plupart des variantes, conditions et pièges ont été relus sans calcul.
+- **Retouches finales** de texte sur 9 fiches : non relues par le vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

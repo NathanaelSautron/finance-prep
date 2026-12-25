@@ -326,35 +326,427 @@
     }
   ],
   "qcm": [],
+  "formulaChapters": [
+    {
+      "id": "r27",
+      "title": "Introduction à l'analyse financière"
+    },
+    {
+      "id": "r28",
+      "title": "Compte de résultat et bénéfice par action"
+    },
+    {
+      "id": "r29",
+      "title": "Bilan"
+    },
+    {
+      "id": "r30",
+      "title": "Flux de trésorerie : construction"
+    },
+    {
+      "id": "r31",
+      "title": "Flux de trésorerie : analyse"
+    },
+    {
+      "id": "r32",
+      "title": "Stocks"
+    },
+    {
+      "id": "r33",
+      "title": "Actifs de long terme"
+    },
+    {
+      "id": "r34",
+      "title": "Locations, retraites et paiements en actions"
+    },
+    {
+      "id": "r35",
+      "title": "Impôts sur les bénéfices"
+    },
+    {
+      "id": "r36",
+      "title": "Qualité de l'information financière"
+    },
+    {
+      "id": "r37",
+      "title": "Ratios et techniques d'analyse"
+    },
+    {
+      "id": "r38",
+      "title": "Modélisation des états financiers"
+    }
+  ],
   "formulas": [
     {
-      "id": "cfa-fm-dupont",
-      "name": "Décomposition DuPont du ROE (3 facteurs)",
-      "tag": "Ratios · Clé",
-      "summary": "Identifie si la rentabilité des fonds propres provient des marges, de l'efficacité opérationnelle ou du levier financier.",
-      "latex": "\\text{ROE} = \\frac{\\text{Net Income}}{\\text{Revenue}} \\times \\frac{\\text{Revenue}}{\\text{Avg. Assets}} \\times \\frac{\\text{Avg. Assets}}{\\text{Avg. Equity}}",
+      "id": "cfa-fm-fscommon",
+      "group": "r27",
+      "name": "Analyse verticale (vertical common-size)",
+      "tag": "Comparaison",
+      "summary": "Tout ramener à une même base permet de comparer des entreprises de tailles différentes.",
+      "latex": "\\text{Poids} = \\frac{\\text{ligne du compte de résultat}}{\\text{chiffre d'affaires}}",
+      "example": {
+        "given": "Chiffre d'affaires de 640 M€, frais commerciaux de 96 M€. Total de l'actif de 800 M€, dont 120 M€ de stocks. Poids de chaque ligne ?",
+        "calcLatex": "\\frac{96}{640} = 15\\% \\qquad \\frac{120}{800} = 15\\%",
+        "result": "15 % du chiffre d'affaires pour les frais commerciaux, 15 % de l'actif pour les stocks."
+      },
+      "pitfall": "La base change selon l'état : chiffre d'affaires pour le résultat, total de l'actif pour le bilan.",
+      "variants": [
+        {
+          "label": "Bilan",
+          "latex": "\\frac{\\text{ligne du bilan}}{\\text{total de l'actif}}"
+        },
+        {
+          "label": "Flux de trésorerie, sur le chiffre d'affaires",
+          "latex": "\\frac{\\text{ligne de flux}}{\\text{chiffre d'affaires}}"
+        },
+        {
+          "label": "Encaissements, sur leur total",
+          "latex": "\\frac{\\text{encaissement}}{\\text{total des encaissements}}"
+        },
+        {
+          "label": "Décaissements, sur leur total",
+          "latex": "\\frac{\\text{décaissement}}{\\text{total des décaissements}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fschange",
+      "group": "r27",
+      "name": "Analyse horizontale et variation annuelle (horizontal common-size)",
+      "tag": "Comparaison",
+      "summary": "Suivre une même ligne dans le temps, à partir d'une année de référence.",
+      "latex": "\\text{Indice}_t = \\frac{X_t}{X_{\\text{base}}}",
       "vars": [
         {
-          "sym": "\\text{Net Margin}",
-          "desc": "Marge nette (rentabilité des ventes)"
+          "sym": "X_t",
+          "desc": "Valeur de la ligne à la date t"
         },
         {
-          "sym": "\\text{Asset Turnover}",
-          "desc": "Rotation des actifs (efficacité)"
-        },
-        {
-          "sym": "\\text{Leverage}",
-          "desc": "Multiplicateur de levier financier (Actifs / Capitaux propres)"
+          "sym": "X_{\\text{base}}",
+          "desc": "Valeur de la même ligne l'année de référence"
         }
       ],
       "example": {
-        "given": "Marge nette = 10 %, Rotation des actifs = 1,5×, Levier = 2,0×.",
-        "calcLatex": "\\text{ROE} = 10\\% \\times 1{,}5 \\times 2{,}0 = 30{,}0\\%",
-        "result": "ROE = 30,0 % (avec ROA = 15,0 %)."
+        "given": "Les créances valent 50 M€ en année 1, 56 en année 2 et 63 en année 3. Indice de l'année 3 (base année 1) et variation de l'année 3 ?",
+        "calcLatex": "\\frac{63}{50} = 1{,}26 \\qquad \\frac{63}{56} - 1 = 12{,}5\\%",
+        "result": "Indice de 1,26 ; hausse de 12,5 % sur la dernière année."
       },
-      "qcmIds": [
-        "cfa-t04-q3"
-      ]
+      "pitfall": "Un indice de 1,26 mesure 26 % de hausse depuis la base, pas depuis l'an dernier.",
+      "variants": [
+        {
+          "label": "Variation d'une période à l'autre",
+          "latex": "g_t = \\frac{X_t}{X_{t-1}} - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsnetrev",
+      "group": "r28",
+      "name": "Chiffre d'affaires net (net revenue)",
+      "tag": "Compte de résultat",
+      "summary": "On retire ce que l'entreprise s'attend à rembourser à ses clients.",
+      "latex": "\\text{CA net} = \\text{unités} \\times \\text{prix} - \\text{retours et rabais}",
+      "example": {
+        "given": "Une marque vend 25 000 sacs à 48 € et prévoit 60 000 € de retours et rabais. L'an dernier, son chiffre d'affaires net était de 1 000 000 €. Chiffre d'affaires net et croissance ?",
+        "calcLatex": "25000 \\times 48 - 60000 = 1140000 \\qquad \\frac{1140000}{1000000} - 1 = 14\\%",
+        "result": "1 140 000 €, en hausse de 14 %."
+      },
+      "pitfall": "Les retours attendus réduisent le chiffre d'affaires dès la vente, pas quand le client renvoie l'article.",
+      "variants": [
+        {
+          "label": "Croissance du chiffre d'affaires",
+          "latex": "g_t = \\frac{\\text{CA}_t}{\\text{CA}_{t-1}} - 1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsmargin",
+      "group": "r28",
+      "name": "Marges : brute, opérationnelle, avant impôt et nette (profit margins)",
+      "tag": "Rentabilité",
+      "summary": "Chaque marge s'arrête à un étage différent du compte de résultat.",
+      "latex": "\\text{Marge nette} = \\frac{\\text{résultat net}}{\\text{CA}}",
+      "vars": [
+        {
+          "sym": "\\text{CA}",
+          "desc": "Chiffre d'affaires net"
+        }
+      ],
+      "example": {
+        "given": "CA de 500 M€, coût des ventes de 310, charges opérationnelles de 115, intérêts de 15, impôt de 15. Les quatre marges ?",
+        "calcLatex": "\\frac{500 - 310}{500} = 38\\% \\qquad \\frac{190 - 115}{500} = 15\\% \\qquad \\frac{75 - 15}{500} = 12\\% \\qquad \\frac{60 - 15}{500} = 9\\%",
+        "result": "Marge brute 38 %, opérationnelle 15 %, avant impôt 12 %, nette 9 %."
+      },
+      "pitfall": "Pour prévoir, retire du résultat net les activités abandonnées : elles ne se répéteront pas.",
+      "variants": [
+        {
+          "label": "Marge brute (gross margin)",
+          "latex": "\\frac{\\text{CA} - \\text{coût des ventes}}{\\text{CA}}"
+        },
+        {
+          "label": "Marge opérationnelle (operating margin)",
+          "latex": "\\frac{\\text{résultat opérationnel}}{\\text{CA}}"
+        },
+        {
+          "label": "Marge avant impôt (pretax margin)",
+          "latex": "\\frac{\\text{résultat avant impôt}}{\\text{CA}}"
+        },
+        {
+          "label": "Marge d'un segment",
+          "latex": "\\frac{\\text{résultat opérationnel du segment}}{\\text{CA du segment}}"
+        },
+        {
+          "label": "Marge nette des activités poursuivies",
+          "latex": "\\frac{\\text{résultat des activités poursuivies}}{\\text{CA}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsequity",
+      "group": "r28",
+      "name": "Variation des capitaux propres et des réserves (equity roll-forward)",
+      "tag": "Bilan",
+      "summary": "Le résultat, les autres éléments du résultat global et les actionnaires font bouger les capitaux propres.",
+      "latex": "CP_1 = CP_0 + RN + OCI - \\text{Div} + \\text{apports nets}",
+      "vars": [
+        {
+          "sym": "CP_0,\\ CP_1",
+          "desc": "Capitaux propres à l'ouverture et à la clôture"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "OCI",
+          "desc": "Autres éléments du résultat global (other comprehensive income)"
+        },
+        {
+          "sym": "\\text{apports nets}",
+          "desc": "Émissions d'actions moins rachats"
+        },
+        {
+          "sym": "RE",
+          "desc": "Résultats accumulés non distribués (retained earnings)"
+        }
+      ],
+      "example": {
+        "given": "Ouverture : capitaux propres de 420 M€, dont 260 de résultats accumulés. Résultat net 65, OCI −8, dividendes 25, émission 30, rachats 12. Capitaux propres et résultats accumulés à la clôture ?",
+        "calcLatex": "420 + 65 - 8 - 25 + (30 - 12) = 470 \\qquad 260 + 65 - 25 = 300",
+        "result": "Capitaux propres de 470 M€, résultats accumulés de 300 M€."
+      },
+      "assumptions": [
+        "Rachats d'actions enregistrés hors des résultats accumulés."
+      ],
+      "pitfall": "L'OCI modifie les capitaux propres sans passer par le résultat net ni par les résultats accumulés.",
+      "variants": [
+        {
+          "label": "Résultats accumulés",
+          "latex": "RE_1 = RE_0 + RN - \\text{Div}"
+        },
+        {
+          "label": "Dividendes déduits des comptes",
+          "latex": "\\text{Div} = RE_0 + RN - RE_1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsintcap",
+      "group": "r28",
+      "name": "Couverture des intérêts et intérêts capitalisés (capitalized interest)",
+      "tag": "Retraitement",
+      "summary": "Un intérêt porté à l'actif reste un intérêt payé : remets-le dans le ratio.",
+      "latex": "\\text{Couverture ajustée} = \\frac{EBIT + A_{\\text{cap}}}{I + I_{\\text{cap}}}",
+      "vars": [
+        {
+          "sym": "I",
+          "desc": "Intérêts passés en charges"
+        },
+        {
+          "sym": "I_{\\text{cap}}",
+          "desc": "Intérêts capitalisés dans l'année"
+        },
+        {
+          "sym": "A_{\\text{cap}}",
+          "desc": "Amortissement de l'année sur les intérêts capitalisés auparavant"
+        },
+        {
+          "sym": "CFO",
+          "desc": "Flux de trésorerie d'exploitation"
+        }
+      ],
+      "example": {
+        "given": "EBIT de 270 M€, intérêts en charges de 45, intérêts capitalisés de 15, amortissement des intérêts capitalisés de 6, CFO de 330. Couverture publiée, couverture ajustée et CFO ajusté ?",
+        "calcLatex": "\\frac{270}{45} = 6{,}0 \\qquad \\frac{270 + 6}{45 + 15} = 4{,}6 \\qquad 330 - 15 = 315",
+        "result": "La couverture passe de 6,0 à 4,6 ; CFO ajusté de 315 M€."
+      },
+      "assumptions": [
+        "Intérêts capitalisés classés en flux d'investissement par l'entreprise."
+      ],
+      "pitfall": "Capitaliser flatte à la fois le résultat de l'année, la couverture et le CFO.",
+      "variants": [
+        {
+          "label": "Couverture publiée",
+          "latex": "\\frac{EBIT}{I}"
+        },
+        {
+          "label": "Couverture sur les intérêts bruts",
+          "latex": "\\frac{EBIT}{I + I_{\\text{cap}}}"
+        },
+        {
+          "label": "CFO ajusté",
+          "latex": "CFO - I_{\\text{cap}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdevcap",
+      "group": "r28",
+      "name": "Passer en charges un développement capitalisé (capitalized development)",
+      "tag": "Retraitement",
+      "summary": "Deux constructeurs qui conçoivent un modèle doivent être comparés avec le même traitement comptable.",
+      "latex": "RN_{\\text{aj}} = (EBT - \\text{Dev} + A_{\\text{dev}}) \\times (1 - t)",
+      "vars": [
+        {
+          "sym": "EBT",
+          "desc": "Résultat avant impôt publié"
+        },
+        {
+          "sym": "\\text{Dev}",
+          "desc": "Développement capitalisé dans l'année"
+        },
+        {
+          "sym": "A_{\\text{dev}}",
+          "desc": "Amortissement de l'année sur le développement capitalisé"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt effectif"
+        }
+      ],
+      "example": {
+        "given": "EBT de 80 M€, développement capitalisé de 24, amortissement correspondant de 9, taux de 20 %, EBITDA de 140, CFO de 110. Résultat net, EBITDA et CFO ajustés ?",
+        "calcLatex": "(80 - 24 + 9) \\times 0{,}80 = 52 \\qquad 140 - 24 = 116 \\qquad 110 - 24 = 86",
+        "result": "Résultat net de 52 M€ (64 publié), EBITDA de 116 M€, CFO de 86 M€."
+      },
+      "assumptions": [
+        "Impôt payé supposé inchangé."
+      ],
+      "pitfall": "N'ajoute pas l'amortissement à l'EBITDA : il n'y est déjà pas compté.",
+      "variants": [
+        {
+          "label": "EBITDA ajusté",
+          "latex": "EBITDA - \\text{Dev}"
+        },
+        {
+          "label": "CFO ajusté",
+          "latex": "CFO - \\text{Dev}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsmult",
+      "group": "r28",
+      "name": "Multiples de valorisation usuels (P/E, P/CFO, EV/EBITDA)",
+      "tag": "Valorisation",
+      "summary": "Le prix du marché, rapporté à un résultat ou à un flux.",
+      "latex": "P/E = \\frac{\\text{cours}}{\\text{BPA}}",
+      "vars": [
+        {
+          "sym": "\\text{BPA}",
+          "desc": "Bénéfice par action (EPS)"
+        },
+        {
+          "sym": "EV",
+          "desc": "Valeur d'entreprise (enterprise value)"
+        },
+        {
+          "sym": "\\text{Dette nette}",
+          "desc": "Dette au prix de marché moins trésorerie et placements ; ajoute les actions de préférence et les minoritaires, s'il y en a"
+        }
+      ],
+      "example": {
+        "given": "Cours de 36 €, 20 millions d'actions, BPA de 2,40 €, CFO de 80 M€, dette de 200 M€ au prix de marché, trésorerie de 20 M€, EBITDA de 120 M€. Les trois multiples ?",
+        "calcLatex": "\\frac{36}{2{,}40} = 15 \\qquad \\frac{36}{80 / 20} = 9 \\qquad EV = 36 \\times 20 + 200 - 20 = 900 \\qquad \\frac{900}{120} = 7{,}5",
+        "result": "P/E de 15, P/CFO de 9, EV/EBITDA de 7,5."
+      },
+      "pitfall": "Compare EV à un résultat avant intérêts, et le cours à un résultat après intérêts.",
+      "variants": [
+        {
+          "label": "Cours sur flux d'exploitation",
+          "latex": "P/CFO = \\frac{\\text{cours}}{CFO / \\text{nombre d'actions}}"
+        },
+        {
+          "label": "Valeur d'entreprise",
+          "latex": "EV = \\text{capitalisation} + \\text{Dette nette}"
+        },
+        {
+          "label": "EV sur EBITDA",
+          "latex": "\\frac{EV}{EBITDA}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fseps",
+      "group": "r28",
+      "name": "Bénéfice par action de base (basic EPS)",
+      "tag": "BPA",
+      "summary": "La part de résultat qui revient à chaque action ordinaire.",
+      "latex": "\\text{BPA} = \\frac{RN - \\text{Div}_{\\text{préf}}}{\\text{WASO}}",
+      "vars": [
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "\\text{Div}_{\\text{préf}}",
+          "desc": "Dividendes des actions de préférence"
+        },
+        {
+          "sym": "\\text{WASO}",
+          "desc": "Nombre moyen pondéré d'actions ordinaires"
+        }
+      ],
+      "example": {
+        "given": "Résultat net de 9,2 M€, dividendes préférentiels de 0,8 M€, dividendes ordinaires de 2 M€, moyenne de 3,5 millions d'actions. BPA ?",
+        "calcLatex": "\\frac{9{,}2 - 0{,}8}{3{,}5} = 2{,}40",
+        "result": "2,40 € par action."
+      },
+      "pitfall": "Ne retire pas les dividendes ordinaires : ils sont versés aux actionnaires dont tu mesures le bénéfice.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fswaso",
+      "group": "r28",
+      "name": "Nombre moyen pondéré d'actions (WASO)",
+      "tag": "BPA",
+      "summary": "Chaque nombre d'actions compte au prorata du temps où il a été en vigueur.",
+      "latex": "\\text{WASO} = \\sum_i N_i \\times \\frac{m_i}{12}",
+      "vars": [
+        {
+          "sym": "N_i",
+          "desc": "Nombre d'actions pendant l'intervalle i"
+        },
+        {
+          "sym": "m_i",
+          "desc": "Durée de l'intervalle, en mois"
+        }
+      ],
+      "example": {
+        "given": "600 000 actions au 1er janvier, émission de 90 000 le 1er mai, rachat de 60 000 le 1er octobre. Moyenne pondérée ?",
+        "calcLatex": "600000 \\times \\frac{4}{12} + 690000 \\times \\frac{5}{12} + 630000 \\times \\frac{3}{12} = 645000",
+        "result": "645 000 actions."
+      },
+      "pitfall": "Une division du nominal ou un dividende en actions s'applique aux actions existantes comme s'il datait du début de l'exercice, et les années passées sont recalculées.",
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-deps",
@@ -374,16 +766,412 @@
         {
           "sym": "\\text{WASO}",
           "desc": "Nombre moyen pondéré d'actions ordinaires en circulation"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net, sans retirer le dividende des préférentielles converties"
         }
       ],
       "example": {
-        "given": "NI − Pref = 450 000 €, WASO = 100 000, Intérêts conv. = 40 000 € (t = 25 %), +20 000 actions.",
+        "given": "NI − Pref = 450 000 €, WASO = 100 000, Intérêts conv. = 40 000 € (t = 25 %), +20 000 actions. BPA dilué ?",
         "calcLatex": "\\text{Diluted EPS} = \\frac{450\\,000 + 40\\,000(0{,}75)}{100\\,000 + 20\\,000} = 4{,}00\\text{ €}",
         "result": "4,00 € (dilutif par rapport au Basic EPS de 4,50 €)."
       },
       "qcmIds": [
         "cfa-t04-q4"
-      ]
+      ],
+      "group": "r28",
+      "variants": [
+        {
+          "label": "Actions de préférence convertibles",
+          "latex": "\\frac{RN}{\\text{WASO} + \\text{actions nouvelles}}"
+        }
+      ],
+      "assumptions": [
+        "Titres convertis fictivement au début de l'exercice, ou à leur émission si elle est plus tardive."
+      ],
+      "pitfall": "Si le BPA obtenu dépasse le BPA de base, le titre est antidilutif : on ne l'inclut pas."
+    },
+    {
+      "id": "cfa-fm-fstsm",
+      "group": "r28",
+      "name": "BPA dilué des options : méthode du rachat (treasury stock method)",
+      "tag": "BPA",
+      "summary": "L'argent des options sert, en théorie, à racheter des actions au cours moyen.",
+      "latex": "\\text{BPA dilué} = \\frac{RN - \\text{Div}_{\\text{préf}}}{\\text{WASO} + (N_{\\text{ex}} - N_{\\text{rach}}) \\times w}",
+      "vars": [
+        {
+          "sym": "N_{\\text{ex}}",
+          "desc": "Actions créées par l'exercice"
+        },
+        {
+          "sym": "N_{\\text{rach}}",
+          "desc": "Actions rachetées avec le produit de l'exercice"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice"
+        },
+        {
+          "sym": "w",
+          "desc": "Prorata de présence des options : 1 depuis janvier, 0,5 depuis juillet"
+        }
+      ],
+      "example": {
+        "given": "Résultat de 6,3 M€, sans préférentielles. 2 000 000 d'actions, 400 000 options à 15 € présentes toute l'année, cours moyen de 20 €. BPA dilué ?",
+        "calcLatex": "N_{\\text{rach}} = \\frac{400000 \\times 15}{20} = 300000 \\qquad \\frac{6300000}{2000000 + 100000} = 3{,}00",
+        "result": "3,00 €, contre 3,15 € pour le BPA de base."
+      },
+      "assumptions": [
+        "Options dans la monnaie : cours moyen supérieur au prix d'exercice."
+      ],
+      "pitfall": "Utilise le cours moyen de la période, pas le cours de clôture.",
+      "variants": [
+        {
+          "label": "Actions rachetées",
+          "latex": "N_{\\text{rach}} = \\frac{N_{\\text{ex}} \\times X}{\\text{cours moyen}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsbseq",
+      "group": "r29",
+      "name": "Équation du bilan (balance sheet equation)",
+      "tag": "Bilan",
+      "summary": "Tout ce que l'entreprise possède est financé par des tiers ou par ses actionnaires.",
+      "latex": "\\text{Actif} = \\text{Dettes} + \\text{Capitaux propres}",
+      "example": {
+        "given": "Actif de 950 M€ et dettes de 610 M€. Capitaux propres ? Et si l'entreprise emprunte 50 M€ gardés en trésorerie ?",
+        "calcLatex": "950 - 610 = 340 \\qquad 1000 - 660 = 340",
+        "result": "340 M€ dans les deux cas : l'emprunt gonfle l'actif et les dettes du même montant."
+      },
+      "pitfall": "La valeur comptable des capitaux propres n'est pas leur valeur de marché.",
+      "variants": [
+        {
+          "label": "Capitaux propres",
+          "latex": "\\text{Capitaux propres} = \\text{Actif} - \\text{Dettes}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsgoodwill",
+      "group": "r29",
+      "name": "Écart d'acquisition (goodwill)",
+      "tag": "Bilan",
+      "summary": "Ce que l'acheteur paie au-delà de la juste valeur des actifs identifiables, dettes déduites.",
+      "latex": "\\text{Goodwill} = \\text{prix payé} - JV_{\\text{nette}}",
+      "vars": [
+        {
+          "sym": "JV_{\\text{nette}}",
+          "desc": "Juste valeur des actifs identifiables moins celle des dettes, y compris éventuelles"
+        }
+      ],
+      "example": {
+        "given": "Prix de 185 M€. Actifs identifiables comptabilisés 210 M€, mais évalués à 240. Dettes à leur juste valeur : 95. Goodwill ?",
+        "calcLatex": "240 - 95 = 145 \\qquad 185 - 145 = 40",
+        "result": "40 M€ de goodwill."
+      },
+      "assumptions": [
+        "Acquisition de la totalité du capital."
+      ],
+      "pitfall": "Pars des justes valeurs, pas des valeurs comptables : avec elles, tu trouverais 70 M€.",
+      "variants": [
+        {
+          "label": "Juste valeur nette",
+          "latex": "JV_{\\text{nette}} = JV_{\\text{actifs}} - JV_{\\text{dettes}}"
+        },
+        {
+          "label": "Acquisition à prix avantageux (bargain purchase)",
+          "latex": "\\text{Gain} = JV_{\\text{nette}} - \\text{prix payé}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsamcost",
+      "group": "r29",
+      "name": "Coût amorti d'un titre de dette (amortized cost)",
+      "tag": "Bilan",
+      "summary": "La valeur comptable rejoint peu à peu le montant remboursé.",
+      "latex": "VC_1 = VC_0 - \\text{Remb} + A_{\\text{décote}} - A_{\\text{prime}} - \\text{Dépr}",
+      "vars": [
+        {
+          "sym": "VC_0,\\ VC_1",
+          "desc": "Coût amorti au début et à la fin"
+        },
+        {
+          "sym": "\\text{Remb}",
+          "desc": "Remboursements de principal"
+        },
+        {
+          "sym": "A_{\\text{décote}},\\ A_{\\text{prime}}",
+          "desc": "Décote ou prime amortie sur la période"
+        },
+        {
+          "sym": "\\text{Dépr}",
+          "desc": "Dépréciation, pour un actif"
+        }
+      ],
+      "example": {
+        "given": "Obligation de 5 M€ de nominal émise à 97,2 % du pair. La décote s'amortit de 28 000 € la première année. Valeur à l'émission, puis un an après ?",
+        "calcLatex": "5000000 \\times 97{,}2\\% = 4860000 \\qquad 4860000 + 28000 = 4888000",
+        "result": "4 860 000 € à l'émission, 4 888 000 € un an plus tard."
+      },
+      "pitfall": "À l'échéance, la valeur comptable égale le nominal, que le titre ait été émis sous le pair ou au-dessus.",
+      "variants": [
+        {
+          "label": "À l'émission, hors frais",
+          "latex": "\\text{nominal} \\times \\text{prix en \\% du pair}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscash",
+      "group": "r30",
+      "name": "Variation de la trésorerie (cash roll-forward)",
+      "tag": "Flux",
+      "summary": "Trois flux signés expliquent toute la variation de trésorerie.",
+      "latex": "\\text{Tréso}_1 = \\text{Tréso}_0 + CFO + CFI + CFF",
+      "vars": [
+        {
+          "sym": "CFO",
+          "desc": "Flux d'exploitation (operating)"
+        },
+        {
+          "sym": "CFI",
+          "desc": "Flux d'investissement (investing)"
+        },
+        {
+          "sym": "CFF",
+          "desc": "Flux de financement (financing)"
+        }
+      ],
+      "example": {
+        "given": "Trésorerie d'ouverture de 34 M€, CFO de 72, CFI de −58, CFF de −9. Trésorerie de clôture ?",
+        "calcLatex": "34 + 72 - 58 - 9 = 39",
+        "result": "39 M€."
+      },
+      "assumptions": [
+        "Hors effet des variations de change sur la trésorerie."
+      ],
+      "pitfall": "Les signes sont déjà dans les flux : un investissement est négatif.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscust",
+      "group": "r30",
+      "name": "Encaissements des clients (cash collected from customers)",
+      "tag": "Méthode directe",
+      "summary": "Une créance qui monte, c'est une vente pas encore encaissée.",
+      "latex": "\\text{Encaissé} = \\text{CA} - \\Delta \\text{Créances}",
+      "vars": [
+        {
+          "sym": "\\Delta \\text{Créances}",
+          "desc": "Créances de clôture moins créances d'ouverture"
+        }
+      ],
+      "example": {
+        "given": "CA de 870 M€, créances de 96 M€ à l'ouverture et de 118 M€ à la clôture. Encaissements ?",
+        "calcLatex": "870 - (118 - 96) = 848",
+        "result": "848 M€ encaissés."
+      },
+      "assumptions": [
+        "Ni perte sur créances ni produits perçus d'avance."
+      ],
+      "pitfall": "Une hausse d'actif d'exploitation consomme de la trésorerie : signe moins.",
+      "variants": [
+        {
+          "label": "Créances de clôture",
+          "latex": "\\text{Créances}_1 = \\text{Créances}_0 + \\text{CA} - \\text{Encaissé}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fssupp",
+      "group": "r30",
+      "name": "Paiements aux fournisseurs (cash paid to suppliers)",
+      "tag": "Méthode directe",
+      "summary": "Deux étapes : les achats d'abord, le paiement ensuite.",
+      "latex": "\\text{Payé} = CDV + \\Delta \\text{Stocks} - \\Delta \\text{Fournisseurs}",
+      "vars": [
+        {
+          "sym": "CDV",
+          "desc": "Coût des ventes (cost of goods sold)"
+        },
+        {
+          "sym": "\\Delta \\text{Fournisseurs}",
+          "desc": "Variation des dettes fournisseurs (accounts payable)"
+        }
+      ],
+      "example": {
+        "given": "Coût des ventes de 540 M€. Les stocks montent de 17 M€ et les dettes fournisseurs de 11 M€. Achats et paiements ?",
+        "calcLatex": "540 + 17 = 557 \\qquad 557 - 11 = 546",
+        "result": "557 M€ d'achats, dont 546 M€ de paiements."
+      },
+      "assumptions": [
+        "Hors dépréciations de stocks et amortissements inclus dans le coût des ventes."
+      ],
+      "pitfall": "Une dette fournisseurs qui monte retarde le paiement : elle réduit le décaissement.",
+      "variants": [
+        {
+          "label": "Achats",
+          "latex": "\\text{Achats} = CDV + \\Delta \\text{Stocks}"
+        },
+        {
+          "label": "Dettes fournisseurs de clôture",
+          "latex": "F_1 = F_0 + \\text{Achats} - \\text{Payé}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsopcash",
+      "group": "r30",
+      "name": "Autres décaissements d'exploitation (salaires, intérêts, impôts)",
+      "tag": "Méthode directe",
+      "summary": "Même logique partout : la charge, corrigée de ce qui reste à payer ou est payé d'avance.",
+      "latex": "\\text{Payé} = \\text{charge} - \\Delta \\text{Dette liée} + \\Delta \\text{Actif lié}",
+      "vars": [
+        {
+          "sym": "\\Delta \\text{Dette liée}",
+          "desc": "Variation de la somme restant à payer pour cette charge"
+        },
+        {
+          "sym": "\\Delta \\text{Actif lié}",
+          "desc": "Variation de la somme payée d'avance ou à récupérer"
+        },
+        {
+          "sym": "DTA,\\ DTL",
+          "desc": "Actifs et passifs d'impôts différés"
+        }
+      ],
+      "example": {
+        "given": "Salaires de 130 M€, dette envers le personnel en hausse de 4. Intérêts de 18, intérêts à payer en baisse de 2. Impôt de 27, impôt à payer en hausse de 3 et DTL en hausse de 5. Les trois décaissements ?",
+        "calcLatex": "130 - 4 = 126 \\qquad 18 - (-2) = 20 \\qquad 27 - 3 - 5 = 19",
+        "result": "126 M€ de salaires, 20 M€ d'intérêts, 19 M€ d'impôts."
+      },
+      "pitfall": "Une dette qui baisse augmente le décaissement : tu paies aussi une partie de l'an dernier.",
+      "variants": [
+        {
+          "label": "Autres charges d'exploitation",
+          "latex": "\\text{charge} + \\Delta \\text{payé d'avance} - \\Delta \\text{charges à payer}"
+        },
+        {
+          "label": "Impôt",
+          "latex": "\\text{charge} - \\Delta \\text{impôt à payer} + \\Delta \\text{impôt à récupérer} \\qquad {} - \\Delta DTL + \\Delta DTA"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdirect",
+      "group": "r30",
+      "name": "CFO par la méthode directe (direct method)",
+      "tag": "Flux",
+      "summary": "On additionne les encaissements et les décaissements d'exploitation.",
+      "latex": "CFO = \\text{encaissé} - \\text{décaissé d'exploitation}",
+      "vars": [
+        {
+          "sym": "\\text{encaissé}",
+          "desc": "Sommes reçues des clients"
+        },
+        {
+          "sym": "\\text{décaissé d'exploitation}",
+          "desc": "Fournisseurs, salaires, autres charges, intérêts et impôts"
+        }
+      ],
+      "example": {
+        "given": "Encaissements de 848 M€. Paiements : fournisseurs 546, salaires 126, autres charges 71, intérêts 20, impôts 19. CFO ?",
+        "calcLatex": "848 - 546 - 126 - 71 - 20 - 19 = 66",
+        "result": "66 M€."
+      },
+      "assumptions": [
+        "Intérêts versés classés en exploitation, comme l'imposent les US GAAP."
+      ],
+      "pitfall": "Retire d'abord des produits et des charges tout ce qui ne passe pas par la caisse : les amortissements n'apparaissent nulle part.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsindirect",
+      "group": "r30",
+      "name": "CFO par la méthode indirecte (indirect method)",
+      "tag": "Flux",
+      "summary": "On part du résultat net et on corrige tout ce qui le sépare de la trésorerie d'exploitation.",
+      "latex": "CFO = RN + NCC + \\text{pertes} - \\text{gains} - \\Delta BFR",
+      "vars": [
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "NCC",
+          "desc": "Charges non décaissées (non-cash charges) : amortissements, dépréciations, impôts différés, paiements en actions, nets des produits non encaissés"
+        },
+        {
+          "sym": "\\text{pertes},\\ \\text{gains}",
+          "desc": "Résultats sur cessions et autres opérations hors exploitation"
+        },
+        {
+          "sym": "\\Delta BFR",
+          "desc": "Hausse des actifs d'exploitation moins hausse des dettes d'exploitation, sans trésorerie ni dette financière"
+        }
+      ],
+      "example": {
+        "given": "Résultat net de 45 M€, amortissements de 38, gain de cession de 6. Créances +14, stocks +5, fournisseurs +9. CFO ?",
+        "calcLatex": "\\Delta BFR = 14 + 5 - 9 = 10 \\qquad 45 + 38 - 6 - 10 = 67",
+        "result": "67 M€."
+      },
+      "pitfall": "Le gain de cession se retire en entier : le prix de vente complet est déjà dans les flux d'investissement.",
+      "variants": [
+        {
+          "label": "Variation du BFR d'exploitation",
+          "latex": "\\Delta BFR = \\Delta \\text{Actifs}_{\\text{expl}} - \\Delta \\text{Dettes}_{\\text{expl}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsequip",
+      "group": "r30",
+      "name": "Cession d'équipement : retrouver le prix encaissé (sale of equipment)",
+      "tag": "Flux",
+      "summary": "Les notes donnent rarement le prix de vente. On le reconstitue en trois étapes.",
+      "latex": "\\text{Encaissé} = VNC + \\text{gain} \\ (\\text{ou} - \\text{perte})",
+      "vars": [
+        {
+          "sym": "VNC",
+          "desc": "Valeur nette comptable de l'équipement vendu"
+        },
+        {
+          "sym": "B_0,\\ B_1",
+          "desc": "Valeur brute à l'ouverture et à la clôture"
+        },
+        {
+          "sym": "AC_0,\\ AC_1",
+          "desc": "Amortissements cumulés à l'ouverture et à la clôture"
+        }
+      ],
+      "example": {
+        "given": "Équipement brut : 310 M€ puis 345, avec 60 d'achats. Amortissements cumulés : 120 puis 137, avec 33 de dotation. Gain de cession de 4. Prix encaissé ?",
+        "calcLatex": "310 + 60 - 345 = 25 \\qquad 120 + 33 - 137 = 16 \\qquad 25 - 16 = 9 \\qquad 9 + 4 = 13",
+        "result": "13 M€, à inscrire dans les flux d'investissement."
+      },
+      "pitfall": "Travaille séparément sur le brut et sur les amortissements cumulés, sinon la valeur nette vendue sera fausse.",
+      "variants": [
+        {
+          "label": "Coût d'origine vendu",
+          "latex": "B_0 + \\text{achats} - B_1"
+        },
+        {
+          "label": "Amortissements cumulés vendus",
+          "latex": "AC_0 + \\text{dotation} - AC_1"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-fcff",
@@ -398,28 +1186,343 @@
         },
         {
           "sym": "\\text{Int}(1-t)",
-          "desc": "Intérêts payés après impôt (à ajouter si déduits du CFO, ex. US GAAP)"
+          "desc": "Intérêts nets de l'économie d'impôt"
         },
         {
           "sym": "\\text{FCInv}",
           "desc": "Investissements nets en immobilisations (CapEx net)"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "NCC",
+          "desc": "Charges non décaissées, nettes (non-cash charges)"
+        },
+        {
+          "sym": "\\text{WCInv}",
+          "desc": "Investissement en besoin en fonds de roulement"
         }
       ],
       "example": {
-        "given": "CFO (US GAAP) = 220 M€, Intérêts = 30 M€ (t = 25 %), CapEx net = 70 M€.",
+        "given": "CFO (US GAAP) = 220 M€, Intérêts = 30 M€ (t = 25 %), CapEx net = 70 M€. FCFF ?",
         "calcLatex": "\\text{FCFF} = 220 + 30(0{,}75) - 70 = 172{,}5\\text{ M€}",
         "result": "FCFF = 172,5 M€."
       },
       "qcmIds": [
         "cfa-t04-q5"
-      ]
+      ],
+      "group": "r31",
+      "variants": [
+        {
+          "label": "À partir du résultat net",
+          "latex": "\\text{FCFF} = RN + NCC + \\text{Int}(1 - t) - \\text{FCInv} - \\text{WCInv}"
+        }
+      ],
+      "assumptions": [
+        "Intérêts déduits du CFO, comme en US GAAP. Si l'entreprise les classe en financement (choix permis par IAS 7), ne rajoute rien, par convention."
+      ],
+      "pitfall": "Le FCFF précède tout paiement aux prêteurs : les intérêts reviennent après impôt, car leur économie d'impôt est déjà dans le CFO."
+    },
+    {
+      "id": "cfa-fm-fsfcfe",
+      "group": "r31",
+      "name": "Flux disponible pour les actionnaires (FCFE)",
+      "tag": "Cash Flows",
+      "summary": "Ce qui reste aux actionnaires après investissements et service de la dette.",
+      "latex": "FCFE = CFO - \\text{FCInv} + \\text{emprunts nets}",
+      "vars": [
+        {
+          "sym": "CFO",
+          "desc": "Flux d'exploitation, intérêts déjà déduits"
+        },
+        {
+          "sym": "\\text{FCInv}",
+          "desc": "Investissement net en immobilisations"
+        },
+        {
+          "sym": "\\text{emprunts nets}",
+          "desc": "Nouveaux emprunts moins remboursements"
+        }
+      ],
+      "example": {
+        "given": "CFO de 190 M€, investissements de 105, cession d'un site pour 15, emprunts de 40, remboursements de 62. FCFE ?",
+        "calcLatex": "\\text{FCInv} = 105 - 15 = 90 \\qquad 190 - 90 + (40 - 62) = 78",
+        "result": "78 M€."
+      },
+      "pitfall": "Un FCFE gonflé par l'emprunt ne se répète pas : regarde aussi le FCFF.",
+      "variants": [
+        {
+          "label": "À partir du FCFF",
+          "latex": "FCFE = FCFF - \\text{Int}(1 - t) + \\text{emprunts nets}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscfperf",
+      "group": "r31",
+      "name": "Ratios de performance en trésorerie (cash flow performance ratios)",
+      "tag": "Ratios",
+      "summary": "La même question que les ratios de rentabilité, posée au CFO.",
+      "latex": "\\text{CFO sur CA} = \\frac{CFO}{\\text{CA net}}",
+      "vars": [
+        {
+          "sym": "CFO",
+          "desc": "Flux de trésorerie d'exploitation"
+        }
+      ],
+      "example": {
+        "given": "CFO de 84 M€, CA de 700, actif moyen de 600, capitaux propres moyens de 240, résultat opérationnel de 70, dividendes préférentiels de 4, 16 millions d'actions ordinaires en moyenne. Les cinq ratios ?",
+        "calcLatex": "\\frac{84}{700} = 12\\% \\qquad \\frac{84}{600} = 14\\% \\qquad \\frac{84}{240} = 35\\% \\qquad \\frac{84}{70} = 1{,}2 \\qquad \\frac{84 - 4}{16} = 5",
+        "result": "12 % du CA, 14 % de l'actif, 35 % des capitaux propres, 1,2 fois le résultat opérationnel, 5 € par action."
+      },
+      "pitfall": "Sous IAS 7, intérêts et dividendes peuvent être classés hors exploitation : aligne les CFO avant de comparer.",
+      "variants": [
+        {
+          "label": "Rendement de l'actif (cash return on assets)",
+          "latex": "\\frac{CFO}{\\text{actif total moyen}}"
+        },
+        {
+          "label": "Rendement des capitaux propres (cash return on equity)",
+          "latex": "\\frac{CFO}{\\text{capitaux propres moyens}}"
+        },
+        {
+          "label": "Trésorerie sur résultat (cash to income)",
+          "latex": "\\frac{CFO}{\\text{résultat opérationnel}}"
+        },
+        {
+          "label": "Flux par action (cash flow per share)",
+          "latex": "\\frac{CFO - \\text{Div}_{\\text{préf}}}{\\text{nombre d'actions ordinaires}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscfcov",
+      "group": "r31",
+      "name": "Ratios de couverture en trésorerie (cash flow coverage ratios)",
+      "tag": "Ratios",
+      "summary": "Combien de fois l'exploitation paie-t-elle ses engagements ?",
+      "latex": "\\text{Couverture de la dette} = \\frac{CFO}{\\text{dette totale}}",
+      "vars": [
+        {
+          "sym": "CFO",
+          "desc": "Flux de trésorerie d'exploitation"
+        }
+      ],
+      "example": {
+        "given": "CFO de 96 M€, dette de 320, intérêts payés de 16, impôts payés de 24, achats d'immobilisations de 60, remboursements de dette de 20, dividendes de 12. Les six ratios ?",
+        "calcLatex": "\\frac{96}{320} = 30\\% \\qquad \\frac{96 + 16 + 24}{16} = 8{,}5 \\qquad \\frac{96}{60} = 1{,}6 \\qquad \\frac{96}{20} = 4{,}8 \\qquad \\frac{96}{12} = 8 \\qquad \\frac{96}{60 + 20 + 12} = 1{,}04",
+        "result": "Dette 30 %, intérêts 8,5 fois, réinvestissement 1,6, remboursement 4,8, dividendes 8, ensemble des sorties 1,04."
+      },
+      "assumptions": [
+        "Intérêts déduits du CFO : on les rajoute pour la couverture des intérêts."
+      ],
+      "pitfall": "Un ratio de 1,04 sur l'ensemble des sorties signifie que l'exploitation finance tout, mais sans marge.",
+      "variants": [
+        {
+          "label": "Intérêts (interest coverage)",
+          "latex": "\\frac{CFO + \\text{intérêts payés} + \\text{impôts payés}}{\\text{intérêts payés}}"
+        },
+        {
+          "label": "Réinvestissement (reinvestment)",
+          "latex": "\\frac{CFO}{\\text{achats d'immobilisations}}"
+        },
+        {
+          "label": "Remboursement (debt payment)",
+          "latex": "\\frac{CFO}{\\text{remboursements de dette LT}}"
+        },
+        {
+          "label": "Dividendes (dividend payment)",
+          "latex": "\\frac{CFO}{\\text{dividendes versés}}"
+        },
+        {
+          "label": "Investissement et financement",
+          "latex": "\\frac{CFO}{\\text{sorties d'investissement et de financement}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsinvroll",
+      "group": "r32",
+      "name": "Stocks et coût des ventes (cost of sales)",
+      "tag": "Stocks",
+      "summary": "Ce qui était disponible a été soit vendu, soit gardé.",
+      "latex": "CDV = S_0 + \\text{achats} - S_1",
+      "vars": [
+        {
+          "sym": "CDV",
+          "desc": "Coût des ventes"
+        },
+        {
+          "sym": "S_0,\\ S_1",
+          "desc": "Stocks à l'ouverture et à la clôture"
+        }
+      ],
+      "example": {
+        "given": "Stock d'ouverture de 74 M€, achats de 415, stock de clôture de 83. Coût des marchandises disponibles et coût des ventes ?",
+        "calcLatex": "74 + 415 = 489 \\qquad 489 - 83 = 406",
+        "result": "489 M€ disponibles, 406 M€ de coût des ventes."
+      },
+      "pitfall": "Surévaluer le stock de clôture réduit le coût des ventes et gonfle le résultat du même montant, avant impôt.",
+      "variants": [
+        {
+          "label": "Marchandises disponibles",
+          "latex": "S_0 + \\text{achats} = CDV + S_1"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsinvcost",
+      "group": "r32",
+      "name": "FIFO, LIFO et coût moyen pondéré (inventory valuation)",
+      "tag": "Stocks",
+      "summary": "La méthode décide quels coûts partent en charges et lesquels restent au bilan.",
+      "latex": "\\text{Coût moyen} = \\frac{\\text{coût des unités disponibles}}{\\text{nombre d'unités disponibles}}",
+      "vars": [
+        {
+          "sym": "\\text{FIFO}",
+          "desc": "Les premières unités entrées sortent en premier"
+        },
+        {
+          "sym": "\\text{LIFO}",
+          "desc": "Les dernières unités entrées sortent en premier ; US GAAP seulement"
+        }
+      ],
+      "example": {
+        "given": "Achats de 200 unités à 10 €, puis de 300 à 12 €. 350 unités vendues. Coût des ventes en FIFO, en LIFO et au coût moyen ?",
+        "calcLatex": "\\text{FIFO} : 200 \\times 10 + 150 \\times 12 = 3800 \\qquad \\text{LIFO} : 300 \\times 12 + 50 \\times 10 = 4100 \\qquad \\text{Moyen} : 350 \\times \\frac{5600}{500} = 3920",
+        "result": "FIFO 3 800 €, LIFO 4 100 €, coût moyen 3 920 €."
+      },
+      "assumptions": [
+        "Calcul en fin de période (périodique), sans stock d'ouverture."
+      ],
+      "pitfall": "Le LIFO laisse toujours au bilan les coûts les plus anciens. Son résultat est le plus faible quand les prix montent, le plus élevé quand ils baissent.",
+      "variants": [
+        {
+          "label": "Stock de clôture au coût moyen",
+          "latex": "\\text{coût moyen} \\times \\text{unités restantes}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsnrv",
+      "group": "r32",
+      "name": "Plus faible du coût et de la valeur nette de réalisation (NRV)",
+      "tag": "Stocks",
+      "summary": "Un stock ne peut pas valoir plus que ce que sa vente rapportera.",
+      "latex": "\\text{Valeur au bilan} = \\min(\\text{coût},\\ NRV)",
+      "vars": [
+        {
+          "sym": "NRV",
+          "desc": "Valeur nette de réalisation (net realizable value)"
+        }
+      ],
+      "example": {
+        "given": "Un lot a coûté 58 000 €. Prix de vente estimé de 66 000 €, finition de 7 000 €, frais de vente de 5 000 €. Valeur au bilan et dépréciation ?",
+        "calcLatex": "66000 - 7000 - 5000 = 54000 \\qquad 58000 - 54000 = 4000",
+        "result": "54 000 € au bilan, soit une dépréciation de 4 000 €."
+      },
+      "assumptions": [
+        "En FIFO ou au coût moyen, la règle est la même en IFRS et en US GAAP. Pour le LIFO et la méthode du prix de détail, vois la fiche « Plus faible du coût et du marché »."
+      ],
+      "pitfall": "Compare article par article, ou par groupe d'articles semblables : la plus-value d'un lot ne compense pas la moins-value d'un autre.",
+      "variants": [
+        {
+          "label": "Valeur nette de réalisation",
+          "latex": "NRV = \\text{prix de vente} - \\text{finition} - \\text{frais de vente}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fslcm",
+      "group": "r32",
+      "name": "Plus faible du coût et du marché en US GAAP (lower of cost or market)",
+      "tag": "Stocks",
+      "summary": "Le coût de remplacement, borné par un plafond et un plancher.",
+      "latex": "\\text{Marché} = \\min\\big(NRV,\\ \\max(CR,\\ NRV - \\text{marge})\\big)",
+      "vars": [
+        {
+          "sym": "CR",
+          "desc": "Coût de remplacement"
+        },
+        {
+          "sym": "NRV",
+          "desc": "Plafond : valeur nette de réalisation"
+        },
+        {
+          "sym": "NRV - \\text{marge}",
+          "desc": "Plancher : NRV moins la marge normale"
+        }
+      ],
+      "example": {
+        "given": "Coût de 90 €, coût de remplacement de 76 €, NRV de 94 €, marge normale de 12 €. Valeur de marché et valeur au bilan ?",
+        "calcLatex": "94 - 12 = 82 \\qquad \\max(76,\\ 82) = 82 \\qquad \\min(94,\\ 82) = 82 \\qquad \\min(90,\\ 82) = 82",
+        "result": "Marché de 82 € : le stock est déprécié de 8 €."
+      },
+      "assumptions": [
+        "US GAAP, méthodes LIFO et du prix de détail (retail method) seulement."
+      ],
+      "pitfall": "Retiens la valeur du milieu parmi le coût de remplacement, le plafond et le plancher.",
+      "variants": [
+        {
+          "label": "Valeur au bilan",
+          "latex": "\\min(\\text{coût},\\ \\text{marché})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsnrvrev",
+      "group": "r32",
+      "name": "Reprise d'une dépréciation de stock (write-down reversal)",
+      "tag": "Stocks",
+      "summary": "En IFRS, le stock peut remonter, mais jamais au-dessus de son coût d'origine.",
+      "latex": "\\text{Reprise} = \\min(\\Delta NRV,\\ \\text{dépréciation passée})",
+      "vars": [
+        {
+          "sym": "\\Delta NRV",
+          "desc": "Hausse de la valeur nette de réalisation"
+        },
+        {
+          "sym": "\\text{dépréciation passée}",
+          "desc": "Ce qui a été déprécié et n'est pas encore vendu"
+        },
+        {
+          "sym": "\\text{Dépr}",
+          "desc": "Dépréciation de l'année passée en charges"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        }
+      ],
+      "example": {
+        "given": "Stock acheté 50 000 € et déprécié à 41 000 €. Un an plus tard, sa NRV est de 53 000 €. Reprise en IFRS et en US GAAP ?",
+        "calcLatex": "\\min(53000 - 41000,\\ 50000 - 41000) = 9000",
+        "result": "9 000 € en IFRS, retour au coût de 50 000 €. Aucune reprise en US GAAP."
+      },
+      "pitfall": "La reprise réduit le coût des ventes de l'année : elle améliore le résultat sans aucune vente.",
+      "variants": [
+        {
+          "label": "Résultat net sans la dépréciation",
+          "latex": "RN + \\text{Dépr} \\times (1 - t)"
+        }
+      ],
+      "qcmIds": []
     },
     {
       "id": "cfa-fm-lifo",
       "name": "Ajustement LIFO vers FIFO (LIFO Reserve)",
       "tag": "IFRS vs US GAAP",
       "summary": "Permet de rendre comparables les stocks et le COGS d'une société en LIFO (US GAAP) avec une société en FIFO (IFRS).",
-      "latex": "\\text{Inv}_{\\text{FIFO}} = \\text{Inv}_{\\text{LIFO}} + \\text{LIFO Reserve} \\quad;\\quad \\text{COGS}_{\\text{FIFO}} = \\text{COGS}_{\\text{LIFO}} - \\Delta\\text{LIFO Reserve}",
+      "latex": "\\text{Inv}_{\\text{FIFO}} = \\text{Inv}_{\\text{LIFO}} + \\text{LIFO Reserve} \\qquad \\text{COGS}_{\\text{FIFO}} = \\text{COGS}_{\\text{LIFO}} - \\Delta\\text{LIFO Reserve}",
       "vars": [
         {
           "sym": "\\text{LIFO Reserve}",
@@ -428,16 +1531,2012 @@
         {
           "sym": "\\Delta\\text{LIFO Reserve}",
           "desc": "Variation de la réserve entre clôture et ouverture"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        },
+        {
+          "sym": "\\text{Dépr}",
+          "desc": "Dépréciation de stock incluse dans le coût des ventes"
         }
       ],
       "example": {
-        "given": "Stocks LIFO = 80 M€, LIFO Reserve = 15 M€ (+3 M€ sur l'année), COGS LIFO = 200 M€.",
-        "calcLatex": "\\text{Inv}_{\\text{FIFO}} = 80 + 15 = 95\\text{ M€} \\quad;\\quad \\text{COGS}_{\\text{FIFO}} = 200 - 3 = 197\\text{ M€}",
+        "given": "Stocks LIFO = 80 M€, LIFO Reserve = 15 M€ (+3 M€ sur l'année), COGS LIFO = 200 M€. Stocks et COGS en FIFO ?",
+        "calcLatex": "\\text{Inv}_{\\text{FIFO}} = 80 + 15 = 95\\text{ M€} \\qquad \\text{COGS}_{\\text{FIFO}} = 200 - 3 = 197\\text{ M€}",
         "result": "Stocks FIFO = 95 M€ et COGS FIFO = 197 M€."
       },
       "qcmIds": [
         "cfa-t04-q1"
-      ]
+      ],
+      "group": "r32",
+      "variants": [
+        {
+          "label": "Capitaux propres en FIFO",
+          "latex": "CP_{\\text{FIFO}} = CP_{\\text{LIFO}} + \\text{LIFO Reserve} \\times (1 - t)"
+        },
+        {
+          "label": "Coût des ventes FIFO, hors dépréciations",
+          "latex": "\\text{COGS}_{\\text{LIFO}} - \\Delta\\text{LIFO Reserve} - \\text{Dépr}"
+        }
+      ],
+      "assumptions": [
+        "LIFO interdit en IFRS."
+      ],
+      "pitfall": "Le bilan utilise la réserve entière, le compte de résultat seulement sa variation. Si la réserve baisse, le coût des ventes FIFO est plus élevé."
+    },
+    {
+      "id": "cfa-fm-fsdepsl",
+      "group": "r33",
+      "name": "Amortissement linéaire (straight-line depreciation)",
+      "tag": "Amortissement",
+      "summary": "La même charge chaque année.",
+      "latex": "\\text{Dotation} = \\frac{\\text{coût} - \\text{valeur résiduelle}}{\\text{durée d'utilité}}",
+      "example": {
+        "given": "Machine de 230 000 €, valeur résiduelle de 20 000 €, durée de 7 ans. Dotation et valeur nette après 3 ans ?",
+        "calcLatex": "\\frac{230000 - 20000}{7} = 30000 \\qquad 230000 - 3 \\times 30000 = 140000",
+        "result": "30 000 € par an ; valeur nette de 140 000 €."
+      },
+      "pitfall": "Allonger la durée ou relever la valeur résiduelle augmente le résultat : vérifie ces hypothèses en note.",
+      "variants": [
+        {
+          "label": "Durée déduite des comptes",
+          "latex": "\\text{durée} = \\frac{\\text{coût} - \\text{valeur résiduelle}}{\\text{dotation}}"
+        },
+        {
+          "label": "Valeur nette comptable",
+          "latex": "VNC = \\text{coût} - \\text{amort. et dépréc. cumulés}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdepdb",
+      "group": "r33",
+      "name": "Amortissement dégressif (declining-balance)",
+      "tag": "Amortissement",
+      "summary": "Un taux fixe appliqué à une valeur qui diminue : la charge est forte au début.",
+      "latex": "\\text{Dotation}_t = VNC_{t-1} \\times \\text{taux}",
+      "vars": [
+        {
+          "sym": "VNC_{t-1}",
+          "desc": "Valeur nette comptable au début de l'année"
+        },
+        {
+          "sym": "\\text{taux}",
+          "desc": "Double du taux linéaire pour le double dégressif (double-declining)"
+        }
+      ],
+      "example": {
+        "given": "Matériel de 80 000 €, 5 ans, valeur résiduelle de 12 000 €. Dotations des quatre premières années en double dégressif ?",
+        "calcLatex": "\\text{taux} = \\frac{2}{5} = 40\\% \\qquad 80000 \\times 40\\% = 32000 \\qquad 48000 \\times 40\\% = 19200 \\qquad 28800 \\times 40\\% = 11520 \\qquad \\min(17280 \\times 40\\%,\\ 17280 - 12000) = 5280",
+        "result": "32 000 €, 19 200 €, 11 520 €, puis 5 280 € seulement : on s'arrête à 12 000 €."
+      },
+      "pitfall": "Ne retire pas la valeur résiduelle de la base de calcul : elle sert seulement de plancher.",
+      "variants": [
+        {
+          "label": "Taux du double dégressif",
+          "latex": "\\text{taux} = \\frac{2}{\\text{durée d'utilité}}"
+        },
+        {
+          "label": "La dotation ne peut pas dépasser",
+          "latex": "VNC_{t-1} - \\text{valeur résiduelle}"
+        },
+        {
+          "label": "Valeur en fin d'année",
+          "latex": "VNC_t = VNC_{t-1} - \\text{Dotation}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsage",
+      "group": "r33",
+      "name": "Âge et durée de vie restante des immobilisations (asset age)",
+      "tag": "Analyse",
+      "summary": "Trois chiffres des annexes suffisent à dater un parc de machines.",
+      "latex": "\\text{Âge} \\approx \\frac{\\text{amortissements cumulés}}{\\text{dotation annuelle}}",
+      "vars": [
+        {
+          "sym": "\\text{valeur brute}",
+          "desc": "Coût historique : valeur nette plus amortissements cumulés"
+        }
+      ],
+      "example": {
+        "given": "Valeur brute de 720 M€, amortissements cumulés de 432, dotation de 48. Âge, durée restante, durée totale et part écoulée ?",
+        "calcLatex": "\\frac{432}{48} = 9 \\qquad \\frac{720 - 432}{48} = 6 \\qquad \\frac{720}{48} = 15 \\qquad \\frac{432}{720} = 60\\%",
+        "result": "9 ans d'âge, 6 ans restants sur 15 : 60 % de la vie est écoulée."
+      },
+      "assumptions": [
+        "Amortissement linéaire, sans valeur résiduelle."
+      ],
+      "pitfall": "Ce sont des moyennes : un parc mêlant bâtiments et ordinateurs donne un âge peu parlant.",
+      "variants": [
+        {
+          "label": "Durée restante",
+          "latex": "\\frac{\\text{valeur nette}}{\\text{dotation annuelle}}"
+        },
+        {
+          "label": "Durée totale",
+          "latex": "\\frac{\\text{valeur brute}}{\\text{dotation annuelle}}"
+        },
+        {
+          "label": "Part de vie écoulée",
+          "latex": "\\frac{\\text{amortissements cumulés}}{\\text{valeur brute}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsimpifrs",
+      "group": "r33",
+      "name": "Dépréciation d'un actif en IFRS (impairment)",
+      "tag": "Dépréciation",
+      "summary": "On compare la valeur comptable à ce que l'actif peut rapporter de mieux.",
+      "latex": "\\text{Perte} = VNC - \\max(JV - \\text{frais},\\ VU)",
+      "vars": [
+        {
+          "sym": "VNC",
+          "desc": "Valeur nette comptable"
+        },
+        {
+          "sym": "JV - \\text{frais}",
+          "desc": "Juste valeur moins coûts de vente"
+        },
+        {
+          "sym": "VU",
+          "desc": "Valeur d'utilité : flux futurs actualisés (value in use)"
+        },
+        {
+          "sym": "VNC^*",
+          "desc": "Valeur nette qu'aurait l'actif s'il n'avait jamais été déprécié, amortissements déduits"
+        }
+      ],
+      "example": {
+        "given": "VNC de 74 M€, juste valeur de 63, frais de vente de 2, valeur d'utilité de 66. Valeur recouvrable et perte ?",
+        "calcLatex": "\\max(63 - 2,\\ 66) = 66 \\qquad 74 - 66 = 8",
+        "result": "Valeur recouvrable de 66 M€, perte de 8 M€."
+      },
+      "assumptions": [
+        "Actif conservé pour être utilisé. Il y a perte seulement si la VNC dépasse la valeur recouvrable."
+      ],
+      "pitfall": "Prends la plus élevée des deux valeurs : l'entreprise choisirait la meilleure issue, vendre ou garder.",
+      "variants": [
+        {
+          "label": "Plafond d'une reprise, hors goodwill",
+          "latex": "VNC_{\\text{après}} \\le VNC^*"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsimpus",
+      "group": "r33",
+      "name": "Dépréciation d'un actif en US GAAP (recoverability test)",
+      "tag": "Dépréciation",
+      "summary": "Deux étapes : un test sans actualisation, puis une mesure à la juste valeur.",
+      "latex": "\\text{Test} : VNC > \\sum_t CF_t",
+      "vars": [
+        {
+          "sym": "VNC",
+          "desc": "Valeur nette comptable"
+        },
+        {
+          "sym": "CF_t",
+          "desc": "Trésorerie que l'actif doit encore produire, additionnée telle quelle"
+        },
+        {
+          "sym": "JV",
+          "desc": "Juste valeur"
+        }
+      ],
+      "example": {
+        "given": "VNC de 74 M€, flux futurs non actualisés de 71, juste valeur de 63. Perte ? Et si les flux étaient de 77 ?",
+        "calcLatex": "74 > 71 \\Rightarrow 74 - 63 = 11 \\qquad 74 < 77 \\Rightarrow 0",
+        "result": "Perte de 11 M€. Avec 77 M€ de flux, aucune perte, malgré une juste valeur inférieure."
+      },
+      "assumptions": [
+        "Actif à durée de vie finie, conservé pour être utilisé."
+      ],
+      "pitfall": "Les flux non actualisés servent seulement au test. La perte se mesure à la juste valeur, et la reprise est interdite.",
+      "variants": [
+        {
+          "label": "Perte si le test est positif",
+          "latex": "\\text{Perte} = VNC - JV"
+        },
+        {
+          "label": "Incorporel à durée indéfinie",
+          "latex": "\\text{Perte si } VNC > JV"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsheld",
+      "group": "r33",
+      "name": "Actif détenu en vue de la vente (held for sale)",
+      "tag": "Dépréciation",
+      "summary": "Dès qu'il est à vendre, l'actif est évalué comme tel et n'est plus amorti.",
+      "latex": "\\text{Valeur} = \\min(VNC,\\ JV - \\text{frais de vente})",
+      "vars": [
+        {
+          "sym": "VNC",
+          "desc": "Valeur nette comptable au moment du reclassement"
+        },
+        {
+          "sym": "JV",
+          "desc": "Juste valeur"
+        }
+      ],
+      "example": {
+        "given": "Un entrepôt de VNC 12,4 M€ est mis en vente. Juste valeur de 12,0 M€, frais de 0,5 M€. Nouvelle valeur et perte ?",
+        "calcLatex": "\\min(12{,}4,\\ 12{,}0 - 0{,}5) = 11{,}5 \\qquad 12{,}4 - 11{,}5 = 0{,}9",
+        "result": "11,5 M€ au bilan, perte de 0,9 M€."
+      },
+      "pitfall": "La valeur d'utilité ne compte plus : l'entreprise a décidé de vendre.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdisposal",
+      "group": "r33",
+      "name": "Résultat de cession (gain or loss on disposal)",
+      "tag": "Cession",
+      "summary": "Le prix obtenu, comparé à la valeur encore inscrite au bilan.",
+      "latex": "\\text{Résultat} = \\text{prix de vente} - VNC",
+      "vars": [
+        {
+          "sym": "VNC",
+          "desc": "Coût moins amortissements et dépréciations cumulés"
+        }
+      ],
+      "example": {
+        "given": "Un camion acheté 95 000 €, amorti de 68 000 €, est vendu 21 000 €. Résultat de cession ?",
+        "calcLatex": "95000 - 68000 = 27000 \\qquad 21000 - 27000 = -6000",
+        "result": "Perte de 6 000 €."
+      },
+      "pitfall": "Des pertes de cession répétées peuvent signaler un amortissement trop lent, pas de mauvaises ventes.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fslease",
+      "group": "r34",
+      "name": "Dette de location et droit d'utilisation (lease liability, ROU asset)",
+      "tag": "Locations",
+      "summary": "Le preneur inscrit au bilan la valeur actuelle des loyers à payer.",
+      "latex": "D_0 = \\sum_{t=1}^{T} \\frac{\\text{loyer}_t}{(1 + r)^t}",
+      "vars": [
+        {
+          "sym": "D_0",
+          "desc": "Dette de location à l'origine"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux d'actualisation du contrat"
+        },
+        {
+          "sym": "ROU",
+          "desc": "Droit d'utilisation de l'actif (right-of-use asset)"
+        }
+      ],
+      "example": {
+        "given": "Contrat de 4 ans, loyer de 25 000 € en fin d'année, taux de 6 %. Dette initiale, et part de la juste valeur du bien, estimée à 110 000 € ?",
+        "calcLatex": "25000 \\times \\frac{1 - 1{,}06^{-4}}{0{,}06} = 86628 \\qquad \\frac{86628}{110000} = 78{,}8\\%",
+        "result": "Dette et droit d'utilisation de 86 628 € ; 78,8 % de la juste valeur."
+      },
+      "assumptions": [
+        "Loyers en fin de période, sans frais initiaux ni avance."
+      ],
+      "pitfall": "En US GAAP, ce critère est rempli, en pratique, à partir d'environ 90 % de la juste valeur. Un seul des cinq critères suffit pour une location-financement. En IFRS, le preneur n'a pas ce classement à faire.",
+      "variants": [
+        {
+          "label": "Droit d'utilisation à l'origine",
+          "latex": "ROU_0 = D_0"
+        },
+        {
+          "label": "Critère de la valeur actuelle, US GAAP",
+          "latex": "\\frac{D_0}{\\text{juste valeur du bien}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsleaseint",
+      "group": "r34",
+      "name": "Partager un loyer entre intérêts et principal (lease amortization)",
+      "tag": "Locations",
+      "summary": "Chaque loyer paie d'abord les intérêts. Le reste réduit la dette.",
+      "latex": "\\text{Intérêts}_t = D_{t-1} \\times r",
+      "vars": [
+        {
+          "sym": "D_{t-1},\\ D_t",
+          "desc": "Dette de location au début et à la fin de l'année"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux d'actualisation du contrat"
+        }
+      ],
+      "example": {
+        "given": "Dette d'ouverture de 86 628 €, taux de 6 %, loyer de 25 000 €. Intérêts, principal et dette de clôture ?",
+        "calcLatex": "86628 \\times 6\\% = 5198 \\qquad 25000 - 5198 = 19802 \\qquad 86628 - 19802 = 66826",
+        "result": "5 198 € d'intérêts, 19 802 € de principal, dette de 66 826 €."
+      },
+      "assumptions": [
+        "Loyer versé en fin d'année."
+      ],
+      "pitfall": "La part d'intérêts baisse chaque année. Celle de principal monte.",
+      "variants": [
+        {
+          "label": "Principal remboursé",
+          "latex": "\\text{Principal}_t = \\text{loyer}_t - \\text{Intérêts}_t"
+        },
+        {
+          "label": "Dette de clôture",
+          "latex": "D_t = D_{t-1} - \\text{Principal}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsleaseexp",
+      "group": "r34",
+      "name": "Charge de location : financement ou simple (finance, operating lease)",
+      "tag": "Locations",
+      "summary": "Même trésorerie, mais une charge qui n'a pas le même profil.",
+      "latex": "\\text{Charge}_{\\text{financement}} = \\frac{ROU_0}{T} + \\text{Intérêts}_t",
+      "vars": [
+        {
+          "sym": "ROU_0",
+          "desc": "Droit d'utilisation à l'origine"
+        },
+        {
+          "sym": "T",
+          "desc": "Durée du contrat, en années"
+        }
+      ],
+      "example": {
+        "given": "Droit d'utilisation de 86 628 € sur 4 ans, intérêts de 5 198 € la première année, loyer de 25 000 €. Charge de l'année 1 en location-financement, puis en location simple US GAAP ?",
+        "calcLatex": "\\frac{86628}{4} + 5198 = 26855 \\qquad 19802 + 5198 = 25000",
+        "result": "26 855 € en location-financement, 25 000 € en location simple."
+      },
+      "assumptions": [
+        "En IFRS, le preneur traite ses contrats comme des locations-financements, sauf les contrats courts et les biens de faible valeur. Loyers constants pour la location simple."
+      ],
+      "pitfall": "La location-financement coûte plus au début et moins à la fin. Le total sur la durée est identique.",
+      "variants": [
+        {
+          "label": "Location simple US GAAP : amortissement",
+          "latex": "\\text{loyer}_t - \\text{Intérêts}_t"
+        },
+        {
+          "label": "Location simple US GAAP : charge totale",
+          "latex": "\\text{Charge}_t = \\text{loyer}_t"
+        },
+        {
+          "label": "Droit d'utilisation à la clôture",
+          "latex": "ROU_t = ROU_{t-1} - \\text{amortissement}_t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdbo",
+      "group": "r34",
+      "name": "Engagement net de retraite (net defined benefit obligation)",
+      "tag": "Retraites",
+      "summary": "Ce que l'entreprise doit à ses retraités, moins ce qu'elle a déjà mis de côté.",
+      "latex": "\\text{Net} = PV(DBO) - JV_{\\text{actifs}}",
+      "vars": [
+        {
+          "sym": "PV(DBO)",
+          "desc": "Valeur actuelle des prestations promises (defined benefit obligation)"
+        },
+        {
+          "sym": "JV_{\\text{actifs}}",
+          "desc": "Juste valeur des actifs du régime"
+        },
+        {
+          "sym": "r",
+          "desc": "Rendement d'obligations d'entreprise de bonne qualité"
+        }
+      ],
+      "example": {
+        "given": "Un régime versera 40 M€ dans un an et 60 M€ dans deux ans. Taux de 5 %, actifs de 70 M€. Engagement et position nette ?",
+        "calcLatex": "\\frac{40}{1{,}05} + \\frac{60}{1{,}05^2} = 92{,}5 \\qquad 92{,}5 - 70 = 22{,}5",
+        "result": "Engagement de 92,5 M€, passif net de 22,5 M€."
+      },
+      "pitfall": "Un taux plus bas augmente l'engagement : une hypothèse optimiste cache une partie de la dette.",
+      "variants": [
+        {
+          "label": "Engagement",
+          "latex": "PV(DBO) = \\sum_t \\frac{\\text{prestation}_t}{(1 + r)^t}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fspcost",
+      "group": "r34",
+      "name": "Coût des retraites en résultat (pension cost)",
+      "tag": "Retraites",
+      "summary": "IFRS et US GAAP ne mettent pas les mêmes éléments en résultat.",
+      "latex": "\\text{IFRS} : CS + PS + \\text{Net}_0 \\times r",
+      "vars": [
+        {
+          "sym": "CS",
+          "desc": "Coût des services rendus dans l'année (current service cost)"
+        },
+        {
+          "sym": "PS",
+          "desc": "Coût des services passés (past service cost)"
+        },
+        {
+          "sym": "\\text{Net}_0",
+          "desc": "Position nette d'ouverture : passif positif, actif négatif"
+        },
+        {
+          "sym": "DBO_0",
+          "desc": "Engagement à l'ouverture"
+        },
+        {
+          "sym": "R_{\\text{att}}",
+          "desc": "Rendement attendu des actifs, en montant"
+        }
+      ],
+      "example": {
+        "given": "Coût des services de 14 M€, sans service passé. Engagement d'ouverture de 300, actifs de 260, taux de 4 %, rendement attendu de 6 % sur les actifs. Coût en IFRS et en US GAAP ?",
+        "calcLatex": "14 + (300 - 260) \\times 4\\% = 15{,}6 \\qquad 14 + 300 \\times 4\\% - 260 \\times 6\\% = 10{,}4",
+        "result": "15,6 M€ en IFRS, 10,4 M€ en US GAAP."
+      },
+      "assumptions": [
+        "En IFRS, les réévaluations vont en OCI et ne passent jamais en résultat. En US GAAP, services passés et écarts actuariels passent par l'OCI, puis en résultat au fil des ans."
+      ],
+      "pitfall": "En US GAAP, un rendement attendu généreux réduit la charge. Les IFRS appliquent le même taux aux actifs et à l'engagement.",
+      "variants": [
+        {
+          "label": "Coût initial en US GAAP",
+          "latex": "CS + DBO_0 \\times r - R_{\\text{att}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdc",
+      "group": "r34",
+      "name": "Régime à cotisations définies avec abondement (defined contribution)",
+      "tag": "Retraites",
+      "summary": "L'employeur doit une cotisation, rien de plus.",
+      "latex": "\\text{Charge} = m \\times \\min(\\text{cotisation du salarié},\\ \\text{plafond})",
+      "vars": [
+        {
+          "sym": "m",
+          "desc": "Taux d'abondement (match rate)"
+        },
+        {
+          "sym": "\\text{plafond}",
+          "desc": "Cotisation maximale prise en compte"
+        }
+      ],
+      "example": {
+        "given": "L'employeur abonde à 60 % jusqu'à 4 % du salaire. Un salarié payé 55 000 € cotise 7 %. Charge de l'employeur ?",
+        "calcLatex": "\\min(3850,\\ 2200) = 2200 \\qquad 60\\% \\times 2200 = 1320",
+        "result": "1 320 €."
+      },
+      "pitfall": "Aucune dette au bilan, sauf cotisations pas encore versées : le risque de placement reste chez le salarié.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fssbc",
+      "group": "r34",
+      "name": "Rémunération en actions (share-based compensation)",
+      "tag": "Actions",
+      "summary": "La valeur au jour de l'attribution s'étale sur la période d'acquisition.",
+      "latex": "\\text{Charge annuelle} = \\frac{N \\times JV_{\\text{attribution}}}{\\text{années d'acquisition}}",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Nombre d'actions ou d'options attribuées"
+        },
+        {
+          "sym": "JV_{\\text{attribution}}",
+          "desc": "Juste valeur unitaire à la date d'attribution (grant date)"
+        },
+        {
+          "sym": "X",
+          "desc": "Prix d'exercice des options"
+        }
+      ],
+      "example": {
+        "given": "90 000 options de juste valeur 5 €, acquises en 3 ans, prix d'exercice de 22 €. Charge annuelle, reste à passer après un an, et montant total porté en capital et primes après exercice de toutes les options ?",
+        "calcLatex": "\\frac{90000 \\times 5}{3} = 150000 \\qquad 450000 - 150000 = 300000 \\qquad 450000 + 90000 \\times 22 = 2430000",
+        "result": "150 000 € par an, 300 000 € restants, 2 430 000 € crédités au capital et aux primes."
+      },
+      "assumptions": [
+        "Toutes les options sont acquises et exercées, aucune annulation."
+      ],
+      "pitfall": "La charge ne change pas le total des capitaux propres : les primes montent, les résultats accumulés baissent d'autant.",
+      "variants": [
+        {
+          "label": "Charge restante",
+          "latex": "N \\times JV_{\\text{attribution}} - \\text{charge déjà passée}"
+        },
+        {
+          "label": "Capital et primes après exercice",
+          "latex": "N \\times JV_{\\text{attribution}} + N \\times X"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fstsr",
+      "group": "r34",
+      "name": "Rendement total pour l'actionnaire sur cours moyens (TSR)",
+      "tag": "Actions",
+      "summary": "Des cours moyens au début et à la fin évitent de récompenser un hasard de calendrier.",
+      "latex": "TSR = \\frac{\\bar P_1 + \\text{Div} - \\bar P_0}{\\bar P_0}",
+      "vars": [
+        {
+          "sym": "\\bar P_0,\\ \\bar P_1",
+          "desc": "Cours moyens au début et à la fin de la période"
+        },
+        {
+          "sym": "\\text{Div}",
+          "desc": "Dividendes par action, s'ils ne sont pas déjà inclus dans les cours"
+        }
+      ],
+      "example": {
+        "given": "Cours moyen de 40 € au début du plan et de 47 € à la fin, avec 3 € de dividendes sur la période. TSR ?",
+        "calcLatex": "\\frac{47 + 3 - 40}{40} = 25\\%",
+        "result": "25 % sur la période."
+      },
+      "assumptions": [
+        "Dividendes non réinvestis."
+      ],
+      "pitfall": "Le TSR n'est pas annualisé. Compare-le à celui des concurrents sur les mêmes dates.",
+      "variants": [
+        {
+          "label": "Cours moyen",
+          "latex": "\\bar P = \\frac{1}{n}\\sum_{i=1}^{n} P_i"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fstaxpay",
+      "group": "r35",
+      "name": "Impôt exigible et résultat fiscal (income taxes payable)",
+      "tag": "Impôts",
+      "summary": "Le fisc a ses propres règles : son résultat diffère du résultat comptable.",
+      "latex": "\\text{Impôt exigible} = \\text{résultat fiscal} \\times t",
+      "vars": [
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt applicable"
+        }
+      ],
+      "example": {
+        "given": "Résultat avant amortissement de 200 M€. Amortissement de 40 en comptabilité et de 65 en fiscalité. Taux de 30 %. Résultat comptable, résultat fiscal et impôt exigible ?",
+        "calcLatex": "200 - 40 = 160 \\qquad 200 - 65 = 135 \\qquad 135 \\times 30\\% = 40{,}5",
+        "result": "160 M€ avant impôt, 135 M€ imposables, 40,5 M€ d'impôt exigible."
+      },
+      "pitfall": "L'impôt exigible n'est pas la charge d'impôt du compte de résultat : il manque l'impôt différé.",
+      "variants": [
+        {
+          "label": "Résultat fiscal (taxable income)",
+          "latex": "\\text{résultat avant amortissement} - \\text{amortissement fiscal}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdtl",
+      "group": "r35",
+      "name": "Passif d'impôt différé (deferred tax liability, DTL)",
+      "tag": "Impôts",
+      "summary": "Un impôt économisé aujourd'hui, à payer plus tard.",
+      "latex": "DTL = (VC - BF) \\times t",
+      "vars": [
+        {
+          "sym": "VC",
+          "desc": "Valeur comptable de l'actif (carrying amount)"
+        },
+        {
+          "sym": "BF",
+          "desc": "Base fiscale (tax base)"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux attendu lors du retournement"
+        }
+      ],
+      "example": {
+        "given": "Un robot de 500 k€ est amorti de 100 k€ par an en comptabilité et de 125 k€ en fiscalité. Taux de 28 %. DTL après deux ans ?",
+        "calcLatex": "VC = 500 - 200 = 300 \\qquad BF = 500 - 250 = 250 \\qquad (300 - 250) \\times 28\\% = 14",
+        "result": "14 k€."
+      },
+      "assumptions": [
+        "Actif dont la valeur comptable dépasse la base fiscale."
+      ],
+      "pitfall": "Pour un passif, le sens s'inverse : une valeur comptable supérieure à la base fiscale crée un actif d'impôt différé.",
+      "variants": [
+        {
+          "label": "Valeur comptable",
+          "latex": "VC = \\text{coût} - \\text{amortissements comptables cumulés}"
+        },
+        {
+          "label": "Base fiscale",
+          "latex": "BF = \\text{coût} - \\text{amortissements fiscaux cumulés}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdta",
+      "group": "r35",
+      "name": "Actif d'impôt différé sur pertes reportables (deferred tax asset, DTA)",
+      "tag": "Impôts",
+      "summary": "Une perte fiscale d'aujourd'hui réduira l'impôt de demain, si les bénéfices reviennent.",
+      "latex": "DTA = \\text{pertes reportables} \\times t",
+      "vars": [
+        {
+          "sym": "t",
+          "desc": "Taux attendu lors de l'utilisation"
+        }
+      ],
+      "example": {
+        "given": "Une start-up cumule 36 M€ de pertes reportables, au taux de 25 %. Elle pense n'en utiliser que les deux tiers. DTA brut et montant utilisable ?",
+        "calcLatex": "36 \\times 25\\% = 9 \\qquad 9 \\times \\frac{2}{3} = 6",
+        "result": "9 M€ bruts, dont 6 M€ utilisables."
+      },
+      "pitfall": "Un DTA suppose des bénéfices futurs. En US GAAP, une provision (valuation allowance) retire la part peu probable ; la modifier change le résultat.",
+      "variants": [
+        {
+          "label": "Autre source : passif comptable supérieur à sa base fiscale",
+          "latex": "DTA = (VC_{\\text{passif}} - BF_{\\text{passif}}) \\times t"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fstaxexp",
+      "group": "r35",
+      "name": "Charge d'impôt du compte de résultat (income tax expense)",
+      "tag": "Impôts",
+      "summary": "L'impôt exigible, plus ce qui est reporté, moins ce qui est récupéré.",
+      "latex": "\\text{Charge} = \\text{impôt exigible} + \\Delta DTL - \\Delta DTA",
+      "vars": [
+        {
+          "sym": "\\Delta DTL",
+          "desc": "Variation des passifs d'impôts différés"
+        },
+        {
+          "sym": "\\Delta DTA",
+          "desc": "Variation des actifs d'impôts différés"
+        }
+      ],
+      "example": {
+        "given": "Impôt exigible de 52 M€. Les DTL passent de 30 à 37 M€, les DTA de 12 à 15 M€. Charge d'impôt ?",
+        "calcLatex": "52 + (37 - 30) - (15 - 12) = 56",
+        "result": "56 M€."
+      },
+      "assumptions": [
+        "Variations passées par le résultat, et non par les capitaux propres."
+      ],
+      "pitfall": "Une hausse des DTA réduit la charge, une hausse des DTL l'augmente. Attention aux signes si le taux change.",
+      "variants": [
+        {
+          "label": "Impôt différé de la période",
+          "latex": "\\Delta DTL - \\Delta DTA"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsetr",
+      "group": "r35",
+      "name": "Taux d'impôt effectif et taux payé (effective, cash tax rate)",
+      "tag": "Impôts",
+      "summary": "Trois taux : la loi, le compte de résultat et la trésorerie.",
+      "latex": "\\text{Taux effectif} = \\frac{\\text{charge d'impôt}}{EBT}",
+      "vars": [
+        {
+          "sym": "EBT",
+          "desc": "Résultat avant impôt"
+        },
+        {
+          "sym": "t_{\\text{légal}}",
+          "desc": "Taux légal (statutory rate)"
+        }
+      ],
+      "example": {
+        "given": "Résultat avant impôt de 240 M€, charge d'impôt de 54, impôts payés de 42, taux légal de 25 %. Taux effectif, taux payé, impôt théorique et résultat net ?",
+        "calcLatex": "\\frac{54}{240} = 22{,}5\\% \\qquad \\frac{42}{240} = 17{,}5\\% \\qquad 240 \\times 25\\% = 60 \\qquad 240 - 54 = 186",
+        "result": "Taux effectif de 22,5 %, taux payé de 17,5 %, impôt théorique de 60 M€, résultat net de 186 M€."
+      },
+      "pitfall": "Un taux payé durablement inférieur au taux effectif fait gonfler les passifs nets d'impôts différés. Pour prévoir la trésorerie, pars du taux payé.",
+      "variants": [
+        {
+          "label": "Taux payé (cash tax rate)",
+          "latex": "\\frac{\\text{impôts versés}}{EBT}"
+        },
+        {
+          "label": "Impôt théorique",
+          "latex": "EBT \\times t_{\\text{légal}}"
+        },
+        {
+          "label": "Résultat net",
+          "latex": "RN = EBT \\times (1 - \\text{taux effectif})"
+        },
+        {
+          "label": "EBT retrouvé depuis l'impôt théorique",
+          "latex": "EBT = \\frac{\\text{impôt théorique}}{t_{\\text{légal}}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsetrmix",
+      "group": "r35",
+      "name": "Taux effectif d'un groupe international",
+      "tag": "Impôts",
+      "summary": "Le taux du groupe est la moyenne des taux locaux, pondérée par les bénéfices.",
+      "latex": "t_{\\text{groupe}} = \\frac{\\sum_i EBT_i \\times t_i}{\\sum_i EBT_i}",
+      "vars": [
+        {
+          "sym": "EBT_i",
+          "desc": "Résultat avant impôt dans le pays i"
+        },
+        {
+          "sym": "t_i",
+          "desc": "Taux effectif dans le pays i"
+        }
+      ],
+      "example": {
+        "given": "120 M€ gagnés en France à 25 % et 80 M€ en Irlande à 12,5 %. Taux du groupe ? Et si les deux pays gagnaient 100 M€ ?",
+        "calcLatex": "\\frac{120 \\times 25\\% + 80 \\times 12{,}5\\%}{200} = 20\\% \\qquad \\frac{25 + 12{,}5}{200} = 18{,}75\\%",
+        "result": "20 %, puis 18,75 % quand la part irlandaise augmente."
+      },
+      "pitfall": "Le taux du groupe peut bouger sans aucune réforme fiscale, par simple déplacement des bénéfices.",
+      "variants": [
+        {
+          "label": "Taux d'un pays",
+          "latex": "t_i = \\frac{\\text{impôt courant}_i + \\text{impôt différé}_i}{EBT_i}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsccy",
+      "group": "r36",
+      "name": "Croissance à taux de change constants (constant currency)",
+      "tag": "Qualité",
+      "summary": "On reconvertit les ventes de l'année aux cours de l'an dernier pour isoler l'activité.",
+      "latex": "g_{\\text{constant}} = \\frac{\\text{CA}_t \\text{ aux cours de } t - 1}{\\text{CA}_{t-1}} - 1",
+      "vars": [
+        {
+          "sym": "\\text{CA}_t \\text{ aux cours de } t - 1",
+          "desc": "Ventes de l'année, converties aux cours de l'an dernier"
+        },
+        {
+          "sym": "\\text{CA}_{t-1}",
+          "desc": "Chiffre d'affaires publié l'an dernier, dans la devise du groupe"
+        }
+      ],
+      "example": {
+        "given": "Une filiale vend 100 MUSD puis 106 MUSD. L'euro valait 1,00 USD l'an dernier et 1,10 cette année. Croissance publiée et croissance à change constant, en euros ?",
+        "calcLatex": "\\frac{106 / 1{,}10}{100 / 1{,}00} - 1 = -3{,}6\\% \\qquad \\frac{106 / 1{,}00}{100 / 1{,}00} - 1 = 6\\%",
+        "result": "−3,6 % publiée, +6 % à change constant."
+      },
+      "pitfall": "C'est un indicateur non comptable : vérifie que l'entreprise le publie aussi les années où le change l'a aidée.",
+      "variants": [
+        {
+          "label": "Conversion d'une vente étrangère",
+          "latex": "\\frac{\\text{montant en devise locale}}{\\text{unités de devise locale par euro}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsnongaap",
+      "group": "r36",
+      "name": "EBITDA ajusté et mesures non comptables (non-GAAP measures)",
+      "tag": "Qualité",
+      "summary": "L'entreprise rajoute au résultat les charges qu'elle juge peu représentatives.",
+      "latex": "EBITDA_{\\text{aj}} = EBIT + D\\&A + \\text{autres ajustements}",
+      "vars": [
+        {
+          "sym": "D\\&A",
+          "desc": "Amortissements et dépréciations"
+        },
+        {
+          "sym": "\\text{autres ajustements}",
+          "desc": "Rémunérations en actions, restructurations, coûts d'acquisition…"
+        }
+      ],
+      "example": {
+        "given": "EBIT de 18 M€, amortissements de 26, rémunérations en actions de 14, restructuration de 5 pour la quatrième année de suite. EBITDA, EBITDA ajusté publié, puis sans l'ajustement de restructuration ?",
+        "calcLatex": "18 + 26 = 44 \\qquad 44 + 14 + 5 = 63 \\qquad 44 + 14 = 58",
+        "result": "EBITDA de 44 M€, ajusté à 63 M€, ou 58 M€ si la restructuration est jugée récurrente."
+      },
+      "pitfall": "Une charge « exceptionnelle » qui revient chaque année n'en est pas une. Demande toujours le passage chiffré vers le résultat comptable.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsintpaid",
+      "group": "r36",
+      "name": "Intérêts payés : exploitation ou investissement (interest paid)",
+      "tag": "Qualité",
+      "summary": "La part capitalisée quitte le flux d'exploitation, qui paraît meilleur.",
+      "latex": "\\text{Investissement} = I_{\\text{payé}} \\times \\frac{I_{\\text{cap}}}{I_{\\text{cap}} + I_{\\text{charge}}}",
+      "vars": [
+        {
+          "sym": "I_{\\text{payé}}",
+          "desc": "Intérêts versés en trésorerie"
+        },
+        {
+          "sym": "I_{\\text{cap}}",
+          "desc": "Part capitalisée du coût total des intérêts"
+        },
+        {
+          "sym": "I_{\\text{charge}}",
+          "desc": "Part passée en charges"
+        }
+      ],
+      "example": {
+        "given": "Emprunt émis sous le pair : 47 M€ d'intérêts versés et 3 M€ de décote amortie. L'entreprise en capitalise 20 M€. Coût total, puis flux d'investissement et d'exploitation au prorata ?",
+        "calcLatex": "47 + 3 = 50 \\qquad 47 \\times \\frac{20}{50} = 18{,}8 \\qquad 47 \\times \\frac{30}{50} = 28{,}2",
+        "result": "Coût total de 50 M€ ; 18,8 M€ en investissement et 28,2 M€ en exploitation."
+      },
+      "assumptions": [
+        "Au prorata, la décote se répartit comme le coût total : ici 40 % à l'actif et 60 % en charges."
+      ],
+      "pitfall": "En affectant toute la décote à la part capitalisée ou à la charge, l'entreprise déplace quelques millions entre les deux flux.",
+      "variants": [
+        {
+          "label": "Coût total des intérêts",
+          "latex": "I_{\\text{payé}} + \\text{décote amortie}"
+        },
+        {
+          "label": "Décote affectée à la charge",
+          "latex": "\\text{Exploitation} = I_{\\text{charge}} - \\text{décote amortie}"
+        },
+        {
+          "label": "Décote affectée à l'actif",
+          "latex": "\\text{Investissement} = I_{\\text{cap}} - \\text{décote amortie}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsqual",
+      "group": "r36",
+      "name": "Deux signaux d'alerte : CFO sur résultat et rotation de l'actif (warning signs)",
+      "tag": "Qualité",
+      "summary": "Un bénéfice solide finit par arriver en trésorerie.",
+      "latex": "\\text{CFO sur résultat} = \\frac{CFO}{\\text{résultat net}}",
+      "vars": [
+        {
+          "sym": "CFO",
+          "desc": "Flux de trésorerie d'exploitation"
+        }
+      ],
+      "example": {
+        "given": "Année 1 : CFO 57, résultat net 50, CA 800, actif 500. Année 2 : CFO 42, résultat net 60, CA 850, actif 680. Les deux ratios, chaque année ?",
+        "calcLatex": "\\frac{57}{50} = 1{,}14 \\qquad \\frac{42}{60} = 0{,}70 \\qquad \\frac{800}{500} = 1{,}60 \\qquad \\frac{850}{680} = 1{,}25",
+        "result": "CFO sur résultat : de 1,14 à 0,70. Rotation : de 1,60 à 1,25. Les deux se dégradent."
+      },
+      "pitfall": "Un ratio inférieur à 1 pendant une année ne prouve rien. C'est la baisse durable qui doit t'alerter.",
+      "variants": [
+        {
+          "label": "Rotation de l'actif, en fin d'année",
+          "latex": "\\frac{\\text{CA}}{\\text{actif total}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdoh",
+      "group": "r37",
+      "name": "Rotation et durée de détention des stocks (inventory turnover, DOH)",
+      "tag": "Activité",
+      "summary": "Combien de fois le stock se renouvelle, et combien de jours il dort.",
+      "latex": "\\text{Rotation} = \\frac{\\text{coût des ventes}}{\\text{stock moyen}}",
+      "vars": [
+        {
+          "sym": "DOH",
+          "desc": "Jours de stock (days of inventory on hand)"
+        }
+      ],
+      "example": {
+        "given": "Coût des ventes de 438 M€, stocks de 68 puis 78 M€. Rotation et jours de stock, sur 365 jours ?",
+        "calcLatex": "\\frac{438}{(68 + 78) / 2} = 6 \\qquad \\frac{365}{6} = 60{,}8",
+        "result": "6 rotations par an, soit 60,8 jours de stock."
+      },
+      "pitfall": "Une rotation élevée peut traduire une bonne gestion ou des ruptures de stock : compare à la croissance des ventes.",
+      "variants": [
+        {
+          "label": "Jours de stock",
+          "latex": "DOH = \\frac{\\text{jours de la période}}{\\text{rotation}}"
+        },
+        {
+          "label": "Annualiser une rotation infra-annuelle",
+          "latex": "\\text{rotation} \\times \\frac{365}{\\text{jours mesurés}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdso",
+      "group": "r37",
+      "name": "Rotation des créances et délai d'encaissement (receivables turnover, DSO)",
+      "tag": "Activité",
+      "summary": "Le nombre de jours entre la vente et le paiement du client.",
+      "latex": "\\text{Rotation} = \\frac{\\text{CA}}{\\text{créances moyennes}}",
+      "vars": [
+        {
+          "sym": "DSO",
+          "desc": "Délai moyen d'encaissement (days of sales outstanding)"
+        }
+      ],
+      "example": {
+        "given": "Chiffre d'affaires à crédit de 657 M€, créances moyennes de 73 M€. Rotation et DSO, sur 365 jours ?",
+        "calcLatex": "\\frac{657}{73} = 9 \\qquad \\frac{365}{9} = 40{,}6",
+        "result": "9 rotations par an, soit 40,6 jours."
+      },
+      "assumptions": [
+        "Idéalement, les ventes à crédit ; à défaut, le chiffre d'affaires total."
+      ],
+      "pitfall": "Compare le DSO aux conditions de paiement : 41 jours, c'est bien pour un délai de 45 jours, mauvais pour 30.",
+      "variants": [
+        {
+          "label": "Délai d'encaissement",
+          "latex": "DSO = \\frac{\\text{jours de la période}}{\\text{rotation}}"
+        },
+        {
+          "label": "Créances déduites du délai",
+          "latex": "\\text{créances} = DSO \\times \\frac{\\text{CA}}{\\text{jours de la période}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdpo",
+      "group": "r37",
+      "name": "Rotation des dettes fournisseurs et délai de paiement (payables turnover, DPO)",
+      "tag": "Activité",
+      "summary": "Le nombre de jours que l'entreprise prend pour payer ses fournisseurs.",
+      "latex": "\\text{Rotation} = \\frac{\\text{coût des ventes}}{\\text{dettes fournisseurs moyennes}}",
+      "vars": [
+        {
+          "sym": "DPO",
+          "desc": "Délai moyen de paiement (days of payables outstanding)"
+        }
+      ],
+      "example": {
+        "given": "Coût des ventes de 438 M€, dettes fournisseurs moyennes de 43,8 M€. Rotation et DPO, sur 365 jours ?",
+        "calcLatex": "\\frac{438}{43{,}8} = 10 \\qquad \\frac{365}{10} = 36{,}5",
+        "result": "10 rotations par an, soit 36,5 jours."
+      },
+      "assumptions": [
+        "En théorie, on divise les achats, pas le coût des ventes : ils sont proches si les stocks varient peu."
+      ],
+      "pitfall": "Un DPO qui s'allonge améliore la trésorerie, mais peut aussi signaler une difficulté à payer.",
+      "variants": [
+        {
+          "label": "Délai de paiement",
+          "latex": "DPO = \\frac{\\text{jours de la période}}{\\text{rotation}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsccc",
+      "group": "r37",
+      "name": "Cycle de conversion de trésorerie (cash conversion cycle)",
+      "tag": "Activité",
+      "summary": "Le nombre de jours que l'entreprise finance elle-même.",
+      "latex": "CCC = DOH + DSO - DPO",
+      "vars": [
+        {
+          "sym": "DOH",
+          "desc": "Jours de stock"
+        },
+        {
+          "sym": "DSO",
+          "desc": "Délai d'encaissement des clients"
+        },
+        {
+          "sym": "DPO",
+          "desc": "Délai de paiement des fournisseurs"
+        }
+      ],
+      "example": {
+        "given": "61 jours de stock, 41 jours de délai client, 37 jours de délai fournisseur. Cycle ?",
+        "calcLatex": "61 + 41 - 37 = 65",
+        "result": "65 jours à financer."
+      },
+      "pitfall": "Un cycle négatif est possible : la grande distribution encaisse avant de payer ses fournisseurs.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsturn",
+      "group": "r37",
+      "name": "Rotation de l'actif, des immobilisations et du fonds de roulement (asset turnover)",
+      "tag": "Activité",
+      "summary": "Le chiffre d'affaires produit par chaque euro investi.",
+      "latex": "\\text{Rotation de l'actif} = \\frac{\\text{CA}}{\\text{actif total moyen}}",
+      "vars": [
+        {
+          "sym": "\\text{FR}",
+          "desc": "Fonds de roulement : actif courant moins passif courant (working capital)"
+        }
+      ],
+      "example": {
+        "given": "CA de 900 M€, actif total moyen de 750, immobilisations nettes moyennes de 360, fonds de roulement moyen de 120. Les trois rotations ?",
+        "calcLatex": "\\frac{900}{750} = 1{,}2 \\qquad \\frac{900}{360} = 2{,}5 \\qquad \\frac{900}{120} = 7{,}5",
+        "result": "Actif 1,2 ; immobilisations 2,5 ; fonds de roulement 7,5."
+      },
+      "pitfall": "Des machines anciennes, presque amorties, gonflent la rotation des immobilisations sans que l'entreprise soit plus efficace.",
+      "variants": [
+        {
+          "label": "Immobilisations (fixed asset turnover)",
+          "latex": "\\frac{\\text{CA}}{\\text{immobilisations nettes moyennes}}"
+        },
+        {
+          "label": "Fonds de roulement (working capital turnover)",
+          "latex": "\\frac{\\text{CA}}{\\text{FR moyen}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsliq",
+      "group": "r37",
+      "name": "Ratios de liquidité : générale, réduite et immédiate (current, quick, cash)",
+      "tag": "Liquidité",
+      "summary": "De quoi payer les dettes de l'année, en étant de plus en plus exigeant.",
+      "latex": "\\text{Générale} = \\frac{\\text{actif courant}}{\\text{passif courant}}",
+      "example": {
+        "given": "Trésorerie de 24 M€, placements à court terme de 12, créances de 45, stocks de 63, passif courant de 90. Les trois ratios ?",
+        "calcLatex": "\\frac{24 + 12 + 45 + 63}{90} = 1{,}60 \\qquad \\frac{24 + 12 + 45}{90} = 0{,}90 \\qquad \\frac{24 + 12}{90} = 0{,}40",
+        "result": "Générale 1,60 ; réduite 0,90 ; immédiate 0,40."
+      },
+      "pitfall": "Si le ratio dépasse 1, payer une dette courante avec la trésorerie l'augmente. S'il est inférieur à 1, cela le diminue.",
+      "variants": [
+        {
+          "label": "Réduite (quick ratio)",
+          "latex": "\\frac{\\text{trésorerie} + \\text{placements CT} + \\text{créances}}{\\text{passif courant}}"
+        },
+        {
+          "label": "Immédiate (cash ratio)",
+          "latex": "\\frac{\\text{trésorerie} + \\text{placements CT}}{\\text{passif courant}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdef",
+      "group": "r37",
+      "name": "Intervalle de défense (defensive interval ratio)",
+      "tag": "Liquidité",
+      "summary": "Combien de jours l'entreprise tient sans aucune nouvelle rentrée.",
+      "latex": "\\text{Intervalle} = \\frac{\\text{trésorerie} + \\text{placements CT} + \\text{créances}}{\\text{dépenses quotidiennes}}",
+      "vars": [
+        {
+          "sym": "\\text{dépenses quotidiennes}",
+          "desc": "Dépenses décaissées par jour"
+        }
+      ],
+      "example": {
+        "given": "81 M€ d'actifs liquides. Charges annuelles hors impôt de 352 M€, dont 60 M€ d'amortissements. Intervalle, sur 365 jours ?",
+        "calcLatex": "\\frac{352 - 60}{365} = 0{,}80 \\qquad \\frac{81}{0{,}80} = 101{,}25",
+        "result": "Environ 101 jours."
+      },
+      "pitfall": "Retire les amortissements des charges : ils ne coûtent pas de trésorerie. En général, l'impôt n'est pas compté non plus.",
+      "variants": [
+        {
+          "label": "Dépenses quotidiennes",
+          "latex": "\\frac{\\text{charges} - \\text{charges non décaissées}}{\\text{jours de la période}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsdebt",
+      "group": "r37",
+      "name": "Dette totale et dette nette (total debt, net debt)",
+      "tag": "Solvabilité",
+      "summary": "Seules les dettes qui portent intérêt comptent ici.",
+      "latex": "\\text{Dette nette} = \\text{dette totale} - \\text{trésorerie} - \\text{placements}",
+      "vars": [
+        {
+          "sym": "\\text{dette totale}",
+          "desc": "Dettes financières à court et à long terme"
+        }
+      ],
+      "example": {
+        "given": "Emprunts à court terme de 35 M€, à long terme de 215, dettes fournisseurs de 60, trésorerie de 28, placements de 12, EBITDA de 100. Dette totale, dette nette et dette nette sur EBITDA ?",
+        "calcLatex": "35 + 215 = 250 \\qquad 250 - 28 - 12 = 210 \\qquad \\frac{210}{100} = 2{,}1",
+        "result": "Dette totale de 250 M€, dette nette de 210 M€, soit 2,1 fois l'EBITDA."
+      },
+      "pitfall": "Les dettes fournisseurs et les impôts différés ne font pas partie de la dette financière.",
+      "variants": [
+        {
+          "label": "Dette totale",
+          "latex": "\\text{dette CT} + \\text{dette LT}"
+        },
+        {
+          "label": "Dette nette sur EBITDA",
+          "latex": "\\frac{\\text{dette nette}}{EBITDA}"
+        },
+        {
+          "label": "Dette brute sur EBITDA",
+          "latex": "\\frac{\\text{dette totale}}{EBITDA}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fssolv",
+      "group": "r37",
+      "name": "Poids de la dette : actif, capital, capitaux propres (debt ratios)",
+      "tag": "Solvabilité",
+      "summary": "La même dette, rapportée à trois bases différentes.",
+      "latex": "\\text{Dette/capitaux propres} = \\frac{D}{CP}",
+      "vars": [
+        {
+          "sym": "D",
+          "desc": "Dette financière totale"
+        },
+        {
+          "sym": "CP",
+          "desc": "Capitaux propres"
+        },
+        {
+          "sym": "D_{\\text{LT}}",
+          "desc": "Dette à long terme"
+        }
+      ],
+      "example": {
+        "given": "Dette de 240 M€, dont 200 à long terme. Capitaux propres de 400 M€, actif de 800 M€. Les quatre ratios ?",
+        "calcLatex": "\\frac{240}{400} = 0{,}60 \\qquad \\frac{200}{400} = 0{,}50 \\qquad \\frac{240}{640} = 37{,}5\\% \\qquad \\frac{240}{800} = 30\\%",
+        "result": "Dette sur capitaux propres 0,60, dont 0,50 à long terme ; 37,5 % du capital ; 30 % de l'actif."
+      },
+      "pitfall": "« Capital » désigne la dette plus les capitaux propres, pas l'actif total.",
+      "variants": [
+        {
+          "label": "Dette LT sur capitaux propres",
+          "latex": "\\frac{D_{\\text{LT}}}{CP}"
+        },
+        {
+          "label": "Dette sur capital (debt-to-capital)",
+          "latex": "\\frac{D}{D + CP}"
+        },
+        {
+          "label": "Dette sur actif (debt-to-assets)",
+          "latex": "\\frac{D}{\\text{actif total}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fslev",
+      "group": "r37",
+      "name": "Levier financier (financial leverage)",
+      "tag": "Solvabilité",
+      "summary": "Combien d'euros d'actif pour un euro de capitaux propres.",
+      "latex": "\\text{Levier} = \\frac{\\text{actif total moyen}}{\\text{capitaux propres moyens}}",
+      "example": {
+        "given": "Actif de 760 puis 840 M€, capitaux propres de 310 puis 330 M€. Levier ?",
+        "calcLatex": "\\frac{(760 + 840) / 2}{(310 + 330) / 2} = \\frac{800}{320} = 2{,}5",
+        "result": "2,5."
+      },
+      "assumptions": [
+        "Moyennes ou soldes de clôture : choisis une convention et applique-la à tous les ratios."
+      ],
+      "pitfall": "Un levier de 1 signifie aucune dette d'aucune sorte. Une hausse peut venir d'un rachat d'actions, sans nouvel emprunt.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscover",
+      "group": "r37",
+      "name": "Couverture des intérêts et des charges fixes (interest, fixed charge coverage)",
+      "tag": "Solvabilité",
+      "summary": "Combien de fois le résultat paie les intérêts, avec ou sans les loyers.",
+      "latex": "\\text{Couverture des intérêts} = \\frac{EBIT}{\\text{intérêts}}",
+      "vars": [
+        {
+          "sym": "EBIT",
+          "desc": "Résultat avant intérêts et impôt, loyers déjà déduits"
+        },
+        {
+          "sym": "L",
+          "desc": "Loyers"
+        }
+      ],
+      "example": {
+        "given": "EBIT de 126 M€, intérêts de 18, loyers de 30. Les deux ratios ?",
+        "calcLatex": "\\frac{126}{18} = 7 \\qquad \\frac{126 + 30}{18 + 30} = 3{,}25",
+        "result": "Intérêts couverts 7 fois, charges fixes 3,25 fois."
+      },
+      "pitfall": "Les loyers s'ajoutent en haut et en bas : ils sont déjà déduits de l'EBIT et il faut aussi les payer.",
+      "variants": [
+        {
+          "label": "Charges fixes",
+          "latex": "\\frac{EBIT + L}{\\text{intérêts} + L}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsroa",
+      "group": "r37",
+      "name": "Rendement de l'actif (ROA, operating ROA)",
+      "tag": "Rentabilité",
+      "summary": "Ce que rapporte chaque euro d'actif, quel que soit son financement.",
+      "latex": "ROA = \\frac{RN}{\\text{actif moyen}}",
+      "vars": [
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "I",
+          "desc": "Charge d'intérêts"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt"
+        }
+      ],
+      "example": {
+        "given": "Résultat net de 48 M€, intérêts de 20, taux de 20 %, EBIT de 80, actif moyen de 640. ROA, ROA avant intérêts et ROA opérationnel ?",
+        "calcLatex": "\\frac{48}{640} = 7{,}5\\% \\qquad \\frac{48 + 20 \\times 0{,}80}{640} = 10\\% \\qquad \\frac{80}{640} = 12{,}5\\%",
+        "result": "7,5 %, 10 % et 12,5 %."
+      },
+      "pitfall": "Le résultat net revient aux actionnaires, mais l'actif est financé aussi par les prêteurs : d'où la version qui rajoute les intérêts.",
+      "variants": [
+        {
+          "label": "Avant intérêts, après impôt",
+          "latex": "\\frac{RN + I(1 - t)}{\\text{actif moyen}}"
+        },
+        {
+          "label": "ROA opérationnel",
+          "latex": "\\frac{EBIT}{\\text{actif moyen}}"
+        },
+        {
+          "label": "Décomposition",
+          "latex": "ROA = \\text{marge nette} \\times \\text{rotation de l'actif}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsroe",
+      "group": "r37",
+      "name": "Rendement des capitaux propres (ROE)",
+      "tag": "Rentabilité",
+      "summary": "Ce que gagnent les actionnaires sur les fonds qu'ils ont laissés.",
+      "latex": "ROE = \\frac{RN}{\\text{capitaux propres moyens}}",
+      "vars": [
+        {
+          "sym": "RN",
+          "desc": "Résultat net"
+        },
+        {
+          "sym": "\\text{Div}_{\\text{préf}}",
+          "desc": "Dividendes préférentiels"
+        }
+      ],
+      "example": {
+        "given": "Résultat net de 54 M€, dividendes préférentiels de 6. Capitaux propres moyens de 360 M€, dont 60 d'actions de préférence. ROE et ROE des actions ordinaires ?",
+        "calcLatex": "\\frac{54}{360} = 15\\% \\qquad \\frac{54 - 6}{360 - 60} = 16\\%",
+        "result": "15 % au total, 16 % pour les actionnaires ordinaires."
+      },
+      "pitfall": "Un ROE élevé peut venir du seul endettement, ou de capitaux propres rongés par des pertes : décompose-le.",
+      "variants": [
+        {
+          "label": "Actions ordinaires (return on common equity)",
+          "latex": "\\frac{RN - \\text{Div}_{\\text{préf}}}{\\text{capitaux propres ordinaires moyens}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsroic",
+      "group": "r37",
+      "name": "Rendement du capital investi (ROIC)",
+      "tag": "Rentabilité",
+      "summary": "Le rendement après impôt pour tous ceux qui financent l'entreprise.",
+      "latex": "ROIC = \\frac{EBIT \\times (1 - t)}{\\text{dette moyenne} + \\text{capitaux propres moyens}}",
+      "vars": [
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt effectif"
+        },
+        {
+          "sym": "\\text{capital investi}",
+          "desc": "Actifs d'exploitation moins dettes d'exploitation"
+        }
+      ],
+      "example": {
+        "given": "EBIT de 90 M€, taux de 24 %, dette moyenne de 210, capitaux propres moyens de 360, chiffre d'affaires de 600. ROIC, puis ROIC avant impôt et ses deux facteurs ?",
+        "calcLatex": "\\frac{90 \\times 0{,}76}{570} = 12\\% \\qquad \\frac{90}{570} = 15{,}8\\% \\qquad \\frac{90}{600} \\times \\frac{600}{570} = 15\\% \\times 1{,}053",
+        "result": "ROIC de 12 % ; 15,8 % avant impôt, soit une marge de 15 % et une rotation de 1,053."
+      },
+      "assumptions": [
+        "Les deux définitions du capital coïncident si l'entreprise n'a ni trésorerie ni actif hors exploitation."
+      ],
+      "pitfall": "Compare le ROIC au coût moyen du capital : au-dessus, l'entreprise crée de la valeur.",
+      "variants": [
+        {
+          "label": "Capital vu par l'exploitation",
+          "latex": "\\frac{EBIT \\times (1 - t)}{\\text{actifs d'expl.} - \\text{dettes d'expl.}}"
+        },
+        {
+          "label": "Avant impôt",
+          "latex": "\\frac{EBIT}{\\text{CA}} \\times \\frac{\\text{CA}}{\\text{capital investi}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-dupont",
+      "name": "Décomposition DuPont du ROE (3 facteurs)",
+      "tag": "Ratios · Clé",
+      "summary": "Identifie si la rentabilité des fonds propres provient des marges, de l'efficacité opérationnelle ou du levier financier.",
+      "latex": "\\text{ROE} = \\frac{\\text{Net Income}}{\\text{Revenue}} \\times \\frac{\\text{Revenue}}{\\text{Avg. Assets}} \\times \\frac{\\text{Avg. Assets}}{\\text{Avg. Equity}}",
+      "vars": [
+        {
+          "sym": "\\text{Net Margin}",
+          "desc": "Marge nette (rentabilité des ventes)"
+        },
+        {
+          "sym": "\\text{Asset Turnover}",
+          "desc": "Rotation des actifs (efficacité)"
+        },
+        {
+          "sym": "\\text{Leverage}",
+          "desc": "Multiplicateur de levier financier (Actifs / Capitaux propres)"
+        },
+        {
+          "sym": "\\frac{RN}{EBT}",
+          "desc": "Part du résultat conservée après impôt"
+        },
+        {
+          "sym": "\\frac{EBT}{EBIT}",
+          "desc": "Part conservée après intérêts (interest burden)"
+        },
+        {
+          "sym": "\\text{CP}",
+          "desc": "Capitaux propres"
+        },
+        {
+          "sym": "t",
+          "desc": "Taux d'impôt effectif"
+        }
+      ],
+      "example": {
+        "given": "Marge nette = 10 %, Rotation des actifs = 1,5×, Levier = 2,0×. ROE ?",
+        "calcLatex": "\\text{ROE} = 10\\% \\times 1{,}5 \\times 2{,}0 = 30{,}0\\%",
+        "result": "ROE = 30,0 % (avec ROA = 15,0 %)."
+      },
+      "qcmIds": [
+        "cfa-t04-q3"
+      ],
+      "group": "r37",
+      "variants": [
+        {
+          "label": "2 facteurs",
+          "latex": "\\text{ROE} = \\text{ROA} \\times \\text{levier}"
+        },
+        {
+          "label": "5 facteurs",
+          "latex": "\\text{ROE} = \\frac{RN}{EBT} \\times \\frac{EBT}{EBIT} \\times \\frac{EBIT}{\\text{CA}} \\times \\frac{\\text{CA}}{\\text{actif}} \\times \\frac{\\text{actif}}{\\text{CP}}"
+        },
+        {
+          "label": "Charge d'impôt (tax burden)",
+          "latex": "\\frac{RN}{EBT} = 1 - t"
+        }
+      ],
+      "assumptions": [
+        "Actif et capitaux propres moyens dans tous les facteurs."
+      ],
+      "pitfall": "Dans la version à 5 facteurs, un taux d'impôt ou des intérêts plus élevés font baisser les deux premiers ratios : plus ils sont proches de 1, mieux c'est."
+    },
+    {
+      "id": "cfa-fm-fsttm",
+      "group": "r37",
+      "name": "Résultat des douze derniers mois (trailing twelve months, TTM)",
+      "tag": "Techniques",
+      "summary": "Pour avoir une année complète sans attendre la prochaine clôture.",
+      "latex": "TTM = \\text{année passée} - \\text{cumul}_{\\text{an passé}} + \\text{cumul}_{\\text{en cours}}",
+      "vars": [
+        {
+          "sym": "\\text{cumul}_{\\text{an passé}}",
+          "desc": "Résultat des mêmes mois, l'année précédente"
+        },
+        {
+          "sym": "\\text{cumul}_{\\text{en cours}}",
+          "desc": "Résultat depuis le début de l'année en cours"
+        }
+      ],
+      "example": {
+        "given": "Résultat de 74 M€ l'an dernier, dont 31 au premier semestre. Le premier semestre de cette année atteint 39 M€. Résultat TTM ?",
+        "calcLatex": "74 - 31 + 39 = 82",
+        "result": "82 M€."
+      },
+      "pitfall": "Compare les mêmes mois des deux années : la saisonnalité disparaît alors toute seule.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscv",
+      "group": "r37",
+      "name": "Variabilité du résultat (coefficient of variation)",
+      "tag": "Techniques",
+      "summary": "La volatilité rapportée à la moyenne, pour comparer des entreprises de tailles différentes.",
+      "latex": "CV = \\frac{\\sigma}{\\bar X}",
+      "vars": [
+        {
+          "sym": "\\sigma",
+          "desc": "Écart-type de la grandeur sur plusieurs années"
+        },
+        {
+          "sym": "\\bar X",
+          "desc": "Moyenne : résultat opérationnel, résultat net ou chiffre d'affaires"
+        }
+      ],
+      "example": {
+        "given": "Résultat opérationnel moyen de 50 M€, écart-type de 9. Chiffre d'affaires moyen de 400 M€, écart-type de 32. Les deux coefficients ?",
+        "calcLatex": "\\frac{9}{50} = 0{,}18 \\qquad \\frac{32}{400} = 0{,}08",
+        "result": "0,18 pour le résultat opérationnel, 0,08 pour le chiffre d'affaires."
+      },
+      "assumptions": [
+        "Moyenne positive."
+      ],
+      "pitfall": "Un résultat plus instable que les ventes suggère des coûts fixes élevés, mais les prix ou les coûts ont pu varier aussi.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsbank",
+      "group": "r37",
+      "name": "Ratios bancaires (net interest margin, capital adequacy)",
+      "tag": "Secteurs",
+      "summary": "Une banque se juge sur sa marge d'intérêt, son capital et ses réserves.",
+      "latex": "\\text{Marge d'intérêt} = \\frac{\\text{intérêts reçus} - \\text{intérêts versés}}{\\text{actifs porteurs d'intérêts}}",
+      "example": {
+        "given": "Intérêts reçus de 5,1 Md€ et versés de 2,7. Actifs porteurs d'intérêts de 96. Capital réglementaire de 9,1, actifs pondérés par les risques de 70. Marge d'intérêt et ratio de capital ?",
+        "calcLatex": "\\frac{5{,}1 - 2{,}7}{96} = 2{,}5\\% \\qquad \\frac{9{,}1}{70} = 13\\%",
+        "result": "Marge nette d'intérêt de 2,5 %, ratio de capital de 13 %."
+      },
+      "pitfall": "Le dénominateur du ratio de capital est pondéré par les risques : ce n'est pas le total du bilan.",
+      "variants": [
+        {
+          "label": "Adéquation du capital",
+          "latex": "\\frac{\\text{capital réglementaire}}{\\text{actifs pondérés par les risques}}"
+        },
+        {
+          "label": "Réserves obligatoires",
+          "latex": "\\frac{\\text{réserves à la banque centrale}}{\\text{dépôts concernés}}"
+        },
+        {
+          "label": "Actifs liquides",
+          "latex": "\\frac{\\text{titres liquides admis}}{\\text{dépôts concernés}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscombined",
+      "group": "r37",
+      "name": "Ratio combiné d'un assureur (combined ratio)",
+      "tag": "Secteurs",
+      "summary": "Sous 100 %, l'assurance gagne de l'argent avant même de placer les primes.",
+      "latex": "\\text{Ratio combiné} = \\frac{\\text{sinistres} + \\text{frais}}{\\text{primes nettes acquises}}",
+      "example": {
+        "given": "Primes nettes acquises de 640 M€, sinistres de 410, frais de 198. Ratio combiné ?",
+        "calcLatex": "\\frac{410 + 198}{640} = 95\\%",
+        "result": "95 % : l'activité d'assurance dégage 5 % des primes."
+      },
+      "pitfall": "Un assureur peut rester bénéficiaire au-dessus de 100 %, grâce aux revenus de ses placements.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsretail",
+      "group": "r37",
+      "name": "Ventes comparables, au mètre carré et par salarié (same-store sales)",
+      "tag": "Secteurs",
+      "summary": "Séparer la croissance des magasins existants de celle des ouvertures.",
+      "latex": "g_{\\text{comparable}} = \\frac{1}{n}\\sum_{i=1}^{n}\\left(\\frac{\\text{CA}_{i,t}}{\\text{CA}_{i,t-1}} - 1\\right)",
+      "vars": [
+        {
+          "sym": "n",
+          "desc": "Nombre de magasins qui avaient déjà une année complète l'an dernier et n'ont pas fermé"
+        },
+        {
+          "sym": "\\text{CA}_{i,t}",
+          "desc": "Chiffre d'affaires du magasin i à la date t"
+        }
+      ],
+      "example": {
+        "given": "Le magasin A passe de 5,0 à 5,2 M€, le B de 4,0 à 4,4 M€. Le C a ouvert cette année et vend 2,4 M€. Surface totale de 4 000 m². Croissance comparable et ventes au m² ?",
+        "calcLatex": "\\frac{4\\% + 10\\%}{2} = 7\\% \\qquad \\frac{5{,}2 + 4{,}4 + 2{,}4}{4000} \\times 10^6 = 3000",
+        "result": "7 % à magasins comparables ; 3 000 € au m²."
+      },
+      "assumptions": [
+        "Moyenne simple entre magasins. Certaines enseignes pondèrent par la taille."
+      ],
+      "pitfall": "Le magasin C n'entre pas dans la croissance comparable. Sans cette règle, tu trouverais 33 %.",
+      "variants": [
+        {
+          "label": "Ventes au mètre carré",
+          "latex": "\\frac{\\text{CA}}{\\text{surface de vente}}"
+        },
+        {
+          "label": "Chiffre d'affaires par salarié",
+          "latex": "\\frac{\\text{CA}}{\\text{effectif}}"
+        },
+        {
+          "label": "Résultat net par salarié",
+          "latex": "\\frac{RN}{\\text{effectif}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fshotel",
+      "group": "r37",
+      "name": "Hôtels et abonnements : prix moyen, occupation, ARPU",
+      "tag": "Secteurs",
+      "summary": "Un prix et un volume expliquent le chiffre d'affaires.",
+      "latex": "\\text{Prix moyen} = \\frac{\\text{CA des chambres}}{\\text{chambres vendues}}",
+      "vars": [
+        {
+          "sym": "\\text{ARPU}",
+          "desc": "Revenu moyen par utilisateur (average revenue per user)"
+        }
+      ],
+      "example": {
+        "given": "Un hôtel de 150 chambres vend 3 600 nuits en 30 jours, pour 432 000 €. Prix moyen et taux d'occupation ?",
+        "calcLatex": "\\frac{432000}{3600} = 120 \\qquad \\frac{3600}{150 \\times 30} = 80\\%",
+        "result": "120 € la nuit, 80 % d'occupation."
+      },
+      "pitfall": "Un prix moyen en hausse avec une occupation en baisse peut cacher un chiffre d'affaires en recul : regarde les deux.",
+      "variants": [
+        {
+          "label": "Taux d'occupation (occupancy rate)",
+          "latex": "\\frac{\\text{chambres vendues}}{\\text{chambres disponibles}}"
+        },
+        {
+          "label": "Revenu par abonné",
+          "latex": "\\text{ARPU} = \\frac{\\text{CA}}{\\text{nombre moyen d'abonnés}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsorganic",
+      "group": "r38",
+      "name": "Croissance organique : volume et prix (volume, price/mix)",
+      "tag": "Prévision",
+      "summary": "Vendre plus d'unités, les vendre plus cher : les deux effets se multiplient.",
+      "latex": "g_{\\text{CA}} = (1 + g_{\\text{vol}})(1 + g_{\\text{prix}}) - 1",
+      "vars": [
+        {
+          "sym": "g_{\\text{vol}}",
+          "desc": "Croissance des volumes"
+        },
+        {
+          "sym": "g_{\\text{prix}}",
+          "desc": "Effet du prix et de la gamme (price/mix)"
+        }
+      ],
+      "example": {
+        "given": "CA de 350 M€, volumes attendus à −2 %, prix à +5 %. Croissance et CA prévu ?",
+        "calcLatex": "0{,}98 \\times 1{,}05 - 1 = 2{,}9\\% \\qquad 350 \\times 1{,}029 = 360{,}15",
+        "result": "+2,9 %, soit 360,15 M€."
+      },
+      "assumptions": [
+        "Hors acquisitions et effets de change."
+      ],
+      "pitfall": "L'addition donnerait 3 %. L'écart grandit avec la taille des variations.",
+      "variants": [
+        {
+          "label": "CA prévu",
+          "latex": "\\text{CA}_1 = \\text{CA}_0 \\times (1 + g_{\\text{CA}})"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsgdp",
+      "group": "r38",
+      "name": "Prévision du chiffre d'affaires et des frais à partir du PIB (top-down)",
+      "tag": "Prévision",
+      "summary": "On part de l'économie, puis on ajoute l'écart propre à l'entreprise.",
+      "latex": "\\text{CA}_1 = \\text{CA}_0 \\times (1 + g_{\\text{PIB réel}} + \\pi + e)",
+      "vars": [
+        {
+          "sym": "g_{\\text{PIB réel}}",
+          "desc": "Croissance réelle du PIB"
+        },
+        {
+          "sym": "\\pi",
+          "desc": "Inflation attendue"
+        },
+        {
+          "sym": "e",
+          "desc": "Écart attendu de l'entreprise, positif ou négatif"
+        }
+      ],
+      "example": {
+        "given": "CA de 800 M€, croissance réelle de 1,3 %, inflation de 2,2 %, entreprise plus rapide de 1 point. Frais généraux à 18 % du CA en moyenne. CA et frais prévus ?",
+        "calcLatex": "800 \\times (1 + 1{,}3\\% + 2{,}2\\% + 1\\%) = 836 \\qquad 836 \\times 18\\% = 150{,}5",
+        "result": "CA de 836 M€, frais généraux de 150,5 M€."
+      },
+      "assumptions": [
+        "Croissance nominale approchée par la somme de la croissance réelle et de l'inflation."
+      ],
+      "pitfall": "Un pourcentage historique suppose des frais variables. Une partie des frais généraux est fixe.",
+      "variants": [
+        {
+          "label": "Frais généraux (SG&A)",
+          "latex": "\\text{SG\\&A}_1 = \\text{CA}_1 \\times \\text{part historique}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscogsf",
+      "group": "r38",
+      "name": "Prévision du coût des ventes et de la marge brute (COGS forecast)",
+      "tag": "Prévision",
+      "summary": "Deux chemins : fixer la marge, ou faire évoluer les coûts.",
+      "latex": "CDV_1 = \\text{CA}_1 \\times (1 - m)",
+      "vars": [
+        {
+          "sym": "CDV",
+          "desc": "Coût des ventes"
+        },
+        {
+          "sym": "m",
+          "desc": "Taux de marge brute visé"
+        },
+        {
+          "sym": "g_{\\text{vol}},\\ g_{\\text{coût}}",
+          "desc": "Croissance des volumes et du coût unitaire"
+        }
+      ],
+      "example": {
+        "given": "CA de 400 M€ et coût des ventes de 240 M€. L'an prochain : volumes +3 %, prix de vente +2 %, coût unitaire +6 %. Marge brute prévue ?",
+        "calcLatex": "400 \\times 1{,}03 \\times 1{,}02 = 420{,}2 \\qquad 240 \\times 1{,}03 \\times 1{,}06 = 262{,}0 \\qquad 1 - \\frac{262{,}0}{420{,}2} = 37{,}6\\%",
+        "result": "37,6 %, contre 40 % cette année."
+      },
+      "assumptions": [
+        "Coût des ventes entièrement variable."
+      ],
+      "pitfall": "La marge baisse dès que le coût unitaire monte plus vite que le prix, même si le bénéfice brut en euros progresse.",
+      "variants": [
+        {
+          "label": "Croissance du coût des ventes",
+          "latex": "g_{CDV} = (1 + g_{\\text{vol}})(1 + g_{\\text{coût}}) - 1"
+        },
+        {
+          "label": "Marge brute",
+          "latex": "m = 1 - \\frac{CDV}{\\text{CA}}"
+        },
+        {
+          "label": "Variation relative de la marge",
+          "latex": "\\frac{m_1 - m_0}{m_0}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsinput",
+      "group": "r38",
+      "name": "Sensibilité au prix d'une matière première (input cost)",
+      "tag": "Prévision",
+      "summary": "L'effet dépend du poids de la matière dans les coûts.",
+      "latex": "g_{CDV} = w \\times g_{\\text{matière}}",
+      "vars": [
+        {
+          "sym": "w",
+          "desc": "Part de la matière dans le coût des ventes"
+        },
+        {
+          "sym": "g_{\\text{matière}}",
+          "desc": "Variation de son prix"
+        }
+      ],
+      "example": {
+        "given": "Coût des ventes de 300 M€ pour 500 M€ de CA. L'acier en représente 30 % et son prix monte de 15 %. Hausse du coût des ventes et perte de marge brute ?",
+        "calcLatex": "30\\% \\times 15\\% = 4{,}5\\% \\qquad \\frac{300 \\times 4{,}5\\%}{500} = 2{,}7\\%",
+        "result": "Coût des ventes en hausse de 4,5 %, marge brute en baisse de 2,7 points."
+      },
+      "assumptions": [
+        "Prix de vente, volumes et autres coûts inchangés."
+      ],
+      "pitfall": "Ne confonds pas points et pourcentage : la marge passe de 40 % à 37,3 %, soit −2,7 points mais −6,75 %.",
+      "variants": [
+        {
+          "label": "Baisse de la marge brute, en points",
+          "latex": "\\frac{CDV \\times w \\times g_{\\text{matière}}}{\\text{CA}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscostmodel",
+      "group": "r38",
+      "name": "Coûts fixes et coûts variables (fixed and variable costs)",
+      "tag": "Prévision",
+      "summary": "Avec des coûts fixes, le résultat varie plus vite que les ventes.",
+      "latex": "\\text{Coûts} = CF + Q \\times v",
+      "vars": [
+        {
+          "sym": "CF",
+          "desc": "Coûts fixes"
+        },
+        {
+          "sym": "Q",
+          "desc": "Volume vendu"
+        },
+        {
+          "sym": "v",
+          "desc": "Coût variable unitaire"
+        },
+        {
+          "sym": "p",
+          "desc": "Prix net unitaire"
+        }
+      ],
+      "example": {
+        "given": "Prix de 20 €, coût variable de 12 €, coûts fixes de 300 000 €, 50 000 unités. Résultat, puis résultat avec 10 % de volume en plus ?",
+        "calcLatex": "50000 \\times (20 - 12) - 300000 = 100000 \\qquad 55000 \\times 8 - 300000 = 140000",
+        "result": "100 000 €, puis 140 000 € : +40 % de résultat pour +10 % de volume."
+      },
+      "assumptions": [
+        "Coûts fixes inchangés dans la zone de volume étudiée."
+      ],
+      "pitfall": "À la baisse, l'effet joue autant : −10 % de volume coûterait 40 % du résultat.",
+      "variants": [
+        {
+          "label": "Chiffre d'affaires",
+          "latex": "\\text{CA} = Q \\times p"
+        },
+        {
+          "label": "Résultat",
+          "latex": "Q \\times (p - v) - CF"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsintf",
+      "group": "r38",
+      "name": "Prévision des charges financières (interest forecast)",
+      "tag": "Prévision",
+      "summary": "Un taux appliqué à la dette, moins ce que rapporte la trésorerie.",
+      "latex": "\\text{Intérêts}_t = \\text{dette brute}_{t-1} \\times (\\text{référence} + \\text{marge})",
+      "vars": [
+        {
+          "sym": "\\text{référence}",
+          "desc": "Taux de marché de référence (MRR)"
+        },
+        {
+          "sym": "\\text{marge}",
+          "desc": "Marge de crédit de l'emprunteur"
+        },
+        {
+          "sym": "\\text{dette brute}",
+          "desc": "Dettes financières à court et à long terme, intérêts courus compris"
+        }
+      ],
+      "example": {
+        "given": "Dette d'ouverture de 400 M€ au taux de référence de 2,8 % plus 1,7 %. Trésorerie de 60 M€ placée à 2 %. Coût financier net ?",
+        "calcLatex": "400 \\times 4{,}5\\% = 18 \\qquad 60 \\times 2\\% = 1{,}2 \\qquad 18 - 1{,}2 = 16{,}8",
+        "result": "16,8 M€."
+      },
+      "assumptions": [
+        "Calcul sur la dette d'ouverture : cela évite une boucle avec la trésorerie prévue."
+      ],
+      "pitfall": "Ne calcule pas l'intérêt sur la dette nette : l'entreprise paie en général plus sur sa dette qu'elle ne gagne sur sa trésorerie.",
+      "variants": [
+        {
+          "label": "Taux d'emprunt déduit des comptes",
+          "latex": "\\frac{\\text{charge d'intérêts}}{\\text{dette brute moyenne}}"
+        },
+        {
+          "label": "Produits financiers",
+          "latex": "\\text{trésorerie et placements} \\times \\text{rendement}"
+        },
+        {
+          "label": "Coût financier net",
+          "latex": "\\text{intérêts versés} - \\text{intérêts reçus}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fscapex",
+      "group": "r38",
+      "name": "Prévision des investissements et des amortissements (capex, D&A)",
+      "tag": "Prévision",
+      "summary": "Les investissements suivent les ventes, les amortissements suivent les immobilisations.",
+      "latex": "\\text{Capex}_t = \\text{CA}_t \\times \\text{ratio}_{\\text{capex}}",
+      "vars": [
+        {
+          "sym": "\\text{IMMO}_{t-1}",
+          "desc": "Immobilisations nettes à la fin de l'année précédente"
+        },
+        {
+          "sym": "D\\&A",
+          "desc": "Amortissements et dépréciations"
+        }
+      ],
+      "example": {
+        "given": "CA prévu de 650 M€, capex à 6 % du CA. Immobilisations d'ouverture de 375 M€, amorties à 8 %. EBIT de 70 M€. Capex, D&A, leur ratio et EBITDA ?",
+        "calcLatex": "650 \\times 6\\% = 39 \\qquad 375 \\times 8\\% = 30 \\qquad \\frac{39}{30} = 1{,}3 \\qquad 70 + 30 = 100",
+        "result": "Capex de 39 M€, D&A de 30 M€, ratio de 1,3, EBITDA de 100 M€."
+      },
+      "pitfall": "Un ratio durablement inférieur à 1 indique que l'entreprise ne remplace pas ses équipements : la croissance prévue est alors douteuse.",
+      "variants": [
+        {
+          "label": "Amortissements",
+          "latex": "D\\&A_t = \\text{IMMO}_{t-1} \\times \\text{ratio}_{D\\&A}"
+        },
+        {
+          "label": "Capex sur amortissements",
+          "latex": "\\frac{\\text{Capex}}{D\\&A}"
+        },
+        {
+          "label": "EBITDA",
+          "latex": "EBIT + D\\&A"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsnwcf",
+      "group": "r38",
+      "name": "Prévision du besoin en fonds de roulement (working capital forecast)",
+      "tag": "Prévision",
+      "summary": "Les délais en jours donnent les postes du bilan, puis l'effet sur la trésorerie.",
+      "latex": "BFR = \\text{stocks} + \\text{créances} - \\text{fournisseurs}",
+      "vars": [
+        {
+          "sym": "CDV",
+          "desc": "Coût des ventes prévu"
+        },
+        {
+          "sym": "DOH,\\ DSO,\\ DPO",
+          "desc": "Jours de stock, délai client, délai fournisseur"
+        }
+      ],
+      "example": {
+        "given": "CA prévu de 730 M€, coût des ventes de 438. DOH de 50, DSO de 40, DPO de 45 jours, base 365. Le BFR était de 78 M€. BFR prévu et effet sur la trésorerie ?",
+        "calcLatex": "50 \\times \\frac{438}{365} = 60 \\qquad 40 \\times \\frac{730}{365} = 80 \\qquad 45 \\times \\frac{438}{365} = 54 \\qquad 60 + 80 - 54 = 86 \\qquad 78 - 86 = -8",
+        "result": "BFR de 86 M€ ; il consomme 8 M€ de trésorerie."
+      },
+      "pitfall": "Les stocks et les fournisseurs se calculent sur le coût des ventes, les créances sur le chiffre d'affaires.",
+      "variants": [
+        {
+          "label": "Stocks",
+          "latex": "DOH \\times \\frac{CDV}{365}"
+        },
+        {
+          "label": "Créances",
+          "latex": "DSO \\times \\frac{\\text{CA}}{365}"
+        },
+        {
+          "label": "Fournisseurs",
+          "latex": "DPO \\times \\frac{CDV}{365}"
+        },
+        {
+          "label": "Effet sur le CFO",
+          "latex": "BFR_{t-1} - BFR_t"
+        },
+        {
+          "label": "Poids du BFR",
+          "latex": "\\frac{BFR}{\\text{CA}}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsequityf",
+      "group": "r38",
+      "name": "Prévision des capitaux propres (equity forecast)",
+      "tag": "Prévision",
+      "summary": "Le résultat prévu passe au bilan, une fois les actionnaires servis.",
+      "latex": "CP_t = CP_{t-1} + RN_t + SBC_t - \\text{Div}_t - \\text{Rachats}_t",
+      "vars": [
+        {
+          "sym": "CP",
+          "desc": "Capitaux propres ordinaires"
+        },
+        {
+          "sym": "RN",
+          "desc": "Résultat net prévu"
+        },
+        {
+          "sym": "SBC",
+          "desc": "Rémunération en actions (share-based compensation)"
+        }
+      ],
+      "example": {
+        "given": "Capitaux propres de 510 M€, résultat prévu de 68, rémunération en actions de 7, distribution de 40 % du résultat, rachats de 20. Capitaux propres prévus ?",
+        "calcLatex": "\\text{Div} = 68 \\times 40\\% = 27{,}2 \\qquad 510 + 68 + 7 - 27{,}2 - 20 = 537{,}8",
+        "result": "537,8 M€."
+      },
+      "assumptions": [
+        "Autres éléments du résultat global supposés nuls."
+      ],
+      "pitfall": "La rémunération en actions est une charge, mais elle revient en capitaux propres : sans cette ligne, le bilan prévu ne s'équilibre pas.",
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fssharef",
+      "group": "r38",
+      "name": "Prévision du nombre d'actions (shares outstanding forecast)",
+      "tag": "Prévision",
+      "summary": "Il faut le nombre d'actions prévu pour passer du résultat au BPA.",
+      "latex": "N_1 = N_0 - \\text{rachats} + \\text{émissions}",
+      "vars": [
+        {
+          "sym": "N_0,\\ N_1",
+          "desc": "Actions en circulation au début et à la fin"
+        },
+        {
+          "sym": "\\text{actions dilutives nettes}",
+          "desc": "Options et convertibles, après rachats théoriques"
+        }
+      ],
+      "example": {
+        "given": "82 millions d'actions. Rachats prévus de 180 M€ au cours moyen de 45 €, émission de 1 million, 1,5 million d'actions dilutives nettes. Opérations réparties régulièrement dans l'année. Actions de clôture et moyenne diluée ?",
+        "calcLatex": "\\frac{180}{45} = 4 \\qquad 82 - 4 + 1 = 79 \\qquad \\frac{82 + 79}{2} + 1{,}5 = 82",
+        "result": "79 millions à la clôture, 82 millions en moyenne diluée."
+      },
+      "pitfall": "Convertis les rachats en nombre d'actions avec le cours prévu, pas avec le cours d'aujourd'hui.",
+      "variants": [
+        {
+          "label": "Moyenne diluée",
+          "latex": "N_{\\text{moyen}} + \\text{actions dilutives nettes}"
+        }
+      ],
+      "qcmIds": []
+    },
+    {
+      "id": "cfa-fm-fsnorm",
+      "group": "r38",
+      "name": "Écart à la tendance et durée de détention (normalized trend, holding period)",
+      "tag": "Prévision",
+      "summary": "Deux repères pour choisir l'horizon et l'année de départ d'une prévision.",
+      "latex": "\\text{Écart} = \\frac{\\text{CA réel}}{\\text{CA normal}} - 1",
+      "vars": [
+        {
+          "sym": "\\text{CA normal}",
+          "desc": "Chiffre d'affaires de milieu de cycle"
+        },
+        {
+          "sym": "\\text{rotation annuelle}",
+          "desc": "Part du portefeuille renouvelée chaque année"
+        }
+      ],
+      "example": {
+        "given": "Un cimentier vend pour 552 M€, contre 480 M€ en milieu de cycle. Le fonds qui l'étudie renouvelle 25 % de son portefeuille par an. Écart à la tendance et durée moyenne de détention ?",
+        "calcLatex": "\\frac{552}{480} - 1 = 15\\% \\qquad \\frac{1}{25\\%} = 4",
+        "result": "15 % au-dessus de la tendance ; 4 ans de détention en moyenne."
+      },
+      "pitfall": "Prolonger une année de haut de cycle surévalue toute la prévision : repars du niveau normal.",
+      "variants": [
+        {
+          "label": "Durée moyenne de détention, en années",
+          "latex": "\\frac{1}{\\text{rotation annuelle}}"
+        }
+      ],
+      "qcmIds": []
     }
   ],
   "qcmCount": 1071,

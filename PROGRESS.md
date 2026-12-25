@@ -71,7 +71,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | T2 Quantitative Methods | **refait** (PR #20) : 113 fiches (70 nouvelles ; les 43 d'origine gardent leur identifiant) sur les 11 chapitres |
 | T7 Fixed Income | **refait**, branche `claude/project-thread-dedihu-t7` (part de celle de T2) : 66 fiches (62 nouvelles) sur 18 chapitres ; R55 n'a pas de formule |
 | T3 Economics | **refait**, branche `claude/project-thread-dedihu-t3` (part de celle de T7) : 39 fiches (36 nouvelles) sur 7 chapitres, reliées aux synthèses ; R16 n'a pas de formule |
-| T4 à T6, T8 à T10 | à faire |
+| T4 Financial Statement Analysis | **refait**, branche `claude/project-thread-dedihu-t4` (part de celle de T3) : 89 fiches (85 nouvelles) sur les 12 chapitres, R27 à R38 |
+| T5, T6, T8 à T10 | à faire |
 
 - **verificateur-quant** (énoncés sans réponses) : 113 exemples recalculés, aucun écart avec le corrigé, aucune erreur trouvée dans les formules. 7 énoncés jugés incomplets et une vingtaine de remarques mineures, corrigés ; ces retouches de texte n'ont pas été revérifiées.
 - **controleur-originalite** (feuille contre le formulaire fourni, pas contre le livre, absent) : rien de grave ni de moyen ; 5 définitions trop proches, réécrites.
@@ -79,6 +80,8 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 - **T7, controleur-originalite** (contre le formulaire fourni) : rien de grave ; 5 notes trop proches et 2 coïncidences de chiffres, réécrites.
 - **T3, verificateur-cfa** : 39 exemples recalculés sans les réponses, aucun écart, aucune formule fausse. 3 remarques moyennes et une dizaine de mineures, corrigées ; les 27 fiches modifiées ont été recalculées une seconde fois, sans écart.
 - **T3, originalité** (contre le formulaire fourni) : aucun cas grave ; 8 rapprochements moyens réécrits, dont 3 exemples aux chiffres changés et une notation propre au commerce international.
+- **T4, verificateur-cfa** : 89 exemples recalculés sans les réponses. Une erreur de calcul trouvée et corrigée (`fsdepdb`, dernière dotation du dégressif) et un énoncé trompeur (`fssbc`). 5 remarques moyennes et une vingtaine de mineures, corrigées ; les 37 fiches modifiées ont été recalculées, sans écart.
+- **T4, originalité** (contre le formulaire fourni) : aucun cas grave ; 4 rapprochements moyens et 6 mineurs, réécrits.
 - **Technique** : `formulaChapters` donne les chapitres d'un topic qui n'a pas encore ses synthèses.
 - **Écartés** : exemples chiffrés du formulaire et fonctions de tableur.
 
