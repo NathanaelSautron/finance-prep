@@ -16,8 +16,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 
 | Topic | État |
 |---|---|
-| T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 43 formules, 9 figures |
-| T3 Economics | **synthèses refaites**, branche `claude/project-thread-kr1m3r` : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 113 formules, 9 figures |
+| T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T1, T4 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
@@ -37,8 +37,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | Topic | Poids | Synthèses | Flashcards | Calculs | Formules | QCM | Suspects |
 |---|---|---|---|---|---|---|---|
 | T1 Ethical and Professional Standards | 10–15 % | 3 | 8 | 0 | 0 | 907 | 0 |
-| T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 43 | 998 | 217 |
-| T3 Economics | 6–9 % | 15 | 6 | 2 | 3 | 727 | 37 |
+| T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 113 | 998 | 217 |
+| T3 Economics | 6–9 % | 8 | 6 | 2 | 3 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 28 | 8 | 3 | 4 | 1071 | 31 |
 | T5 Corporate Finance | 6–9 % | 12 | 6 | 2 | 3 | 636 | 30 |
 | T6 Equities | 11–14 % | 20 | 8 | 3 | 4 | 1087 | 122 |
@@ -63,12 +63,12 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 
 Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formulaire (hors dépôt), en fiches regroupées (une notion et ses variantes sur la même fiche), avec explications et exemples originaux.
 
-- **Page** (branche `claude/project-thread-dedihu`) : `shared/js/formula-sheet.js` et `shared/css/formulas.css`, chargés par `cfa/` seulement ; AMF et Quant gardent `formula-engine.js`. Menus topic et chapitre, recherche, détail repliable, impression compacte en deux colonnes. Champ optionnel `variants` (`label`, `latex`) sur une formule.
+- **Page** (PR #20) : `shared/js/formula-sheet.js` et `shared/css/formulas.css`, chargés par `cfa/` seulement ; AMF et Quant gardent `formula-engine.js`. Menus topic et chapitre, recherche, détail repliable, impression compacte en deux colonnes. Champ optionnel `variants` (`label`, `latex`) sur une formule.
 - **Contrôle** : `npm run check` compile les variantes, refuse le LaTeX dans les champs en texte brut et teste menus, recherche et détail à 1280 et 390 px.
 
 | Topic | État des formules |
 |---|---|
-| T2 Quantitative Methods | **refait**, branche `claude/project-thread-dedihu-t2` (part de la branche de la page) : 113 fiches (70 nouvelles ; les 43 d'origine gardent leur identifiant) sur les 11 chapitres |
+| T2 Quantitative Methods | **refait** (PR #20) : 113 fiches (70 nouvelles ; les 43 d'origine gardent leur identifiant) sur les 11 chapitres |
 | T7 Fixed Income | **refait**, branche `claude/project-thread-dedihu-t7` (part de celle de T2) : 66 fiches (62 nouvelles) sur 18 chapitres ; R55 n'a pas de formule |
 | T3 Economics | **refait**, branche `claude/project-thread-dedihu-t3` (part de celle de T7) : 39 fiches (36 nouvelles) sur 7 chapitres, reliées aux synthèses ; R16 n'a pas de formule |
 | T4 à T6, T8 à T10 | à faire |
