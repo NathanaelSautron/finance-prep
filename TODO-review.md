@@ -225,3 +225,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Vocabulaire** : « conservatisme » et « ancrage » de l'analyste rapprochés dans R38.
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** (R28, R29, R31, R32, R35, R36) : non relues par un second vérificateur ; les réécritures du second passage n'ont pas été recomparées aux notes.
+
+## 8. CFA T6 Equity Investments, synthèses : doutes (25/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée. Résultat résiduel (R43), multiples justifiés et régression (R45), PVGO (R45) relèvent peut-être plutôt du niveau 2.
+- **Conventions à confirmer** : intérêts dans le FCFF selon IAS 7, avant IFRS 18 (R44) ; EV sans les minoritaires (R43) ; prime de risque pays multipliée par le bêta, avec un ratio de volatilités actions/obligations du même pays (R50) ; émission secondaire d'une société cotée rangée ou non dans le marché primaire (R41) ; taux de réinvestissement net des amortissements (R46).
+- **Dates de dividende** (R42) : l'écart entre détachement et enregistrement dépend du pays et du délai de règlement.
+- **Cité de mémoire** : seuil HHI de 1 800, révision annuelle des classifications GICS, ICB et TRBC, nom du propriétaire de TRBC (R47) ; détails des stratégies de Porter (R48).
+- **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement. Les réécritures du second passage n'ont pas été recomparées aux notes.
+- **Dernières retouches** (R43, R46 à R49) : non relues par un second vérificateur.
