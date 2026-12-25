@@ -159,6 +159,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée au formulaire seulement. La plupart des variantes, conditions et pièges ont été relus sans calcul.
 - **Retouches finales** de texte sur 9 fiches : non relues par le vérificateur.
 
+### 4.19 Formules CFA T6 (25/12/2026)
+- **Niveau** : plusieurs sujets du formulaire (résultat résiduel, multiples justifiés, PVGO, bêta sans dette, prime pays, jeunes entreprises) relevaient auparavant plutôt du niveau 2. Le formulaire les cite d'après le programme 2027 ; à confirmer sur la liste officielle.
+- **`cfa-fm-margin`** : fiche d'origine conservée. Elle mêle appel de marge et valeur d'entreprise, et sa formule d'EV omet les intérêts minoritaires ; `eqev` les mentionne.
+- **Livre non accessible** : originalité comparée au formulaire seulement. Une partie des variantes, conditions et pièges a été relue sans calcul.
+- **Retouches finales** de texte sur 3 fiches (`eqfcfe`, `eqpcf`, `eqimplg`) : non relues par le vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
