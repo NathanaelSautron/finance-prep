@@ -1,14 +1,14 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 25 décembre 2026, refonte CFA, topic T2 Quantitative Methods.
+Dernière mise à jour : 25 décembre 2026, réunion de CFA T2 et des modules quant M5 à M10.
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1 Boîte à outils mathématique et M2 Probabilités et statistiques publiés et fusionnés dans `main` (PR #5 et #6). M4 Séries temporelles rédigé, vérifié et publié sur la branche `quant-m04-series`.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 rédigés et vérifiés ; leurs PR (#8 à #13) avaient été fusionnées entre branches, pas dans `main` : la branche `quant-m05-m10-main` les y amène ensemble.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
-- **Prochaine étape** : M5 Portefeuille et évaluation des actifs (après relecture et fusion de la PR de M4).
+- **Prochaine étape** : M11 Stratégies quantitatives (après fusion de `quant-m05-m10-main`).
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 
@@ -35,7 +35,13 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | M2 | Probabilités et statistiques | Socle | **publié** : vérifié 32/32, corrections revérifiées, originalité contrôlée (voir ci-dessous) |
 | M3 | Économétrie | Intermédiaire | **pilote** : vérifié, relu avec Hansen, originalité contrôlée (voir ci-dessous) |
 | M4 | Séries temporelles | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M5 à M13 | voir `quant/data/programme.json` | | à venir |
+| M5 | Portefeuille et évaluation des actifs | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M6 | Taux et obligations | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M7 | Dérivés | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M8 | Méthodes numériques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M9 | Gestion des risques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M10 | Modélisation financière | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M11 à M13 | voir `quant/data/programme.json` | | à venir |
 
 ## Livres reçus (20/12/2026)
 
@@ -156,6 +162,99 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M4, curseurs des deux labos (`ar1-acf`, `garch-vol`) poussés aux bornes, bascule ACF testée, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (4 modules, 300 identifiants, 1 668 expressions KaTeX, 12/12 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M5
+
+- **Contenu** : 8 étapes (Markowitz et frontière efficiente, MEDAF et SML, APT, Fama-French et facteurs, erreur d'estimation / rétrécissement / parité de risque ERC, Black-Litterman, mesure de performance et loi fondamentale, attribution de Brinson et coûts de transaction), 2 labos SVG nouveaux (`markowitz-frontier`, `bl-views`), 3 exercices Python (NumPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Markowitz, Sharpe, Fama-French, Black-Litterman, Grinold-Kahn, Ledoit-Wolf) sont listées comme citées de mémoire dans `TODO-review.md` 4.8, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 29`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des chiffres des 6 calculs, 15 exemples de formules, 8 exemples du cours et 3 sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Partie 2 sur `partie2.md`) : 1 erreur grave (contradiction interne), 1 remarque moyenne et 4 mineures toutes corrigées :
+  - `s6-black-litterman` (grave) : supprimé « (ou corrélés) » sur l'ajustement des poids non contraints (seuls les actifs impliqués dans une vue changent de poids ; les actifs corrélés voient uniquement leur $\mu_{\text{BL}}$ ajusté) et précisé la convention analytique $w_{\text{BL}} = (\delta\Sigma)^{-1}\mu_{\text{BL}}$ avant prise en compte de la covariance d'estimation $M$ ;
+  - `s1-markowitz` (moyenne) : supprimé « ou un portefeuille risqué dominant $r_f$ » dans la preuve, la positivité stricte du dénominateur de $w_{\text{tan}}$ étant exactement équivalente à $\mu_{\text{GMV}} > r_f$ ;
+  - labo `markowitz-frontier` : précisé « Sans vente à découvert (poids positifs) » pour la monotonie de la courbure et du ratio de Sharpe en fonction de $\rho$ ;
+  - `s3-apt` : ajouté « approximativement (à la limite $N \to \infty$) » en conclusion de la preuve ;
+  - `s4-fama-french` : précisé « sur une constante et $\hat\beta_i$ » dans l'étape 2 de Fama-MacBeth ;
+  - `py2-fama-french-alpha` : ajouté le calcul et l'affichage des statistiques $t$ ($1{,}27$ et $-0{,}71$) dans la solution Python pour correspondre au commentaire.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M5, curseurs des deux labos (`markowitz-frontier`, `bl-views`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (5 modules, 375 identifiants, 2 124 expressions KaTeX, 15/15 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du module M6
+
+- **Contenu** : 8 étapes (prix/rendement et conventions, courbe zéro-coupon / bootstrapping / forward, duration / DV01 / convexité, immunisation de Redington / KRD, swaps de taux et FRA, modèles de taux court Vasicek et CIR, risque de crédit / intensité / Merton, CDS et prime de risque), 2 labos SVG nouveaux (`yield-curve`, `vasicek-curve`), 3 exercices Python (NumPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Tuckman-Serrat, Hull, Brigo-Mercurio, Vasicek/CIR, Merton, Fabozzi) sont listées comme citées de mémoire dans `TODO-review.md` 4.9, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 37`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des chiffres des 6 calculs, 15 exemples de formules, 8 exemples du cours et 3 sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Partie 2 sur `partie2.md`) : aucune erreur grave ; 2 remarques moyennes et 5 mineures toutes appliquées :
+  - `s2-courbe-taux` et `quant-fm-forward` (moyenne) : notation $z_c(T)$ explicite pour la formule en temps continu $f(0, T) = z_c(T) + T z_c'(T)$ ;
+  - `s5-swaps-fra` et `quant-fm-fra` (moyenne) : précision du taux forward linéaire $f_{\text{simple}}(t_1, t_2) = (P(0,t_1)/P(0,t_2) - 1)/\delta$ dans le FRA ;
+  - `s1-prix-rendement` : précision « à une date de détachement de coupon » et $C_{\text{pér}}$ pour le coupon de la période ;
+  - `s4-immunisation-courbe` : précision « durations modifiées » dans la preuve et condition de courbe plate / fréquence identique pour l'équivalence avec Macaulay ;
+  - `s7-risque-credit` et `quant-fm-merton` : ajout des expressions explicites de $d_1$ et $d_2$ ;
+  - `s8-cds-titrisation` : distinction entre annuité risquée $A_{\text{risq}}$ et $\text{RPV01} = 10^{-4} A_{\text{risq}}$ ;
+  - entretien Q2 : précision sur $L_i$ (taux forward Euribor) et échéanciers alignés dans la formule multicourbe.
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M6, curseurs des deux labos (`yield-curve`, `vasicek-curve`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (6 modules, 450 identifiants, 2 575 expressions KaTeX, 18/18 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du module M7
+
+- **Contenu** : 8 étapes (non-arbitrage / forwards / parité call-put, arbre binomial et réplication, probabilité risque-neutre et théorèmes fondamentaux, mouvement brownien et lemme d'Itô, EDP et formule de Black-Scholes-Merton, grecques / delta-hedging / arbitrage gamma-thêta, volatilité implicite / smile / skew, options exotiques), 2 labos SVG nouveaux (`bs-payoff-price`, `bs-gamma`), 3 exercices Python (NumPy, SciPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Hull, Shreve, Björk, Black-Scholes-Merton, Gatheral, Haug) sont listées comme citées de mémoire dans `TODO-review.md` 4.10, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 43`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des chiffres des 6 calculs, 15 exemples de formules, 8 exemples du cours et 3 sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Partie 2 sur `partie2.md`) : 1 erreur grave (substitution algébrique dans la preuve `s6`), 3 remarques moyennes et 3 mineures toutes corrigées :
+  - `s6-grecques-couverture` (grave + moyenne) : corrigé la substitution dans la preuve ($d\Pi \approx \Theta_\Pi dt + \frac{1}{2}\Gamma(\Delta S)^2$ avant retrait de $r\Pi dt$), précisé que la formule de P&L inclut le financement du portefeuille autofinancé et explicité l'écart ($+0{,}0121$ € hors intérêts vs $+0{,}0226$ € autofinancé) dans l'exemple ;
+  - `s8-options-exotiques`, `quant-fm-digitale-asiatique`, `quant-m07-fc16` (moyenne) : harmonisé le facteur $M$ dans l'ajustement de skew ($-M\mathcal V \partial\sigma_{\text{imp}}/\partial K$) ;
+  - entretien Q3 (moyenne) : précisé la comparaison à la formule Black-Scholes à volatilité plate $\sigma_{\text{imp}}(K)$ (sans skew) ;
+  - `s8` (« sans rebate » au lieu de « sans rebond »), `s5` (portefeuille autofinancé / $\Delta_t$ figé), `s3` (martingale locale équivalente), `s6` ($q=0, r \ge 0$ pour le signe de $\Theta_C$).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M7, curseurs des deux labos (`bs-payoff-price`, `bs-gamma`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (7 modules, 525 identifiants, 2 979 expressions KaTeX, 21/21 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du module M8
+
+- **Contenu** : 8 étapes (Monte-Carlo et convergence $1/\sqrt N$, discrétisation d'EDS Euler-Maruyama et Milstein, réduction de variance antithétiques / variable de contrôle / importance sampling, Quasi-Monte-Carlo et grecques MC CRN / pathwise / LRM, Longstaff-Schwartz pour options américaines, différences finies explicite / implicite / Crank-Nicolson + Rannacher, méthodes de Fourier Carr-Madan / COS et recherche de racines, calibration pondérée par $1/\mathcal V^2$ et régularisation de Tikhonov), 2 labos SVG nouveaux (`mc-convergence`, `fd-stability`), 3 exercices Python (NumPy, SciPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (Glasserman, Tavella-Randall, Longstaff-Schwartz, Carr-Madan/COS, Kloeden-Platen, Cont-Tankov) sont listées comme citées de mémoire dans `TODO-review.md` 4.11, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 53`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des calculs, formules et sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Parties 1 & 2 sur `feuille.md` et `partie2.md`) : aucune erreur grave ; 2 remarques moyennes et 7 mineures/cosmétiques toutes corrigées :
+  - `s3-reduction-variance` (moyenne) : corrigé le seuil de corrélation ($R > 0{,}9995$, $R^2 > 0{,}999$ pour un gain de variance $> 1\,000\times$) ;
+  - `s8-calibration` (moyenne) : précisé que sans pondération $1/\mathcal V^2$, ce sont les options à fort Vega (ATM et maturités longues) qui écrasent les ailes (OTM/ITM), et mentionné le plafonnement pratique de $1/\mathcal V^2$ ;
+  - `s1` ($14{,}77 \to 970\,000$), `s4` (payoff lipschitzien pour pathwise), `s5` ($\max(h(S_0), \dots)$ sur grille uniforme, limite continue $6{,}09$ €), `py1` ($2N$ évaluations antithétiques, asymptotiquement sans biais), `py3` (limite $6{,}09$ € et remarque *in-sample*), `quant-fm-lsm` (borne $P$ vs strike $K$), `quant-fm-cn` (2 à 4 demi-pas Rannacher), `quant-m08-fc15` (vitesse superlinéaire de Brent).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M8, curseurs des deux labos (`mc-convergence`, `fd-stability`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (8 modules, 600 identifiants, 3 351 expressions KaTeX, 24/24 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du module M9
+
+- **Contenu** : 8 étapes (VaR et règle $\sqrt h$, Expected Shortfall et axiomes de cohérence d'Artzner, backtesting Kupiec et Christoffersen, VaR marginale / incrémentale / composante par Euler, théorie des valeurs extrêmes GEV et POT / GPD, copules / Sklar / dépendance de queue, stress tests / scénarios inversés / LVaR, risque de contrepartie CVA / netting / PFE), 2 labos SVG nouveaux (`var-es-tails`, `kupiec-backtest`), 3 exercices Python (NumPy, SciPy), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources et originalité** : les livres de `../finance-sources/` n'étaient pas accessibles dans cet environnement. Le module a été rédigé à partir de connaissances établies ; c'est indiqué dans `sourcesNote`, les 6 références de « Pour aller plus loin » (McNeil-Frey-Embrechts, Jorion, Artzner et al., Christoffersen/Kupiec, Gregory, Nelsen) sont listées comme citées de mémoire dans `TODO-review.md` 4.12, et le contrôle d'originalité par `controleur-originalite` n'a pas pu être effectué.
+- **verificateur-quant** (Partie 1, feuille sans réponses générée par `scripts/feuille-verif.mjs --seed 61`, options mélangées) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle), 100 % des calculs, formules et sorties Python confirmés par exécution.
+- **Relecture de rigueur** (`verificateur-quant`, Parties 1 & 2 sur `feuille.md` et `partie2.md`) : 1 erreur grave, 4 remarques moyennes et 3 mineures toutes corrigées :
+  - `lab-kupiec-backtest` (grave) : corrigé la zone de non-rejet à 95 % sur $T = 250$ de `0 à 6` vers `1 à 6` exceptions ($x = 0$ est aussi rejeté par le test bilatéral avec $LR_{\text{uc}} = 5{,}03 > 3{,}84$) ;
+  - `s3-backtesting` et `quant-fm-christoffersen` (moyenne) : corrigé l'énoncé combinatoire (« 4 consécutives, soit 3 transitions $1 \to 1$ » pour $n_{11} = 3$) ;
+  - `s2-expected-shortfall` (moyenne) : harmonisé le signe de l'invariance par translation en convention de perte ($\rho(L - c) = \rho(L) - c$ lors d'un ajout de cash $c > 0$) ;
+  - `s4-risque-marginal-composant` (moyenne + mineure) : remplacé $L_i$ par $l_i$ (perte par euro investi) dans la preuve de $\partial \text{ES}/\partial W_i$, et précisé « portefeuille total » + « gaussien centré » dans la question de contrôle ;
+  - `quant-m09-fc04` (moyenne) : corrigé $H_0 : \mathbb P(I_t = 1) = p$ (au lieu de $\hat p = p$) ;
+  - `quant-fm-coherence` (lois elliptiques pour $\alpha \ge 50\,\%$) et `s8` ($D(0, \tau) = e^{-\int_0^\tau r_s\,ds}$ dans la preuve CVA).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M9, curseurs des deux labos (`var-es-tails`, `kupiec-backtest`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (9 modules, 675 identifiants, 3 761 expressions KaTeX, 0 trace FRM/GARP, 27/27 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du module M10
+
+- **Contenu** : 8 étapes (architecture 3 états, FCFF/FCFE et BFR/CCC, WACC et Hamada, DCF et valeur terminale, multiples comparables, sensibilités et scénarios, LBO/MoIC/TRI et décomposition, bonnes pratiques de modélisation), 2 labos SVG nouveaux (`dcf-sensitivity`, `lbo-returns`), 3 exercices Python (modèle 3 états bouclé, DCF + WACC + grille 3×3, LBO + cash sweep + décomposition), 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Toutes les données sont fictives ou simulées.
+- **Sources** : `../finance-sources/` n'étant pas accessible dans l'environnement cloud, le module repose sur des connaissances établies ; c'est indiqué dans `sourcesNote`, les 5 références citées de mémoire (Rosenbaum-Pearl, Koller/McKinsey, Damodaran, Rees 2018, Benninga) figurent dans `TODO-review.md` 4.13, et le contrôle d'originalité contre les livres reste à faire si les PDF sont fournis ultérieurement.
+- **verificateur-quant** (feuille sans réponses, options mélangées, `--seed 67`) : **32/32** bonnes réponses (24 QCM, 8 questions de contrôle) ; tous les chiffres des exemples, calculs, formules et exercices Python confirmés par exécution indépendante.
+- **Corrections appliquées** (relecture de rigueur, Partie 2) :
+  - `s5-multiples-comparables` (erreur) : échappement `\text` cassé en tabulation dans `limits` corrigé en `$\text{EV}/(\text{EBITDA} - \text{CapEx})$` ;
+  - `labLboReturns` dans `shared/js/lab-engine.js` (erreur) : accumulation de la trésorerie excédentaire une fois la dette intégralement remboursée (`netDebt5 = debt - cash`), évitant une sous-estimation du TRI pouvant atteindre −3,3 pts aux bornes basses de levier, et alignement des valeurs par défaut sur l'exemple du cours (`8,5×`, `6 %`) ;
+  - `s7-lbo-rendements` (imprécision) : précision sur le cumul de trésorerie en cas de remboursement intégral de la dette avant $T$ ($E_T = \text{EV}_T - D_T + \text{Cash}_T$) ;
+  - `s1-trois-etats` (imprécision) : remplacement de « Actif net » par « Actif économique augmenté de la trésorerie » dans la preuve ;
+  - `s4-dcf-valeur-terminale`, `calc3`, `calc6` (imprécision) : mention explicite des calculs sans arrondi intermédiaire ($100 \times 1{,}06^5 \approx 133{,}82$ M€) et retrait d'une donnée superflue dans `calc5` ;
+  - `labDcfSensitivity` (défensif) : garde `wacc <= g` ajoutée ;
+  - retouches mineures : uniformisation `=SI(Circ=1; moy; ouv)` et `CFF = ΔDette + ΔCapital − Dividendes` dans les flashcards, précision « EBT imposable positif suffisant » sur le bouclier fiscal D&A (`q02` et entretien 1).
+- **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
+- **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M10, curseurs des deux labos (`dcf-sensitivity`, `lbo-returns`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
+- `npm run check` : vert (10 modules, 750 identifiants, 4 112 expressions KaTeX, 0 trace FRM/GARP, 30/30 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -176,6 +275,12 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **25/12/2026, phase 3 (M10)** : module M10 Modélisation financière rédigé sur `quant-m10-modelisation` ; deux labos (`dcf-sensitivity`, `lbo-returns`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (2 erreurs corrigées dont la conservation de la trésorerie excédentaire dans `labLboReturns` et un échappement `\text` en `s5`, 4 imprécisions et 4 remarques mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
+- **25/12/2026, phase 3 (M9)** : module M9 Gestion des risques rédigé sur `quant-m09-risques` ; deux labos (`var-es-tails`, `kupiec-backtest`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 erreur grave sur la zone de non-rejet Kupiec `1 à 6`, 4 remarques moyennes et 3 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
+- **25/12/2026, phase 3 (M8)** : module M8 Méthodes numériques rédigé sur `quant-m08-numerique` ; deux labos (`mc-convergence`, `fd-stability`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 7 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
+- **25/12/2026, phase 3 (M7)** : module M7 Dérivés rédigé sur `quant-m07-derives` ; deux labos (`bs-payoff-price`, `bs-gamma`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 erreur algébrique en preuve `s6`, 3 remarques moyennes et 3 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
+- **25/12/2026, phase 3 (M6)** : module M6 Taux et obligations rédigé sur `quant-m06-taux` ; deux labos (`yield-curve`, `vasicek-curve`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur grave, 2 remarques moyennes et 5 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
+- **24/12/2026, phase 3 (M5)** : module M5 Portefeuille et évaluation des actifs rédigé sur `quant-m05-portefeuille` ; deux labos (`markowitz-frontier`, `bl-views`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 contradiction interne, 1 remarque moyenne et 4 mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **23/12/2026, phase 3 (M4)** : module M4 Séries temporelles rédigé sur `quant-m04-series` ; deux labos (`ar1-acf`, `garch-vol`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (1 remarque moyenne, 5 mineures, 1 coquille corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **20/12/2026, phase 3 (fin de M2)** : corrections de rigueur et d'originalité (`s8`) appliquées sur M2, revérifiées indépendamment sans erreur grave ; deux corrections CSS mobile (`.fp-select`, `.qt-lab-grid`) ; statut passé à `publie` ; `npm run check` vert et PR #6 sortie du brouillon.
 - **20/12/2026, phase 3 (suite)** : module M2 rédigé ; labos `fat-tails` et `clt` ; trois exercices Python ; vérification 32/32 ; originalité contrôlée ; travail arrêté à la demande de l'utilisateur avant les corrections. Script `scripts/feuille-verif.mjs` ajouté ; `HANDOFF.md`, `AGENTS.md` et `.agent/` préparés pour la reprise par un autre agent.
