@@ -212,8 +212,7 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Corrections de rigueur** : appliquées après la relecture indépendante, sans second passage du vérificateur.
 
 ### 4.26 Module M0 Programmation (26/12/2026)
-- **CDN non testé** : webR 0.6.1 et `@yowasp/clang` 22.0.0-git20695-13 ont été exécutés dans Chromium depuis `node_modules`, pas depuis `cdn.jsdelivr.net` (bloqué ici). Le fichier principal de Clang pèse 74 Mo : jsDelivr peut refuser un fichier de cette taille. À tester en ligne : « Exécuter » sur les exercices R, C et C++.
-- **Pyodide** : les deux exercices Python ont tourné avec CPython 3.13, pas dans Pyodide.
+- **CDN testé le 26/12/2026** : les cinq exercices ont tourné dans Chromium avec les outils chargés depuis `cdn.jsdelivr.net` (Pyodide 314.0.8, webR 0.6.1, Clang), sortie identique à la sortie attendue ; KaTeX aussi. Reste à le constater sur le site publié.
 - **Téléphone réel** : non testé. La mise en page a été vérifiée à 390 px ; Clang demande environ 100 Mo de mémoire.
 - **Dernières corrections** : appliquées après la seconde relecture du vérificateur, sans troisième passage ; exercices, tests et fautes injectées ont été relancés par l'auteur.
 - **McKinney (2e éd., 2017)** : chapitres 2 à 4 lus pour le périmètre des étapes 1 à 3 ; exemples du livre listés et évités. Pas de comparaison phrase par phrase du texte final avec le livre.

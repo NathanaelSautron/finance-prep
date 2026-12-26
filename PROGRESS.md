@@ -214,7 +214,7 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | M9 | Gestion des risques | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M10 | Modélisation financière | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M11 | Stratégies quantitatives | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M0 | Programmation : Python, R, C et C++ | Socle | **publié** : vérifié 34/34, relecture de rigueur appliquée ; exécution depuis le CDN à tester en ligne |
+| M0 | Programmation : Python, R, C et C++ | Socle | **publié** : vérifié 34/34, relecture de rigueur appliquée ; exercices exécutés avec les outils du CDN |
 | M12 | Machine learning en finance | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M13 | Méthode de recherche | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 

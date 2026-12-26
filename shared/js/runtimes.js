@@ -167,6 +167,6 @@ const runClangLanguage = lang => async (code, tests, packages, onStatus) => {
 export const LANGUAGES = {
   python: { label: "Python", tool: "Pyodide", size: "une dizaine de Mo, plus les paquets", run: runPython },
   r: { label: "R", tool: "webR", size: "une vingtaine de Mo", run: runR },
-  c: { label: "C", tool: "Clang", size: "une trentaine de Mo, et environ 100 Mo en mémoire", run: runClangLanguage("c") },
-  cpp: { label: "C++", tool: "Clang", size: "une trentaine de Mo, et environ 100 Mo en mémoire", run: runClangLanguage("cpp") }
+  c: { label: "C", tool: "Clang", size: "une vingtaine de Mo, et environ 100 Mo en mémoire", run: runClangLanguage("c") },
+  cpp: { label: "C++", tool: "Clang", size: "une vingtaine de Mo, et environ 100 Mo en mémoire", run: runClangLanguage("cpp") }
 };
