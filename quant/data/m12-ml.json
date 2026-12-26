@@ -1,0 +1,1940 @@
+{
+  "id": "m12-ml",
+  "number": 12,
+  "shortCode": "M12",
+  "name": "Machine learning en finance",
+  "level": "Avancé",
+  "duration": "12–15 h",
+  "prerequisites": [
+    "m03-econometrie",
+    "m11-strategies"
+  ],
+  "tracks": [
+    "data-ml"
+  ],
+  "status": "publie",
+  "summary": "Régularisation, arbres, validation temporelle, fuite de données, interprétabilité.",
+  "objective": "Construire un modèle de prévision adapté à des données financières bruitées : régulariser, combiner des arbres, valider sans fuite de données, traduire une prévision en valeur économique et expliquer ce que le modèle utilise.",
+  "sourcesNote": "Module rédigé à partir de connaissances établies en apprentissage statistique et en finance empirique : aucun fichier de ../finance-sources/ n'était accessible dans cet environnement cloud. Les références citées de mémoire sont listées dans TODO-review.md (4.24). Toutes les données, séries et exemples sont fictifs ou simulés.",
+  "why": {
+    "question": "Pourquoi un modèle qui reconnaît un chat en photo échoue-t-il à prévoir des rendements ?",
+    "text": "Une photo de chat contient presque uniquement du signal, et les chats ne changent pas quand on les observe. Un rendement contient presque uniquement du bruit, l'historique est court, et le marché s'adapte dès qu'une régularité est connue. Les mêmes algorithmes demandent donc une autre discipline : **contraindre** le modèle, **valider** dans le sens du temps et **se méfier** des bons résultats. Cette discipline compte plus que la connaissance d'une bibliothèque Python."
+  },
+  "steps": [
+    {
+      "id": "s1-biais-variance",
+      "title": "Prévoir n'est pas expliquer : biais, variance et bruit",
+      "intuition": "En économétrie, tu cherches un coefficient juste. En apprentissage automatique (*machine learning*), tu cherches une **prévision** juste sur des données jamais vues. Un modèle très souple colle au passé, bruit compris. Un modèle trop rigide rate le signal. Sur les marchés, le bruit domine : un modèle volontairement un peu faux, mais stable, bat souvent un modèle juste en moyenne, mais instable.",
+      "statement": "On observe $y = f(x) + u$. Un algorithme entraîné sur un échantillon tiré au hasard donne la prévision $\\hat f(x_0)$. Pour une nouvelle observation au point $x_0$, l'erreur quadratique attendue se décompose exactement en trois termes : $$\\mathbb E\\big[(y_0 - \\hat f(x_0))^2\\big] = \\underbrace{\\big(\\mathbb E[\\hat f(x_0)] - f(x_0)\\big)^2}_{\\text{biais}^2} + \\underbrace{\\operatorname{Var}\\big(\\hat f(x_0)\\big)}_{\\text{variance}} + \\underbrace{\\sigma^2}_{\\text{bruit}}.$$ Quand la complexité augmente, le biais tend à baisser et la variance à monter. L'erreur d'apprentissage, elle, baisse mécaniquement quand on enrichit un modèle : prise seule, elle est trop optimiste et ne permet pas de choisir. Seul un échantillon indépendant de l'entraînement mesure l'erreur de test. On **estime** le modèle sur l'apprentissage, on le **choisit** sur la validation, on le **juge** une fois sur le test.",
+      "proof": "Pose $m = \\mathbb E[\\hat f(x_0)]$. On écrit $y_0 - \\hat f(x_0) = u_0 + (f(x_0) - m) + (m - \\hat f(x_0))$. Le terme du milieu est une constante. Les deux autres sont centrés, et $u_0$ est indépendant de $\\hat f(x_0)$. Les trois doubles produits ont donc une espérance nulle, et il reste $\\sigma^2 + (f(x_0) - m)^2 + \\operatorname{Var}(\\hat f(x_0))$.",
+      "assumptions": [
+        "Le bruit u₀ de la nouvelle observation a une espérance nulle, une variance σ² finie, et il est indépendant de l'échantillon d'apprentissage.",
+        "La nouvelle observation suit la même loi que l'échantillon d'apprentissage (stationnarité).",
+        "L'espérance est prise sur l'échantillon d'apprentissage et sur le bruit, à x₀ fixé."
+      ],
+      "limits": "La décomposition additive vaut pour la perte quadratique, pas telle quelle pour un taux d'erreur de classement. La courbe en U est une régularité fréquente, pas un théorème : certains modèles très surparamétrés s'améliorent de nouveau au-delà du point d'interpolation (*double descent*). Surtout, si le marché change de régime, l'erreur de test passée ne garantit plus rien.",
+      "example": "Exemple fictif, rendements mensuels en %. Au point étudié, la vraie espérance vaut $f(x_0) = 1{,}0$ et le bruit a un écart-type $\\sigma = 4$. Le modèle souple A a une prévision moyenne de $1{,}0$ et un écart-type de $1{,}5$ d'un échantillon à l'autre : erreur attendue $0 + 1{,}5^2 + 16 = 18{,}25$. Le modèle rétréci B prévoit $0{,}6$ en moyenne, avec un écart-type de $0{,}5$ : $0{,}4^2 + 0{,}5^2 + 16 = 16{,}41$. Prévoir toujours $0$ donne $1^2 + 16 = 17$. **Le modèle sans biais A fait pire que de ne rien prévoir ; le modèle biaisé B fait mieux.**",
+      "check": {
+        "q": "En remplaçant un modèle par un autre plus souple, l'erreur d'apprentissage passe de 15,8 à 12,1 et l'erreur de test de 16,4 à 18,3. Quelle est l'interprétation la plus probable ?",
+        "o": [
+          "Le modèle souple est meilleur, car il explique mieux les données.",
+          "Le modèle souple a appris du bruit : le gain de biais éventuel ne compense pas la hausse de variance.",
+          "Le bruit irréductible σ² a augmenté.",
+          "Il faut réentraîner le modèle souple sur l'échantillon de test."
+        ],
+        "a": 1,
+        "e": "L'écart entre apprentissage et test se creuse : c'est la signature du surapprentissage (*overfitting*). La prévision, seul critère ici, s'est dégradée.",
+        "oe": [
+          "L'erreur d'apprentissage baisse presque toujours avec la souplesse : elle ne mesure pas la qualité de la prévision.",
+          "",
+          "σ² dépend du phénomène, pas du modèle choisi.",
+          "Le test ne serait plus indépendant : il ne pourrait plus juger le modèle."
+        ]
+      }
+    },
+    {
+      "id": "s2-regularisation",
+      "title": "Régulariser : ridge, lasso et elastic net",
+      "intuition": "Les moindres carrés ordinaires (MCO) prennent chaque corrélation du passé au sérieux. La régularisation impose un budget : un coefficient grand coûte cher. Il doit donc apporter assez de précision pour mériter sa place. La pénalité *ridge* rapproche tous les coefficients de zéro. La pénalité *lasso* en met certains exactement à zéro.",
+      "statement": "Variables centrées et réduites, cible centrée, constante non pénalisée. L'estimateur ridge minimise $\\lVert y - X\\beta\\rVert^2 + \\lambda\\lVert\\beta\\rVert_2^2$ et a une forme explicite : $$\\hat\\beta^{\\text{ridge}} = (X^\\top X + \\lambda I)^{-1}X^\\top y.$$ Le lasso minimise $\\tfrac12\\lVert y - X\\beta\\rVert^2 + \\lambda\\lVert\\beta\\rVert_1$. Il n'a pas de forme explicite en général, mais si $X^\\top X = I$ : $$\\hat\\beta_j^{\\text{lasso}} = \\operatorname{sign}(\\hat\\beta_j)\\,\\max\\big(|\\hat\\beta_j| - \\lambda,\\,0\\big), \\qquad \\hat\\beta_j^{\\text{ridge}} = \\frac{\\hat\\beta_j}{1 + \\lambda}.$$ Attention : $X^\\top X = I$ demande des colonnes de norme 1. Avec des variables réduites et non corrélées, $X^\\top X = nI$ : ridge multiplie alors par $n/(n + \\lambda)$ et le seuil du lasso devient $\\lambda/n$. Les **degrés de liberté effectifs** de ridge mesurent sa souplesse : $\\text{df}(\\lambda) = \\sum_j d_j^2/(d_j^2 + \\lambda)$, où les $d_j$ sont les valeurs singulières de $X$. L'*elastic net* combine les deux pénalités : il sélectionne, en tendant à garder ensemble des variables très corrélées.",
+      "proof": "**Ridge.** Le gradient $-2X^\\top(y - X\\beta) + 2\\lambda\\beta$ s'annule pour $(X^\\top X + \\lambda I)\\beta = X^\\top y$. Cette matrice est définie positive dès que $\\lambda > 0$, même si $k > n$ : la solution existe et elle est unique. **Lasso orthonormé.** Le problème se sépare en $\\min_b \\tfrac12(b - \\hat\\beta_j)^2 + \\lambda|b|$. Si $b > 0$, l'optimum est $b = \\hat\\beta_j - \\lambda$, valable seulement si $\\hat\\beta_j > \\lambda$. Le cas $b < 0$ est symétrique. Si $|\\hat\\beta_j| \\le \\lambda$, la solution est $b = 0$. **Lecture bayésienne.** Avec un bruit gaussien indépendant de variance $\\sigma^2$ connue, des $\\beta_j$ indépendants de loi a priori $\\mathcal N(0, \\tau^2)$ et la convention de ridge ci-dessus (sans facteur $\\tfrac12$), l'espérance a posteriori de $\\beta$ est l'estimateur ridge avec $\\lambda = \\sigma^2/\\tau^2$ : plus le signal attendu est faible, plus il faut rétrécir.",
+      "assumptions": [
+        "Les variables sont centrées et réduites avec les statistiques de l'apprentissage : sinon, la pénalité dépend des unités.",
+        "λ > 0 est fixé avant l'estimation ; en pratique, il est choisi par validation temporelle (étape 3).",
+        "Le seuillage du lasso et la division par 1 + λ supposent des variables orthonormées ; la formule matricielle de ridge est générale.",
+        "Ridge et lasso suivent ici deux conventions différentes : leurs λ ne se comparent pas. Sans le facteur ½ devant la somme des carrés, le seuil du lasso devient λ/2."
+      ],
+      "limits": "Des coefficients rétrécis sont biaisés : les erreurs-types usuelles et les tests $t$ du module M3 ne s'appliquent plus tels quels. Quand deux signaux sont très corrélés, le lasso en garde souvent un seul, et le choix change d'un échantillon à l'autre : une variable écartée n'est pas une variable inutile. Enfin, un modèle linéaire pénalisé ne découvre pas seul une interaction ou un seuil, sauf si tu les ajoutes comme variables.",
+      "example": "Exemple fictif avec des variables orthonormées ($X^\\top X = I$). Les MCO donnent $\\hat\\beta = (0{,}50\\,;\\,-0{,}20\\,;\\,0{,}06)$. Ridge avec $\\lambda = 1$ divise tout par $1 + 1 = 2$ : $(0{,}25\\,;\\,-0{,}10\\,;\\,0{,}03)$. Lasso avec $\\lambda = 0{,}10$ retire $0{,}10$ à chaque valeur absolue et s'arrête à zéro : $(0{,}40\\,;\\,-0{,}10\\,;\\,0)$. Le troisième signal disparaît du modèle.",
+      "check": {
+        "q": "Avec des variables orthonormées et la convention ½‖y − Xβ‖² + λ‖β‖₁, les MCO donnent un coefficient de −0,30. Que devient-il avec un lasso de pénalité λ = 0,12 ?",
+        "o": [
+          "−0,42",
+          "−0,27",
+          "−0,18",
+          "0"
+        ],
+        "a": 2,
+        "e": "Le seuillage doux retire λ à la valeur absolue et garde le signe : −(0,30 − 0,12) = −0,18.",
+        "oe": [
+          "La pénalité rapproche de zéro, elle n'éloigne pas.",
+          "−0,30/1,12 ≈ −0,27 est la formule de ridge, pas celle du lasso.",
+          "",
+          "Le coefficient ne s'annule que si sa valeur absolue ne dépasse pas λ ; ici 0,30 > 0,12."
+        ]
+      }
+    },
+    {
+      "id": "s3-validation-temporelle",
+      "title": "Valider dans le temps : walk-forward, purge et embargo",
+      "intuition": "Mélanger les dates au hasard revient à réviser avec le corrigé de la veille et du lendemain. Si ton étiquette est le rendement des 20 prochains jours, celles de deux jours voisins partagent 19 rendements : elles se ressemblent presque parfaitement. Une validation honnête laisse donc un **vide** entre ce que le modèle a vu et ce qu'on lui demande.",
+      "statement": "L'étiquette de la date $t$ utilise les rendements de $t + 1$ à $t + h$. Soit un bloc de test $[a, b]$. **Purger** (*purging*) consiste à retirer de l'apprentissage toute date $t$ dont l'étiquette partage un rendement avec une étiquette du test, c'est-à-dire $a - h < t < a$ ou $b < t < b + h$ : $h - 1$ dates de chaque côté. L'**embargo** retire $e$ dates de plus, comptées après les dates purgées qui suivent le bloc, pour la dépendance qui subsiste. Pour un bloc intérieur : $$n_{\\text{app}} = T - \\frac{T}{K} - 2(h - 1) - e.$$ La validation glissante (*walk-forward*) est plus stricte : à chaque date de décision $a$, on n'entraîne que sur des étiquettes entièrement connues, soit $t + h \\le a$. La fenêtre peut s'étendre (*expanding*) ou glisser à longueur fixe (*rolling*).",
+      "proof": "Les étiquettes de $s$ et de $t$ utilisent les intervalles $[s + 1, s + h]$ et $[t + 1, t + h]$. Ils ont un rendement commun si et seulement si $|s - t| \\le h - 1$. Avant le bloc, la date de test la plus proche est $a$ : il faut retirer $t \\ge a - h + 1$, soit $h - 1$ dates. Après le bloc, c'est $b$ : il faut retirer $t \\le b + h - 1$, soit encore $h - 1$ dates.",
+      "assumptions": [
+        "Observations à pas régulier, étiquettes de même horizon h, blocs de test contigus de taille T/K entière.",
+        "Les données restantes de part et d'autre du bloc suffisent pour retirer h − 1 + e dates.",
+        "Les variables de la date t sont connues à la date t, publication comprise.",
+        "L'embargo e est un choix de prudence, pas une quantité dictée par la théorie. Repère utile : la longueur des fenêtres passées qui servent à calculer les variables."
+      ],
+      "limits": "La validation croisée purgée entraîne aussi sur des dates **postérieures** au test. Elle aide à comparer des modèles, mais elle ne simule pas une stratégie réelle : pour cela, utilise le *walk-forward*. Celui-ci ne donne qu'un seul chemin historique, donc une mesure bruitée. Et si tu essaies cent variantes sur le même *walk-forward*, tu surapprends aussi ce chemin : applique alors la correction du module M11 (*Deflated Sharpe Ratio*).",
+      "example": "Exemple fictif : $T = 1\\,000$ jours, $K = 5$ blocs de $200$ jours, étiquette à $h = 10$ jours, embargo $e = 10$ jours. Pour un bloc de test situé au milieu, la purge retire $h - 1 = 9$ dates de chaque côté, puis l'embargo retire $10$ dates après le bloc. Il reste $1\\,000 - 200 - 2 \\times 9 - 10 = 772$ dates d'apprentissage. Pour le premier bloc, il n'y a rien avant : $1\\,000 - 200 - 9 - 10 = 781$.",
+      "check": {
+        "q": "L'étiquette est le rendement des 5 jours suivants. Combien de dates faut-il purger juste avant un bloc de test pour qu'aucune étiquette d'apprentissage ne partage un rendement avec une étiquette du test ?",
+        "o": [
+          "0",
+          "1",
+          "4",
+          "10"
+        ],
+        "a": 2,
+        "e": "Deux étiquettes à horizon h partagent un rendement si leurs dates sont distantes de h − 1 jours au plus : 5 − 1 = 4 dates.",
+        "oe": [
+          "Sans purge, l'étiquette de la veille partage 4 rendements sur 5 avec la première étiquette du test.",
+          "Une seule date retirée laisse encore 3 rendements en commun avec la date précédente.",
+          "",
+          "10 correspond à deux fois l'horizon : c'est plus que nécessaire de ce côté du bloc."
+        ]
+      }
+    },
+    {
+      "id": "s4-fuite-donnees",
+      "title": "Fuite de données : le modèle qui connaît la réponse",
+      "intuition": "Une fuite de données (*data leakage*) se produit quand une information indisponible au moment de la décision entre dans l'apprentissage. Le résultat est flatteur et faux. La fuite est rarement grossière : elle se cache dans une moyenne calculée sur toute la période, ou dans un tri de variables fait « pour gagner du temps » avant la validation.",
+      "statement": "Une prévision faite à la date $t$ est **valide** si toute la chaîne qui la produit (variables, centrage, sélection, pénalité, paramètres) ne dépend que de l'information disponible en $t$. En validation, la règle devient : **toute étape apprise sur des données se réestime à l'intérieur de chaque bloc d'apprentissage.** L'ampleur du danger se borne. Soit $p$ variables sans aucun lien avec la cible. Pour $n$ grand, chaque corrélation estimée vérifie $\\sqrt n\\,\\hat\\rho_j \\approx \\mathcal N(0, 1)$, et $$\\mathbb E\\Big[\\max_{j \\le p}|\\hat\\rho_j|\\Big] \\lesssim \\sqrt{\\frac{2\\ln(2p)}{n}}.$$ Avec $p = 1\\,000$ et $n = 250$, la borne vaut $0{,}247$ : une corrélation de $0{,}2$ trouvée après un tel tri n'a rien de remarquable.",
+      "proof": "Soit $Z_1, \\dots, Z_m$ des variables $\\mathcal N(0, 1)$, dépendantes ou non, et $M$ leur maximum. Pour $s > 0$, l'inégalité de Jensen donne $e^{s\\mathbb E[M]} \\le \\mathbb E[e^{sM}] \\le \\sum_i \\mathbb E[e^{sZ_i}] = m\\,e^{s^2/2}$, donc $\\mathbb E[M] \\le \\ln(m)/s + s/2$. Le meilleur choix, $s = \\sqrt{2\\ln m}$, donne $\\mathbb E[M] \\le \\sqrt{2\\ln m}$. Le maximum des $|Z_j|$ est celui des $m = 2p$ variables $\\pm Z_j$. On divise enfin par $\\sqrt n$. La borne est exacte pour des variables normales ; pour les corrélations estimées, elle est approchée, d'où le signe $\\lesssim$.",
+      "assumptions": [
+        "Observations indépendantes et variables sans lien avec la cible (hypothèse nulle).",
+        "Approximation normale de chaque corrélation estimée : résultat asymptotique en n, donc borne approchée.",
+        "Les p variables peuvent être corrélées entre elles : la borne reste valable, mais elle devient plus lâche."
+      ],
+      "limits": "Aucun test statistique ne prouve l'absence de fuite. Trois réflexes aident : se méfier d'un résultat trop beau, décaler les variables d'une période pour voir si la performance s'effondre anormalement, et relancer toute la chaîne sur des étiquettes permutées (par blocs si elles se chevauchent). Si elle trouve encore quelque chose, la procédure fuit. L'inverse ne prouve rien : permuter casse aussi le lien avec une variable qui contient le futur, et cette fuite passe inaperçue. Les biais de survie et de données révisées, vus dans le module M11, sont aussi des fuites : la validation croisée ne les corrige pas.",
+      "example": "Exemple simulé : $1\\,000$ variables de pur bruit et $250$ rendements de pur bruit. On garde les $10$ variables les plus corrélées aux rendements, puis on valide une régression en 5 blocs. Si le tri utilise toutes les dates, le coefficient d'information (IC, corrélation entre prévision et réalisation) moyen vaut $0{,}44$ sur $20$ simulations. Si le tri est refait dans chaque bloc d'apprentissage, il vaut $-0{,}02$, soit zéro au bruit près. Le deuxième exercice Python refait ce calcul.",
+      "check": {
+        "q": "Laquelle de ces pratiques provoque une fuite de données en validation temporelle ?",
+        "o": [
+          "Centrer et réduire chaque variable avec la moyenne et l'écart-type du seul bloc d'apprentissage.",
+          "Choisir les 20 meilleures variables sur tout l'historique, puis valider le modèle en walk-forward.",
+          "Dater un résultat comptable du jour de sa publication.",
+          "Choisir λ par une validation interne à chaque bloc d'apprentissage."
+        ],
+        "a": 1,
+        "e": "Le tri a déjà vu les rendements des périodes de test : les variables retenues sont en partie celles qui y ont eu de la chance.",
+        "oe": [
+          "C'est la bonne pratique : le bloc de test n'influence pas la transformation.",
+          "",
+          "C'est la bonne pratique : la date de publication, et non la fin du trimestre, fixe la disponibilité.",
+          "C'est une validation imbriquée (nested), donc une procédure propre."
+        ]
+      }
+    },
+    {
+      "id": "s5-arbres",
+      "title": "Arbres de décision : découper plutôt que tracer une droite",
+      "intuition": "Un arbre pose des questions simples : « le momentum dépasse-t-il 2 % ? », puis « la volatilité est-elle élevée ? ». Au bout de chaque chemin, il prévoit la moyenne des cas passés semblables. Il trouve seul des seuils et des interactions qu'une régression linéaire ne voit pas. Mais il apprend aussi très vite par cœur.",
+      "statement": "L'algorithme CART (*classification and regression trees*) choisit à chaque nœud la variable $j$ et le seuil $s$ qui réduisent le plus l'impureté. **En régression**, l'impureté est la somme des carrés autour de la moyenne, et le gain d'une coupure vaut exactement $$\\Delta = \\frac{n_G\\,n_D}{n_G + n_D}\\,(\\bar y_G - \\bar y_D)^2,$$ où $G$ et $D$ désignent les groupes de gauche et de droite. **En classification** à $C$ classes de proportions $\\hat p_c$, on utilise souvent l'indice de Gini $\\mathcal G = 1 - \\sum_{c=1}^{C} \\hat p_c^2$, soit $2\\hat p(1 - \\hat p)$ pour deux classes. Le gain est $\\mathcal G_{\\text{parent}} - \\frac{n_G}{n}\\mathcal G_G - \\frac{n_D}{n}\\mathcal G_D$. On limite la souplesse par la profondeur, un nombre minimal d'observations par feuille ou un élagage (*pruning*).",
+      "proof": "Avant la coupure, la somme des carrés autour de $\\bar y$ se décompose en somme intra-groupes et somme inter-groupes. Le gain est donc la partie inter-groupes : $n_G(\\bar y_G - \\bar y)^2 + n_D(\\bar y_D - \\bar y)^2$. Avec $n = n_G + n_D$ et $\\bar y = (n_G\\bar y_G + n_D\\bar y_D)/n$, on a $\\bar y_G - \\bar y = \\frac{n_D}{n}(\\bar y_G - \\bar y_D)$ et $\\bar y_D - \\bar y = -\\frac{n_G}{n}(\\bar y_G - \\bar y_D)$. La somme vaut $\\frac{n_G n_D^2 + n_D n_G^2}{n^2}(\\bar y_G - \\bar y_D)^2 = \\frac{n_G n_D}{n}(\\bar y_G - \\bar y_D)^2$.",
+      "assumptions": [
+        "Recherche gloutonne (greedy) : chaque coupure est la meilleure localement ; l'arbre complet n'est pas forcément optimal.",
+        "Prévision constante dans chaque feuille : moyenne en régression, classe majoritaire ou proportions en classification.",
+        "Les observations d'une même feuille sont supposées comparables, sans pondération par date."
+      ],
+      "limits": "Un arbre isolé est instable : retirer quelques dates peut changer la première coupure, donc tout le reste. Il n'**extrapole** pas : au-delà des valeurs observées, il répète la moyenne de la dernière feuille. Avec un signal faible, une feuille de 10 rendements mensuels ne contient presque que du bruit. En revanche, une transformation strictement croissante d'une variable ne change pas les groupes formés sur l'échantillon d'apprentissage : inutile de réduire les variables.",
+      "example": "Exemple fictif : six titres classés par signal croissant, de rendements (en %) $-2, -1, 0, 1, 3, 5$. La moyenne vaut $1$ et la somme des carrés des écarts $34$. Couper après le 3ᵉ titre donne les moyennes $-1$ et $3$, donc un gain de $\\frac{3 \\times 3}{6} \\times 4^2 = 24$. Couper après le 4ᵉ donne $-0{,}5$ et $4$, donc $\\frac{4 \\times 2}{6} \\times 4{,}5^2 = 27$. C'est la meilleure des cinq coupures : la somme des carrés tombe de $34$ à $7$.",
+      "check": {
+        "q": "Un nœud contient 100 mois, dont 50 de hausse. Une coupure donne deux groupes de 50 mois, avec 35 hausses à gauche et 15 à droite. Quel est le gain de Gini ?",
+        "o": [
+          "0,08",
+          "0,20",
+          "0,42",
+          "0,50"
+        ],
+        "a": 0,
+        "e": "Parent : 2 × 0,5 × 0,5 = 0,50. Chaque enfant : 2 × 0,7 × 0,3 = 0,42. Gain : 0,50 − 0,42 = 0,08.",
+        "oe": [
+          "",
+          "0,20 est l'écart entre 70 % et 50 % de hausses, pas une baisse d'impureté.",
+          "0,42 est l'impureté qui reste après la coupure.",
+          "0,50 est l'impureté du nœud parent."
+        ]
+      }
+    },
+    {
+      "id": "s6-forets-boosting",
+      "title": "Forêts aléatoires et boosting",
+      "intuition": "Un arbre isolé est un expert brillant mais instable. La **forêt aléatoire** (*random forest*) interroge des centaines d'experts formés sur des échantillons différents et prend la moyenne : leurs erreurs propres se compensent. Le **boosting** travaille autrement : il ajoute de petits arbres un par un, chacun corrigeant une fraction des erreurs restantes.",
+      "statement": "**Forêt.** On moyenne $B$ arbres entraînés sur des rééchantillonnages avec remise (*bootstrap*), en ne proposant à chaque coupure qu'un sous-ensemble de variables tiré au hasard. Si les prévisions des arbres ont la même variance $\\sigma^2$ et la même corrélation deux à deux $\\rho \\ge 0$ : $$\\operatorname{Var}\\Big(\\frac1B\\sum_{b=1}^B \\hat f_b\\Big) = \\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\,\\sigma^2.$$ Ajouter des arbres ne supprime que le second terme ; tirer des variables au hasard réduit $\\rho$. **Boosting.** Pour la perte quadratique, on part de $F_0 = \\bar y$ et on répète $$F_m(x) = F_{m-1}(x) + \\nu\\,h_m(x), \\qquad 0 < \\nu \\le 1,$$ où $h_m$ est un petit arbre ajusté aux résidus $y_i - F_{m-1}(x_i)$. Pour une autre perte, $h_m$ approche l'opposé de son gradient (*gradient boosting*).",
+      "proof": "**Forêt.** $\\operatorname{Var}\\big(\\sum_b \\hat f_b\\big) = B\\sigma^2 + B(B - 1)\\rho\\sigma^2$. On divise par $B^2$ : $\\frac{\\sigma^2}{B} + \\frac{B - 1}{B}\\rho\\sigma^2 = \\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2$. **Boosting, coupure répétée.** Dans une feuille fixe, la moyenne des résidus est $r_{m-1}$, et l'arbre prévoit $r_{m-1}$. On ajoute $\\nu r_{m-1}$, donc $r_m = (1 - \\nu)r_{m-1}$, puis $r_M = (1 - \\nu)^M r_0$.",
+      "assumptions": [
+        "Forêt : arbres de même loi, corrélation ρ ≥ 0 commune ; le biais de la moyenne est alors celui d'un arbre.",
+        "Boosting : la perte est dérivable, et h_m est ajusté sur les seules données d'apprentissage.",
+        "Le nombre d'étapes M, le taux ν et la profondeur se choisissent ensemble, par validation temporelle."
+      ],
+      "limits": "Ajouter des arbres à une forêt ne la fait pas surapprendre, mais des arbres trop profonds sur des données bruitées, si. Le boosting, lui, surapprend quand $M$ devient trop grand : on arrête quand l'erreur de validation remonte (*early stopping*). L'erreur hors sac (*out-of-bag*) d'une forêt, calculée sur les dates non tirées, mélange passé et futur : avec des étiquettes chevauchantes, elle est trop optimiste. Enfin, sur peu de données et un signal presque linéaire, une régression ridge bat souvent ces modèles.",
+      "example": "Exemple fictif : chaque arbre a une variance de prévision $\\sigma^2 = 4$, et deux arbres ont une corrélation $\\rho = 0{,}3$. La moyenne de $100$ arbres a une variance de $0{,}3 \\times 4 + \\frac{0{,}7}{100} \\times 4 = 1{,}228$. Avec une infinité d'arbres, on resterait à $1{,}2$. À $\\sigma^2$ inchangé, baisser la corrélation à $0{,}1$ ferait bien plus : $0{,}4 + 0{,}036 = 0{,}436$. Côté boosting, avec un taux d'apprentissage $\\nu = 0{,}1$ et la même coupure répétée, $10$ étapes corrigent $1 - 0{,}9^{10} = 65{,}1\\,\\%$ de l'écart initial.",
+      "check": {
+        "q": "Une forêt de 500 arbres a une corrélation moyenne entre arbres de 0,5. À variance individuelle des arbres inchangée, quel levier réduit le plus la variance de la forêt ?",
+        "o": [
+          "Passer de 500 à 5 000 arbres.",
+          "Tirer moins de variables à chaque coupure, pour décorréler les arbres.",
+          "Réduire le taux d'apprentissage ν.",
+          "Entraîner tous les arbres sur le même échantillon, avec les mêmes variables."
+        ],
+        "a": 1,
+        "e": "La variance vaut ρσ² + (1 − ρ)σ²/B. Avec B = 500, le second terme est déjà négligeable (0,001 σ²) : seul ρ compte encore.",
+        "oe": [
+          "Le gain maximal est d'environ 0,001 σ², contre un plancher de 0,5 σ².",
+          "",
+          "ν est un paramètre du boosting, pas d'une forêt.",
+          "Les arbres deviendraient identiques : ρ = 1, et la moyenne n'apporterait plus rien."
+        ]
+      }
+    },
+    {
+      "id": "s7-evaluer-prevision",
+      "title": "Évaluer une prévision : du R² au portefeuille",
+      "intuition": "En finance, un $R^2$ de $1\\,\\%$ sur des rendements mensuels peut valoir cher, et un taux de réussite de $80\\,\\%$ peut ruiner. La bonne mesure dépend de l'usage : classer des titres, estimer une probabilité ou dimensionner une position. Et la référence n'est jamais zéro erreur : c'est une prévision naïve, par exemple la moyenne passée.",
+      "statement": "**Régression.** Le $R^2$ hors échantillon compare le modèle à une référence $\\bar r_t$ connue à la date de prévision (la moyenne passée, ou zéro) : $$R^2_{\\text{OOS}} = 1 - \\frac{\\sum_t (r_t - \\hat r_t)^2}{\\sum_t (r_t - \\bar r_t)^2}.$$ Il est négatif si le modèle perd contre la référence. Pour un investisseur moyenne-variance de levier libre, de ratio de Sharpe par période $S$, le gain relatif de rendement excédentaire moyen est $\\frac{R^2}{1 - R^2}\\cdot\\frac{1 + S^2}{S^2}$. **Classification.** L'aire sous la courbe ROC (AUC, *area under the curve*) est la probabilité qu'un cas positif tiré au hasard ait un score supérieur à celui d'un cas négatif, une égalité comptant pour moitié. La perte logarithmique (*log-loss*) $-\\frac1n\\sum_i[y_i\\ln \\hat p_i + (1 - y_i)\\ln(1 - \\hat p_i)]$ juge la qualité des probabilités. **Paris.** Pour $n$ paris indépendants par an, symétriques et de taille égale, réussis avec la probabilité $p$ : $$\\text{SR} = \\frac{2p - 1}{2\\sqrt{p(1 - p)}}\\,\\sqrt n.$$",
+      "proof": "**Paris.** Un pari rapporte $+g$ avec la probabilité $p$, $-g$ sinon. Son espérance est $(2p - 1)g$ et sa variance $g^2 - (2p - 1)^2g^2 = 4p(1 - p)g^2$. Le rapport moyenne sur écart-type vaut $\\frac{2p - 1}{2\\sqrt{p(1 - p)}}$ ; $n$ paris indépendants le multiplient par $\\sqrt n$. **Moyenne-variance.** L'excès de rendement est $\\mu + x_t + \\varepsilon$, avec $x_t$ connu en début de période. Le poids optimal $\\frac{\\mu + x_t}{\\gamma\\sigma_\\varepsilon^2}$ rapporte en moyenne $\\frac{\\mu^2 + \\sigma_x^2}{\\gamma\\sigma_\\varepsilon^2} = \\frac1\\gamma\\cdot\\frac{S^2 + R^2}{1 - R^2}$. Sans signal, on obtient $\\frac{S^2}{\\gamma}$. La différence, rapportée à $\\frac{S^2}{\\gamma}$, donne la formule.",
+      "assumptions": [
+        "R² hors échantillon : la référence n'utilise que le passé, et les deux sommes portent sur les mêmes dates.",
+        "Gain moyenne-variance : signal d'espérance nulle ajouté à une moyenne constante, variance conditionnelle constante, aversion au risque constante, sans coût ni limite de levier.",
+        "Sharpe des paris : gains et pertes de même montant, paris indépendants, taux sans risque et coûts ignorés."
+      ],
+      "limits": "Un taux de réussite élevé ne suffit pas : gagner $1$ dans $80\\,\\%$ des cas et perdre $5$ dans $20\\,\\%$ des cas donne une espérance de $-0{,}2$. L'AUC ne voit que l'ordre des scores : elle reste la même si l'on divise toutes les probabilités par deux. Le gain moyenne-variance ignore les coûts, alors qu'un signal qui change vite fait beaucoup tourner le portefeuille (module M11). Ce gain n'est pas non plus à risque égal : le portefeuille devient plus volatil, et le ratio de Sharpe augmente bien moins (environ $20\\,\\%$ quand la moyenne gagne $46\\,\\%$). Enfin, ces mesures sont elles-mêmes estimées : donne toujours leur erreur-type.",
+      "example": "Exemple fictif : un signal donne le bon sens $52\\,\\%$ du temps, sur $252$ paris indépendants par an, avec le même gain ou la même perte à chaque fois. Le ratio de Sharpe annuel avant coûts vaut $\\frac{2 \\times 0{,}52 - 1}{2\\sqrt{0{,}52 \\times 0{,}48}} \\times \\sqrt{252} = 0{,}0400 \\times 15{,}87 = 0{,}64$. Autre cas : ratio de Sharpe mensuel $S = 0{,}10$ et $R^2 = 0{,}5\\,\\%$. L'excès de rendement moyen augmente de $\\frac{0{,}005}{0{,}995} \\times \\frac{1{,}01}{0{,}01} = 51\\,\\%$.",
+      "check": {
+        "q": "Sur 500 prévisions indépendantes, un modèle trouve le bon sens dans 53 % des cas. Peut-on rejeter, au seuil bilatéral de 5 %, l'hypothèse d'une réussite de 50 % ?",
+        "o": [
+          "Oui, car 53 % est supérieur à 50 %.",
+          "Oui, la statistique vaut 3,00.",
+          "Non, la statistique vaut 1,34, sous 1,96.",
+          "Non, car il faudrait au moins 60 % de réussite."
+        ],
+        "a": 2,
+        "e": "L'erreur-type sous l'hypothèse nulle est √(0,25/500) = 0,0224. La statistique vaut 0,03/0,0224 = 1,34 < 1,96.",
+        "oe": [
+          "Un écart observé n'est pas forcément significatif : il faut le comparer à son erreur-type.",
+          "3,00 correspondrait à 2 500 prévisions, pas à 500.",
+          "",
+          "Aucun seuil fixe n'existe : avec 2 500 prévisions, 53 % suffirait."
+        ]
+      }
+    },
+    {
+      "id": "s8-interpretabilite",
+      "title": "Interpréter, puis surveiller le modèle",
+      "intuition": "Un comité d'investissement ne confie pas d'argent à une boîte noire. Il demande ce qui pousse la prévision, et si cela a un sens économique. Les outils d'interprétabilité répondent à une question précise : **de quoi le modèle se sert-il ?** Ils ne disent pas ce qui cause les rendements.",
+      "statement": "**Importance par permutation** : on mélange les valeurs d'une variable dans l'échantillon de test et on mesure la hausse de l'erreur. **Valeurs de Shapley** (méthode SHAP) : on répartit l'écart entre la prévision et la prévision moyenne entre les $k$ variables. Avec $N$ l'ensemble des variables et $v(S)$ la prévision quand seules celles de $S$ sont connues : $$\\phi_j = \\sum_{S \\subseteq N \\setminus \\{j\\}} \\frac{|S|!\\,(k - |S| - 1)!}{k!}\\,\\big(v(S \\cup \\{j\\}) - v(S)\\big), \\qquad \\sum_{j=1}^k \\phi_j = v(N) - v(\\varnothing).$$ **Dépendance partielle** (*partial dependence plot*) : on trace la prévision moyenne quand une variable prend différentes valeurs, les autres gardant leurs valeurs observées. Une fois le modèle en production, on suit la distribution des variables, celle des prévisions et l'IC réalisé, avec des seuils d'alerte fixés à l'avance.",
+      "proof": "**Efficacité, pour deux variables.** $\\phi_1 = \\frac12[v(1) - v(\\varnothing)] + \\frac12[v(12) - v(2)]$ et $\\phi_2 = \\frac12[v(2) - v(\\varnothing)] + \\frac12[v(12) - v(1)]$. En sommant, $v(1)$ et $v(2)$ s'annulent et il reste $v(12) - v(\\varnothing)$. **Cas général.** Exactement $|S|!\\,(k - |S| - 1)!$ ordres placent les variables de $S$ avant $j$ et les autres après : le poids de la formule est leur proportion parmi les $k!$ ordres. Donc $\\phi_j$ est l'apport moyen de $j$ sur les $k!$ ordres d'arrivée des variables. Dans chaque ordre, la somme des apports est télescopique et vaut $v(N) - v(\\varnothing)$ : la moyenne aussi.",
+      "assumptions": [
+        "Permutation et dépendance partielle évaluent des combinaisons de variables parfois irréalistes quand elles sont corrélées.",
+        "La valeur v(S) demande une convention pour les variables absentes (loi marginale ou conditionnelle) : le résultat en dépend.",
+        "Le modèle interprété a un pouvoir prédictif hors échantillon ; sinon, on interprète du bruit."
+      ],
+      "limits": "Si deux variables portent la même information, l'importance par permutation **se partage** ou s'effondre : mélanger l'une laisse l'autre faire le travail (effet de substitution). Permute alors les variables par groupes, comme dans le troisième exercice Python. Une forte importance n'est ni une causalité, ni une prime de risque. Et une explication convaincante ne prouve pas que le modèle prévoit bien : l'évaluation hors échantillon vient d'abord.",
+      "example": "Exemple fictif avec deux variables et une prévision en %. Sans information, le modèle prévoit $v(\\varnothing) = 0{,}2$. Avec le momentum seul : $0{,}8$. Avec la valorisation seule : $0{,}5$. Avec les deux : $1{,}5$. La contribution de Shapley du momentum est la moyenne de ses deux apports : $\\frac12(0{,}8 - 0{,}2) + \\frac12(1{,}5 - 0{,}5) = 0{,}8$. Celle de la valorisation vaut $\\frac12(0{,}5 - 0{,}2) + \\frac12(1{,}5 - 0{,}8) = 0{,}5$. La somme $0{,}8 + 0{,}5 = 1{,}3$ explique tout l'écart $1{,}5 - 0{,}2$.",
+      "check": {
+        "q": "Deux variables quasi identiques ont chacune une faible importance par permutation, mais le modèle prévoit bien. Quelle est la meilleure démarche ?",
+        "o": [
+          "Supprimer les deux variables, puisqu'elles sont peu importantes.",
+          "Permuter les deux variables ensemble et mesurer la hausse de l'erreur.",
+          "Conclure que le modèle a une fuite de données.",
+          "Mesurer l'importance sur l'échantillon d'apprentissage."
+        ],
+        "a": 1,
+        "e": "Quand on permute une seule variable, l'autre la remplace. La permutation groupée mesure l'information que les deux portent ensemble.",
+        "oe": [
+          "Les retirer toutes les deux supprimerait l'information commune, donc le pouvoir prédictif.",
+          "",
+          "Une faible importance individuelle n'est pas un signe de fuite, mais de redondance.",
+          "Sur l'apprentissage, l'importance récompense aussi le bruit appris."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-ridge-penalty",
+      "type": "ridge-penalty",
+      "title": "Trouver la bonne pénalité ridge",
+      "description": "Déplace la pénalité λ, la taille d'échantillon et la part prévisible. Compare l'erreur d'apprentissage, toujours flatteuse, à l'erreur de test et à une prévision constante.",
+      "takeaway": "Quand la part prévisible est faible, le meilleur modèle est très contraint : sans pénalité, une régression à 30 variables fait souvent pire qu'une prévision constante. Le meilleur λ est proche de p(1 − R²)/R², pour des variables réduites, indépendantes et de poids comparables.",
+      "dataNote": "Données simulées à graine : 30 variables indépendantes de variance 1, coefficients tirés selon N(0, R²/30), bruit de variance σ² = 1 − R². Courbes moyennes sur 30 échantillons ; l'erreur de test est l'espérance exacte sur une nouvelle observation."
+    },
+    {
+      "id": "lab-leak-cv",
+      "type": "leak-cv",
+      "title": "Fabriquer une prévision à partir de rien",
+      "description": "Les rendements et les variables sont du pur bruit, sans aucun lien. Augmente l'horizon de l'étiquette et la persistance des variables, puis compare trois façons de valider le même modèle.",
+      "takeaway": "Avec des étiquettes à 20 jours et des variables persistantes, des plis tirés au hasard affichent un IC d'environ 0,4 pour un modèle qui ne sait rien. En blocs purgés avec embargo, l'IC revient à zéro, aux erreurs de simulation près. Ici, le découpage en blocs supprime l'essentiel de la fuite ; la purge compte surtout quand h et φ sont grands (essaie h = 40 et φ = 0,98).",
+      "dataNote": "Données simulées à graine : 60 séries de 300 jours, 3 variables autorégressives d'ordre 1, prévision par les 5 plus proches voisins, 5 plis, embargo égal à h. IC : corrélation entre prévision et réalisation, calculée par pli puis moyennée. Intervalles à 95 % sur la moyenne des 60 séries."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-ridge-validation",
+      "title": "Ridge : choisir la pénalité sans toucher au test",
+      "context": "Simule $600$ périodes et $20$ variables dont la part prévisible vaut $5\\,\\%$. Estime une régression ridge, choisis $\\lambda$ sur la période de validation, puis compare ridge et MCO sur la période de test. Les variables sont simulées centrées et réduites : aucune constante n'est nécessaire, et la référence du $R^2$ est la prévision nulle, puisque l'espérance simulée est nulle.",
+      "dataNote": "Données entièrement simulées par générateur pseudo-aléatoire (graine 12).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef simule(seed=12, T=600, p=20, r2=0.05):\n    rng = np.random.default_rng(seed)\n    X = rng.normal(size=(T, p))\n    beta = rng.normal(size=p)\n    beta *= np.sqrt(r2 / np.sum(beta ** 2))\n    y = X @ beta + np.sqrt(1 - r2) * rng.normal(size=T)\n    return X, y\n\ndef ridge(X, y, lam):\n    p = X.shape[1]\n    return np.linalg.solve(___, X.T @ y)\n\ndef r2_oos(y, prev, ref):\n    return 1 - ___\n\nX, y = simule()\napp, val, test = slice(0, 200), slice(200, 400), slice(400, 600)\ngrille = [0.0, 10.0, 100.0, 300.0, 1000.0, 3000.0]\n\n# 1. Choisir la pénalité sur la validation, jamais sur le test\nscores = [r2_oos(y[val], X[val] @ ridge(X[app], y[app], lam), 0.0) for lam in grille]\nlam_choisi = grille[int(___)]\n\n# 2. Réestimer sur apprentissage + validation, puis juger une seule fois sur le test\nb = ridge(X[:400], y[:400], lam_choisi)\nr2_ridge = r2_oos(y[test], X[test] @ b, 0.0)\nr2_mco = r2_oos(y[test], X[test] @ ridge(X[:400], y[:400], 0.0), 0.0)\nprint(lam_choisi, [round(float(s), 4) for s in scores], round(float(r2_ridge), 4), round(float(r2_mco), 4))\n",
+      "solution": "import numpy as np\n\ndef simule(seed=12, T=600, p=20, r2=0.05):\n    rng = np.random.default_rng(seed)\n    X = rng.normal(size=(T, p))\n    beta = rng.normal(size=p)\n    beta *= np.sqrt(r2 / np.sum(beta ** 2))\n    y = X @ beta + np.sqrt(1 - r2) * rng.normal(size=T)\n    return X, y\n\ndef ridge(X, y, lam):\n    p = X.shape[1]\n    return np.linalg.solve(X.T @ X + lam * np.eye(p), X.T @ y)\n\ndef r2_oos(y, prev, ref):\n    return 1 - np.sum((y - prev) ** 2) / np.sum((y - ref) ** 2)\n\nX, y = simule()\napp, val, test = slice(0, 200), slice(200, 400), slice(400, 600)\ngrille = [0.0, 10.0, 100.0, 300.0, 1000.0, 3000.0]\n\n# 1. Choisir la pénalité sur la validation, jamais sur le test\nscores = [r2_oos(y[val], X[val] @ ridge(X[app], y[app], lam), 0.0) for lam in grille]\nlam_choisi = grille[int(np.argmax(scores))]\n\n# 2. Réestimer sur apprentissage + validation, puis juger une seule fois sur le test\nb = ridge(X[:400], y[:400], lam_choisi)\nr2_ridge = r2_oos(y[test], X[test] @ b, 0.0)\nr2_mco = r2_oos(y[test], X[test] @ ridge(X[:400], y[:400], 0.0), 0.0)\nprint(lam_choisi, [round(float(s), 4) for s in scores], round(float(r2_ridge), 4), round(float(r2_mco), 4))\n",
+      "tests": "assert lam_choisi == 300.0, f'lam_choisi={lam_choisi}'\nassert abs(r2_ridge - 0.0333) < 0.002, f'r2_ridge={r2_ridge}'\nassert abs(r2_mco - 0.0085) < 0.002, f'r2_mco={r2_mco}'\nassert np.allclose(ridge(np.eye(3), np.array([2.0, -4.0, 1.0]), 1.0), [1.0, -2.0, 0.5])\nprint('OK py1')\n",
+      "hints": [
+        "La matrice à inverser est $X^\\top X + \\lambda I$ : en NumPy, `X.T @ X + lam * np.eye(p)`.",
+        "Le $R^2$ hors échantillon retranche à $1$ le rapport entre la somme des carrés des erreurs du modèle et celle de la référence.",
+        "On garde la pénalité qui donne le **plus grand** $R^2$ de validation : `np.argmax(scores)`."
+      ],
+      "explain": "La validation choisit $\\lambda = 300$, avec un $R^2$ de $3{,}98\\,\\%$ contre $-7{,}51\\,\\%$ pour les MCO ($\\lambda = 0$). Sur le test, ridge obtient $3{,}33\\,\\%$ et les MCO $0{,}85\\,\\%$. Le $\\lambda$ théorique, $\\sigma^2/\\tau^2 = 20 \\times 0{,}95/0{,}05 = 380$, est du même ordre. C'est un seul tirage : avec une autre graine, l'écart change et peut même s'inverser."
+    },
+    {
+      "id": "py2-fuite-purge",
+      "title": "Mesurer une fuite de données, puis purger",
+      "context": "Tri de $1\\,000$ variables de pur bruit : compare l'IC obtenu quand la sélection est faite **avant** la validation croisée et quand elle est refaite **dans** chaque pli. Écris ensuite la fonction qui purge les dates dont l'étiquette chevauche celles du test.",
+      "dataNote": "Données entièrement simulées par générateur pseudo-aléatoire (graine 3).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef selection(X, y, m):\n    \"\"\"Indices des m variables les plus corrélées à y, en valeur absolue.\"\"\"\n    Xc, yc = X - X.mean(0), y - y.mean()\n    c = Xc.T @ yc / np.sqrt((Xc ** 2).sum(0) * (yc ** 2).sum())\n    return np.argsort(-np.abs(c))[:m]\n\ndef prevoit(Xa, ya, Xt):\n    A = np.column_stack([np.ones(len(Xa)), Xa])\n    b = np.linalg.lstsq(A, ya, rcond=None)[0]\n    return np.column_stack([np.ones(len(Xt)), Xt]) @ b\n\ndef ic_cv(X, y, m=10, K=5, dans_le_pli=True):\n    n = len(y)\n    ics = []\n    choix_global = selection(X, y, m)\n    for bloc in np.array_split(np.arange(n), K):\n        app = np.setdiff1d(np.arange(n), bloc)\n        if dans_le_pli:\n            cols = selection(___, ___, m)\n        else:\n            cols = choix_global\n        prev = prevoit(X[app][:, cols], y[app], X[bloc][:, cols])\n        ics.append(np.corrcoef(prev, y[bloc])[0, 1])\n    return float(np.mean(ics))\n\ndef indices_purges(n, debut, fin, h, embargo=0):\n    \"\"\"Dates d'apprentissage pour un test sur [debut, fin[ ; l'étiquette t utilise les rendements t+1 à t+h.\"\"\"\n    t = np.arange(n)\n    avant = t <= ___\n    apres = t >= ___\n    return t[avant | apres]\n\nrng = np.random.default_rng(3)\nessais = []\nfor _ in range(20):\n    X, y = rng.normal(size=(250, 1000)), rng.normal(size=250)\n    essais.append((ic_cv(X, y, dans_le_pli=False), ic_cv(X, y, dans_le_pli=True)))\nic_fuite, ic_propre = np.mean(essais, axis=0)\nn_app = len(indices_purges(1000, 400, 600, h=10, embargo=10))\nprint(round(float(ic_fuite), 3), round(float(ic_propre), 3), n_app)\n",
+      "solution": "import numpy as np\n\ndef selection(X, y, m):\n    \"\"\"Indices des m variables les plus corrélées à y, en valeur absolue.\"\"\"\n    Xc, yc = X - X.mean(0), y - y.mean()\n    c = Xc.T @ yc / np.sqrt((Xc ** 2).sum(0) * (yc ** 2).sum())\n    return np.argsort(-np.abs(c))[:m]\n\ndef prevoit(Xa, ya, Xt):\n    A = np.column_stack([np.ones(len(Xa)), Xa])\n    b = np.linalg.lstsq(A, ya, rcond=None)[0]\n    return np.column_stack([np.ones(len(Xt)), Xt]) @ b\n\ndef ic_cv(X, y, m=10, K=5, dans_le_pli=True):\n    n = len(y)\n    ics = []\n    choix_global = selection(X, y, m)\n    for bloc in np.array_split(np.arange(n), K):\n        app = np.setdiff1d(np.arange(n), bloc)\n        if dans_le_pli:\n            cols = selection(X[app], y[app], m)\n        else:\n            cols = choix_global\n        prev = prevoit(X[app][:, cols], y[app], X[bloc][:, cols])\n        ics.append(np.corrcoef(prev, y[bloc])[0, 1])\n    return float(np.mean(ics))\n\ndef indices_purges(n, debut, fin, h, embargo=0):\n    \"\"\"Dates d'apprentissage pour un test sur [debut, fin[ ; l'étiquette t utilise les rendements t+1 à t+h.\"\"\"\n    t = np.arange(n)\n    avant = t <= debut - h\n    apres = t >= (fin - 1) + h + embargo\n    return t[avant | apres]\n\nrng = np.random.default_rng(3)\nessais = []\nfor _ in range(20):\n    X, y = rng.normal(size=(250, 1000)), rng.normal(size=250)\n    essais.append((ic_cv(X, y, dans_le_pli=False), ic_cv(X, y, dans_le_pli=True)))\nic_fuite, ic_propre = np.mean(essais, axis=0)\nn_app = len(indices_purges(1000, 400, 600, h=10, embargo=10))\nprint(round(float(ic_fuite), 3), round(float(ic_propre), 3), n_app)\n",
+      "tests": "assert abs(ic_fuite - 0.439) < 0.02, f'ic_fuite={ic_fuite}'\nassert abs(ic_propre) < 0.05, f'ic_propre={ic_propre}'\nassert n_app == 772, f'n_app={n_app}'\nidx = indices_purges(100, 40, 60, h=5)\nassert 35 in idx and 36 not in idx and 63 not in idx and 64 in idx\nassert len(indices_purges(1000, 0, 200, h=10, embargo=10)) == 781\nprint('OK py2')\n",
+      "hints": [
+        "Dans le pli, la sélection ne doit voir que les lignes `app` : `X[app]` et `y[app]`.",
+        "Avant le bloc, l'étiquette de $t$ finit en $t + h$ ; elle doit s'arrêter au plus tard à `debut`, car la première étiquette de test commence en `debut + 1`.",
+        "Après le bloc, la dernière date de test est `fin - 1` et son étiquette finit en `fin - 1 + h` : on repart de cette date, plus l'embargo."
+      ],
+      "explain": "Avec la sélection globale, l'IC moyen atteint $0{,}439$ alors que toutes les variables sont du bruit. Refaite dans chaque pli, la même sélection donne $-0{,}017$, soit zéro au bruit près. La purge laisse $772$ dates sur $1\\,000$ : $1\\,000 - 200 - 2 \\times 9 - 10$."
+    },
+    {
+      "id": "py3-boosting-importance",
+      "title": "Boosting de souches et effet de substitution",
+      "context": "Construis un boosting d'arbres à une seule coupure (des souches, *stumps*), puis mesure l'importance par permutation. Les deux premières variables sont deux mesures bruitées du **même** signal ; la troisième est du bruit.",
+      "dataNote": "Données entièrement simulées par générateur pseudo-aléatoire (graine 8).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef souche(x, r):\n    \"\"\"Meilleure coupure d'une variable x pour prévoir r : renvoie (gain, seuil, gauche, droite).\"\"\"\n    ordre = np.argsort(x)\n    xs, rs = x[ordre], r[ordre]\n    n = len(rs)\n    nL = np.arange(1, n)\n    cum = np.cumsum(rs)[:-1]\n    mL, mR = cum / nL, (rs.sum() - cum) / (n - nL)\n    gain = ___\n    k = int(np.argmax(gain))\n    return gain[k], (xs[k] + xs[k + 1]) / 2, mL[k], mR[k]\n\ndef boosting(X, y, M=60, nu=0.1):\n    F = np.full(len(y), y.mean())\n    arbres = []\n    for _ in range(M):\n        residu = ___\n        cand = [souche(X[:, j], residu) for j in range(X.shape[1])]\n        j = int(np.argmax([c[0] for c in cand]))\n        _, s, g, d = cand[j]\n        F = F + ___ * np.where(X[:, j] <= s, g, d)\n        arbres.append((j, s, g, d))\n    return y.mean(), nu, arbres\n\ndef predit(modele, X):\n    base, nu, arbres = modele\n    F = np.full(len(X), base)\n    for j, s, g, d in arbres:\n        F = F + nu * np.where(X[:, j] <= s, g, d)\n    return F\n\ndef importance(modele, X, y, colonnes, seed=0, reps=20):\n    \"\"\"Hausse de l'erreur de test quand on permute ensemble les colonnes données.\"\"\"\n    rng = np.random.default_rng(seed)\n    mse = np.mean((y - predit(modele, X)) ** 2)\n    hausses = []\n    for _ in range(reps):\n        Xp = X.copy()\n        Xp[:, colonnes] = X[rng.permutation(len(X))][:, colonnes]\n        hausses.append(np.mean((y - predit(modele, Xp)) ** 2) - mse)\n    return float(np.mean(hausses))\n\nrng = np.random.default_rng(8)\nn = 2000\nsignal = rng.normal(size=n)\nX = np.column_stack([signal + 0.1 * rng.normal(size=n), signal + 0.1 * rng.normal(size=n), rng.normal(size=n)])\ny = 0.5 * np.sign(signal) + rng.normal(size=n)\nXa, ya, Xt, yt = X[:1000], y[:1000], X[1000:], y[1000:]\nmodele = boosting(Xa, ya)\nimp = [importance(modele, Xt, yt, [j]) for j in range(3)]\nimp_groupe = importance(modele, Xt, yt, [0, 1])\nr2 = 1 - np.mean((yt - predit(modele, Xt)) ** 2) / np.mean((yt - ya.mean()) ** 2)\nprint([round(v, 3) for v in imp], round(imp_groupe, 3), round(float(r2), 3))\n",
+      "solution": "import numpy as np\n\ndef souche(x, r):\n    \"\"\"Meilleure coupure d'une variable x pour prévoir r : renvoie (gain, seuil, gauche, droite).\"\"\"\n    ordre = np.argsort(x)\n    xs, rs = x[ordre], r[ordre]\n    n = len(rs)\n    nL = np.arange(1, n)\n    cum = np.cumsum(rs)[:-1]\n    mL, mR = cum / nL, (rs.sum() - cum) / (n - nL)\n    gain = nL * (n - nL) / n * (mL - mR) ** 2\n    k = int(np.argmax(gain))\n    return gain[k], (xs[k] + xs[k + 1]) / 2, mL[k], mR[k]\n\ndef boosting(X, y, M=60, nu=0.1):\n    F = np.full(len(y), y.mean())\n    arbres = []\n    for _ in range(M):\n        residu = y - F\n        cand = [souche(X[:, j], residu) for j in range(X.shape[1])]\n        j = int(np.argmax([c[0] for c in cand]))\n        _, s, g, d = cand[j]\n        F = F + nu * np.where(X[:, j] <= s, g, d)\n        arbres.append((j, s, g, d))\n    return y.mean(), nu, arbres\n\ndef predit(modele, X):\n    base, nu, arbres = modele\n    F = np.full(len(X), base)\n    for j, s, g, d in arbres:\n        F = F + nu * np.where(X[:, j] <= s, g, d)\n    return F\n\ndef importance(modele, X, y, colonnes, seed=0, reps=20):\n    \"\"\"Hausse de l'erreur de test quand on permute ensemble les colonnes données.\"\"\"\n    rng = np.random.default_rng(seed)\n    mse = np.mean((y - predit(modele, X)) ** 2)\n    hausses = []\n    for _ in range(reps):\n        Xp = X.copy()\n        Xp[:, colonnes] = X[rng.permutation(len(X))][:, colonnes]\n        hausses.append(np.mean((y - predit(modele, Xp)) ** 2) - mse)\n    return float(np.mean(hausses))\n\nrng = np.random.default_rng(8)\nn = 2000\nsignal = rng.normal(size=n)\nX = np.column_stack([signal + 0.1 * rng.normal(size=n), signal + 0.1 * rng.normal(size=n), rng.normal(size=n)])\ny = 0.5 * np.sign(signal) + rng.normal(size=n)\nXa, ya, Xt, yt = X[:1000], y[:1000], X[1000:], y[1000:]\nmodele = boosting(Xa, ya)\nimp = [importance(modele, Xt, yt, [j]) for j in range(3)]\nimp_groupe = importance(modele, Xt, yt, [0, 1])\nr2 = 1 - np.mean((yt - predit(modele, Xt)) ** 2) / np.mean((yt - ya.mean()) ** 2)\nprint([round(v, 3) for v in imp], round(imp_groupe, 3), round(float(r2), 3))\n",
+      "tests": "assert abs(r2 - 0.181) < 0.01, f'r2={r2}'\nassert abs(imp_groupe - 0.375) < 0.02, f'imp_groupe={imp_groupe}'\nassert imp[0] + imp[1] < imp_groupe, 'substitution non visible'\nassert abs(imp[2]) < 0.02, f'imp[2]={imp[2]}'\ng, s, a, b = souche(np.array([1., 2., 3., 4., 5., 6.]), np.array([-2., -1., 0., 1., 3., 5.]))\nassert abs(g - 27) < 1e-9 and s == 4.5\nprint('OK py3')\n",
+      "hints": [
+        "Le gain d'une coupure est $\\frac{n_G n_D}{n}(\\bar y_G - \\bar y_D)^2$, avec $n_G$ = `nL` et $n_D$ = `n - nL`.",
+        "À chaque étape, l'arbre s'ajuste à ce que le modèle n'explique pas encore : `y - F`.",
+        "On n'ajoute qu'une fraction `nu` de la correction."
+      ],
+      "explain": "Prises une par une, les deux variables jumelles ont des importances de $0{,}053$ et $0{,}161$, soit $0{,}214$ au total. Permutées ensemble, elles valent $0{,}375$ : chacune masquait une partie de l'autre. Le partage entre les deux dépend du tirage : seul le total groupé s'interprète. La variable de bruit reste à $-0{,}002$. Le modèle atteint un $R^2$ de test de $18{,}1\\,\\%$, un niveau volontairement bien plus élevé que sur de vrais rendements."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m12-calc1",
+      "category": "Prévision",
+      "title": "Un modèle biaisé peut-il gagner ?",
+      "prompt": "Au point étudié, la vraie espérance de rendement est 1,0 % et le bruit a un écart-type de 4 %. Le modèle A prévoit 1,0 % en moyenne, avec un écart-type de 1,5 %. Le modèle B prévoit 0,6 % en moyenne, avec un écart-type de 0,5 %. Calcule l'erreur quadratique attendue (en points de % au carré) de A, de B et de la prévision constante 0.",
+      "inputs": [
+        {
+          "label": "Vérité",
+          "value": "f(x₀) = 1,0 %, σ = 4 %"
+        },
+        {
+          "label": "Modèle A",
+          "value": "moyenne 1,0 %, écart-type 1,5 %"
+        },
+        {
+          "label": "Modèle B",
+          "value": "moyenne 0,6 %, écart-type 0,5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Modèle A",
+          "detail": "Biais nul : seules la variance et le bruit comptent.",
+          "latex": "0^2 + 1{,}5^2 + 4^2 = 18{,}25"
+        },
+        {
+          "title": "Modèle B",
+          "detail": "Biais de −0,4 et petite variance.",
+          "latex": "(-0{,}4)^2 + 0{,}5^2 + 4^2 = 16{,}41"
+        },
+        {
+          "title": "Prévision constante 0",
+          "detail": "Biais de −1, variance nulle.",
+          "latex": "(-1)^2 + 0 + 4^2 = 17{,}00"
+        }
+      ],
+      "answer": "A : 18,25 ; B : 16,41 ; constante : 17,00. Seul B bat la prévision constante.",
+      "trap": "Croire qu'un modèle sans biais est toujours préférable."
+    },
+    {
+      "id": "quant-m12-calc2",
+      "category": "Régularisation",
+      "title": "Ridge et lasso sur trois signaux",
+      "prompt": "Trois variables orthonormées ont pour coefficients des moindres carrés 0,40, −0,15 et 0,05. Calcule les coefficients ridge avec λ = 0,25 (convention ‖y − Xβ‖² + λ‖β‖²), puis les coefficients lasso avec λ = 0,08 (convention ½‖y − Xβ‖² + λ‖β‖₁).",
+      "inputs": [
+        {
+          "label": "Coefficients MCO",
+          "value": "0,40 ; −0,15 ; 0,05"
+        },
+        {
+          "label": "Pénalités",
+          "value": "ridge λ = 0,25 ; lasso λ = 0,08"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ridge",
+          "detail": "Diviser chaque coefficient par 1 + λ = 1,25.",
+          "latex": "\\frac{0{,}40}{1{,}25} = 0{,}32, \\quad \\frac{-0{,}15}{1{,}25} = -0{,}12, \\quad \\frac{0{,}05}{1{,}25} = 0{,}04"
+        },
+        {
+          "title": "Lasso",
+          "detail": "Retirer 0,08 à chaque valeur absolue, sans passer sous zéro.",
+          "latex": "0{,}40 - 0{,}08 = 0{,}32, \\quad -(0{,}15 - 0{,}08) = -0{,}07, \\quad \\max(0{,}05 - 0{,}08,\\,0) = 0"
+        }
+      ],
+      "answer": "Ridge : 0,32 ; −0,12 ; 0,04. Lasso : 0,32 ; −0,07 ; 0.",
+      "trap": "Donner un coefficient de −0,03 au troisième signal : le lasso s'arrête à zéro, il ne change pas le signe."
+    },
+    {
+      "id": "quant-m12-calc3",
+      "category": "Validation",
+      "title": "Compter les dates après purge et embargo",
+      "prompt": "Tu disposes de 2 000 jours, découpés en 5 blocs contigus de même taille. L'étiquette est le rendement des 20 jours suivants (t + 1 à t + 20) et l'embargo, compté après les dates purgées, est de 20 jours. Combien de dates d'apprentissage reste-t-il quand le bloc de test est le troisième ? Et quand c'est le dernier ?",
+      "inputs": [
+        {
+          "label": "Données",
+          "value": "T = 2 000, K = 5"
+        },
+        {
+          "label": "Étiquette et embargo",
+          "value": "h = 20, e = 20"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Bloc intérieur",
+          "detail": "Purge de h − 1 = 19 dates de chaque côté, puis embargo après le bloc.",
+          "latex": "2\\,000 - 400 - 2 \\times 19 - 20 = 1\\,542"
+        },
+        {
+          "title": "Dernier bloc",
+          "detail": "Rien après le bloc : une seule purge, pas d'embargo.",
+          "latex": "2\\,000 - 400 - 19 = 1\\,581"
+        }
+      ],
+      "answer": "Troisième bloc : 1 542 dates ; dernier bloc : 1 581 dates.",
+      "trap": "Purger 20 dates au lieu de 19, ou compter un embargo après le dernier bloc."
+    },
+    {
+      "id": "quant-m12-calc4",
+      "category": "Arbres",
+      "title": "Choisir une coupure avec l'indice de Gini",
+      "prompt": "Un nœud contient 100 mois, dont 52 de hausse. Un seuil sur la volatilité place 40 mois à gauche (dont 26 de hausse) et 60 à droite (dont 26 de hausse). Calcule l'impureté de Gini du parent, celle des enfants, puis le gain.",
+      "inputs": [
+        {
+          "label": "Parent",
+          "value": "100 mois, 52 hausses"
+        },
+        {
+          "label": "Gauche",
+          "value": "40 mois, 26 hausses"
+        },
+        {
+          "label": "Droite",
+          "value": "60 mois, 26 hausses"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Impuretés",
+          "detail": "Pour deux classes, l'indice vaut 2p̂(1 − p̂).",
+          "latex": "\\mathcal G_P = 2(0{,}52)(0{,}48) = 0{,}4992, \\quad \\mathcal G_G = 2(0{,}65)(0{,}35) = 0{,}4550, \\quad \\mathcal G_D = 2 \\cdot \\tfrac{26}{60} \\cdot \\tfrac{34}{60} = 0{,}4911"
+        },
+        {
+          "title": "Gain",
+          "detail": "Pondérer les enfants par leur effectif.",
+          "latex": "0{,}4992 - 0{,}40 \\times 0{,}4550 - 0{,}60 \\times 0{,}4911 = 0{,}0225"
+        }
+      ],
+      "answer": "Parent 0,4992 ; enfants 0,4550 et 0,4911 ; gain 0,0225.",
+      "trap": "Faire la moyenne simple des deux enfants au lieu de la moyenne pondérée."
+    },
+    {
+      "id": "quant-m12-calc5",
+      "category": "Évaluation",
+      "title": "Un taux de réussite de 52 % suffit-il ?",
+      "prompt": "Un modèle prévoit le sens d'un rendement avec 52 % de réussite, sur 900 paris indépendants par an, symétriques et de même taille. Calcule son ratio de Sharpe annuel avant coûts, puis la statistique du test de l'hypothèse p = 50 % après un an.",
+      "inputs": [
+        {
+          "label": "Taux de réussite",
+          "value": "p = 0,52"
+        },
+        {
+          "label": "Paris",
+          "value": "n = 900 par an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ratio de Sharpe",
+          "detail": "Rapport moyenne sur écart-type d'un pari, multiplié par √n.",
+          "latex": "\\frac{0{,}04}{2\\sqrt{0{,}52 \\times 0{,}48}} \\times \\sqrt{900} = 0{,}0400 \\times 30 = 1{,}20"
+        },
+        {
+          "title": "Test",
+          "detail": "Erreur-type sous l'hypothèse nulle : √(0,25/n).",
+          "latex": "z = \\frac{0{,}52 - 0{,}50}{\\sqrt{0{,}25/900}} = \\frac{0{,}02}{0{,}01667} = 1{,}20"
+        }
+      ],
+      "answer": "Sharpe = 1,20 ; z = 1,20, donc non significatif au seuil de 5 % après un an.",
+      "trap": "Conclure que le modèle est prouvé parce que son Sharpe dépasse 1 : un an ne suffit pas. Sur un an, le Sharpe et z sont presque égaux par construction : seul l'écart-type utilisé diffère."
+    },
+    {
+      "id": "quant-m12-calc6",
+      "category": "Interprétabilité",
+      "title": "Répartir une prévision avec Shapley",
+      "prompt": "Un modèle prévoit 0,3 % sans information, 0,9 % avec le momentum seul, 0,1 % avec la volatilité seule et 1,1 % avec les deux. Calcule la contribution de Shapley de chaque variable et vérifie la somme.",
+      "inputs": [
+        {
+          "label": "Sans information",
+          "value": "v(∅) = 0,3 %"
+        },
+        {
+          "label": "Une variable",
+          "value": "v(M) = 0,9 %, v(V) = 0,1 %"
+        },
+        {
+          "label": "Les deux",
+          "value": "v(M, V) = 1,1 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Momentum",
+          "detail": "Moyenne de ses apports, seul puis après la volatilité.",
+          "latex": "\\phi_M = \\tfrac12(0{,}9 - 0{,}3) + \\tfrac12(1{,}1 - 0{,}1) = 0{,}8"
+        },
+        {
+          "title": "Volatilité",
+          "detail": "Même calcul, seule puis après le momentum.",
+          "latex": "\\phi_V = \\tfrac12(0{,}1 - 0{,}3) + \\tfrac12(1{,}1 - 0{,}9) = 0{,}0"
+        },
+        {
+          "title": "Vérification",
+          "detail": "La somme redonne l'écart total.",
+          "latex": "0{,}8 + 0{,}0 = 1{,}1 - 0{,}3 = 0{,}8"
+        }
+      ],
+      "answer": "Momentum : +0,8 point ; volatilité : 0,0 point ; somme : 0,8 point.",
+      "trap": "Conclure que la volatilité ne sert à rien : ses deux apports, −0,2 et +0,2, se compensent."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-biais-variance-prev",
+      "name": "Décomposition biais-variance",
+      "tag": "Prévision",
+      "summary": "Sépare l'erreur de prévision attendue en biais au carré, variance et bruit irréductible.",
+      "latex": "\\mathbb E\\big[(y_0 - \\hat f(x_0))^2\\big] = \\big(\\mathbb E[\\hat f(x_0)] - f(x_0)\\big)^2 + \\operatorname{Var}\\big(\\hat f(x_0)\\big) + \\sigma^2",
+      "vars": [
+        {
+          "sym": "f(x_0)",
+          "desc": "Vraie espérance de y au point x₀"
+        },
+        {
+          "sym": "\\hat f(x_0)",
+          "desc": "Prévision, aléatoire car l'échantillon d'apprentissage l'est"
+        },
+        {
+          "sym": "\\sigma^2",
+          "desc": "Variance du bruit, hors de portée du modèle"
+        }
+      ],
+      "assumptions": [
+        "Perte quadratique ; nouvelle observation indépendante de l'apprentissage et de même loi."
+      ],
+      "example": {
+        "given": "Biais = −0,4 ; écart-type de la prévision = 0,5 ; σ = 4 (en %).",
+        "calcLatex": "(-0{,}4)^2 + 0{,}5^2 + 4^2",
+        "result": "Erreur attendue = 16,41"
+      },
+      "pitfall": "Additionner le biais au lieu de son carré, ou l'écart-type au lieu de la variance.",
+      "qcmIds": [
+        "quant-m12-q01",
+        "quant-m12-q02",
+        "quant-m12-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-r2-oos",
+      "name": "R² hors échantillon",
+      "tag": "Évaluation",
+      "summary": "Compare les erreurs du modèle à celles d'une prévision de référence connue à l'avance.",
+      "latex": "R^2_{\\text{OOS}} = 1 - \\frac{\\sum_t (r_t - \\hat r_t)^2}{\\sum_t (r_t - \\bar r_t)^2}",
+      "vars": [
+        {
+          "sym": "\\hat r_t",
+          "desc": "Prévision du modèle pour la période t"
+        },
+        {
+          "sym": "\\bar r_t",
+          "desc": "Référence connue avant t : moyenne passée, ou zéro"
+        }
+      ],
+      "assumptions": [
+        "Prévision et référence ne dépendent que de l'information disponible avant t."
+      ],
+      "example": {
+        "given": "Somme des carrés du modèle : 98,8 ; de la référence : 100.",
+        "calcLatex": "1 - \\frac{98{,}8}{100}",
+        "result": "R² hors échantillon = 1,2 %"
+      },
+      "pitfall": "Prendre comme référence la moyenne de la période de test : elle n'était pas connue.",
+      "qcmIds": [
+        "quant-m12-q04",
+        "quant-m12-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-ridge",
+      "name": "Estimateur ridge",
+      "tag": "Régularisation",
+      "summary": "Moindres carrés avec pénalité quadratique : tous les coefficients sont rapprochés de zéro.",
+      "latex": "\\hat\\beta^{\\text{ridge}} = (X^\\top X + \\lambda I)^{-1}X^\\top y",
+      "vars": [
+        {
+          "sym": "\\lambda",
+          "desc": "Pénalité, positive"
+        },
+        {
+          "sym": "X",
+          "desc": "Variables centrées et réduites, sans constante"
+        },
+        {
+          "sym": "I",
+          "desc": "Matrice identité"
+        }
+      ],
+      "assumptions": [
+        "Cible centrée, constante non pénalisée ; la solution existe et est unique dès que λ > 0."
+      ],
+      "example": {
+        "given": "Une seule variable : Σx² = 50, Σxy = 10, λ = 30.",
+        "calcLatex": "\\frac{10}{50 + 30}",
+        "result": "β̂ = 0,125 (contre 0,20 pour les MCO)"
+      },
+      "pitfall": "Pénaliser la constante, ou oublier de réduire les variables : la pénalité dépend alors des unités.",
+      "qcmIds": [
+        "quant-m12-q05",
+        "quant-m12-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-lasso-seuil",
+      "name": "Seuillage doux du lasso",
+      "tag": "Régularisation",
+      "summary": "Pour des variables orthonormées, le lasso retire λ à chaque coefficient et annule les plus petits.",
+      "latex": "\\hat\\beta_j^{\\text{lasso}} = \\operatorname{sign}(\\hat\\beta_j)\\,\\max\\big(|\\hat\\beta_j| - \\lambda,\\,0\\big)",
+      "vars": [
+        {
+          "sym": "\\hat\\beta_j",
+          "desc": "Coefficient des moindres carrés ordinaires"
+        },
+        {
+          "sym": "\\lambda",
+          "desc": "Pénalité, dans la convention ½‖y − Xβ‖² + λ‖β‖₁"
+        }
+      ],
+      "assumptions": [
+        "Variables orthonormées : XᵀX = I.",
+        "Convention avec le facteur ½ ; sans lui, le seuil vaut λ/2."
+      ],
+      "example": {
+        "given": "β̂ = −0,20 et λ = 0,10.",
+        "calcLatex": "-\\max(0{,}20 - 0{,}10,\\,0)",
+        "result": "β̂ lasso = −0,10"
+      },
+      "pitfall": "Appliquer cette formule à des variables corrélées : il faut alors un algorithme itératif.",
+      "qcmIds": [
+        "quant-m12-q07",
+        "quant-m12-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-ridge-ddl",
+      "name": "Degrés de liberté effectifs de ridge",
+      "tag": "Régularisation",
+      "summary": "Mesure la souplesse réelle d'une régression ridge, entre 0 et le nombre de variables.",
+      "latex": "\\text{df}(\\lambda) = \\sum_{j=1}^{k} \\frac{d_j^2}{d_j^2 + \\lambda}",
+      "vars": [
+        {
+          "sym": "d_j",
+          "desc": "Valeurs singulières de X"
+        },
+        {
+          "sym": "\\lambda",
+          "desc": "Pénalité ridge"
+        }
+      ],
+      "assumptions": [
+        "Variables centrées, constante non comptée ; à λ = 0 et X de plein rang colonne, on retrouve k."
+      ],
+      "example": {
+        "given": "d² = 100, 25, 4 et 1 ; λ = 4.",
+        "calcLatex": "\\frac{100}{104} + \\frac{25}{29} + \\frac{4}{8} + \\frac{1}{5}",
+        "result": "df = 2,52 (au lieu de 4)"
+      },
+      "pitfall": "Utiliser d au lieu de d², ou croire que ridge supprime des variables.",
+      "qcmIds": [
+        "quant-m12-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-purge-embargo",
+      "name": "Taille d'apprentissage après purge et embargo",
+      "tag": "Validation",
+      "summary": "Compte les dates utilisables quand le bloc de test est entouré par l'apprentissage.",
+      "latex": "n_{\\text{app}} = T - \\frac{T}{K} - 2(h - 1) - e",
+      "vars": [
+        {
+          "sym": "T",
+          "desc": "Nombre total de dates"
+        },
+        {
+          "sym": "K",
+          "desc": "Nombre de blocs"
+        },
+        {
+          "sym": "h",
+          "desc": "Horizon de l'étiquette, en dates"
+        },
+        {
+          "sym": "e",
+          "desc": "Embargo, en dates, compté après les dates purgées qui suivent le bloc"
+        }
+      ],
+      "assumptions": [
+        "Bloc de test intérieur ; blocs contigus de même taille ; étiquette de t sur les rendements t + 1 à t + h.",
+        "Pour le premier ou le dernier bloc, un seul côté est purgé (et l'embargo ne concerne pas le dernier)."
+      ],
+      "example": {
+        "given": "T = 1 000, K = 5, h = 10, e = 10.",
+        "calcLatex": "1\\,000 - 200 - 2 \\times 9 - 10",
+        "result": "772 dates"
+      },
+      "pitfall": "Purger h dates au total au lieu de h − 1 de chaque côté.",
+      "qcmIds": [
+        "quant-m12-q09",
+        "quant-m12-q10",
+        "quant-m12-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-max-correl-bruit",
+      "name": "Borne de la corrélation maximale due au hasard",
+      "tag": "Fuite de données",
+      "summary": "Borne approchée de la plus forte corrélation attendue parmi p variables de pur bruit.",
+      "latex": "\\mathbb E\\Big[\\max_{j \\le p}|\\hat\\rho_j|\\Big] \\lesssim \\sqrt{\\frac{2\\ln(2p)}{n}}",
+      "vars": [
+        {
+          "sym": "p",
+          "desc": "Nombre de variables testées, toutes sans lien avec la cible"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre d'observations indépendantes"
+        }
+      ],
+      "assumptions": [
+        "Approximation normale de chaque corrélation estimée (n grand) ; borne valable même si les variables sont corrélées entre elles."
+      ],
+      "example": {
+        "given": "p = 100 variables, n = 250 observations.",
+        "calcLatex": "\\sqrt{\\frac{2\\ln(200)}{250}}",
+        "result": "Borne = 0,206"
+      },
+      "pitfall": "Juger la meilleure de 100 variables avec le seuil de 5 % prévu pour une seule. La borne est un plafond : la moyenne réelle du maximum est un peu plus basse.",
+      "qcmIds": [
+        "quant-m12-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-gain-cart",
+      "name": "Gain d'une coupure en régression",
+      "tag": "Arbres",
+      "summary": "Baisse de la somme des carrés obtenue en séparant un nœud en deux groupes.",
+      "latex": "\\Delta = \\frac{n_G\\,n_D}{n_G + n_D}\\,(\\bar y_G - \\bar y_D)^2",
+      "vars": [
+        {
+          "sym": "n_G,\\ n_D",
+          "desc": "Effectifs des groupes de gauche et de droite"
+        },
+        {
+          "sym": "\\bar y_G,\\ \\bar y_D",
+          "desc": "Moyennes de la cible dans chaque groupe"
+        }
+      ],
+      "assumptions": [
+        "Perte quadratique, prévision égale à la moyenne de la feuille, observations de même poids."
+      ],
+      "example": {
+        "given": "n = 4 à gauche et 2 à droite ; moyennes −0,5 et 4,0.",
+        "calcLatex": "\\frac{4 \\times 2}{6} \\times 4{,}5^2",
+        "result": "Δ = 27"
+      },
+      "pitfall": "Croire qu'un grand gain prouve un signal : sur du bruit, la meilleure coupure isole souvent quelques observations extrêmes. Impose un nombre minimal d'observations par feuille.",
+      "qcmIds": [
+        "quant-m12-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-gini-impurete",
+      "name": "Indice de Gini d'un nœud",
+      "tag": "Arbres",
+      "summary": "Probabilité que deux observations tirées avec remise dans le nœud soient de classes différentes.",
+      "latex": "\\mathcal G = 1 - \\sum_{c=1}^{C} \\hat p_c^2",
+      "vars": [
+        {
+          "sym": "\\hat p_c",
+          "desc": "Proportion de la classe c dans le nœud"
+        },
+        {
+          "sym": "C",
+          "desc": "Nombre de classes"
+        }
+      ],
+      "assumptions": [
+        "Observations de même poids ; pour deux classes, l'indice vaut 2p̂(1 − p̂) et culmine à 0,5."
+      ],
+      "example": {
+        "given": "65 % de hausses, 35 % de baisses.",
+        "calcLatex": "1 - 0{,}65^2 - 0{,}35^2",
+        "result": "Gini = 0,455"
+      },
+      "pitfall": "Oublier de pondérer les enfants par leur effectif dans le calcul du gain. À ne pas confondre avec l'indice de Gini des inégalités.",
+      "qcmIds": [
+        "quant-m12-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-variance-foret",
+      "name": "Variance d'une moyenne d'arbres corrélés",
+      "tag": "Forêts",
+      "summary": "Montre pourquoi décorréler les arbres compte plus que les multiplier.",
+      "latex": "\\operatorname{Var}\\Big(\\frac1B\\sum_{b=1}^B \\hat f_b\\Big) = \\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\,\\sigma^2",
+      "vars": [
+        {
+          "sym": "B",
+          "desc": "Nombre d'arbres"
+        },
+        {
+          "sym": "\\sigma^2",
+          "desc": "Variance de la prévision d'un arbre"
+        },
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation entre les prévisions de deux arbres"
+        }
+      ],
+      "assumptions": [
+        "Même variance pour tous les arbres et même corrélation deux à deux, ρ ≥ 0."
+      ],
+      "example": {
+        "given": "σ² = 4, ρ = 0,3, B = 100.",
+        "calcLatex": "0{,}3 \\times 4 + \\frac{0{,}7}{100} \\times 4",
+        "result": "Variance = 1,228"
+      },
+      "pitfall": "Écrire σ²/B : ce n'est vrai que pour des arbres non corrélés.",
+      "qcmIds": [
+        "quant-m12-q15",
+        "quant-m12-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-boosting-residu",
+      "name": "Résidu après boosting d'une même coupure",
+      "tag": "Boosting",
+      "summary": "Vitesse à laquelle le boosting absorbe un écart quand la même coupure est répétée.",
+      "latex": "r_M = (1 - \\nu)^M\\,r_0",
+      "vars": [
+        {
+          "sym": "r_0",
+          "desc": "Résidu moyen de départ dans la feuille"
+        },
+        {
+          "sym": "\\nu",
+          "desc": "Taux d'apprentissage, entre 0 et 1"
+        },
+        {
+          "sym": "M",
+          "desc": "Nombre d'étapes"
+        }
+      ],
+      "assumptions": [
+        "Perte quadratique ; chaque étape choisit exactement les mêmes feuilles (cas d'école) ; résidus mesurés sur l'apprentissage."
+      ],
+      "example": {
+        "given": "r₀ = 2 %, ν = 0,1, M = 10.",
+        "calcLatex": "0{,}9^{10} \\times 2\\,\\%",
+        "result": "Résidu = 0,70 % (65,1 % de l'écart est corrigé)"
+      },
+      "pitfall": "Baisser ν sans augmenter M : le modèle reste alors sous-ajusté.",
+      "qcmIds": [
+        "quant-m12-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-auc-rang",
+      "name": "AUC comme probabilité de bon classement",
+      "tag": "Évaluation",
+      "summary": "Part des paires (positif, négatif) que le score range dans le bon ordre.",
+      "latex": "\\text{AUC} = \\mathbb P(s_+ > s_-) + \\tfrac12\\,\\mathbb P(s_+ = s_-)",
+      "vars": [
+        {
+          "sym": "s_+",
+          "desc": "Score d'un cas positif tiré au hasard"
+        },
+        {
+          "sym": "s_-",
+          "desc": "Score d'un cas négatif tiré au hasard"
+        }
+      ],
+      "assumptions": [
+        "Tirages indépendants d'un positif et d'un négatif ; à 0,5, le score ne classe pas mieux que le hasard."
+      ],
+      "example": {
+        "given": "Positifs : 0,9 ; 0,6 ; 0,4. Négatifs : 0,7 ; 0,3 ; 0,2.",
+        "calcLatex": "\\frac{3 + 2 + 2}{3 \\times 3}",
+        "result": "AUC = 0,778"
+      },
+      "pitfall": "Lire l'AUC comme un taux de réussite, ou croire qu'elle juge la valeur des probabilités.",
+      "qcmIds": [
+        "quant-m12-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-sharpe-paris",
+      "name": "Du taux de réussite au ratio de Sharpe",
+      "tag": "Évaluation",
+      "summary": "Ratio de Sharpe annuel d'une série de paris symétriques de même taille.",
+      "latex": "\\text{SR} = \\frac{2p - 1}{2\\sqrt{p(1 - p)}}\\,\\sqrt n",
+      "vars": [
+        {
+          "sym": "p",
+          "desc": "Probabilité de réussite d'un pari"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre de paris indépendants par an"
+        }
+      ],
+      "assumptions": [
+        "Gain et perte de même montant, paris indépendants, coûts et taux sans risque ignorés."
+      ],
+      "example": {
+        "given": "p = 0,52 et n = 252.",
+        "calcLatex": "\\frac{0{,}04}{2\\sqrt{0{,}2496}} \\times \\sqrt{252}",
+        "result": "SR = 0,64"
+      },
+      "pitfall": "Compter comme indépendants des paris dont les périodes se chevauchent.",
+      "qcmIds": [
+        "quant-m12-q20",
+        "quant-m12-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-valeur-r2",
+      "name": "Valeur économique d'un petit R²",
+      "tag": "Évaluation",
+      "summary": "Gain relatif de rendement excédentaire moyen pour un investisseur moyenne-variance.",
+      "latex": "\\frac{\\Delta \\bar R}{\\bar R} = \\frac{R^2}{1 - R^2}\\cdot\\frac{1 + S^2}{S^2}",
+      "vars": [
+        {
+          "sym": "R^2",
+          "desc": "Part de variance prévue à chaque période"
+        },
+        {
+          "sym": "S",
+          "desc": "Ratio de Sharpe inconditionnel par période, sans le signal"
+        },
+        {
+          "sym": "\\bar R",
+          "desc": "Rendement excédentaire moyen sans le signal"
+        }
+      ],
+      "assumptions": [
+        "Signal d'espérance nulle ajouté à une moyenne constante, variance conditionnelle et aversion au risque constantes.",
+        "Levier libre, sans coûts."
+      ],
+      "example": {
+        "given": "R² mensuel = 0,5 %, S mensuel = 0,10.",
+        "calcLatex": "\\frac{0{,}005}{0{,}995} \\times \\frac{1{,}01}{0{,}01}",
+        "result": "+51 % de rendement excédentaire moyen"
+      },
+      "pitfall": "Utiliser un Sharpe annuel avec un R² mensuel : les deux doivent avoir la même fréquence. Et ce gain n'est pas à risque égal : la volatilité du portefeuille augmente aussi.",
+      "qcmIds": [
+        "quant-m12-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-shapley",
+      "name": "Valeur de Shapley d'une variable",
+      "tag": "Interprétabilité",
+      "summary": "Apport moyen d'une variable à la prévision, sur tous les ordres d'arrivée possibles.",
+      "latex": "\\phi_j = \\sum_{S \\subseteq N \\setminus \\{j\\}} \\frac{|S|!\\,(k - |S| - 1)!}{k!}\\,\\big(v(S \\cup \\{j\\}) - v(S)\\big)",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Ensemble des k variables"
+        },
+        {
+          "sym": "v(S)",
+          "desc": "Prévision quand seules les variables de S sont connues"
+        },
+        {
+          "sym": "\\phi_j",
+          "desc": "Contribution de la variable j"
+        }
+      ],
+      "assumptions": [
+        "Une convention est fixée pour les variables absentes (loi marginale ou conditionnelle)."
+      ],
+      "example": {
+        "given": "v(∅) = 0,2 ; v(1) = 0,8 ; v(2) = 0,5 ; v(1, 2) = 1,5.",
+        "calcLatex": "\\phi_1 = \\tfrac12(0{,}8 - 0{,}2) + \\tfrac12(1{,}5 - 0{,}5)",
+        "result": "φ₁ = 0,8 (et φ₂ = 0,5)"
+      },
+      "pitfall": "Lire une contribution à la prévision comme un effet causal sur le rendement.",
+      "qcmIds": [
+        "quant-m12-q22",
+        "quant-m12-q23"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m12-fc01",
+      "question": "Les trois termes de l'erreur de prévision attendue.",
+      "expectation": "Biais au carré, variance, bruit.",
+      "clues": [
+        "Un seul terme échappe au modèle."
+      ],
+      "bullets": [
+        {
+          "text": "Erreur quadratique attendue = biais² + variance + σ².",
+          "depth": 0
+        },
+        {
+          "text": "Plus de souplesse : le biais tend à baisser, la variance à monter.",
+          "depth": 0
+        },
+        {
+          "text": "σ² est irréductible.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc02",
+      "question": "Apprentissage, validation, test : qui fait quoi ?",
+      "expectation": "Un rôle distinct pour chaque échantillon.",
+      "clues": [
+        "Estimer, choisir, juger."
+      ],
+      "bullets": [
+        {
+          "text": "Apprentissage : estimer les paramètres.",
+          "depth": 0
+        },
+        {
+          "text": "Validation : choisir la pénalité, la profondeur, le modèle.",
+          "depth": 0
+        },
+        {
+          "text": "Test : juger une seule fois.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc03",
+      "question": "Ridge ou lasso : que deviennent les coefficients ?",
+      "expectation": "Forme des deux solutions pour des variables orthonormées.",
+      "clues": [
+        "Diviser ou retrancher."
+      ],
+      "bullets": [
+        {
+          "text": "Si XᵀX = I, ridge : β̂/(1 + λ), jamais exactement nul si β̂ ≠ 0.",
+          "depth": 0
+        },
+        {
+          "text": "Si XᵀX = I, lasso : on retire λ à |β̂|, avec arrêt à zéro : il sélectionne.",
+          "depth": 0
+        },
+        {
+          "text": "Toujours réduire les variables avant, avec les statistiques de l'apprentissage.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc04",
+      "question": "Lecture bayésienne de ridge.",
+      "expectation": "Lien entre pénalité et force attendue du signal.",
+      "clues": [
+        "Une loi a priori normale."
+      ],
+      "bullets": [
+        {
+          "text": "Bruit N(0, σ²) et a priori β ~ N(0, τ²) : ridge avec λ = σ²/τ².",
+          "depth": 0
+        },
+        {
+          "text": "Signal attendu faible (τ² petit) : pénalité forte.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc05",
+      "question": "Degrés de liberté effectifs de ridge.",
+      "expectation": "Formule et valeurs extrêmes.",
+      "clues": [
+        "Valeurs singulières."
+      ],
+      "bullets": [
+        {
+          "text": "df(λ) = Σ d²/(d² + λ).",
+          "depth": 0
+        },
+        {
+          "text": "λ = 0 : df = nombre de variables (plein rang) ; λ → ∞ : df → 0.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc06",
+      "question": "Purge : combien de dates retirer avec un horizon h ?",
+      "expectation": "Nombre de dates de chaque côté du bloc de test.",
+      "clues": [
+        "Deux étiquettes se touchent si elles partagent un rendement."
+      ],
+      "bullets": [
+        {
+          "text": "h − 1 dates avant et h − 1 dates après le bloc.",
+          "depth": 0
+        },
+        {
+          "text": "Ex. : étiquette à 10 jours, purge de 9 dates par côté.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m12-fc07",
+      "question": "Embargo : définition et rôle.",
+      "expectation": "Différence avec la purge.",
+      "clues": [
+        "Après le bloc de test."
+      ],
+      "bullets": [
+        {
+          "text": "Dates supplémentaires retirées après le test, au-delà de la purge.",
+          "depth": 0
+        },
+        {
+          "text": "Il protège contre la dépendance résiduelle des variables et des rendements.",
+          "depth": 0
+        },
+        {
+          "text": "Sa longueur est un choix de prudence.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc08",
+      "question": "Walk-forward ou validation croisée purgée ?",
+      "expectation": "Usage de chacune.",
+      "clues": [
+        "Simuler ou comparer."
+      ],
+      "bullets": [
+        {
+          "text": "Walk-forward : n'apprend que sur le passé, simule la réalité, mais un seul chemin.",
+          "depth": 0
+        },
+        {
+          "text": "Purgée : utilise mieux les données pour comparer des modèles, mais apprend aussi sur le futur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc09",
+      "question": "La règle d'or contre la fuite de données.",
+      "expectation": "Où réestimer chaque étape.",
+      "clues": [
+        "Toute étape apprise sur des données."
+      ],
+      "bullets": [
+        {
+          "text": "Centrage, sélection, pénalité, modèle : tout se réestime dans chaque bloc d'apprentissage.",
+          "depth": 0
+        },
+        {
+          "text": "Une variable n'existe qu'à partir de sa date de publication.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc10",
+      "question": "Quelle corrélation le hasard produit-il avec p variables ?",
+      "expectation": "Borne approchée et ordre de grandeur.",
+      "clues": [
+        "Racine d'un logarithme."
+      ],
+      "bullets": [
+        {
+          "text": "Maximum attendu ≲ √(2 ln(2p)/n).",
+          "depth": 0
+        },
+        {
+          "text": "p = 1 000 et n = 250 : environ 0,25, sans aucun signal.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m12-fc11",
+      "question": "Comment un arbre choisit-il une coupure ?",
+      "expectation": "Critères en régression et en classification.",
+      "clues": [
+        "Le plus grand gain."
+      ],
+      "bullets": [
+        {
+          "text": "Régression : gain = n_G n_D/(n_G + n_D) × (écart des moyennes)².",
+          "depth": 0
+        },
+        {
+          "text": "Classification : baisse de l'indice de Gini, enfants pondérés par leur effectif.",
+          "depth": 0
+        },
+        {
+          "text": "Recherche gloutonne : optimale à chaque nœud, pas globalement.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc12",
+      "question": "Pourquoi une forêt a-t-elle un plancher de variance ?",
+      "expectation": "Formule et levier principal.",
+      "clues": [
+        "La corrélation entre arbres."
+      ],
+      "bullets": [
+        {
+          "text": "Variance = ρσ² + (1 − ρ)σ²/B.",
+          "depth": 0
+        },
+        {
+          "text": "B → ∞ laisse ρσ² : il faut décorréler les arbres.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc13",
+      "question": "Forêt ou boosting : quel risque de surapprentissage ?",
+      "expectation": "Effet du nombre d'arbres.",
+      "clues": [
+        "Moyenne ou addition."
+      ],
+      "bullets": [
+        {
+          "text": "Forêt : ajouter des arbres stabilise, sans surapprendre.",
+          "depth": 0
+        },
+        {
+          "text": "Boosting : trop d'étapes surapprend ; petit taux ν et arrêt précoce.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc14",
+      "question": "Du taux de réussite au ratio de Sharpe.",
+      "expectation": "Formule et exemple.",
+      "clues": [
+        "Paris symétriques."
+      ],
+      "bullets": [
+        {
+          "text": "SR = (2p − 1)/(2√(p(1 − p))) × √n.",
+          "depth": 0
+        },
+        {
+          "text": "p = 52 % et 252 paris : SR = 0,64, avant coûts.",
+          "depth": 0
+        },
+        {
+          "text": "Valable pour des paris indépendants et de même taille.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m12-fc15",
+      "question": "Que mesure l'AUC, et que ne mesure-t-elle pas ?",
+      "expectation": "Interprétation et limite.",
+      "clues": [
+        "Une paire positif-négatif."
+      ],
+      "bullets": [
+        {
+          "text": "Probabilité qu'un positif ait un score supérieur à un négatif.",
+          "depth": 0
+        },
+        {
+          "text": "0,5 : pas mieux que le hasard pour classer.",
+          "depth": 0
+        },
+        {
+          "text": "Elle ignore la valeur des probabilités et les montants en jeu.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m12-fc16",
+      "question": "Effet de substitution en interprétabilité.",
+      "expectation": "Piège et remède.",
+      "clues": [
+        "Deux variables jumelles."
+      ],
+      "bullets": [
+        {
+          "text": "Permuter une variable redondante peut changer peu l'erreur : l'autre la remplace.",
+          "depth": 0
+        },
+        {
+          "text": "Remède : permuter les variables corrélées ensemble.",
+          "depth": 0
+        },
+        {
+          "text": "Importance ne veut jamais dire causalité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m12-q01",
+      "num": true,
+      "topicSub": "Prévision",
+      "q": "Au point étudié, un modèle a un biais de −0,6 %, un écart-type de prévision de 0,8 % et le bruit a un écart-type de 3 %. Quelle est son erreur quadratique attendue sur une nouvelle observation, en points de % au carré ?",
+      "o": [
+        "3,20",
+        "9,20",
+        "10,00",
+        "10,40"
+      ],
+      "a": 2,
+      "e": "Biais² + variance + bruit = 0,36 + 0,64 + 9 = 10,00.",
+      "oe": [
+        "3,20 additionne −0,6, 0,8 et 3 : il faut les carrés.",
+        "9,20 ajoute au bruit la somme simple du biais et de l'écart-type : 9 − 0,6 + 0,8.",
+        "",
+        "10,40 additionne |biais| et écart-type sans les mettre au carré : 0,6 + 0,8 + 9."
+      ]
+    },
+    {
+      "id": "quant-m12-q02",
+      "num": false,
+      "topicSub": "Prévision",
+      "q": "Pourquoi un modèle légèrement biaisé peut-il mieux prévoir des rendements qu'un modèle sans biais ?",
+      "o": [
+        "Parce que le biais compense le bruit irréductible.",
+        "Parce que la baisse de variance peut dépasser la hausse du biais au carré.",
+        "Parce qu'un modèle biaisé a toujours une erreur d'apprentissage plus faible.",
+        "Parce que les rendements suivent eux-mêmes une loi biaisée."
+      ],
+      "a": 1,
+      "e": "L'erreur attendue additionne biais au carré, variance et bruit. Quand le signal est faible, la variance domine souvent.",
+      "oe": [
+        "Le bruit irréductible s'ajoute toujours : aucun biais ne le compense.",
+        "",
+        "C'est plutôt l'inverse : contraindre un modèle augmente en général son erreur d'apprentissage.",
+        "Le biais est une propriété de l'estimateur, pas de la loi des rendements."
+      ]
+    },
+    {
+      "id": "quant-m12-q03",
+      "num": false,
+      "topicSub": "Prévision",
+      "q": "À quoi sert l'échantillon de test ?",
+      "o": [
+        "À estimer les coefficients du modèle.",
+        "À choisir la pénalité et la profondeur des arbres.",
+        "À mesurer une seule fois la performance du modèle déjà choisi.",
+        "À augmenter la taille de l'apprentissage."
+      ],
+      "a": 2,
+      "e": "Le test ne garde sa valeur que s'il n'a influencé aucune décision.",
+      "oe": [
+        "C'est le rôle de l'échantillon d'apprentissage.",
+        "C'est le rôle de l'échantillon de validation ; sinon, le test devient optimiste.",
+        "",
+        "Un test utilisé pour l'apprentissage ne peut plus juger le modèle."
+      ]
+    },
+    {
+      "id": "quant-m12-q04",
+      "num": false,
+      "topicSub": "Évaluation",
+      "q": "Un modèle de prévision de rendements a un R² hors échantillon de −3 % par rapport à la moyenne passée. Que signifie ce résultat ?",
+      "o": [
+        "Il y a une erreur de calcul : un R² est toujours positif.",
+        "Le modèle prévoit moins bien que la moyenne passée.",
+        "Le modèle prévoit bien, mais avec le signe opposé.",
+        "La corrélation entre prévision et réalisation vaut −3 %."
+      ],
+      "a": 1,
+      "e": "Hors échantillon, le R² est négatif dès que les erreurs du modèle dépassent celles de la référence.",
+      "oe": [
+        "Le R² n'est garanti positif que dans l'échantillon, pour des moindres carrés avec constante.",
+        "",
+        "Une somme de carrés d'erreurs ne dit rien du signe des prévisions.",
+        "Le R² hors échantillon n'est ni une corrélation ni son carré."
+      ]
+    },
+    {
+      "id": "quant-m12-q05",
+      "num": true,
+      "topicSub": "Régularisation",
+      "q": "Une régression ridge à une variable centrée, sans constante, a Σx² = 80, Σxy = 24 et λ = 40 (convention ‖y − Xβ‖² + λ‖β‖²). Que vaut son coefficient ?",
+      "o": [
+        "0,20",
+        "0,30",
+        "0,45",
+        "0,60"
+      ],
+      "a": 0,
+      "e": "β̂ = Σxy/(Σx² + λ) = 24/120 = 0,20.",
+      "oe": [
+        "",
+        "0,30 = 24/80 est le coefficient des MCO, sans pénalité.",
+        "0,45 multiplie le coefficient MCO par 1,5 au lieu de le diviser.",
+        "0,60 = 24/40 divise par la pénalité seule."
+      ]
+    },
+    {
+      "id": "quant-m12-q06",
+      "num": false,
+      "topicSub": "Régularisation",
+      "q": "Que se passe-t-il quand la pénalité ridge λ augmente, à données fixées ?",
+      "o": [
+        "Les degrés de liberté effectifs et la variance de l'estimateur baissent.",
+        "Les degrés de liberté effectifs augmentent.",
+        "De plus en plus de coefficients deviennent exactement nuls.",
+        "L'erreur d'apprentissage baisse."
+      ],
+      "a": 0,
+      "e": "Chaque terme d²/(d² + λ) diminue avec λ : le modèle devient plus rigide, donc plus stable et plus biaisé.",
+      "oe": [
+        "",
+        "Ils diminuent, du nombre de variables vers zéro.",
+        "C'est le comportement du lasso ; ridge rapproche de zéro sans annuler, en général.",
+        "Elle augmente : le modèle s'écarte de la solution des moindres carrés."
+      ]
+    },
+    {
+      "id": "quant-m12-q07",
+      "num": true,
+      "topicSub": "Régularisation",
+      "q": "Avec des variables orthonormées et la convention ½‖y − Xβ‖² + λ‖β‖₁, quels coefficients le lasso donne-t-il pour des MCO de 0,25 et −0,07, avec λ = 0,10 ?",
+      "o": [
+        "0,15 et 0,03",
+        "0,15 et 0",
+        "0,23 et −0,06",
+        "0,35 et −0,17"
+      ],
+      "a": 1,
+      "e": "0,25 − 0,10 = 0,15. Comme 0,07 < 0,10, le second coefficient est annulé.",
+      "oe": [
+        "Le seuillage s'arrête à zéro : il ne change jamais le signe d'un coefficient.",
+        "",
+        "0,25/1,1 et −0,07/1,1 correspondent à ridge.",
+        "La pénalité éloignerait de zéro : c'est l'effet inverse."
+      ]
+    },
+    {
+      "id": "quant-m12-q08",
+      "num": false,
+      "topicSub": "Régularisation",
+      "q": "Deux signaux de valorisation sont corrélés à 0,97. Quel comportement est typique du lasso ?",
+      "o": [
+        "Il garde les deux avec des coefficients égaux.",
+        "Il en garde souvent un seul, et ce choix peut changer d'un échantillon à l'autre.",
+        "Il refuse de converger.",
+        "Il supprime toujours les deux."
+      ],
+      "a": 1,
+      "e": "Les deux signaux apportent presque la même information : la pénalité en valeur absolue n'incite pas à les partager, et de petites variations de données changent le choix.",
+      "oe": [
+        "C'est la tendance de ridge ou de l'elastic net, pas celle du lasso.",
+        "",
+        "Le problème reste convexe : les algorithmes usuels convergent.",
+        "L'information commune garde un intérêt : l'un des deux reste si le signal est assez fort."
+      ]
+    },
+    {
+      "id": "quant-m12-q09",
+      "num": true,
+      "topicSub": "Validation",
+      "q": "T = 1 500 dates, K = 5 blocs, étiquette sur les 11 rendements suivants, embargo de 5 dates ajouté après les dates purgées. Combien de dates d'apprentissage reste-t-il pour un bloc de test intérieur ?",
+      "o": [
+        "1 173",
+        "1 175",
+        "1 185",
+        "1 200"
+      ],
+      "a": 1,
+      "e": "1 500 − 300 − 2 × 10 − 5 = 1 175.",
+      "oe": [
+        "1 173 purge 11 dates de chaque côté au lieu de h − 1 = 10.",
+        "",
+        "1 185 ne purge qu'un seul côté du bloc.",
+        "1 200 oublie la purge et l'embargo."
+      ]
+    },
+    {
+      "id": "quant-m12-q10",
+      "num": false,
+      "topicSub": "Validation",
+      "q": "Pourquoi une validation croisée à plis tirés au hasard est-elle trompeuse avec des étiquettes à 20 jours et des variables persistantes ?",
+      "o": [
+        "Elle laisse trop peu d'observations d'apprentissage.",
+        "Des dates voisines, presque identiques en variables et en étiquettes, se retrouvent des deux côtés.",
+        "Elle est trop pessimiste, car les dates sont mélangées.",
+        "Elle interdit d'utiliser des arbres de décision."
+      ],
+      "a": 1,
+      "e": "Le modèle retrouve dans l'apprentissage la quasi-copie de chaque date de test. Il paraît prévoir, alors qu'il reconnaît.",
+      "oe": [
+        "La taille d'apprentissage est la même qu'avec des blocs contigus, avant purge.",
+        "",
+        "Dans ce cas, elle est trop optimiste.",
+        "La méthode de validation ne dépend pas de la famille de modèles."
+      ]
+    },
+    {
+      "id": "quant-m12-q11",
+      "num": false,
+      "topicSub": "Validation",
+      "q": "Quel avantage la validation walk-forward a-t-elle sur la validation croisée purgée ?",
+      "o": [
+        "Elle utilise davantage de données d'apprentissage à chaque étape.",
+        "Elle respecte le sens du temps : le modèle n'apprend jamais sur des dates postérieures au test.",
+        "Elle donne une mesure moins bruitée, car elle suit plusieurs chemins.",
+        "Elle évite d'avoir à purger les étiquettes chevauchantes."
+      ],
+      "a": 1,
+      "e": "Le walk-forward reproduit la situation réelle : à chaque date, seul le passé est disponible.",
+      "oe": [
+        "Au contraire, les premières étapes n'ont que peu de passé.",
+        "",
+        "Elle ne suit qu'un seul chemin historique : la mesure est plutôt plus bruitée.",
+        "La purge reste nécessaire juste avant chaque période de test."
+      ]
+    },
+    {
+      "id": "quant-m12-q12",
+      "num": true,
+      "topicSub": "Fuite de données",
+      "q": "Tu testes 200 variables sans aucun lien avec la cible, sur 1 000 observations indépendantes. Que vaut la borne approchée √(2 ln(2p)/n) de la plus forte corrélation absolue attendue ?",
+      "o": [
+        "0,012",
+        "0,062",
+        "0,109",
+        "0,346"
+      ],
+      "a": 2,
+      "e": "√(2 × ln 400/1 000) = √(2 × 5,991/1 000) = √0,01198 = 0,109.",
+      "oe": [
+        "0,012 oublie la racine carrée.",
+        "0,062 est le seuil usuel à 5 % pour une seule variable : 1,96/√1 000.",
+        "",
+        "0,346 oublie de diviser correctement par n : c'est √(2 × 5,991/100)."
+      ]
+    },
+    {
+      "id": "quant-m12-q13",
+      "num": true,
+      "topicSub": "Arbres",
+      "q": "Une coupure sépare 30 observations de moyenne 2 et 10 observations de moyenne −2. De combien la somme des carrés baisse-t-elle ?",
+      "o": [
+        "30",
+        "60",
+        "120",
+        "160"
+      ],
+      "a": 2,
+      "e": "Gain = (30 × 10/40) × (2 − (−2))² = 7,5 × 16 = 120.",
+      "oe": [
+        "30 = 7,5 × 4 : l'écart entre les moyennes n'est pas mis au carré.",
+        "60 utilise la moitié du bon facteur d'effectifs.",
+        "",
+        "160 = 40 × 4 suppose une moyenne globale nulle ; elle vaut 1."
+      ]
+    },
+    {
+      "id": "quant-m12-q14",
+      "num": true,
+      "topicSub": "Arbres",
+      "q": "Un nœud contient 80 % de hausses et 20 % de baisses. Que vaut son indice de Gini ?",
+      "o": [
+        "0,16",
+        "0,20",
+        "0,32",
+        "0,68"
+      ],
+      "a": 2,
+      "e": "1 − 0,8² − 0,2² = 1 − 0,64 − 0,04 = 0,32.",
+      "oe": [
+        "0,16 = 0,8 × 0,2 oublie le facteur 2.",
+        "0,20 est le taux d'erreur de la classe majoritaire, pas l'indice de Gini.",
+        "",
+        "0,68 est la somme des carrés des proportions, avant de la retrancher à 1."
+      ]
+    },
+    {
+      "id": "quant-m12-q15",
+      "num": true,
+      "topicSub": "Forêts et boosting",
+      "q": "Des arbres ont chacun une variance de prévision de 9 et une corrélation deux à deux de 0,2. Quelle est la variance de la moyenne de 50 arbres ?",
+      "o": [
+        "0,18",
+        "1,80",
+        "1,94",
+        "9,00"
+      ],
+      "a": 2,
+      "e": "0,2 × 9 + (0,8/50) × 9 = 1,80 + 0,144 = 1,944.",
+      "oe": [
+        "0,18 = 9/50 suppose des arbres non corrélés.",
+        "1,80 est la limite avec une infinité d'arbres.",
+        "",
+        "9,00 est la variance d'un seul arbre."
+      ]
+    },
+    {
+      "id": "quant-m12-q16",
+      "num": false,
+      "topicSub": "Forêts et boosting",
+      "q": "Pourquoi une forêt aléatoire tire-t-elle au hasard un sous-ensemble de variables à chaque coupure ?",
+      "o": [
+        "Pour réduire la corrélation entre les arbres, donc la variance de leur moyenne.",
+        "Pour réduire le biais de chaque arbre.",
+        "Pour éviter toute fuite de données temporelle.",
+        "Pour rendre chaque arbre plus précis pris isolément."
+      ],
+      "a": 0,
+      "e": "Sans ce tirage, les mêmes variables dominantes occupent le sommet de tous les arbres, qui se ressemblent.",
+      "oe": [
+        "",
+        "Le biais de chaque arbre tend plutôt à augmenter un peu.",
+        "Le tirage de variables ne change rien à l'ordre des dates.",
+        "Pris isolément, chaque arbre est en général un peu moins bon ; c'est la moyenne qui gagne."
+      ]
+    },
+    {
+      "id": "quant-m12-q17",
+      "num": true,
+      "topicSub": "Forêts et boosting",
+      "q": "Un boosting de taux ν = 0,05 répète 20 fois la même coupure sur un écart initial de 3 %, mesuré sur l'apprentissage. Quelle part de l'écart a-t-il corrigée ?",
+      "o": [
+        "35,8 %",
+        "64,2 %",
+        "95,0 %",
+        "100 %"
+      ],
+      "a": 1,
+      "e": "1 − 0,95²⁰ = 1 − 0,358 = 64,2 % (soit 1,92 point sur 3).",
+      "oe": [
+        "35,8 % est la part qui reste à corriger.",
+        "",
+        "95,0 % est la part qui reste après une seule étape.",
+        "100 % additionne 20 × 5 % : chaque étape ne corrige que 5 % du résidu restant."
+      ]
+    },
+    {
+      "id": "quant-m12-q18",
+      "num": true,
+      "topicSub": "Évaluation",
+      "q": "Un signal mensuel a un R² de 1 %. Le ratio de Sharpe mensuel sans signal est de 0,15. De combien le rendement excédentaire moyen d'un investisseur moyenne-variance augmente-t-il, en théorie et sans coûts ? Utilise la formule exacte, pas l'approximation R²/S².",
+      "o": [
+        "1 %",
+        "0,15 %",
+        "44 %",
+        "46 %"
+      ],
+      "a": 3,
+      "e": "[0,01/0,99] × [(1 + 0,0225)/0,0225] = 0,010101 × 45,44 = 0,459, soit environ 46 %.",
+      "oe": [
+        "Le R² n'est pas le gain de rendement : il faut le comparer au carré du Sharpe.",
+        "Le gain dépend du rapport entre R² et S², pas de leur produit.",
+        "44 % = 0,01/0,0225 n'est que l'approximation R²/S² ; la formule exacte donne 46 %.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m12-q19",
+      "num": true,
+      "topicSub": "Évaluation",
+      "q": "Trois mois de hausse ont reçu les scores 0,8 ; 0,6 ; 0,5 et deux mois de baisse les scores 0,6 et 0,3. Que vaut l'AUC ?",
+      "o": [
+        "0,60",
+        "0,67",
+        "0,75",
+        "0,83"
+      ],
+      "a": 2,
+      "e": "Sur 6 paires : 0,8 gagne 2 fois, 0,6 fait une égalité (½) et gagne 1 fois, 0,5 gagne 1 fois. Total 4,5/6 = 0,75.",
+      "oe": [
+        "0,60 = 3/5 est la part de mois de hausse, pas une comparaison de paires.",
+        "0,67 = 4/6 compte l'égalité pour zéro.",
+        "",
+        "0,83 = 5/6 compte l'égalité comme une victoire entière."
+      ]
+    },
+    {
+      "id": "quant-m12-q20",
+      "num": true,
+      "topicSub": "Évaluation",
+      "q": "Un modèle réussit 54 % de ses paris, symétriques, indépendants et de même taille, avec 144 paris par an. Quel est son ratio de Sharpe annuel avant coûts ?",
+      "o": [
+        "0,48",
+        "0,96",
+        "1,93",
+        "11,56"
+      ],
+      "a": 1,
+      "e": "(2 × 0,54 − 1)/(2√(0,54 × 0,46)) × √144 = 0,0803 × 12 = 0,96.",
+      "oe": [
+        "0,48 prend 0,54 − 0,50 au lieu de 2 × 0,54 − 1.",
+        "",
+        "1,93 oublie le facteur 2 au dénominateur.",
+        "11,56 multiplie par n au lieu de √n."
+      ]
+    },
+    {
+      "id": "quant-m12-q21",
+      "num": false,
+      "topicSub": "Évaluation",
+      "q": "Un modèle de classement atteint 90 % de réussite, mais la stratégie perd de l'argent. Quelle explication est la plus plausible, sans supposer d'erreur de calcul ?",
+      "o": [
+        "Les 10 % d'échecs coûtent bien plus que les succès ne rapportent.",
+        "Son AUC est forcément inférieure à 0,5.",
+        "Le nombre d'arbres est trop élevé.",
+        "Un taux de réussite de 90 % est impossible à atteindre."
+      ],
+      "a": 0,
+      "e": "L'espérance dépend aussi des montants : gagner 1 neuf fois et perdre 12 une fois donne −3 au total.",
+      "oe": [
+        "",
+        "L'AUC peut être élevée : elle ignore les montants gagnés et perdus.",
+        "Le nombre d'arbres n'explique pas l'écart entre réussite et gain.",
+        "C'est possible, par exemple en vendant des options très en dehors de la monnaie."
+      ]
+    },
+    {
+      "id": "quant-m12-q22",
+      "num": true,
+      "topicSub": "Interprétabilité",
+      "q": "Un modèle prévoit 0,4 sans information, 1,0 avec la variable A seule, 0,6 avec B seule et 1,8 avec les deux. Que vaut la contribution de Shapley de A ?",
+      "o": [
+        "0,6",
+        "0,9",
+        "1,2",
+        "1,4"
+      ],
+      "a": 1,
+      "e": "½(1,0 − 0,4) + ½(1,8 − 0,6) = 0,3 + 0,6 = 0,9.",
+      "oe": [
+        "0,6 ne compte que l'apport de A arrivée en premier.",
+        "",
+        "1,2 ne compte que l'apport de A arrivée après B.",
+        "1,4 est l'écart total, à partager entre A et B."
+      ]
+    },
+    {
+      "id": "quant-m12-q23",
+      "num": false,
+      "topicSub": "Interprétabilité",
+      "q": "Une variable a la plus grande valeur SHAP moyenne d'un modèle de rendement. Que peut-on en conclure ?",
+      "o": [
+        "Elle cause les variations de rendement.",
+        "Le modèle s'appuie fortement sur elle pour ses prévisions.",
+        "Elle constitue une prime de risque.",
+        "Le modèle prévoit bien hors échantillon."
+      ],
+      "a": 1,
+      "e": "Les valeurs SHAP décrivent le modèle, pas le mécanisme économique.",
+      "oe": [
+        "Une variable peut servir de substitut à la vraie cause, ou capter du bruit.",
+        "",
+        "Une prime de risque suppose un argument économique et des tests propres.",
+        "Un modèle qui surapprend a aussi des valeurs SHAP élevées."
+      ]
+    },
+    {
+      "id": "quant-m12-q24",
+      "num": false,
+      "topicSub": "Interprétabilité",
+      "q": "En production, l'IC d'un modèle passe de 0,05 à −0,01 pendant deux mois. Quelle est la meilleure première réaction ?",
+      "o": [
+        "Réentraîner aussitôt le modèle sur ces deux mois seulement.",
+        "Inverser le signe des prévisions.",
+        "Comparer la baisse à la variabilité habituelle de l'IC et contrôler les données d'entrée.",
+        "Augmenter le levier pour compenser."
+      ],
+      "a": 2,
+      "e": "L'IC mensuel est très bruité. On distingue d'abord un aléa normal, un problème de données et un vrai changement de régime, selon des seuils fixés à l'avance.",
+      "oe": [
+        "Deux mois contiennent presque uniquement du bruit : ce serait du surapprentissage.",
+        "Un IC de −0,01 est proche de zéro : ce n'est pas un signal inversé.",
+        "",
+        "Augmenter le levier après une baisse de qualité du signal aggrave le risque."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "On te confie 20 ans de données mensuelles et 300 signaux pour prévoir les rendements d'un indice. Comment construis-tu et valides-tu ton modèle ?",
+      "expected": [
+        "**Taille réelle du problème** : 240 observations pour 300 variables, avec un signal faible. Partir d'un modèle très régularisé (ridge, elastic net) et d'une référence simple, la moyenne passée.",
+        "**Protocole avant les données** : *walk-forward* avec purge si l'étiquette dépasse un mois, choix de la pénalité dans une validation interne, période finale gardée intacte.",
+        "**Chaîne complète dans chaque bloc** : centrage, traitement des valeurs manquantes et sélection réestimés sur le seul apprentissage, avec des dates de publication exactes.",
+        "**Jugement** : $R^2$ hors échantillon avec son incertitude, puis ratio de Sharpe net de coûts, corrigé du nombre d'essais."
+      ],
+      "followups": [
+        "Un collègue propose un réseau de neurones profond : que réponds-tu ?",
+        "Et si tu disposais plutôt de 3 000 actions sur la même période ?"
+      ]
+    },
+    {
+      "question": "Ton modèle affiche une AUC de 0,75 en validation croisée sur le sens du rendement à 20 jours. Pourquoi te méfies-tu ?",
+      "expected": [
+        "**Ordre de grandeur** : une telle AUC sur des rendements liquides est très inhabituelle ; la première hypothèse est une fuite.",
+        "**Plis mélangés** : avec un horizon de 20 jours, deux dates voisines partagent 19 rendements. Refaire la validation en blocs, avec 19 dates purgées de chaque côté et un embargo.",
+        "**Recherche de la fuite** : variable qui contient le futur, sélection sur tout l'historique, normalisation globale, données révisées.",
+        "**Contre-épreuve** : relancer toute la chaîne avec des étiquettes permutées par blocs ; l'AUC doit revenir vers 0,5 ; sinon, la procédure fuit. Un retour à 0,5 n'écarte pas une variable qui contient le futur : contrôler les dates une par une."
+      ],
+      "followups": [
+        "Après correction, l'AUC tombe à 0,53 : le modèle est-il inutile ?",
+        "Combien d'observations indépendantes as-tu vraiment avec 10 ans de données ?"
+      ]
+    },
+    {
+      "question": "Comment expliques-tu les décisions d'un modèle de gradient boosting à un comité d'investissement ?",
+      "expected": [
+        "**Niveau global** : importance par permutation hors échantillon, par groupes de variables corrélées (valorisation, momentum, risque).",
+        "**Niveau individuel** : contributions de Shapley d'une position, dont la somme redonne l'écart entre la prévision et la prévision moyenne.",
+        "**Forme des effets** : dépendance partielle, confrontée à l'intuition économique, et comparaison avec un modèle linéaire simple.",
+        "**Limites dites clairement** : ces outils décrivent le modèle, pas les causes ; les seuils d'alerte et la procédure d'arrêt sont fixés à l'avance."
+      ],
+      "followups": [
+        "Deux méthodes d'importance se contredisent : que fais-tu ?",
+        "Accepterais-tu un modèle qui prévoit mieux, mais que personne ne sait expliquer ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "T. Hastie, R. Tibshirani et J. Friedman",
+      "title": "The Elements of Statistical Learning",
+      "edition": "Springer, 2e éd., 2009",
+      "chapter": "ch. 3 (ridge et lasso), ch. 7 (validation), ch. 9 et 10 (arbres, boosting), ch. 15 (forêts)",
+      "note": "Le traitement statistique de référence. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "M. López de Prado",
+      "title": "Advances in Financial Machine Learning",
+      "edition": "Wiley, 2018",
+      "chapter": "ch. 4 (étiquettes chevauchantes), ch. 7 (validation purgée), ch. 8 (importance des variables)",
+      "note": "Les particularités des données financières. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "S. Gu, B. Kelly et D. Xiu",
+      "title": "Empirical Asset Pricing via Machine Learning",
+      "edition": "Review of Financial Studies, 33(5), 2020",
+      "chapter": "article complet",
+      "note": "Comparaison de familles de modèles pour prévoir les rendements d'actions. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "J. Y. Campbell et S. B. Thompson",
+      "title": "Predicting Excess Stock Returns Out of Sample: Can Anything Beat the Historical Average?",
+      "edition": "Review of Financial Studies, 21(4), 2008",
+      "chapter": "article complet",
+      "note": "R² hors échantillon et valeur économique d'un petit R². Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "L. Breiman",
+      "title": "Random Forests",
+      "edition": "Machine Learning, 45(1), 2001",
+      "chapter": "article complet",
+      "note": "L'article fondateur des forêts aléatoires. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "S. M. Lundberg et S.-I. Lee",
+      "title": "A Unified Approach to Interpreting Model Predictions",
+      "edition": "NeurIPS, 2017",
+      "chapter": "article complet",
+      "note": "La méthode SHAP. Référence citée de mémoire, non relue."
+    }
+  ]
+}

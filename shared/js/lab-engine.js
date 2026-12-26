@@ -1505,7 +1505,239 @@ function labKellyGrowth(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth };
+/* ---------- Labo : pénalité ridge, erreur d'apprentissage et erreur de test ---------- */
+// Résout (A + λI) b = c par Cholesky (A symétrique semi-définie positive).
+function solveRidge(A, c, lam) {
+  const p = c.length;
+  const L = Array.from({ length: p }, () => new Float64Array(p));
+  for (let i = 0; i < p; i++) {
+    for (let j = 0; j <= i; j++) {
+      let s = A[i][j] + (i === j ? lam : 0);
+      for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+      L[i][j] = i === j ? Math.sqrt(s) : s / L[j][j];
+    }
+  }
+  const b = new Float64Array(p);
+  for (let i = 0; i < p; i++) { let s = c[i]; for (let k = 0; k < i; k++) s -= L[i][k] * b[k]; b[i] = s / L[i][i]; }
+  for (let i = p - 1; i >= 0; i--) { let s = b[i]; for (let k = i + 1; k < p; k++) s -= L[k][i] * b[k]; b[i] = s / L[i][i]; }
+  return b;
+}
+
+// Moyenne sur `reps` échantillons : p variables N(0,1) indépendantes, β_j ~ N(0, R²/p), bruit de variance 1 − R².
+// L'erreur de test est l'espérance exacte sur une nouvelle observation : σ² + ‖β̂ − β‖².
+export function ridgePath({ n, r2, seed = 5, reps = 30, p = 30 }) {
+  const z = normalSampler(mulberry32(seed));
+  const logs = [];
+  for (let k = 0; k <= 50; k++) logs.push(-1 + k / 10);
+  const train = logs.map(() => 0), test = logs.map(() => 0);
+  const s2 = 1 - r2;
+  let base = 0;
+  for (let r = 0; r < reps; r++) {
+    const beta = Array.from({ length: p }, () => Math.sqrt(r2 / p) * z());
+    const A = Array.from({ length: p }, () => new Float64Array(p));
+    const c = new Float64Array(p);
+    let yy = 0;
+    const x = new Float64Array(p);
+    for (let i = 0; i < n; i++) {
+      let y = Math.sqrt(s2) * z();
+      for (let j = 0; j < p; j++) { x[j] = z(); y += beta[j] * x[j]; }
+      yy += y * y;
+      for (let j = 0; j < p; j++) { c[j] += x[j] * y; for (let k = 0; k <= j; k++) A[j][k] += x[j] * x[k]; }
+    }
+    for (let j = 0; j < p; j++) for (let k = 0; k < j; k++) A[k][j] = A[j][k];
+    base += (s2 + beta.reduce((s, v) => s + v * v, 0)) / reps;
+    logs.forEach((lg, q) => {
+      const b = solveRidge(A, c, 10 ** lg);
+      let bc = 0, bAb = 0, d2 = 0;
+      for (let j = 0; j < p; j++) {
+        bc += b[j] * c[j];
+        d2 += (b[j] - beta[j]) ** 2;
+        let s = 0;
+        for (let k = 0; k < p; k++) s += A[j][k] * b[k];
+        bAb += b[j] * s;
+      }
+      train[q] += (yy - 2 * bc + bAb) / n / reps;
+      test[q] += (s2 + d2) / reps;
+    });
+  }
+  return { logs, train, test, base, noise: s2, lamStar: (p * s2) / r2 };
+}
+
+function labRidgePenalty(el, def) {
+  let seed = 5, cache = null, key = "";
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("rp-n", "Observations d'apprentissage n", 40, 400, 20, 120)}
+        ${slider("rp-r2", "Part prévisible R² (vraie)", 1, 50, 1, 5, " %")}
+        ${slider("rp-l", "Pénalité log₁₀(λ)", -1, 4, 0.1, 0)}
+        <button type="button" class="fp-btn fp-btn-sm" id="rp-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="rp-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> erreur de test · <span class="qt-key" style="background:var(--chart-2)"></span> erreur d'apprentissage · <span class="qt-key" style="background:var(--muted)"></span> prévision constante</div>
+      </div>
+      <div class="qt-lab-plot" id="rp-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−");
+  function update() {
+    const n = get("rp-n"), r2 = get("rp-r2") / 100, lg = get("rp-l");
+    el.querySelector("#rp-n-out").textContent = String(n);
+    el.querySelector("#rp-r2-out").textContent = `${get("rp-r2")} %`;
+    el.querySelector("#rp-l-out").textContent = `${fr(lg, 1)} (λ = ${fr(10 ** lg, lg < 1 ? 1 : 0)})`;
+    const k = `${n}|${r2}|${seed}`;
+    if (k !== key) { cache = ridgePath({ n, r2, seed }); key = k; }
+    const d = cache;
+    const at = Math.min(d.logs.length - 1, Math.max(0, Math.round((lg + 1) * 10)));
+    const best = d.test.indexOf(Math.min(...d.test));
+    const r2os = q => 100 * (1 - d.test[q] / d.base);
+    el.querySelector("#rp-plot").innerHTML = curveSvg({
+      series: [
+        { pts: d.logs.map((v, i) => [v, d.base]), color: "var(--muted)", dash: true, width: 1.6 },
+        { pts: d.logs.map((v, i) => [v, d.train[i]]), color: "var(--chart-2)" },
+        { pts: d.logs.map((v, i) => [v, d.test[i]]), color: "var(--chart-1)", width: 3 }
+      ],
+      marker: lg === 0 ? 1e-9 : lg,
+      xLabel: "log₁₀(λ) : modèle souple à gauche, modèle rétréci à droite", yLabel: "erreur quadratique moyenne",
+      title: `Erreurs d'apprentissage et de test d'une régression ridge simulée (n = ${n}, 30 variables)`,
+      xFmt: v => fr(v, 1)
+    });
+    el.querySelector("#rp-out").innerHTML = `
+      <div>Erreur d'apprentissage : <strong>${fr(d.train[at], 3)}</strong> · erreur de test : <strong>${fr(d.test[at], 3)}</strong></div>
+      <div>R² hors échantillon : <strong>${fr(r2os(at), 1)} %</strong> (plafond : environ ${get("rp-r2")} %)</div>
+      <div>Meilleur λ en moyenne sur 30 échantillons : ${fr(10 ** d.logs[best], d.logs[best] < 1 ? 1 : 0)} (R² : ${fr(r2os(best), 1)} %) · λ théorique p(1 − R²)/R² : ${fr(d.lamStar, 0)}</div>
+      <div class="fp-muted">${r2os(at) < 0 ? "Ce modèle fait moins bien qu'une prévision constante : il a appris du bruit." : "Le modèle bat la prévision constante, sans atteindre le plafond."}</div>`;
+  }
+  ["rp-n", "rp-r2", "rp-l"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#rp-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : fuite de données et validation croisée ---------- */
+// Rendements purement aléatoires : le vrai IC est nul. Étiquette = somme des h rendements suivants.
+// Trois variables AR(1) sans lien avec les rendements ; prévision par les 5 plus proches voisins.
+export function leakCv({ h, phi, seed = 3, reps = 60, T = 300, K = 5 }) {
+  const z = normalSampler(mulberry32(seed));
+  const kNN = 5, F = 3;
+  const res = [[], [], []];
+  for (let r = 0; r < reps; r++) {
+    const ret = Array.from({ length: T + h + 1 }, () => z());
+    const y = new Float64Array(T);
+    for (let t = 0; t < T; t++) for (let j = 1; j <= h; j++) y[t] += ret[t + j];
+    const X = [];
+    for (let f = 0; f < F; f++) {
+      const x = new Float64Array(T);
+      x[0] = z();
+      for (let t = 1; t < T; t++) x[t] = phi * x[t - 1] + Math.sqrt(1 - phi * phi) * z();
+      X.push(x);
+    }
+    const perm = Array.from({ length: T }, (_, i) => i);
+    for (let i = T - 1; i > 0; i--) {
+      const j = Math.floor(((Math.abs(z()) * 1e4) % 1) * (i + 1));
+      [perm[i], perm[j]] = [perm[j], perm[i]];
+    }
+    const size = T / K;
+    const shuffled = new Int32Array(T);
+    perm.forEach((t, i) => { shuffled[t] = Math.floor(i / size); });
+    const pred = [new Float64Array(T), new Float64Array(T), new Float64Array(T)];
+    const near = [0, 1, 2].map(() => ({ d: new Float64Array(kNN), v: new Float64Array(kNN) }));
+    for (let t = 0; t < T; t++) {
+      near.forEach(o => o.d.fill(Infinity));
+      const block = Math.floor(t / size), a = block * size, b = a + size - 1;
+      for (let s = 0; s < T; s++) {
+        const dist = (X[0][s] - X[0][t]) ** 2 + (X[1][s] - X[1][t]) ** 2 + (X[2][s] - X[2][t]) ** 2;
+        const out = s < a || s > b;
+        // Purge : h − 1 dates de chaque côté du bloc de test ; embargo : h dates de plus après le bloc.
+        const ok = [shuffled[s] !== shuffled[t], out, s <= a - h || s >= b + 2 * h];
+        for (let m = 0; m < 3; m++) {
+          const o = near[m];
+          if (!ok[m] || dist >= o.d[kNN - 1]) continue;
+          let q = kNN - 1;
+          while (q > 0 && o.d[q - 1] > dist) { o.d[q] = o.d[q - 1]; o.v[q] = o.v[q - 1]; q--; }
+          o.d[q] = dist; o.v[q] = y[s];
+        }
+      }
+      near.forEach((o, m) => { pred[m][t] = o.v.reduce((s, v) => s + v, 0) / kNN; });
+    }
+    // IC calculé pli par pli, puis moyenné : mettre tous les plis en commun créerait un biais négatif
+    // (un bloc de test au-dessus de la moyenne laisse un apprentissage en dessous).
+    pred.forEach((q, m) => {
+      let s = 0;
+      for (let k = 0; k < K; k++) {
+        const idx = perm.map((_, i) => i).filter(t => (m === 0 ? shuffled[t] : Math.floor(t / size)) === k);
+        s += corr(idx.map(t => q[t]), idx.map(t => y[t])) / K;
+      }
+      res[m].push(s);
+    });
+  }
+  return res.map(v => {
+    const mean = v.reduce((s, x) => s + x, 0) / v.length;
+    const sd = Math.sqrt(v.reduce((s, x) => s + (x - mean) ** 2, 0) / (v.length - 1));
+    return { mean, se: sd / Math.sqrt(v.length) };
+  });
+}
+function corr(a, b) {
+  const n = a.length;
+  let ma = 0, mb = 0;
+  for (let i = 0; i < n; i++) { ma += a[i] / n; mb += b[i] / n; }
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; }
+  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
+}
+
+function labLeakCv(el, def) {
+  let seed = 3;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("lk-h", "Horizon de l'étiquette h (jours)", 1, 40, 1, 20)}
+        ${slider("lk-phi", "Persistance des variables φ", 0, 0.98, 0.02, 0.9)}
+        <button type="button" class="fp-btn fp-btn-sm" id="lk-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="lk-out"></div>
+      </div>
+      <div class="qt-lab-plot" id="lk-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => { const v = Math.abs(x) < 0.5 * 10 ** -d ? 0 : x; return v.toFixed(d).replace(".", ",").replace("-", "−"); };
+  const names = ["Plis mélangés au hasard", "Blocs, sans purge", "Blocs, purge et embargo"];
+  const colors = ["var(--chart-2)", "var(--chart-3, #c2410c)", "var(--chart-1)"];
+  function bars(res) {
+    const W = 640, H = 300, L = 30, R = 30, B = 44;
+    const lo = -0.2, hi = 1;
+    const sx = v => L + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - L - R);
+    const ticks = [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1];
+    return `
+    <svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(names.map((nm, i) => `${nm} : IC ${fr(res[i].mean)}`).join(" ; "))}">
+      ${ticks.map(t => `<line x1="${sx(t)}" y1="14" x2="${sx(t)}" y2="${H - B}" class="qt-grid"/><text x="${sx(t)}" y="${H - B + 16}" text-anchor="middle" class="qt-tick">${fr(t, 1)}</text>`).join("")}
+      ${res.map((o, i) => {
+        const y = 42 + i * 74, x0 = sx(Math.min(0, o.mean)), x1 = sx(Math.max(0, o.mean));
+        const e0 = sx(o.mean - 1.96 * o.se), e1 = sx(o.mean + 1.96 * o.se);
+        return `<text x="${sx(0) + 6}" y="${y - 7}" class="qt-axis">${names[i]} : ${fr(o.mean)}</text>
+          <rect x="${x0}" y="${y}" width="${Math.max(1, x1 - x0)}" height="28" fill="${colors[i]}" />
+          <line x1="${e0}" y1="${y + 14}" x2="${e1}" y2="${y + 14}" stroke="var(--fg)" stroke-width="2" />`;
+      }).join("")}
+      <line x1="${sx(0)}" y1="14" x2="${sx(0)}" y2="${H - B}" stroke="var(--fg)" stroke-width="1.5" />
+      <text x="${W / 2}" y="${H - 8}" text-anchor="middle" class="qt-axis">IC mesuré en validation (vraie valeur : 0)</text>
+    </svg>`;
+  }
+  function update() {
+    const h = get("lk-h"), phi = get("lk-phi");
+    el.querySelector("#lk-h-out").textContent = String(h);
+    el.querySelector("#lk-phi-out").textContent = fr(phi);
+    const res = leakCv({ h, phi, seed });
+    el.querySelector("#lk-plot").innerHTML = bars(res);
+    el.querySelector("#lk-out").innerHTML = `
+      ${res.map((o, i) => `<div>${names[i]} : <strong>${fr(o.mean)}</strong> (± ${fr(1.96 * o.se)})</div>`).join("")}
+      <div>Étiquettes voisines : ${h - 1} rendement${h - 1 > 1 ? "s" : ""} en commun sur ${h}</div>
+      <div class="fp-muted">${res[0].mean > 0.1 ? "Les variables ne prédisent rien : tout l'IC des plis mélangés vient de la fuite." : res[0].mean > 1.96 * res[0].se ? "Fuite faible : l'IC des plis mélangés dépasse à peine le bruit de simulation." : "Pas de fuite visible : il faut à la fois des étiquettes chevauchantes et des variables persistantes."}</div>`;
+  }
+  ["lk-h", "lk-phi"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#lk-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

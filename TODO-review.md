@@ -190,6 +190,18 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : le formulaire renvoie à des exemples du livre sans en donner les chiffres. Une ressemblance de scénario reste possible (`cfroe`, `cfopt`, `cfmm1`, `cfmm2`, `cfoplev`, `cfliqd`, `cftax`, `cfindir`).
 - **Retouches finales** de texte sur 3 fiches (`cfprob`, `wacc`, `cfcffo`) : non relues par le vérificateur.
 
+### 4.24 Module M12 Machine learning en finance (26/12/2026)
+- **Livres non accessibles** : le module repose sur des connaissances établies ; le contrôle d'originalité contre les livres (notamment *Trading Decoded*, prévu pour M11 à M13 et ni lu ni cité ici) reste à faire si les PDF sont fournis.
+- **Références citées de mémoire, non relues** (numéros de chapitres compris) :
+  - T. Hastie, R. Tibshirani et J. Friedman, *The Elements of Statistical Learning*, Springer, 2e éd., 2009 (ch. 3, 7, 9, 10, 15) ;
+  - M. López de Prado, *Advances in Financial Machine Learning*, Wiley, 2018 (ch. 4, 7, 8) ;
+  - S. Gu, B. Kelly et D. Xiu, « Empirical Asset Pricing via Machine Learning », *Review of Financial Studies*, 33(5), 2020 ;
+  - J. Y. Campbell et S. B. Thompson, « Predicting Excess Stock Returns Out of Sample », *Review of Financial Studies*, 21(4), 2008 ;
+  - L. Breiman, « Random Forests », *Machine Learning*, 45(1), 2001 ;
+  - S. M. Lundberg et S.-I. Lee, « A Unified Approach to Interpreting Model Predictions », NeurIPS, 2017.
+- **Convention d'embargo** : compté ici après les dates purgées ; d'autres auteurs le comptent dès la fin du bloc de test. À comparer au livre de López de Prado.
+- **Corrections de rigueur** : appliquées après la relecture indépendante, sans second passage du vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
