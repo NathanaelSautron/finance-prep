@@ -1,0 +1,1951 @@
+{
+  "id": "m13-recherche",
+  "number": 13,
+  "shortCode": "M13",
+  "name": "Méthode de recherche",
+  "level": "Intermédiaire",
+  "duration": "8–10 h",
+  "prerequisites": [
+    "m03-econometrie"
+  ],
+  "tracks": [
+    "gestion-actifs",
+    "data-ml"
+  ],
+  "status": "publie",
+  "summary": "Lire un article académique, répliquer un résultat, présenter une régression.",
+  "objective": "Lire un article empirique avec méthode, juger la crédibilité d'un résultat, le reproduire puis le répliquer, et présenter une régression honnête que d'autres peuvent refaire.",
+  "sourcesNote": "Module rédigé à partir de connaissances établies en statistique et en économétrie appliquée : aucun fichier de ../finance-sources/ n'était accessible dans cet environnement cloud. L'état des références (vérifiées en ligne ou citées de mémoire) est détaillé dans TODO-review.md (4.25). Toutes les données, études et exemples sont fictifs ou simulés.",
+  "why": {
+    "question": "Un article annonce une stratégie qui rapporte 8 % par an avec trois étoiles. Tu investis ?",
+    "text": "Les trois étoiles disent seulement qu'un hasard pur expliquerait mal ce chiffre, **si** l'auteur n'a fait qu'un essai et si son erreur-type est juste. Elles ne disent ni combien de variantes ont été tentées, ni si l'effet est assez grand pour payer les coûts, ni s'il existe ailleurs.\n\nCe module t'apprend à répondre à ces trois questions. Il sert dans les deux sens : pour lire le travail des autres sans te faire avoir, et pour présenter le tien sans te tromper toi-même."
+  },
+  "steps": [
+    {
+      "id": "s1-lire-article",
+      "title": "Lire un article : la question, la variation, la grandeur",
+      "intuition": "Un article académique (*paper*) n'est pas un roman : ne le lis pas dans l'ordre. Fais trois passages. D'abord dix minutes sur le résumé, l'introduction et le tableau principal. Ensuite une heure sur les données et la méthode. Enfin, seulement si le résultat compte pour toi, les détails et les annexes. À chaque passage, cherche la même chose : **quel chiffre l'auteur défend-il, et d'où vient-il ?**",
+      "example": "Exemple fictif. Un article régresse le rendement annuel des actions (en %) sur un score de gouvernance noté sur 100. Il annonce une pente de $0{,}02$, une statistique $t$ de $4{,}0$ et $n = 160\\,000$ observations. Le score a un écart-type de $15$ points et le rendement de $30\\,\\%$. Une hausse d'un écart-type du score s'accompagne donc de $0{,}02 \\times 15 = 0{,}30$ point de rendement par an, soit $0{,}30/30 = 0{,}01$ écart-type. Et $0{,}01 \\times \\sqrt{160\\,000} = 4$ : **la statistique $t$ est grande parce que l'échantillon est immense, pas parce que l'effet est grand.**",
+      "statement": "Résume tout article empirique en cinq réponses :\n\n- **Question** : quelle relation, entre quelles variables, et dans quel sens ?\n- **Données** : quelle population, quelle période, quels filtres ?\n- **Identification** : quelle variation de $x$ sert à estimer l'effet, et pourquoi serait-elle sans lien avec l'erreur $u$ ?\n- **Estimation** : quel modèle, quelles erreurs-types ?\n- **Grandeur** : l'effet est-il important en pratique ?\n\nPour la grandeur, calcule l'effet d'un écart-type de $x$, puis rapporte-le à l'écart-type de $y$ : $$\\hat\\beta\\,\\sigma_x \\qquad\\text{et}\\qquad \\hat\\beta_{\\text{std}} = \\hat\\beta\\,\\frac{\\sigma_x}{\\sigma_y}.$$ En régression simple, $\\hat\\beta_{\\text{std}}$ est la corrélation empirique $r$, et la statistique $t$ classique vaut exactement $$t = \\frac{r\\sqrt{n - 2}}{\\sqrt{1 - r^2}} \\approx r\\sqrt n \\quad\\text{si } r \\text{ est petit et } n \\text{ grand.}$$ La signification statistique mélange donc la taille de l'effet et celle de l'échantillon.",
+      "assumptions": [
+        "σ_x et σ_y sont les écarts-types empiriques de l'échantillon utilisé dans la régression.",
+        "La relation exacte entre t et r vaut pour une régression simple avec constante et l'erreur-type classique ; elle est différente avec des erreurs-types robustes ou plusieurs régresseurs. Si les observations sont corrélées (titres d'une même année), le t classique est lui-même trompeur.",
+        "Un écart-type de x représente une variation plausible : à vérifier si x est très asymétrique ou binaire."
+      ],
+      "proof": "En régression simple, $\\hat\\beta = r\\,\\sigma_y/\\sigma_x$ et la somme des carrés des résidus vaut $(1 - r^2)\\,\\text{SST}$, où SST est la somme totale des carrés de $y$. L'erreur-type classique vérifie $SE^2 = \\frac{(1 - r^2)\\,\\text{SST}}{(n - 2)\\,S_{xx}}$, avec $S_{xx} = \\sum_i(x_i - \\bar x)^2$. Comme $\\hat\\beta^2 = r^2\\,\\text{SST}/S_{xx}$, on obtient $t^2 = \\frac{r^2(n - 2)}{1 - r^2}$, et $t$ a le signe de $r$.",
+      "limits": "Un petit effet standardisé n'est pas toujours négligeable. Sur des rendements, presque toute la variance est du bruit : un effet minuscule par titre peut compter une fois réparti sur des milliers de titres (module M11). Compare donc l'effet à ce qui te sert de référence : prime de marché, coûts de transaction, effets d'articles voisins. Et une grandeur bien mesurée ne dit rien sur la causalité : cette question dépend de l'identification (module M3).",
+      "check": {
+        "q": "Un article sur $n = 1\\,000\\,000$ d'observations trouve un effet standardisé de $0{,}005$ avec $t = 5$. Quelle est la meilleure lecture ?",
+        "o": [
+          "L'effet est important, puisque t dépasse largement 2.",
+          "L'effet est estimé avec précision, mais il est très petit : il faut juger son intérêt pratique.",
+          "Le résultat est sûrement dû au hasard, puisque l'effet est petit.",
+          "La relation est causale, puisque l'échantillon est immense."
+        ],
+        "a": 1,
+        "e": "$t \\approx 0{,}005 \\times \\sqrt{1\\,000\\,000} = 5$ : la précision vient de la taille de l'échantillon. L'effet vaut un deux-centième d'écart-type de $y$.",
+        "oe": [
+          "t mesure la distance à zéro en erreurs-types, pas l'importance de l'effet.",
+          "",
+          "Avec t = 5, le hasard seul est une mauvaise explication si l'erreur-type est correcte.",
+          "Un grand échantillon réduit l'erreur d'échantillonnage ; il ne corrige pas un biais de variable omise."
+        ]
+      }
+    },
+    {
+      "id": "s2-tableau-regression",
+      "title": "Décoder un tableau de régression",
+      "intuition": "Un tableau de régression est une carte : chaque colonne est un modèle, chaque ligne une variable, et l'incertitude est entre parenthèses. Les étoiles attirent l'œil, mais elles réduisent un intervalle entier à un verdict binaire. Lis d'abord la note sous le tableau : elle dit ce que contiennent les parenthèses (erreur-type ou statistique t) et comment les erreurs-types sont calculées.",
+      "example": "Exemple fictif. L'effet d'un signal vaut $0{,}50$ (erreur-type $0{,}20$) chez les grandes entreprises et $0{,}30$ ($0{,}20$) chez les petites, sur deux échantillons indépendants. Le premier a $t = 2{,}5$, le second $t = 1{,}5$. L'auteur conclut que « l'effet n'existe que chez les grandes ». Teste plutôt la **différence** : $0{,}50 - 0{,}30 = 0{,}20$, avec une erreur-type de $\\sqrt{0{,}20^2 + 0{,}20^2} = 0{,}283$, donc $z = 0{,}71$. Rien ne montre que les deux groupes diffèrent.",
+      "statement": "Une cellule « $0{,}50$ ($0{,}20$) » suffit à reconstruire l'inférence. En grand échantillon : $$t = \\frac{\\hat\\beta}{SE}, \\qquad \\text{IC}_{95\\,\\%} = \\hat\\beta \\pm 1{,}96\\,SE, \\qquad p = 2\\,\\Phi(-|t|),$$ où $\\Phi$ est la fonction de répartition de la loi normale centrée réduite.\n\nLa **valeur p** (*p-value*) est la probabilité, si $H_0$ et toutes les hypothèses du modèle sont vraies, d'obtenir un écart au moins aussi grand que celui observé. Ce n'est **pas** la probabilité que $H_0$ soit vraie.\n\nPour comparer deux coefficients : $$z = \\frac{\\hat\\beta_A - \\hat\\beta_B}{\\sqrt{SE_A^2 + SE_B^2 - 2\\operatorname{Cov}(\\hat\\beta_A, \\hat\\beta_B)}}.$$ La covariance est nulle si les deux échantillons sont indépendants. Sinon, estime un seul modèle avec un **terme d'interaction** entre la variable et l'indicatrice du groupe : son coefficient est la différence. Inclus aussi l'indicatrice seule, croise les contrôles avec elle si leurs effets diffèrent, et garde des erreurs-types adaptées à la dépendance (module M3).",
+      "assumptions": [
+        "Approximation normale : résultat asymptotique. Avec peu d'observations ou peu de groupes (clusters), utilise une loi de Student et des intervalles plus larges.",
+        "Les erreurs-types publiées sont adaptées à la structure des données (hétéroscédasticité, autocorrélation, groupes : module M3).",
+        "La convention des étoiles varie d'une revue à l'autre : souvent 10 %, 5 % et 1 %."
+      ],
+      "proof": "$\\operatorname{Var}(\\hat\\beta_A - \\hat\\beta_B) = \\operatorname{Var}(\\hat\\beta_A) + \\operatorname{Var}(\\hat\\beta_B) - 2\\operatorname{Cov}(\\hat\\beta_A, \\hat\\beta_B)$. Avec deux échantillons indépendants et la même erreur-type $SE$ dans chaque groupe, celle de la différence vaut $\\sqrt2\\,SE$, soit $41\\,\\%$ de plus : un écart entre deux groupes est plus difficile à établir qu'un effet dans un seul groupe.",
+      "limits": "Un coefficient non significatif ne prouve pas l'absence d'effet : regarde l'intervalle. S'il va de $-0{,}02$ à $0{,}03$ et que $0{,}03$ est négligeable, l'effet est petit. S'il va de $-1$ à $2$, l'étude est trop imprécise pour conclure. Le chevauchement de deux intervalles à 95 % ne prouve pas non plus l'égalité des coefficients : deux intervalles indépendants peuvent se chevaucher un peu alors que la différence est significative à $5\\,\\%$.",
+      "check": {
+        "q": "Un tableau affiche $0{,}18$ entre parenthèses sous un coefficient de $0{,}45$. La note dit : « statistiques $t$ entre parenthèses ». Que conclure ?",
+        "o": [
+          "t = 0,45/0,18 = 2,5 : le coefficient est significatif à 5 %.",
+          "L'erreur-type vaut 0,45/0,18 = 2,5 : le coefficient n'est pas significatif.",
+          "L'intervalle à 95 % est environ 0,45 ± 0,35.",
+          "La valeur p vaut 0,18."
+        ],
+        "a": 1,
+        "e": "Si $t = 0{,}18$, alors $SE = \\hat\\beta/t = 0{,}45/0{,}18 = 2{,}5$. L'intervalle va d'environ $-4{,}5$ à $5{,}4$.",
+        "oe": [
+          "Ce calcul suppose que 0,18 est une erreur-type : la note dit le contraire.",
+          "",
+          "0,35 = 1,96 × 0,18 utilise t comme si c'était une erreur-type.",
+          "Une statistique t n'est pas une valeur p : t = 0,18 correspond à p ≈ 0,86."
+        ]
+      }
+    },
+    {
+      "id": "s3-puissance",
+      "title": "Avant les données : puissance et effet minimal détectable",
+      "intuition": "Chercher un petit effet avec peu de données, c'est peser une lettre sur un pèse-personne. Le plus souvent, l'aiguille ne bouge pas. Et quand elle bouge, c'est à cause d'un à-coup : le poids affiché est alors bien trop grand. Une étude peu puissante rate donc les vrais effets, **et** exagère ceux qu'elle trouve.",
+      "example": "Exemple fictif. La surperformance d'une stratégie a un écart-type (*tracking error*) de $10\\,\\%$ par an. Après $10$ ans, l'erreur-type de la moyenne est $10/\\sqrt{10} = 3{,}16\\,\\%$. L'effet minimal détectable vaut $2{,}80 \\times 3{,}16 = 8{,}85\\,\\%$ par an, bien plus que ce qu'une stratégie peut espérer. Pour détecter $2\\,\\%$ par an avec une puissance de $80\\,\\%$, il faudrait $(2{,}80 \\times 10/2)^2 = 196$ ans. **Dix ans d'historique ne peuvent pas trancher.**",
+      "statement": "Pose $\\delta = \\beta/SE$, le rapport entre l'effet vrai et l'erreur-type attendue. La **puissance** (*power*) d'un test bilatéral au seuil $\\alpha$ est la probabilité de rejeter $H_0 : \\beta = 0$ quand l'effet vaut $\\beta$ : $$\\pi(\\delta) = \\Phi(\\delta - z_{1-\\alpha/2}) + \\Phi(-\\delta - z_{1-\\alpha/2}).$$ L'**effet minimal détectable** (MDE, *minimum detectable effect*) pour une puissance $1 - b$ est $$\\text{MDE} = (z_{1-\\alpha/2} + z_{1-b})\\,SE \\approx 2{,}80\\,SE \\quad (\\alpha = 5\\,\\%,\\ \\text{puissance } 80\\,\\%).$$ Si $SE = \\sigma/\\sqrt n$, il faut $n = \\big(2{,}80\\,\\sigma/\\beta\\big)^2$ : pour détecter un effet deux fois plus petit, il faut quatre fois plus de données.\n\n**Exagération.** Pour $\\beta > 0$, parmi les estimations significatives et positives, la moyenne est trop grande d'un facteur $$\\frac{\\mathbb E[\\hat\\beta \\mid \\hat\\beta > z_{1-\\alpha/2}\\,SE]}{\\beta} = 1 + \\frac{\\varphi(z_{1-\\alpha/2} - \\delta)}{\\delta\\,\\Phi(\\delta - z_{1-\\alpha/2})},$$ où $\\varphi$ est la densité normale. Pour $\\delta = 1$ (puissance de $17\\,\\%$), ce facteur vaut $2{,}49$. Pour $\\delta = 2{,}8$ (puissance de $80\\,\\%$), il tombe à $1{,}13$.",
+      "assumptions": [
+        "Estimateur sans biais, de loi normale (exacte ou asymptotique), d'erreur-type SE connue. Avec 9 ou 10 observations et σ estimé, une loi de Student donne un effet détectable un peu plus grand.",
+        "n observations indépendantes pour la formule SE = σ/√n ; avec de l'autocorrélation ou des groupes, le nombre utile d'observations est différent, souvent plus petit.",
+        "L'effet β inséré dans la puissance vient d'une source extérieure (théorie, seuil économique, méta-analyse), pas de l'estimation à tester.",
+        "La formule du MDE néglige le rejet du mauvais côté, dont la probabilité est infime à cette puissance."
+      ],
+      "proof": "$\\hat\\beta/SE \\sim \\mathcal N(\\delta, 1)$. On rejette si cette variable dépasse $z_{1-\\alpha/2}$ ou passe sous $-z_{1-\\alpha/2}$, d'où $\\pi(\\delta)$. En négligeant le second terme, une puissance de $1 - b$ impose $\\delta - z_{1-\\alpha/2} = z_{1-b}$. **Exagération.** Si $Z \\sim \\mathcal N(\\delta, 1)$, la moyenne d'une loi normale tronquée est $\\mathbb E[Z \\mid Z > c] = \\delta + \\frac{\\varphi(c - \\delta)}{1 - \\Phi(c - \\delta)}$, et $1 - \\Phi(c - \\delta) = \\Phi(\\delta - c)$. On divise par $\\delta$.",
+      "limits": "Calculer la puissance **après** coup avec l'effet estimé n'apprend rien : ce chiffre est une simple transformation de la valeur p. À $t = 1{,}96$, il vaut toujours environ $50\\,\\%$. Si l'étude est déjà faite, regarde l'intervalle de confiance. Enfin, une bonne puissance ne protège pas d'un biais : un estimateur biaisé détecte très bien un effet qui n'existe pas.",
+      "check": {
+        "q": "Un test a une erreur-type attendue de $0{,}10$ % par mois. L'effet plausible est de $0{,}15$ % par mois. Que vaut l'effet minimal détectable (seuil 5 %, puissance 80 %), et que faire ?",
+        "o": [
+          "0,10 % : l'effet est détectable, on lance l'étude.",
+          "0,196 % : il suffit d'exiger t > 1,96.",
+          "0,28 % : l'étude manque de puissance ; il faut réduire l'erreur-type ou changer de question.",
+          "0,15 % : l'effet plausible est toujours détectable."
+        ],
+        "a": 2,
+        "e": "$\\text{MDE} = 2{,}80 \\times 0{,}10 = 0{,}28$. L'effet plausible est presque deux fois plus petit : la puissance n'est que d'environ $32\\,\\%$.",
+        "oe": [
+          "0,10 est l'erreur-type : un effet de cette taille n'est détecté que 17 % du temps.",
+          "À 1,96 erreur-type, la puissance n'est que de 50 % environ.",
+          "",
+          "Le MDE dépend de l'erreur-type et des seuils, pas de l'effet espéré."
+        ]
+      }
+    },
+    {
+      "id": "s4-tests-multiples",
+      "title": "Le jardin des choix : tests multiples et p-hacking",
+      "intuition": "Avec vingt clés, il n'est pas étonnant qu'une porte finisse par s'ouvrir : cela ne prouve pas que tu connaissais la bonne clé. Choisir la période, les filtres, les contrôles et la variable expliquée ouvre des dizaines de chemins. Garder celui qui « marche » s'appelle *p-hacking*, et cela arrive souvent sans mauvaise foi : chaque choix paraît raisonnable une fois le résultat connu.",
+      "example": "Exemple fictif : six signaux testés, de valeurs p $0{,}001$ ; $0{,}008$ ; $0{,}012$ ; $0{,}030$ ; $0{,}041$ ; $0{,}200$. Sans correction, cinq passent sous $5\\,\\%$. **Bonferroni** compare tout à $0{,}05/6 = 0{,}0083$ : il en garde deux. **Holm** compare à $0{,}0083$ ; $0{,}0100$ ; $0{,}0125$ ; $0{,}0167$… et s'arrête au quatrième ($0{,}030 > 0{,}0167$) : il en garde trois. **Benjamini-Hochberg** compare à $0{,}0083$ ; $0{,}0167$ ; $0{,}0250$ ; $0{,}0333$ ; $0{,}0417$ ; $0{,}0500$ : la cinquième passe encore ($0{,}041 \\le 0{,}0417$), il en garde cinq.",
+      "statement": "Deux objectifs différents pour $m$ tests :\n\n- **FWER** (*family-wise error rate*) : la probabilité d'au moins un faux rejet. À choisir quand une seule erreur coûte cher.\n- **FDR** (*false discovery rate*) : la proportion attendue de faux parmi les rejets. À choisir pour trier beaucoup de candidats avant un second examen.\n\nLe module M2 présente Bonferroni. Deux procédures font mieux, à partir des valeurs p triées $p_{(1)} \\le \\dots \\le p_{(m)}$ :\n\n**Holm** (contrôle la FWER, descendante) : pour $i = 1, 2, \\dots$, rejeter tant que $$p_{(i)} \\le \\frac{\\alpha}{m - i + 1},$$ et s'arrêter au premier échec. Holm rejette toujours au moins autant que Bonferroni, avec la même garantie.\n\n**Benjamini-Hochberg** (contrôle la FDR, ascendante) : trouver le **plus grand** $i$ tel que $$p_{(i)} \\le \\frac{i}{m}\\,q,$$ et rejeter les hypothèses $1$ à $i$, même si une valeur intermédiaire dépassait son propre seuil.",
+      "assumptions": [
+        "Chaque valeur p est valide : sous H₀, P(p ≤ a) ≤ a pour tout a.",
+        "Bonferroni et Holm : garantie valable quelle que soit la dépendance entre les tests.",
+        "Benjamini-Hochberg : garantie démontrée pour des tests indépendants ou certaines dépendances positives ; sous dépendance quelconque, il faut diviser q par 1 + 1/2 + … + 1/m.",
+        "m compte tous les essais, y compris ceux que l'on n'a pas écrits."
+      ],
+      "proof": "**Holm.** Soit $m_0$ le nombre d'hypothèses nulles vraies. Si $m_0 = 0$, aucun faux rejet n'est possible ; supposons $m_0 \\ge 1$. Au premier faux rejet, au rang $i$, les $i - 1$ hypothèses nulles déjà rejetées sont toutes fausses, donc $i - 1 \\le m - m_0$, soit $m - i + 1 \\ge m_0$. Ce faux rejet exige donc une valeur p d'hypothèse nulle vraie inférieure ou égale à $\\frac{\\alpha}{m - i + 1} \\le \\frac{\\alpha}{m_0}$. La probabilité que l'une des $m_0$ valeurs p passe sous $\\alpha/m_0$ est au plus $m_0 \\times \\alpha/m_0 = \\alpha$.",
+      "limits": "Aucune correction ne répare des essais cachés : si l'article ne dit pas combien de spécifications ont été tentées, tu ne connais pas $m$. Des essais très corrélés gonflent moins le risque que des essais indépendants, et Bonferroni devient alors très prudent. Le meilleur remède vient avant les données : écrire l'hypothèse, l'échantillon et la spécification principale (*pre-analysis plan*), puis présenter le reste comme exploratoire.",
+      "check": {
+        "q": "Quatre tests donnent les valeurs p $0{,}010$ ; $0{,}030$ ; $0{,}035$ ; $0{,}500$. Combien de rejets avec Benjamini-Hochberg au niveau $q = 5\\,\\%$ ?",
+        "o": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "a": 2,
+        "e": "Seuils : $0{,}0125$ ; $0{,}025$ ; $0{,}0375$ ; $0{,}05$. Le plus grand rang qui passe est le troisième ($0{,}035 \\le 0{,}0375$) : on rejette les trois premières, même si $0{,}030 > 0{,}025$.",
+        "oe": [
+          "S'arrêter au premier échec est la logique de Holm (descendante), pas celle de Benjamini-Hochberg.",
+          "La deuxième hypothèse est rejetée grâce à la troisième, qui l'est donc aussi.",
+          "",
+          "0,500 dépasse son seuil de 0,05."
+        ]
+      }
+    },
+    {
+      "id": "s5-credibilite",
+      "title": "Faut-il croire un résultat significatif ?",
+      "intuition": "Un test de dépistage fiable donne surtout des fausses alertes si la maladie est rare. Pour un article, c'est pareil : si peu d'hypothèses testées dans un domaine sont vraies, une grande part des résultats « significatifs » est fausse. Ajoute un filtre : les résultats nuls restent souvent dans un tiroir. Ce que tu lis n'est pas un échantillon neutre de ce qui a été fait.",
+      "example": "Ici, une hypothèse est dite **vraie** si l'effet existe réellement. Exemple fictif : $1\\,000$ hypothèses testées, dont $10\\,\\%$ sont vraies. Avec une puissance de $50\\,\\%$ et un seuil de $5\\,\\%$, on obtient $100 \\times 0{,}50 = 50$ vraies découvertes et $900 \\times 0{,}05 = 45$ fausses. Un résultat significatif n'est vrai que dans $50/95 = 52{,}6\\,\\%$ des cas. Exiger $|t| > 3$ avec les mêmes études fait tomber le seuil à $0{,}27\\,\\%$ et la puissance à $14{,}9\\,\\%$ : il reste $14{,}9$ vraies découvertes pour $2{,}4$ fausses, soit $86\\,\\%$ de vraies. **Le prix : on rate $85$ vrais effets sur $100$.**",
+      "statement": "Soit $\\theta$ la proportion d'hypothèses testées pour lesquelles l'effet existe, $1 - b$ la puissance et $\\alpha$ le seuil. La **valeur prédictive positive** (VPP, *positive predictive value*) est la probabilité qu'un résultat significatif corresponde à un effet réel : $$\\text{VPP} = \\frac{(1 - b)\\,\\theta}{(1 - b)\\,\\theta + \\alpha\\,(1 - \\theta)}.$$ Trois leviers l'augmentent : une hypothèse plausible au départ, une étude puissante, un seuil plus strict. Mais, à données fixées, un seuil plus strict réduit la puissance.\n\n**Biais de publication** (*publication bias*). Si les résultats significatifs sont publiés plus souvent, la moyenne des effets publiés surestime un effet vrai positif, d'autant plus que les études sont peu précises. Un **graphique en entonnoir** (*funnel plot*), qui place chaque estimation face à son erreur-type, peut le révéler : un côté du nuage est vide. Si l'effet vrai est nul et que les deux signes sont publiés, c'est le centre du nuage qui se vide, et la moyenne reste proche de zéro. Pour une stratégie, l'effet peut aussi baisser après publication parce que des investisseurs l'exploitent : c'est une autre cause, que l'entonnoir ne distingue pas.",
+      "assumptions": [
+        "Chaque hypothèse est soit vraie, avec un effet de même puissance, soit exactement nulle : c'est une simplification.",
+        "Un seul test par hypothèse, au seuil annoncé : le p-hacking augmente le vrai α et réduit la VPP.",
+        "θ n'est jamais observée ; on raisonne avec plusieurs valeurs.",
+        "Sans filtre de publication et avec des études sans biais, l'entonnoir est symétrique autour de l'effet commun."
+      ],
+      "proof": "C'est la formule de Bayes. Soit $V$ l'événement « l'effet existe » et $S$ « le test est significatif ». $\\mathbb P(S \\mid V) = 1 - b$, $\\mathbb P(S \\mid \\bar V) = \\alpha$ et $\\mathbb P(V) = \\theta$. Donc $\\mathbb P(V \\mid S) = \\frac{\\mathbb P(S \\mid V)\\,\\mathbb P(V)}{\\mathbb P(S \\mid V)\\,\\mathbb P(V) + \\mathbb P(S \\mid \\bar V)\\,\\mathbb P(\\bar V)}$.",
+      "limits": "La part de résultats faux en finance est débattue. Certaines réplications à grande échelle concluent que beaucoup d'anomalies boursières disparaissent quand on change la pondération des titres ou le seuil ; d'autres, avec une méthode différente, en confirment la majorité. Retiens la leçon commune : la réponse dépend des choix de construction. Un entonnoir asymétrique a aussi d'autres causes possibles, par exemple un effet réellement plus fort dans les petits échantillons étudiés.",
+      "check": {
+        "q": "Dans un domaine, un effet existe réellement pour $5\\,\\%$ des hypothèses testées ; la puissance est de $40\\,\\%$ et le seuil de $5\\,\\%$. Quelle part des résultats significatifs est vraie, environ ?",
+        "o": [
+          "30 %",
+          "40 %",
+          "89 %",
+          "95 %"
+        ],
+        "a": 0,
+        "e": "Sur $1\\,000$ hypothèses : $50 \\times 0{,}40 = 20$ vraies découvertes et $950 \\times 0{,}05 = 47{,}5$ fausses. $20/67{,}5 = 29{,}6\\,\\%$.",
+        "oe": [
+          "",
+          "40 % est la puissance : la probabilité d'être significatif si l'effet existe, pas l'inverse.",
+          "89 % est 40/(40 + 5) : ce calcul oublie que les hypothèses fausses sont dix-neuf fois plus nombreuses.",
+          "95 % confond 1 − α avec la probabilité que le résultat soit vrai."
+        ]
+      }
+    },
+    {
+      "id": "s6-repliquer",
+      "title": "Répliquer un résultat",
+      "intuition": "Refaire une recette avec les mêmes ingrédients vérifie la recette. La refaire avec d'autres ingrédients vérifie l'idée. En recherche, la première opération est une **reproduction**, la seconde une **réplication**. Commence toujours par la première : si tu ne retrouves pas le chiffre publié avec ses données, un écart sur les tiennes sera difficile à interpréter.",
+      "example": "Exemple fictif. L'étude d'origine trouve $0{,}60$ (erreur-type $0{,}20$, $t = 3$). Ta réplication, sur un échantillon indépendant, donne $0{,}25$ ($0{,}15$, $t = 1{,}67$). « Non significatif, donc échec » ? Compare les deux : l'écart vaut $0{,}35$, son erreur-type $\\sqrt{0{,}20^2 + 0{,}15^2} = 0{,}25$, donc $z = 1{,}4$. Ton estimation tombe dans l'intervalle de prévision $0{,}60 \\pm 0{,}49 = [0{,}11\\,;\\,1{,}09]$. Les deux résultats sont **compatibles**. En les combinant : $0{,}376$ ($0{,}12$), soit $t = 3{,}13$.",
+      "statement": "Trois niveaux, du plus simple au plus exigeant :\n\n- **Reproduction** : mêmes données, même méthode. On doit retrouver les mêmes nombres.\n- **Réplication** : même question et même méthode, nouvelles données (autre période, autre pays).\n- **Extension** : on change la mesure ou le modèle pour tester la portée de l'idée.\n\nLe vocabulaire varie selon les auteurs : précise toujours ce que tu as refait.\n\nPour comparer une étude d'origine $(\\hat\\beta_1, SE_1)$ et une réplication indépendante $(\\hat\\beta_2, SE_2)$, si l'effet vrai est le même, l'**intervalle de prévision** à $95\\,\\%$ de la seconde estimation est $$\\hat\\beta_1 \\pm 1{,}96\\sqrt{SE_1^2 + SE_2^2}.$$ La **combinaison par la précision** pondère chaque étude par l'inverse de sa variance : $$\\hat\\beta_c = \\frac{\\hat\\beta_1/SE_1^2 + \\hat\\beta_2/SE_2^2}{1/SE_1^2 + 1/SE_2^2}, \\qquad SE_c = \\frac{1}{\\sqrt{1/SE_1^2 + 1/SE_2^2}}.$$ Si l'effet vrai était égal à l'estimation d'origine et l'erreur-type inchangée, la réplication serait significative et de même signe avec une probabilité $\\Phi(|t_1| - 1{,}96)$ : $50\\,\\%$ seulement si $t_1 = 1{,}96$, et $85\\,\\%$ si $t_1 = 3$.",
+      "assumptions": [
+        "Échantillons indépendants : deux études sur des périodes ou des titres communs ne le sont pas.",
+        "Effet vrai identique dans les deux études (modèle à effet fixe) ; sinon, la combinaison estime une moyenne pondérée des effets, et SE_c ignore leur dispersion.",
+        "Estimations sans biais et approximativement normales. Si l'étude d'origine a été sélectionnée parce qu'elle était significative, son estimation est trop grande en moyenne (étape 3) : l'intervalle de prévision est mal centré et la combinaison est gonflée."
+      ],
+      "proof": "**Prévision.** $\\hat\\beta_2 - \\hat\\beta_1$ est de moyenne nulle et de variance $SE_1^2 + SE_2^2$ par indépendance. **Combinaison.** On minimise $\\operatorname{Var}(w\\hat\\beta_1 + (1 - w)\\hat\\beta_2) = w^2SE_1^2 + (1 - w)^2SE_2^2$. La dérivée s'annule pour $w = \\frac{SE_2^2}{SE_1^2 + SE_2^2} = \\frac{1/SE_1^2}{1/SE_1^2 + 1/SE_2^2}$, et la variance minimale est $\\frac{SE_1^2SE_2^2}{SE_1^2 + SE_2^2} = \\frac{1}{1/SE_1^2 + 1/SE_2^2}$.",
+      "limits": "« Compatible » n'est pas « confirmé » : une réplication très imprécise est compatible avec presque tout. Juge aussi sa précision. Quand une **reproduction** échoue, cherche dans cet ordre : nombre d'observations et filtres, dates (publication ou fin d'exercice), traitement des valeurs extrêmes, pondération des titres, type d'erreurs-types, version de la base. Compare d'abord les statistiques descriptives : inutile de comparer les pentes tant que $n$, les moyennes et les écarts-types diffèrent.",
+      "check": {
+        "q": "Origine : $0{,}80$ ($0{,}20$). Réplication indépendante : $0{,}10$ ($0{,}15$). Quelle conclusion ?",
+        "o": [
+          "Les résultats sont compatibles : les deux estimations sont positives.",
+          "Les résultats diffèrent significativement à 5 % : z = 2,8.",
+          "On ne peut rien dire, car la réplication n'est pas significative.",
+          "L'effet est prouvé nul."
+        ],
+        "a": 1,
+        "e": "Écart $0{,}70$ ; erreur-type $\\sqrt{0{,}04 + 0{,}0225} = 0{,}25$ ; $z = 2{,}8$. L'intervalle de prévision $[0{,}31\\,;\\,1{,}29]$ ne contient pas $0{,}10$. Reste à comprendre pourquoi : effet différent, ou estimation d'origine exagérée.",
+        "oe": [
+          "Le même signe ne suffit pas : l'écart dépasse largement ce que le hasard explique.",
+          "",
+          "C'est l'écart entre les deux estimations qu'il faut tester, et il est significatif.",
+          "L'intervalle de la réplication va d'environ −0,19 à 0,39 : il contient 0, mais aussi des effets positifs."
+        ]
+      }
+    },
+    {
+      "id": "s7-robustesse",
+      "title": "Tests de robustesse qui testent vraiment quelque chose",
+      "intuition": "Beaucoup d'annexes empilent des tableaux où rien ne bouge : l'auteur a choisi des variantes sans danger. Un bon test de robustesse vise le **point faible** du raisonnement. Demande-toi quel lecteur hostile tu veux convaincre et ce qu'il ferait pour casser ton résultat. Puis fais-le toi-même.",
+      "example": "Exemple fictif. Sans contrôles, la pente vaut $0{,}50$ et le $R^2$ $0{,}10$. Avec contrôles, elle passe à $0{,}40$ et le $R^2$ à $0{,}25$. Prenons $R_{\\max} = 1{,}3 \\times 0{,}25 = 0{,}325$ et $\\delta = 1$ : $$\\beta^* = 0{,}40 - 1 \\times (0{,}50 - 0{,}40) \\times \\frac{0{,}325 - 0{,}25}{0{,}25 - 0{,}10} = 0{,}35.$$ L'estimation corrigée reste nettement positive ; son incertitude reste à calculer. En ordre de grandeur, pour l'annuler, il faudrait une sélection non observée $\\delta = \\frac{0{,}40 \\times 0{,}15}{0{,}10 \\times 0{,}075} = 8$ fois plus forte que celle des contrôles observés.",
+      "statement": "Trois outils, trois menaces :\n\n**1. Variable omise.** Un coefficient stable quand on ajoute des contrôles ne rassure que si ces contrôles **expliquent** $y$ : il faut lire le $R^2$ en même temps. Oster (2019) propose l'approximation $$\\beta^* \\approx \\tilde\\beta - \\delta\\,(\\dot\\beta - \\tilde\\beta)\\,\\frac{R_{\\max} - \\tilde R}{\\tilde R - \\dot R},$$ avec $\\dot\\beta, \\dot R$ (pente et $R^2$ sans contrôles), $\\tilde\\beta, \\tilde R$ (avec contrôles), $R_{\\max}$ le $R^2$ si l'on observait tout, et $\\delta$ la force de la sélection sur les facteurs non observés, relativement aux contrôles observés.\n\n**2. Hasard et erreurs-types douteuses.** Un **test de permutation** recalcule la statistique après avoir mélangé $B$ fois les étiquettes $x$ : $$p = \\frac{1 + \\#\\{b : |T_b| \\ge |T_{\\text{obs}}|\\}}{B + 1}.$$\n\n**3. Mécanisme.** Un **placebo** cherche l'effet là où il ne doit pas exister : avant l'événement, sur un groupe non exposé, sur une variable que le mécanisme ne touche pas. En trouver un signale un problème possible ; si tu essaies plusieurs placebos, corrige pour les tests multiples (étape 4).\n\nMontre enfin toutes les variantes raisonnables, pas seulement les favorables : par exemple la pente et son intervalle pour chaque combinaison de filtres et de contrôles.",
+      "assumptions": [
+        "Formule d'Oster : δ = 1 et R_max sont des hypothèses, pas des estimations ; R_max = 1,3·R̃ est un usage courant, à faire varier. Pour δ ≠ 1, la formule n'est qu'un ordre de grandeur : l'article donne un estimateur complet.",
+        "Elle suppose aussi que les contrôles observés pèsent, les uns par rapport aux autres, de la même façon dans x et dans y.",
+        "Test de permutation : sous H₀, les observations sont échangeables. Avec des séries temporelles ou des groupes, il faut permuter des blocs ou des groupes entiers.",
+        "Le test de permutation porte sur l'absence de tout lien entre x et y. Si la variance de y dépend de x, permute une statistique t robuste, pas la pente brute.",
+        "Un placebo n'est informatif que s'il aurait eu assez de puissance pour détecter un problème."
+      ],
+      "proof": "**Permutation.** Sous $H_0$, la statistique observée et les $B$ statistiques permutées sont échangeables. Sans égalités, le rang de $|T_{\\text{obs}}|$ parmi les $B + 1$ valeurs est uniforme, donc $\\mathbb P(p \\le j/(B + 1)) = j/(B + 1)$. Le « $1 +$ » compte la statistique observée elle-même : la valeur p ne peut jamais être nulle. Avec des égalités, l'égalité devient $\\le$ : le test reste valide, mais prudent. **Seuil d'annulation.** On pose $\\beta^* = 0$ dans la formule d'Oster et on isole $\\delta = \\frac{\\tilde\\beta\\,(\\tilde R - \\dot R)}{(\\dot\\beta - \\tilde\\beta)(R_{\\max} - \\tilde R)}$, si $\\dot\\beta \\ne \\tilde\\beta$ et $R_{\\max} > \\tilde R$. Un $\\delta$ négatif veut dire que la sélection non observée devrait jouer en sens opposé.",
+      "limits": "Plus de contrôles n'est pas toujours mieux. Un **mauvais contrôle** (*bad control*) est une variable elle-même influencée par $x$ : si tu étudies l'effet de la gouvernance sur la valeur, contrôler par la rentabilité efface une partie de l'effet cherché, et peut créer un biais. Par ailleurs, un résultat stable sur vingt variantes corrélées ne vaut pas vingt confirmations. Et la robustesse ne remplace pas l'identification : vingt régressions biaisées de la même façon donnent la même réponse fausse.",
+      "check": {
+        "q": "En ajoutant dix contrôles, la pente passe de $0{,}50$ à $0{,}49$ et le $R^2$ de $0{,}100$ à $0{,}102$. L'auteur conclut que le biais de variable omise est négligeable. Que réponds-tu ?",
+        "o": [
+          "C'est exact : une pente stable prouve l'absence de biais.",
+          "C'est exact, car le R² a augmenté.",
+          "Ces contrôles n'expliquent presque rien de y : la stabilité de la pente n'apprend presque rien.",
+          "Il faut retirer les contrôles, car ils ne sont pas significatifs."
+        ],
+        "a": 2,
+        "e": "Avec $R_{\\max} = 1{,}3 \\times 0{,}102 = 0{,}1326$ et $\\delta = 1$, le rapport $\\frac{0{,}1326 - 0{,}102}{0{,}002} = 15{,}3$ multiplie la petite variation : $\\beta^* = 0{,}49 - 0{,}01 \\times 15{,}3 = 0{,}34$. La conclusion est bien plus fragile qu'elle n'en a l'air.",
+        "oe": [
+          "La stabilité ne vaut que si les contrôles ont un vrai pouvoir explicatif.",
+          "Un gain de 0,002 est minuscule : il montre justement que les contrôles sont peu informatifs.",
+          "",
+          "Le problème n'est pas leur significativité, mais ce que leur ajout permet de conclure."
+        ]
+      }
+    },
+    {
+      "id": "s8-presenter",
+      "title": "Présenter une régression et la rendre reproductible",
+      "intuition": "Ton lecteur a deux minutes. Il doit trouver la question, le chiffre et l'incertitude sans chercher. Et dans six mois, une personne qui ne te connaît pas, souvent toi, doit pouvoir relancer ton code et retrouver ce chiffre. Un résultat que l'on ne peut pas refaire est une opinion.",
+      "example": "Exemple fictif : on régresse $\\ln(\\text{volume})$ sur une indicatrice « entrée dans l'indice » et l'on trouve $0{,}25$ ($0{,}08$). Mauvaise phrase : « le volume augmente de $0{,}25$ *** ». Bonne phrase : « L'entrée dans l'indice s'accompagne d'un volume supérieur de $28\\,\\%$ ($e^{0{,}25} - 1 = 28{,}4\\,\\%$ ; intervalle à $95\\,\\%$ : de $10\\,\\%$ à $50\\,\\%$). » L'intervalle se transforme borne par borne : $0{,}25 \\pm 0{,}157$ donne $[0{,}093\\,;\\,0{,}407]$, puis $[9{,}8\\,\\%\\,;\\,50{,}2\\,\\%]$.",
+      "statement": "**Le tableau.** Une colonne par modèle, du plus simple au plus complet ; la même variable expliquée si l'on compare les colonnes ; les coefficients utiles seulement ; $n$, $R^2$, effets fixes et contrôles en bas. La note donne l'échantillon, les unités, le type d'erreurs-types et le sens des étoiles. Deux ou trois chiffres significatifs suffisent.\n\n**La phrase.** Sens, grandeur avec son unité, incertitude, comparaison. L'unité dépend de la forme du modèle :\n\n- $y$ sur $x$ : une unité de $x$ s'accompagne de $\\hat\\beta$ unités de $y$ ;\n- $\\ln y$ sur $x$ : une unité de $x$ s'accompagne d'une variation de $100\\,(e^{\\hat\\beta} - 1)\\,\\%$ de $y$, proche de $100\\,\\hat\\beta\\,\\%$ si $|\\hat\\beta|$ est petit ;\n- $y$ sur $\\ln x$ : une hausse de $1\\,\\%$ de $x$ s'accompagne d'environ $\\hat\\beta/100$ unité de $y$ ;\n- $\\ln y$ sur $\\ln x$ : $\\hat\\beta$ est une **élasticité** : une hausse de $1\\,\\%$ de $x$ s'accompagne d'environ $\\hat\\beta\\,\\%$ de $y$.\n\n**Le dossier.** Données brutes jamais modifiées ; un script par étape, exécutable dans l'ordre ; graines aléatoires et versions des bibliothèques notées ; tableaux et figures produits par le code, jamais recopiés à la main ; un journal des spécifications essayées. Écris « s'accompagne de » et non « cause », sauf si l'identification le justifie.",
+      "assumptions": [
+        "Toutes choses égales par ailleurs : les autres régresseurs du modèle sont fixés.",
+        "Modèle en ln y : y > 0. La transformation exacte porte sur la moyenne géométrique de y ; elle vaut aussi pour la moyenne arithmétique si la loi de l'erreur ne dépend pas de x.",
+        "L'intervalle transformé borne par borne garde son niveau de confiance, car l'exponentielle est croissante."
+      ],
+      "proof": "Si $\\ln y = \\beta_0 + \\beta x + u$ avec $\\mathbb E[u \\mid x] = 0$, la moyenne géométrique $\\exp(\\mathbb E[\\ln y \\mid x]) = e^{\\beta_0 + \\beta x}$ est multipliée par $e^{\\beta}$ quand $x$ augmente d'une unité : la variation relative est $e^\\beta - 1$. Le développement $e^\\beta - 1 = \\beta + \\beta^2/2 + \\dots$ montre que l'approximation $\\beta$ se trompe d'environ $\\beta^2/2$ : $0{,}1$ point de pourcentage pour $\\beta = 0{,}05$, mais $3{,}4$ points pour $\\beta = 0{,}25$ (termes suivants compris).",
+      "limits": "Remplacer $\\ln y$ par $\\ln(1 + y)$ quand $y$ peut valoir zéro n'est pas neutre : le coefficient dépend alors des unités de $y$, et sa lecture en pourcentage n'est plus valable. Comparer des $R^2$ entre une colonne en $y$ et une colonne en $\\ln y$ n'a pas de sens non plus. Enfin, un code qui s'exécute n'est pas un code juste : fais relire la construction des variables, où se cachent la plupart des erreurs.",
+      "check": {
+        "q": "Une régression de $\\ln(\\text{prix})$ sur une indicatrice donne un coefficient de $-0{,}40$. Quelle phrase est correcte ?",
+        "o": [
+          "Le prix est inférieur de 40 % dans le groupe indiqué.",
+          "Le prix est inférieur de 33 % environ dans le groupe indiqué.",
+          "Le prix est inférieur de 0,40 unité dans le groupe indiqué.",
+          "Le prix est inférieur de 67 % dans le groupe indiqué."
+        ],
+        "a": 1,
+        "e": "$e^{-0{,}40} - 1 = -0{,}330$ : environ $33\\,\\%$ de moins, au sens de la moyenne géométrique.",
+        "oe": [
+          "L'approximation 100·β̂ % est trop grossière pour un coefficient de cette taille.",
+          "",
+          "Le modèle est en logarithme : le coefficient est relatif, pas en unités de prix.",
+          "0,67 = e^(−0,40) est le rapport des prix ; la baisse est le complément à 1."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-spec-search",
+      "type": "spec-search",
+      "title": "Trouver un « résultat » là où il n'y a rien",
+      "description": "L'effet vrai est nul. Un chercheur essaie m spécifications et garde la meilleure. Fais varier le nombre d'essais, leur corrélation et le seuil exigé, puis regarde la probabilité de publier un faux résultat.",
+      "takeaway": "Vingt essais indépendants donnent un faux résultat 64 % du temps ; vingt essais corrélés à 0,5, encore 42 % (seuil bilatéral |t| > 1,96). Des essais très corrélés trompent moins souvent, mais plus qu'un seul essai tant qu'ils ne sont pas identiques. Exiger un |t| plus élevé réduit le risque, à condition de dire combien d'essais ont été faits.",
+      "dataNote": "Modèle fictif : m statistiques t normales, centrées et réduites, de même corrélation deux à deux. Courbes calculées par intégration numérique ; le chercheur affiché est un tirage simulé à graine."
+    },
+    {
+      "id": "lab-publication-funnel",
+      "type": "publication-funnel",
+      "title": "Le tiroir des résultats nuls",
+      "description": "Quatre cents équipes étudient le même effet avec des précisions différentes. Les résultats significatifs sont toujours publiés ; choisis la part des autres qui l'est aussi. Compare la moyenne publiée à l'effet vrai, puis le taux de réussite des réplications.",
+      "takeaway": "Avec un effet vrai de 0,20, des erreurs-types de 0,10 à 0,50 et 10 % des résultats non significatifs publiés, la moyenne publiée est environ deux fois trop grande, et refaire une étude significative à l'identique réussit rarement (même signe et |t| > 1,96) : à peu près une fois sur cinq en moyenne sur un grand nombre de tirages. Avec un effet fort (1,00), le filtre ne déforme presque plus rien.",
+      "dataNote": "Données simulées à graine : 400 études, erreurs-types uniformes entre 0,10 et 0,50, estimations normales et sans biais. Chaque étude significative est refaite une fois avec la même erreur-type. Le taux affiché varie d'un tirage à l'autre."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-puissance",
+      "title": "Mesurer la puissance et l'exagération par simulation",
+      "context": "Un effet vrai de $0{,}20\\,\\%$ par mois, un écart-type de $2\\,\\%$ et $120$ mois d'historique. Écris la fonction de puissance et l'effet minimal détectable, puis simule $20\\,000$ études : quelle part trouve l'effet, et de combien les études significatives l'exagèrent-elles ?",
+      "dataNote": "Données entièrement simulées par générateur pseudo-aléatoire (graine 21).",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\ndef puissance(effet, se, alpha=0.05):\n    c = norm.ppf(1 - alpha / 2)\n    d = effet / se\n    return norm.cdf(___) + norm.cdf(-d - c)\n\ndef effet_minimal(se, alpha=0.05, cible=0.80):\n    return ___ * se\n\nrng = np.random.default_rng(21)\neffet, sigma, T = 0.20, 2.0, 120          # % par mois\nse = sigma / np.sqrt(T)\n\n# 20 000 études du même effet : on observe la moyenne de T rendements\nestimations = effet + se * rng.normal(size=20_000)\nsignif = ___\n\npart_signif = signif.mean()\nexageration = ___ / effet\nprint(round(float(puissance(effet, se)), 3), round(float(part_signif), 3))\nprint(round(float(effet_minimal(se)), 3), round(float(exageration), 2))\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\ndef puissance(effet, se, alpha=0.05):\n    c = norm.ppf(1 - alpha / 2)\n    d = effet / se\n    return norm.cdf(d - c) + norm.cdf(-d - c)\n\ndef effet_minimal(se, alpha=0.05, cible=0.80):\n    return (norm.ppf(1 - alpha / 2) + norm.ppf(cible)) * se\n\nrng = np.random.default_rng(21)\neffet, sigma, T = 0.20, 2.0, 120          # % par mois\nse = sigma / np.sqrt(T)\n\n# 20 000 études du même effet : on observe la moyenne de T rendements\nestimations = effet + se * rng.normal(size=20_000)\nsignif = np.abs(estimations) > 1.96 * se\n\npart_signif = signif.mean()\nexageration = np.abs(estimations[signif]).mean() / effet\nprint(round(float(puissance(effet, se)), 3), round(float(part_signif), 3))\nprint(round(float(effet_minimal(se)), 3), round(float(exageration), 2))\n",
+      "tests": "assert abs(puissance(0.0, 1.0) - 0.05) < 1e-9\nassert abs(puissance(2.8, 1.0) - 0.7996) < 1e-3\nassert abs(effet_minimal(se) - 0.5115) < 1e-3, f'mde={effet_minimal(se)}'\nassert abs(part_signif - 0.196) < 0.005, f'part_signif={part_signif}'\nassert abs(exageration - 2.28) < 0.03, f'exageration={exageration}'\nprint('OK py1')\n",
+      "hints": [
+        "La statistique $\\hat\\beta/SE$ suit une loi $\\mathcal N(d, 1)$ : la probabilité de dépasser $c$ vaut $\\Phi(d - c)$.",
+        "L'effet minimal détectable additionne deux quantiles : `norm.ppf(1 - alpha / 2)` et `norm.ppf(cible)`.",
+        "Une étude est significative si la valeur absolue de son estimation dépasse `1.96 * se`. L'exagération se calcule sur ces études seulement, en valeur absolue."
+      ],
+      "explain": "La puissance théorique vaut $0{,}195$ et la simulation donne $0{,}196$ : quatre études sur cinq ratent l'effet. L'effet minimal détectable est de $0{,}511\\,\\%$ par mois, plus du double de l'effet vrai. Les études significatives annoncent en moyenne $2{,}28$ fois l'effet vrai, en valeur absolue. La formule du cours, limitée aux estimations positives, donne presque le même chiffre : les erreurs de signe sont rares ici."
+    },
+    {
+      "id": "py2-holm-bh",
+      "title": "Holm et Benjamini-Hochberg sur 200 signaux",
+      "context": "Deux cents signaux sont testés ; vingt seulement ont un effet vrai, avec une statistique $t$ de moyenne $3$. Programme les deux procédures, puis compte les découvertes et les fausses découvertes.",
+      "dataNote": "Données entièrement simulées par générateur pseudo-aléatoire (graine 8).",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\ndef holm(p, alpha=0.05):\n    \"\"\"Tableau de booléens : hypothèses rejetées par la procédure de Holm.\"\"\"\n    p = np.asarray(p)\n    m, ordre = len(p), np.argsort(p)\n    rejet = np.zeros(m, dtype=bool)\n    for rang, j in enumerate(ordre):          # rang = 0, 1, 2...\n        if p[j] > ___:\n            break\n        rejet[j] = True\n    return rejet\n\ndef benjamini_hochberg(p, q=0.05):\n    p = np.asarray(p)\n    m, ordre = len(p), np.argsort(p)\n    ok = p[ordre] <= ___\n    rejet = np.zeros(m, dtype=bool)\n    if ok.any():\n        dernier = np.max(np.nonzero(ok)[0])\n        rejet[ordre[:dernier + 1]] = True\n    return rejet\n\n# 200 signaux testés : les 20 premiers ont un effet vrai, les 180 autres aucun\nrng = np.random.default_rng(8)\nvrai = np.arange(200) < 20\nt = rng.normal(size=200) + 3.0 * vrai\np = ___\n\nbilan = {}\nfor nom, rejet in [(\"brut\", p < 0.05), (\"holm\", holm(p)), (\"bh\", benjamini_hochberg(p))]:\n    bilan[nom] = (int(rejet.sum()), int((rejet & ~vrai).sum()))\nprint(bilan)   # (découvertes, dont fausses)\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\ndef holm(p, alpha=0.05):\n    \"\"\"Tableau de booléens : hypothèses rejetées par la procédure de Holm.\"\"\"\n    p = np.asarray(p)\n    m, ordre = len(p), np.argsort(p)\n    rejet = np.zeros(m, dtype=bool)\n    for rang, j in enumerate(ordre):          # rang = 0, 1, 2...\n        if p[j] > alpha / (m - rang):\n            break\n        rejet[j] = True\n    return rejet\n\ndef benjamini_hochberg(p, q=0.05):\n    p = np.asarray(p)\n    m, ordre = len(p), np.argsort(p)\n    ok = p[ordre] <= q * np.arange(1, m + 1) / m\n    rejet = np.zeros(m, dtype=bool)\n    if ok.any():\n        dernier = np.max(np.nonzero(ok)[0])\n        rejet[ordre[:dernier + 1]] = True\n    return rejet\n\n# 200 signaux testés : les 20 premiers ont un effet vrai, les 180 autres aucun\nrng = np.random.default_rng(8)\nvrai = np.arange(200) < 20\nt = rng.normal(size=200) + 3.0 * vrai\np = 2 * norm.sf(np.abs(t))\n\nbilan = {}\nfor nom, rejet in [(\"brut\", p < 0.05), (\"holm\", holm(p)), (\"bh\", benjamini_hochberg(p))]:\n    bilan[nom] = (int(rejet.sum()), int((rejet & ~vrai).sum()))\nprint(bilan)   # (découvertes, dont fausses)\n",
+      "tests": "ex = [0.001, 0.008, 0.012, 0.030, 0.041, 0.200]\nassert holm(ex).sum() == 3, holm(ex)\nassert benjamini_hochberg(ex).sum() == 5, benjamini_hochberg(ex)\nassert list(benjamini_hochberg([0.5, 0.035, 0.01, 0.03])) == [False, True, True, True]\nassert bilan == {'brut': (29, 13), 'holm': (7, 0), 'bh': (9, 1)}, bilan\nprint('OK py2')\n",
+      "hints": [
+        "Dans Holm, le premier seuil est `alpha / m`, le deuxième `alpha / (m - 1)` : avec `rang` qui part de 0, le dénominateur est `m - rang`.",
+        "Dans Benjamini-Hochberg, le seuil du rang $i$ est $q\\,i/m$ : utilise `np.arange(1, m + 1)`.",
+        "Une valeur p bilatérale vaut deux fois la probabilité de dépasser `abs(t)` : `norm.sf` donne la queue droite."
+      ],
+      "explain": "Sans correction, $29$ signaux passent, dont $13$ faux : près d'un sur deux. Holm en garde $7$, tous vrais. Benjamini-Hochberg en garde $9$, dont $1$ faux. Le prix est visible : sur $20$ vrais signaux, Holm en trouve $7$ et Benjamini-Hochberg $8$, contre $16$ sans correction. C'est un seul tirage, et il sous-estime l'avantage de Benjamini-Hochberg : en moyenne sur de nombreux tirages, il trouve environ $10$ vrais signaux, contre $5$ pour Holm."
+    },
+    {
+      "id": "py3-replication-tableau",
+      "title": "Répliquer une régression et présenter le résultat",
+      "context": "Estime la même pente sur un échantillon d'origine, puis sur une réplication indépendante, avec des erreurs-types robustes HC1 (module M3). Compare les deux estimations, combine-les et produis des cellules de tableau prêtes à publier.",
+      "dataNote": "Données entièrement simulées par générateur pseudo-aléatoire (graine 5) ; la vraie pente vaut 0,50 dans les deux échantillons.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef mco_hc1(y, x):\n    \"\"\"Pente de y sur x (avec constante) et son erreur-type robuste HC1.\"\"\"\n    X = np.column_stack([np.ones(len(x)), x])\n    n, p = X.shape\n    pain = np.linalg.inv(X.T @ X)\n    b = ___\n    u = y - X @ b\n    viande = X.T @ (X * u[:, None] ** 2)\n    V = n / (n - p) * pain @ viande @ pain\n    return float(b[1]), float(np.sqrt(V[1, 1]))\n\ndef cellule(b, se):\n    \"\"\"Une cellule de tableau : coefficient, étoiles (1 %, 5 %, 10 %), erreur-type.\"\"\"\n    t = abs(b / se)\n    etoiles = \"***\" if t > 2.576 else \"**\" if t > 1.960 else \"*\" if t > 1.645 else \"\"\n    return f\"{b:.2f}{etoiles} ({se:.2f})\".replace(\".\", \",\")\n\nrng = np.random.default_rng(5)\ndef echantillon(n, pente):\n    x = rng.normal(size=n)\n    return x, pente * x + (1 + 0.5 * np.abs(x)) * 3 * rng.normal(size=n)\n\nx1, y1 = echantillon(300, 0.50)      # étude d'origine\nx2, y2 = echantillon(900, 0.50)      # nouvel échantillon, indépendant\nb1, se1 = mco_hc1(y1, x1)\nb2, se2 = mco_hc1(y2, x2)\n\nz = (b1 - b2) / ___\nw1, w2 = ___, ___\nb_comb = (w1 * b1 + w2 * b2) / (w1 + w2)\nse_comb = ___\nprint(\"Origine     \", cellule(b1, se1))\nprint(\"Réplication \", cellule(b2, se2))\nprint(\"Écart z =\", round(z, 2), \"| combinée\", cellule(b_comb, se_comb))\n",
+      "solution": "import numpy as np\n\ndef mco_hc1(y, x):\n    \"\"\"Pente de y sur x (avec constante) et son erreur-type robuste HC1.\"\"\"\n    X = np.column_stack([np.ones(len(x)), x])\n    n, p = X.shape\n    pain = np.linalg.inv(X.T @ X)\n    b = pain @ X.T @ y\n    u = y - X @ b\n    viande = X.T @ (X * u[:, None] ** 2)\n    V = n / (n - p) * pain @ viande @ pain\n    return float(b[1]), float(np.sqrt(V[1, 1]))\n\ndef cellule(b, se):\n    \"\"\"Une cellule de tableau : coefficient, étoiles (1 %, 5 %, 10 %), erreur-type.\"\"\"\n    t = abs(b / se)\n    etoiles = \"***\" if t > 2.576 else \"**\" if t > 1.960 else \"*\" if t > 1.645 else \"\"\n    return f\"{b:.2f}{etoiles} ({se:.2f})\".replace(\".\", \",\")\n\nrng = np.random.default_rng(5)\ndef echantillon(n, pente):\n    x = rng.normal(size=n)\n    return x, pente * x + (1 + 0.5 * np.abs(x)) * 3 * rng.normal(size=n)\n\nx1, y1 = echantillon(300, 0.50)      # étude d'origine\nx2, y2 = echantillon(900, 0.50)      # nouvel échantillon, indépendant\nb1, se1 = mco_hc1(y1, x1)\nb2, se2 = mco_hc1(y2, x2)\n\nz = (b1 - b2) / np.sqrt(se1 ** 2 + se2 ** 2)\nw1, w2 = 1 / se1 ** 2, 1 / se2 ** 2\nb_comb = (w1 * b1 + w2 * b2) / (w1 + w2)\nse_comb = 1 / np.sqrt(w1 + w2)\nprint(\"Origine     \", cellule(b1, se1))\nprint(\"Réplication \", cellule(b2, se2))\nprint(\"Écart z =\", round(z, 2), \"| combinée\", cellule(b_comb, se_comb))\n",
+      "tests": "assert abs(b1 - 0.64) < 0.006 and abs(se1 - 0.28) < 0.006, (b1, se1)\nassert abs(b2 - 0.56) < 0.006 and abs(se2 - 0.19) < 0.006, (b2, se2)\nassert abs(z - 0.22) < 0.01, z\nassert abs(b_comb - 0.59) < 0.006 and abs(se_comb - 0.16) < 0.006, (b_comb, se_comb)\nassert cellule(0.5, 0.2) == '0,50** (0,20)'\nprint('OK py3')\n",
+      "hints": [
+        "Les coefficients des MCO sont $(X^\\top X)^{-1}X^\\top y$, et la pente est le second ; `pain` contient déjà l'inverse.",
+        "Les deux échantillons sont indépendants : les variances s'additionnent, puis on prend la racine.",
+        "Le poids d'une étude est l'inverse de sa variance, et $SE_c = 1/\\sqrt{w_1 + w_2}$."
+      ],
+      "explain": "L'étude d'origine donne $0{,}64$ ($0{,}28$) et la réplication, trois fois plus grande, $0{,}56$ ($0{,}19$). L'écart vaut $z = 0{,}22$ : les deux résultats sont compatibles. La combinaison donne $0{,}59$ ($0{,}16$), et son intervalle à $95\\,\\%$ contient la vraie pente $0{,}50$. Ici, les étoiles passent de deux à trois grâce à la précision, alors que l'estimation change peu. Elles varient aussi beaucoup d'un tirage à l'autre : change la graine pour le voir."
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m13-calc1",
+      "category": "Lecture",
+      "title": "Reconstituer l'inférence d'une cellule de tableau",
+      "prompt": "Un tableau (exemple fictif) affiche un coefficient de 0,36 avec une erreur-type de 0,12. La variable x a un écart-type de 2,5 et y un écart-type de 18. Calcule la statistique t, l'intervalle de confiance à 95 % (approximation normale), l'effet d'un écart-type de x et l'effet standardisé.",
+      "inputs": [
+        {
+          "label": "Coefficient (erreur-type)",
+          "value": "0,36 (0,12)"
+        },
+        {
+          "label": "Écarts-types",
+          "value": "σ_x = 2,5 ; σ_y = 18"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Statistique t",
+          "detail": "Coefficient divisé par erreur-type.",
+          "latex": "t = \\frac{0{,}36}{0{,}12} = 3{,}0"
+        },
+        {
+          "title": "Intervalle à 95 %",
+          "detail": "Plus ou moins 1,96 erreur-type.",
+          "latex": "0{,}36 \\pm 1{,}96 \\times 0{,}12 = [0{,}125\\,;\\,0{,}595]"
+        },
+        {
+          "title": "Effet d'un écart-type de x",
+          "detail": "En unités de y.",
+          "latex": "0{,}36 \\times 2{,}5 = 0{,}90"
+        },
+        {
+          "title": "Effet standardisé",
+          "detail": "En écarts-types de y.",
+          "latex": "\\frac{0{,}90}{18} = 0{,}05"
+        }
+      ],
+      "answer": "t = 3,0 ; intervalle de 0,125 à 0,595 ; effet de 0,90 unité de y, soit 0,05 écart-type.",
+      "trap": "S'arrêter à t = 3 : l'effet est net statistiquement, mais il ne vaut qu'un vingtième d'écart-type de y."
+    },
+    {
+      "id": "quant-m13-calc2",
+      "category": "Lecture",
+      "title": "Deux sous-groupes sont-ils vraiment différents ?",
+      "prompt": "Sur deux échantillons indépendants (exemple fictif), un effet vaut 0,70 (erreur-type 0,24) dans le groupe A et 0,28 (0,18) dans le groupe B. Calcule t dans chaque groupe, puis la statistique z de la différence.",
+      "inputs": [
+        {
+          "label": "Groupe A",
+          "value": "0,70 (0,24)"
+        },
+        {
+          "label": "Groupe B",
+          "value": "0,28 (0,18)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Statistiques t",
+          "detail": "A paraît significatif, B non.",
+          "latex": "t_A = \\frac{0{,}70}{0{,}24} = 2{,}92, \\qquad t_B = \\frac{0{,}28}{0{,}18} = 1{,}56"
+        },
+        {
+          "title": "Erreur-type de la différence",
+          "detail": "Échantillons indépendants : les variances s'additionnent.",
+          "latex": "\\sqrt{0{,}24^2 + 0{,}18^2} = 0{,}30"
+        },
+        {
+          "title": "Test de la différence",
+          "detail": "",
+          "latex": "z = \\frac{0{,}70 - 0{,}28}{0{,}30} = 1{,}40"
+        }
+      ],
+      "answer": "t = 2,92 et 1,56, mais z = 1,40 : la différence n'est pas significative à 5 %.",
+      "trap": "Conclure que l'effet n'existe que dans le groupe A parce que lui seul a des étoiles."
+    },
+    {
+      "id": "quant-m13-calc3",
+      "category": "Puissance",
+      "title": "Quelle durée d'historique faut-il ?",
+      "prompt": "Une stratégie (exemple fictif) a une surperformance espérée de 3 % par an et un écart-type de surperformance de 6 % par an. Les années sont indépendantes. Calcule l'effet minimal détectable avec 9 ans de données (seuil 5 % bilatéral, puissance 80 %), puis la durée nécessaire pour détecter 3 %. Prends 1,96 + 0,84 = 2,80 (loi normale, écart-type supposé connu), et arrondis la durée à l'année supérieure.",
+      "inputs": [
+        {
+          "label": "Effet espéré",
+          "value": "3 % par an"
+        },
+        {
+          "label": "Écart-type",
+          "value": "6 % par an"
+        },
+        {
+          "label": "Historique",
+          "value": "9 ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Erreur-type sur 9 ans",
+          "detail": "Écart-type divisé par la racine du nombre d'années.",
+          "latex": "\\frac{6}{\\sqrt 9} = 2{,}0\\ \\%"
+        },
+        {
+          "title": "Effet minimal détectable",
+          "detail": "",
+          "latex": "2{,}80 \\times 2{,}0 = 5{,}6\\ \\%"
+        },
+        {
+          "title": "Durée nécessaire",
+          "detail": "On isole n dans 2,80 · σ/√n = β.",
+          "latex": "n = \\Big(\\frac{2{,}80 \\times 6}{3}\\Big)^2 = 5{,}6^2 = 31{,}4"
+        }
+      ],
+      "answer": "Effet minimal détectable : 5,6 % par an. Il faut environ 31,4 ans, donc 32 années pleines.",
+      "trap": "Doubler la durée pour diviser l'effet détectable par deux : il faut la quadrupler."
+    },
+    {
+      "id": "quant-m13-calc4",
+      "category": "Tests multiples",
+      "title": "Brut, Bonferroni, Holm, Benjamini-Hochberg",
+      "prompt": "Cinq signaux (exemple fictif) ont pour valeurs p 0,004 ; 0,011 ; 0,020 ; 0,045 ; 0,300. Combien sont retenus à 5 % sans correction, avec Bonferroni, avec Holm et avec Benjamini-Hochberg ?",
+      "inputs": [
+        {
+          "label": "Valeurs p",
+          "value": "0,004 ; 0,011 ; 0,020 ; 0,045 ; 0,300"
+        },
+        {
+          "label": "Niveau",
+          "value": "α = q = 5 %, m = 5"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sans correction",
+          "detail": "Quatre valeurs sont inférieures à 0,05.",
+          "latex": "0{,}004,\\ 0{,}011,\\ 0{,}020,\\ 0{,}045 \\le 0{,}05"
+        },
+        {
+          "title": "Bonferroni",
+          "detail": "Un seul seuil pour tous : une valeur retenue.",
+          "latex": "\\frac{0{,}05}{5} = 0{,}010"
+        },
+        {
+          "title": "Holm",
+          "detail": "Seuils 0,0100 puis 0,0125 ; arrêt au troisième.",
+          "latex": "0{,}004 \\le 0{,}0100,\\quad 0{,}011 \\le 0{,}0125,\\quad 0{,}020 > 0{,}0167"
+        },
+        {
+          "title": "Benjamini-Hochberg",
+          "detail": "Seuils 0,01 ; 0,02 ; 0,03 ; 0,04 ; 0,05 : le plus grand rang qui passe est 3.",
+          "latex": "0{,}020 \\le 0{,}03,\\quad 0{,}045 > 0{,}04,\\quad 0{,}300 > 0{,}05"
+        }
+      ],
+      "answer": "Sans correction : 4 ; Bonferroni : 1 ; Holm : 2 ; Benjamini-Hochberg : 3.",
+      "trap": "Dans Benjamini-Hochberg, s'arrêter au premier échec : il faut chercher le plus grand rang qui passe."
+    },
+    {
+      "id": "quant-m13-calc5",
+      "category": "Crédibilité",
+      "title": "Quelle part des découvertes est vraie ?",
+      "prompt": "Dans un domaine (exemple fictif), 20 % des hypothèses testées correspondent à un effet réel, la puissance est de 60 % et le seuil de 5 %. Calcule la valeur prédictive positive. Refais le calcul si, à cause du p-hacking, le vrai taux de faux positifs est de 30 % (puissance inchangée).",
+      "inputs": [
+        {
+          "label": "Part d'hypothèses vraies",
+          "value": "20 %"
+        },
+        {
+          "label": "Puissance",
+          "value": "60 %"
+        },
+        {
+          "label": "Taux de faux positifs",
+          "value": "5 %, puis 30 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Vraies découvertes",
+          "detail": "Pour 1 000 hypothèses.",
+          "latex": "200 \\times 0{,}60 = 120"
+        },
+        {
+          "title": "Fausses découvertes à 5 %",
+          "detail": "",
+          "latex": "800 \\times 0{,}05 = 40"
+        },
+        {
+          "title": "Valeur prédictive positive",
+          "detail": "",
+          "latex": "\\frac{120}{120 + 40} = 75\\,\\%"
+        },
+        {
+          "title": "Avec p-hacking",
+          "detail": "Le taux de faux positifs passe à 30 %.",
+          "latex": "\\frac{120}{120 + 800 \\times 0{,}30} = \\frac{120}{360} = 33{,}3\\,\\%"
+        }
+      ],
+      "answer": "75 % au seuil annoncé ; 33,3 % si le vrai taux de faux positifs est de 30 %.",
+      "trap": "Répondre 95 % : c'est 1 − α, pas la probabilité que le résultat soit vrai."
+    },
+    {
+      "id": "quant-m13-calc6",
+      "category": "Réplication",
+      "title": "Comparer et combiner deux études",
+      "prompt": "L'étude d'origine (exemple fictif) trouve 0,50 (erreur-type 0,10) et une réplication indépendante 0,20 (0,20). Calcule l'intervalle de prévision à 95 % de la réplication, puis l'estimation combinée par la précision et son erreur-type.",
+      "inputs": [
+        {
+          "label": "Origine",
+          "value": "0,50 (0,10)"
+        },
+        {
+          "label": "Réplication",
+          "value": "0,20 (0,20)"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Erreur-type de l'écart",
+          "detail": "Les variances s'additionnent.",
+          "latex": "\\sqrt{0{,}10^2 + 0{,}20^2} = 0{,}2236"
+        },
+        {
+          "title": "Intervalle de prévision",
+          "detail": "L'estimation 0,20 est dedans.",
+          "latex": "0{,}50 \\pm 1{,}96 \\times 0{,}2236 = [0{,}062\\,;\\,0{,}938]"
+        },
+        {
+          "title": "Poids",
+          "detail": "Inverse des variances.",
+          "latex": "\\frac{1}{0{,}10^2} = 100, \\qquad \\frac{1}{0{,}20^2} = 25"
+        },
+        {
+          "title": "Estimation combinée",
+          "detail": "",
+          "latex": "\\frac{100 \\times 0{,}50 + 25 \\times 0{,}20}{125} = 0{,}44, \\qquad SE_c = \\frac{1}{\\sqrt{125}} = 0{,}089"
+        }
+      ],
+      "answer": "Intervalle de prévision de 0,062 à 0,938 : études compatibles. Combinaison : 0,44, erreur-type 0,089.",
+      "trap": "Faire la moyenne simple (0,35) : l'étude d'origine est quatre fois plus précise en variance."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-effet-standard",
+      "name": "Effet standardisé",
+      "tag": "Lecture",
+      "summary": "Effet d'un écart-type de x, mesuré en écarts-types de y.",
+      "latex": "\\hat\\beta_{\\text{std}} = \\hat\\beta\\,\\frac{\\sigma_x}{\\sigma_y}",
+      "vars": [
+        {
+          "sym": "\\hat\\beta",
+          "desc": "Pente estimée"
+        },
+        {
+          "sym": "\\sigma_x, \\sigma_y",
+          "desc": "Écarts-types empiriques de x et de y"
+        }
+      ],
+      "assumptions": [
+        "Écarts-types calculés sur l'échantillon de la régression."
+      ],
+      "example": {
+        "given": "β̂ = 0,02 ; σ_x = 15 ; σ_y = 30.",
+        "calcLatex": "0{,}02 \\times \\frac{15}{30}",
+        "result": "Effet standardisé = 0,01"
+      },
+      "pitfall": "Juger l'importance d'un effet à sa statistique t au lieu de sa grandeur.",
+      "qcmIds": [
+        "quant-m13-q01",
+        "quant-m13-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-t-correlation",
+      "name": "Statistique t et corrélation",
+      "tag": "Lecture",
+      "summary": "Dans une régression simple, t combine la corrélation et la taille de l'échantillon.",
+      "latex": "t = \\frac{r\\sqrt{n - 2}}{\\sqrt{1 - r^2}}",
+      "vars": [
+        {
+          "sym": "r",
+          "desc": "Corrélation empirique entre x et y"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre d'observations"
+        }
+      ],
+      "assumptions": [
+        "Régression simple avec constante, erreur-type classique : relation exacte."
+      ],
+      "example": {
+        "given": "r = 0,10 ; n = 402.",
+        "calcLatex": "\\frac{0{,}10 \\times \\sqrt{400}}{\\sqrt{1 - 0{,}01}}",
+        "result": "t = 2,01"
+      },
+      "pitfall": "L'utiliser avec plusieurs régresseurs ou des erreurs-types robustes.",
+      "qcmIds": [
+        "quant-m13-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-ic-coefficient",
+      "name": "Intervalle et valeur p d'un coefficient",
+      "tag": "Lecture",
+      "summary": "Reconstruit l'inférence à partir d'une cellule de tableau.",
+      "latex": "\\text{IC}_{95\\,\\%} = \\hat\\beta \\pm 1{,}96\\,SE, \\qquad p = 2\\,\\Phi\\big(-|\\hat\\beta/SE|\\big)",
+      "vars": [
+        {
+          "sym": "SE",
+          "desc": "Erreur-type publiée"
+        },
+        {
+          "sym": "\\Phi",
+          "desc": "Fonction de répartition de la loi normale centrée réduite"
+        }
+      ],
+      "assumptions": [
+        "Approximation normale (grand échantillon) ; erreur-type adaptée aux données."
+      ],
+      "example": {
+        "given": "β̂ = 0,50 ; SE = 0,20.",
+        "calcLatex": "0{,}50 \\pm 0{,}392, \\qquad 2\\,\\Phi(-2{,}5)",
+        "result": "Intervalle [0,108 ; 0,892] ; p = 0,012"
+      },
+      "pitfall": "Confondre erreur-type et statistique t entre parenthèses.",
+      "qcmIds": [
+        "quant-m13-q03",
+        "quant-m13-q04",
+        "quant-m13-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-diff-coefficients",
+      "name": "Différence de deux coefficients",
+      "tag": "Lecture",
+      "summary": "Teste si deux groupes ou deux études diffèrent.",
+      "latex": "z = \\frac{\\hat\\beta_A - \\hat\\beta_B}{\\sqrt{SE_A^2 + SE_B^2 - 2\\operatorname{Cov}(\\hat\\beta_A, \\hat\\beta_B)}}",
+      "vars": [
+        {
+          "sym": "\\operatorname{Cov}",
+          "desc": "Covariance des estimateurs, nulle si les échantillons sont indépendants"
+        }
+      ],
+      "assumptions": [
+        "Grand échantillon ; covariance connue, estimée ou nulle."
+      ],
+      "example": {
+        "given": "0,50 (0,20) et 0,30 (0,20), échantillons indépendants.",
+        "calcLatex": "\\frac{0{,}20}{\\sqrt{0{,}04 + 0{,}04}}",
+        "result": "z = 0,71"
+      },
+      "pitfall": "Comparer les étoiles des deux groupes au lieu de tester l'écart.",
+      "qcmIds": [
+        "quant-m13-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-mde",
+      "name": "Effet minimal détectable",
+      "tag": "Puissance",
+      "summary": "Plus petit effet que l'étude trouve avec la puissance voulue.",
+      "latex": "\\text{MDE} = (z_{1-\\alpha/2} + z_{1-b})\\,SE, \\qquad n = \\Big(\\frac{(z_{1-\\alpha/2} + z_{1-b})\\,\\sigma}{\\beta}\\Big)^2",
+      "vars": [
+        {
+          "sym": "1 - b",
+          "desc": "Puissance voulue"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Écart-type d'une observation"
+        },
+        {
+          "sym": "\\beta",
+          "desc": "Effet à détecter"
+        }
+      ],
+      "assumptions": [
+        "Test bilatéral, loi normale ; la formule de n suppose SE = σ/√n, donc des observations indépendantes."
+      ],
+      "example": {
+        "given": "SE = 0,15 ; seuil 5 % ; puissance 80 %.",
+        "calcLatex": "(1{,}96 + 0{,}84) \\times 0{,}15",
+        "result": "MDE = 0,42"
+      },
+      "pitfall": "Prendre 1,96 erreur-type : la puissance n'est alors que de 50 %.",
+      "qcmIds": [
+        "quant-m13-q07",
+        "quant-m13-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-exageration",
+      "name": "Facteur d'exagération",
+      "tag": "Puissance",
+      "summary": "Surestimation moyenne d'un effet parmi les résultats significatifs et de bon signe.",
+      "latex": "\\frac{\\mathbb E[\\hat\\beta \\mid \\hat\\beta > z_{1-\\alpha/2}\\,SE]}{\\beta} = 1 + \\frac{\\varphi(z_{1-\\alpha/2} - \\delta)}{\\delta\\,\\Phi(\\delta - z_{1-\\alpha/2})}, \\qquad \\delta = \\frac{\\beta}{SE}",
+      "vars": [
+        {
+          "sym": "\\delta",
+          "desc": "Effet vrai en erreurs-types, positif"
+        },
+        {
+          "sym": "\\varphi, \\Phi",
+          "desc": "Densité et fonction de répartition normales"
+        }
+      ],
+      "assumptions": [
+        "Estimateur sans biais et normal ; β > 0 ; seules les estimations significatives et positives sont comptées."
+      ],
+      "example": {
+        "given": "δ = 1 ; seuil 5 % (1,96).",
+        "calcLatex": "1 + \\frac{\\varphi(0{,}96)}{\\Phi(-0{,}96)}",
+        "result": "Facteur = 2,49"
+      },
+      "pitfall": "Croire qu'un résultat significatif obtenu avec peu de puissance est d'autant plus solide.",
+      "qcmIds": [
+        "quant-m13-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-holm",
+      "name": "Procédure de Holm",
+      "tag": "Tests multiples",
+      "summary": "Contrôle le risque d'au moins un faux rejet, en rejetant au moins autant que Bonferroni.",
+      "latex": "\\text{rejeter tant que } p_{(i)} \\le \\frac{\\alpha}{m - i + 1}, \\quad i = 1, 2, \\dots",
+      "vars": [
+        {
+          "sym": "p_{(i)}",
+          "desc": "i-ème plus petite valeur p"
+        },
+        {
+          "sym": "m",
+          "desc": "Nombre total de tests"
+        }
+      ],
+      "assumptions": [
+        "Valeurs p valides ; dépendance quelconque."
+      ],
+      "example": {
+        "given": "p = 0,006 ; 0,015 ; 0,030 ; 0,200 ; α = 5 %.",
+        "calcLatex": "0{,}006 \\le 0{,}0125,\\quad 0{,}015 \\le 0{,}0167,\\quad 0{,}030 > 0{,}025",
+        "result": "2 rejets"
+      },
+      "pitfall": "Continuer après le premier échec.",
+      "qcmIds": [
+        "quant-m13-q10",
+        "quant-m13-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-bh",
+      "name": "Procédure de Benjamini-Hochberg",
+      "tag": "Tests multiples",
+      "summary": "Contrôle la proportion attendue de fausses découvertes parmi les rejets.",
+      "latex": "i^* = \\max\\Big\\{i : p_{(i)} \\le \\frac{i}{m}\\,q\\Big\\}, \\quad \\text{rejeter } 1, \\dots, i^*",
+      "vars": [
+        {
+          "sym": "q",
+          "desc": "Niveau de fausses découvertes visé"
+        },
+        {
+          "sym": "m",
+          "desc": "Nombre total de tests"
+        }
+      ],
+      "assumptions": [
+        "Tests indépendants ou certaines dépendances positives ; sinon, un seuil plus prudent est nécessaire."
+      ],
+      "example": {
+        "given": "p = 0,006 ; 0,015 ; 0,030 ; 0,200 ; q = 5 %.",
+        "calcLatex": "0{,}030 \\le \\frac{3}{4} \\times 0{,}05 = 0{,}0375, \\qquad 0{,}200 > 0{,}05",
+        "result": "3 rejets"
+      },
+      "pitfall": "S'arrêter au premier échec au lieu de chercher le plus grand rang qui passe.",
+      "qcmIds": [
+        "quant-m13-q11",
+        "quant-m13-q12"
+      ]
+    },
+    {
+      "id": "quant-fm-vpp",
+      "name": "Valeur prédictive positive",
+      "tag": "Crédibilité",
+      "summary": "Probabilité qu'un résultat significatif corresponde à un effet réel.",
+      "latex": "\\text{VPP} = \\frac{(1 - b)\\,\\theta}{(1 - b)\\,\\theta + \\alpha\\,(1 - \\theta)}",
+      "vars": [
+        {
+          "sym": "\\theta",
+          "desc": "Part des hypothèses testées pour lesquelles l'effet existe"
+        },
+        {
+          "sym": "1 - b",
+          "desc": "Puissance"
+        },
+        {
+          "sym": "\\alpha",
+          "desc": "Taux de faux positifs effectif"
+        }
+      ],
+      "assumptions": [
+        "Un seul test par hypothèse, sans p-hacking ni sélection ; effets vrais de même puissance."
+      ],
+      "example": {
+        "given": "θ = 10 % ; puissance 50 % ; α = 5 %.",
+        "calcLatex": "\\frac{0{,}05}{0{,}05 + 0{,}045}",
+        "result": "VPP = 52,6 %"
+      },
+      "pitfall": "Répondre 1 − α.",
+      "qcmIds": [
+        "quant-m13-q13",
+        "quant-m13-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-proba-replication",
+      "name": "Probabilité de réplication significative",
+      "tag": "Réplication",
+      "summary": "Chance que la réplication soit significative et de même signe, si l'effet vrai est l'estimation d'origine.",
+      "latex": "\\mathbb P = \\Phi\\big(|t_1| - 1{,}96\\big)",
+      "vars": [
+        {
+          "sym": "t_1",
+          "desc": "Statistique t de l'étude d'origine"
+        }
+      ],
+      "assumptions": [
+        "Effet vrai égal à l'estimation d'origine ; même erreur-type dans la réplication."
+      ],
+      "example": {
+        "given": "t₁ = 3.",
+        "calcLatex": "\\Phi(1{,}04)",
+        "result": "85,1 %"
+      },
+      "pitfall": "Attendre 95 % de succès d'un résultat significatif à 5 %.",
+      "qcmIds": [
+        "quant-m13-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-intervalle-replication",
+      "name": "Intervalle de prévision d'une réplication",
+      "tag": "Réplication",
+      "summary": "Zone où doit tomber une seconde estimation indépendante si l'effet est le même.",
+      "latex": "\\hat\\beta_1 \\pm 1{,}96\\sqrt{SE_1^2 + SE_2^2}",
+      "vars": [
+        {
+          "sym": "\\hat\\beta_1, SE_1",
+          "desc": "Étude d'origine"
+        },
+        {
+          "sym": "SE_2",
+          "desc": "Erreur-type de la réplication"
+        }
+      ],
+      "assumptions": [
+        "Échantillons indépendants, effet vrai identique, estimations sans biais."
+      ],
+      "example": {
+        "given": "β̂₁ = 0,60 ; SE₁ = 0,20 ; SE₂ = 0,15.",
+        "calcLatex": "0{,}60 \\pm 1{,}96 \\times 0{,}25",
+        "result": "Intervalle [0,11 ; 1,09]"
+      },
+      "pitfall": "Utiliser l'intervalle de confiance de la première étude : il oublie l'incertitude de la seconde.",
+      "qcmIds": [
+        "quant-m13-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-combinaison-precision",
+      "name": "Combinaison par la précision",
+      "tag": "Réplication",
+      "summary": "Moyenne des études, pondérée par l'inverse de leur variance.",
+      "latex": "\\hat\\beta_c = \\frac{\\sum_j \\hat\\beta_j/SE_j^2}{\\sum_j 1/SE_j^2}, \\qquad SE_c = \\frac{1}{\\sqrt{\\sum_j 1/SE_j^2}}",
+      "vars": [
+        {
+          "sym": "\\hat\\beta_j, SE_j",
+          "desc": "Estimation et erreur-type de l'étude j"
+        }
+      ],
+      "assumptions": [
+        "Études indépendantes, même effet vrai, pas de sélection sur la significativité."
+      ],
+      "example": {
+        "given": "0,60 (0,20) et 0,25 (0,15).",
+        "calcLatex": "\\frac{25 \\times 0{,}60 + 44{,}44 \\times 0{,}25}{69{,}44}",
+        "result": "0,376, erreur-type 0,12"
+      },
+      "pitfall": "Combiner des études publiées parce que significatives : la moyenne reste gonflée.",
+      "qcmIds": [
+        "quant-m13-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-oster",
+      "name": "Stabilité d'un coefficient (Oster)",
+      "tag": "Robustesse",
+      "summary": "Corrige la pente pour des facteurs non observés, à partir des mouvements du coefficient et du R².",
+      "latex": "\\beta^* \\approx \\tilde\\beta - \\delta\\,(\\dot\\beta - \\tilde\\beta)\\,\\frac{R_{\\max} - \\tilde R}{\\tilde R - \\dot R}",
+      "vars": [
+        {
+          "sym": "\\dot\\beta, \\dot R",
+          "desc": "Pente et R² sans contrôles"
+        },
+        {
+          "sym": "\\tilde\\beta, \\tilde R",
+          "desc": "Pente et R² avec contrôles"
+        },
+        {
+          "sym": "R_{\\max}",
+          "desc": "R² hypothétique avec tous les facteurs"
+        },
+        {
+          "sym": "\\delta",
+          "desc": "Sélection non observée relative à la sélection observée"
+        }
+      ],
+      "assumptions": [
+        "δ et R_max sont choisis, pas estimés ; simple ordre de grandeur si δ ≠ 1."
+      ],
+      "example": {
+        "given": "0,50 et 0,10 sans contrôles ; 0,40 et 0,25 avec ; R_max = 0,325 ; δ = 1.",
+        "calcLatex": "0{,}40 - 0{,}10 \\times \\frac{0{,}075}{0{,}15}",
+        "result": "β* = 0,35"
+      },
+      "pitfall": "Se rassurer d'un coefficient stable quand le R² n'a pas bougé.",
+      "qcmIds": [
+        "quant-m13-q18",
+        "quant-m13-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-permutation",
+      "name": "Valeur p par permutation",
+      "tag": "Robustesse",
+      "summary": "Compare la statistique observée à celles obtenues en mélangeant les étiquettes.",
+      "latex": "p = \\frac{1 + \\#\\{b : |T_b| \\ge |T_{\\text{obs}}|\\}}{B + 1}",
+      "vars": [
+        {
+          "sym": "B",
+          "desc": "Nombre de permutations"
+        },
+        {
+          "sym": "T_b",
+          "desc": "Statistique de la permutation b"
+        }
+      ],
+      "assumptions": [
+        "Observations échangeables sous H₀ (aucun lien entre x et y) ; permuter des blocs si elles sont dépendantes, et une statistique t robuste si la variance dépend de x."
+      ],
+      "example": {
+        "given": "B = 999 ; 12 permutations au moins aussi extrêmes.",
+        "calcLatex": "\\frac{1 + 12}{1\\,000}",
+        "result": "p = 0,013"
+      },
+      "pitfall": "Annoncer p = 0 quand aucune permutation ne dépasse la valeur observée.",
+      "qcmIds": [
+        "quant-m13-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-semi-log",
+      "name": "Lecture d'un coefficient en logarithme",
+      "tag": "Présentation",
+      "summary": "Variation relative de y pour une unité de x quand on explique ln y.",
+      "latex": "\\frac{\\Delta y}{y} = e^{\\hat\\beta} - 1 \\approx \\hat\\beta \\quad (|\\hat\\beta| \\text{ petit})",
+      "vars": [
+        {
+          "sym": "\\hat\\beta",
+          "desc": "Coefficient de x dans la régression de ln y"
+        }
+      ],
+      "assumptions": [
+        "y > 0 ; autres régresseurs fixés ; lecture en moyenne géométrique."
+      ],
+      "example": {
+        "given": "β̂ = 0,25.",
+        "calcLatex": "e^{0{,}25} - 1",
+        "result": "+28,4 %"
+      },
+      "pitfall": "Lire 0,25 comme +25 %, ou −0,40 comme −40 %.",
+      "qcmIds": [
+        "quant-m13-q21",
+        "quant-m13-q22"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m13-fc01",
+      "question": "Les cinq questions à poser à un article empirique.",
+      "expectation": "Une grille de lecture en cinq mots.",
+      "clues": [
+        "La dernière porte sur l'importance de l'effet."
+      ],
+      "bullets": [
+        {
+          "text": "Question, données, identification, estimation, grandeur.",
+          "depth": 0
+        },
+        {
+          "text": "Identification : quelle variation de x sert, et pourquoi serait-elle sans lien avec l'erreur ?",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc02",
+      "question": "Pourquoi un t de 5 ne prouve-t-il pas un effet important ?",
+      "expectation": "Le rôle de la taille d'échantillon.",
+      "clues": [
+        "t ≈ r√n."
+      ],
+      "bullets": [
+        {
+          "text": "En régression simple, t ≈ r√n quand r est petit.",
+          "depth": 0
+        },
+        {
+          "text": "r = 0,005 et n = 1 000 000 donnent t = 5.",
+          "depth": 0
+        },
+        {
+          "text": "Regarder β̂·σ_x, puis β̂·σ_x/σ_y.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m13-fc03",
+      "question": "Définition d'une valeur p.",
+      "expectation": "La condition et l'événement.",
+      "clues": [
+        "Elle suppose H₀ vraie."
+      ],
+      "bullets": [
+        {
+          "text": "Probabilité, si H₀ et le modèle sont vrais, d'un écart au moins aussi grand que celui observé.",
+          "depth": 0
+        },
+        {
+          "text": "Ce n'est pas la probabilité que H₀ soit vraie.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc04",
+      "question": "L'effet est significatif dans le groupe A, pas dans le groupe B. Que faire ?",
+      "expectation": "Le bon test.",
+      "clues": [
+        "Un seul test, sur l'écart."
+      ],
+      "bullets": [
+        {
+          "text": "Tester la différence : z = (β̂_A − β̂_B)/√(SE_A² + SE_B²) si les échantillons sont indépendants.",
+          "depth": 0
+        },
+        {
+          "text": "Sinon, un modèle commun avec un terme d'interaction.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc05",
+      "question": "Effet minimal détectable : formule et valeur usuelle.",
+      "expectation": "Le multiple de l'erreur-type.",
+      "clues": [
+        "1,96 + 0,84."
+      ],
+      "bullets": [
+        {
+          "text": "MDE = (z₁₋α/₂ + z₁₋b) × SE ≈ 2,80 × SE pour 5 % et 80 % de puissance.",
+          "depth": 0
+        },
+        {
+          "text": "Effet deux fois plus petit : quatre fois plus d'observations.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m13-fc06",
+      "question": "Pourquoi une étude peu puissante exagère-t-elle ce qu'elle trouve ?",
+      "expectation": "Le mécanisme de sélection.",
+      "clues": [
+        "Il faut dépasser 1,96 erreur-type pour être significatif."
+      ],
+      "bullets": [
+        {
+          "text": "Quand la puissance est sous 50 %, l'effet vrai est sous le seuil : seules des estimations gonflées par le hasard passent.",
+          "depth": 0
+        },
+        {
+          "text": "Si l'effet vrai vaut une erreur-type, l'exagération moyenne est d'environ 2,5.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m13-fc07",
+      "question": "Pourquoi ne pas calculer la puissance après coup, avec l'effet estimé ?",
+      "expectation": "Ce que ce chiffre contient.",
+      "clues": [
+        "À t = 1,96, elle vaut toujours environ 50 %."
+      ],
+      "bullets": [
+        {
+          "text": "C'est une simple transformation de la valeur p : aucune information nouvelle.",
+          "depth": 0
+        },
+        {
+          "text": "Regarder l'intervalle de confiance.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc08",
+      "question": "FWER ou FDR ?",
+      "expectation": "Deux risques différents.",
+      "clues": [
+        "Au moins un, ou quelle proportion."
+      ],
+      "bullets": [
+        {
+          "text": "FWER : probabilité d'au moins un faux rejet (Bonferroni, Holm).",
+          "depth": 0
+        },
+        {
+          "text": "FDR : proportion attendue de faux parmi les rejets (Benjamini-Hochberg).",
+          "depth": 0
+        },
+        {
+          "text": "FDR pour trier beaucoup de candidats avant un second examen.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc09",
+      "question": "Holm et Benjamini-Hochberg : sens de parcours.",
+      "expectation": "Où s'arrête-t-on ?",
+      "clues": [
+        "L'une descend, l'autre remonte."
+      ],
+      "bullets": [
+        {
+          "text": "Holm : de la plus petite valeur p, seuil α/(m − i + 1), arrêt au premier échec.",
+          "depth": 0
+        },
+        {
+          "text": "Benjamini-Hochberg : le plus grand rang i tel que p₍ᵢ₎ ≤ i·q/m ; tout rejeter jusqu'à lui.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc10",
+      "question": "De quoi dépend la crédibilité d'un résultat significatif ?",
+      "expectation": "Trois paramètres.",
+      "clues": [
+        "Formule de Bayes."
+      ],
+      "bullets": [
+        {
+          "text": "Part d'hypothèses vraies dans le domaine, puissance, vrai taux de faux positifs.",
+          "depth": 0
+        },
+        {
+          "text": "10 % d'effets réels, puissance 50 %, seuil 5 % : 52,6 % des découvertes sont vraies.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m13-fc11",
+      "question": "Que montre un graphique en entonnoir asymétrique ?",
+      "expectation": "Un indice, pas une preuve.",
+      "clues": [
+        "Les études imprécises manquent d'un côté."
+      ],
+      "bullets": [
+        {
+          "text": "Possible biais de publication : des résultats faibles ou nuls sont restés dans un tiroir.",
+          "depth": 0
+        },
+        {
+          "text": "Autre cause possible : un effet réellement plus fort dans les petites études.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc12",
+      "question": "Reproduction, réplication, extension.",
+      "expectation": "Ce qui change à chaque fois.",
+      "clues": [
+        "Mêmes données, nouvelles données, nouvelle mesure."
+      ],
+      "bullets": [
+        {
+          "text": "Reproduction : mêmes données, même méthode, mêmes nombres.",
+          "depth": 0
+        },
+        {
+          "text": "Réplication : même méthode, nouvelles données.",
+          "depth": 0
+        },
+        {
+          "text": "Extension : autre mesure ou autre modèle.",
+          "depth": 0
+        },
+        {
+          "text": "Le vocabulaire varie : dire ce que l'on a refait.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc13",
+      "question": "Une réplication non significative est-elle un échec ?",
+      "expectation": "La bonne comparaison.",
+      "clues": [
+        "Comparer les estimations, pas les étoiles."
+      ],
+      "bullets": [
+        {
+          "text": "Tester l'écart entre les deux estimations.",
+          "depth": 0
+        },
+        {
+          "text": "Vérifier si la seconde tombe dans β̂₁ ± 1,96√(SE₁² + SE₂²).",
+          "depth": 0
+        },
+        {
+          "text": "Regarder aussi sa précision : une étude floue est compatible avec presque tout.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc14",
+      "question": "Quand un coefficient stable rassure-t-il vraiment ?",
+      "expectation": "La condition sur le R².",
+      "clues": [
+        "Il faut lire deux nombres à la fois."
+      ],
+      "bullets": [
+        {
+          "text": "Quand les contrôles ajoutés augmentent nettement le R².",
+          "depth": 0
+        },
+        {
+          "text": "Si le R² ne bouge pas, la stabilité n'apprend presque rien (Oster).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc15",
+      "question": "Qu'est-ce qu'un mauvais contrôle ?",
+      "expectation": "La relation entre le contrôle et x.",
+      "clues": [
+        "Il arrive après x."
+      ],
+      "bullets": [
+        {
+          "text": "Une variable elle-même influencée par x.",
+          "depth": 0
+        },
+        {
+          "text": "L'ajouter efface une partie de l'effet et peut créer un biais.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m13-fc16",
+      "question": "Lire un coefficient de 0,25 quand on explique ln y.",
+      "expectation": "La transformation exacte.",
+      "clues": [
+        "Exponentielle moins 1."
+      ],
+      "bullets": [
+        {
+          "text": "e^0,25 − 1 = 28,4 %, pas 25 %.",
+          "depth": 0
+        },
+        {
+          "text": "L'approximation 100·β̂ % convient si |β̂| est petit.",
+          "depth": 0
+        },
+        {
+          "text": "Si x est aussi en logarithme : β̂ est une élasticité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m13-q01",
+      "num": true,
+      "topicSub": "Lecture",
+      "q": "Une pente vaut 0,08. L'écart-type de x est 5 et celui de y est 20. Quel est l'effet d'une hausse d'un écart-type de x, en écarts-types de y ?",
+      "o": [
+        "0,02",
+        "0,08",
+        "0,32",
+        "0,40"
+      ],
+      "a": 0,
+      "e": "0,08 × 5 = 0,40 unité de y, soit 0,40/20 = 0,02 écart-type.",
+      "oe": [
+        "",
+        "0,08 est la pente brute, qui dépend des unités.",
+        "0,32 = 0,08 × 20/5 inverse le rapport des écarts-types.",
+        "0,40 est l'effet en unités de y, pas en écarts-types."
+      ]
+    },
+    {
+      "id": "quant-m13-q02",
+      "num": true,
+      "topicSub": "Lecture",
+      "q": "Dans une régression simple sur 10 000 observations, la corrélation entre x et y est de 0,05. Que vaut environ la statistique t classique de la pente ?",
+      "o": [
+        "0,5",
+        "2,0",
+        "5,0",
+        "500"
+      ],
+      "a": 2,
+      "e": "t = 0,05 × √9 998/√(1 − 0,0025) ≈ 5,0, alors que x n'explique que 0,25 % de la variance de y.",
+      "oe": [
+        "0,5 utilise une racine de 100 : √10 000 vaut 100, pas 10.",
+        "Aucun calcul ne donne 2 : c'est seulement le seuil usuel de significativité.",
+        "",
+        "500 multiplie par n au lieu de √n."
+      ]
+    },
+    {
+      "id": "quant-m13-q03",
+      "num": true,
+      "topicSub": "Lecture",
+      "q": "Un tableau affiche 0,30 avec une erreur-type de 0,10. Quel est l'intervalle de confiance à 95 % (approximation normale) ?",
+      "o": [
+        "[0,20 ; 0,40]",
+        "[0,104 ; 0,496]",
+        "[0,136 ; 0,465]",
+        "[0,28 ; 0,32]"
+      ],
+      "a": 1,
+      "e": "0,30 ± 1,96 × 0,10 = 0,30 ± 0,196.",
+      "oe": [
+        "C'est plus ou moins une erreur-type : environ 68 % de confiance.",
+        "",
+        "Cet intervalle utilise 1,645 : c'est un niveau de 90 %.",
+        "1,96 multiplie 0,01, comme si l'on avait pris le carré de l'erreur-type."
+      ]
+    },
+    {
+      "id": "quant-m13-q04",
+      "num": false,
+      "topicSub": "Lecture",
+      "q": "Une valeur p de 0,04 est annoncée. Laquelle de ces phrases est correcte ?",
+      "o": [
+        "Il y a 4 % de chances que l'hypothèse nulle soit vraie.",
+        "Si l'effet était nul et le modèle correct, un écart au moins aussi grand en valeur absolue aurait 4 % de chances d'apparaître.",
+        "Une réplication a 96 % de chances d'être significative.",
+        "L'effet est assez grand pour compter en pratique."
+      ],
+      "a": 1,
+      "e": "La valeur p se calcule en supposant l'hypothèse nulle vraie : elle ne donne pas sa probabilité.",
+      "oe": [
+        "C'est l'erreur la plus fréquente : elle inverse la condition.",
+        "",
+        "Même si l'effet vrai était l'estimation, avec la même précision, ce serait un peu plus de 50 %.",
+        "La valeur p ne mesure pas la grandeur de l'effet."
+      ]
+    },
+    {
+      "id": "quant-m13-q05",
+      "num": false,
+      "topicSub": "Lecture",
+      "q": "Un coefficient non significatif a un intervalle à 95 % de −0,8 à 1,4. Un effet de 0,3 serait déjà important. Que conclure ?",
+      "o": [
+        "L'effet est nul.",
+        "L'étude est trop imprécise pour trancher.",
+        "L'effet est négatif ou nul.",
+        "L'effet est positif, car le centre de l'intervalle est positif."
+      ],
+      "a": 1,
+      "e": "L'intervalle contient zéro, mais aussi des effets importants dans les deux sens : l'étude ne permet pas de conclure.",
+      "oe": [
+        "Ne pas rejeter une hypothèse n'est pas la démontrer.",
+        "",
+        "L'intervalle contient aussi des valeurs nettement positives.",
+        "Le centre est positif, mais l'incertitude couvre largement zéro."
+      ]
+    },
+    {
+      "id": "quant-m13-q06",
+      "num": true,
+      "topicSub": "Lecture",
+      "q": "Deux échantillons indépendants donnent 0,80 (erreur-type 0,30) et 0,20 (0,30). Quelle est la statistique z de la différence ?",
+      "o": [
+        "1,00",
+        "1,41",
+        "2,00",
+        "2,67"
+      ],
+      "a": 1,
+      "e": "Écart 0,60 ; erreur-type √(0,09 + 0,09) = 0,424 ; z = 1,41. La différence n'est pas significative à 5 %.",
+      "oe": [
+        "1,00 additionne les erreurs-types (0,60) au lieu des variances.",
+        "",
+        "2,00 divise par une seule erreur-type, 0,30.",
+        "2,67 est la statistique t du premier groupe, pas celle de la différence."
+      ]
+    },
+    {
+      "id": "quant-m13-q07",
+      "num": true,
+      "topicSub": "Puissance",
+      "q": "L'erreur-type attendue d'une étude est de 0,25. Quel est l'effet minimal détectable à 5 % (bilatéral) avec une puissance de 80 % ?",
+      "o": [
+        "0,21",
+        "0,41",
+        "0,49",
+        "0,70"
+      ],
+      "a": 3,
+      "e": "(1,96 + 0,84) × 0,25 = 0,70.",
+      "oe": [
+        "0,21 = 0,84 × 0,25 oublie le seuil du test.",
+        "0,41 = 1,645 × 0,25 est le seuil d'un test unilatéral, sans marge de puissance.",
+        "0,49 = 1,96 × 0,25 : un effet de cette taille n'est détecté qu'une fois sur deux.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m13-q08",
+      "num": false,
+      "topicSub": "Puissance",
+      "q": "Les observations sont indépendantes. Tu veux détecter un effet trois fois plus petit, avec le même seuil et la même puissance. Par combien faut-il multiplier la taille de l'échantillon ?",
+      "o": [
+        "Par √3",
+        "Par 3",
+        "Par 6",
+        "Par 9"
+      ],
+      "a": 3,
+      "e": "n est proportionnel à 1/β² : diviser β par 3 multiplie n par 9.",
+      "oe": [
+        "L'erreur-type varie comme 1/√n : c'est la relation prise à l'envers.",
+        "La relation n'est pas linéaire, mais quadratique.",
+        "6 double la réponse linéaire : aucun calcul ne la justifie.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m13-q09",
+      "num": false,
+      "topicSub": "Puissance",
+      "q": "Une étude très peu puissante trouve un effet significatif. Que faut-il attendre de son estimation ?",
+      "o": [
+        "Elle est probablement trop grande en valeur absolue.",
+        "Elle est probablement trop petite, car l'étude manque de données.",
+        "Elle est juste en moyenne, puisque l'estimateur est sans biais.",
+        "Elle est d'autant plus fiable que l'étude était difficile."
+      ],
+      "a": 0,
+      "e": "Pour être significative, l'estimation doit dépasser 1,96 erreur-type. Si l'effet vrai est bien plus petit que ce seuil, seules des estimations gonflées passent.",
+      "oe": [
+        "",
+        "Une petite estimation n'aurait pas été significative.",
+        "L'absence de biais vaut pour toutes les études, pas pour celles que l'on a triées sur leur significativité.",
+        "Un résultat significatif peu puissant est plus souvent un faux positif, et son ampleur est exagérée."
+      ]
+    },
+    {
+      "id": "quant-m13-q10",
+      "num": true,
+      "topicSub": "Tests multiples",
+      "q": "Quatre tests donnent les valeurs p 0,006 ; 0,015 ; 0,030 ; 0,200. Combien d'hypothèses Holm rejette-t-il à 5 % ?",
+      "o": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 1,
+      "e": "Seuils 0,0125, 0,0167, 0,025 : 0,006 et 0,015 passent, 0,030 échoue, on s'arrête.",
+      "oe": [
+        "1 est le résultat de Bonferroni, qui garde 0,0125 pour tous.",
+        "",
+        "3 est le résultat sans correction, ou avec Benjamini-Hochberg.",
+        "0,200 ne passe sous aucun seuil."
+      ]
+    },
+    {
+      "id": "quant-m13-q11",
+      "num": true,
+      "topicSub": "Tests multiples",
+      "q": "Cinq tests donnent les valeurs p 0,012 ; 0,018 ; 0,028 ; 0,060 ; 0,400. Combien d'hypothèses Benjamini-Hochberg rejette-t-il avec q = 5 % ?",
+      "o": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "e": "Seuils 0,01 ; 0,02 ; 0,03 ; 0,04 ; 0,05. Le plus grand rang qui passe est 3 (0,028 ≤ 0,03) : on rejette les trois premières.",
+      "oe": [
+        "0 s'arrête au premier échec (0,012 > 0,01), comme le ferait Holm.",
+        "Si le rang 3 passe, tous les rangs inférieurs sont rejetés avec lui.",
+        "2 écarte la première, qui dépasse son propre seuil : la procédure rejette pourtant tout jusqu'au rang 3.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m13-q12",
+      "num": false,
+      "topicSub": "Tests multiples",
+      "q": "Tu testes 500 signaux pour en retenir quelques dizaines, qui seront tous réexaminés sur de nouvelles données. Quel critère convient le mieux ?",
+      "o": [
+        "Aucune correction : le second examen suffira toujours.",
+        "Contrôler la proportion de fausses découvertes (FDR).",
+        "Contrôler la probabilité d'au moins une erreur (FWER) avec Bonferroni.",
+        "Garder les signaux dont la valeur p dépasse 5 %."
+      ],
+      "a": 1,
+      "e": "Quelques faux signaux sont acceptables à ce stade ; il faut limiter leur proportion sans perdre trop de vrais.",
+      "oe": [
+        "Environ 25 signaux sans effet passeraient par hasard à 5 % : le second examen serait encombré.",
+        "",
+        "C'est valide, mais très sévère : on perdrait beaucoup de vrais signaux alors qu'un second examen est prévu.",
+        "Ce sont au contraire les signaux les moins compatibles avec un effet."
+      ]
+    },
+    {
+      "id": "quant-m13-q13",
+      "num": true,
+      "topicSub": "Crédibilité",
+      "q": "Dans un domaine, la moitié des hypothèses testées correspondent à un effet réel. La puissance est de 80 % et le seuil de 5 %. Quelle part des résultats significatifs est vraie, environ ?",
+      "o": [
+        "50 %",
+        "80 %",
+        "94 %",
+        "95 %"
+      ],
+      "a": 2,
+      "e": "0,5 × 0,80 = 0,40 et 0,5 × 0,05 = 0,025 ; 0,40/0,425 = 94,1 %.",
+      "oe": [
+        "50 % est la part d'effets réels avant le test.",
+        "80 % est la puissance.",
+        "",
+        "95 % est 1 − α ; la proximité avec 94 % est un hasard des chiffres choisis."
+      ]
+    },
+    {
+      "id": "quant-m13-q14",
+      "num": false,
+      "topicSub": "Crédibilité",
+      "q": "La part d'effets réels parmi les hypothèses testées et le seuil ne changent pas. Que devient la part de découvertes vraies si la puissance baisse ?",
+      "o": [
+        "Elle baisse.",
+        "Elle monte, car le test est plus exigeant.",
+        "Elle ne change pas, car le seuil est le même.",
+        "Elle devient égale au seuil."
+      ],
+      "a": 0,
+      "e": "Le nombre de fausses découvertes ne change pas, mais celui des vraies diminue : leur part baisse.",
+      "oe": [
+        "",
+        "Une puissance plus faible ne durcit pas le seuil : elle fait seulement rater de vrais effets.",
+        "Le seuil fixe les fausses découvertes, pas les vraies.",
+        "Elle ne lui est égale que par coïncidence."
+      ]
+    },
+    {
+      "id": "quant-m13-q15",
+      "num": true,
+      "topicSub": "Réplication",
+      "q": "Une étude trouve 0,50 (erreur-type 0,12). Une réplication indépendante a une erreur-type de 0,16. Si l'effet vrai est le même, quel est l'intervalle de prévision à 95 % de son estimation ?",
+      "o": [
+        "[0,26 ; 0,74]",
+        "[0,19 ; 0,81]",
+        "[0,11 ; 0,89]",
+        "[−0,05 ; 1,05]"
+      ],
+      "a": 2,
+      "e": "√(0,12² + 0,16²) = 0,20 ; 0,50 ± 1,96 × 0,20 = [0,108 ; 0,892].",
+      "oe": [
+        "C'est l'intervalle de la première étude : il ignore l'incertitude de la seconde.",
+        "Il n'utilise que l'erreur-type de la réplication.",
+        "",
+        "Il additionne les erreurs-types (0,28) au lieu des variances."
+      ]
+    },
+    {
+      "id": "quant-m13-q16",
+      "num": true,
+      "topicSub": "Réplication",
+      "q": "Une étude a t = 1,96. Si l'effet vrai était exactement son estimation, avec quelle probabilité une réplication de même précision serait-elle significative à 5 % et de même signe ?",
+      "o": [
+        "5 %",
+        "50 %",
+        "80 %",
+        "95 %"
+      ],
+      "a": 1,
+      "e": "La nouvelle statistique t est centrée sur 1,96 : elle dépasse 1,96 une fois sur deux.",
+      "oe": [
+        "5 % est le taux de faux positifs si l'effet est nul.",
+        "",
+        "80 % demanderait une statistique t d'origine d'environ 2,8.",
+        "95 % confond le niveau de confiance et la probabilité de répliquer."
+      ]
+    },
+    {
+      "id": "quant-m13-q17",
+      "num": true,
+      "topicSub": "Réplication",
+      "q": "Deux études indépendantes du même effet donnent 0,40 (erreur-type 0,10) et 0,10 (0,20). Quelle est l'estimation combinée par la précision ?",
+      "o": [
+        "0,16",
+        "0,25",
+        "0,30",
+        "0,34"
+      ],
+      "a": 3,
+      "e": "Poids 100 et 25 : (100 × 0,40 + 25 × 0,10)/125 = 0,34.",
+      "oe": [
+        "0,16 inverse les poids : l'étude la moins précise compterait le plus.",
+        "0,25 est la moyenne simple.",
+        "0,30 pondère par 1/SE au lieu de 1/SE².",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m13-q18",
+      "num": true,
+      "topicSub": "Robustesse",
+      "q": "Sans contrôles : pente 0,60 et R² 0,05. Avec contrôles : pente 0,50 et R² 0,20. Avec R_max = 0,26 et δ = 1, que donne l'approximation d'Oster ?",
+      "o": [
+        "0,40",
+        "0,46",
+        "0,50",
+        "0,54"
+      ],
+      "a": 1,
+      "e": "0,50 − (0,60 − 0,50) × (0,26 − 0,20)/(0,20 − 0,05) = 0,50 − 0,04 = 0,46.",
+      "oe": [
+        "0,40 retire tout l'écart de 0,10 sans le rapport des R².",
+        "",
+        "0,50 est la pente avec contrôles, sans correction pour les facteurs non observés.",
+        "0,54 se trompe de signe : la correction prolonge le mouvement de la pente vers le bas."
+      ]
+    },
+    {
+      "id": "quant-m13-q19",
+      "num": false,
+      "topicSub": "Robustesse",
+      "q": "Tu étudies l'effet d'une nouvelle règle de gouvernance sur la valeur des entreprises. Quelle variable est un mauvais contrôle ?",
+      "o": [
+        "Le secteur de l'entreprise avant la règle.",
+        "La taille de l'entreprise avant la règle.",
+        "La rentabilité de l'entreprise après la règle.",
+        "L'année d'observation."
+      ],
+      "a": 2,
+      "e": "La règle peut elle-même modifier la rentabilité : la contrôler efface une partie de l'effet étudié et peut créer un biais.",
+      "oe": [
+        "Fixé avant la règle, le secteur ne peut pas en être une conséquence.",
+        "Mesurée avant la règle, la taille n'est pas influencée par elle.",
+        "",
+        "Des effets d'année captent les chocs communs et ne dépendent pas de la règle."
+      ]
+    },
+    {
+      "id": "quant-m13-q20",
+      "num": true,
+      "topicSub": "Robustesse",
+      "q": "Sur 499 permutations, 9 donnent une statistique au moins aussi grande, en valeur absolue, que celle observée. Quelle est la valeur p par permutation ?",
+      "o": [
+        "0,002",
+        "0,018",
+        "0,020",
+        "0,040"
+      ],
+      "a": 2,
+      "e": "(1 + 9)/(499 + 1) = 10/500 = 0,020.",
+      "oe": [
+        "0,002 = 1/500 oublie les 9 permutations extrêmes.",
+        "0,018 = 9/499 oublie de compter la statistique observée.",
+        "",
+        "0,040 double le résultat, alors que la valeur absolue rend déjà le test bilatéral."
+      ]
+    },
+    {
+      "id": "quant-m13-q21",
+      "num": true,
+      "topicSub": "Présentation",
+      "q": "On régresse le logarithme du volume sur une indicatrice ; le coefficient est 0,60. Quelle est la meilleure lecture ?",
+      "o": [
+        "Le volume est supérieur de 0,60 %.",
+        "Le volume est supérieur de 60 %.",
+        "Le volume est supérieur d'environ 82 %.",
+        "Le volume est multiplié par 0,60."
+      ],
+      "a": 2,
+      "e": "e^0,60 − 1 = 0,822, au sens de la moyenne géométrique. L'approximation 60 % est trop grossière à ce niveau.",
+      "oe": [
+        "Le coefficient est déjà relatif : 0,60 correspond à des dizaines de pour cent.",
+        "100·β̂ % n'est une bonne approximation que pour un petit coefficient.",
+        "",
+        "Le volume est multiplié par e^0,60 = 1,82."
+      ]
+    },
+    {
+      "id": "quant-m13-q22",
+      "num": true,
+      "topicSub": "Présentation",
+      "q": "On régresse ln(y) sur ln(x) ; le coefficient est 0,3. Que se passe-t-il si x augmente de 10 % ?",
+      "o": [
+        "y augmente d'environ 0,3 %.",
+        "y augmente d'environ 2,9 %.",
+        "y augmente de 30 %.",
+        "y augmente de 0,3 unité."
+      ],
+      "a": 1,
+      "e": "Le coefficient est une élasticité : 1,10^0,3 − 1 = 2,9 %, proche de 0,3 × 10 %.",
+      "oe": [
+        "0,3 % est l'effet d'une hausse de 1 % de x.",
+        "",
+        "30 % serait l'effet d'une hausse de 100 % lue sans précaution (la valeur exacte est 23 %).",
+        "Les deux variables sont en logarithme : l'effet est relatif, pas en unités."
+      ]
+    },
+    {
+      "id": "quant-m13-q23",
+      "num": false,
+      "topicSub": "Présentation",
+      "q": "Quelle information manque le plus dans la note d'un tableau qui dit seulement : « *** p < 1 %, ** p < 5 %, * p < 10 % » ?",
+      "o": [
+        "La couleur des étoiles.",
+        "Le contenu des parenthèses et le type d'erreurs-types.",
+        "Le nom du logiciel, qui change les coefficients des MCO.",
+        "Le nombre de décimales."
+      ],
+      "a": 1,
+      "e": "Sans savoir s'il s'agit d'erreurs-types ou de statistiques t, ni si elles sont robustes ou groupées, on ne peut pas juger l'inférence.",
+      "oe": [
+        "C'est un choix de mise en page, sans effet sur la lecture.",
+        "",
+        "Il est utile de le noter, mais les coefficients des MCO ne dépendent pas du logiciel à la précision près.",
+        "On le voit directement dans le tableau."
+      ]
+    },
+    {
+      "id": "quant-m13-q24",
+      "num": false,
+      "topicSub": "Réplication",
+      "q": "Avec les données et le code de l'auteur, tu ne retrouves pas le coefficient publié. Que vérifier en premier ?",
+      "o": [
+        "Si l'effet existe aussi dans un autre pays.",
+        "Si le nombre d'observations et les statistiques descriptives sont ceux de l'article.",
+        "Si un modèle plus complexe donne un meilleur R².",
+        "Si le résultat devient significatif avec d'autres erreurs-types."
+      ],
+      "a": 1,
+      "e": "Tant que l'échantillon diffère, comparer les pentes n'a pas de sens. Les filtres et les fusions de bases sont les premiers suspects.",
+      "oe": [
+        "C'est une réplication sur de nouvelles données : elle vient après la reproduction.",
+        "",
+        "Changer de modèle éloigne encore du résultat à reproduire.",
+        "Les erreurs-types ne changent pas le coefficient des MCO."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Un collègue t'apporte un article : un signal rapporte 1 % par mois avec t = 2,3. Est-ce que tu l'utilises ?",
+      "expected": [
+        "**Combien d'essais ?** Un $t$ de $2{,}3$ est faible si des dizaines de signaux ou de variantes ont été testés. Demander la liste des spécifications.",
+        "**Puissance et exagération** : si l'article a été retenu parce que significatif, son estimation est probablement gonflée. Prévoir un effet nettement plus petit que $1\\,\\%$.",
+        "**Reproduire, puis répliquer** : retrouver d'abord les chiffres de l'article, puis tester une période postérieure ou un autre marché.",
+        "**Grandeur nette** : coûts, rotation et capacité (module M11), car un effet réel peut être inexploitable."
+      ],
+      "followups": [
+        "La réplication donne 0,3 % avec t = 1,2. Que conclus-tu ?",
+        "Quel résultat te ferait abandonner le signal ?"
+      ]
+    },
+    {
+      "question": "Comment présenterais-tu un résultat de régression à un comité d'investissement en deux minutes ?",
+      "expected": [
+        "**Une phrase** : la question, le sens et la grandeur dans une unité parlante, par exemple en points de rendement par an.",
+        "**L'incertitude** : un intervalle plutôt que des étoiles, et ce qu'il exclut.",
+        "**La principale menace** : le biais le plus plausible et le test qui le vise.",
+        "**La décision** : ce que le résultat change, et ce qu'il faudrait observer pour changer d'avis."
+      ],
+      "followups": [
+        "Un membre demande : « C'est prouvé ? » Que réponds-tu ?",
+        "Que mets-tu en annexe ?"
+      ]
+    },
+    {
+      "question": "Ton résultat disparaît quand un relecteur retire 2 % des observations. Que fais-tu ?",
+      "expected": [
+        "**Comprendre d'abord** : quelles observations, et pourquoi pèsent-elles autant (erreurs de données, petites capitalisations, une seule crise) ?",
+        "**Distinguer** une erreur à corriger d'un fait réel : un effet concentré dans une crise reste une information.",
+        "**Montrer** les deux résultats, avec une règle de traitement des valeurs extrêmes fixée à l'avance, et reformuler la conclusion.",
+        "**Ne pas** chercher le filtre qui ramène les étoiles : ce serait du *p-hacking*."
+      ],
+      "followups": [
+        "Quelle différence entre écrêter (winsorize) et supprimer ?",
+        "Comment aurais-tu pu détecter le problème plus tôt ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "C. R. Harvey, Y. Liu et H. Zhu",
+      "title": "… and the Cross-Section of Expected Returns",
+      "edition": "Review of Financial Studies, 29(1), 2016",
+      "chapter": "article complet",
+      "note": "Tests multiples appliqués aux facteurs. Existence, revue et numéro vérifiés en ligne ; article non relu."
+    },
+    {
+      "author": "K. Hou, C. Xue et L. Zhang",
+      "title": "Replicating Anomalies",
+      "edition": "Review of Financial Studies, 33(5), 2020",
+      "chapter": "article complet",
+      "note": "Une réplication à grande échelle, plutôt sceptique. Existence, revue et numéro vérifiés en ligne ; article non relu."
+    },
+    {
+      "author": "T. I. Jensen, B. Kelly et L. H. Pedersen",
+      "title": "Is There a Replication Crisis in Finance?",
+      "edition": "Journal of Finance, 78(5), 2023",
+      "chapter": "article complet",
+      "note": "Une réponse plus optimiste, à lire en regard de la précédente. Existence vérifiée en ligne ; numéro cité de mémoire, article non relu."
+    },
+    {
+      "author": "R. D. McLean et J. Pontiff",
+      "title": "Does Academic Research Destroy Stock Return Predictability?",
+      "edition": "Journal of Finance, 71(1), 2016",
+      "chapter": "article complet",
+      "note": "Ce que deviennent les anomalies après publication. Existence, revue et numéro vérifiés en ligne ; article non relu."
+    },
+    {
+      "author": "E. Oster",
+      "title": "Unobservable Selection and Coefficient Stability: Theory and Evidence",
+      "edition": "Journal of Business & Economic Statistics, 37(2), 2019",
+      "chapter": "article complet",
+      "note": "L'origine de la formule de l'étape 7. Existence, revue et numéro vérifiés en ligne ; article non relu."
+    },
+    {
+      "author": "A. Gelman et J. Carlin",
+      "title": "Beyond Power Calculations: Assessing Type S (Sign) and Type M (Magnitude) Errors",
+      "edition": "Perspectives on Psychological Science, 9(6), 2014",
+      "chapter": "article complet",
+      "note": "L'exagération des études peu puissantes. Existence vérifiée en ligne ; volume cité de mémoire, article non relu."
+    },
+    {
+      "author": "Y. Benjamini et Y. Hochberg",
+      "title": "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing",
+      "edition": "Journal of the Royal Statistical Society, Series B, 57(1), 1995",
+      "chapter": "article complet",
+      "note": "L'article fondateur du contrôle des fausses découvertes. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "J. D. Angrist et J.-S. Pischke",
+      "title": "Mostly Harmless Econometrics",
+      "edition": "Princeton University Press, 2009",
+      "chapter": "ch. 3 (contrôles et mauvais contrôles)",
+      "note": "Pour l'identification et le choix des contrôles. Référence citée de mémoire, non relue."
+    }
+  ]
+}
