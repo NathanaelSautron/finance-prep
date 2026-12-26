@@ -354,8 +354,8 @@ async function checkPages() {
         }
         if (p === "cfa/") {
           // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
-          for (const topic of ["t02-quant", "t03-econ", "t05-corpfin", "t04-fsa", "t06-equities", "t07-fi", "t08-deriv", "t09-alts", "t10-portfolio"]) {
-            await page.goto(`${base}cfa/#synthese/${topic}/${{ "t02-quant": "r01", "t03-econ": "r12", "t05-corpfin": "r20", "t04-fsa": "r26b", "t06-equities": "r39", "t07-fi": "r51", "t08-deriv": "r70", "t09-alts": "r80", "t10-portfolio": "r87" }[topic]}`);
+          for (const topic of ["t02-quant", "t03-econ", "t05-corpfin", "t04-fsa", "t06-equities", "t07-fi", "t08-deriv", "t09-alts", "t10-portfolio", "t01-ethics"]) {
+            await page.goto(`${base}cfa/#synthese/${topic}/${{ "t02-quant": "r01", "t03-econ": "r12", "t05-corpfin": "r20", "t04-fsa": "r26b", "t06-equities": "r39", "t07-fi": "r51", "t08-deriv": "r70", "t09-alts": "r80", "t10-portfolio": "r87", "t01-ethics": "r93" }[topic]}`);
             await page.reload({ waitUntil: "networkidle" });
             await page.locator(".syn-back").click();
             await page.waitForSelector("a[data-syn]", { timeout: 5000 });
@@ -389,7 +389,7 @@ async function checkPages() {
           await page.waitForSelector(".fs-more[open] .fs-result", { timeout: 2000 }).catch(() => errs.push("formules : le détail ne s'ouvre pas"));
           await page.fill(".fs-search", "zzzz");
           await page.waitForSelector(".fs-reset", { timeout: 2000 }).catch(() => errs.push("formules : la recherche ne filtre pas"));
-          await page.goto(`${base}cfa/#synthese/t01-ethics/s01`);
+          await page.goto(`${base}cfa/#synthese/t01-ethics/r101`);
           await page.reload({ waitUntil: "networkidle" });
           if (!(await page.locator(".syn-body").count())) errs.push("un lien direct vers une synthèse ne l'ouvre pas");
         }

@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 26 décembre 2026, 6 synthèses CFA T10 Portfolio.
+Dernière mise à jour : 26 décembre 2026, 10 synthèses CFA T1 Ethics.
 
 ## Où en est-on
 
@@ -25,7 +25,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T8 Derivatives | **synthèses refaites**, branche `claude/project-thread-dpe1gb` (formules T8 déjà fusionnées) : 10 synthèses (R70 à R79), 3 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T9 Alternative Investments | **synthèses refaites**, branche `claude/project-thread-0zu02s` (part de celle de T8 ; formules T9 déjà fusionnées) : 7 synthèses (R80 à R86), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T10 Portfolio | **synthèses refaites**, branche `claude/project-thread-52xsdm` (part de celle de T9 ; formules T10 déjà fusionnées) : 6 synthèses (R87 à R92), 6 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T1 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T1 Ethics | **synthèses refaites**, branche `claude/project-thread-unyy9w` (part de celle de T10) : 10 synthèses (R93 à R102) ; sans carte mentale ni flashcard nouvelle, cas pratiques et QCM inchangés |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -43,7 +43,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 
 | Topic | Poids | Synthèses | Flashcards | Calculs | Formules | QCM | Suspects |
 |---|---|---|---|---|---|---|---|
-| T1 Ethical and Professional Standards | 10–15 % | 3 | 8 | 0 | 0 | 907 | 0 |
+| T1 Ethical and Professional Standards | 10–15 % | 10 | 8 | 0 | 0 | 907 | 0 |
 | T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 113 | 998 | 217 |
 | T3 Economics | 6–9 % | 8 | 6 | 2 | 3 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 13 | 8 | 3 | 4 | 1071 | 31 |
@@ -66,6 +66,16 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
 - **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
 
+### T1 Ethics (26/12/2026)
+
+- **Fait** : 10 synthèses, une par reading (R93 à R102), à la place des 3 anciennes. Les 8 flashcards gardent identifiant et contenu ; elles ont reçu un `group`. Carte mentale, cas pratiques et QCM non modifiés. Le contenu GIPS de l'ancienne synthèse est repris dans R97. Aucune figure.
+- **Sources** : notes de l'utilisateur et ses fiches 2024, hors dépôt, utilisées pour le périmètre seulement. Personnages, cas et chiffres originaux et fictifs.
+- **verificateur-cfa** : 137 cas, 119 résolus sans les réponses ; 4 écarts, aucun verdict faux. Relecture : aucune grave, 6 moyennes, corrigées. Seconde relecture, limitée aux passages réécrits : aucune grave, 7 moyennes, corrigées sans nouvelle relecture.
+- **Complétude et originalité** (lecteur-sources) : premier passage, une trentaine de cas trop proches, surtout dans R102, réécrite en entier. Second passage : 1 grave et 4 moyennes, réécrites, sans troisième passage. Leçons manquantes rétablies avec des faits nouveaux.
+- **Écarts tranchés** : I(D) limité à la vie professionnelle (confirmé sur le site du CFA Institute) ; « sciemment » inclut ce qu'on aurait dû savoir ; l'arrêt du compte propre est la règle, sauf s'il alerterait le marché.
+- **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T1 ; le test de lien direct vise `t01-ethics/r101`, car les identifiants `s01` à `s03` n'existent plus.
+- **Prochaine étape** : compléments des topics déjà en ligne avec les fiches 2024.
+
 ### T10 Portfolio (26/12/2026)
 
 - **Fait** : 6 synthèses, une par reading (R87 à R92), à la place des 2 anciennes. Les 8 flashcards et 2 calculs gardent identifiant et contenu ; ils ont reçu un `group`. `formulaChapters` est retiré : les 34 formules se rattachent aux synthèses. Carte mentale et QCM non modifiés.
@@ -74,7 +84,7 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Complétude et originalité** (lecteur-sources) : premier passage, 19 reprises graves et une quarantaine de moyennes, réécrites pour l'essentiel. Second passage : aucune grave, 9 moyennes, réécrites, sans troisième passage. Oublis relevés comblés, sauf un (voir `TODO-review.md`).
 - **Écarts assumés avec les notes** : risque systématique et spécifique s'additionnent en variance, pas en écart-type (R88) ; corrélation nulle n'est pas indépendance (R87) ; c'est l'alpha M², pas le M², qui est positif au-dessus de la CML (R88).
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T10. Les 6 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
-- **Prochaine étape** : T1 Ethics, puis compléments des topics déjà en ligne avec les fiches 2024.
+- **Prochaine étape** : T1 Ethics (fait), puis compléments des topics déjà en ligne avec les fiches 2024.
 
 ### T9 Alternative Investments (26/12/2026)
 
