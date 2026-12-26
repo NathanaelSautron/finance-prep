@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · quant/app.js
    Section Finance quantitative branchée sur shared/
-   Programme (13 modules, 3 parcours) + espace module à 9 onglets.
+   Programme (modules, 3 parcours) + espace module à 9 onglets.
    ============================================================ */
 
 import { QUANT_CONFIG } from "./config.js";
@@ -15,7 +15,7 @@ import { createCalcEngine } from "../shared/js/calc-engine.js";
 import { createCourseEngine } from "../shared/js/course-engine.js";
 import { renderLabs } from "../shared/js/lab-engine.js";
 import { createPythonEngine } from "../shared/js/python-engine.js";
-import { $, $$, esc, shuffle, buildSearchIndexFromModules, loadModuleJsonFiles } from "../shared/js/utils.js";
+import { $, $$, esc, shuffle, buildSearchIndexFromModules, displayOrder, loadModuleJsonFiles } from "../shared/js/utils.js";
 
 initTheme("quant");
 
@@ -62,6 +62,8 @@ async function bootstrap() {
   const progById = Object.fromEntries(programme.modules.map(m => [m.id, m]));
   const allFlashcards = [];
   const allQcm = [];
+  // L'index d'un module sert de clé dans la progression enregistrée (qcmByMod) : tout nouveau module,
+  // M0 compris, se range à la fin de programme.json. displayOrder s'occupe de l'affichage.
   modules.forEach((mod, mIdx) => {
     mod.index = mIdx;
     (mod.flashcards || []).forEach(fc => allFlashcards.push({ ...fc, m: mIdx, modName: `${mod.shortCode} · ${mod.name}`, badge: mod.level }));
@@ -111,9 +113,9 @@ async function bootstrap() {
     el.innerHTML = `
       <div class="fp-page-head qt-hero">
         <div>
-          <div class="fp-kicker">Guide académique · 13 modules · 3 parcours</div>
+          <div class="fp-kicker">Guide académique · ${programme.modules.length} modules · 3 parcours</div>
           <h1 class="fp-h1" style="margin-top:3px">Finance quantitative</h1>
-          <p class="fp-sub">Comprendre, coder et savoir expliquer : économétrie, séries temporelles, portefeuille, taux, dérivés, méthodes numériques, risques, modélisation et machine learning. Chaque module suit la même structure : cours par étapes, labo, Python, calculs, formules, flashcards, QCM, question d'entretien.</p>
+          <p class="fp-sub">Comprendre, coder et savoir expliquer : programmation, économétrie, séries temporelles, portefeuille, taux, dérivés, méthodes numériques, risques, modélisation et machine learning. Chaque module suit la même structure : cours par étapes, labo, code, calculs, formules, flashcards, QCM, question d'entretien.</p>
         </div>
       </div>
 
@@ -123,7 +125,7 @@ async function bootstrap() {
           <button type="button" class="qt-track fp-btn fp-btn-sm ${trackFilter === "all" ? "fp-btn-primary" : ""}" data-t="all" aria-pressed="${trackFilter === "all"}">Programme complet</button>
           ${programme.tracks.map(t => `<button type="button" class="qt-track fp-btn fp-btn-sm ${trackFilter === t.id ? "fp-btn-primary" : ""}" data-t="${esc(t.id)}" aria-pressed="${trackFilter === t.id}">${esc(t.name)}</button>`).join("")}
         </div>
-        ${track ? `<p class="fp-xs fp-muted">Ordre conseillé : ${track.order.map(n => `M${n}`).join(" → ")}</p>` : `<p class="fp-xs fp-muted">Ordre conseillé : M1 → M2 → M3 → M4, puis selon ton parcours. Les prérequis de chaque module sont indiqués sur sa carte.</p>`}
+        ${track ? `<p class="fp-xs fp-muted">Ordre conseillé : ${track.order.map(n => `M${n}`).join(" → ")}</p>` : `<p class="fp-xs fp-muted">Ordre conseillé : M0 si tu débutes en code, puis M1 → M2 → M3 → M4, puis selon ton parcours. Les prérequis de chaque module sont indiqués sur sa carte.</p>`}
       </div>
 
       <ol class="fp-grid fp-grid-3 qt-mod-grid" style="list-style:none;padding:0;margin:0">
@@ -155,6 +157,9 @@ async function bootstrap() {
     $$(".qt-open", el).forEach(b => b.addEventListener("click", () => shell.setView("modules", { m: Number(b.dataset.m) })));
   }
 
+  // Un module qui mélange plusieurs langages appelle son onglet « Code ».
+  const tabLabel = (t, mod) => (t === "python" && (mod.python || []).some(ex => ex.language && ex.language !== "python") ? "Code" : QUANT_CONFIG.tabLabels[t]);
+
   function renderModule(el, opts = {}) {
     if (!modules.length) {
       el.innerHTML = `<div class="fp-card fp-sm fp-muted">Aucun module publié pour l'instant.</div>`;
@@ -175,10 +180,10 @@ async function bootstrap() {
           <p class="fp-sub"><strong>Objectif :</strong> ${esc(mod.objective)}</p>
           <p class="fp-xs fp-muted"><strong>Prérequis :</strong> ${mod.prerequisites.map(nameOf).map(esc).join(", ") || "aucun"}</p>
         </div>
-        ${modules.length > 1 ? `<select id="qt-mod-sel" class="fp-select" aria-label="Changer de module">${modules.map((m, i) => `<option value="${i}" ${i === activeModIdx ? "selected" : ""}>${esc(m.shortCode)} · ${esc(m.name)}</option>`).join("")}</select>` : ""}
+        ${modules.length > 1 ? `<select id="qt-mod-sel" class="fp-select" aria-label="Changer de module">${displayOrder(modules).map(({ m, idx: i }) => `<option value="${i}" ${i === activeModIdx ? "selected" : ""}>${esc(m.shortCode)} · ${esc(m.name)}</option>`).join("")}</select>` : ""}
       </div>
       <div class="fp-tabs qt-tabs" role="tablist" aria-label="Sections du module">
-        ${TABS.map(t => `<button type="button" role="tab" id="tab-${t}" aria-controls="qt-panel" aria-selected="${t === activeTab}" tabindex="${t === activeTab ? 0 : -1}" class="qt-tab-btn fp-tab ${t === activeTab ? "is-active" : ""}" data-tab="${t}">${esc(QUANT_CONFIG.tabLabels[t])}</button>`).join("")}
+        ${TABS.map(t => `<button type="button" role="tab" id="tab-${t}" aria-controls="qt-panel" aria-selected="${t === activeTab}" tabindex="${t === activeTab ? 0 : -1}" class="qt-tab-btn fp-tab ${t === activeTab ? "is-active" : ""}" data-tab="${t}">${esc(tabLabel(t, mod))}</button>`).join("")}
       </div>
       <div id="qt-panel" role="tabpanel" aria-labelledby="tab-${activeTab}" class="fp-stack" tabindex="0"></div>`;
 

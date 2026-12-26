@@ -1876,7 +1876,174 @@ function labPublicationFunnel(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel };
+/* ---------- Labo : la pile, le tas et un pointeur, instruction par instruction ---------- */
+// Adresses fictives : le bloc du tas commence à 0x5000, la pile est dessinée à part.
+const MEM_TYPES = { int: { size: 4, vals: [100, 102, 99], put: "105" }, double: { size: 8, vals: [100.5, 102.25, 99.75], put: "105.5" } };
+const MEM_BASE = 0x5000;
+
+export function memoryState({ type, k, step }) {
+  const { size, vals, put } = MEM_TYPES[type];
+  const addr = i => MEM_BASE + i * size;
+  const cells = vals.map((v, i) => ({ addr: addr(i), value: step >= 2 ? v : null }));
+  const inside = k < 3;
+  if (step >= 4 && inside) cells[k].value = Number(put);
+  return {
+    cells, inside,
+    allocated: step >= 1 && step < 5,
+    freed: step >= 5,
+    prix: step >= 1 ? MEM_BASE : null,
+    p: step >= 3 ? addr(k) : null,
+    bytes: 3 * size
+  };
+}
+
+function labMemoryLayout(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ml-s", "Instruction exécutée", 0, 5, 1, 3)}
+        ${slider("ml-k", "Décalage k du pointeur", 0, 4, 1, 1)}
+        <label class="qt-slider fp-xs"><span>Type des éléments</span>
+          <select id="ml-t" class="fp-select"><option value="int">int (4 octets)</option><option value="double">double (8 octets)</option></select></label>
+        <pre class="qt-snippet" id="ml-code" style="white-space:pre-wrap;font-size:11.5px"></pre>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ml-out"></div>
+      </div>
+      <div class="qt-lab-plot" id="ml-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const hex = a => `0x${a.toString(16)}`;
+  const fr = v => String(v).replace(".", ",");
+  function draw(s, k) {
+    const W = 640, H = 330, cw = 84, x0 = 200, yHeap = 84;
+    const cx = i => x0 + i * cw;
+    const color = s.freed ? "var(--error)" : "var(--chart-1)";
+    const box = (x, y, w, label, value, stroke, dash) => `
+      <rect x="${x}" y="${y}" width="${w}" height="46" fill="var(--card)" stroke="${stroke}" stroke-width="2" ${dash ? 'stroke-dasharray="5 4"' : ""} />
+      <text x="${x + w / 2}" y="${y + 28}" text-anchor="middle" class="qt-axis" style="font-size:15px">${value}</text>
+      <text x="${x + w / 2}" y="${y - 8}" text-anchor="middle" class="qt-tick">${label}</text>`;
+    const heap = s.prix === null
+      ? `<text x="${x0}" y="${yHeap + 28}" class="qt-axis">Rien n'est encore réservé.</text>`
+      : [0, 1, 2, 3, 4].map(i => (i < 3
+        ? box(cx(i), yHeap, cw - 6, hex(s.cells[i].addr), s.freed ? "?" : s.cells[i].value === null ? "?" : fr(s.cells[i].value), color, s.freed)
+        : box(cx(i), yHeap, cw - 6, hex(MEM_BASE + i * (s.bytes / 3)), "hors bloc", "var(--border)", true))).join("");
+    const arrow = (fromX, fromY, i, c) => `<path d="M${fromX},${fromY} C${fromX},${fromY - 40} ${cx(i) + 39},${yHeap + 100} ${cx(i) + 39},${yHeap + 54}" fill="none" stroke="${c}" stroke-width="2.4" marker-end="url(#ml-arrow)" />`;
+    const yStack = 240;
+    return `
+    <svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(`Mémoire : ${s.prix === null ? "aucun bloc" : s.freed ? "bloc rendu au système" : `bloc de ${s.bytes} octets`}${s.p === null ? "" : `, p contient ${hex(s.p)}`}`)}">
+      <defs><marker id="ml-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke" /></marker></defs>
+      <text x="20" y="36" class="qt-axis" style="font-weight:700">Tas (heap)</text>
+      <text x="20" y="${yHeap + 28}" class="qt-tick">${s.freed ? "bloc libéré" : s.allocated ? `${s.bytes} octets` : ""}</text>
+      <line x1="20" y1="190" x2="${W - 20}" y2="190" stroke="var(--border)" />
+      <text x="20" y="${yStack + 28}" class="qt-axis" style="font-weight:700">Pile (stack)</text>
+      ${heap}
+      ${box(200, yStack, 130, "prix", s.prix === null ? "—" : hex(s.prix), "var(--chart-2)", false)}
+      ${box(400, yStack, 130, "p", s.p === null ? "—" : hex(s.p), "var(--chart-3, var(--primary))", false)}
+      ${s.prix === null ? "" : arrow(265, yStack - 22, 0, "var(--chart-2)")}
+      ${s.p === null ? "" : arrow(465, yStack - 22, k, s.inside && !s.freed ? "var(--chart-3, var(--primary))" : "var(--error)")}
+    </svg>`;
+  }
+  function update() {
+    const step = get("ml-s"), k = get("ml-k"), type = el.querySelector("#ml-t").value;
+    const { size, vals, put } = MEM_TYPES[type];
+    const lines = [
+      `${type} *prix = malloc(3 * sizeof *prix);`,
+      vals.map((v, i) => `prix[${i}] = ${v};`).join(" "),
+      `${type} *p = prix + ${k};`,
+      `*p = ${put};`,
+      "free(prix);"
+    ];
+    el.querySelector("#ml-s-out").textContent = step ? `${step} sur 5` : "aucune";
+    el.querySelector("#ml-k-out").textContent = String(k);
+    el.querySelector("#ml-code").innerHTML = lines.map((l, i) => `<span style="${i + 1 === step ? "font-weight:700;color:var(--primary)" : i + 1 > step ? "opacity:.45" : ""}">${i + 1 === step ? "▶" : " "} ${esc(l)}</span>`).join("\n");
+    const s = memoryState({ type, k, step });
+    el.querySelector("#ml-plot").innerHTML = draw(s, k);
+    const msg = [
+      "La pile contient deux variables locales. Elles existent, mais ne pointent encore vers rien.",
+      `malloc réserve 3 × ${size} = ${3 * size} octets et renvoie l'adresse du premier. Le contenu est indéterminé.`,
+      "Les trois cases sont remplies : prix[i] désigne la case numéro i.",
+      `prix + ${k} avance de ${k} × ${size} = ${k * size} octets : p contient ${hex(MEM_BASE + k * size)}.${k === 3 ? " Cette adresse, juste après le bloc, peut être calculée mais pas lue." : k > 3 ? " Calculer cette adresse est déjà un comportement indéfini." : ""}`,
+      s.inside ? `*p écrit dans la case ${k} : prix[${k}] vaut maintenant ${fr(put)}.` : "*p écrit hors du bloc : comportement indéfini. Le programme peut planter, ou corrompre une autre donnée sans rien dire.",
+      `Le bloc est rendu. prix et p gardent leur adresse, mais elles ne sont plus valables : ce sont des pointeurs pendants.${s.inside ? "" : " L'écriture hors du bloc, elle, a déjà fait ses dégâts."}`
+    ][step];
+    el.querySelector("#ml-out").innerHTML = `<div>${esc(msg)}</div>${step === 5 ? '<div class="fp-muted">Sans cette dernière ligne, le bloc resterait réservé : c\'est une fuite de mémoire.</div>' : ""}`;
+  }
+  ["ml-s", "ml-k", "ml-t"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : additionner un petit nombre des millions de fois ---------- */
+// Erreur relative de la somme de n fois x, aux points n = 10^(j/4) : float, double, et float avec correction de Kahan.
+export function floatSums(x, maxExp = 7) {
+  const marks = Array.from({ length: 4 * maxExp + 1 }, (_, j) => Math.round(10 ** (j / 4)));
+  const f = Math.fround, xf = f(x);
+  let single = 0, double = 0, kahan = 0, c = 0, m = 0;
+  const pts = [];
+  for (let n = 1; n <= marks[marks.length - 1]; n++) {
+    single = f(single + xf);
+    double += x;
+    const y = f(xf - c), t = f(kahan + y);
+    c = f(f(t - kahan) - y);
+    kahan = t;
+    if (n === marks[m]) {
+      const exact = n * x;
+      pts.push({ n, exact, single, double, kahan });
+      while (marks[m] === n) m++;
+    }
+  }
+  return pts;
+}
+
+function labFloatSum(el, def) {
+  // En dessous de la précision du type, l'erreur relative n'est plus que le hasard du dernier arrondi.
+  const PRECISION = { single: 2 ** -24, kahan: 2 ** -24, double: 2 ** -53 };
+  const cache = {};
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        <label class="qt-slider fp-xs"><span>Nombre additionné</span>
+          <select id="fs-x" class="fp-select"><option value="0.1">0,1</option><option value="0.01">0,01</option><option value="0.3">0,3</option><option value="0.25">0,25 (exact en binaire)</option></select></label>
+        ${slider("fs-n", "Nombre d'additions", 0, 7, 0.25, 7)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="fs-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> float · <span class="qt-key" style="background:var(--chart-2)"></span> double · <span class="qt-key" style="background:var(--chart-3)"></span> float corrigé (Kahan). Chaque courbe s'arrête à la précision de son type.</div>
+      </div>
+      <div class="qt-lab-plot" id="fs-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const num = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const rel = (v, exact) => Math.abs(v / exact - 1);
+  const sup = k => String(k).replace(/\d/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+  const short = n => (n >= 1e6 ? `${num(n / 1e6, 0)} M` : n >= 1e4 ? `${num(n / 1e3, 0)} k` : num(n, 0));
+  const show = e => (e === 0 ? "aucune erreur" : `erreur relative ${e >= 1e-4 ? `${num(100 * e, 2)} %` : e.toExponential(1).replace(".", ",").replace(/e-(\d+)/, (_, k) => ` × 10⁻${sup(k)}`)}`);
+  function update() {
+    const x = Number(el.querySelector("#fs-x").value), j = Number(el.querySelector("#fs-n").value);
+    const pts = (cache[x] = cache[x] || floatSums(x));
+    const target = Math.round(10 ** j);
+    const p = pts.find(q => q.n === target) || pts[pts.length - 1];
+    el.querySelector("#fs-n-out").textContent = num(p.n, 0);
+    const line = key => pts.map(q => [Math.log10(q.n), Math.log10(Math.max(rel(q[key], q.exact), PRECISION[key]))]);
+    el.querySelector("#fs-plot").innerHTML = curveSvg({
+      series: [
+        { pts: line("double"), color: "var(--chart-2)" },
+        { pts: line("kahan"), color: "var(--chart-3)", dash: true },
+        { pts: line("single"), color: "var(--chart-1)", width: 3 }
+      ],
+      marker: Math.log10(p.n) || 0.001,
+      xLabel: "nombre d'additions (échelle logarithmique)", yLabel: "log10 de l'erreur relative",
+      title: `Erreur relative après ${num(p.n, 0)} additions : float, ${show(rel(p.single, p.exact))}`,
+      xFmt: v => short(Math.round(10 ** v))
+    });
+    el.querySelector("#fs-out").innerHTML = `
+      <div>Valeur exacte : <strong>${num(p.exact, 2)}</strong></div>
+      <div>float : <strong>${num(p.single, 2)}</strong> (${show(rel(p.single, p.exact))})</div>
+      <div>double : ${num(p.double, 2)} (${show(rel(p.double, p.exact))})</div>
+      <div>float corrigé : ${num(p.kahan, 2)} (${show(rel(p.kahan, p.exact))})</div>`;
+  }
+  ["fs-x", "fs-n"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

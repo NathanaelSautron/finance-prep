@@ -4,7 +4,7 @@
    notation 1/2/3, raccourcis clavier) — partagé AMF / CFA® / Finance quantitative
    ============================================================ */
 
-import { $, $$, esc, shuffle, highlightFigures } from "./utils.js";
+import { $, $$, esc, displayOrder, shuffle, highlightFigures } from "./utils.js";
 
 export function createFlashcardEngine({
   modules,
@@ -152,7 +152,7 @@ export function createFlashcardEngine({
               const active = ui.deck === d.id;
               return `<select id="fc-mod-sel" class="fp-select fc-deck-menu ${active ? "is-active" : ""}" aria-label="${esc(d.label)}">
                 ${active ? "" : `<option value="" selected disabled hidden>${esc(d.label)}</option>`}
-                ${modules.map((m, idx) => `<option value="${idx}" ${active && idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} · ${esc(m.name)} (${d.filter(cards, { state, modIdx: idx, modules }).length})</option>`).join("")}
+                ${displayOrder(modules).map(({ m, idx }) => `<option value="${idx}" ${active && idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} · ${esc(m.name)} (${d.filter(cards, { state, modIdx: idx, modules }).length})</option>`).join("")}
               </select>`;
             }
             const cnt = d.filter(cards, { state, modIdx: ui.modIdx, modules }).length;
@@ -160,7 +160,7 @@ export function createFlashcardEngine({
           }).join("")}
           ${ui.deck === "mod" && !getDeckDef("mod").menu ? `
             <select id="fc-mod-sel" class="fp-select">
-              ${modules.map((m, idx) => `<option value="${idx}" ${idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} · ${esc(m.name)}</option>`).join("")}
+              ${displayOrder(modules).map(({ m, idx }) => `<option value="${idx}" ${idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} · ${esc(m.name)}</option>`).join("")}
             </select>
           ` : ""}
         </div>
