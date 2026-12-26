@@ -272,3 +272,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Remèdes ajoutés** : les notes n'en donnent pas pour tous les biais (R91). Ceux du statu quo, du regret, de la rétrospection, de la disponibilité, de l'illusion de contrôle et de la surconfiance viennent du rédacteur.
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** (R87, R88, R90 à R92) : non relues par un second vérificateur.
+
+## 13. CFA T1 Ethics, synthèses : doutes (26/12/2026)
+
+- **Programme** : liste officielle 2027 des chapitres non consultée. Poids de 10 à 15 % repris d'un site tiers. Présence des GIPS au programme 2027 non confirmée (complément dans R97).
+- **Procédure disciplinaire** (R94) : pas de suspension pendant l'enquête ordinaire, d'après les notes ; le site du CFA Institute mentionne une suspension immédiate dans certains cas graves. À confirmer dans les *Rules of Procedure*.
+- **Relectures faites de mémoire** : le vérificateur n'avait pas le *Standards of Practice Handbook* (12e édition). À confronter : sens de « sciemment » (R95), projections dispensées de citation (R95), activité bénévole et accord de l'employeur (R98), détails des GIPS (R97).
+- **Cité de mémoire** : règlement européen sur les indices de référence (2016) après l'affaire du Libor (R93).
+- **Ancien contenu** : les liens directs `t01-ethics/s01` à `s03` ne mènent plus à une synthèse.
+- **Dernières retouches** (R93, R95 à R100, R102) : non relues par un second vérificateur.
+- **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
