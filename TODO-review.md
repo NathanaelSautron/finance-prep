@@ -262,3 +262,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Affirmations du programme jugées datées** (R86) : proof of work le plus répandu, stablecoins non remboursables. La synthèse le signale.
 - **Cité de mémoire** : règles sur les stablecoins (UE, États-Unis), régime fiscal des REIT, premier hedge fund dans les années 1940. Passage d'Ethereum au proof of stake (septembre 2022) et produits Bitcoin au comptant (janvier 2024) : confirmés seulement par des titres de résultats de recherche.
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
+
+## 12. CFA T10 Portfolio, synthèses : doutes (26/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée.
+- **À confirmer dans le livre** : *smart beta* classé avec la gestion passive, part du passif d'environ un cinquième des encours (R89, sans doute datée) ; liste des éléments du cadre de gestion des risques et place de la tolérance (R92) ; VaR et fonds propres des banques, alors que Bâle III finalisé retient l'*expected shortfall* pour le risque de marché (R92).
+- **Laissé de côté** : les notes disent les rendements réels « bien plus stables » que les nominaux (R87). Un relecteur en doute pour les actions ; la synthèse n'en parle pas.
+- **Cité de mémoire ou d'après les notes** : rendements américains 1926-2017 (R87) ; études sur le nombre de titres, sans auteur (R88) ; Fama et French (1992), Camerer et al. (1997), Thaler et Sunstein (2008) (R91).
+- **Remèdes ajoutés** : les notes n'en donnent pas pour tous les biais (R91). Ceux du statu quo, du regret, de la rétrospection, de la disponibilité, de l'illusion de contrôle et de la surconfiance viennent du rédacteur.
+- **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
+- **Dernières retouches** (R87, R88, R90 à R92) : non relues par un second vérificateur.
