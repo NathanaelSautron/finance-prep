@@ -354,8 +354,8 @@ async function checkPages() {
         }
         if (p === "cfa/") {
           // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
-          for (const topic of ["t02-quant", "t03-econ", "t05-corpfin", "t04-fsa", "t06-equities", "t07-fi", "t08-deriv"]) {
-            await page.goto(`${base}cfa/#synthese/${topic}/${{ "t02-quant": "r01", "t03-econ": "r12", "t05-corpfin": "r20", "t04-fsa": "r26b", "t06-equities": "r39", "t07-fi": "r51", "t08-deriv": "r70" }[topic]}`);
+          for (const topic of ["t02-quant", "t03-econ", "t05-corpfin", "t04-fsa", "t06-equities", "t07-fi", "t08-deriv", "t09-alts"]) {
+            await page.goto(`${base}cfa/#synthese/${topic}/${{ "t02-quant": "r01", "t03-econ": "r12", "t05-corpfin": "r20", "t04-fsa": "r26b", "t06-equities": "r39", "t07-fi": "r51", "t08-deriv": "r70", "t09-alts": "r80" }[topic]}`);
             await page.reload({ waitUntil: "networkidle" });
             await page.locator(".syn-back").click();
             await page.waitForSelector("a[data-syn]", { timeout: 5000 });
