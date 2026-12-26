@@ -211,6 +211,15 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Débat sur la réplication en finance** (étape 5, limites) : résumé qualitatif, sans chiffre, à confronter aux articles.
 - **Corrections de rigueur** : appliquées après la relecture indépendante, sans second passage du vérificateur.
 
+### 4.26 Module M0 Programmation (26/12/2026)
+- **CDN non testé** : webR 0.6.1 et `@yowasp/clang` 22.0.0-git20695-13 ont été exécutés dans Chromium depuis `node_modules`, pas depuis `cdn.jsdelivr.net` (bloqué ici). Le fichier principal de Clang pèse 74 Mo : jsDelivr peut refuser un fichier de cette taille. À tester en ligne : « Exécuter » sur les exercices R, C et C++.
+- **Pyodide** : les deux exercices Python ont tourné avec CPython 3.13, pas dans Pyodide.
+- **Téléphone réel** : non testé. La mise en page a été vérifiée à 390 px ; Clang demande environ 100 Mo de mémoire.
+- **Dernières corrections** : appliquées après la seconde relecture du vérificateur, sans troisième passage ; exercices, tests et fautes injectées ont été relancés par l'auteur.
+- **McKinney (2e éd., 2017)** : chapitres 2 à 4 lus pour le périmètre des étapes 1 à 3 ; exemples du livre listés et évités. Pas de comparaison phrase par phrase du texte final avec le livre.
+- **Références citées de mémoire, non relues** : *The Python Tutorial*, *An Introduction to R*, Kernighan et Ritchie (2e éd., ch. 5), Glasserman (2003, ch. 1). Édition et année de Stroustrup, *A Tour of C++* (3e éd., 2022) : vues en ligne, livre non lu.
+- **De mémoire, non exécuté** : taille de `long` sous Windows, disponibilité des outils `-fsanitize` selon le système, `pytest`, comparaisons de vitesse entre C++ et NumPy.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

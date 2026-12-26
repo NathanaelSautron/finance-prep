@@ -4,7 +4,7 @@
    associés, et récapitulatif global imprimable PDF)
    ============================================================ */
 
-import { $, $$, esc, highlightFigures } from "./utils.js";
+import { $, $$, esc, displayOrder, highlightFigures } from "./utils.js";
 
 export function renderLatexToHtml(tex, displayMode = true) {
   if (window.katex && typeof window.katex.renderToString === "function") {
@@ -115,8 +115,8 @@ export function createFormulaEngine({ modules, platformTitle, onLaunchLinkedQuiz
   function renderGlobalSheet(containerEl, opts = {}) {
     if (opts.modIdx !== undefined) filterMod = String(opts.modIdx);
 
-    const modsWithFormulas = modules
-      .map((m, idx) => ({ mod: m, idx, count: (m.formulas || []).length }))
+    const modsWithFormulas = displayOrder(modules)
+      .map(({ m, idx }) => ({ mod: m, idx, count: (m.formulas || []).length }))
       .filter(x => x.count > 0);
 
     const allFormulas = [];

@@ -6,7 +6,7 @@ Plateforme web gratuite et sans compte pour réviser la Certification AMF et le 
 
 - **Certification AMF** — 12 modules, 38 cartes mentales interactives (SVG + Active Recall), **Banque Excel complète (1 830 QCM & réponses par module)** + 1 336 QCM vérifiés, examen blanc officiel 120 QCM (2 h), 8 fiches formules KaTeX et simulateur double seuil (`≥ 27/33` A & `≥ 70/87` C).
 - **CFA® Level I** *(programme officiel 2027)* — 10 topics en grille épurée avec onglets adaptés par matière (**103 synthèses, une page chacune, en français et en anglais**, cartes mentales, études de cas d'éthique, comparatif IFRS vs US GAAP, 34 exercices de calcul pas à pas), 187 flashcards, **11 353 QCM** (9 220 Easy/Medium/Hard + **2 133 QCM 2027 avec 341 annexes et 380 visuels HD**, support choix multiples & auto-évaluation) + Examen blanc 180 QCM (4 h 30), 70 fiches formules KaTeX imprimables en PDF et simulateur pondéré `/180`.
-- **Finance quantitative** *(en construction)* — guide académique en 13 modules et 3 parcours (gestion d'actifs, dérivés, data et ML). Premier module publié : **économétrie** (cours par étapes, labos interactifs, exercices Python exécutés dans le navigateur, formules, QCM corrigés, questions d'entretien). Contenu rédigé pour ce projet, données simulées.
+- **Finance quantitative** *(en construction)* — guide académique en 14 modules et 3 parcours (gestion d'actifs, dérivés, data et ML). Premier module publié : **économétrie** (cours par étapes, labos interactifs, exercices Python exécutés dans le navigateur, formules, QCM corrigés, questions d'entretien). Contenu rédigé pour ce projet, données simulées.
 - **Expérience interactive unifiée** — Curseur pixel-art personnalisé, effet score façon casino (rouleaux mécaniques + étincelles) en fin de QCM, effets légers au clic (désactivables via `✦`), QCM universel (pilules `1–4`, rayure `X`, doute `⚐`, 1-clic/2-clics) et mode clair/sombre synchronisé.
 
 Site publié sur GitHub Pages : `https://nathanaelsautron.github.io/finance-prep/`
@@ -61,7 +61,7 @@ finance-prep/
 ├── quant/
 │   ├── index.html, config.js, app.js
 │   └── data/
-│       ├── programme.json      # 13 modules, 3 parcours
+│       ├── programme.json      # 14 modules, 3 parcours
 │       └── m03-econometrie.json  # Module publié (schéma : schemas/quant-module.schema.json)
 ├── frm/index.html              # Redirection vers quant/ (ancienne section retirée)
 ├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation

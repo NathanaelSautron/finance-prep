@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // finance-prep · npm run check
 // Vérifications : schéma JSON, identifiants uniques, liens formules ↔ QCM,
-// compilation KaTeX stricte, traces FRM, fichiers PDF/EPUB, exécution Python,
+// compilation KaTeX stricte, traces FRM, fichiers PDF/EPUB, exécution des exercices (Python, R, C, C++),
 // chargement réel des pages dans Chromium.
 // Options : --no-browser, --no-python, --file <chemin> (valide un seul module quant).
 
 import { readFile, readdir, writeFile, mkdtemp, rm } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { sourceHash } from "./traduction.mjs";
+import { build, withTests } from "../shared/js/clang-build.js";
+import { runWasm } from "../shared/js/wasi.js";
+import { runRExercise } from "../shared/js/r-run.js";
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -138,8 +141,11 @@ function checkKatex(mods) {
       if (f.example && f.example.calcLatex) compile(`${w} ${f.id}.example`, f.example.calcLatex, false);
     }
     for (const c of m.calculations || []) (c.steps || []).forEach(s => s.latex && compile(`${w} ${c.id}`, s.latex, false));
-    for (const { where, s } of richStrings(m)) {
-      if (!s) continue;
+    for (const { where, s: raw } of richStrings(m)) {
+      if (!raw) continue;
+      // Le code (blocs ``` et `…`) n'est pas du LaTeX : il peut contenir des $.
+      const s = raw.replace(/^```[a-z+]*\n[\s\S]*?\n```$/gm, "").replace(/`[^`\n]+`/g, "");
+      if (s.includes("```")) fail(`${w} ${where}`, "bloc de code non fermé (``` seul sur sa ligne)");
       const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
       let mm;
       while ((mm = re.exec(s)) !== null) compile(`${w} ${where}`, mm[1] ?? mm[2], mm[1] !== undefined);
@@ -200,31 +206,80 @@ function findPython() {
   return null;
 }
 
-async function checkPython(mods) {
-  section("Exécution réelle des exercices Python");
+// Chaque lanceur exécute `code`, puis `code` suivi de `tests` s'ils sont donnés : { ok, out, error }.
+async function pythonRunner() {
   const py = findPython();
-  if (!py) { fail("python", "Python 3 introuvable : installe-le (avec numpy, scipy, statsmodels) ou lance npm run check:fast"); return; }
+  if (!py) { fail("python", "Python 3 introuvable : installe-le (avec numpy, scipy, statsmodels) ou lance npm run check:fast"); return null; }
   const tmp = await mkdtemp(path.join(os.tmpdir(), "fp-py-"));
+  return {
+    run: async (code, tests) => {
+      const f = path.join(tmp, "exercice.py");
+      await writeFile(f, tests ? `${code}\n${tests}` : code, "utf8");
+      const r = spawnSync(py[0], [...py[1], "-I", f], { encoding: "utf8", timeout: 180000, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
+      return { ok: r.status === 0, out: (r.stdout || "").replace(/\r\n/g, "\n"), error: (r.stderr || "").trim().split("\n").slice(-2).join(" ") };
+    },
+    close: () => rm(tmp, { recursive: true, force: true })
+  };
+}
+
+async function rRunner() {
+  const { WebR } = await import("webr");
+  const webR = new WebR();
+  await webR.init();
+  return {
+    run: async (code, tests) => {
+      // Le dessin demande un navigateur : ici, les graphiques vont dans un fichier PDF virtuel, aussitôt perdu.
+      await webR.evalRVoid("options(device = function(...) pdf(NULL))");
+      return runRExercise(webR, code, tests || "", { graphics: false });
+    },
+    close: () => webR.close()
+  };
+}
+
+async function clangRunner(lang) {
+  const { runClang } = await import("@yowasp/clang");
+  const quiet = () => {};
+  return {
+    run: async (code, tests) => {
+      const { wasm, log } = await build(runClang, lang, tests ? withTests(lang, code, tests) : code, quiet);
+      if (!wasm) return { ok: false, out: "", error: log.trim().split("\n").slice(0, 3).join(" ") };
+      const r = await runWasm(wasm);
+      return { ok: r.code === 0, out: log + r.out, error: `${r.out.trim().split("\n").slice(-1)[0]} ${r.trap || ""}` };
+    },
+    close: quiet
+  };
+}
+
+const RUNNERS = { python: pythonRunner, r: rRunner, c: () => clangRunner("c"), cpp: () => clangRunner("cpp") };
+
+async function checkCode(mods) {
+  section("Exécution réelle des exercices (Python, R, C, C++)");
+  const started = {};
   try {
     for (const { file, data: m } of mods) for (const ex of m.python || []) {
-      const run = async (code, name) => {
-        const f = path.join(tmp, `${ex.id}-${name}.py`);
-        await writeFile(f, code, "utf8");
-        return spawnSync(py[0], [...py[1], "-I", f], { encoding: "utf8", timeout: 180000, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
-      };
-      const ok = await run(`${ex.solution}\n${ex.tests}`, "solution");
-      if (ok.status !== 0) {
-        const msg = (ok.stderr || "").trim().split("\n").slice(-2).join(" ");
-        if (/ModuleNotFoundError/.test(msg)) fail(`${rel(file)} ${ex.id}`, `paquet manquant (${msg}) : pip install ${ex.packages.join(" ")}`);
-        else fail(`${rel(file)} ${ex.id}`, `la solution échoue : ${msg}`);
+      const lang = ex.language || "python";
+      const w = `${rel(file)} ${ex.id}`;
+      if (!(lang in started)) {
+        try { started[lang] = await RUNNERS[lang](); }
+        catch (e) { started[lang] = null; fail(lang, `outil indisponible (${e.message.split("\n")[0]}) : npm install`); }
+      }
+      const runner = started[lang];
+      if (!runner) continue;
+      const ok = await runner.run(ex.solution, ex.tests);
+      if (!ok.ok) {
+        if (/ModuleNotFoundError/.test(ok.error)) fail(w, `paquet manquant (${ok.error}) : pip install ${ex.packages.join(" ")}`);
+        else fail(w, `la solution échoue : ${ok.error}`);
         continue;
       }
-      const starter = await run(`${ex.starter}\n${ex.tests}`, "starter");
-      if (starter.status === 0) fail(`${rel(file)} ${ex.id}`, "le code à trous passe les tests : les tests ne vérifient rien");
+      if ((await runner.run(ex.starter, ex.tests)).ok) fail(w, "le code à trous passe les tests : les tests ne vérifient rien");
+      if (ex.expected !== undefined) {
+        const { out } = await runner.run(ex.solution);
+        if (out.trim() !== ex.expected.trim()) fail(w, `la sortie attendue diffère de la sortie réelle :\n${out.trim()}`);
+      }
       console.log(`  ✓ ${ex.id}`);
     }
   } finally {
-    await rm(tmp, { recursive: true, force: true });
+    for (const r of Object.values(started)) if (r) await r.close();
   }
 }
 
@@ -339,6 +394,27 @@ async function checkCfa() {
 }
 
 /* ---------- 7. Pages dans Chromium ---------- */
+// Clique « Exécuter » sur chaque exercice R, C et C++ après y avoir mis la solution.
+async function runInPage(page, errs) {
+  for (const { data: m } of mods) {
+    const list = (m.python || []).filter(ex => ex.language && ex.language !== "python");
+    if (!list.length) continue;
+    await page.locator('[data-view="overview"]:visible').first().click();
+    await page.locator(".qt-mod-card", { hasText: m.name }).locator(".qt-open").click();
+    await page.click('.qt-tab-btn[data-tab="python"]');
+    for (const ex of list) {
+      const card = page.locator(`article[data-ex="${ex.id}"]`);
+      await card.locator("textarea").fill(ex.solution);
+      await card.locator(".py-run").click();
+      try { await card.locator(".py-status strong").waitFor({ timeout: 120000 }); }
+      catch { errs.push(`${ex.id} : pas de réponse (${await card.locator(".py-status").innerText()})`); continue; }
+      const status = await card.locator(".py-status").innerText();
+      if (!status.includes("Tous les tests passent")) errs.push(`${ex.id} : ${status} ${await card.locator("pre.qt-console").first().innerText()}`);
+      else console.log(`  ✓ ${ex.id} exécuté dans la page`);
+    }
+  }
+}
+
 async function checkPages() {
   section("Chargement des pages (Chromium)");
   let chromium;
@@ -363,6 +439,13 @@ async function checkPages() {
       // KaTeX servi localement : le test ne dépend pas du réseau.
       await ctx.route(/cdn\.jsdelivr\.net\/npm\/katex@[^/]+\/dist\/(.*)$/, r => r.fulfill({ path: path.join(katexDir, r.request().url().split("/dist/")[1].split("?")[0]) }).catch(() => r.abort()));
       await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      // R et Clang servis depuis node_modules : mêmes versions que sur la page (contrôlé dans runtimes.js).
+      await ctx.route(/cdn\.jsdelivr\.net\/npm\/(webr|@yowasp\/clang)@/, r => {
+        const [, name, version, file] = new URL(r.request().url()).pathname.match(/^\/npm\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.*)$/);
+        const dir = path.join(ROOT, "node_modules", name);
+        if (JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).version !== version) { fail("runtimes.js", `${name}@${version} : version différente de package.json`); return r.abort(); }
+        return r.fulfill({ path: path.join(dir, file), headers: { "access-control-allow-origin": "*", "content-type": file.endsWith(".js") ? "text/javascript" : file.endsWith(".wasm") ? "application/wasm" : "application/octet-stream" } }).catch(() => r.abort());
+      });
       for (const p of config.pages) {
         if (!existsSync(path.join(ROOT, p, "index.html"))) continue;
         const page = await ctx.newPage();
@@ -377,9 +460,10 @@ async function checkPages() {
           if (!shell) errs.push("l'application ne s'est pas montée (.fp-shell absent)");
         }
         if (p === "quant/") {
-          const open = page.locator(".qt-open").first();
-          if (await open.count()) {
-            await open.click();
+          // Le premier module (plusieurs langages) et le deuxième (Python seul).
+          for (let k = 0; k < Math.min(2, await page.locator(".qt-open").count()); k++) {
+            if (k) await page.locator('[data-view="overview"]:visible').first().click();
+            await page.locator(".qt-open").nth(k).click();
             for (const t of ["course", "lab", "python", "calc", "formulas", "flashcards", "qcm", "interview", "reading"]) {
               await page.click(`.qt-tab-btn[data-tab="${t}"]`);
               await page.waitForTimeout(80);
@@ -387,6 +471,7 @@ async function checkPages() {
             }
             if (await page.locator(".katex-error").count()) errs.push("formule KaTeX en erreur à l'affichage");
           }
+          if (opt.python && vp.width === 1280) await runInPage(page, errs);
         }
         if (p === "cfa/") {
           // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
@@ -465,7 +550,7 @@ if (!opt.file) {
   await checkFrmTraces(allFiles);
   checkForbiddenFiles(allFiles);
 }
-if (opt.python) await checkPython(mods);
+if (opt.python) await checkCode(mods);
 if (opt.browser && !opt.file) await checkPages();
 
 if (warnings.length) { console.log(`\n${warnings.length} avertissement(s) :`); warnings.forEach(w => console.log(`  ⚠ ${w}`)); }
@@ -475,3 +560,4 @@ if (errors.length) {
   process.exit(1);
 }
 console.log("\n✓ npm run check : tout est vert.");
+process.exit(0); // la session R garde un fil d'exécution ouvert

@@ -171,3 +171,9 @@ export async function loadModuleJsonFiles(basePath, fileNames) {
   );
   return results;
 }
+
+/** Modules dans l'ordre d'affichage : le module 0 en tête, les autres dans l'ordre du fichier. `idx` reste l'index de chargement. */
+export function displayOrder(modules) {
+  const all = modules.map((m, idx) => ({ m, idx }));
+  return [...all.filter(x => x.m.number === 0), ...all.filter(x => x.m.number !== 0)];
+}

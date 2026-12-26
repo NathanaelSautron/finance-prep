@@ -1,0 +1,2069 @@
+{
+  "id": "m00-programmation",
+  "number": 0,
+  "shortCode": "M0",
+  "name": "Programmation : Python, R, C et C++",
+  "level": "Socle",
+  "duration": "14 à 18 h",
+  "prerequisites": [],
+  "tracks": [
+    "gestion-actifs",
+    "derives",
+    "data-ml"
+  ],
+  "status": "publie",
+  "summary": "Python et NumPy, objets et tests, données et régressions en R, mémoire et pointeurs en C, pricing Monte-Carlo en C++.",
+  "objective": "Lire, écrire, tester et expliquer du code dans les quatre langages de la finance quantitative, du premier calcul en Python jusqu'au prix d'un call par Monte-Carlo en C++.",
+  "sourcesNote": "Module rédigé pour ce site. Les chapitres 2 à 4 de McKinney ont été consultés pour le périmètre des étapes Python. R, C et C++ reposent sur des connaissances établies, sans livre consulté. Textes, exemples, code et questions sont originaux ; les données sont fictives ou simulées. L'état des références est détaillé dans TODO-review.md (4.26).",
+  "why": {
+    "question": "Pourquoi quatre langages plutôt qu'un seul ?",
+    "text": "Chacun a son terrain. **Python** sert à presque tout : données, prototypes, *machine learning*. **R** est fort en statistiques et en graphiques. **C++** sert quand chaque milliseconde compte, par exemple dans un moteur de pricing. **C** s'écrit peu en finance, mais il explique ce qui se passe dans la mémoire, et donc pourquoi les trois autres se comportent ainsi.\n\nTu n'as pas besoin de tout maîtriser. Si tu débutes, suis les étapes 1 à 4, puis passe à M1. Reviens à R avant M3, et à C et C++ avant M8."
+  },
+  "steps": [
+    {
+      "id": "s1-python-bases",
+      "title": "Python : valeurs, conditions, boucles, fonctions",
+      "intuition": "Un programme est une recette : des valeurs à qui l'on donne un nom, des choix (`if`), des répétitions (`for`), et des morceaux réutilisables (les fonctions). Python se lit presque comme du texte. C'est pour cela qu'on commence par lui.",
+      "example": "Exemple fictif. Tu places 100 €. Le titre gagne 5 %, puis perd 4 %.\n\n```python\ndef valeur_finale(depart, rendements):\n    valeur = depart\n    for r in rendements:\n        valeur = valeur * (1 + r)\n    return valeur\n\nprint(round(valeur_finale(100, [0.05, -0.04]), 2))   # 100.8\n```\n\nÀ la main : $100 \\times 1{,}05 = 105$, puis $105 \\times 0{,}96 = 100{,}80$. La boucle fait ce calcul dans le même ordre, une ligne à la fois.",
+      "statement": "Une **variable** est un nom attaché à une valeur. La valeur a un **type** ; le nom, non : il peut désigner un nombre, puis un texte. Les types de base sont `int` (entier), `float` (nombre à virgule), `str` (texte), `bool` (`True` ou `False`) et `None` (absence de valeur).\n\n- `/` donne toujours un `float` : `7 / 2` vaut `3.5`. `//` arrondit vers le bas : `7 // 2` vaut `3` et `-7 // 2` vaut `-4`.\n- L'**indentation** délimite les blocs. Décaler une ligne change le programme.\n- `range(n)` parcourt $0, 1, \\dots, n-1$. La borne de fin est exclue.\n- Une fonction **renvoie** un résultat avec `return`. Sans `return`, elle renvoie `None`. Afficher avec `print` n'est pas renvoyer.\n- Un `if` traite les cas dans l'ordre et s'arrête au premier vrai.",
+      "assumptions": [
+        "Python 3. En Python 2, qui n'est plus maintenu, 7 / 2 donnait 3.",
+        "Les entiers de Python n'ont pas de taille maximale. Ceux de C, de C++ et de NumPy en ont une (étape 7)."
+      ],
+      "limits": "Un `float` est une approximation binaire : `0.1 + 0.2 == 0.3` vaut `False`. Pour comparer deux `float`, utilise `math.isclose(a, b)`. Sa tolérance est relative : pour comparer à zéro, ajoute `abs_tol=1e-12`. Pour des montants comptables au centime près, compte en centimes entiers ou utilise le module `decimal`.",
+      "check": {
+        "q": "Que renvoie cette fonction pour `signal(3)` ?\n\n```python\ndef signal(x):\n    if x > 0:\n        return 'achat'\n    if x > 2:\n        return 'achat fort'\n    return 'vente'\n```",
+        "o": [
+          "`'achat'`",
+          "`'achat fort'`",
+          "`'achat'`, puis `'achat fort'`",
+          "`'vente'`"
+        ],
+        "a": 0,
+        "e": "Pour $x = 3$, le premier test est vrai et `return` quitte aussitôt la fonction. Place toujours le cas le plus strict en premier.",
+        "oe": [
+          "",
+          "La condition x > 2 est vraie, mais la fonction est déjà sortie au premier return.",
+          "Un appel ne renvoie qu'une fois : return met fin à la fonction.",
+          "On n'arrive à la dernière ligne que si aucune condition n'est vraie."
+        ]
+      }
+    },
+    {
+      "id": "s2-python-collections",
+      "title": "Listes, dictionnaires et objets modifiables",
+      "intuition": "Une **liste** est une file numérotée, un **dictionnaire** est un répertoire : tu cherches par nom, pas par numéro. Le piège est ailleurs : deux noms peuvent désigner le **même** objet, comme deux personnes qui corrigent le même document partagé.",
+      "example": "Exemple fictif. Un portefeuille est rangé dans un dictionnaire.\n\n```python\nvaleurs = {\"ALFA\": 3000, \"BETA\": 5000, \"GAMA\": 2000}\ntotal = sum(valeurs.values())                              # 10000\npoids = {t: v / total for t, v in valeurs.items()}         # 0.3, 0.5, 0.2\ngros = [t for t, w in poids.items() if w >= 0.3]           # ['ALFA', 'BETA']\n\nsuivi = gros          # le même objet, pas une copie\nsuivi.append(\"DELT\")\nprint(gros)           # ['ALFA', 'BETA', 'DELT']\n```\n\n`gros` a changé alors qu'aucune ligne ne le modifie en apparence.",
+      "statement": "- **Liste** `[a, b]` : ordonnée, modifiable. Le premier élément est `x[0]`, le dernier `x[-1]`. La tranche `x[1:3]` contient les éléments 1 et 2.\n- **Tuple** `(a, b)` : ordonné, non modifiable.\n- **Dictionnaire** `{clé: valeur}` : accès par clé. `d[\"X\"]` lève une erreur si la clé manque ; `d.get(\"X\", 0)` renvoie 0.\n- **Ensemble** `{a, b}` : sans doublon ni ordre.\n\nPour parcourir : `for i, x in enumerate(xs)` donne aussi le numéro, et `for a, b in zip(xs, ys)` avance dans deux listes à la fois, puis s'arrête à la plus courte.\n\nUne **compréhension** construit une collection en une ligne : `[f(x) for x in xs if condition]`.\n\nÉcrire `b = a` ne copie rien : les deux noms désignent le même objet. Pour copier une liste, écris `b = a.copy()`. Cette copie est **superficielle** (*shallow copy*) : les listes contenues dans la liste restent partagées. `copy.deepcopy` copie tout.",
+      "assumptions": [
+        "Une clé de dictionnaire doit être « hachable » : un texte, un nombre ou un tuple de valeurs simples conviennent, pas une liste.",
+        "Un dictionnaire conserve l'ordre d'insertion depuis Python 3.7."
+      ],
+      "limits": "Ne donne jamais une liste comme valeur par défaut d'un paramètre : `def f(x, sortie=[])` crée la liste une seule fois, puis la réutilise à chaque appel. Écris `sortie=None`, puis crée la liste dans la fonction.\n\nChercher un élément dans une liste demande de la parcourir. Dans un dictionnaire ou un ensemble, le temps de recherche ne dépend presque pas de la taille, en moyenne.",
+      "check": {
+        "q": "Qu'affiche ce code ?\n\n```python\nsuivis = ['ALFA', 'BETA']\nliste = suivis\nliste = liste + ['GAMA']\nprint(suivis)\n```",
+        "o": [
+          "`['ALFA', 'BETA']`",
+          "`['ALFA', 'BETA', 'GAMA']`",
+          "`['GAMA']`",
+          "Une erreur"
+        ],
+        "a": 0,
+        "e": "`liste + ['GAMA']` crée une nouvelle liste et le nom `liste` s'y attache. `suivis` désigne toujours l'ancienne. Modifier un objet et réattacher un nom sont deux opérations différentes.",
+        "oe": [
+          "",
+          "Ce serait le cas avec `liste.append('GAMA')`, qui modifie l'objet partagé. Ici, `+` crée une nouvelle liste.",
+          "`+` met les deux listes bout à bout, il ne remplace pas la première.",
+          "Additionner deux listes est permis : cela les met bout à bout."
+        ]
+      }
+    },
+    {
+      "id": "s3-numpy",
+      "title": "NumPy : calculer sur des tableaux entiers",
+      "intuition": "Une boucle Python traite les nombres un par un et vérifie leur type à chaque tour. NumPy range des nombres de même type côte à côte et confie la boucle à du code compilé. Tu écris l'opération sur tout le tableau : c'est la **vectorisation** (*vectorization*).",
+      "example": "Exemple fictif : deux jours, trois actifs, rendements en %.\n\n```python\nimport numpy as np\nR = np.array([[1.0, -2.0,  3.0],\n              [3.0,  2.0, -1.0]])      # forme (2, 3)\nw = np.array([0.5, 0.3, 0.2])          # forme (3,)\n\nR @ w                # [0.5 1.9]   rendement du portefeuille, par jour\nR.mean(axis=0)       # [2. 0. 1.]  moyenne de chaque actif\nR - R.mean(axis=0)   # rendements centrés, forme (2, 3)\n```\n\nJour 1 : $0{,}5 \\times 1 + 0{,}3 \\times (-2) + 0{,}2 \\times 3 = 0{,}5$.",
+      "statement": "Un tableau (`ndarray`) a une **forme** (`shape`), un **type** unique (`dtype`) et des **axes**. `axis=0` réduit les lignes : il reste une valeur par colonne. `axis=1` réduit les colonnes.\n\n**Diffusion** (*broadcasting*). NumPy compare les formes **en partant de la droite**. Deux dimensions sont compatibles si elles sont égales, ou si l'une vaut 1 ; une dimension absente à gauche compte pour 1. La dimension 1 est répétée.\n\n- $(2, 3)$ et $(3)$ : compatibles, le vecteur s'applique à chaque ligne.\n- $(2, 3)$ et $(2)$ : erreur, car $3 \\neq 2$. Il faut la forme $(2, 1)$, obtenue avec `keepdims=True`.\n\n**Masque** : `R[R > 0]` garde les valeurs positives. Pour combiner deux conditions, écris `(R > 0) & (R < 2)`, avec les parenthèses, et non `and`. **Vue ou copie** : une tranche `R[:, 0]` est une **vue**, la modifier modifie `R`. Lire avec un masque ou une liste d'indices donne une **copie**. En revanche, `R[R < 0] = 0` modifie bien `R`.\n\n**Écart-type** : `R.std()` divise par $n$. Pour l'estimateur usuel, qui divise par $n - 1$, écris `R.std(ddof=1)`.\n\n**Hasard reproductible** : `rng = np.random.default_rng(12)`, puis `rng.standard_normal(100)`. La même graine redonne la même suite, avec la même version de NumPy.",
+      "assumptions": [
+        "Tous les éléments ont le même type. Les entiers d'un tableau ont une taille fixe et débordent sans erreur, contrairement à ceux de Python.",
+        "R @ w est un produit matriciel ; R * w multiplie élément par élément."
+      ],
+      "limits": "La vectorisation crée des tableaux intermédiaires : sur de très grandes données, elle peut saturer la mémoire. Elle convient mal quand chaque étape dépend de la décision précédente. On garde alors une boucle, éventuellement compilée avec Numba ou écrite en C++.\n\nLa diffusion peut aussi réussir par accident : si le tableau est carré, retrancher la moyenne des lignes sans `keepdims` ne provoque aucune erreur, mais le résultat est faux.",
+      "check": {
+        "q": "`R` a la forme $(250, 4)$ : 250 jours, 4 actifs. Tu veux retrancher à chaque **jour** la moyenne des 4 actifs ce jour-là. Quelle ligne est juste ?",
+        "o": [
+          "`R - R.mean(axis=1, keepdims=True)`",
+          "`R - R.mean(axis=1)`",
+          "`R - R.mean(axis=0)`",
+          "`R - R.mean()`"
+        ],
+        "a": 0,
+        "e": "`axis=1` réduit les colonnes et `keepdims=True` garde la forme $(250, 1)$, compatible avec $(250, 4)$.",
+        "oe": [
+          "",
+          "La moyenne a la forme (250,). En partant de la droite, 4 et 250 ne sont pas compatibles : erreur.",
+          "Aucune erreur, mais on retranche la moyenne de chaque actif dans le temps, pas celle du jour.",
+          "On retranche un seul nombre, la moyenne générale."
+        ]
+      }
+    },
+    {
+      "id": "s4-objets-tests",
+      "title": "Objets et tests : du code auquel on peut se fier",
+      "intuition": "Une **classe** range ensemble des données et les opérations qui vont avec : une position sait calculer sa valeur. Un **test** est un contrôle écrit une fois et relancé à chaque modification. En finance, un calcul faux ne plante pas : il donne un chiffre plausible.",
+      "example": "Exemple fictif : un prêt à intérêts simples.\n\n```python\nclass Pret:\n    def __init__(self, capital, taux):\n        if capital <= 0:\n            raise ValueError(\"le capital doit être positif\")\n        self.capital = capital\n        self.taux = taux\n\n    def interets(self, annees):\n        return self.capital * self.taux * annees\n\ndef test_interets():\n    pret = Pret(2000, 0.03)\n    assert abs(pret.interets(2) - 120) < 1e-9     # calculé à la main\n    assert pret.interets(0) == 0                  # cas limite\n```\n\nLe nombre 120 vient d'un calcul à la main : $2\\,000 \\times 0{,}03 \\times 2$. S'il venait du programme lui-même, le test ne prouverait rien.",
+      "statement": "- `__init__` prépare l'objet à sa création. `self` désigne l'objet sur lequel la méthode est appelée.\n- Un attribut écrit dans la classe, hors de `__init__`, est **partagé** par tous les objets. Une liste placée là est un bug classique.\n- `@dataclass` écrit `__init__` et l'égalité `==` à ta place, pour une classe qui sert surtout à ranger des données.\n- `raise ValueError(...)` refuse une entrée absurde tout de suite, plutôt que de produire un résultat faux plus loin.\n\nUn **test unitaire** vérifie une petite partie du code : un cas calculé à la main, un cas limite, une entrée interdite, et une **propriété** qui doit toujours tenir (la somme des poids vaut 1). L'outil `pytest` lance toutes les fonctions `test_…` des fichiers `test_….py` :\n\n```python\nimport pytest\n\ndef test_capital_negatif():\n    with pytest.raises(ValueError):\n        Pret(-1, 0.03)\n```",
+      "assumptions": [
+        "Les nombres à virgule se comparent avec une tolérance : abs(a - b) < 1e-9, ou pytest.approx. Adapte la tolérance à l'ordre de grandeur : 1e-9 est trop strict pour des milliards.",
+        "Un test est utile s'il échoue quand le code est faux : casse le code exprès une fois pour le voir échouer."
+      ],
+      "limits": "Des tests qui passent ne prouvent pas l'absence d'erreur : ils couvrent les cas auxquels tu as pensé. `assert` convient aux tests, pas au contrôle des entrées en production, car Python ignore les `assert` quand on le lance avec l'option `-O`.\n\nUne classe n'est pas toujours utile : si tu n'as qu'un calcul sans données à conserver, une fonction suffit.",
+      "check": {
+        "q": "Tu écris une fonction qui calcule un prix d'option. Quel test apporte le plus d'information ?",
+        "o": [
+          "Comparer à une valeur obtenue par une autre méthode, à une tolérance près",
+          "Vérifier que la fonction renvoie un `float`",
+          "Vérifier que deux appels identiques donnent le même prix",
+          "Copier le résultat actuel de la fonction dans le test"
+        ],
+        "a": 0,
+        "e": "Une référence **indépendante** (calcul à la main, formule fermée, parité call-put) est la seule qui puisse contredire le code.",
+        "oe": [
+          "",
+          "Un prix faux est aussi un float : ce test laisse passer presque toutes les erreurs.",
+          "Une formule fausse redonne le même prix faux.",
+          "Ce test fige le comportement présent, erreur comprise. Il ne détecte que les changements futurs."
+        ]
+      }
+    },
+    {
+      "id": "s5-r-donnees",
+      "title": "R : vecteurs, tableaux de données, valeurs manquantes",
+      "intuition": "R a été conçu par des statisticiens. Toute donnée simple y est un vecteur, même un nombre seul, et le tableau de données (*data frame*) fait partie du langage. Une valeur manquante a son propre symbole, `NA` : R préfère répondre « je ne sais pas » plutôt que d'inventer.",
+      "example": "Exemple fictif : quatre fonds, performance en % et encours en M€.\n\n```r\nd <- data.frame(\n  fonds   = c(\"A\", \"B\", \"C\", \"D\"),\n  style   = c(\"actions\", \"taux\", \"actions\", \"taux\"),\n  perf    = c(8, 2, 5, 3),\n  encours = c(10, 40, 30, 20)\n)\nd[d$perf > 4, c(\"fonds\", \"perf\")]              # lignes A et C\naggregate(perf ~ style, data = d, FUN = mean)  # actions 6.5, taux 2.5\nsapply(split(d, d$style),\n       function(g) weighted.mean(g$perf, g$encours))   # 5.75 et 2.33\n```\n\nLa moyenne pondérée des fonds actions vaut $(8 \\times 10 + 5 \\times 30)/40 = 5{,}75$ : le gros fonds a moins bien réussi.",
+      "statement": "- `<-` affecte une valeur ; `c(...)` crée un vecteur.\n- **Le premier élément porte le numéro 1**, et `x[2:3]` contient les éléments 2 **et** 3. `x[-1]` enlève le premier, alors qu'en Python il donne le dernier.\n- Les opérations sont vectorisées. Si les longueurs diffèrent, R **recycle** le vecteur court : `c(1, 2, 3, 4) + c(10, 20)` donne `11 22 13 24`, sans avertissement.\n- Un vecteur n'a qu'un type : `c(1, \"a\", TRUE)` devient du texte.\n- `d$perf` ou `d[[\"perf\"]]` extrait une colonne ; `d[lignes, colonnes]` filtre ; `merge(a, b)` joint deux tables sur leurs colonnes communes et ne garde que les clés présentes des deux côtés.\n- Un **facteur** (`factor`) est une variable à catégories, stockée comme des numéros accompagnés d'étiquettes.\n\n**Valeurs manquantes** : tout calcul avec `NA` donne en général `NA`. Teste avec `is.na(x)`, jamais avec `x == NA`, qui répond toujours `NA`. Pour les ignorer : `mean(x, na.rm = TRUE)`.",
+      "assumptions": [
+        "Fonctions de base de R, sans paquet. Les paquets dplyr et data.table proposent une autre écriture pour les mêmes opérations.",
+        "Ignorer les NA suppose qu'ils ne manquent pas pour une raison liée au résultat. Des fonds fermés après de mauvaises performances créent un biais de survie."
+      ],
+      "limits": "Le recyclage muet cache des erreurs : R avertit seulement quand la grande longueur n'est pas un multiple de la petite. Contrôle les longueurs avec `stopifnot(length(x) == length(y))`.\n\nFiltrer avec une condition qui contient des `NA` ajoute des lignes remplies de `NA`. Utilise `subset`, ou `which(condition)`.\n\nConvertir un facteur en nombre avec `as.numeric(f)` renvoie les numéros internes. Passe par le texte : `as.numeric(as.character(f))`.",
+      "check": {
+        "q": "En R, `x <- c(4, NA, 10)`. Que renvoie `mean(x[x > 5], na.rm = TRUE)` ?",
+        "o": [
+          "`10`",
+          "`NA`",
+          "`7`",
+          "`5`"
+        ],
+        "a": 0,
+        "e": "`x > 5` vaut `FALSE NA TRUE`, donc `x[x > 5]` vaut `NA 10`. `na.rm = TRUE` retire le `NA` et il reste 10.",
+        "oe": [
+          "",
+          "Le filtre garde bien un NA, mais na.rm = TRUE l'enlève avant la moyenne.",
+          "7 est la moyenne de 4 et 10 : le filtre x > 5 écarte 4.",
+          "On ne compte pas le NA comme un zéro : il est retiré du calcul et du nombre d'éléments."
+        ]
+      }
+    },
+    {
+      "id": "s6-r-regression",
+      "title": "R : un graphique, puis une régression",
+      "intuition": "Regarde les données avant de les modéliser. Un nuage de points montre en une seconde ce qu'une régression résume en quatre nombres, et il montre aussi ce qu'elle cache : un point aberrant, une courbe, deux groupes mélangés.",
+      "example": "Exemple fictif : cinq mois, marché `x` et fonds `y`, en %.\n\n```r\nx <- c(-2, -1, 0, 1, 2)\ny <- c(-2.6, -0.8, 0.4, 1.2, 3.3)\nplot(x, y, pch = 19)\nmodele <- lm(y ~ x)\nabline(modele)\nsummary(modele)\n```\n\nLa pente vaut $13{,}8 / 10 = 1{,}38$ et la constante $0{,}30$, la moyenne de $y$. `summary` affiche aussi l'erreur-type de la pente ($0{,}115$), sa statistique $t$ ($12{,}0$) et le $R^2$ ($0{,}98$). `confint(modele)` donne l'intervalle à 95 % de la pente : $[1{,}01\\,;\\,1{,}75]$.",
+      "statement": "`lm(y ~ x, data = d)` estime par moindres carrés $$y_i = \\beta_0 + \\beta_1 x_i + u_i, \\qquad \\hat\\beta_1 = \\frac{\\sum_i (x_i - \\bar x)(y_i - \\bar y)}{\\sum_i (x_i - \\bar x)^2}.$$\n\nLa **formule** se lit « y expliqué par x ». La constante est incluse d'office.\n\n- `y ~ x1 + x2` : deux variables explicatives.\n- `y ~ x + factor(annee)` : une indicatrice par année, sauf la première qui sert de référence.\n- `y ~ x - 1` : sans constante.\n- `y ~ I(x^2)` : le carré de x. Sans `I()`, le signe `^` a un autre sens dans une formule.\n\nFonctions à connaître : `summary` (tableau complet), `coef`, `confint`, `residuals`, `nobs` (observations utilisées) et `predict(modele, newdata = …)`, dont le tableau doit avoir les mêmes noms de colonnes.\n\nGraphiques de base : `plot` (nuage ou courbe), `hist` (distribution), `boxplot` (comparaison de groupes). Toujours un titre d'axe avec l'unité. Le paquet ggplot2 est très utilisé pour des figures plus travaillées.",
+      "assumptions": [
+        "Les erreurs-types affichées par summary supposent des erreurs de même variance et non corrélées. Le module M3 explique quoi faire sinon.",
+        "Avec 5 observations, l'intervalle s'appuie sur une loi de Student à 3 degrés de liberté et suppose des erreurs normales."
+      ],
+      "limits": "`lm` retire en silence les lignes qui ont un `NA` dans une variable du modèle. Vérifie toujours `nobs(modele)`.\n\nUn $R^2$ élevé ne prouve ni la causalité ni que le modèle est bien spécifié. L'interprétation des coefficients, l'hétéroscédasticité et l'endogénéité sont traitées dans M3.",
+      "check": {
+        "q": "Ton tableau `d` a 120 lignes et `nobs(lm(perf ~ marche, data = d))` renvoie 97. Quelle est l'explication la plus probable ?",
+        "o": [
+          "23 lignes ont une valeur manquante dans `perf` ou `marche`",
+          "23 lignes sont en double et R les a fusionnées",
+          "R a écarté 23 valeurs aberrantes",
+          "La régression a perdu 23 degrés de liberté"
+        ],
+        "a": 0,
+        "e": "Par défaut, `lm` supprime les lignes incomplètes sans avertir. Il faut chercher **pourquoi** elles manquent avant d'interpréter le résultat.",
+        "oe": [
+          "",
+          "lm ne cherche pas les doublons : il les compte plusieurs fois.",
+          "lm n'écarte aucun point extrême : c'est à toi de regarder le graphique.",
+          "Les degrés de liberté perdus valent le nombre de coefficients, ici 2. nobs compte des observations."
+        ]
+      }
+    },
+    {
+      "id": "s7-c-types",
+      "title": "C : des types, des tailles et des arrondis",
+      "intuition": "En Python, un entier grandit tant qu'il faut. En C, tu choisis la taille de la boîte à l'avance : si le nombre ne tient pas dans la boîte, le résultat est faux, sans aucun message. Ce sont les mêmes boîtes que NumPy et C++ utilisent : comprendre C, c'est comprendre leurs erreurs.",
+      "example": "Exemple fictif. Tu détiens $3\\,000\\,000$ de titres à $1\\,000$ centimes chacun. La valeur est de $3\\,000\\,000\\,000$ centimes, mais un `int` de 32 bits s'arrête à $2\\,147\\,483\\,647$.\n\n```c\nint titres = 3000000, prix = 1000;\nlong long faux  = titres * prix;              /* déborde avant l'affectation */\nlong long juste = (long long)titres * prix;   /* 3000000000 */\n```\n\nMettre le résultat dans une grande boîte ne suffit pas : le produit est calculé en `int`, le type des deux facteurs. Il faut convertir **avant** de multiplier.",
+      "statement": "C est **compilé** : un compilateur traduit tout le fichier en instructions machine avant l'exécution. Chaque variable a un type fixe, déclaré.\n\n- Un entier signé de $b$ bits va de $-2^{b-1}$ à $2^{b-1} - 1$. Un entier **non signé** (`unsigned`) va de $0$ à $2^b - 1$.\n- Dépasser la borne d'un entier signé est un **comportement indéfini** (*undefined behavior*) : le langage ne garantit plus rien. Un `unsigned int`, lui, repart de zéro comme un compteur kilométrique : il calcule modulo $2^b$. Les types plus petits (`char`, `short`) sont d'abord convertis en `int` dans un calcul.\n- `7 / 2` vaut `3` : la division de deux entiers **tronque vers zéro**, donc `-7 / 2` vaut `-3` (Python donne `-7 // 2 = -4`). Écris `7 / 2.0` pour obtenir 3,5.\n- `float` (4 octets) garde environ 7 chiffres significatifs, `double` (8 octets) environ 16. L'écart entre 1 et le nombre suivant est $\\varepsilon = 2^{-23}$ en `float` et $2^{-52}$ en `double`.\n\nLa taille des types dépend de la machine :\n\n- `int` : 4 octets sur tous les ordinateurs courants.\n- `long` : 8 octets sous Linux et macOS 64 bits, 4 sous Windows, 4 aussi dans l'exercice de cette page.\n- Pour une taille garantie, utilise `int32_t` ou `int64_t` (fichier `stdint.h`).",
+      "assumptions": [
+        "Nombres à virgule au format IEEE 754, celui des ordinateurs courants.",
+        "int sur 32 bits. La norme du langage ne garantit que 16 bits au minimum."
+      ],
+      "limits": "Une erreur d'arrondi est minuscule, mais elle s'accumule et grandit quand on soustrait deux nombres presque égaux. Le labo « Additionner un petit nombre des millions de fois » montre qu'additionner dix millions de fois 0,1 en `float` se trompe de 9 %.\n\nN'utilise pas `float` pour cumuler des montants. `double` suffit presque toujours ; un tableau de `float` garde un intérêt pour économiser la mémoire.",
+      "check": {
+        "q": "En C, `int gagnants = 3, total = 4;` puis `double taux = gagnants / total;`. Que vaut `taux` ?",
+        "o": [
+          "0",
+          "0,75",
+          "1",
+          "Une valeur indéterminée"
+        ],
+        "a": 0,
+        "e": "La division porte sur deux `int` : $3/4$ est tronqué à 0, puis 0 est converti en `double`. Le type du résultat ne change pas la division déjà faite.",
+        "oe": [
+          "",
+          "Il faudrait que l'un des deux nombres soit un double avant la division : (double)gagnants / total.",
+          "La division entière tronque, elle n'arrondit pas au plus proche.",
+          "Le calcul est parfaitement défini : une division entière, puis une conversion en double."
+        ]
+      }
+    },
+    {
+      "id": "s8-c-memoire",
+      "title": "C : pointeurs, pile et tas",
+      "intuition": "La mémoire est une longue rue de cases numérotées. Un **pointeur** (*pointer*) est un papier sur lequel est écrit un numéro de case. Copier le papier ne copie pas la maison. Et rien n'empêche de garder le papier après la démolition de la maison.",
+      "example": "Exemple fictif : quatre prix rangés côte à côte.\n\n```c\ndouble prix[4] = {10, 11, 12, 13};\ndouble *p = prix + 2;        /* adresse du troisième prix */\n\nprintf(\"%.0f\\n\", *p);       /* 12 : la valeur à cette adresse */\nprintf(\"%.0f\\n\", p[-1]);    /* 11 : la case précédente */\n*p = 20;                     /* prix[2] vaut maintenant 20 */\n```\n\nSi `prix` commence à l'adresse $1000$, `p` contient $1000 + 2 \\times 8 = 1016$ : le compilateur avance de deux **éléments**, pas de deux octets.",
+      "statement": "- `&x` donne l'adresse de `x`. `*p` désigne ce qui se trouve à l'adresse `p`. `NULL` signifie « ne pointe vers rien ».\n- C passe tout **par valeur**. Pour qu'une fonction modifie ta variable, donne-lui son adresse : `bornes(x, n, &min, &max)`.\n- Un tableau passé à une fonction devient un pointeur vers son premier élément. Sa longueur est perdue : passe-la en paramètre.\n\n**La pile** (*stack*) reçoit les variables locales. Elle est petite et se vide seule à la fin de la fonction. **Le tas** (*heap*) reçoit ce que tu réserves toi-même :\n\n```c\ndouble *r = malloc(n * sizeof *r);\nif (r == NULL) return 1;       /* la réservation peut échouer */\n/* ... utiliser r[0] à r[n - 1] ... */\nfree(r);\n```\n\nQuatre fautes classiques :\n\n- **fuite de mémoire** (*memory leak*) : oublier `free` ;\n- **pointeur pendant** (*dangling pointer*) : utiliser le bloc après `free`, ou l'adresse d'une variable locale après la fin de sa fonction ;\n- **double libération** : appeler `free` deux fois sur le même bloc ;\n- **débordement** (*buffer overflow*) : lire ou écrire hors du bloc, par exemple `r[n]`.",
+      "assumptions": [
+        "Chaque malloc réussi est suivi d'un seul free, une fois le bloc devenu inutile.",
+        "malloc ne met pas la mémoire à zéro : son contenu est indéterminé. calloc la met à zéro."
+      ],
+      "limits": "Sauf la fuite, ces fautes sont des comportements indéfinis : le programme peut sembler marcher sur ta machine et planter ailleurs. Sous Linux ou macOS, compile avec `-g -Wall -Wextra -fsanitize=address,undefined` (GCC ou Clang) : à l'exécution, l'outil signale la plupart de ces fautes et leur ligne.\n\nEn finance, on écrit rarement du C pur. Mais NumPy, le cœur de Python et beaucoup de bibliothèques en sont faits, et ces notions servent directement en C++.",
+      "check": {
+        "q": "Une fonction contient `double r[3] = {1, 2, 3}; return r;`. Quel est le problème ?",
+        "o": [
+          "Le tableau disparaît à la fin de la fonction : l'adresse renvoyée n'est plus valable",
+          "Il manque un `free(r)` avant le `return`",
+          "La fonction renvoie une copie du tableau, ce qui est lent",
+          "Aucun : le tableau survit tant qu'un pointeur le désigne"
+        ],
+        "a": 0,
+        "e": "`r` vit sur la pile et sa mémoire est rendue au `return`. Réserve le tableau avec `malloc`, ou demande à l'appelant de fournir l'emplacement.",
+        "oe": [
+          "",
+          "free ne s'applique qu'à un bloc obtenu par malloc. Ce tableau est sur la pile.",
+          "C ne copie pas un tableau renvoyé : il ne transmet que l'adresse de son premier élément.",
+          "Ce serait vrai en Python, qui compte les références. C ne suit pas les pointeurs."
+        ]
+      }
+    },
+    {
+      "id": "s9-cpp-classes-stl",
+      "title": "C++ : des classes qui rangent derrière elles",
+      "intuition": "C++ garde la vitesse de C et confie le ménage à des objets. Un `std::vector` réserve sa mémoire à sa création et la rend quand il disparaît, comme une porte qui se referme toute seule. Tu n'écris plus ni `malloc` ni `free`.",
+      "example": "Exemple fictif : trois gains, en €.\n\n```cpp\n#include <iostream>\n#include <numeric>\n#include <vector>\n\nint main() {\n    std::vector<double> gains{1.5, 2.5, 3.5};\n    std::vector<double> copie = gains;     // une vraie copie\n    copie[0] = 100.0;                      // gains[0] vaut toujours 1.5\n\n    std::cout << std::accumulate(gains.begin(), gains.end(), 0.0) << \"\\n\";  // 7.5\n    std::cout << std::accumulate(gains.begin(), gains.end(), 0)   << \"\\n\";  // 6\n}\n```\n\nLa seconde somme part de l'entier `0` : le total est tronqué à chaque pas, $1$, puis $3$, puis $6$. Le type de la valeur de départ fixe celui du total.",
+      "statement": "Une **classe** (`class`) a des données privées et des méthodes publiques. Le **constructeur** prépare l'objet, le **destructeur** le défait quand il sort de son bloc `{ }`. Lier une ressource à la vie d'un objet s'appelle **RAII** (*resource acquisition is initialization*).\n\n**Passer un paramètre** :\n\n- `f(T x)` : une copie.\n- `f(const T& x)` : une **référence** en lecture seule, sans copie. C'est le choix habituel pour un gros objet.\n- `f(T& x)` : la fonction peut modifier l'original.\n\n**Copie ou partage** : `b = a` copie le contenu d'un `std::vector`, alors qu'en Python les deux noms désigneraient la même liste.\n\n**La bibliothèque standard** (STL) fournit des conteneurs et des algorithmes :\n\n- `std::vector` : tableau qui grandit, le choix par défaut ;\n- `std::map` : dictionnaire trié par clé ; `std::unordered_map` : dictionnaire sans ordre, souvent plus rapide ;\n- `std::sort`, `std::accumulate`, `std::max_element` : ils travaillent sur un intervalle `[begin, end)`, fin exclue.\n\nSi un pointeur est nécessaire, `std::unique_ptr` libère l'objet tout seul.",
+      "assumptions": [
+        "C++ moderne (C++11 et suivants). Les exercices de cette page sont compilés en C++20.",
+        "const signale ce qui ne change pas : le compilateur refuse alors toute modification par ce nom."
+      ],
+      "limits": "`v[i]` ne vérifie pas l'indice : hors limites, le comportement est indéfini. `v.at(i)` vérifie et lève une exception.\n\nAgrandir un `std::vector` peut déplacer son contenu : les références et les itérateurs pris avant un `push_back` peuvent devenir invalides. Appelle `v.reserve(n)` si tu connais la taille finale.",
+      "check": {
+        "q": "Quelle signature convient le mieux à une fonction qui calcule la moyenne d'un million de prix sans les modifier ?",
+        "o": [
+          "`double moyenne(const std::vector<double>& prix)`",
+          "`double moyenne(std::vector<double> prix)`",
+          "`double moyenne(std::vector<double>& prix)`",
+          "`double moyenne(const double prix)`"
+        ],
+        "a": 0,
+        "e": "`const` et `&` ensemble : pas de copie, et la promesse, contrôlée par le compilateur, de ne rien modifier.",
+        "oe": [
+          "",
+          "Le résultat serait juste, mais chaque appel copie un million de nombres.",
+          "Pas de copie, mais la fonction annonce qu'elle peut modifier les prix, et elle refuse un vecteur constant.",
+          "Cette fonction ne reçoit qu'un seul nombre."
+        ]
+      }
+    },
+    {
+      "id": "s10-cpp-monte-carlo",
+      "title": "C++ : templates et prix d'un call par Monte-Carlo",
+      "intuition": "Un **template** est un moule : tu écris la fonction une fois, et le compilateur fabrique une version pour chaque type utilisé. Un moteur de Monte-Carlo en profite : la simulation est la même pour tous les produits dont le gain ne dépend que du cours final ; seul ce gain (*payoff*) change.",
+      "example": "Exemple fictif : action à $50$, prix d'exercice $52$, six mois, taux $3\\,\\%$, volatilité $25\\,\\%$. L'exercice C++ de ce module donne, avec $400\\,000$ tirages :\n\n- Monte-Carlo : $2{,}987$, erreur-type $0{,}008$ ;\n- formule de Black-Scholes : $2{,}985$.\n\nL'écart vaut $0{,}3$ erreur-type : la simulation est compatible avec la formule. Pour diviser l'erreur par 10, il faudrait 100 fois plus de tirages, soit 40 millions.",
+      "statement": "```cpp\ntemplate <typename Produit>\nResultat monte_carlo(const Produit& produit, const Marche& m, int n, unsigned graine);\n```\n\n`Produit` peut être tout type qui offre `echeance()` et `payoff(s)`. Si une méthode manque, le programme ne compile pas : l'erreur est vue avant l'exécution.\n\nSous la probabilité risque-neutre du modèle de Black-Scholes (module M7), le prix final se simule en une fois : $$S_T = S_0 \\exp\\!\\left(\\left(r_f - \\tfrac{\\sigma^2}{2}\\right)T + \\sigma\\sqrt{T}\\,Z\\right), \\qquad Z \\sim \\mathcal N(0, 1).$$\n\nAvec $n$ tirages, le prix estimé est la moyenne des gains actualisés $X_i = e^{-r_f T}\\,\\text{payoff}(S_T^{(i)})$ : $$\\hat C = \\frac{1}{n}\\sum_{i=1}^n X_i, \\qquad SE = \\frac{s_X}{\\sqrt n},$$ où $s_X$ est l'écart-type des $X_i$. L'intervalle à 95 % est $\\hat C \\pm 1{,}96\\,SE$, pour $n$ grand.\n\n`std::mt19937_64` produit la suite aléatoire et `std::normal_distribution` la transforme en tirages normaux. On passe toujours la **graine** en paramètre, pour pouvoir refaire le calcul à l'identique.",
+      "assumptions": [
+        "Tirages indépendants et gain de variance finie : c'est le cas d'un call dans ce modèle.",
+        "Pas de dividende, taux et volatilité constants. Le prix simulé hérite de toutes les hypothèses du modèle.",
+        "L'erreur-type mesure le bruit de la simulation, pas l'erreur du modèle."
+      ],
+      "proof": "Les $X_i$ sont indépendants et de même loi, donc $\\operatorname{Var}(\\hat C) = \\frac{1}{n^2}\\sum_i \\operatorname{Var}(X_i) = \\frac{\\operatorname{Var}(X)}{n}$. L'erreur-type en est la racine, $\\sigma_X/\\sqrt n$, où $s_X$ remplace $\\sigma_X$ inconnu. Le théorème central limite donne la loi normale pour $n$ grand, d'où le facteur $1{,}96$.",
+      "limits": "Le moteur `mt19937_64` donne la même suite partout, mais la norme ne fixe pas la méthode de `std::normal_distribution` : avec une autre bibliothèque standard, les tirages, donc le prix simulé, peuvent changer, dans la limite du bruit de la simulation.\n\nUne boucle C++ simple peut battre Python de très loin, mais NumPy, déjà compilé, réduit beaucoup l'écart. Mesure avant de réécrire. La réduction de variance (module M8) fait souvent gagner plus que le changement de langage.",
+      "check": {
+        "q": "Ton prix Monte-Carlo vaut $4{,}12$ avec une erreur-type de $0{,}02$ ; la formule fermée donne $4{,}30$. Que conclus-tu ?",
+        "o": [
+          "L'écart vaut 9 erreurs-types : il y a une erreur dans l'un des deux calculs ou dans les paramètres",
+          "L'écart est normal, une simulation est toujours approchée",
+          "Il faut augmenter le nombre de tirages",
+          "La formule fermée est fausse, car la simulation ne fait pas d'hypothèse"
+        ],
+        "a": 0,
+        "e": "$|4{,}12 - 4{,}30| / 0{,}02 = 9$. Un tel écart n'arrive pas par hasard. Cherche une erreur classique : actualisation oubliée, terme $-\\sigma^2/2$ absent, volatilité annuelle et durée en mois.",
+        "oe": [
+          "",
+          "Le bruit attendu est de l'ordre de 0,02. Un écart de 0,18 est neuf fois plus grand.",
+          "Plus de tirages réduirait le bruit autour de 4,12, pas l'écart avec 4,30 : l'erreur est systématique.",
+          "Les deux calculs reposent sur le même modèle et doivent coïncider."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-memory-layout",
+      "type": "memory-layout",
+      "title": "Suivre un pointeur, instruction par instruction",
+      "description": "Un programme C réserve trois nombres sur le tas, les remplit, déplace un pointeur, écrit, puis rend la mémoire. Avance pas à pas, change le type des éléments et le décalage du pointeur, et regarde les adresses.",
+      "dataNote": "Adresses et valeurs fictives. Le dessin est un modèle simplifié : un vrai programme choisit d'autres adresses.",
+      "takeaway": "Avancer un pointeur de k, c'est avancer de k éléments, donc de k fois leur taille en octets. On ne lit ni n'écrit au-delà du bloc, ou après free, même si le programme semble marcher."
+    },
+    {
+      "id": "lab-float-sum",
+      "type": "float-sum",
+      "title": "Additionner un petit nombre des millions de fois",
+      "description": "On ajoute le même nombre jusqu'à dix millions de fois, en float (4 octets), en double (8 octets), puis en float avec la correction de Kahan, qui garde en mémoire l'arrondi perdu à chaque pas.",
+      "dataNote": "Calcul exact des arrondis IEEE 754 dans ton navigateur, sur une situation fictive : aucune donnée de marché.",
+      "takeaway": "Dix millions de fois 0,1 en float donnent 1 087 937 au lieu de 1 000 000 : 9 % d'erreur. Le double se trompe de moins de 0,001. Avec 0,25, exact en binaire, il n'y a ici aucune erreur."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-portefeuille-objets",
+      "language": "python",
+      "title": "Python : un portefeuille en objets, avec ses contrôles",
+      "context": "Complète une petite classe `Portefeuille`. Une position refuse un prix nul ou négatif. Le portefeuille calcule sa valeur totale et le poids de chaque titre, même acheté en deux fois. Attention à la liste des positions : deux portefeuilles ne doivent pas la partager.",
+      "dataNote": "Titres, quantités et prix fictifs.",
+      "packages": [],
+      "starter": "from dataclasses import dataclass\n\n@dataclass\nclass Position:\n    titre: str\n    quantite: int\n    prix: float\n\n    def __post_init__(self):               # appelé juste après la création\n        if ___:\n            raise ValueError(f\"prix invalide pour {self.titre}\")\n\n    def valeur(self):\n        return ___\n\nclass Portefeuille:\n    def __init__(self, positions=None):\n        # une liste neuve par portefeuille, jamais une liste partagée\n        self.positions = ___ if positions is None else list(positions)\n\n    def ajouter(self, position):\n        self.positions.append(position)\n\n    def total(self):\n        return sum(p.valeur() for p in self.positions)\n\n    def poids(self):\n        total = self.total()\n        resultat = {}\n        for p in self.positions:           # un titre acheté deux fois est cumulé\n            resultat[p.titre] = resultat.get(p.titre, 0) + ___\n        return resultat\n\npf = Portefeuille()\npf.ajouter(Position(\"ALFA\", 40, 25.0))\npf.ajouter(Position(\"BETA\", 10, 150.0))\npf.ajouter(Position(\"GAMA\", 50, 50.0))\nprint(pf.total())\nfor titre, w in pf.poids().items():\n    print(f\"{titre} {w:.1%}\")\n",
+      "solution": "from dataclasses import dataclass\n\n@dataclass\nclass Position:\n    titre: str\n    quantite: int\n    prix: float\n\n    def __post_init__(self):               # appelé juste après la création\n        if self.prix <= 0:\n            raise ValueError(f\"prix invalide pour {self.titre}\")\n\n    def valeur(self):\n        return self.quantite * self.prix\n\nclass Portefeuille:\n    def __init__(self, positions=None):\n        # une liste neuve par portefeuille, jamais une liste partagée\n        self.positions = [] if positions is None else list(positions)\n\n    def ajouter(self, position):\n        self.positions.append(position)\n\n    def total(self):\n        return sum(p.valeur() for p in self.positions)\n\n    def poids(self):\n        total = self.total()\n        resultat = {}\n        for p in self.positions:           # un titre acheté deux fois est cumulé\n            resultat[p.titre] = resultat.get(p.titre, 0) + p.valeur() / total\n        return resultat\n\npf = Portefeuille()\npf.ajouter(Position(\"ALFA\", 40, 25.0))\npf.ajouter(Position(\"BETA\", 10, 150.0))\npf.ajouter(Position(\"GAMA\", 50, 50.0))\nprint(pf.total())\nfor titre, w in pf.poids().items():\n    print(f\"{titre} {w:.1%}\")\n",
+      "tests": "assert Position(\"X\", 3, 2.5).valeur() == 7.5\nassert abs(pf.total() - 5000) < 1e-9\nassert abs(sum(pf.poids().values()) - 1) < 1e-12, \"la somme des poids doit valoir 1\"\nassert abs(pf.poids()[\"BETA\"] - 0.30) < 1e-12\nun, deux = Portefeuille(), Portefeuille()\nun.ajouter(Position(\"X\", 1, 1.0))\nassert deux.positions == [], \"les deux portefeuilles partagent la même liste\"\nfor mauvais in (0, -5):\n    try:\n        Position(\"Y\", 1, mauvais)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"un prix nul ou négatif doit être refusé\")\nassert Portefeuille([Position(\"X\", 1, 10.0), Position(\"X\", 3, 10.0)]).poids() == {\"X\": 1.0}, \"cumule les lignes d'un même titre\"\nbase = [Position(\"X\", 1, 1.0)]\nPortefeuille(base).ajouter(Position(\"Y\", 1, 1.0))\nassert len(base) == 1, \"le portefeuille doit copier la liste reçue\"\n",
+      "hints": [
+        "La valeur d'une position est sa quantité multipliée par son prix. Dans une méthode, on y accède avec `self.`.",
+        "Chaque portefeuille neuf doit recevoir sa propre liste vide.",
+        "Le poids est la valeur de la position divisée par `total`."
+      ],
+      "explain": "Le total vaut $40 \\times 25 + 10 \\times 150 + 50 \\times 50 = 5\\,000$ €. Les poids sont $20\\,\\%$, $30\\,\\%$ et $50\\,\\%$. Les tests vérifient un cas calculé à la main, une propriété (la somme des poids vaut 1) et une entrée interdite.",
+      "expected": "5000.0\nALFA 20.0%\nBETA 30.0%\nGAMA 50.0%"
+    },
+    {
+      "id": "py2-numpy-vectorise",
+      "language": "python",
+      "title": "Python : valeur, pire perte et rendements réduits, sans boucle",
+      "context": "Trois actifs simulés sur 250 jours. Sans écrire une seule boucle, calcule la valeur de 100 € investis dans chaque actif, sa **pire perte** depuis un plus haut (*maximum drawdown*) et ses rendements centrés et réduits.",
+      "dataNote": "Rendements simulés par un générateur pseudo-aléatoire (graine 84).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nrng = np.random.default_rng(84)\nmu = np.array([0.0002, 0.0004, 0.0006])       # rendement moyen par jour\nsigma = np.array([0.006, 0.010, 0.016])       # volatilité par jour\nR = mu + sigma * rng.standard_normal((250, 3))   # 250 jours, 3 actifs\n\n# 1. Valeur de 100 investis dans chaque actif, jour après jour\nvaleur = 100 * np.cumprod(___, axis=0)\n\n# 2. Plus haut atteint jusqu'à chaque date, puis perte depuis ce plus haut\nplus_haut = np.maximum(___, np.maximum.accumulate(valeur, axis=0))\npire_perte = (___).min(axis=0)\n\n# 3. Rendements centrés et réduits, colonne par colonne, sans boucle\nZ = ___\n\nprint(valeur[-1].round(2))\nprint((100 * pire_perte).round(1))\nprint(Z.shape, np.allclose(Z.mean(axis=0), 0))\n",
+      "solution": "import numpy as np\n\nrng = np.random.default_rng(84)\nmu = np.array([0.0002, 0.0004, 0.0006])       # rendement moyen par jour\nsigma = np.array([0.006, 0.010, 0.016])       # volatilité par jour\nR = mu + sigma * rng.standard_normal((250, 3))   # 250 jours, 3 actifs\n\n# 1. Valeur de 100 investis dans chaque actif, jour après jour\nvaleur = 100 * np.cumprod(1 + R, axis=0)\n\n# 2. Plus haut atteint jusqu'à chaque date, puis perte depuis ce plus haut\nplus_haut = np.maximum(100, np.maximum.accumulate(valeur, axis=0))\npire_perte = (valeur / plus_haut - 1).min(axis=0)\n\n# 3. Rendements centrés et réduits, colonne par colonne, sans boucle\nZ = (R - R.mean(axis=0)) / R.std(axis=0, ddof=1)\n\nprint(valeur[-1].round(2))\nprint((100 * pire_perte).round(1))\nprint(Z.shape, np.allclose(Z.mean(axis=0), 0))\n",
+      "tests": "assert valeur.shape == (250, 3)\nassert np.allclose(valeur[0], 100 * (1 + R[0]))\nassert np.allclose(valeur[-1], 100 * np.prod(1 + R, axis=0))\nassert pire_perte.shape == (3,) and (pire_perte <= 0).all()\ndef pire_perte_boucle(rendements):\n    v, haut, pire = 100.0, 100.0, 0.0\n    for r in rendements:\n        v *= 1 + r\n        haut = max(haut, v)\n        pire = min(pire, v / haut - 1)\n    return pire\nassert np.allclose(pire_perte, [pire_perte_boucle(R[:, j]) for j in range(3)]), \"le plus haut part de 100, le capital investi\"\nassert Z.shape == R.shape\nassert np.allclose(Z.mean(axis=0), 0) and np.allclose(Z.std(axis=0, ddof=1), 1)\n",
+      "hints": [
+        "Un rendement $r$ multiplie la valeur par $1 + r$. `np.cumprod` fait le produit cumulé.",
+        "Un investisseur qui perd dès le premier jour est déjà sous son capital de départ : le plus haut ne peut pas être inférieur à 100.",
+        "La perte à une date est la valeur divisée par le plus haut atteint, moins 1. Elle est nulle quand on est au plus haut.",
+        "Moyenne et écart-type se calculent colonne par colonne : `axis=0`. Utilise `ddof=1`."
+      ],
+      "explain": "L'actif 3 a le rendement moyen théorique (`mu`) le plus élevé, mais sa moyenne observée sur ces 250 jours est négative et il finit à $73{,}80$ €. Avec une telle volatilité, un an de données dit peu de chose sur la moyenne. Sa pire perte, $-31{,}4\\,\\%$, se mesure depuis le capital de départ, pas depuis un sommet atteint plus tard. Sans les 100 € dans le plus haut, on trouverait $-28{,}8\\,\\%$. Les tests refont le calcul avec une boucle, une seconde méthode indépendante de la première.",
+      "expected": "[106.91 108.15  73.8 ]\n[-11.7 -17.4 -31.4]\n(250, 3) True"
+    },
+    {
+      "id": "r1-rendements-regression",
+      "language": "r",
+      "title": "R : nettoyer, comparer, régresser, tracer",
+      "context": "Deux fonds simulés sur 60 mois, l'un défensif, l'autre offensif. Deux rendements manquent. Calcule la moyenne par style, estime la sensibilité du fonds offensif au marché, puis trace le nuage et sa droite.",
+      "dataNote": "Rendements simulés (graine 8) avec des sensibilités fixées à 0,6 et 1,3.",
+      "packages": [],
+      "starter": "set.seed(8)\nn <- 60\nmarche <- rnorm(n, mean = 0.6, sd = 4)              # en % par mois\nfonds <- data.frame(\n  mois = rep(1:n, times = 2),\n  style = rep(c(\"defensif\", \"offensif\"), each = n),\n  marche = rep(marche, times = 2)\n)\nbeta <- ifelse(fonds$style == \"defensif\", 0.6, 1.3)\nfonds$rendement <- 0.1 + beta * fonds$marche + rnorm(2 * n, sd = 1.5)\nfonds$rendement[c(5, 70)] <- NA                      # deux mois non publiés\n\n# 1. Rendement moyen par style, en ignorant les valeurs manquantes\nmoyennes <- tapply(fonds$rendement, fonds$style, mean, ___)\nprint(round(moyennes, 2))\n\n# 2. Régression sur le marché, pour les fonds offensifs seulement\noffensif <- subset(fonds, ___)\nmodele <- lm(___, data = offensif)\nprint(round(coef(modele), 2))\nn_utilise <- ___\nprint(n_utilise)\n\n# 3. Nuage de points et droite estimée\nplot(offensif$marche, offensif$rendement, pch = 19, col = \"steelblue\",\n     xlab = \"Marché (% par mois)\", ylab = \"Fonds (% par mois)\")\nabline(modele, col = \"firebrick\", lwd = 2)\n",
+      "solution": "set.seed(8)\nn <- 60\nmarche <- rnorm(n, mean = 0.6, sd = 4)              # en % par mois\nfonds <- data.frame(\n  mois = rep(1:n, times = 2),\n  style = rep(c(\"defensif\", \"offensif\"), each = n),\n  marche = rep(marche, times = 2)\n)\nbeta <- ifelse(fonds$style == \"defensif\", 0.6, 1.3)\nfonds$rendement <- 0.1 + beta * fonds$marche + rnorm(2 * n, sd = 1.5)\nfonds$rendement[c(5, 70)] <- NA                      # deux mois non publiés\n\n# 1. Rendement moyen par style, en ignorant les valeurs manquantes\nmoyennes <- tapply(fonds$rendement, fonds$style, mean, na.rm = TRUE)\nprint(round(moyennes, 2))\n\n# 2. Régression sur le marché, pour les fonds offensifs seulement\noffensif <- subset(fonds, style == \"offensif\")\nmodele <- lm(rendement ~ marche, data = offensif)\nprint(round(coef(modele), 2))\nn_utilise <- nobs(modele)\nprint(n_utilise)\n\n# 3. Nuage de points et droite estimée\nplot(offensif$marche, offensif$rendement, pch = 19, col = \"steelblue\",\n     xlab = \"Marché (% par mois)\", ylab = \"Fonds (% par mois)\")\nabline(modele, col = \"firebrick\", lwd = 2)\n",
+      "tests": "stopifnot(!anyNA(moyennes), length(moyennes) == 2)\nstopifnot(all.equal(moyennes[[\"defensif\"]], mean(fonds$rendement[fonds$style == \"defensif\"], na.rm = TRUE)))\nstopifnot(names(coef(modele)) == c(\"(Intercept)\", \"marche\"))\nok <- fonds$style == \"offensif\" & !is.na(fonds$rendement)\npente <- cov(fonds$marche[ok], fonds$rendement[ok]) / var(fonds$marche[ok])\nstopifnot(isTRUE(all.equal(coef(modele)[[\"marche\"]], pente)))\nstopifnot(n_utilise == 59)\n",
+      "hints": [
+        "`mean` renvoie `NA` dès qu'une valeur manque, sauf si tu lui demandes de les retirer.",
+        "`subset` attend une condition : le style doit être égal à `\"offensif\"`, avec `==`.",
+        "La formule se lit « rendement expliqué par marché », avec un tilde `~`.",
+        "Une fonction donne le nombre d'observations vraiment utilisées par la régression."
+      ],
+      "explain": "La pente estimée est $1{,}35$, proche de la vraie valeur $1{,}3$ choisie pour la simulation. `nobs` renvoie 59 et non 60 : `lm` a retiré le mois manquant sans avertissement (`summary` le mentionne). Les tests recalculent la pente comme une covariance divisée par une variance.",
+      "expected": "defensif offensif \n    0.09     0.77 \n(Intercept)      marche \n       0.12        1.35 \n[1] 59"
+    },
+    {
+      "id": "c1-rendements-pointeurs",
+      "language": "c",
+      "title": "C : réserver, remplir, rendre la mémoire",
+      "context": "Écris en C une fonction qui renvoie un tableau de rendements réservé sur le tas, puis une fonction qui écrit deux résultats grâce à des pointeurs.",
+      "dataNote": "Suite de cinq prix fictifs.",
+      "packages": [],
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Renvoie un tableau neuf de n - 1 rendements, ou NULL.\n   L'appelant doit le libérer avec free. */\ndouble *rendements(const double *prix, size_t n) {\n    if (n < 2) return NULL;\n    double *r = malloc(___);\n    if (r == NULL) return NULL;\n    for (size_t i = 0; i + 1 < n; i++)\n        r[i] = ___;\n    return r;\n}\n\n/* Écrit le minimum et le maximum aux adresses reçues. */\nvoid bornes(const double *x, size_t n, double *min, double *max) {\n    *min = *max = x[0];\n    for (size_t i = 1; i < n; i++) {\n        if (x[i] < *min) ___;\n        if (x[i] > *max) *max = x[i];\n    }\n}\n\nint main(void) {\n    double prix[] = {80.0, 84.0, 79.8, 81.396, 89.5356};\n    size_t n = sizeof prix / sizeof prix[0];\n    double *r = rendements(prix, n);\n    if (r == NULL) return 1;\n    double pire, meilleur;\n    bornes(r, n - 1, ___);\n    for (size_t i = 0; i < n - 1; i++) printf(\"%.2f %%\\n\", 100 * r[i]);\n    printf(\"pire %.2f %%, meilleur %.2f %%\\n\", 100 * pire, 100 * meilleur);\n    ___;\n    return 0;\n}\n",
+      "solution": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Renvoie un tableau neuf de n - 1 rendements, ou NULL.\n   L'appelant doit le libérer avec free. */\ndouble *rendements(const double *prix, size_t n) {\n    if (n < 2) return NULL;\n    double *r = malloc((n - 1) * sizeof *r);\n    if (r == NULL) return NULL;\n    for (size_t i = 0; i + 1 < n; i++)\n        r[i] = prix[i + 1] / prix[i] - 1.0;\n    return r;\n}\n\n/* Écrit le minimum et le maximum aux adresses reçues. */\nvoid bornes(const double *x, size_t n, double *min, double *max) {\n    *min = *max = x[0];\n    for (size_t i = 1; i < n; i++) {\n        if (x[i] < *min) *min = x[i];\n        if (x[i] > *max) *max = x[i];\n    }\n}\n\nint main(void) {\n    double prix[] = {80.0, 84.0, 79.8, 81.396, 89.5356};\n    size_t n = sizeof prix / sizeof prix[0];\n    double *r = rendements(prix, n);\n    if (r == NULL) return 1;\n    double pire, meilleur;\n    bornes(r, n - 1, &pire, &meilleur);\n    for (size_t i = 0; i < n - 1; i++) printf(\"%.2f %%\\n\", 100 * r[i]);\n    printf(\"pire %.2f %%, meilleur %.2f %%\\n\", 100 * pire, 100 * meilleur);\n    free(r);\n    return 0;\n}\n",
+      "tests": "#include <assert.h>\n#include <math.h>\nint main(void) {\n    double p[] = {50.0, 55.0, 44.0, 66.0};\n    double *r = rendements(p, 4);\n    assert(r != NULL);\n    assert(fabs(r[0] - 0.10) < 1e-12 && \"premier rendement faux\");\n    assert(fabs(r[1] + 0.20) < 1e-12 && \"deuxieme rendement faux\");\n    assert(fabs(r[2] - 0.50) < 1e-12 && \"dernier rendement faux\");\n    double a, b;\n    bornes(r, 3, &a, &b);\n    assert(fabs(a + 0.20) < 1e-12 && \"minimum faux\");\n    assert(fabs(b - 0.50) < 1e-12 && \"maximum faux\");\n    double hauts[] = {3.0, 1.0, 2.0}, bas[] = {-3.0, -1.0, -2.0};\n    bornes(hauts, 3, &a, &b);\n    assert(a == 1.0 && b == 3.0 && \"bornes fausses quand tout est positif\");\n    bornes(bas, 3, &a, &b);\n    assert(a == -3.0 && b == -1.0 && \"bornes fausses quand tout est negatif\");\n    free(r);\n    assert(rendements(p, 1) == NULL && \"un seul prix ne donne aucun rendement\");\n    return 0;\n}\n",
+      "hints": [
+        "Il faut la place de $n - 1$ nombres. `sizeof *r` donne la taille d'un seul.",
+        "Pour écrire à l'adresse contenue dans `min`, utilise `*min = …`.",
+        "`bornes` attend des adresses : `&pire` est l'adresse de `pire`.",
+        "Tout bloc obtenu par `malloc` se rend avec `free`."
+      ],
+      "explain": "Cinq prix donnent quatre rendements : $5\\,\\%$, $-5\\,\\%$, $2\\,\\%$ et $10\\,\\%$. Les tests ne voient ni l'oubli de `free`, ni un bloc trop petit : ces fautes de mémoire laissent souvent le résultat intact. Sur ton ordinateur, compile avec `-fsanitize=address` : l'outil signale les débordements et, sous Linux, les fuites.",
+      "expected": "5.00 %\n-5.00 %\n2.00 %\n10.00 %\npire -5.00 %, meilleur 10.00 %"
+    },
+    {
+      "id": "cpp1-monte-carlo-call",
+      "language": "cpp",
+      "title": "C++ : pricer un call par Monte-Carlo",
+      "context": "Complète un petit moteur de Monte-Carlo générique, écrit avec un template, et compare le prix d'un call européen à la formule de Black-Scholes.",
+      "dataNote": "Paramètres de marché fictifs, tirages simulés (graine 2024).",
+      "packages": [],
+      "starter": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <random>\n\nstruct Marche { double spot, taux, vol; };\n\nclass Call {\npublic:\n    Call(double strike, double echeance) : strike_(strike), echeance_(echeance) {}\n    double echeance() const { return echeance_; }\n    double payoff(double s) const { return ___; }\nprivate:\n    double strike_, echeance_;\n};\n\nstruct Resultat { double prix, erreur_type; };\n\n// Pour tout produit qui offre echeance() et payoff(s), où s est le cours final.\ntemplate <typename Produit>\nResultat monte_carlo(const Produit& produit, const Marche& m, int n, unsigned graine) {\n    std::mt19937_64 gen(graine);\n    std::normal_distribution<double> normale(0.0, 1.0);\n    const double t = produit.echeance();\n    const double derive = ___ * t;\n    const double diffusion = ___;\n    const double actualisation = ___;\n    double somme = 0.0, somme_carres = 0.0;\n    for (int i = 0; i < n; ++i) {\n        const double s = m.spot * std::exp(derive + diffusion * normale(gen));\n        const double x = actualisation * produit.payoff(s);\n        somme += x;\n        somme_carres += x * x;\n    }\n    const double moyenne = somme / n;\n    // max : pour un gain presque constant, les arrondis pourraient donner une variance négative\n    const double variance = std::max(0.0, (somme_carres - n * moyenne * moyenne) / (n - 1));\n    return {moyenne, ___};\n}\n\ndouble repartition(double x) { return 0.5 * std::erfc(-x / std::sqrt(2.0)); }\n\ndouble black_scholes(double k, double t, const Marche& m) {\n    const double v = m.vol * std::sqrt(t);\n    const double d1 = (std::log(m.spot / k) + (m.taux + 0.5 * m.vol * m.vol) * t) / v;\n    return m.spot * repartition(d1) - k * std::exp(-m.taux * t) * repartition(d1 - v);\n}\n\nint main() {\n    const Marche m{50.0, 0.03, 0.25};\n    const Call call(52.0, 0.5);\n    const Resultat r = monte_carlo(call, m, 400000, 2024);\n    const double exact = black_scholes(52.0, 0.5, m);\n    std::printf(\"Monte-Carlo   %.3f (erreur-type %.3f)\\n\", r.prix, r.erreur_type);\n    std::printf(\"Black-Scholes %.3f\\n\", exact);\n    std::printf(\"ecart en erreurs-types %.1f\\n\", (r.prix - exact) / r.erreur_type);\n    return 0;\n}\n",
+      "solution": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <random>\n\nstruct Marche { double spot, taux, vol; };\n\nclass Call {\npublic:\n    Call(double strike, double echeance) : strike_(strike), echeance_(echeance) {}\n    double echeance() const { return echeance_; }\n    double payoff(double s) const { return std::max(s - strike_, 0.0); }\nprivate:\n    double strike_, echeance_;\n};\n\nstruct Resultat { double prix, erreur_type; };\n\n// Pour tout produit qui offre echeance() et payoff(s), où s est le cours final.\ntemplate <typename Produit>\nResultat monte_carlo(const Produit& produit, const Marche& m, int n, unsigned graine) {\n    std::mt19937_64 gen(graine);\n    std::normal_distribution<double> normale(0.0, 1.0);\n    const double t = produit.echeance();\n    const double derive = (m.taux - 0.5 * m.vol * m.vol) * t;\n    const double diffusion = m.vol * std::sqrt(t);\n    const double actualisation = std::exp(-m.taux * t);\n    double somme = 0.0, somme_carres = 0.0;\n    for (int i = 0; i < n; ++i) {\n        const double s = m.spot * std::exp(derive + diffusion * normale(gen));\n        const double x = actualisation * produit.payoff(s);\n        somme += x;\n        somme_carres += x * x;\n    }\n    const double moyenne = somme / n;\n    // max : pour un gain presque constant, les arrondis pourraient donner une variance négative\n    const double variance = std::max(0.0, (somme_carres - n * moyenne * moyenne) / (n - 1));\n    return {moyenne, std::sqrt(variance / n)};\n}\n\ndouble repartition(double x) { return 0.5 * std::erfc(-x / std::sqrt(2.0)); }\n\ndouble black_scholes(double k, double t, const Marche& m) {\n    const double v = m.vol * std::sqrt(t);\n    const double d1 = (std::log(m.spot / k) + (m.taux + 0.5 * m.vol * m.vol) * t) / v;\n    return m.spot * repartition(d1) - k * std::exp(-m.taux * t) * repartition(d1 - v);\n}\n\nint main() {\n    const Marche m{50.0, 0.03, 0.25};\n    const Call call(52.0, 0.5);\n    const Resultat r = monte_carlo(call, m, 400000, 2024);\n    const double exact = black_scholes(52.0, 0.5, m);\n    std::printf(\"Monte-Carlo   %.3f (erreur-type %.3f)\\n\", r.prix, r.erreur_type);\n    std::printf(\"Black-Scholes %.3f\\n\", exact);\n    std::printf(\"ecart en erreurs-types %.1f\\n\", (r.prix - exact) / r.erreur_type);\n    return 0;\n}\n",
+      "tests": "#include <cassert>\nstruct Certain {                       // paie toujours 1 : son prix est le facteur d'actualisation\n    double echeance() const { return 2.0; }\n    double payoff(double) const { return 1.0; }\n};\nstruct Action {                        // livre l'action : son prix est le cours d'aujourd'hui\n    double echeance() const { return 1.0; }\n    double payoff(double s) const { return s; }\n};\nint main() {\n    const Call c(100.0, 1.0);\n    assert(c.payoff(90.0) == 0.0 && c.payoff(130.0) == 30.0 && \"payoff du call faux\");\n    const Marche m{100.0, 0.05, 0.2};\n    assert(std::fabs(monte_carlo(Certain{}, m, 1000, 1).prix - std::exp(-0.10)) < 1e-9 && \"actualisation fausse\");\n    const Resultat a = monte_carlo(Action{}, m, 200000, 5);\n    assert(std::fabs(a.prix - 100.0) < 4 * a.erreur_type && a.erreur_type < 0.06 && a.erreur_type > 0.03 && \"derive ou erreur-type fausse\");\n    const Resultat r = monte_carlo(c, m, 200000, 7);\n    assert(std::fabs(r.prix - black_scholes(100.0, 1.0, m)) < 4 * r.erreur_type && \"prix trop loin de Black-Scholes\");\n    const Marche nerveux{100.0, 0.02, 0.4};\n    const Resultat court = monte_carlo(Call(100.0, 0.25), nerveux, 200000, 9);\n    assert(std::fabs(court.prix - black_scholes(100.0, 0.25, nerveux)) < 4 * court.erreur_type && \"l'echeance est mal prise en compte\");\n    return 0;\n}\n",
+      "hints": [
+        "Le gain d'un call est $\\max(S - K, 0)$. En C++, `std::max` veut deux arguments du même type : écris `0.0`, pas `0`.",
+        "Sous la probabilité risque-neutre, l'exposant contient $r_f - \\sigma^2/2$, multiplié par $T$.",
+        "L'écart-type du logarithme du cours croît comme la racine du temps : $\\sigma\\sqrt{T}$.",
+        "On ramène le gain à aujourd'hui avec $e^{-r_f T}$.",
+        "L'erreur-type est la racine de la variance divisée par $n$."
+      ],
+      "explain": "Le prix simulé, $2{,}987$, est à $0{,}3$ erreur-type de la formule fermée, $2{,}985$. Les tests utilisent deux produits dont le prix est connu sans formule d'option : un paiement certain de 1 vaut $e^{-r_f T}$, et recevoir l'action vaut son cours actuel. Avec un autre compilateur, la méthode de tirage peut différer : le prix peut alors changer, en général de moins de trois erreurs-types.",
+      "expected": "Monte-Carlo   2.987 (erreur-type 0.008)\nBlack-Scholes 2.985\necart en erreurs-types 0.3"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m00-calc1",
+      "category": "Python",
+      "title": "Dérouler une boucle à la main",
+      "prompt": "Un placement fictif de 100 € connaît trois rendements : +10 %, −20 %, +5 %. Donne la valeur après chaque période, le plus haut atteint et la pire perte depuis un plus haut.",
+      "inputs": [
+        {
+          "label": "Départ",
+          "value": "100 €"
+        },
+        {
+          "label": "Rendements",
+          "value": "+10 % ; −20 % ; +5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Produit cumulé",
+          "detail": "On multiplie par 1 + r à chaque tour.",
+          "latex": "100 \\to 110 \\to 88 \\to 92{,}4"
+        },
+        {
+          "title": "Plus haut courant",
+          "detail": "Maximum des valeurs vues jusque-là, départ compris.",
+          "latex": "100,\\ 110,\\ 110,\\ 110"
+        },
+        {
+          "title": "Pertes depuis le plus haut",
+          "detail": "Valeur divisée par le plus haut, moins 1.",
+          "latex": "\\frac{88}{110} - 1 = -20\\,\\%, \\qquad \\frac{92{,}4}{110} - 1 = -16\\,\\%"
+        }
+      ],
+      "answer": "Valeurs : 110 €, 88 €, 92,40 €. Plus haut : 110 €. Pire perte : −20 %.",
+      "trap": "Additionner les rendements : 10 − 20 + 5 = −5 % donnerait 95 € au lieu de 92,40 €."
+    },
+    {
+      "id": "quant-m00-calc2",
+      "category": "NumPy",
+      "title": "Prévoir une forme et un centrage",
+      "prompt": "Un tableau fictif R de forme (2, 3) contient les lignes (4, 1, 1) et (2, 5, −1), en %. Calcule R.mean(axis=0), R.mean(axis=1), puis la première ligne de R − R.mean(axis=1, keepdims=True).",
+      "inputs": [
+        {
+          "label": "Ligne 1",
+          "value": "4 ; 1 ; 1"
+        },
+        {
+          "label": "Ligne 2",
+          "value": "2 ; 5 ; −1"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Moyenne par colonne (axis=0)",
+          "detail": "Une valeur par colonne : forme (3,).",
+          "latex": "\\left(\\tfrac{4+2}{2},\\ \\tfrac{1+5}{2},\\ \\tfrac{1-1}{2}\\right) = (3,\\ 3,\\ 0)"
+        },
+        {
+          "title": "Moyenne par ligne (axis=1)",
+          "detail": "Une valeur par ligne : forme (2,), ou (2, 1) avec keepdims.",
+          "latex": "\\left(\\tfrac{6}{3},\\ \\tfrac{6}{3}\\right) = (2,\\ 2)"
+        },
+        {
+          "title": "Centrer la première ligne",
+          "detail": "On retranche 2 à chaque élément.",
+          "latex": "(4,\\ 1,\\ 1) - 2 = (2,\\ -1,\\ -1)"
+        }
+      ],
+      "answer": "axis=0 : (3 ; 3 ; 0). axis=1 : (2 ; 2). Première ligne centrée : (2 ; −1 ; −1).",
+      "trap": "Confondre l'axe que l'on réduit et celui qui reste : axis=0 fait disparaître les lignes."
+    },
+    {
+      "id": "quant-m00-calc3",
+      "category": "Mémoire",
+      "title": "Mesurer la place d'un tableau",
+      "prompt": "Tu charges 2 000 titres sur 2 520 jours en double (8 octets). Quelle place faut-il, en Mo (1 Mo = 1 000 000 octets) ? Et en float (4 octets) ? Et pour la matrice de covariance des titres, en double ?",
+      "inputs": [
+        {
+          "label": "Titres",
+          "value": "2 000"
+        },
+        {
+          "label": "Jours",
+          "value": "2 520"
+        },
+        {
+          "label": "Octets par nombre",
+          "value": "8 ou 4"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendements en double",
+          "detail": "Nombre d'éléments × taille.",
+          "latex": "2\\,000 \\times 2\\,520 \\times 8 = 40\\,320\\,000 \\text{ octets}"
+        },
+        {
+          "title": "Rendements en float",
+          "detail": "Deux fois moins.",
+          "latex": "2\\,000 \\times 2\\,520 \\times 4 = 20\\,160\\,000 \\text{ octets}"
+        },
+        {
+          "title": "Matrice de covariance",
+          "detail": "Une case par couple de titres.",
+          "latex": "2\\,000^2 \\times 8 = 32\\,000\\,000 \\text{ octets}"
+        }
+      ],
+      "answer": "40,32 Mo en double ; 20,16 Mo en float ; 32 Mo pour la covariance.",
+      "trap": "Oublier que la covariance croît comme le carré du nombre de titres : avec 20 000 titres, elle demande 3,2 Go."
+    },
+    {
+      "id": "quant-m00-calc4",
+      "category": "C",
+      "title": "Trouver l'adresse d'un élément",
+      "prompt": "Une matrice C est déclarée double m[5][4]. Elle commence à l'adresse 8000 (en décimal, adresse fictive). À quelle adresse se trouve m[2][3] ? Combien d'octets occupe la matrice ?",
+      "inputs": [
+        {
+          "label": "Adresse de départ",
+          "value": "8000"
+        },
+        {
+          "label": "Forme",
+          "value": "5 lignes, 4 colonnes"
+        },
+        {
+          "label": "Taille d'un double",
+          "value": "8 octets"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rang de l'élément",
+          "detail": "C range les lignes l'une après l'autre. On saute 2 lignes de 4, puis 3 éléments.",
+          "latex": "2 \\times 4 + 3 = 11"
+        },
+        {
+          "title": "Décalage en octets",
+          "detail": "Rang × taille.",
+          "latex": "11 \\times 8 = 88"
+        },
+        {
+          "title": "Adresse",
+          "detail": "Départ + décalage.",
+          "latex": "8000 + 88 = 8088"
+        },
+        {
+          "title": "Taille totale",
+          "detail": "Tous les éléments.",
+          "latex": "5 \\times 4 \\times 8 = 160"
+        }
+      ],
+      "answer": "m[2][3] est à l'adresse 8088. La matrice occupe 160 octets.",
+      "trap": "Multiplier la ligne par le nombre de lignes (5) au lieu du nombre de colonnes (4)."
+    },
+    {
+      "id": "quant-m00-calc5",
+      "category": "C",
+      "title": "Détecter un dépassement",
+      "prompt": "Un programme multiplie 2 500 000 titres par un prix de 1 000 centimes. Le résultat tient-il dans un int signé de 32 bits ? Dans un entier non signé de 32 bits ? Que donnerait le calcul modulo 2^32, relu comme un entier signé, ce que l'on observe souvent en pratique ?",
+      "inputs": [
+        {
+          "label": "Quantité",
+          "value": "2 500 000"
+        },
+        {
+          "label": "Prix",
+          "value": "1 000 centimes"
+        },
+        {
+          "label": "Maximum signé sur 32 bits",
+          "value": "2 147 483 647"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Produit exact",
+          "detail": "En centimes.",
+          "latex": "2\\,500\\,000 \\times 1\\,000 = 2\\,500\\,000\\,000"
+        },
+        {
+          "title": "Entier signé",
+          "detail": "La borne est dépassée.",
+          "latex": "2\\,500\\,000\\,000 > 2^{31} - 1 = 2\\,147\\,483\\,647"
+        },
+        {
+          "title": "Entier non signé",
+          "detail": "La borne est deux fois plus haute.",
+          "latex": "2\\,500\\,000\\,000 \\le 2^{32} - 1 = 4\\,294\\,967\\,295"
+        },
+        {
+          "title": "Relecture signée",
+          "detail": "On retranche 2^32.",
+          "latex": "2\\,500\\,000\\,000 - 4\\,294\\,967\\,296 = -1\\,794\\,967\\,296"
+        }
+      ],
+      "answer": "Non en signé, oui en non signé. La relecture signée donnerait −1 794 967 296.",
+      "trap": "Compter sur ce nombre négatif : en C, le dépassement d'un entier signé est un comportement indéfini, le compilateur peut produire autre chose."
+    },
+    {
+      "id": "quant-m00-calc6",
+      "category": "Monte-Carlo",
+      "title": "Choisir le nombre de tirages",
+      "prompt": "Une simulation fictive de 40 000 tirages donne un gain actualisé moyen de 6,20 € et un écart-type de 9,50 €. Calcule l'erreur-type et l'intervalle à 95 %, puis le nombre de tirages nécessaire pour une précision de ± 0,02 €.",
+      "inputs": [
+        {
+          "label": "Tirages",
+          "value": "40 000"
+        },
+        {
+          "label": "Moyenne",
+          "value": "6,20 €"
+        },
+        {
+          "label": "Écart-type",
+          "value": "9,50 €"
+        },
+        {
+          "label": "Précision visée",
+          "value": "± 0,02 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Erreur-type",
+          "detail": "Écart-type divisé par la racine de n.",
+          "latex": "\\frac{9{,}50}{\\sqrt{40\\,000}} = 0{,}0475"
+        },
+        {
+          "title": "Intervalle à 95 %",
+          "detail": "Plus ou moins 1,96 erreur-type.",
+          "latex": "6{,}20 \\pm 0{,}093 = [6{,}107\\,;\\,6{,}293]"
+        },
+        {
+          "title": "Tirages nécessaires",
+          "detail": "On inverse la formule de la demi-largeur.",
+          "latex": "n = \\left(\\frac{1{,}96 \\times 9{,}50}{0{,}02}\\right)^2 = 931^2 = 866\\,761"
+        }
+      ],
+      "answer": "Erreur-type : 0,0475 €. Intervalle : de 6,107 à 6,293 €. Il faut environ 866 800 tirages.",
+      "trap": "Croire que la précision est proportionnelle à n : diviser l'erreur par 4,65 demande 21,7 fois plus de tirages."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m0-cumul",
+      "name": "Valeur cumulée d'une suite de rendements",
+      "tag": "Python",
+      "summary": "Ce que calcule une boucle, ou np.cumprod.",
+      "latex": "V_T = V_0 \\prod_{t=1}^{T} (1 + R_t)",
+      "vars": [
+        {
+          "sym": "V_0",
+          "desc": "Valeur de départ"
+        },
+        {
+          "sym": "R_t",
+          "desc": "Rendement simple de la période t"
+        }
+      ],
+      "assumptions": [
+        "Rendements simples, réinvestis à chaque période."
+      ],
+      "example": {
+        "given": "V₀ = 200 € ; rendements +10 % et −5 %.",
+        "calcLatex": "200 \\times 1{,}10 \\times 0{,}95",
+        "result": "209 €"
+      },
+      "pitfall": "Additionner des rendements simples au lieu de multiplier les facteurs 1 + R.",
+      "qcmIds": [
+        "quant-m00-q01",
+        "quant-m00-q02",
+        "quant-m00-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-pire-perte",
+      "name": "Pire perte depuis un plus haut (maximum drawdown)",
+      "tag": "NumPy",
+      "summary": "La plus forte baisse entre un sommet et un point qui le suit.",
+      "latex": "\\text{PP} = \\min_{t}\\left(\\frac{V_t}{\\max_{s \\le t} V_s} - 1\\right)",
+      "vars": [
+        {
+          "sym": "V_t",
+          "desc": "Valeur à la date t"
+        },
+        {
+          "sym": "\\max_{s \\le t} V_s",
+          "desc": "Plus haut atteint jusqu'à t, départ compris"
+        }
+      ],
+      "assumptions": [
+        "Valeurs strictement positives."
+      ],
+      "example": {
+        "given": "Valeurs successives : 100, 120, 90, 130.",
+        "calcLatex": "\\frac{90}{120} - 1",
+        "result": "−25 %"
+      },
+      "pitfall": "Prendre le plus haut de toute la période : ici 130, atteint après la baisse.",
+      "qcmIds": [
+        "quant-m00-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-reduction",
+      "name": "Centrer et réduire par colonne",
+      "tag": "NumPy",
+      "summary": "Met des actifs de volatilités différentes sur la même échelle.",
+      "latex": "Z_{ij} = \\frac{X_{ij} - \\bar X_j}{s_j}",
+      "vars": [
+        {
+          "sym": "X_{ij}",
+          "desc": "Valeur, ligne i, colonne j"
+        },
+        {
+          "sym": "\\bar X_j",
+          "desc": "Moyenne de la colonne j"
+        },
+        {
+          "sym": "s_j",
+          "desc": "Écart-type de la colonne j"
+        }
+      ],
+      "assumptions": [
+        "Écart-type non nul.",
+        "Convention à annoncer : diviseur n − 1 (ddof=1) ou n (par défaut dans NumPy)."
+      ],
+      "example": {
+        "given": "Colonne 2, 4, 6 ; valeur 6 ; diviseur n − 1.",
+        "calcLatex": "\\frac{6 - 4}{2}",
+        "result": "1"
+      },
+      "pitfall": "Oublier axis=0 : on centre alors avec la moyenne générale du tableau.",
+      "qcmIds": [
+        "quant-m00-q04",
+        "quant-m00-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-acceleration",
+      "name": "Accélération d'un programme (loi d'Amdahl)",
+      "tag": "Python",
+      "summary": "Gain total quand on accélère une partie seulement du calcul.",
+      "latex": "A = \\frac{1}{(1 - f) + \\frac{f}{s}}",
+      "vars": [
+        {
+          "sym": "f",
+          "desc": "Part du temps d'origine passée dans la partie accélérée"
+        },
+        {
+          "sym": "s",
+          "desc": "Facteur d'accélération de cette partie"
+        }
+      ],
+      "assumptions": [
+        "Le reste du programme garde le même temps."
+      ],
+      "example": {
+        "given": "90 % du temps dans une boucle, rendue 50 fois plus rapide.",
+        "calcLatex": "\\frac{1}{0{,}10 + 0{,}90/50}",
+        "result": "8,5 fois plus rapide"
+      },
+      "pitfall": "Annoncer 50 : les 10 % restants limitent le gain à 10 au maximum.",
+      "qcmIds": [
+        "quant-m00-q07"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-cout",
+      "name": "Croissance du temps de calcul",
+      "tag": "Python",
+      "summary": "Pour un algorithme dont le temps croît comme une puissance de la taille.",
+      "latex": "\\frac{t_2}{t_1} \\approx \\left(\\frac{n_2}{n_1}\\right)^{p}",
+      "vars": [
+        {
+          "sym": "n_1, n_2",
+          "desc": "Tailles des données"
+        },
+        {
+          "sym": "p",
+          "desc": "Exposant : 1 pour une boucle, 2 pour deux boucles imbriquées"
+        }
+      ],
+      "assumptions": [
+        "Règle de pouce, valable pour des tailles assez grandes.",
+        "Les données tiennent en mémoire."
+      ],
+      "example": {
+        "given": "Deux boucles imbriquées ; 1 000 titres prennent 3 s ; on passe à 4 000 titres.",
+        "calcLatex": "3 \\times 4^2",
+        "result": "Environ 48 s"
+      },
+      "pitfall": "Supposer un temps proportionnel à la taille : 12 s.",
+      "qcmIds": [
+        "quant-m00-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-moyenne-groupe",
+      "name": "Moyenne pondérée par groupe",
+      "tag": "R",
+      "summary": "Ce que fait weighted.mean sur chaque morceau du tableau.",
+      "latex": "\\bar x_g = \\frac{\\sum_{i \\in g} w_i x_i}{\\sum_{i \\in g} w_i}",
+      "vars": [
+        {
+          "sym": "g",
+          "desc": "Groupe (style, secteur…)"
+        },
+        {
+          "sym": "w_i",
+          "desc": "Poids, par exemple l'encours"
+        },
+        {
+          "sym": "x_i",
+          "desc": "Valeur, par exemple la performance"
+        }
+      ],
+      "assumptions": [
+        "Poids positifs, non tous nuls.",
+        "Aucune valeur manquante dans x ni dans w."
+      ],
+      "example": {
+        "given": "Performances 8 % et 5 % ; encours 10 et 30 M€.",
+        "calcLatex": "\\frac{8 \\times 10 + 5 \\times 30}{40}",
+        "result": "5,75 %"
+      },
+      "pitfall": "Faire la moyenne simple (6,5 %) alors que les encours sont très inégaux.",
+      "qcmIds": [
+        "quant-m00-q09",
+        "quant-m00-q10",
+        "quant-m00-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-pente",
+      "name": "Pente estimée par lm",
+      "tag": "R",
+      "summary": "Coefficient de la régression simple de y sur x.",
+      "latex": "\\hat\\beta_1 = \\frac{\\sum_i (x_i - \\bar x)(y_i - \\bar y)}{\\sum_i (x_i - \\bar x)^2}",
+      "vars": [
+        {
+          "sym": "x_i, y_i",
+          "desc": "Variable explicative et variable expliquée"
+        },
+        {
+          "sym": "\\bar x, \\bar y",
+          "desc": "Moyennes de l'échantillon"
+        }
+      ],
+      "assumptions": [
+        "Les x ne sont pas tous égaux.",
+        "Constante incluse, comme par défaut dans lm."
+      ],
+      "example": {
+        "given": "x = (1, 2, 3) ; y = (2, 3, 7).",
+        "calcLatex": "\\frac{(-1)(-2) + 0 + (1)(3)}{2}",
+        "result": "2,5"
+      },
+      "pitfall": "Inverser la formule : lm(x ~ y) n'estime pas la même pente.",
+      "qcmIds": [
+        "quant-m00-q12",
+        "quant-m00-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-entier-max",
+      "name": "Bornes d'un entier signé",
+      "tag": "C",
+      "summary": "Plus grand et plus petit nombre représentables.",
+      "latex": "-2^{b-1} \\le x \\le 2^{b-1} - 1",
+      "vars": [
+        {
+          "sym": "b",
+          "desc": "Nombre de bits du type : 32 pour un int courant"
+        }
+      ],
+      "assumptions": [
+        "Représentation en complément à deux, celle des machines courantes."
+      ],
+      "example": {
+        "given": "Entier signé de 16 bits.",
+        "calcLatex": "2^{15} - 1 = 32\\,767",
+        "result": "De −32 768 à 32 767"
+      },
+      "pitfall": "Convertir le résultat en grand type après la multiplication : le dépassement a déjà eu lieu.",
+      "qcmIds": [
+        "quant-m00-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-modulo",
+      "name": "Débordement d'un entier non signé",
+      "tag": "C",
+      "summary": "Un unsigned repart de zéro, comme un compteur.",
+      "latex": "x_{\\text{stocké}} = x \\bmod 2^{b}",
+      "vars": [
+        {
+          "sym": "x",
+          "desc": "Résultat exact du calcul"
+        },
+        {
+          "sym": "b",
+          "desc": "Nombre de bits"
+        }
+      ],
+      "assumptions": [
+        "Types non signés, une fois le résultat stocké : pour un entier signé, le dépassement est un comportement indéfini."
+      ],
+      "example": {
+        "given": "Compteur non signé de 8 bits à 250, augmenté de 10.",
+        "calcLatex": "260 \\bmod 256",
+        "result": "4"
+      },
+      "pitfall": "Parcourir un tableau à l'envers avec un indice non signé et la condition i >= 0 : elle est toujours vraie.",
+      "qcmIds": [
+        "quant-m00-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-epsilon",
+      "name": "Précision d'un nombre à virgule",
+      "tag": "C",
+      "summary": "Écart entre 1 et le nombre représentable suivant.",
+      "latex": "\\varepsilon = 2^{-(m-1)}, \\qquad \\frac{|\\text{arrondi}(x) - x|}{|x|} \\le \\frac{\\varepsilon}{2}",
+      "vars": [
+        {
+          "sym": "m",
+          "desc": "Bits de précision : 24 en float, 53 en double"
+        },
+        {
+          "sym": "x",
+          "desc": "Nombre à représenter"
+        }
+      ],
+      "assumptions": [
+        "Format IEEE 754, arrondi au plus proche.",
+        "x dans la plage normale du type : ni trop grand, ni trop proche de zéro."
+      ],
+      "example": {
+        "given": "double, m = 53.",
+        "calcLatex": "2^{-52}",
+        "result": "ε ≈ 2,2 × 10⁻¹⁶"
+      },
+      "pitfall": "Comparer deux résultats de calcul avec ==.",
+      "qcmIds": [
+        "quant-m00-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-adresse",
+      "name": "Adresse d'un élément de matrice",
+      "tag": "C",
+      "summary": "Une matrice C ou NumPy (ordre par défaut) est rangée ligne après ligne.",
+      "latex": "\\text{adr}(m_{ij}) = \\text{adr}(m_{00}) + (i\\,c + j)\\,\\tau",
+      "vars": [
+        {
+          "sym": "i, j",
+          "desc": "Ligne et colonne, à partir de 0"
+        },
+        {
+          "sym": "c",
+          "desc": "Nombre de colonnes"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Taille d'un élément, en octets"
+        }
+      ],
+      "assumptions": [
+        "Éléments contigus, rangés par lignes. R et Fortran rangent par colonnes."
+      ],
+      "example": {
+        "given": "Matrice de 10 colonnes de double, départ à 5000, élément (1, 2).",
+        "calcLatex": "5000 + (1 \\times 10 + 2) \\times 8",
+        "result": "5096"
+      },
+      "pitfall": "Parcourir une grande matrice colonne par colonne : l'ordre contraire au rangement est souvent plus lent.",
+      "qcmIds": [
+        "quant-m00-q17",
+        "quant-m00-q18",
+        "quant-m00-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-place",
+      "name": "Place mémoire d'un tableau",
+      "tag": "C",
+      "summary": "À calculer avant de charger des données.",
+      "latex": "M = n\\,k\\,\\tau",
+      "vars": [
+        {
+          "sym": "n, k",
+          "desc": "Nombre de lignes et de colonnes"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Taille d'un élément, en octets"
+        }
+      ],
+      "assumptions": [
+        "Tableau plein de type unique. Un petit en-tête s'ajoute."
+      ],
+      "example": {
+        "given": "1 000 000 de lignes, 20 colonnes de double.",
+        "calcLatex": "10^6 \\times 20 \\times 8",
+        "result": "160 Mo"
+      },
+      "pitfall": "Estimer une liste Python avec cette formule : chaque nombre y est un objet, bien plus gros que 8 octets.",
+      "qcmIds": [
+        "quant-m00-q20",
+        "quant-m00-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-erreur-type",
+      "name": "Erreur-type d'un prix Monte-Carlo",
+      "tag": "C++",
+      "summary": "Bruit de la simulation autour du prix du modèle.",
+      "latex": "SE = \\frac{s_X}{\\sqrt{n}}, \\qquad s_X^2 = \\frac{1}{n-1}\\left(\\sum_{i=1}^n X_i^2 - n\\bar X^2\\right)",
+      "vars": [
+        {
+          "sym": "X_i",
+          "desc": "Gain actualisé du tirage i"
+        },
+        {
+          "sym": "n",
+          "desc": "Nombre de tirages"
+        }
+      ],
+      "assumptions": [
+        "Tirages indépendants, variance finie."
+      ],
+      "example": {
+        "given": "s = 6 € ; n = 90 000.",
+        "calcLatex": "\\frac{6}{\\sqrt{90\\,000}}",
+        "result": "0,02 €"
+      },
+      "pitfall": "Pour un gain presque constant, les arrondis peuvent rendre cette différence négative : borne-la à zéro. Ne prends pas non plus l'erreur-type pour l'erreur du modèle : elle ne mesure que le hasard des tirages.",
+      "qcmIds": [
+        "quant-m00-q22",
+        "quant-m00-q23"
+      ]
+    },
+    {
+      "id": "quant-fm-m0-tirages",
+      "name": "Nombre de tirages pour une précision donnée",
+      "tag": "C++",
+      "summary": "À calculer sur un petit essai avant de lancer la grande simulation.",
+      "latex": "n = \\left(\\frac{1{,}96\\, s_X}{e}\\right)^2",
+      "vars": [
+        {
+          "sym": "e",
+          "desc": "Demi-largeur voulue de l'intervalle à 95 %"
+        },
+        {
+          "sym": "s_X",
+          "desc": "Écart-type des gains actualisés, estimé sur un essai"
+        }
+      ],
+      "assumptions": [
+        "Approximation normale, pour n grand."
+      ],
+      "example": {
+        "given": "s = 5 € ; e = 0,05 €.",
+        "calcLatex": "\\left(\\frac{1{,}96 \\times 5}{0{,}05}\\right)^2",
+        "result": "38 416 tirages"
+      },
+      "pitfall": "Diviser e par 2 et ne doubler que n : il faut le quadrupler.",
+      "qcmIds": [
+        "quant-m00-q24"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m00-fc01",
+      "question": "Python : différence entre / et // ?",
+      "expectation": "Le type et l'arrondi du résultat.",
+      "clues": [
+        "Pense à −7."
+      ],
+      "bullets": [
+        {
+          "text": "/ donne toujours un float : 7 / 2 = 3,5.",
+          "depth": 0
+        },
+        {
+          "text": "// arrondit vers le bas : 7 // 2 = 3 et −7 // 2 = −4.",
+          "depth": 0
+        },
+        {
+          "text": "En C, −7 / 2 = −3 : la division entière tronque vers zéro.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m00-fc02",
+      "question": "Python : que fait b = a quand a est une liste ?",
+      "expectation": "Copie ou partage ?",
+      "clues": [
+        "Deux noms, combien d'objets ?"
+      ],
+      "bullets": [
+        {
+          "text": "Rien n'est copié : a et b désignent la même liste.",
+          "depth": 0
+        },
+        {
+          "text": "b.append(x) change donc aussi a.",
+          "depth": 0
+        },
+        {
+          "text": "Pour copier : b = a.copy(). Les listes imbriquées restent partagées.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc03",
+      "question": "Python : pourquoi éviter def f(x, sortie=[]) ?",
+      "expectation": "Un piège de valeur par défaut.",
+      "clues": [
+        "Quand la liste est-elle créée ?"
+      ],
+      "bullets": [
+        {
+          "text": "La liste est créée une seule fois, à la définition de la fonction.",
+          "depth": 0
+        },
+        {
+          "text": "Elle garde ses éléments d'un appel à l'autre.",
+          "depth": 0
+        },
+        {
+          "text": "Écrire sortie=None, puis créer la liste dans la fonction.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc04",
+      "question": "NumPy : que signifie axis=0 ?",
+      "expectation": "L'axe qui disparaît.",
+      "clues": [
+        "Forme (250, 3) → ?"
+      ],
+      "bullets": [
+        {
+          "text": "On réduit les lignes : il reste une valeur par colonne.",
+          "depth": 0
+        },
+        {
+          "text": "(250, 3) devient (3,).",
+          "depth": 0
+        },
+        {
+          "text": "axis=1 donne une valeur par ligne : (250,).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m00-fc05",
+      "question": "NumPy : règle de la diffusion (broadcasting) ?",
+      "expectation": "Quand deux formes sont-elles compatibles ?",
+      "clues": [
+        "De quel côté commence-t-on ?"
+      ],
+      "bullets": [
+        {
+          "text": "On compare les dimensions en partant de la droite.",
+          "depth": 0
+        },
+        {
+          "text": "Elles doivent être égales, ou l'une doit valoir 1.",
+          "depth": 0
+        },
+        {
+          "text": "Une dimension absente à gauche compte pour 1.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc06",
+      "question": "NumPy : vue ou copie ?",
+      "expectation": "Selon la façon d'extraire.",
+      "clues": [
+        "Tranche ou masque ?"
+      ],
+      "bullets": [
+        {
+          "text": "Une tranche x[2:5] est une vue : la modifier modifie x.",
+          "depth": 0
+        },
+        {
+          "text": "Lire avec un masque x[x > 0] ou une liste d'indices donne une copie. Écrire x[x > 0] = 0 modifie bien x.",
+          "depth": 0
+        },
+        {
+          "text": "En cas de doute : x[2:5].copy().",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc07",
+      "question": "Quels tests écrire pour une fonction financière ?",
+      "expectation": "Quatre familles.",
+      "clues": [
+        "L'une est une propriété."
+      ],
+      "bullets": [
+        {
+          "text": "Un cas calculé à la main ou par une autre méthode.",
+          "depth": 0
+        },
+        {
+          "text": "Un cas limite : zéro, une seule donnée.",
+          "depth": 0
+        },
+        {
+          "text": "Une entrée interdite, qui doit être refusée.",
+          "depth": 0
+        },
+        {
+          "text": "Une propriété : poids de somme 1, parité call-put.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc08",
+      "question": "R : comment tester et ignorer une valeur manquante ?",
+      "expectation": "NA est contagieux.",
+      "clues": [
+        "x == NA ne marche pas."
+      ],
+      "bullets": [
+        {
+          "text": "Tester : is.na(x). L'écriture x == NA répond NA.",
+          "depth": 0
+        },
+        {
+          "text": "Ignorer : mean(x, na.rm = TRUE).",
+          "depth": 0
+        },
+        {
+          "text": "Se demander d'abord pourquoi la valeur manque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc09",
+      "question": "R et Python : numéros et tranches ?",
+      "expectation": "Où commence-t-on, où finit-on ?",
+      "clues": [
+        "Et l'indice −1 ?"
+      ],
+      "bullets": [
+        {
+          "text": "R commence à 1 et x[2:3] contient les éléments 2 et 3.",
+          "depth": 0
+        },
+        {
+          "text": "Python commence à 0 et x[2:4] s'arrête avant 4.",
+          "depth": 0
+        },
+        {
+          "text": "x[-1] : dernier élément en Python, tout sauf le premier en R.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m00-fc10",
+      "question": "R : lire lm(y ~ x1 + factor(annee), data = d) ?",
+      "expectation": "Que contient ce modèle ?",
+      "clues": [
+        "Combien de constantes ?"
+      ],
+      "bullets": [
+        {
+          "text": "y expliqué par x1, avec une constante incluse d'office.",
+          "depth": 0
+        },
+        {
+          "text": "Une indicatrice par année, sauf la première, qui sert de référence.",
+          "depth": 0
+        },
+        {
+          "text": "Une ligne avec un NA dans une variable du modèle est retirée sans avertissement : vérifier nobs.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc11",
+      "question": "C : que se passe-t-il quand un entier déborde ?",
+      "expectation": "Deux cas à distinguer.",
+      "clues": [
+        "Signé ou non signé ?"
+      ],
+      "bullets": [
+        {
+          "text": "Signé : comportement indéfini, le langage ne garantit plus rien.",
+          "depth": 0
+        },
+        {
+          "text": "Non signé (unsigned int et plus grands) : calcul modulo 2 puissance b.",
+          "depth": 0
+        },
+        {
+          "text": "int de 32 bits : maximum 2 147 483 647.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m00-fc12",
+      "question": "Pourquoi 0.1 + 0.2 == 0.3 est-il faux ?",
+      "expectation": "Représentation des nombres.",
+      "clues": [
+        "Vrai en Python, en C et en R."
+      ],
+      "bullets": [
+        {
+          "text": "0,1 n'a pas d'écriture binaire finie : il est arrondi.",
+          "depth": 0
+        },
+        {
+          "text": "Les arrondis des deux côtés diffèrent.",
+          "depth": 0
+        },
+        {
+          "text": "Comparer avec une tolérance : math.isclose(a, b), isTRUE(all.equal(a, b)) en R, fabs(a − b) < tol en C.",
+          "depth": 0
+        },
+        {
+          "text": "Près de zéro, math.isclose demande aussi abs_tol.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m00-fc13",
+      "question": "C : pile ou tas ?",
+      "expectation": "Qui réserve, qui libère ?",
+      "clues": [
+        "malloc concerne lequel ?"
+      ],
+      "bullets": [
+        {
+          "text": "Pile : variables locales, rendues à la fin de la fonction.",
+          "depth": 0
+        },
+        {
+          "text": "Tas : blocs réservés par malloc, rendus par free.",
+          "depth": 0
+        },
+        {
+          "text": "Ne jamais utiliser l'adresse d'une variable locale après la fin de sa fonction.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc14",
+      "question": "C : citer quatre fautes de mémoire.",
+      "expectation": "Quatre noms.",
+      "clues": [
+        "L'une ne fausse pas le résultat."
+      ],
+      "bullets": [
+        {
+          "text": "Fuite : oublier free.",
+          "depth": 0
+        },
+        {
+          "text": "Pointeur pendant : utiliser un bloc déjà rendu.",
+          "depth": 0
+        },
+        {
+          "text": "Double libération.",
+          "depth": 0
+        },
+        {
+          "text": "Débordement : lire ou écrire hors du bloc.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc15",
+      "question": "C++ : qu'est-ce que RAII ?",
+      "expectation": "Lier une ressource à un objet.",
+      "clues": [
+        "Pense à std::vector."
+      ],
+      "bullets": [
+        {
+          "text": "Le constructeur prend la ressource, le destructeur la rend.",
+          "depth": 0
+        },
+        {
+          "text": "La libération a lieu à la fin du bloc, sans appel explicite.",
+          "depth": 0
+        },
+        {
+          "text": "Exemples : std::vector, std::unique_ptr.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m00-fc16",
+      "question": "C++ : quand utiliser const T& ?",
+      "expectation": "Passer un gros objet.",
+      "clues": [
+        "Deux garanties."
+      ],
+      "bullets": [
+        {
+          "text": "Pour lire un gros objet sans le copier.",
+          "depth": 0
+        },
+        {
+          "text": "const : la fonction ne peut pas le modifier.",
+          "depth": 0
+        },
+        {
+          "text": "Pour un int ou un double, une simple copie convient.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m00-q01",
+      "num": true,
+      "topicSub": "Python",
+      "q": "Un placement de 100 € gagne 50 %, puis perd 50 %. Quelle est sa valeur finale ?",
+      "o": [
+        "100 €",
+        "75 €",
+        "50 €",
+        "125 €"
+      ],
+      "a": 1,
+      "e": "100 × 1,5 × 0,5 = 75 €. Une boucle doit multiplier par 1 + r, pas additionner r.",
+      "oe": [
+        "Les deux rendements ne se compensent pas : la baisse porte sur 150 €.",
+        "",
+        "50 € serait la valeur après une seule baisse, sans la hausse.",
+        "125 € suppose une perte de 25 € : la perte est de 50 % de 150 €, soit 75 €."
+      ]
+    },
+    {
+      "id": "quant-m00-q02",
+      "num": false,
+      "topicSub": "Python",
+      "q": "Une fonction Python affiche son résultat avec print, mais n'a pas de return. Que contient x après x = f(3) ?",
+      "o": [
+        "Le nombre affiché",
+        "Une erreur est levée",
+        "0",
+        "None"
+      ],
+      "a": 3,
+      "e": "Sans return, une fonction renvoie None. Afficher et renvoyer sont deux choses différentes.",
+      "oe": [
+        "print écrit à l'écran, il ne transmet rien au reste du programme.",
+        "L'appel est valide : une fonction sans return a une valeur de retour par défaut.",
+        "Python ne remplace pas une valeur absente par zéro.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m00-q03",
+      "num": false,
+      "topicSub": "Python",
+      "q": "Tu définis def ajoute(x, liste=[]) avec deux lignes : liste.append(x), puis return liste. Tu appelles ajoute(1), puis ajoute(2). Que renvoie le second appel ?",
+      "o": [
+        "[1, 2]",
+        "[2]",
+        "[2, 1]",
+        "Une erreur"
+      ],
+      "a": 0,
+      "e": "La liste par défaut est créée à la définition de la fonction et réutilisée. Le second appel y trouve déjà 1.",
+      "oe": [
+        "",
+        "Ce serait vrai si la liste était recréée à chaque appel. Elle est créée une seule fois.",
+        "append ajoute à la fin, pas au début.",
+        "Ce code s'exécute sans erreur, ce qui rend le bug difficile à voir."
+      ]
+    },
+    {
+      "id": "quant-m00-q04",
+      "num": false,
+      "topicSub": "NumPy",
+      "q": "R a la forme (500, 8) et w la forme (8,). Quelle est la forme de R @ w ?",
+      "o": [
+        "(8,)",
+        "(500, 8)",
+        "(500,)",
+        "(500, 500)"
+      ],
+      "a": 2,
+      "e": "Chaque ligne de 8 nombres se combine avec les 8 poids : il reste un nombre par ligne, soit 500.",
+      "oe": [
+        "C'est la forme de w : le produit fait disparaître l'axe des 8 actifs.",
+        "C'est la forme de R * w, produit élément par élément.",
+        "",
+        "Il faudrait un produit de R par sa transposée."
+      ]
+    },
+    {
+      "id": "quant-m00-q05",
+      "num": true,
+      "topicSub": "NumPy",
+      "q": "La valeur d'un fonds passe de 100 à 150, puis à 120, puis à 160, puis à 140. Quelle est sa pire perte depuis un plus haut ?",
+      "o": [
+        "−12,5 %",
+        "−25 %",
+        "−20 %",
+        "−30 %"
+      ],
+      "a": 2,
+      "e": "Baisse de 150 à 120 : 120/150 − 1 = −20 %. Baisse de 160 à 140 : −12,5 %. La pire est −20 %.",
+      "oe": [
+        "C'est la baisse de 160 à 140. Celle de 150 à 120 est plus forte.",
+        "120/160 − 1 utilise un sommet atteint après le creux.",
+        "",
+        "30 est une perte en euros, de 150 à 120, pas un pourcentage."
+      ]
+    },
+    {
+      "id": "quant-m00-q06",
+      "num": false,
+      "topicSub": "NumPy",
+      "q": "Tu écris y = x[0:3], puis y[0] = 99, où x est un tableau NumPy à une dimension. Que devient x ?",
+      "o": [
+        "x est inchangé, car une tranche est une copie",
+        "x[0] vaut 99, car une tranche est une vue",
+        "Une erreur : une tranche est en lecture seule",
+        "Tous les éléments de x valent 99"
+      ],
+      "a": 1,
+      "e": "Une tranche NumPy partage la mémoire de l'original. Pour l'éviter : x[0:3].copy().",
+      "oe": [
+        "C'est vrai pour une liste Python, pas pour un tableau NumPy.",
+        "",
+        "On peut écrire dans une vue, et l'original change aussi.",
+        "Seule la première case est modifiée."
+      ]
+    },
+    {
+      "id": "quant-m00-q07",
+      "num": true,
+      "topicSub": "Python",
+      "q": "Un programme passe 80 % de son temps dans une boucle. Tu la rends 20 fois plus rapide. De combien le programme entier accélère-t-il, environ ?",
+      "o": [
+        "20 fois",
+        "16 fois",
+        "5 fois",
+        "4,2 fois"
+      ],
+      "a": 3,
+      "e": "Temps restant : 0,20 + 0,80/20 = 0,24. Accélération : 1/0,24 ≈ 4,2.",
+      "oe": [
+        "Les 20 % restants ne changent pas.",
+        "0,80 × 20 = 16 n'a pas de sens ici : ce sont les temps qui s'ajoutent, pas les vitesses.",
+        "5 est la limite atteinte si la boucle devenait instantanée.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m00-q08",
+      "num": true,
+      "topicSub": "Python",
+      "q": "Un calcul compare chaque titre à tous les autres avec deux boucles imbriquées. Il prend 2 secondes pour 500 titres. Combien environ pour 5 000 titres ?",
+      "o": [
+        "20 secondes",
+        "200 secondes",
+        "2 000 secondes",
+        "4 secondes"
+      ],
+      "a": 1,
+      "e": "Le nombre de comparaisons croît comme le carré : 10² = 100 fois plus, soit 200 secondes.",
+      "oe": [
+        "Ce serait vrai pour une seule boucle, dont le temps est proportionnel à la taille.",
+        "",
+        "Il faudrait trois boucles imbriquées : 10³ = 1 000 fois plus.",
+        "Le nombre de titres est multiplié par 10, pas par 2 au total."
+      ]
+    },
+    {
+      "id": "quant-m00-q09",
+      "num": true,
+      "topicSub": "R",
+      "q": "Deux fonds : 2 % pour 90 M€ d'encours et 10 % pour 10 M€. Quelle est la performance moyenne pondérée par l'encours ?",
+      "o": [
+        "6,0 %",
+        "9,2 %",
+        "2,8 %",
+        "12,0 %"
+      ],
+      "a": 2,
+      "e": "(2 × 90 + 10 × 10)/100 = 2,8 %. En R : weighted.mean(c(2, 10), c(90, 10)).",
+      "oe": [
+        "C'est la moyenne simple, qui donne le même poids aux deux fonds.",
+        "Les poids ont été échangés : 0,1 × 2 + 0,9 × 10.",
+        "",
+        "C'est la somme des deux performances."
+      ]
+    },
+    {
+      "id": "quant-m00-q10",
+      "num": false,
+      "topicSub": "R",
+      "q": "En R, que renvoie c(10, 20, 30, 40) + c(1, 2) ?",
+      "o": [
+        "Une erreur : les longueurs diffèrent",
+        "11 22 31 42",
+        "11 22 30 40",
+        "11 22 et un avertissement"
+      ],
+      "a": 1,
+      "e": "R répète 1, 2, 1, 2 pour atteindre la longueur 4, sans avertir. Ce recyclage muet cache souvent une erreur.",
+      "oe": [
+        "C'est ce que ferait NumPy. R recycle le vecteur court.",
+        "",
+        "Les éléments manquants ne sont pas remplacés par zéro.",
+        "Le résultat garde la longueur du plus long, et R n'avertit pas : 4 est un multiple de 2."
+      ]
+    },
+    {
+      "id": "quant-m00-q11",
+      "num": false,
+      "topicSub": "R",
+      "q": "Pour repérer les rendements manquants d'un vecteur x en R, quelle écriture convient ?",
+      "o": [
+        "x == NA",
+        "x == \"NA\"",
+        "is.null(x)",
+        "is.na(x)"
+      ],
+      "a": 3,
+      "e": "is.na(x) répond TRUE pour chaque case manquante. sum(is.na(x)) les compte.",
+      "oe": [
+        "Toute comparaison avec NA répond NA, jamais TRUE.",
+        "On compare à un texte de deux lettres, pas à la valeur manquante.",
+        "NULL désigne un objet vide, pas une case manquante dans un vecteur.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m00-q12",
+      "num": true,
+      "topicSub": "R",
+      "q": "Dans une régression de y sur x avec constante, la covariance de x et y vaut 6 et la variance de x vaut 4 (même diviseur). Quelle pente renvoie lm(y ~ x) ?",
+      "o": [
+        "1,5",
+        "0,67",
+        "24",
+        "3"
+      ],
+      "a": 0,
+      "e": "La pente vaut la covariance divisée par la variance de x : 6/4 = 1,5.",
+      "oe": [
+        "",
+        "4/6 inverse le rapport.",
+        "La pente est un quotient, pas un produit.",
+        "6/2 divise par l'écart-type de x au lieu de sa variance."
+      ]
+    },
+    {
+      "id": "quant-m00-q13",
+      "num": false,
+      "topicSub": "R",
+      "q": "Un tableau contient une colonne annee avec 2021, 2022 et 2023. Quelle différence entre lm(y ~ annee) et lm(y ~ factor(annee)) ?",
+      "o": [
+        "Aucune : R reconnaît une année",
+        "Le premier refuse de s'exécuter, car annee n'est pas continue",
+        "Le premier estime une tendance linéaire, le second un niveau par année",
+        "Le second estime trois indicatrices et supprime la constante"
+      ],
+      "a": 2,
+      "e": "Avec un nombre, le modèle impose le même écart entre deux années successives. Avec un facteur, chaque année a son propre niveau.",
+      "oe": [
+        "R voit un nombre ordinaire. C'est à toi de dire que c'est une catégorie.",
+        "Il s'exécute et impose une tendance linéaire.",
+        "",
+        "La constante reste : la première année sert de référence et deux indicatrices sont estimées."
+      ]
+    },
+    {
+      "id": "quant-m00-q14",
+      "num": true,
+      "topicSub": "C",
+      "q": "Dans un programme C où int occupe 32 bits, tu calcules 50 000 × 50 000 avec deux int. Que se passe-t-il ?",
+      "o": [
+        "Le résultat est 2 500 000 000",
+        "Le compilateur choisit seul un type plus grand",
+        "Le résultat est plafonné à 2 147 483 647",
+        "Le calcul déborde : le comportement est indéfini"
+      ],
+      "a": 3,
+      "e": "2 500 000 000 dépasse 2 147 483 647. Il faut convertir un facteur avant de multiplier : (long long)a * b.",
+      "oe": [
+        "Ce nombre dépasse 2 147 483 647, le maximum d'un int de 32 bits.",
+        "C calcule dans le type des opérandes, ici int, même si le résultat va dans un long long.",
+        "C ne plafonne rien : aucun contrôle n'a lieu.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m00-q15",
+      "num": true,
+      "topicSub": "C",
+      "q": "Un compteur non signé de 8 bits vaut 3. On lui retire 5. Que contient-il ?",
+      "o": [
+        "−2",
+        "0",
+        "254",
+        "253"
+      ],
+      "a": 2,
+      "e": "Calcul modulo 2⁸ = 256 : 3 − 5 + 256 = 254.",
+      "oe": [
+        "Un type non signé ne représente aucun nombre négatif.",
+        "Le compteur ne s'arrête pas à zéro.",
+        "",
+        "Il y a 256 valeurs, de 0 à 255 : on ajoute 256, pas 255."
+      ]
+    },
+    {
+      "id": "quant-m00-q16",
+      "num": false,
+      "topicSub": "C",
+      "q": "Pourquoi éviter le test (a == b) entre deux double issus de calculs différents ?",
+      "o": [
+        "L'opérateur == ne compare que des entiers",
+        "Les arrondis diffèrent, donc deux résultats égaux en théorie peuvent différer au dernier chiffre",
+        "Un double change légèrement de valeur à chaque lecture",
+        "La comparaison est trop lente"
+      ],
+      "a": 1,
+      "e": "Chaque opération arrondit. Compare plutôt l'écart à une tolérance adaptée à l'ordre de grandeur.",
+      "oe": [
+        "Il compare aussi des double, et c'est bien le problème : il exige l'égalité exacte.",
+        "",
+        "Une valeur rangée en mémoire ne bouge pas.",
+        "Comparer deux double est très rapide."
+      ]
+    },
+    {
+      "id": "quant-m00-q17",
+      "num": true,
+      "topicSub": "C",
+      "q": "Un tableau d'int (4 octets) commence à l'adresse 2000 et p désigne son premier élément. Quelle adresse contient p + 5 ?",
+      "o": [
+        "2005",
+        "2020",
+        "2016",
+        "2040"
+      ],
+      "a": 1,
+      "e": "2000 + 5 × 4 = 2020. L'unité de l'arithmétique des pointeurs est l'élément.",
+      "oe": [
+        "Le compilateur avance de 5 éléments, pas de 5 octets.",
+        "",
+        "2016 est l'adresse de l'élément d'indice 4.",
+        "2040 correspond à des éléments de 8 octets."
+      ]
+    },
+    {
+      "id": "quant-m00-q18",
+      "num": false,
+      "topicSub": "C",
+      "q": "Une fonction C reçoit un tableau par le paramètre double x[]. Pourquoi faut-il aussi lui donner la longueur ?",
+      "o": [
+        "Parce que la fonction reçoit une copie, dont la taille est inconnue",
+        "Parce que x[] ne peut contenir qu'un nombre fixe d'éléments",
+        "Ce n'est pas nécessaire : sizeof x donne la longueur",
+        "Parce qu'elle ne reçoit que l'adresse du premier élément"
+      ],
+      "a": 3,
+      "e": "Le tableau devient un pointeur. La longueur est perdue et doit voyager à part.",
+      "oe": [
+        "Aucune copie n'a lieu : elle reçoit l'adresse du premier élément.",
+        "Rien ne limite ici le nombre d'éléments.",
+        "Dans la fonction, sizeof x donne la taille d'un pointeur, pas celle du tableau.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m00-q19",
+      "num": false,
+      "topicSub": "C",
+      "q": "Après free(p), le programme lit encore p[0] et affiche la bonne valeur. Que faut-il en conclure ?",
+      "o": [
+        "Le programme est faux : lire un bloc rendu est un comportement indéfini",
+        "free n'a pas fonctionné",
+        "La lecture est permise, seule l'écriture est interdite",
+        "Le bloc reste valable jusqu'à la fin de la fonction"
+      ],
+      "a": 0,
+      "e": "Le contenu peut survivre un moment, par hasard. Un autre malloc pourra réutiliser ce bloc. Un résultat juste ne prouve pas que le code est correct.",
+      "oe": [
+        "",
+        "free a rendu le bloc, mais il n'efface pas forcément son contenu.",
+        "Lire et écrire après free sont tous deux interdits.",
+        "C'est le cas d'une variable locale, pas d'un bloc rendu par free."
+      ]
+    },
+    {
+      "id": "quant-m00-q20",
+      "num": true,
+      "topicSub": "Mémoire",
+      "q": "Une matrice de covariance de 10 000 titres est stockée en double (8 octets), sans exploiter sa symétrie. Quelle place occupe-t-elle ?",
+      "o": [
+        "80 000 octets",
+        "80 Mo",
+        "800 Mo",
+        "8 Go"
+      ],
+      "a": 2,
+      "e": "10 000² × 8 = 800 000 000 octets, soit 800 Mo. La taille croît comme le carré du nombre de titres.",
+      "oe": [
+        "C'est la place d'un vecteur de 10 000 nombres, pas d'une matrice.",
+        "Il manque un facteur 10 : 10 000 × 10 000 = 10⁸ cases.",
+        "",
+        "Il y a un facteur 10 de trop : 10⁸ × 8 = 8 × 10⁸."
+      ]
+    },
+    {
+      "id": "quant-m00-q21",
+      "num": false,
+      "topicSub": "C++",
+      "q": "En C++, a est un std::vector de trois nombres. Tu écris auto b = a; puis b[0] = 0;. Que devient a ?",
+      "o": [
+        "a[0] vaut 0, car a et b désignent le même objet",
+        "a est inchangé, car b est une copie",
+        "a est vide, car son contenu a été déplacé vers b",
+        "Le programme ne compile pas"
+      ],
+      "a": 1,
+      "e": "L'initialisation copie tous les éléments. Pour partager sans copier, déclare une référence : auto& b = a;.",
+      "oe": [
+        "C'est ce que ferait Python avec une liste. En C++, l'affectation copie.",
+        "",
+        "Il faudrait écrire std::move(a).",
+        "Copier un vecteur est permis, et auto déduit son type."
+      ]
+    },
+    {
+      "id": "quant-m00-q22",
+      "num": true,
+      "topicSub": "C++",
+      "q": "Un prix Monte-Carlo a une erreur-type de 0,06 € avec 10 000 tirages. Quelle erreur-type attends-tu avec 90 000 tirages ?",
+      "o": [
+        "0,0067 €",
+        "0,06 €",
+        "0,03 €",
+        "0,02 €"
+      ],
+      "a": 3,
+      "e": "L'erreur-type varie comme 1/√n : neuf fois plus de tirages la divisent par 3.",
+      "oe": [
+        "On a divisé par 9 au lieu de sa racine.",
+        "L'erreur-type baisse quand le nombre de tirages augmente.",
+        "Diviser par 2 demanderait 4 fois plus de tirages, soit 40 000.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m00-q23",
+      "num": false,
+      "topicSub": "C++",
+      "q": "Ton moteur C++ donne un prix de call systématiquement trop élevé, même avec des millions de tirages. Quelle erreur l'explique le mieux ?",
+      "o": [
+        "La graine est mal choisie",
+        "Le terme −σ²/2 a été oublié dans l'exposant",
+        "Le nombre de tirages est trop faible",
+        "L'erreur-type a été divisée par n − 1 au lieu de n"
+      ],
+      "a": 1,
+      "e": "Sans −σ²/2, le cours moyen simulé dépasse le prix à terme : le call est surévalué. Test utile : le cours final actualisé doit valoir S₀ en moyenne.",
+      "oe": [
+        "Changer de graine déplace le prix au hasard, dans les deux sens, et l'effet s'efface avec n.",
+        "",
+        "Un manque de tirages crée du bruit, pas un biais toujours du même signe.",
+        "Cela touche l'erreur-type, pas le prix, et l'effet est minuscule."
+      ]
+    },
+    {
+      "id": "quant-m00-q24",
+      "num": true,
+      "topicSub": "C++",
+      "q": "Un essai donne un écart-type des gains actualisés de 12 €. Combien de tirages faut-il pour une demi-largeur d'intervalle à 95 % de 0,10 € ?",
+      "o": [
+        "Environ 55 300",
+        "Environ 14 400",
+        "Environ 235",
+        "Environ 221 000"
+      ],
+      "a": 0,
+      "e": "n = (1,96 × 12/0,10)² = 235,2² ≈ 55 319.",
+      "oe": [
+        "",
+        "(12/0,10)² oublie le facteur 1,96.",
+        "1,96 × 12/0,10 = 235,2 : il reste à élever au carré.",
+        "C'est le nombre de tirages pour une demi-largeur de 0,05 €."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Python est réputé lent. Pourquoi l'utilise-t-on partout en finance ?",
+      "expected": [
+        "**Le temps du développeur** coûte souvent plus que celui de la machine : Python s'écrit et se relit vite.",
+        "**Les calculs lourds ne sont pas faits en Python** : NumPy, pandas ou les bibliothèques de *machine learning* appellent du code compilé en C, C++ ou Fortran.",
+        "**Vectoriser**, puis mesurer : on ne réécrit que la partie qui prend vraiment du temps, car le reste limite le gain total.",
+        "**Limite honnête** : pour une exécution à très faible latence ou un moteur de pricing très sollicité, on passe à C++."
+      ],
+      "followups": [
+        "Comment trouves-tu la partie lente d'un programme ?",
+        "Donne un calcul que NumPy ne sait pas vectoriser simplement."
+      ]
+    },
+    {
+      "question": "Un collègue calcule en R la performance moyenne de ses fonds et trouve 9 %. Que vérifies-tu ?",
+      "expected": [
+        "**Les valeurs manquantes** : `na.rm = TRUE` les retire. Si ce sont des fonds fermés après de mauvaises années, la moyenne est trop flatteuse (biais de survie).",
+        "**La pondération** : moyenne simple ou pondérée par l'encours ? Les deux répondent à des questions différentes.",
+        "**Les doublons et les jointures** : `merge` peut multiplier des lignes si une clé est répétée, ou en perdre si elle manque.",
+        "**Un graphique** : une seule valeur extrême peut porter la moyenne. Comparer avec la médiane."
+      ],
+      "followups": [
+        "Comment détectes-tu une jointure qui a dupliqué des lignes ?",
+        "Moyenne arithmétique ou géométrique pour une performance sur dix ans ?"
+      ]
+    },
+    {
+      "question": "Explique la différence entre la pile et le tas, et une erreur que cette distinction provoque.",
+      "expected": [
+        "**Pile** : variables locales, réservées et rendues automatiquement, très rapide, taille limitée.",
+        "**Tas** : mémoire demandée pendant l'exécution, de taille variable, à rendre soi-même en C.",
+        "**Erreur type** : renvoyer l'adresse d'un tableau local, ou utiliser un bloc après `free`. Le comportement est indéfini et le programme peut sembler marcher.",
+        "**Réponse de C++** : `std::vector` et `std::unique_ptr` libèrent la mémoire à la fin de la vie de l'objet (RAII)."
+      ],
+      "followups": [
+        "Pourquoi un programme peut-il ralentir au fil des heures puis s'arrêter ?",
+        "Quel outil utilises-tu pour trouver une faute de mémoire ?"
+      ]
+    },
+    {
+      "question": "Tu écris un moteur de Monte-Carlo en C++ pour un call. Comment me prouves-tu qu'il est juste ?",
+      "expected": [
+        "**Comparer à la formule fermée** de Black-Scholes, avec l'écart exprimé en erreurs-types et non en euros.",
+        "**Tester des produits évidents** : un paiement certain de 1 doit valoir $e^{-r_f T}$ aux arrondis près (son erreur-type est nulle), et recevoir l'action doit valoir $S_0$.",
+        "**Vérifier la vitesse de convergence** : l'erreur-type doit être divisée par 2 quand $n$ est multiplié par 4.",
+        "**Rendre le calcul reproductible** : graine en paramètre, tests relancés à chaque modification.",
+        "**Distinguer** le bruit de simulation de l'erreur du modèle, que ces tests ne mesurent pas."
+      ],
+      "followups": [
+        "L'écart vaut 2,5 erreurs-types. Est-ce un bug ?",
+        "Comment réduis-tu l'erreur sans ajouter de tirages ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "Wes McKinney",
+      "title": "Python for Data Analysis",
+      "edition": "2e édition, O'Reilly, 2017",
+      "chapter": "chapitres 2 à 4",
+      "note": "Bases de Python, structures de données, fonctions et NumPy. Chapitres consultés pour fixer le périmètre des étapes 1 à 3. Le livre utilise l'ancien générateur aléatoire de NumPy : préfère default_rng."
+    },
+    {
+      "author": "Python Software Foundation",
+      "title": "The Python Tutorial",
+      "edition": "docs.python.org",
+      "chapter": "chapitre « Classes »",
+      "note": "Complète l'étape 4."
+    },
+    {
+      "author": "R Core Team",
+      "title": "An Introduction to R",
+      "edition": "cran.r-project.org",
+      "chapter": "vecteurs, data frames, modèles statistiques",
+      "note": "Manuel officiel, pour les étapes 5 et 6."
+    },
+    {
+      "author": "Brian W. Kernighan et Dennis M. Ritchie",
+      "title": "The C Programming Language",
+      "edition": "2e édition, Prentice Hall, 1988",
+      "chapter": "chapitre 5, pointeurs et tableaux",
+      "note": "Ouvrage de référence, antérieur aux normes récentes du langage."
+    },
+    {
+      "author": "Bjarne Stroustrup",
+      "title": "A Tour of C++",
+      "edition": "3e édition, Addison-Wesley, 2022",
+      "chapter": "classes, templates, conteneurs, algorithmes",
+      "note": "Panorama court du C++ moderne."
+    },
+    {
+      "author": "Paul Glasserman",
+      "title": "Monte Carlo Methods in Financial Engineering",
+      "edition": "Springer, 2003",
+      "chapter": "chapitre 1",
+      "note": "Pour prolonger l'étape 10, avec le module M8."
+    }
+  ]
+}
