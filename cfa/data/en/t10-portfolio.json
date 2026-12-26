@@ -1,0 +1,3950 @@
+{
+ "syntheses": [
+  {
+   "id": "r87",
+   "src": "9eacb727ba14",
+   "title": "Portfolio Risk and Return: Part I",
+   "summary": "Two funds are enough to see the whole picture: correlation bends the curve, the risk-free asset turns it into a straight line, and your risk aversion picks the point.",
+   "key": [
+    "A portfolio's expected return is a weighted average. Its standard deviation is not, unless the correlation is +1 (positive weights).",
+    "With positive weights, the **lower** the correlation, the lower the risk.",
+    "The **efficient** frontier is the upper part of the minimum-variance frontier, starting from the least risky portfolio.",
+    "With a risk-free asset, investors who make the same forecasts hold the **same** risky portfolio. Only the mix changes.",
+    "The larger $A$ is, the more expected return you need to accept the same risk.",
+    "With a sample, divide by $T-1$."
+   ],
+   "sections": [
+    {
+     "id": "combiner-deux-fonds",
+     "title": "Combining two funds",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "This whole summary follows two fictional funds from start to finish. **Aurore** holds stocks: expected return 9%, standard deviation 20%. **Brume** holds bonds: 5% and 10%. Their correlation is 0.2. What happens when you mix them?"
+      },
+      {
+       "k": "p",
+       "x": "Expected return holds no surprises: it is the weighted average. With more than two assets, you simply add terms."
+      },
+      {
+       "k": "p",
+       "x": "$$E(R_p) = w_A E(R_A) + w_B E(R_B) \\qquad w_A + w_B = 1$$"
+      },
+      {
+       "k": "p",
+       "x": "Risk needs one more term, which depends on how the two funds move **together**:"
+      },
+      {
+       "k": "p",
+       "x": "$$\\sigma_p^2 = w_A^2\\sigma_A^2 + w_B^2\\sigma_B^2 + 2\\,w_A w_B\\,\\rho_{AB}\\,\\sigma_A\\sigma_B$$"
+      },
+      {
+       "k": "p",
+       "x": "The product $\\rho_{AB}\\,\\sigma_A\\sigma_B$ is the covariance. So you can write the last term as $2\\,w_A w_B\\,\\text{Cov}_{AB}$: same result, but you no longer see the effect of correlation on its own."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "40% Aurore, 60% Brume (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Expected return: $0.4 \\times 9 + 0.6 \\times 5 = 6.6\\,\\%$."
+        },
+        {
+         "k": "p",
+         "x": "Variance: $0.4^2 \\times 0.20^2 + 0.6^2 \\times 0.10^2 + 2 \\times 0.4 \\times 0.6 \\times 0.2 \\times 0.20 \\times 0.10 = 0.0064 + 0.0036 + 0.00192 = 0.01192$."
+        },
+        {
+         "k": "p",
+         "x": "Standard deviation: $\\sqrt{0.01192} \\approx 10.9\\,\\%$. The weighted average of the standard deviations would give 14%. The 3.1-point gap is the **diversification benefit**."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Four classic slips",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Forgetting to square the weights, the factor of 2, the sign of a negative correlation, or the final square root. A question may also give you **variances**: take their square roots before computing $\\rho\\,\\sigma_A\\sigma_B$."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ce-que-change-la-correlation",
+     "title": "What correlation changes",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Let's turn the question around. With 40% in Aurore, what correlation do you need to reach a given level of risk?"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Target standard deviation",
+        "Required correlation",
+        "Interpretation"
+       ],
+       "rows": [
+        [
+         "14%",
+         "1",
+         "The maximum: no diversification benefit"
+        ],
+        [
+         "12%",
+         "0.46",
+         "A moderate link is already enough to save 2 points"
+        ],
+        [
+         "10%",
+         "0",
+         "The cross term is zero"
+        ],
+        [
+         "6%",
+         "−0.67",
+         "The two funds must clearly move in opposite directions"
+        ],
+        [
+         "2%",
+         "−1",
+         "The lowest possible with these weights"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Why exactly 14% with $\\rho = 1$? Because the variance becomes a perfect square, $(w_A\\sigma_A + w_B\\sigma_B)^2$. With $\\rho = -1$, it is also a square, $(w_A\\sigma_A - w_B\\sigma_B)^2$."
+      },
+      {
+       "k": "p",
+       "x": "That second square can equal zero, but only for one precise mix:"
+      },
+      {
+       "k": "p",
+       "x": "$$w_A = \\frac{\\sigma_B}{\\sigma_A + \\sigma_B} = \\frac{10}{20 + 10} = \\frac{1}{3}$$"
+      },
+      {
+       "k": "fig",
+       "id": "courbes-correlation",
+       "title": "Aurore and Brume at different correlations",
+       "caption": "Fictional data. All three curves join the same endpoints: 100% Brume (10%, 5%) and 100% Aurore (20%, 9%). With a correlation of −1, one-third in Aurore eliminates the risk.",
+       "x": {
+        "label": "Standard deviation (%)",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         0,
+         5,
+         10,
+         15,
+         20
+        ]
+       },
+       "y": {
+        "label": "Expected return (%)",
+        "min": 4,
+        "max": 10,
+        "ticks": [
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ]
+       },
+       "series": [
+        {
+         "name": "ρ = 1",
+         "kind": "line",
+         "points": [
+          [
+           10,
+           5
+          ],
+          [
+           15,
+           7
+          ],
+          [
+           20,
+           9
+          ]
+         ]
+        },
+        {
+         "name": "ρ = 0.2",
+         "kind": "line",
+         "points": [
+          [
+           10,
+           5
+          ],
+          [
+           9.75,
+           5.2
+          ],
+          [
+           9.6,
+           5.4
+          ],
+          [
+           9.56,
+           5.6
+          ],
+          [
+           9.63,
+           5.8
+          ],
+          [
+           9.81,
+           6
+          ],
+          [
+           10.09,
+           6.2
+          ],
+          [
+           10.46,
+           6.4
+          ],
+          [
+           10.92,
+           6.6
+          ],
+          [
+           11.45,
+           6.8
+          ],
+          [
+           12.04,
+           7
+          ],
+          [
+           12.69,
+           7.2
+          ],
+          [
+           13.39,
+           7.4
+          ],
+          [
+           14.12,
+           7.6
+          ],
+          [
+           14.89,
+           7.8
+          ],
+          [
+           15.69,
+           8
+          ],
+          [
+           16.52,
+           8.2
+          ],
+          [
+           17.36,
+           8.4
+          ],
+          [
+           18.23,
+           8.6
+          ],
+          [
+           19.11,
+           8.8
+          ],
+          [
+           20,
+           9
+          ]
+         ]
+        },
+        {
+         "name": "ρ = −1",
+         "kind": "line",
+         "points": [
+          [
+           10,
+           5
+          ],
+          [
+           5,
+           5.67
+          ],
+          [
+           0,
+           6.33
+          ],
+          [
+           5,
+           7
+          ],
+          [
+           10,
+           7.67
+          ],
+          [
+           15,
+           8.33
+          ],
+          [
+           20,
+           9
+          ]
+         ],
+         "dash": true
+        }
+       ],
+       "marks": [
+        {
+         "x": 0,
+         "y": 6.33,
+         "label": "zero risk",
+         "pos": "r"
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "That one-third is the only recipe. At 40/60, even a correlation of −1 leaves 2% of risk. And if the correlation is above −1, no mix with positive weights gets you to zero. On the chart, $\\rho = 1$ draws one line segment, $\\rho = -1$ two segments that meet on the axis, and any other value a curve in between."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Diversified, compared with what?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Risk falls below the **weighted average** of the standard deviations, not necessarily below that of the calmer fund. With 80% in Aurore, the standard deviation is 16.5%, well above Brume's 10%."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "These rules assume positive weights, so no short selling."
+      },
+      {
+       "k": "p",
+       "x": "Should you add an asset to your portfolio? Yes, in a small dose, if its Sharpe ratio exceeds the current portfolio's Sharpe ratio times their correlation. With a current Sharpe ratio of 0.40 and a correlation of 0.3, the new asset only has to beat 0.12: an asset that looks mediocre on its own can still be a good addition. That is a good reason to look beyond your home country's stocks."
+      },
+      {
+       "k": "p",
+       "x": "A foreign security also adds a currency. Your return combines the two: $R = (1 + R_{\\text{local}})(1 + R_{\\text{currency}}) - 1$. If the security gains 6% and its currency loses 4%, you are left with $1.06 \\times 0.96 - 1 = 1.76\\,\\%$."
+      }
+     ]
+    },
+    {
+     "id": "les-portefeuilles-a-garder",
+     "title": "The portfolios worth keeping",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Now take every possible mix, with as many risky assets as you like. For each expected return, keep the one with the smallest standard deviation: you get the **minimum-variance frontier**."
+      },
+      {
+       "k": "p",
+       "x": "Its leftmost point is the global minimum-variance portfolio (GMVP). With Aurore and Brume, it holds about 14% Aurore: a 5.6% expected return for a 9.6% standard deviation. That is less risky than Brume alone, with a better expected return."
+      },
+      {
+       "k": "p",
+       "x": "So you should rule out Brume alone. The same goes for every point **below** the GMVP: another portfolio offers more for the same risk. What remains, from the GMVP upward, is the **efficient frontier**: the best expected return for each level of risk."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "One more fund (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "You are offered the Craie fund: 6% expected return, 13% standard deviation. Is it efficient?"
+        },
+        {
+         "k": "p",
+         "x": "Compare it with the mix that has the same return. You need 25% in Aurore: $0.25 \\times 9 + 0.75 \\times 5 = 6\\,\\%$. That mix has a standard deviation of 9.8%. Craie is **dominated**: same expected return, more risk. It could only be useful as an ingredient in a broader mix."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ajouter-un-actif-sans-risque",
+     "title": "Adding a risk-free asset",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Add a risk-free investment at 2%. Its standard deviation is zero, and so is its covariance with everything else. In the risk formula, two of the three terms disappear:"
+      },
+      {
+       "k": "p",
+       "x": "$$\\sigma_p = w\\,\\sigma_{\\text{risky}}$$"
+      },
+      {
+       "k": "p",
+       "x": "Only the risky weight $w$ matters. Expected return also changes in proportion to $w$: the mixes form a **straight line** that starts at the risk-free rate. It is called the *capital allocation line* (CAL)."
+      },
+      {
+       "k": "p",
+       "x": "$$E(R_p) = R_f + \\frac{E(R_{\\text{risky}}) - R_f}{\\sigma_{\\text{risky}}}\\,\\sigma_p$$"
+      },
+      {
+       "k": "p",
+       "x": "The slope is a Sharpe ratio. Each risky portfolio has its own line, and the steepest one wins: it touches the efficient frontier without crossing it. The point of contact is the **optimal risky portfolio**."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The point of contact (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "With a 2% rate, the steepest line goes through about 39% Aurore and 61% Brume. This mix has an expected return of 6.5% and a standard deviation of 10.8%: a slope of about 0.42."
+        },
+        {
+         "k": "table",
+         "head": [
+          "Line through",
+          "Slope"
+         ],
+         "rows": [
+          [
+           "Brume alone",
+           "0.30"
+          ],
+          [
+           "The GMVP",
+           "0.37"
+          ],
+          [
+           "The 39/61 mix",
+           "**0.42**"
+          ],
+          [
+           "Aurore alone, the highest return",
+           "0.35"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Notice what we did not use: the investor's personality. Cautious or bold, everyone who makes the same forecasts should hold the same 39/61 mix, then blend it with the risk-free investment. This is the **two-fund separation theorem**."
+      }
+     ]
+    },
+    {
+     "id": "choisir-son-point",
+     "title": "Choosing your point on the line",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "You still have to choose the blend, and this is where personality matters. A gamble pays €3,000 one time in three, and nothing otherwise: €1,000 on average. What **certain** amount would you trade it for?"
+      },
+      {
+       "k": "p",
+       "x": "Less than €1,000: you are **risk-averse**, because you pay to avoid uncertainty. Exactly €1,000: you are **risk-neutral**. More than €1,000: you are risk-seeking. So for the same expected return, the first investor picks the least risky asset, the last picks the riskiest, and the risk-neutral one has no preference."
+      },
+      {
+       "k": "p",
+       "x": "Models assume that investors are risk-averse and that prices reflect it. That does not rule out holding stocks. It all depends on the price of risk you demand, and you can calculate that price."
+      },
+      {
+       "k": "h",
+       "x": "Giving each portfolio a score"
+      },
+      {
+       "k": "p",
+       "x": "$$U = E(R) - \\tfrac{1}{2} A \\sigma^2$$"
+      },
+      {
+       "k": "p",
+       "x": "$U$ is **utility**: expected return minus a penalty for risk. Write $E(R)$ and $\\sigma$ as decimals. $A$ measures risk aversion: positive for a risk-averse investor, and larger the more they fear risk; zero for a risk-neutral one; negative for a risk seeker. The score is for **ranking** portfolios, not for predicting a gain."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The price of risk for two investors (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Both can stay at 2% with no risk. What expected return do they need to accept Aurore's 20% standard deviation?"
+        },
+        {
+         "k": "ul",
+         "x": [
+          "$A = 2$: the required return is $0.02 + \\tfrac{1}{2} \\times 2 \\times 0.20^2 = 6\\,\\%$. Aurore offers 9%: this investor buys.",
+          "$A = 6$: the required return is $0.02 + \\tfrac{1}{2} \\times 6 \\times 0.20^2 = 14\\,\\%$. Aurore does not offer enough."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Both are risk-averse. Yet the first one holds a very risky investment, because it pays enough."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Assume that only expected return and standard deviation matter. Connect all the pairs that have the same score and you draw an **indifference curve**. For a risk-averse investor it slopes upward, because more risk calls for more return. The larger $A$ is, the **steeper** the curve. For a risk-neutral investor it is horizontal. For any given investor, a higher curve is always better."
+      },
+      {
+       "k": "p",
+       "x": "The best mix is the point where the CAL **touches** the highest possible curve. Curves above it are out of reach; curves that cross the line leave something better on the table. As a formula:"
+      },
+      {
+       "k": "p",
+       "x": "$$w^* = \\frac{E(R_{\\text{risky}}) - R_f}{A\\,\\sigma_{\\text{risky}}^2}$$"
+      },
+      {
+       "k": "fig",
+       "id": "choix-sur-la-cal",
+       "title": "One line for all, one point for each",
+       "caption": "Fictional data. The line touches the curve of mixes at the 39/61 portfolio. The indifference curve shown belongs to an investor with A = 8, who puts about 49% in the risky portfolio. With A = 4, it would be about 98%.",
+       "x": {
+        "label": "Standard deviation (%)",
+        "min": 0,
+        "max": 20,
+        "ticks": [
+         0,
+         5,
+         10,
+         15,
+         20
+        ]
+       },
+       "y": {
+        "label": "Expected return (%)",
+        "min": 0,
+        "max": 12,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "series": [
+        {
+         "name": "CAL",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           2
+          ],
+          [
+           5,
+           4.11
+          ],
+          [
+           10,
+           6.21
+          ],
+          [
+           15,
+           8.32
+          ],
+          [
+           20,
+           10.43
+          ]
+         ]
+        },
+        {
+         "name": "Mixes of Aurore and Brume",
+         "kind": "line",
+         "points": [
+          [
+           10,
+           5
+          ],
+          [
+           9.75,
+           5.2
+          ],
+          [
+           9.6,
+           5.4
+          ],
+          [
+           9.56,
+           5.6
+          ],
+          [
+           9.63,
+           5.8
+          ],
+          [
+           9.81,
+           6
+          ],
+          [
+           10.09,
+           6.2
+          ],
+          [
+           10.46,
+           6.4
+          ],
+          [
+           10.92,
+           6.6
+          ],
+          [
+           11.45,
+           6.8
+          ],
+          [
+           12.04,
+           7
+          ],
+          [
+           12.69,
+           7.2
+          ],
+          [
+           13.39,
+           7.4
+          ],
+          [
+           14.12,
+           7.6
+          ],
+          [
+           14.89,
+           7.8
+          ],
+          [
+           15.69,
+           8
+          ],
+          [
+           16.52,
+           8.2
+          ],
+          [
+           17.36,
+           8.4
+          ],
+          [
+           18.23,
+           8.6
+          ],
+          [
+           19.11,
+           8.8
+          ],
+          [
+           20,
+           9
+          ]
+         ]
+        },
+        {
+         "name": "Indifference, A = 8",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           3.11
+          ],
+          [
+           1,
+           3.15
+          ],
+          [
+           2,
+           3.27
+          ],
+          [
+           3,
+           3.47
+          ],
+          [
+           4,
+           3.75
+          ],
+          [
+           5,
+           4.11
+          ],
+          [
+           6,
+           4.55
+          ],
+          [
+           7,
+           5.07
+          ],
+          [
+           8,
+           5.67
+          ],
+          [
+           9,
+           6.35
+          ],
+          [
+           10,
+           7.11
+          ],
+          [
+           11,
+           7.95
+          ],
+          [
+           12,
+           8.87
+          ],
+          [
+           13,
+           9.87
+          ]
+         ],
+         "dash": true
+        }
+       ],
+       "marks": [
+        {
+         "x": 10.79,
+         "y": 6.55,
+         "label": "39/61",
+         "pos": "b"
+        },
+        {
+         "x": 5.27,
+         "y": 4.22,
+         "label": "choice (A = 8)",
+         "pos": "b"
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A less fearful investor has flatter curves: the chosen point slides to the right, with more of the risky portfolio, more risk and more expected return."
+      }
+     ]
+    },
+    {
+     "id": "mesurer-sur-des-donnees",
+     "title": "Measuring from data",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Where do the 20% and the 0.2 correlation come from? From series of past returns. You almost never see the whole population, only a **sample**, so you divide by $T - 1$, where $T$ is the number of periods."
+      },
+      {
+       "k": "p",
+       "x": "$$s^2 = \\frac{1}{T-1}\\sum_{t=1}^{T}(R_t - \\bar R)^2 \\qquad \\text{Cov}_{12} = \\frac{1}{T-1}\\sum_{t=1}^{T}(R_{1t} - \\bar R_1)(R_{2t} - \\bar R_2)$$"
+      },
+      {
+       "k": "p",
+       "x": "If the question gives you the whole population and its true mean $\\mu$, divide by $T$."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Four years of two securities (fictional data)",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "Year",
+          "Security X",
+          "Security Y",
+          "Deviation of X",
+          "Deviation of Y",
+          "Product"
+         ],
+         "rows": [
+          [
+           "1",
+           "8%",
+           "6%",
+           "3",
+           "4",
+           "12"
+          ],
+          [
+           "2",
+           "−4%",
+           "−1%",
+           "−9",
+           "−3",
+           "27"
+          ],
+          [
+           "3",
+           "12%",
+           "5%",
+           "7",
+           "3",
+           "21"
+          ],
+          [
+           "4",
+           "4%",
+           "−2%",
+           "−1",
+           "−4",
+           "4"
+          ],
+          [
+           "Mean or sum",
+           "5%",
+           "2%",
+           "",
+           "",
+           "64"
+          ]
+         ]
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Variance of X: $(9 + 81 + 49 + 1)/3 = 46.67$, so $s_X \\approx 6.83\\,\\%$.",
+          "Variance of Y: $(16 + 9 + 9 + 16)/3 = 16.67$, so $s_Y \\approx 4.08\\,\\%$.",
+          "Covariance: $64/3 = 21.33$.",
+          "Correlation: $21.33/\\sqrt{46.67 \\times 16.67} \\approx 0.765$."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Because the returns are in %, the variances and covariance here are in %². For decimals, divide by 10,000: 0.002133 for the covariance."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Covariance gives you a **sign** that is easy to read: positive, the securities tend to move together; negative, in opposite directions. Its **size** tells you little: 21.33 blends how volatile each security is with how strong the link is. Hence correlation, which has no unit and always lies between −1 and +1:"
+      },
+      {
+       "k": "p",
+       "x": "$$\\rho_{12} = \\frac{\\text{Cov}_{12}}{\\sigma_1\\sigma_2}$$"
+      },
+      {
+       "k": "p",
+       "x": "At +1, the deviations from the mean are proportional at every date, in the same direction. At −1, they are proportional in opposite directions. If you plot one security against the other, the points then form a perfect straight line."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Zero correlation and independence",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A zero correlation (or covariance) means no **linear** relationship. Another kind of link is still possible, such as two securities that make big moves on the same days, in either direction."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ce-que-montre-l-histoire",
+     "title": "What history shows",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Invest €1,000 for 30 years at two rates close to the U.S. averages for 1926-2017 (geometric means):"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Investment",
+        "Annual return",
+        "Ending value",
+        "In purchasing power, 3% inflation"
+       ],
+       "rows": [
+        [
+         "Treasury bills",
+         "about 3.4%",
+         "€2,730",
+         "€1,120"
+        ],
+        [
+         "Large-company stocks",
+         "about 10%",
+         "€17,450",
+         "€7,190"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "So Treasury bills did little more than keep up with prices. The real return is roughly the nominal return minus inflation; the exact calculation is $\\frac{1 + R_{\\text{nominal}}}{1 + \\pi} - 1$. To look ahead, you go the other way: compound the real risk-free rate, expected inflation and a risk premium."
+      },
+      {
+       "k": "p",
+       "x": "The gap has a price: annual volatility was about 3% for bills versus 20% for these stocks, with a loss of more than 40% in the worst year. Small companies went even further in both directions: about 12% a year, for a standard deviation of a little over 30%. The ranking by risk and the ranking by return almost match, in other countries too. One exception: long-term corporate bonds beat government bonds with slightly **less** volatility."
+      },
+      {
+       "k": "h",
+       "x": "What mean and variance miss"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Skewness**. It is often negative for stocks: the very large deviations tend to be losses.",
+        "**Fat tails** (*kurtosis* above 3). Extreme deviations are more frequent than under a normal distribution, on **both** sides.",
+        "**Liquidity**. If selling costs you 3% and you hold the security for one year, it has to earn about 3 points more. Look at trading volume and the bid-ask spread: U.S. government debt passes this test easily; many corporate bonds and stocks from small markets do not."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A normal distribution has a skewness of 0 and a kurtosis of 3: those are your benchmarks. Looking only at expected return and variance is still a convenient simplification."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r88",
+   "src": "0fe9c0755fa5",
+   "title": "Portfolio Risk and Return: Part II",
+   "summary": "The market pays only for risk you cannot diversify away. Beta measures that risk, the CAPM puts a price on it, and four measures judge a manager.",
+   "key": [
+    "**CML**: total risk, efficient portfolios only. **SML**: beta, any properly priced asset.",
+    "Total risk = systematic + nonsystematic, but you add them up as **variances**.",
+    "Only **systematic** risk is rewarded: the rest can be removed at almost no cost.",
+    "$\\beta_i = \\text{Cov}(R_i, R_m)/\\sigma_m^2 = \\rho_{i,m}\\,\\sigma_i/\\sigma_m$",
+    "Forecast **above** the SML: the security is undervalued.",
+    "One manager for all your wealth: Sharpe or M². One manager among several, in a diversified whole: Treynor or Jensen."
+   ],
+   "sections": [
+    {
+     "id": "deux-titres-une-surprise",
+     "title": "Two securities and a surprise",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Throughout this summary, the market has an expected return of 8% with a 16% standard deviation, and the risk-free rate is 3%. Here are two fictional securities, each as volatile as the other:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Cobalt",
+        "Dune"
+       ],
+       "rows": [
+        [
+         "Business",
+         "Video game publisher",
+         "Hotel chain"
+        ],
+        [
+         "Standard deviation",
+         "32%",
+         "32%"
+        ],
+        [
+         "Correlation with the market",
+         "0.25",
+         "0.75"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Same risk, so same required return? No: the model in this summary asks 5.5% of Cobalt and **10.5%** of Dune. Everything that follows explains those 5 points."
+      }
+     ]
+    },
+    {
+     "id": "ce-que-la-diversification-efface",
+     "title": "What diversification removes",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A failed game affects only Cobalt. That same month, another security in your portfolio will have a good surprise. With enough securities, these accidents offset each other. This is **nonsystematic** risk (also called *unique*, *diversifiable* or *firm-specific* risk)."
+      },
+      {
+       "k": "p",
+       "x": "A recession, on the other hand, empties hotels, planes and restaurants all at once. Adding securities does not help. This is **systematic** risk (also called *nondiversifiable* or *market risk*)."
+      },
+      {
+       "k": "fig",
+       "id": "nombre-de-titres",
+       "title": "Risk as you add securities",
+       "caption": "Fictional data: equally weighted securities, 40% standard deviation, pairwise correlation of 0.2. Risk drops fast, then hits a floor at 17.9% that even an infinite number of securities cannot remove.",
+       "x": {
+        "label": "Number of securities",
+        "min": 0,
+        "max": 50,
+        "ticks": [
+         1,
+         10,
+         20,
+         30,
+         40,
+         50
+        ]
+       },
+       "y": {
+        "label": "Portfolio standard deviation (%)",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         10,
+         20,
+         30,
+         40
+        ]
+       },
+       "series": [
+        {
+         "name": "Total risk",
+         "kind": "line",
+         "points": [
+          [
+           1,
+           40
+          ],
+          [
+           2,
+           31
+          ],
+          [
+           3,
+           27.3
+          ],
+          [
+           4,
+           25.3
+          ],
+          [
+           5,
+           24
+          ],
+          [
+           7,
+           22.4
+          ],
+          [
+           10,
+           21.2
+          ],
+          [
+           15,
+           20.1
+          ],
+          [
+           20,
+           19.6
+          ],
+          [
+           25,
+           19.3
+          ],
+          [
+           30,
+           19
+          ],
+          [
+           40,
+           18.8
+          ],
+          [
+           50,
+           18.6
+          ]
+         ]
+        },
+        {
+         "name": "Systematic floor",
+         "kind": "line",
+         "points": [
+          [
+           1,
+           17.9
+          ],
+          [
+           50,
+           17.9
+          ]
+         ],
+         "dash": true
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "On this curve, you have most of the benefit by 20 securities. Studies on real data point the same way: 12 to 18 stocks for 90% of the benefit in one, about thirty in another. The market portfolio, which contains all risky assets, has only systematic risk left."
+      },
+      {
+       "k": "p",
+       "x": "For a single security, you separate the two parts like this:"
+      },
+      {
+       "k": "p",
+       "x": "$$\\sigma_i^2 = \\beta_i^2\\,\\sigma_m^2 + \\sigma_{e,i}^2$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "What is the risk made of? (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Cobalt's beta is 0.5 and Dune's is 1.5 (calculated below). Total variance is the same: $32^2 = 1{,}024$."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Cobalt: systematic part $(0.5 \\times 16)^2 = 64$, or 6% of the total.",
+          "Dune: $(1.5 \\times 16)^2 = 576$, or 56%."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Standard deviations do not add up",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "For Cobalt, the systematic standard deviation is 8% and the nonsystematic one is 31%. They sum to 39%, yet the total is 32%. So \"total risk = systematic + nonsystematic\" works only with **variances**."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Suppose your portfolio still holds only a few securities, in roughly equal weights, and its beta is 1. You add one more. Nonsystematic risk generally gets diluted, a lot at first, then less and less. Systematic risk follows the newcomer's beta: Dune **raises** it, Cobalt **lowers** it."
+      },
+      {
+       "k": "p",
+       "x": "Why doesn't the market pay for Cobalt's failed games? Imagine it did. A well-diversified investor, barely touched by these accidents, would find the security cheap. They would buy it, and the price would rise until the extra return was gone. The argument assumes that diversifying costs little or nothing. So a security is paid only for the risk it **brings** to an already diversified portfolio. It can even be the most volatile of all and have the lowest required return."
+      }
+     ]
+    },
+    {
+     "id": "le-beta",
+     "title": "Beta, the measure of the risk that remains",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Beta answers one question: when the market moves by 1%, how much does the security move, on average? It is the covariance with the market, scaled by the variance of the market."
+      },
+      {
+       "k": "p",
+       "x": "$$\\beta_i = \\frac{\\text{Cov}(R_i, R_m)}{\\sigma_m^2} = \\rho_{i,m}\\,\\frac{\\sigma_i}{\\sigma_m}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Both routes (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Dune, from the correlation: $0.75 \\times 32/16 = 1.5$."
+        },
+        {
+         "k": "p",
+         "x": "Cobalt, from the covariance: $\\text{Cov} = 0.25 \\times 0.32 \\times 0.16 = 0.0128$, then $0.0128/0.16^2 = 0.5$."
+        }
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "The market has a beta of **1**, the average of all securities weighted by their size.",
+        "Above 1, the security amplifies market moves, like an airline. Below 1, it dampens them, like a water utility.",
+        "A beta of **0** means uncorrelated with the market. It does not mean risk-free."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A portfolio's beta is the weighted average of the betas. With 30% Cobalt and 70% Dune: $0.3 \\times 0.5 + 0.7 \\times 1.5 = 1.2$."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Market variance or standard deviation?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "With the covariance, divide by the market's **variance**. If the question gives you a standard deviation of 16%, square it first. And a low beta does not promise a quiet security: Cobalt, at 0.5, is twice as volatile as the market."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In practice, you estimate beta with a regression (least squares): the market's returns in excess of the risk-free rate on the x-axis, the security's on the y-axis. The chosen line is the one that makes the sum of squared deviations as small as possible. It is the *security characteristic line*, and its **slope** is beta: if the line is steeper than 45° with both axes on the same scale, beta is above 1."
+      }
+     ]
+    },
+    {
+     "id": "le-prix-du-risque",
+     "title": "The price of risk: CAPM and SML",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The **CAPM** (*capital asset pricing model*) puts it all together. The required return starts from the risk-free rate and adds the market risk premium, scaled by beta:"
+      },
+      {
+       "k": "p",
+       "x": "$$E(R_i) = R_f + \\beta_i\\,[E(R_m) - R_f]$$"
+      },
+      {
+       "k": "p",
+       "x": "Dune: $3 + 1.5 \\times 5 = 10.5\\,\\%$. Cobalt: $3 + 0.5 \\times 5 = 5.5\\,\\%$. There are the 5 points: same total risk, but three times as much systematic risk."
+      },
+      {
+       "k": "p",
+       "x": "As long as the market risk premium is positive, a beta above 1 gives a required return above the market's. In equilibrium, \"expected return\" and \"required return\" are the same number."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Market risk premium or market return?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "\"The market returns 8%\" and \"the market risk premium is 5%\" are two different pieces of information. Subtract $R_f$ only in the first case."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The **security market line** (SML) is the graph of this formula: beta on the x-axis, expected return on the y-axis. You can also draw it with covariance on the x-axis; the slope then becomes $[E(R_m) - R_f]/\\sigma_m^2$."
+      },
+      {
+       "k": "h",
+       "x": "Is the quoted price right?"
+      },
+      {
+       "k": "p",
+       "x": "For each security, you forecast its price and dividend one year from now. Discount them at the required return and you get the **fair** price."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Fictional data",
+        "Cobalt",
+        "Dune"
+       ],
+       "rows": [
+        [
+         "Forecast price + dividend",
+         "82.90 + 1.50 = €84.40",
+         "54.15 + 1.10 = €55.25"
+        ],
+        [
+         "Fair price",
+         "$84.40/1.055 = €80$",
+         "$55.25/1.105 = €50$"
+        ],
+        [
+         "Quoted price",
+         "€78",
+         "€52"
+        ],
+        [
+         "Conclusion",
+         "**Undervalued**: buy",
+         "**Overvalued**: sell short, or avoid"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The exam often asks this in terms of returns: $\\hat R = (P_1 - P_0 + D_1)/P_0$, using the quoted price. Cobalt promises $84.40/78 - 1 = 8.2\\,\\%$, above the required 5.5%. Dune promises 6.25%, below the required 10.5%. Same verdict."
+      },
+      {
+       "k": "fig",
+       "id": "sml-deux-titres",
+       "title": "The SML and two forecasts",
+       "caption": "Fictional data. The line gives the required return for each beta. The vertical gap between a point and the line is the forecast alpha: +2.7 points for Cobalt, −4.25 points for Dune.",
+       "x": {
+        "label": "Beta",
+        "min": 0,
+        "max": 2,
+        "ticks": [
+         0,
+         0.5,
+         1,
+         1.5,
+         2
+        ]
+       },
+       "y": {
+        "label": "Expected return (%)",
+        "min": 2,
+        "max": 14,
+        "ticks": [
+         2,
+         4,
+         6,
+         8,
+         10,
+         12,
+         14
+        ]
+       },
+       "series": [
+        {
+         "name": "SML",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           3
+          ],
+          [
+           0.5,
+           5.5
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           1.5,
+           10.5
+          ],
+          [
+           2,
+           13
+          ]
+         ]
+        }
+       ],
+       "marks": [
+        {
+         "x": 0.5,
+         "y": 8.2,
+         "label": "Cobalt",
+         "pos": "t"
+        },
+        {
+         "x": 1.5,
+         "y": 6.25,
+         "label": "Dune",
+         "pos": "b"
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "High on the chart, low in price",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The y-axis shows a **return**. A price that is too low gives a high forecast return, so the point sits above the line. This reading holds if the CAPM and your forecast are right."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "At €50, Dune would promise $55.25/50 - 1 = 10.5\\,\\%$, exactly what is required. Zero alpha, point on the line: no bet to make, but no reason to leave it out of a portfolio either."
+      },
+      {
+       "k": "p",
+       "x": "The CAPM also gives you a rate for discounting a project's cash flows: use the beta **of the project**."
+      },
+      {
+       "k": "h",
+       "x": "What the model assumes"
+      },
+      {
+       "k": "p",
+       "x": "The CAPM describes a simplified world. On the **investor** side: they are rational and risk-averse, seek to maximize their utility, all plan over the same single period and make the same forecasts (*homogeneous expectations*). Those shared forecasts cover returns, risks and correlations, so everyone sees the same efficient frontier. On the **market** side: no taxes or transaction costs, lending and borrowing at the risk-free rate, assets you can split into any fraction, and participants too small to influence prices (*price takers*)."
+      }
+     ]
+    },
+    {
+     "id": "la-cml",
+     "title": "The CML: the market and the risk-free rate",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "In R87, everyone held the same risky portfolio, provided they made the same forecasts. If forecasts differ, each investor has their own CAL. If forecasts are identical, only one CAL remains. And if everyone holds the same risky portfolio, it can only be the set of all risky assets: the **market portfolio**, where each asset is weighted by its market value."
+      },
+      {
+       "k": "p",
+       "x": "The CAL that runs through it is called the **capital market line** (CML):"
+      },
+      {
+       "k": "p",
+       "x": "$$E(R_p) = R_f + \\frac{E(R_m) - R_f}{\\sigma_m}\\,\\sigma_p$$"
+      },
+      {
+       "k": "p",
+       "x": "Its slope is the market's Sharpe ratio, here $5/16 \\approx 0.31$. With an 8% standard deviation, half the market's, an efficient portfolio therefore earns half the premium: $3 + 2.5 = 5.5\\,\\%$."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Lending or borrowing (fictional data)",
+       "blocks": [
+        {
+         "k": "ul",
+         "x": [
+          "You put 70% in the market and **lend** 30% at 3%: $0.7 \\times 8 + 0.3 \\times 3 = 6.5\\,\\%$, with $0.7 \\times 16 = 11.2\\,\\%$ of risk. You are to the left of the market (*lending portfolio*).",
+          "You **borrow** an amount equal to 30% of your own money at 3% (buying on margin) and invest 130%: $1.3 \\times 8 - 0.3 \\times 3 = 9.5\\,\\%$, with 20.8% of risk. You are to the right (*borrowing portfolio*)."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "The second is riskier than the market, but just as **efficient**. If you borrow at more than 3%, the line gets flatter beyond the market point."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Never mix up the two lines again"
+      },
+      {
+       "k": "p",
+       "x": "Ask yourself which risk is on the x-axis, and who is allowed to be there. Place Cobalt, properly priced, on both charts:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "On the **SML**, it is right on the line: its beta of 0.5 explains its 5.5%.",
+        "Against the **CML**, it is far below: for a 32% standard deviation, an efficient portfolio would offer $3 + 0.3125 \\times 32 = 13\\,\\%$. Most of Cobalt's risk earns nothing."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The same is true of any single security and any poorly diversified portfolio: they lie inside the efficient frontier, so below the CML. The SML ignores how volatile they are. Two properly priced securities with the same beta sit at the same point on it."
+      },
+      {
+       "k": "h",
+       "x": "Passive and active management"
+      },
+      {
+       "k": "p",
+       "x": "Lina, a fictional character, thinks prices already reflect information. A fund that tracks a very broad index plus short-term government securities is all she needs: she sits on the CML. That is **passive** management. Marc believes his forecasts are better than the market's. Dune is 2% of the index; he finds it too expensive and holds only 0.5%. Cobalt is 1%; he holds 3%. That is **active** management."
+      }
+     ]
+    },
+    {
+     "id": "modeles-a-facteurs",
+     "title": "Explaining a return with factors",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A model that estimates an expected return from factors is called a *return generating model*. The CAPM has only one, the market. A more general model often keeps the market risk premium first, then adds several sensitivities (*factor loadings*), each multiplied by its factor's premium:"
+      },
+      {
+       "k": "p",
+       "x": "$$E(R_i) - R_f = \\beta_{i,1}\\,E(F_1) + \\beta_{i,2}\\,E(F_2) + \\dots + \\beta_{i,K}\\,E(F_K)$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Three factors (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Sensitivities: 0.9 to the market (5% premium), 0.4 to size (2% premium), −0.2 to the book-to-market ratio (3% premium)."
+        },
+        {
+         "k": "p",
+         "x": "The security's premium: $4.5 + 0.8 - 0.6 = 4.7\\,\\%$. With $R_f = 3\\,\\%$, the expected return is 7.7%."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "These three factors are those of **Fama and French**. **Carhart** adds a fourth, *momentum*: the security's recent trend. These models are useful for describing the past of U.S. stocks; nothing guarantees the same premiums tomorrow."
+      },
+      {
+       "k": "p",
+       "x": "Factors come from three sources:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Macroeconomic**: interest rates, inflation, growth. A hotel fills up when the economy is doing well.",
+        "**Fundamental**: what the financial statements and the price tell you, such as margin, leverage, size or the price-to-earnings ratio.",
+        "**Statistical**: the computer searches on its own, with no theory. After enough attempts, it finds coincidences (*data mining*) that do not repeat. That is why analysts prefer the first two families, which rest on economic logic."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The market model"
+      },
+      {
+       "k": "p",
+       "x": "With a single factor, the market, and excess returns, you are back to $E(R_i) - R_f = \\beta_i[E(R_m) - R_f]$: this is the *single-index model*. The **market model** is simpler still, because it uses raw returns:"
+      },
+      {
+       "k": "p",
+       "x": "$$R_i = \\alpha_i + \\beta_i R_m + e_i$$"
+      },
+      {
+       "k": "p",
+       "x": "$\\alpha_i$ is the intercept, $\\beta_i$ the slope and $e_i$ the **abnormal return**: what the market does not explain. The expected return is $\\alpha_i + \\beta_i E(R_m)$. You estimate the line on past data, which also gives you beta. The two versions agree if $\\alpha_i = R_f(1 - \\beta_i)$."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Earnings day (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "For Dune, the regression on daily returns gives $\\alpha = 0.02\\,\\%$ and $\\beta = 1.5$. That day, the market loses 2% and Dune gains 1%."
+        },
+        {
+         "k": "p",
+         "x": "Explained return: $0.02 + 1.5 \\times (-2) = -2.98\\,\\%$. Abnormal return: $1 - (-2.98) = 3.98\\,\\%$. Use the market's **actual** return, not its expected return."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "juger-un-gerant",
+     "title": "Judging a manager",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Two funds beat the market in the same year. Which one has the better manager? The market returned 8% with a 16% standard deviation; $R_f = 3\\,\\%$."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Measure (fictional data)",
+        "Fund Nord",
+        "Fund Sud",
+        "Market"
+       ],
+       "rows": [
+        [
+         "Return, standard deviation, beta",
+         "10% ; 25% ; 0.9",
+         "8.4% ; 15% ; 0.8",
+         "8% ; 16% ; 1"
+        ],
+        [
+         "Sharpe: $(R_p - R_f)/\\sigma_p$",
+         "0.28",
+         "**0.36**",
+         "0.31"
+        ],
+        [
+         "M²: $R_f + \\text{Sharpe} \\times \\sigma_m$",
+         "7.48%",
+         "**8.76%**",
+         "8%"
+        ],
+        [
+         "Treynor: $(R_p - R_f)/\\beta_p$",
+         "**7.8%**",
+         "6.75%",
+         "5%"
+        ],
+        [
+         "Jensen's alpha: $R_p - [R_f + \\beta_p(R_m - R_f)]$",
+         "**+2.5%**",
+         "+1.4%",
+         "0"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The rankings contradict each other, and that is normal: *performance evaluation* depends on which risk you look at. Nord carries a lot of nonsystematic risk: Sharpe and M² penalize it, Treynor and Jensen do not see it. The right question is: **what else do you own?**"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Nothing: a single manager** runs all your wealth. Total risk matters. Use Sharpe or M², and pick Sud.",
+        "**A lot: several managers** form a well-diversified whole. Nord's nonsystematic risk gets diluted. Use Treynor or Jensen, and pick Nord."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Reading each measure"
+      },
+      {
+       "k": "p",
+       "x": "**Sharpe** is the slope of the fund's CAL: 0.36 for Sud, versus 0.31 for the CML. So Sud is above the CML and Nord is below it. The measure works for any portfolio, concentrated or not, but a Sharpe ratio on its own tells you nothing. Here, everything is calculated after the fact; with expected values, you can also use it to choose before you invest."
+      },
+      {
+       "k": "p",
+       "x": "**M²** turns the Sharpe ratio into a return. You bring the fund to the market's level of risk, by borrowing if it is less risky, by lending if it is riskier. For Sud: $3 + 0.36 \\times 16 = 8.76\\,\\%$. **M² alpha** is the difference from the market: +0.76 points for Sud, −0.52 for Nord. It is positive only if the Sharpe ratio is above the market's. M² and Sharpe always give the same ranking."
+      },
+      {
+       "k": "p",
+       "x": "**Treynor** is also a slope, but against beta. **Jensen** is a vertical distance from the SML, in points of return. With a positive beta, a point above the SML has a positive alpha **and** a Treynor ratio above the market's."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Return or ratio?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "M² and Jensen's alpha read in %, like returns. Sharpe and Treynor are returns **per unit** of risk. And a positive M² is no achievement: the number to look at is M² **alpha**."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "To **combine** mispriced securities, you also look at alpha divided by nonsystematic standard deviation, called the information ratio here (or *appraisal ratio*). For the same alpha, the security with the lowest nonsystematic risk deserves more weight."
+      },
+      {
+       "k": "p",
+       "x": "*Performance attribution*, one part of evaluation, then looks for **where** the difference from the index comes from."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "What is Nord's alpha worth? (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Its beta of 0.9 is an estimate. If it is really 1.2, alpha falls to $10 - (3 + 1.2 \\times 5) = 1\\,\\%$. And for forecasting, the past market risk premium is itself only an estimate. One decimal place of alpha does not separate two managers."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r89",
+   "src": "ef896a137755",
+   "title": "Portfolio Management: An Overview",
+   "summary": "Why you judge the whole and not a single security, how the management process unfolds, who invests, and through which vehicles.",
+   "key": [
+    "You judge an asset by what it brings to the portfolio as a **whole**.",
+    "Diversification ratio: the **lower** it is, the more risk has fallen.",
+    "Three steps: **planning** (IPS), **execution** (allocation, securities), **feedback** (measure, rebalance).",
+    "**DC** plan: the employee bears the risk. **DB** plan: the employer bears it.",
+    "**Open-end** fund: shares trade at net asset value. **Closed-end** fund: at the market price, which can drift away from it.",
+    "*No-load* means no fee to get in or out. It does not mean there are no fees at all."
+   ],
+   "sections": [
+    {
+     "id": "juger-l-ensemble",
+     "title": "Judge the whole, not the holding",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A volatile stock can calm a portfolio, and a solid stock may change nothing. This is the **portfolio perspective**: the right question is not \"is this security good?\" but \"what does it change in what I already own?\""
+      },
+      {
+       "k": "p",
+       "x": "If you hold a single security, you take a lot of extra risk with no extra expected return: nobody pays you for a risk you could have avoided by diversifying."
+      },
+      {
+       "k": "h",
+       "x": "Measuring the benefit"
+      },
+      {
+       "k": "p",
+       "x": "$$\\text{Diversification ratio} = \\frac{\\sigma_{\\text{equally weighted portfolio}}}{\\sigma_{\\text{average security}}}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Four securities (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Annual standard deviations: 16%, 34%, 27% and 35%. Average: 28%. The equally weighted portfolio has a measured standard deviation of 17.5%."
+        },
+        {
+         "k": "p",
+         "x": "Ratio: $17.5/28 = 0.625$. You still carry 62.5% of the risk of an average security. If the ratio were 1, you would still carry all of it."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "So the ratio is good when it is **low**. Some authors flip the fraction: check the definition you are given, and compare standard deviations measured over the same periodicity."
+      },
+      {
+       "k": "p",
+       "x": "Equal weights do not mean minimum risk: an optimizer often finds more effective weights."
+      },
+      {
+       "k": "h",
+       "x": "What it does not promise"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "One security, or twenty (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A single security (30% standard deviation) and a basket of twenty similar ones (18%), all with an 8% expected return. With a normal distribution, over 100 years you would expect:"
+        },
+        {
+         "k": "table",
+         "head": [
+          "",
+          "One security",
+          "Twenty securities"
+         ],
+         "rows": [
+          [
+           "Expected return",
+           "8%",
+           "8%"
+          ],
+          [
+           "Years above +40%",
+           "14",
+           "4"
+          ],
+          [
+           "Years below −25%",
+           "14",
+           "3"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The expected return has not moved. Terrible years become rare, but so do fabulous ones."
+      },
+      {
+       "k": "p",
+       "x": "The benefit depends on correlations. It is strong when they are low and markets are calm. In 2008, they jumped, and assets that usually have little in common fell together."
+      },
+      {
+       "k": "h",
+       "x": "Where does the idea come from?"
+      },
+      {
+       "k": "p",
+       "x": "**Should you judge a security on its own?** No, answered Markowitz in the early 1950s: once combined, imperfectly correlated securities are less risky than their average, with risk measured by standard deviation."
+      },
+      {
+       "k": "p",
+       "x": "**So which risk should earn a return?** Only market risk, according to work done separately in the 1960s by Treynor, Sharpe, Lintner and Mossin (R88). Together, these ideas form **modern portfolio theory** (MPT)."
+      }
+     ]
+    },
+    {
+     "id": "une-annee-de-gestion",
+     "title": "The process, as a client sees it",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Let's follow the Okoye family, a fictional case, who entrust their savings to an asset management firm."
+      },
+      {
+       "k": "p",
+       "x": "**January: planning**. The manager listens before she talks about investments. The Okoyes are 45 and 47, want 5% a year, can tolerate a 15% decline, will pay for college in six years and are heavily taxed. She turns this into a document, the **investment policy statement** (IPS, R90): return and risk objectives, constraints (time horizon, liquidity, taxes, legal factors, unique needs) and a *benchmark* that will serve as the judge."
+      },
+      {
+       "k": "p",
+       "x": "**February: execution**. She studies the return and risk of each asset class, then gives the money different **roles**:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "a reserve on hand: cash;",
+        "regular income: bonds, rental real estate;",
+        "growth: stocks, private equity;",
+        "a shield against inflation: commodities and other real assets."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Next come the securities. Her colleague Hugo and she take different routes. Hugo expects interest rates to fall, so construction to recover, so a good time for cement makers, and only then looks for the best one: that is ***top-down***. She comes across a well-run cement maker, estimates that it is worth €60 and sees it trading at €45: that is ***bottom-up***. You can combine the two: asset classes from the top down, securities from the bottom up."
+      },
+      {
+       "k": "p",
+       "x": "**The rest of the year: feedback**. The Okoyes started with 50% in stocks and have 57% after a strong rally. The manager **rebalances**: she sells part of the stocks to move back toward 50%. She also monitors the family and the outlook for each asset class, measures performance and compares it with the benchmark."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Should you reopen the IPS?",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "Event",
+          "Answer"
+         ],
+         "rows": [
+          [
+           "The annual review comes around",
+           "Yes, it is scheduled"
+          ],
+          [
+           "One of the two loses their job",
+           "Yes: their situation has changed"
+          ],
+          [
+           "The portfolio gained 18%",
+           "No. Their needs are the same"
+          ],
+          [
+           "It lost 11%",
+           "No again. The 15% limit allowed for this"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Recent performance can justify **rebalancing**, not a new policy."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "qui-investit",
+     "title": "Who invests, and with what needs",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Two questions are enough to work out almost all of an investor's profile: **when does the money have to go out, and can you predict that moment?**"
+      },
+      {
+       "k": "h",
+       "x": "Outflows that are near or unpredictable"
+      },
+      {
+       "k": "p",
+       "x": "Risk tolerance is **low** and liquidity needs are **high**."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**The bank.** It pays depositors 1%, lends at 4% and lives on the 3-point spread. But its customers can withdraw everything tomorrow. Short time horizon; income is used to pay the interest owed.",
+        "**The property and casualty (P&C) insurer.** A storm gives no warning. Short time horizon.",
+        "**The life insurer.** Same caution and same liquidity, but the payouts are far off: **long** time horizon. In both cases, premiums cover claims, and income needs are low."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Outflows that are distant or scheduled"
+      },
+      {
+       "k": "p",
+       "x": "Risk tolerance is **high**, the time horizon is **long** and liquidity needs are **low**."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**The endowment** funds an institution forever, such as a university. The income it needs depends on the spending budget.",
+        "**The foundation** funds causes or research, often in perpetuity. With a 6% return and 2% inflation, it can spend about 4% a year without its capital losing purchasing power.",
+        "**The defined benefit pension plan.** The income it needs depends on the age of the participants: the older they are, the more it has to pay out."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "It depends"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**The individual.** You do not prepare for a home in two years the way you prepare for retirement in thirty. Many countries defer tax on retirement accounts until withdrawal.",
+        "**The mutual fund.** Everything is in its mandate: an \"Asian small companies\" fund and a \"two-year government bonds\" fund share neither the same risk nor the same time horizon. What they have in common: they need **liquidity** to redeem shares.",
+        "**The sovereign wealth fund.** It belongs to a government, which often uses it to invest its surpluses, from oil for example. The largest ones run to hundreds of billions of dollars, or even more."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deux-promesses-de-retraite",
+     "title": "Two retirement promises",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "An employer can promise a **contribution** or a **pension**. Everything else follows from that."
+      },
+      {
+       "k": "p",
+       "x": "**It promises a contribution**: this is the *defined contribution* (DC) plan. It pays in, say, 4% of salary, and a little more if the employee saves too. The rule may depend on age, years of service or profits. After that, its promise is kept. The employee chooses the investments and **bears the risk**: if markets disappoint, their retirement income falls."
+      },
+      {
+       "k": "p",
+       "x": "**It promises a pension**: this is the *defined benefit* (DB) plan. The amount usually depends on years of service and salary near the end of the career. The employer must pay it to the end, contributes to a fund for that purpose and decides on the investments. **It bears the risk**: if markets disappoint, it has to pay in more."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A DB pension (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The plan grants 1.5% of final salary per year of service. An employee retires after 28 years on a salary of €62,000."
+        },
+        {
+         "k": "p",
+         "x": "Annual pension: $0.015 \\times 28 \\times 62{,}000 = €26{,}040$, until death, whatever the fund earns."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "An employee in a DB plan still faces one risk: that the employer can no longer pay."
+      },
+      {
+       "k": "p",
+       "x": "You track the health of the plan through its **surplus**: assets minus the value of the pensions promised."
+      }
+     ]
+    },
+    {
+     "id": "l-industrie",
+     "title": "The asset management industry",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Asset management firms are the ***buy-side***: they buy securities for their clients. Brokers and investment banks are the ***sell-side***: they sell securities, research and services. An asset manager can be independent or belong to a financial group."
+      },
+      {
+       "k": "p",
+       "x": "A firm can offer everything (*full-service*) or stick to one specialty (*specialist*). A *multi-boutique* firm brings several specialists together under one parent company, each keeping its own approach."
+      },
+      {
+       "k": "h",
+       "x": "Active, passive, and in between"
+      },
+      {
+       "k": "p",
+       "x": "An **active** manager tries to beat an index, using company analysis, charts or quantitative models. A **passive** manager replicates it. ***Smart beta*** follows fixed rules to gain exposure to a factor, such as size or value. The curriculum groups it with passive."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Assets under management and revenue (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A group manages €80 billion in active strategies, with a 0.60% fee, and €20 billion in passive ones, with a 0.10% fee."
+        },
+        {
+         "k": "p",
+         "x": "Revenue: €480 million and €20 million. Passive is 20% of assets under management, but 4% of revenue. For the industry as a whole, the curriculum gives the same order of magnitude: about one-fifth of assets, and a much smaller share of revenue. The passive share has probably grown since then."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Traditional or alternative"
+      },
+      {
+       "k": "p",
+       "x": "**Traditional** assets are stocks and bonds. **Alternative** assets include hedge funds, private equity, real estate and commodities. One billion euros managed at 0.4% earns the firm €4 million a year; at 1.8%, it earns €18 million. You can see why traditional firms are moving into alternatives."
+      },
+      {
+       "k": "h",
+       "x": "What is changing the business"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Twenty years of fees (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "€10,000 at 6% a year before fees. With a 0.1% fee: €31,470. With 1%: €26,530. So the active manager must create almost €5,000 of value just to break even with the passive one. In a developed market, where many analysts watch the same securities, that is hard. This is why **passive** is gaining ground."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "**Robo-advisors** change a different equation. An hour with an adviser costs too much for a client who invests €3,000. An algorithm that asks the questions and suggests an allocation makes that client profitable. So it attracts small portfolios and young savers, and it lets companies from other parts of the financial industry enter the business."
+      },
+      {
+       "k": "p",
+       "x": "Finally, **data**: satellite images, payments, text. Asset managers invest in technology, or buy this analysis, to make use of it quickly."
+      }
+     ]
+    },
+    {
+     "id": "mettre-en-commun",
+     "title": "Investing together: funds",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A *pooled investment* brings together the money of many investors. Each one holds shares, which are worth:"
+      },
+      {
+       "k": "p",
+       "x": "$$\\text{Net asset value per share} = \\frac{\\text{Assets} - \\text{Liabilities}}{\\text{Number of shares}}$$"
+      },
+      {
+       "k": "p",
+       "x": "This is the **net asset value** (NAV). A fund holds €84 million, owes €4 million and has 5 million shares (fictional data): each share is worth €16."
+      },
+      {
+       "k": "h",
+       "x": "How do you get out of a fund?"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Open-end fund**: you buy your shares from the fund and redeem them at NAV, usually once a day. If many investors leave, the fund has to sell securities.",
+        "**Closed-end fund**: after its launch, the fund issues no new shares and redeems none. You sell yours to another investor, on an exchange or over the counter. If there are more sellers than buyers, it can trade at €14.40 for a NAV of €16: a 10% **discount**. In the opposite case, it is a premium. Management is often active.",
+        "**ETF**: you also sell on an exchange, as with a closed-end fund, at any time during the trading day. But large intermediaries can exchange shares for securities with the fund, which keeps the price very close to NAV."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "An **ETF** usually tracks an index. You can buy it on margin or sell it short. Here is what separates it from an open-end index fund, one money question at a time:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "What you pay or receive",
+        "ETF",
+        "Open-end fund"
+       ],
+       "rows": [
+        [
+         "To get in",
+         "Brokerage commission and bid-ask spread; a single share is often enough",
+         "No commission; minimum investment sometimes high"
+        ],
+        [
+         "Every year",
+         "Management fees usually lower",
+         "Management fees usually higher"
+        ],
+        [
+         "Dividends",
+         "Usually paid in cash",
+         "Reinvestment often offered"
+        ],
+        [
+         "If a large holder leaves",
+         "They sell their shares to someone else. The fund keeps its securities",
+         "The fund sells securities to pay them. The capital gain, and so the tax, can fall on those who stay (depending on the country)"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Fees"
+      },
+      {
+       "k": "p",
+       "x": "All funds charge annual fees, as a percentage of NAV. *Load* funds add a fee when you buy, when you sell or both. *No-load* funds do not. An active fund costs more each year and has higher *turnover*, so its capital gains are taxed sooner."
+      },
+      {
+       "k": "h",
+       "x": "What the fund holds"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Money market**: very short-term debt that pays interest. Many aim to keep each share at one unit of currency. That is a target, not a guarantee: it has been missed before.",
+        "**Bond**: described by maturity, credit quality, region and issuer (government, corporate, tax-exempt securities).",
+        "**Stock**: index or actively managed."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "solutions-sur-mesure",
+     "title": "For the wealthiest investors",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A **separately managed account** has only one owner. There are no shares: the securities are yours, and the management fits your situation. Fees are a percentage of assets."
+      },
+      {
+       "k": "p",
+       "x": "A **hedge fund** takes few investors, all qualified, with a high minimum investment: often several hundred thousand dollars. It uses leverage and derivatives, is less regulated and discloses less information."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The bill for \"2 and 20\" (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A €40 million fund gains 12% over the year, or €4.8 million. Management fee: 2% of €40 million, or €0.8 million. Performance fee: 20% of €4.8 million, or €0.96 million."
+        },
+        {
+         "k": "p",
+         "x": "Total: €1.76 million, more than a third of the gain. Here the performance fee is calculated before deducting the management fee. Depending on the contract, the 20% applies to the whole gain or only to the part above a hurdle (R80)."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Two funds, a 20% drop (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "For every €100 invested, the first buys €100 of securities and sells €100 short: it is roughly market **neutral**. The second buys €130 and sells €30 short: it still has €100 of exposure and loses about as much as the market."
+        },
+        {
+         "k": "p",
+         "x": "Both are called *hedge funds*. The first case is in the minority."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "**Private equity** owns companies and takes part in running them. Compare two funds with ten holdings each:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Buyout",
+        "Venture capital"
+       ],
+       "rows": [
+        [
+         "Companies",
+         "Established; the fund often buys all the shares and takes the company private",
+         "Young; often a minority stake"
+        ],
+        [
+         "Money",
+         "Mostly debt",
+         "Mostly equity"
+        ],
+        [
+         "What the fund does",
+         "Restructure, generate cash, then sell in 3 to 5 years, often through a public offering",
+         "Advise, recruit, open its network"
+        ],
+        [
+         "Typical results (fictional)",
+         "Seven successes, three disappointments",
+         "Six failures, three average results, one triumph that pays for everything"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r90",
+   "src": "242108dcb711",
+   "title": "Basics of Portfolio Planning and Construction",
+   "summary": "From a conversation with a client to a portfolio: write the IPS, settle the risk question, choose the allocation, spend the risk budget.",
+   "key": [
+    "You write the IPS **before** you invest.",
+    "Objectives: risk **and** return. The rest (liquidity, time horizon, taxes, legal factors, unique circumstances) makes up the **constraints**.",
+    "Ability and willingness disagree? Go with the **lower** one.",
+    "Asset classes: high correlations **within** a class, low correlations **between** classes.",
+    "Strategic allocation sets the long-term weights; tactical allocation departs from them for a while.",
+    "Excluding sectors often means you have to change the **benchmark**."
+   ],
+   "sections": [
+    {
+     "id": "une-cliente",
+     "title": "One client, one document",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Samira, a fictional character, is 58. She is selling her physical therapy practice: €900,000 lands in her account. She wants to buy a studio apartment for €120,000 in ten months, stop working at 63 and then supplement her pension. A falling market keeps her awake at night. She refuses to finance online gambling."
+      },
+      {
+       "k": "p",
+       "x": "What should you buy for her? Nobody can answer yet. First you have to write her **investment policy statement** (IPS). The process makes her say what she wants and check that it is realistic, and it will later give her a rule to follow when markets get rough."
+      },
+      {
+       "k": "h",
+       "x": "What the IPS contains"
+      },
+      {
+       "k": "p",
+       "x": "An IPS answers four questions:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Question",
+        "What you write",
+        "For Samira"
+       ],
+       "rows": [
+        [
+         "For whom, and who does what?",
+         "The client's situation, the purpose of the document, the responsibilities of the manager, the client and the *custodian*",
+         "58, self-employed, one appointed manager"
+        ],
+        [
+         "To get where?",
+         "Risk and return **objectives**",
+         "Grow her purchasing power a little, without losing more than a tenth in one year"
+        ],
+        [
+         "Within what limits?",
+         "The client's **constraints**, then **guidelines** for the manager: permitted assets, derivatives, leverage",
+         "Studio in ten months; no online gambling; no leverage"
+        ],
+        [
+         "How do you check and correct?",
+         "Benchmark, review and emergency procedures, and in an appendix the target allocation, permitted deviations and rebalancing schedule",
+         "Review every year in March"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "At the very least: the client's situation and constraints, the chosen strategy and the benchmark."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Where do these statements belong?",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "Samira says",
+          "Section",
+          "Why"
+         ],
+         "rows": [
+          [
+           "\"I couldn't stand losing more than a tenth\"",
+           "**Risk** objective",
+           "She sets a limit on losses"
+          ],
+          [
+           "\"I'll need to supplement my pension\"",
+           "**Return** objective",
+           "Even when it is worded as a must, a return requirement is an objective"
+          ],
+          [
+           "\"I sign for the studio in October\"",
+           "Liquidity **constraint**",
+           "The manager has to work around that date"
+          ],
+          [
+           "\"No options or borrowing in my portfolio\"",
+           "**Guideline**",
+           "It limits the tools, not the goal"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fixer-les-objectifs",
+     "title": "Setting objectives that fit together",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "You decide on risk and return **at the same time**. \"High return, no risk\" is not an objective. The manager checks that the two are compatible."
+      },
+      {
+       "k": "p",
+       "x": "Each one can be **absolute** or **relative** to a reference:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Absolute",
+        "Relative"
+       ],
+       "rows": [
+        [
+         "Return",
+         "\"5% a year\", or \"inflation plus 1.5%\" (a **real** objective)",
+         "\"1 point better than the index\""
+        ],
+        [
+         "Risk",
+         "\"Never lose more than €60,000 in one year\"",
+         "\"Never more than 4 points below the index\", or \"at most a 1 in 10 chance of ending 3 points or more below the index\""
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "These examples come from other clients. A bank, for instance, aims for a return above the cost of its deposits. A risk limit can be **strict** (\"never\") or stated as a **probability** (\"1 chance in 10\"). A very low strict limit leaves you with almost nothing but short-term government securities."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Samira's number (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "She is aiming for 3% real a year, with expected inflation of 2%. Required nominal return: $1.03 \\times 1.02 - 1 = 5.06\\,\\%$. A **real** objective protects her purchasing power; a fixed nominal objective of 5% would not if inflation rose."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Aiming for the top of the rankings",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "\"Beat the median fund in my category\" is not a very useful reference: you only know in December which fund was in the middle, and nobody could have bought it in January. A good benchmark must be **investable**, meaning you can buy it from the start."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "trancher-sur-le-risque",
+     "title": "Settling the risk question",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Two people speak inside Samira. Her **balance sheet** says how much she **can** lose: this is her **ability** to take risk, which you assess from facts. Her **temperament** says how much she is **willing** to lose: this is her **willingness** to take risk, which you estimate with a questionnaire and a conversation."
+      },
+      {
+       "k": "p",
+       "x": "**What her balance sheet says.** No debt, a profession she can still practice for five years, good insurance, capital well above her spending, and a horizon of about thirty years counting retirement. Her ability is fairly high."
+      },
+      {
+       "k": "p",
+       "x": "**What her temperament says.** She sleeps badly as soon as her investments fall. Her willingness is low."
+      },
+      {
+       "k": "p",
+       "x": "The rule: go with **the lower of the two**. So Samira's risk tolerance is low. Her manager still checks where her fear comes from."
+      },
+      {
+       "k": "p",
+       "x": "He asks what she is afraid of. \"Losing everything, like my uncle with his one stock.\" Here he can act: a basket of a thousand securities is not a single stock, and he shows her why. This is **information** to correct. If she answers that she knows this, but would sell at the first drop anyway, he stops: this is her **personality**. He then builds a portfolio she will be able to stick with."
+      },
+      {
+       "k": "p",
+       "x": "Samira's brother is the opposite: he dreams of betting everything, but he has debts and an unstable job. His willingness is high, his ability low. So his risk tolerance is **low** too."
+      }
+     ]
+    },
+    {
+     "id": "ecrire-les-contraintes",
+     "title": "Writing down the constraints",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "**The studio money.** €120,000 in ten months: this is a **liquidity** constraint. A liquid asset sells quickly, without a significant discount. This money goes into a deposit that matures before the signing. In a private equity fund, she would have to sell her stake in a hurry: at a 15% discount, €18,000 disappears. When you do not even know the **date** of the need, like a property and casualty insurer, you have to hold even more liquid or short-term securities."
+      },
+      {
+       "k": "p",
+       "x": "**The rest of the money.** €780,000, for decades: this is the **time horizon**. The longer it is, the more risk and illiquidity you can accept. So a single client can have **several** time horizons."
+      },
+      {
+       "k": "p",
+       "x": "**Taxes.** Always compare **after-tax** returns, for similar risk."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Two bonds with the same risk (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The first yields 4%, taxed at 30%: you keep $4 \\times 0.7 = 2.8\\,\\%$. The second yields 3%, tax-exempt. The second is better for this client. For a foundation that pays no tax, it is the first."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The **account** matters too. Heavily taxed income, such as interest on corporate bonds, goes first into accounts where tax is deferred or eliminated. The ordinary taxable account gets what is lightly taxed: often stocks held for a long time, or tax-exempt securities. The rules vary by country."
+      },
+      {
+       "k": "p",
+       "x": "**Legal factors.** Another client sits on the board of a listed company and owns some of its shares. She knows things the market does not: she cannot sell them whenever she likes, and her manager must know this. Others face limits set by a legal document: a retirement account or a trust may, for example, cap stocks at a given percentage."
+      },
+      {
+       "k": "p",
+       "x": "**Unique circumstances.** Her refusal of online gambling goes here. This section also covers **financial** reasons: an automotive engineer's salary already depends on that industry, so it is better not to add her savings to it. A business owner may refuse to hold competitors. Other reasons are religious, such as avoiding interest-bearing securities, or relate to human rights."
+      }
+     ]
+    },
+    {
+     "id": "choisir-les-classes",
+     "title": "From the document to asset classes",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The IPS says what is needed. The **strategic asset allocation** (SAA) says how much to put in each **asset class** over the long term."
+      },
+      {
+       "k": "p",
+       "x": "A class is well defined if its members resemble each other: correlations are **high within the class** and **low with other classes**. A group made of \"French stocks and gold\" would make no sense."
+      },
+      {
+       "k": "p",
+       "x": "The breakdown starts from four blocks: cash, bonds, stocks, real estate. You slice more finely if the pieces behave differently:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "a **bond**, by issuer, credit quality, maturity and country;",
+        "a **stock**, by company size, country (domestic or foreign), region and market, developed or emerging."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Alternatives came later: hedge funds, private equity, commodities, even works of art or patents. Taken together, the classes should cover just about everything the IPS allows."
+      },
+      {
+       "k": "p",
+       "x": "Next, you need **forecasts** for each class: expected return, standard deviation, correlations. They rest on a view of the economy ahead, not only on the past. So knowing the client is not enough. An optimizer turns them into an efficient frontier, as in R87, but with asset classes instead of securities. You pick the point that best fits the IPS."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Two allocations for the €780,000 (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Utility is $U = E(R) - \\lambda\\sigma^2$, where $\\lambda$ plays the role of $\\tfrac{1}{2}A$ (R87). The manager estimates that $\\lambda = 4$ for Samira."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Balanced: 5.4% expected return, 8% standard deviation. $U = 0.054 - 4 \\times 0.0064 = 0.0284$.",
+          "Aggressive: 6.6% and 13%. $U = 0.066 - 4 \\times 0.0169 = -0.0016$."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "The balanced allocation wins, and slightly exceeds the 5.06% required, before fees and taxes. With a normal distribution, it would lose more than a tenth in about 3 years out of 100, versus 10 for the aggressive one. So Samira's limit is not guaranteed, and you have to tell her so."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "s-ecarter-de-la-cible",
+     "title": "Moving away from the target, or back to it",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Once the weights are set, the simplest solution is to buy one index per class. The only risk is then the risk of the allocation itself. A manager can take two others, on purpose:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Tactical asset allocation** (TAA): changing the **class weights** for a while to take advantage of an opportunity.",
+        "**Security selection**: departing from the index **within** a class."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In both cases, the opportunity has to exist **and** the manager has to be able to spot it. Risk **relative to the index** goes up for sure; return only might."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A tactical bet (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Policy: 50% stocks, 50% bonds. The manager moves to 56/44. Stocks gain 10%, bonds 3%."
+        },
+        {
+         "k": "p",
+         "x": "Gain from the bet: $0.06 \\times 10 - 0.06 \\times 3 = +0.42$ points."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "For some classes, selection is unavoidable. You cannot buy one ten-thousandth of every building in Lyon: you choose one or two, and the result depends on that choice. This is generally true of assets that an index cannot replicate, hedge funds included."
+      },
+      {
+       "k": "p",
+       "x": "In the other direction, **rebalancing** brings you back to the targets. The IPS sets a corridor: for a 50% target, plus or minus 5 points, you act below 45% or above 55%."
+      },
+      {
+       "k": "h",
+       "x": "One budget, three ways to spend it"
+      },
+      {
+       "k": "p",
+       "x": "**Risk budgeting** treats risk as an amount to spend. You set the acceptable total, then split it between the systematic risk of the strategic allocation, tactical bets and security selection."
+      },
+      {
+       "k": "p",
+       "x": "This budget can be wasted. Give the same stocks, against the same index, to two active managers:"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Paying for nothing (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Each one gets half the money. One overweights banks by 4 points, the other underweights them by 4 points. At your level, the deviation is **zero**: you own the index, at the price of two active managers."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In reality, the bets only partly cancel out, but **net** active risk is generally lower than the sum of the risks reported. And each manager buys and sells, which brings forward the tax on capital gains."
+      },
+      {
+       "k": "p",
+       "x": "The ***core-satellite*** approach limits both problems: most of the money, the core, tracks indexes; a small share, the satellites, goes to active managers. With 80% at a 0.10% fee and 20% at 0.90%, the average cost is 0.26%."
+      }
+     ]
+    },
+    {
+     "id": "tenir-compte-de-l-esg",
+     "title": "Taking ESG into account",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Samira refuses online gambling. That is the simplest form of responsible investing, but there are others. Start from what the client is **looking for**:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Effect on the available securities",
+        "Approach",
+        "Which benchmark?"
+       ],
+       "rows": [
+        [
+         "**None.** You keep everything, but analyze it better",
+         "**ESG integration**: these criteria enter the whole analysis",
+         "The strategy's own"
+        ],
+        [
+         "**None.** You keep the securities in order to change the companies",
+         "**Engagement** (*active ownership*): voting, dialogue",
+         "The strategy's own"
+        ],
+        [
+         "**You remove** a few activities",
+         "**Negative screening**",
+         "An index with the same exclusions"
+        ],
+        [
+         "**You keep only** the top performers on ESG",
+         "**Positive screening**",
+         "Custom"
+        ],
+        [
+         "**You keep only** one theme, such as water",
+         "**Thematic investing**",
+         "Custom, sometimes with a specialist manager"
+        ],
+        [
+         "**You start** from a measurable impact to achieve, along with a return",
+         "**Impact investing**",
+         "Custom"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "With an exclusion, a broad index is no longer a fair judge: it contains things the manager is not allowed to buy. The IPS also states **who votes** at shareholder meetings: the client, or the manager following the client's instructions."
+      },
+      {
+       "k": "p",
+       "x": "What about return? Leaving out online gambling costs you points in a year when that sector soars, and screening securities has a cost. But an excluded sector may also be the one a new law is about to hit, and well-governed companies may do better. So an effect is likely, but nobody knows in which direction."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r91",
+   "src": "d9e8764809a2",
+   "title": "The Behavioral Biases of Individuals",
+   "summary": "Fifteen predictable ways to get it wrong: spot them in a mini-case, classify them, and know which ones can be corrected.",
+   "key": [
+    "**Cognitive** error: faulty reasoning. You correct it with information and method.",
+    "**Emotional** bias: a feeling or an impulse. Most of the time, you **adapt** to it.",
+    "Nine cognitive errors: five protect a belief, four mishandle information.",
+    "Six emotional biases: loss aversion, overconfidence, self-control, status quo, endowment, regret aversion.",
+    "**Loss** aversion is not **risk** aversion: it can push you to take more risk.",
+    "An anomaly is not always an **inefficiency** you can exploit."
+   ],
+   "sections": [
+    {
+     "id": "se-corrige-t-il",
+     "title": "First question: can it be corrected?",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Traditional finance assumes perfectly rational investors who use all the information. In the early 1970s, **Kahneman and Tversky** tested real people. They make mistakes, and above all they make them **in the same direction**. Random errors would cancel out; these are predictable."
+      },
+      {
+       "k": "p",
+       "x": "The reasons are ordinary: too little time, too much information, emotions. Knowing them better helps the client and the adviser, and could in the long run bring prices closer to those of an efficient market."
+      },
+      {
+       "k": "p",
+       "x": "When you read a case, imagine calmly explaining the mistake to the person."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "They answer \"oh right, let me redo the math\": it is a **cognitive error**. It comes from a misunderstood statistic, something forgotten, a flaw in logic.",
+        "They answer \"I know, but I can't\": it is an **emotional bias**. It comes from an impulse or a feeling, often an unconscious one. You then build a portfolio that allows for it."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Many biases mix the two. Work on the cognitive part first, since it is the easiest to correct. The dividing line has no official definition, by the way."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Family",
+        "Bias"
+       ],
+       "rows": [
+        [
+         "Cognitive: **protecting a belief** (*belief perseverance*)",
+         "Confirmation, conservatism, hindsight, illusion of control, representativeness"
+        ],
+        [
+         "Cognitive: **mishandling information** (*information processing*)",
+         "Framing, availability, anchoring, mental accounting"
+        ],
+        [
+         "**Emotional**",
+         "Regret aversion, endowment, status quo, self-control, overconfidence, loss aversion"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "proteger-une-croyance",
+     "title": "Protecting what you already believe",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "You have been defending a stock for a year, and a serious report tears it apart. Two beliefs collide: this is **cognitive dissonance**. You can revise your opinion. It is more comfortable to tell yourself that the author knows nothing. So the belief already in place starts with an advantage, and five biases follow from that."
+      },
+      {
+       "k": "h",
+       "x": "Conservatism"
+      },
+      {
+       "k": "p",
+       "x": "The initial view was reasonable, but you revise it too little, especially if the news is complex and takes effort. You then hold on to a forecast or a security for too long. Remedy: deal with each piece of news as soon as it arrives, and ask for help if it is technical."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Too little, too late (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "An analyst puts the risk that a borrower will default at 10%. Suddenly the borrower starts paying its suppliers late. So do 80% of borrowers that are going to default, but also 20% of the others."
+        },
+        {
+         "k": "p",
+         "x": "Revised probability: $\\frac{0.10 \\times 0.80}{0.10 \\times 0.80 + 0.90 \\times 0.20} = \\frac{0.08}{0.26} \\approx 31\\,\\%$. She writes 13%: she did see the news, but she gives it too little weight."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Confirmation"
+      },
+      {
+       "k": "p",
+       "x": "Here you **filter**: you look for what proves you right, and you ignore or distort the rest. \"Sales are down? They must be preparing a new model.\" An analyst with a strong conviction will even build the table of criteria around a favorite stock. Confidence grows for no reason. Remedy: deliberately look for the best argument **against** your view."
+      },
+      {
+       "k": "h",
+       "x": "Representativeness"
+      },
+      {
+       "k": "p",
+       "x": "\"It looks like one, so it is one.\" You put a case in a category based on a few traits, without checking. Two things get forgotten:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "the **base rate** (*base-rate neglect*): the category may be very rare;",
+        "the **sample size** (*sample-size neglect*): three observations prove nothing."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The alert and the fraud (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Out of 1,000 companies, 40 falsify their accounts. A software program flags 75% of the fraudulent ones, but also 10% of the honest ones."
+        },
+        {
+         "k": "p",
+         "x": "Alerts: 30 fraudulent and 96 honest. So a flagged company has only a $30/126 \\approx 24\\,\\%$ chance of being a fraud."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The best of 1,000 (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A computer tests 1,000 randomly drawn trading rules. Each has a one-in-two chance of beating the index in a given year. After five years, about $1{,}000 \\times 0.5^5 \\approx 31$ have beaten it every time. Show only those 31 and you can sell them as talent. So do not judge a manager's skill on a few good years."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A label can also hide the real case. You buy a company because it belongs to a so-called \"defensive\" sector, without looking at its own accounts, where debt has tripled in five years. Remedy: go back to base rates and the full track record."
+      },
+      {
+       "k": "h",
+       "x": "Illusion of control"
+      },
+      {
+       "k": "p",
+       "x": "You think you can influence an outcome that is out of your hands. A saver tracks twelve securities hour by hour and places twenty orders a month: watching feels like steering. Others bet everything on the company they work for. The consequences: too much trading, too little diversification. This bias travels with the **illusion of knowledge**, the belief that more information always makes you more accurate. Remedy: admit the role of chance and ask for a contrary opinion."
+      },
+      {
+       "k": "h",
+       "x": "Hindsight"
+      },
+      {
+       "k": "p",
+       "x": "After the fact, the event looks obvious, even inevitable. That is because you see what happened, never the other possible outcomes. You also remember the forecasts you got right, and you touch up the others."
+      },
+      {
+       "k": "p",
+       "x": "You then think you are a good forecaster, and you judge a method on **one** result. A rule that wins 6 times out of 10 will often lose the first time: dropping it for that single failure is a mistake. Remedy: write down your forecasts and the reasons for them, then reread them."
+      }
+     ]
+    },
+    {
+     "id": "mal-traiter-l-information",
+     "title": "Mishandling information",
+     "blocks": [
+      {
+       "k": "h",
+       "x": "Anchoring and adjustment"
+      },
+      {
+       "k": "p",
+       "x": "You start from a number you already know and move too little away from it. A house has been appraised at €400,000. It turns out to need €80,000 of repairs: the buyer offers only €20,000 less. In finance, the anchor is often today's price or the latest earnings estimate. Remedy: redo the estimate as if the old number did not exist."
+      },
+      {
+       "k": "h",
+       "x": "Mental accounting"
+      },
+      {
+       "k": "p",
+       "x": "Money gets sorted into drawers, by source or by purpose, and each drawer has its own rules. Example: keeping €10,000 in a \"vacation savings\" account at 2% while paying off a €10,000 loan at 7%. Each line makes sense on its own. Together, they cost €500 a year."
+      },
+      {
+       "k": "p",
+       "x": "In investing, the most common drawers separate **income** from **capital gains**: you spend the dividends and never sell. Nobody then looks at the whole: ignored correlations, positions that cancel out, the wrong level of total risk. Remedy: decide at the level of the **total portfolio**. A risky security can have its place there, at the right size."
+      },
+      {
+       "k": "p",
+       "x": "The study of New York taxi drivers by Camerer and his coauthors (1997) is a well-known example: many drivers thought one day at a time, with an income target, and so quit earlier on the days when the work paid best. The income target also acted as an anchor."
+      },
+      {
+       "k": "h",
+       "x": "Framing"
+      },
+      {
+       "k": "p",
+       "x": "The answer changes with the **presentation**, even when the content is the same. Tversky and Kahneman showed it: faced with gains, people prefer the sure thing; faced with the same outcomes described as losses, they prefer to gamble."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "One fund, two brochures (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Mean return 5%, standard deviation 12%, returns assumed to be normally distributed."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Brochure A: \"two years out of three, between −7% and +17%\".",
+          "Brochure B: \"about 95% of years, between −19% and +29%\"."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "The risk is the same, but B scares more people away."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Consequence: risk tolerance is mismeasured, so the portfolio ends up too cautious or too risky. Someone who is only shown monthly swings will overestimate the risk of a twenty-year investment. Remedy: ask the question in several ways, with a neutral questionnaire."
+      },
+      {
+       "k": "h",
+       "x": "Availability"
+      },
+      {
+       "k": "p",
+       "x": "You judge something to be common if it **comes to mind quickly**: a recent event, one you lived through or one that got heavy media coverage."
+      },
+      {
+       "k": "p",
+       "x": "Ask people around you to name three asset management firms. You will get the ones that advertise. Out of thousands of funds, most savers will only ever compare those three: they have confused \"well known\" with \"good\". The same reflex makes people fear a crash right after a crash, without looking at history, and shrinks the portfolio to familiar names. Remedy: start from a complete list, built on written criteria."
+      }
+     ]
+    },
+    {
+     "id": "quand-l-emotion-decide",
+     "title": "When emotion decides",
+     "blocks": [
+      {
+       "k": "h",
+       "x": "Loss aversion"
+      },
+      {
+       "k": "p",
+       "x": "Losing €1,000 hurts more than gaining €1,000 feels good. Gains and losses are judged against a **reference point**, often the purchase price."
+      },
+      {
+       "k": "fig",
+       "id": "valeur-ressentie",
+       "title": "What you feel",
+       "caption": "Illustrative curve, inspired by the theory of Kahneman and Tversky (1979). Here a loss of 100 weighs more than twice as much as a gain of 100. Zero is the reference point.",
+       "x": {
+        "label": "Gain or loss (€)",
+        "min": -100,
+        "max": 100,
+        "ticks": [
+         -100,
+         -50,
+         0,
+         50,
+         100
+        ]
+       },
+       "y": {
+        "label": "Perceived value",
+        "min": -140,
+        "max": 80,
+        "ticks": [
+         -120,
+         -80,
+         -40,
+         0,
+         40,
+         80
+        ]
+       },
+       "series": [
+        {
+         "name": "Perceived value",
+         "kind": "line",
+         "points": [
+          [
+           -100,
+           -129.5
+          ],
+          [
+           -80,
+           -106.4
+          ],
+          [
+           -60,
+           -82.6
+          ],
+          [
+           -40,
+           -57.8
+          ],
+          [
+           -20,
+           -31.4
+          ],
+          [
+           -10,
+           -17.1
+          ],
+          [
+           0,
+           0
+          ],
+          [
+           10,
+           7.6
+          ],
+          [
+           20,
+           14
+          ],
+          [
+           40,
+           25.7
+          ],
+          [
+           60,
+           36.7
+          ],
+          [
+           80,
+           47.3
+          ],
+          [
+           100,
+           57.5
+          ]
+         ]
+        }
+       ],
+       "ghosts": [
+        [
+         [
+          -100,
+          0
+         ],
+         [
+          100,
+          0
+         ]
+        ],
+        [
+         [
+          0,
+          -140
+         ],
+         [
+          0,
+          80
+         ]
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "One lawsuit, two sides (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A plaintiff has a one-in-two chance of winning €80,000. She is offered €40,000 to drop the case. She often accepts: it is a sure gain."
+        },
+        {
+         "k": "p",
+         "x": "On the other side, the company can pay €40,000 now, or risk paying €80,000 one time in two. It often prefers to go to trial: €40,000 would be a sure loss."
+        },
+        {
+         "k": "p",
+         "x": "On average, everything is worth €40,000. Only the **reference point** changes: one side counts gains, the other counts losses."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "This example is inspired by the experiments of Kahneman and Tversky (1979). It shows the link with framing: the same outcome, seen as a gain or as a loss, does not lead to the same choice."
+      },
+      {
+       "k": "p",
+       "x": "In a portfolio, this produces the **disposition effect**. Verdier, bought at €50, trades at €56: you sell, to lock in the gain. Lunel, bought at €50, trades at €31: you keep it, or buy more to win your money back. Over time, you pay fees to sell your good securities and you pile up the bad ones. Professionals are not immune. Remedy: judge each security on its prospects, with the purchase price hidden."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Loss or risk?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The same person can avoid risk when winning and seek it when losing: this is **loss** aversion. **Risk** aversion is stable and rational: for the same expected return, always the least risky choice."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Overconfidence"
+      },
+      {
+       "k": "p",
+       "x": "You overestimate what you know (this is the illusion of knowledge) or how well you can guess. It feeds on **self-attribution**: my successes come from me (*self-enhancing*), my failures from bad luck (*self-protecting*)."
+      },
+      {
+       "k": "p",
+       "x": "You can see it in the numbers. \"The stock will end between €48 and €52\": the range is too narrow, so uncertainty is underestimated (*prediction overconfidence*). \"I'm 95% sure\": here it is the probability of being right that is inflated (*certainty overconfidence*). The result: underestimated risk, overestimated return, too much trading, too few securities. Remedy: go back over all your past decisions, including the bad ones."
+      },
+      {
+       "k": "p",
+       "x": "It has a cognitive side, but the curriculum classifies it as an emotional bias: thinking you are good feels good, so you hold on to it."
+      },
+      {
+       "k": "h",
+       "x": "Lack of self-control"
+      },
+      {
+       "k": "p",
+       "x": "The present weighs more than the future. Many people prefer €100 today to €110 in one month, but €110 in thirteen months to €100 in twelve: the wait is the same, only the \"right now\" is different. This is **hyperbolic discounting**."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Starting in ten years (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "€200 a month for 30 years at 5% gives about €166,000. Start ten years later and you get about €82,000."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Half of it is missing. The temptation is then to take too much risk to catch up. Another symptom: filling the portfolio with income securities, to have money to spend. Remedies: a savings **budget**, with automatic transfers if possible, and an investment **plan** with its allocation, both reviewed on fixed dates."
+      },
+      {
+       "k": "h",
+       "x": "Three ways of not moving"
+      },
+      {
+       "k": "p",
+       "x": "A client has not touched her stocks for a long time. Her answer to \"why?\" reveals the bias:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "She answers",
+        "Bias",
+        "Effect and remedy"
+       ],
+       "rows": [
+        [
+         "\"Oh, that's just how it is\"",
+         "**Status quo**: doing nothing is comfortable",
+         "A level of risk that no longer fits. Remedy: use numbers to show her what doing nothing costs"
+        ],
+        [
+         "\"They're worth much more than that\"",
+         "**Endowment**: you overvalue what you own, especially an inheritance",
+         "You keep unsuitable securities, or familiar ones that feel safe. Test: write down a selling price just before looking at the quote. Would she buy them again today at that quote?"
+        ],
+        [
+         "\"What if I sell and it goes up?\"",
+         "**Regret aversion**: fear of blaming yourself for something you did",
+         "A portfolio that is too cautious, or copying others. Remedy: point out that a diversified portfolio always contains losers"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "**Status quo** bias can be put to good use. If retirement saving is automatic unless you decline (*opt out*), far more employees take part than if they have to sign up (*opt in*). Thaler and Sunstein (2008) argue for this way of organizing choices and also discuss organ donation. You do not correct the bias: you put it to work for the person."
+      },
+      {
+       "k": "p",
+       "x": "For **endowment**, the experiments are clear: for the same object, the price asked by those who own it is higher than what others are willing to pay."
+      },
+      {
+       "k": "p",
+       "x": "**Regret** is asymmetric: a mistake caused by an **action** (*error of commission*) hurts more than one caused by a **failure** to act (*error of omission*). Hence inaction, or **herding**: being wrong along with everyone else is less humiliating."
+      }
+     ]
+    },
+    {
+     "id": "reconnaitre-un-biais",
+     "title": "Recognizing a bias in a mini-case",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The exam describes a scene and asks for the name, or the family. Look for the **mechanism**, not the result: many biases lead to poor diversification."
+      },
+      {
+       "k": "table",
+       "head": [
+        "You hesitate between",
+        "What separates them"
+       ],
+       "rows": [
+        [
+         "Conservatism and anchoring",
+         "A **view** revised too slowly, or a starting **number**"
+        ],
+        [
+         "Conservatism and status quo",
+         "A belief not revised enough (cognitive), or the comfort of changing nothing (emotional)"
+        ],
+        [
+         "Conservatism and confirmation",
+         "The information is underweighted, or **filtered**"
+        ],
+        [
+         "Representativeness and conservatism",
+         "Judging by **category**, or revising an existing view too little"
+        ],
+        [
+         "Representativeness and availability",
+         "\"It looks like one\", or \"I remember it well\""
+        ],
+        [
+         "Illusion of control and overconfidence",
+         "\"I can influence the outcome\" (cognitive), or \"my judgment is good\" (emotional)"
+        ],
+        [
+         "Mental accounting and framing",
+         "**I** sort the money into drawers, or **someone** presents the question to me differently"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Not every deviation is a bias",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A couple keeps everything in cash before buying a house in March. A retiree holds only bonds, because he needs regular income and could not absorb a large loss. These portfolios are poorly diversified, but each has a reason. Look for a **mechanism**, not just an odd portfolio."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "For the family, go back to the test at the start. \"I hadn't understood that table\": cognitive. \"Just thinking about it makes me want to sell\": emotional."
+      }
+     ]
+    },
+    {
+     "id": "des-personnes-au-marche",
+     "title": "From individuals to the market",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "If many investors make mistakes in the same direction, can prices go wrong? An **anomaly** is a result that the return model does not explain. It becomes an **inefficiency** only if you can earn a risk-adjusted gain from it. Often the explanation is simpler. A rule seems to earn 4% a year from 2005 to 2015; you test it on 1985-2005, and the gain disappears: it was a fluke of the period, or the sample was too short. Or the gain was payment for a risk the model measured badly."
+      },
+      {
+       "k": "h",
+       "x": "The life of a bubble"
+      },
+      {
+       "k": "p",
+       "x": "Imagine a bubble in vertical farms, and Paul, a fictional manager."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**The index goes from 100 to 180.** Paul has been in since 110. He congratulates himself and rereads his notes: \"I knew it\" (self-attribution, hindsight). Sure of himself, he trades more and concentrates his portfolio.",
+        "**From 180 to 240.** A study shows that these farms are losing money. He dismisses it as \"already out of date\" (confirmation). His colleague, who did not believe in it, ends up buying: she can no longer stand watching others make money (regret).",
+        "**From 240 to 190.** For Paul, 240 is still the \"true\" price, so 190 is a bargain (anchoring). He buys more. The index will end at 70."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Why does nobody stop the rise? One fund sold the index short at 150, and was right about the fundamentals. At 240, it had lost 60% of the amount sold short and its clients had left. Often, short selling is not even allowed. A cautious manager who stayed out is in the same position, so staying invested can be a rational choice. Biases are one possible cause of bubbles, not a complete explanation."
+      },
+      {
+       "k": "h",
+       "x": "Value stocks beat growth stocks"
+      },
+      {
+       "k": "p",
+       "x": "***Value*** stocks trade at low prices relative to their earnings and book value, and often pay good dividends. ***Growth*** stocks are the opposite. Over the long run, value has returned more. Two explanations:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Risk.** Fama and French (1992) add size and the book-to-market ratio: most of the anomaly disappears. The gap would then be payment for a risk.",
+        "**Psychology.** The **halo effect**, a form of representativeness: an admirable company gives the impression of an admirable stock. People forget to ask about its price, and growth stocks end up **overvalued**."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Staying close to home"
+      },
+      {
+       "k": "p",
+       "x": "A country makes up 3% of the world stock market. Yet its residents hold 60% of their stocks there (fictional figures, but the order of magnitude is common). This is **home bias**. Some think they are better informed about their own country, others are simply attached to it. Either way, the portfolio is less diversified than it could be."
+      },
+      {
+       "k": "p",
+       "x": "The same familiarity applies to brands: you underestimate a company's risk because you use its products. Here, it is **habit** that reassures you. With the halo effect, it is **admiration**."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r92",
+   "src": "a596b534f060",
+   "title": "Introduction to Risk Management",
+   "summary": "Managing risk does not mean avoiding it: you decide which risk to take, you measure it, and you get rid of the rest.",
+   "key": [
+    "Goal: take the **right** risks, at the level you want. The goal is not to minimize them.",
+    "**Governance** sets the tolerance for the whole company; the **budget** allocates that risk.",
+    "Three financial risks: market, credit, liquidity. The others are non-financial, **solvency** included.",
+    "VaR: the **minimum** loss in the worst cases. CVaR: the **average** loss in those cases.",
+    "Insurance: *risk transfer*. Derivatives: *risk shifting*.",
+    "Risks **set each other off**, especially in a crisis."
+   ],
+   "sections": [
+    {
+     "id": "choisir-ses-risques",
+     "title": "Choosing your risks",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Vélorail, a fictional company, makes electric bikes. It takes a risk with every new model, and that is its business: it knows how to design a bike. It also sells in Canada, and the Canadian dollar can fall. There, it has no special talent."
+      },
+      {
+       "k": "p",
+       "x": "So good risk management does not try to reduce everything. It can **increase** the first risk and **reduce** the second. The goal is to hold the set of risks that best fits the company's objectives and tolerance."
+      },
+      {
+       "k": "p",
+       "x": "**Risk management** is the whole process: set what you accept, identify and measure the risks, modify them, then monitor. Why take any at all? Because without risk, you cannot expect to do better than the risk-free rate."
+      },
+      {
+       "k": "p",
+       "x": "Vélorail does not choose the Canadian dollar exchange rate. It chooses how much of its sales are made in Canada, and how much of that it hedges. That is what you can control: the **type** and the **amount** of risk. The year's result also depends on chance."
+      },
+      {
+       "k": "p",
+       "x": "The approach works for a factory, a bank, a portfolio or a family. A family seeks the highest expected utility, not the highest return."
+      }
+     ]
+    },
+    {
+     "id": "qui-decide-de-quoi",
+     "title": "Who decides what",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "An executive is not always there when a risk appears. You need an organization that works without them: the **risk management framework**. Its purpose is to align the risks taken with the company's objectives."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Stage",
+        "Parts of the framework",
+        "At Vélorail"
+       ],
+       "rows": [
+        [
+         "**Decide**",
+         "*Risk governance*, risk tolerance, strategic analysis",
+         "Management wants to grow in Canada, without betting on the currency"
+        ],
+        [
+         "**Do**",
+         "Identification and measurement, management and mitigation",
+         "The treasurer estimates the Canadian dollar exposure and hedges it"
+        ],
+        [
+         "**Check**",
+         "Monitoring over time, communication at every level",
+         "A monthly dashboard, read in the factory as well as at headquarters"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "It relies on procedures, analytical tools and IT systems. Day-to-day settings, such as the maximum amount a buyer can commit alone, **apply** the framework; they do not define it."
+      },
+      {
+       "k": "h",
+       "x": "Governance"
+      },
+      {
+       "k": "p",
+       "x": "**Risk governance** comes from the top and covers the **whole** company: not just the factory, not just one department. It serves the overall objectives, says which risks to seek and which to refuse, and organizes oversight. A **risk management committee** brings the business units together. It may discover, for example, that the factory buys motors in Canadian dollars while its sales bring in Canadian dollars: part of the risk cancels out by itself."
+      },
+      {
+       "k": "h",
+       "x": "Tolerance"
+      },
+      {
+       "k": "p",
+       "x": "**Risk tolerance** is the maximum the company accepts in total, and the sorting of risks into those to take and those to avoid. Two makers of the same bike can have very different tolerances:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Vélorail** has little debt, thirty years of experience and a production line it can reorganize in a week. It can aim high.",
+        "**Cyclonex** is heavily indebted, has just started out and depends on a permit renewed every year. It has to aim low."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Financial strength, expertise, speed of response, regulation: these are what decide. Each risk, internal or external, is weighed against what it can earn. Once the level is chosen, you look for the **best return** possible at that level."
+      },
+      {
+       "k": "h",
+       "x": "Budget"
+      },
+      {
+       "k": "p",
+       "x": "**Risk budgeting** allocates that maximum, to use it where it earns the most."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A €6 million budget, seen three ways (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Management sets a maximum: an annual 5% VaR of €6 million. This is the **tolerance**, decided by governance. That maximum is then divided up: this is the **budget**."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "By **activity**: €4 million for new models, €1.5 million for investments, €0.5 million for currency.",
+          "By **factor**: how much of the €6 million comes from the Canadian dollar, the price of steel, interest rates? You estimate each effect, combine them and compare the total with the maximum.",
+          "In whatever **unit** fits: VaR here; elsewhere, the beta of a stock portfolio, the duration of a bond portfolio or a variance."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "If the risks are imperfectly correlated, total VaR is generally less than the sum."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "reperer-les-risques",
+     "title": "Identifying the risks",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The sorting question: does this risk arise **in a financial market**?"
+      },
+      {
+       "k": "h",
+       "x": "Yes: three financial risks"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Market risk**: prices (stocks, commodities), interest rates or currencies move. The Canadian dollar falls.",
+        "**Credit risk**: someone who owes you money does not pay. A distributor defaults.",
+        "**Liquidity risk**: you have to sell fast, so below fair value."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "No: the non-financial risks"
+      },
+      {
+       "k": "p",
+       "x": "**They come from inside.**"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Operational risk**: an error, a failed procedure, a machine that stops, a hacker.",
+        "**Model risk**: the spreadsheet that values an asset is wrong.",
+        "**Tail risk**: you thought certain events were rare when they are not, for example by assuming a normal distribution.",
+        "**Accounting risk**: accounting choices or estimates are judged to be incorrect.",
+        "**Solvency risk**: there is not enough cash to keep going."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "**They come from outside.**"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Regulatory risk**: the rules of the business change. A battery standard forces you to redesign everything.",
+        "**Political risk**, taxes included: a government acts outside those rules. It closes a border or creates a tax.",
+        "**Legal risk**: an injured customer sues.",
+        "**Settlement risk**: one party delivers, the other does not pay on time."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Liquidity or solvency?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "**Liquidity** is about an **asset**: you sell it off cheaply. It is a financial risk. **Solvency** is about the **company**: it can no longer keep going. The curriculum classifies it as a non-financial risk. The same boundary makes settlement risk a trap: it too is non-financial."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "For an individual"
+      },
+      {
+       "k": "p",
+       "x": "Take a couple aged 35 with two children. If one of them dies, a salary disappears: this is **mortality risk**, covered by life insurance. At 70, the children have left and the problem flips: living to 98 with savings meant to last until 88. This is **longevity risk**, covered by a *lifetime annuity*. Health risk follows them all their lives; health insurance covers part of it. At each age, they decide which risks to keep, prevent or pass on."
+      },
+      {
+       "k": "h",
+       "x": "One risk leads to another"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A bad quarter for Vélorail (fictional case)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A Canadian standard changes (**regulatory**). The distributor is stuck with inventory it cannot sell and stops paying (**credit**). Vélorail has to sell its investments in a hurry, in a falling market (**market**, then **liquidity**). Its bank then refuses to renew its loan: it can no longer pay its employees (**solvency**)."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A remedy can also create a risk. Vélorail depended on a single battery maker; it adds a second one, in Japan. It depends less on the first, but now pays in yen (**market**) and has to control two levels of quality (**operational**). Derivatives are no exception: a winning hedge is worth something only if the counterparty pays (**credit**) and the contract holds up (**legal**)."
+      },
+      {
+       "k": "p",
+       "x": "So you cannot study each risk as if it were alone. In a crisis, these chain reactions sometimes decide who survives."
+      }
+     ]
+    },
+    {
+     "id": "mesurer",
+     "title": "Measuring",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Each measure answers a question. Choose the question first."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Question",
+        "Measure"
+       ],
+       "rows": [
+        [
+         "How much does this investment vary **on its own**?",
+         "Standard deviation. Misleading if the distribution leans toward losses (negative skewness) or has fat tails"
+        ],
+        [
+         "What does this stock add to a **diversified** portfolio?",
+         "Beta"
+        ],
+        [
+         "What does this bond lose if **interest rates** rise?",
+         "Duration"
+        ],
+        [
+         "What happens to this option if…?",
+         "The underlying price moves: **delta**. Delta itself moves: **gamma**. Volatility changes: **vega**. The risk-free rate changes: **rho**"
+        ],
+        [
+         "How much do you lose in a **bad** month?",
+         "VaR and CVaR"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "VaR and CVaR"
+      },
+      {
+       "k": "p",
+       "x": "Both measure **downside** risk. **Value at risk** (VaR) has three ingredients: an amount, a time period, a probability."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "One month, 5% (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Vélorail invests €2 million. Monthly return assumed normal: mean 0.5%, standard deviation 4%."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "**5% VaR**: $1.645 \\times 4 - 0.5 = 6.08\\,\\%$, or about €121,600. In one month out of twenty on average, the loss is **at least** this amount.",
+          "**Conditional VaR** (CVaR): the **average** loss in those bad months, here about 7.75%, or €155,000."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "fig",
+       "id": "var-cvar",
+       "title": "Vélorail's bad months",
+       "caption": "Data simulated with a normal distribution. To the left of the VaR line are 5% of the months. CVaR is the average loss in that area, which has no limit in this model; in reality, you cannot lose more than the €2 million invested.",
+       "x": {
+        "label": "Monthly return (%)",
+        "min": -14,
+        "max": 14,
+        "ticks": [
+         -12,
+         -8,
+         -4,
+         0,
+         4,
+         8,
+         12
+        ]
+       },
+       "y": {
+        "label": "Frequency (% of months, per point)",
+        "min": 0,
+        "max": 12,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10
+        ]
+       },
+       "series": [
+        {
+         "name": "Returns",
+         "kind": "line",
+         "points": [
+          [
+           -14,
+           0.01
+          ],
+          [
+           -13,
+           0.03
+          ],
+          [
+           -12,
+           0.08
+          ],
+          [
+           -11,
+           0.16
+          ],
+          [
+           -10,
+           0.32
+          ],
+          [
+           -9,
+           0.59
+          ],
+          [
+           -8,
+           1.04
+          ],
+          [
+           -7,
+           1.72
+          ],
+          [
+           -6,
+           2.66
+          ],
+          [
+           -5,
+           3.88
+          ],
+          [
+           -4,
+           5.3
+          ],
+          [
+           -3,
+           6.8
+          ],
+          [
+           -2,
+           8.2
+          ],
+          [
+           -1,
+           9.3
+          ],
+          [
+           0,
+           9.9
+          ],
+          [
+           1,
+           9.9
+          ],
+          [
+           2,
+           9.3
+          ],
+          [
+           3,
+           8.2
+          ],
+          [
+           4,
+           6.8
+          ],
+          [
+           5,
+           5.3
+          ],
+          [
+           6,
+           3.88
+          ],
+          [
+           7,
+           2.66
+          ],
+          [
+           8,
+           1.72
+          ],
+          [
+           9,
+           1.04
+          ],
+          [
+           10,
+           0.59
+          ],
+          [
+           11,
+           0.32
+          ],
+          [
+           12,
+           0.16
+          ],
+          [
+           13,
+           0.08
+          ],
+          [
+           14,
+           0.03
+          ]
+         ]
+        }
+       ],
+       "vlines": [
+        {
+         "x": -7.75,
+         "label": "CVaR"
+        },
+        {
+         "x": -6.08,
+         "label": "VaR"
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "VaR is not the maximum loss",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "It tells you where the worst cases **begin**, not where they end. Seen from the other side, it is the loss you do not exceed in 95% of months: the same statement, turned around."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "With the same €2 million, an analyst who starts from the last twenty actual months, including a crash of −11%, will find a different number from our €121,600. Both VaRs are \"right\": they depend on the method, the data and the distribution assumed. The curriculum points out that banks use VaR for their minimum capital. You always supplement it with other measures."
+      },
+      {
+       "k": "p",
+       "x": "The curriculum likens CVaR to *loss given default* on a loan: in both cases, you assume the worst has happened and ask how much it costs."
+      },
+      {
+       "k": "h",
+       "x": "Imagining the worst"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "One shock, or several (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The portfolio holds €800,000 of bonds (duration 5), €700,000 of stocks and €300,000 of Canadian securities. The rest is in cash."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "***Stress test***: a single variable, a severe shock. Rates +2 points: $-5 \\times 2\\,\\% \\times 800{,}000 = -€80{,}000$.",
+          "**Scenario analysis**: several variables together. Rates +2 points, stocks −25%, Canadian dollar −10%: $-80{,}000 - 175{,}000 - 30{,}000 = -€285{,}000$."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "When data are missing"
+      },
+      {
+       "k": "p",
+       "x": "Vélorail has three sources, from the most objective to the shakiest:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Similar cases elsewhere.** How many manufacturers suffered a cyberattack last year, and how much did they lose on average? A large group of companies gives you a frequency and a cost, where a single one has almost no cases. This is the route for operational risk.",
+        "**Prices.** Insuring the receivable from its largest customer, which has never defaulted, costs 1.2% a year. That price contains the market's opinion, plus the insurer's margin. Derivatives give you the same information.",
+        "**Judgment.** Nobody has statistics on whether a future carbon tax will pass. You write down an estimate and the reasons for it, because a risk left blank will be counted as zero."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "agir",
+     "title": "Taking action",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Vélorail looks at its risks one by one:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**It is offered a motorcycle line.** The business is different, lawsuits are frequent, the profit is thin. Management **avoids** this risk: it says no.",
+        "**A battery could catch fire in the factory.** Sensors cost less than the **expected** loss they prevent (probability × amount): it chooses to **prevent** the risk.",
+        "**A new model may fail.** That is its business: it **accepts** the risk, and spreads it by launching several models.",
+        "**The factory could still burn down.** Too big for the company: it **transfers** the risk to an insurer.",
+        "**Steel is paid for in U.S. dollars.** It buys dollars forward: it **shifts** the risk, which means changing its shape."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Accepting is not forgetting"
+      },
+      {
+       "k": "p",
+       "x": "Vélorail sells 20,000 bikes a year. It expects 2% to come back under warranty, at €150 each: it sets aside €60,000 and insures nothing. This is **self-insurance**: the risk is measured and funded. With no calculation and no reserve, the same word would just hide the lack of a decision."
+      },
+      {
+       "k": "h",
+       "x": "Transferring: someone else pays"
+      },
+      {
+       "k": "p",
+       "x": "Insuring bikes against theft is easy: thousands of policies, thefts with **low correlation**, and premiums that cover the average. Insuring a region against floods is harder: every customer calls on the same day. The insurer then passes part of the risk to another insurer: this is **reinsurance**."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "***Surety bond***: a guarantee that pays if a **partner** does not perform its contract.",
+        "***Fidelity bond***: it pays if an **employee** steals or commits fraud."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Shifting: changing the shape of the outcomes"
+      },
+      {
+       "k": "p",
+       "x": "Vélorail holds stocks trading at €100. Three contracts change what it will have in one year:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Price in one year (fictional data)",
+        "No contract",
+        "Forward sale at €102",
+        "Long put at €95, premium €4",
+        "Short call at €110, premium €3"
+       ],
+       "rows": [
+        [
+         "€70",
+         "€70",
+         "€102",
+         "€91",
+         "€73"
+        ],
+        [
+         "€100",
+         "€100",
+         "€102",
+         "€96",
+         "€103"
+        ],
+        [
+         "€130",
+         "€130",
+         "€102",
+         "€126",
+         "€113"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The forward sale removes all surprises, good or bad. The put sets a **floor** and keeps the upside, minus the premium. The short call brings in a €3 premium, but caps the gain and does not stop the fall. (Interest on the premiums is ignored.) None of them is simply \"less risk\": each one reshapes the **distribution** of outcomes. That is what *risk shifting* means. A futures contract or a swap can play the same role as this forward, including for a currency."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Two terms to keep apart",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A loss reimbursed by an **insurer**: *risk transfer*. An outcome reshaped by a **derivative**: *risk shifting*."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "How do you choose? You compare the cost and benefit of each solution, and you often combine several: sensors **and** insurance. Then you measure what is **left**. No method guarantees the result, but what is left must match the tolerance set at the start."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "formulas": {
+  "cfa-fm-pmexp": {
+   "name": "Expected return: real rate, inflation and risk premium",
+   "latex": "1 + E(R) = (1 + rr_f)\\,[1 + E(\\pi)]\\,[1 + E(RP)]"
+  },
+  "cfa-fm-pmutil": {
+   "name": "Utility function and risk aversion",
+   "latex": "U = E(r) - \\tfrac{1}{2} A \\sigma^2"
+  },
+  "cfa-fm-pmcal": {
+   "name": "Capital allocation line (CAL)",
+   "latex": "E(R_p) = R_f + \\frac{E(R_i) - R_f}{\\sigma_i}\\,\\sigma_p"
+  },
+  "cfa-fm-pmopt": {
+   "name": "Optimal allocation to the risky portfolio",
+   "latex": "w^* = \\frac{E(R_i) - R_f}{A\\,\\sigma_i^2}"
+  },
+  "cfa-fm-portstd": {
+   "name": "Volatility of a two-asset portfolio",
+   "latex": "\\sigma_p = \\sqrt{w_A^2 \\sigma_A^2 + w_B^2 \\sigma_B^2 + 2 w_A w_B \\sigma_A \\sigma_B \\rho_{A,B}}"
+  },
+  "cfa-fm-pmzero": {
+   "name": "Correlation of −1: the zero-risk portfolio",
+   "latex": "w_A = \\frac{\\sigma_B}{\\sigma_A + \\sigma_B} \\quad \\Rightarrow \\quad \\sigma_p = 0"
+  },
+  "cfa-fm-pmeqw": {
+   "name": "Equally weighted portfolio of N assets",
+   "latex": "\\sigma_p^2 = \\frac{\\bar\\sigma^2}{N} + \\frac{N - 1}{N}\\,\\overline{\\text{Cov}}"
+  },
+  "cfa-fm-pmpairs": {
+   "name": "Number of correlations to estimate",
+   "latex": "\\frac{N(N - 1)}{2}"
+  },
+  "cfa-fm-pmnew": {
+   "name": "Should you add an asset to the portfolio?",
+   "latex": "\\frac{E(R_n) - R_f}{\\sigma_n} > \\frac{E(R_p) - R_f}{\\sigma_p}\\,\\rho_{n,p}"
+  },
+  "cfa-fm-pmfx": {
+   "name": "Foreign asset: return and risk in domestic currency",
+   "latex": "R_D = (1 + R_{lc})(1 + R_{FX}) - 1"
+  },
+  "cfa-fm-pmfxptf": {
+   "name": "Portfolio with three exposures (unhedged foreign asset)",
+   "latex": "\\sigma_p^2 = \\sum_{i=1}^{3} w_i^2\\sigma_i^2 + 2\\sum_{i<j} w_i w_j\\,\\rho_{ij}\\,\\sigma_i\\sigma_j"
+  },
+  "cfa-fm-pmcapw": {
+   "name": "Weights in the market portfolio",
+   "latex": "w_i = \\frac{\\text{Price}_i \\times \\text{Shares}_i}{\\text{Total value of risky assets}}"
+  },
+  "cfa-fm-pmcml": {
+   "name": "Capital market line (CML) with a higher borrowing rate",
+   "latex": "E(R_p) = R_f + \\frac{E(R_m) - R_f}{\\sigma_m}\\,\\sigma_p"
+  },
+  "cfa-fm-pmvarsys": {
+   "name": "Systematic and nonsystematic risk",
+   "latex": "\\sigma_i^2 = \\beta_i^2\\sigma_m^2 + \\sigma_{e,i}^2"
+  },
+  "cfa-fm-pmsim": {
+   "name": "Market model and abnormal return",
+   "latex": "R_i = \\alpha_i + \\beta_i R_m + e_i"
+  },
+  "cfa-fm-pmmulti": {
+   "name": "Multifactor models: APT, Fama-French, Carhart",
+   "latex": "E(R_i) = R_f + \\sum_{j=1}^{K} \\beta_{i,j}\\,\\lambda_j"
+  },
+  "cfa-fm-capm": {
+   "name": "Capital asset pricing model (CAPM) and beta",
+   "latex": "E(R_i) = R_f + \\beta_i \\left[E(R_m) - R_f\\right] \\qquad \\beta_i = \\frac{\\text{Cov}(R_i, R_m)}{\\sigma_m^2} = \\rho_{i,m}\\frac{\\sigma_i}{\\sigma_m}"
+  },
+  "cfa-fm-pmbetap": {
+   "name": "Portfolio beta",
+   "latex": "\\beta_p = \\sum_{i=1}^{N} w_i\\,\\beta_i"
+  },
+  "cfa-fm-pmsml": {
+   "name": "Is a security properly priced? Using the security market line (SML)",
+   "latex": "\\hat\\alpha = \\frac{P_1 + D_1 - P_0}{P_0} - \\left[R_f + \\beta_i\\,(E(R_m) - R_f)\\right]"
+  },
+  "cfa-fm-pmnpv": {
+   "name": "Value of a project with a CAPM discount rate",
+   "latex": "NPV = \\sum_{t=0}^{T} \\frac{CF_t}{(1 + r)^t} \\qquad r = R_f + \\beta\\,[E(R_m) - R_f]"
+  },
+  "cfa-fm-sharpe": {
+   "name": "Sharpe ratio",
+   "latex": "\\text{Sharpe} = \\frac{R_p - R_f}{\\sigma_p}"
+  },
+  "cfa-fm-treynor": {
+   "name": "Treynor ratio and Jensen's alpha",
+   "latex": "\\text{Treynor} = \\frac{R_p - R_f}{\\beta_p} \\qquad \\alpha_p = R_p - \\left[R_f + \\beta_p(R_m - R_f)\\right]"
+  },
+  "cfa-fm-pmm2": {
+   "name": "Modigliani's M-squared (M²)",
+   "latex": "M^2 = (R_p - R_f)\\frac{\\sigma_m}{\\sigma_p} + R_f"
+  },
+  "cfa-fm-pmir": {
+   "name": "Security selection: information ratio and active weights",
+   "latex": "IR_i = \\frac{\\alpha_i}{\\sigma_{e,i}} \\qquad w_i \\propto \\frac{\\alpha_i}{\\sigma_{e,i}^2}"
+  },
+  "cfa-fm-pmdivr": {
+   "name": "Diversification ratio",
+   "latex": "\\text{Ratio} = \\frac{\\sigma_{\\text{equally weighted portfolio}}}{\\sigma_{\\text{average security}}}"
+  },
+  "cfa-fm-pmnav": {
+   "name": "Net asset value (NAV) and open-end fund shares",
+   "latex": "NAV = \\frac{\\text{Assets} - \\text{Liabilities}}{\\text{Number of shares}}"
+  },
+  "cfa-fm-pmsurp": {
+   "name": "Surplus and funding ratio",
+   "latex": "\\text{Surplus} = \\text{Assets} - \\text{Liabilities}"
+  },
+  "cfa-fm-pmreq": {
+   "name": "Required return to reach a goal",
+   "latex": "r = \\left(\\frac{\\text{Goal} \\times (1 + \\pi)^n}{\\text{Capital}}\\right)^{1/n} - 1"
+  },
+  "cfa-fm-pmsaa": {
+   "name": "Strategic asset allocation (SAA): return, risk and utility",
+   "latex": "U_p = E(R_p) - \\lambda\\,\\sigma_p^2"
+  },
+  "cfa-fm-pmrebal": {
+   "name": "Rebalancing corridor",
+   "latex": "\\text{Limits} = \\text{Target weight} \\pm \\text{Width}"
+  },
+  "cfa-fm-pmtaa": {
+   "name": "Contribution of tactical asset allocation (TAA)",
+   "latex": "\\text{TAA} = \\sum_i (w_i - w_i^{\\text{pol}})\\,R_i"
+  },
+  "cfa-fm-pmcadre": {
+   "name": "Framing bias: one risk, several presentations",
+   "latex": "\\mu \\pm k\\,\\sigma"
+  },
+  "cfa-fm-pmexpo": {
+   "name": "Risk exposure: position and risk driver",
+   "latex": "\\text{Effect} = \\text{Position} \\times \\text{Change in the risk driver}"
+  },
+  "cfa-fm-pmhedge": {
+   "name": "Hedging currency risk: effect on return and risk",
+   "latex": "R_{\\text{hedged}} = (1 + R_{lc})\\,\\frac{F}{S} - 1"
+  }
+ }
+}

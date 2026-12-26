@@ -28,7 +28,7 @@ export const CFA_CONFIG = {
     progressLabel: "Avancement global"
   },
   tabLabels: {
-    synthesis: "Synthèse FR",
+    synthesis: "Synthèses",
     map: "Carte mentale",
     cases: "Études de cas",
     comparison: "IFRS vs US GAAP",

@@ -12,6 +12,7 @@ import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { sourceHash } from "./traduction.mjs";
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -235,6 +236,8 @@ async function checkCfa() {
   const ids = new Set();
   let pages = 0;
   let exprs = 0;
+  let translated = 0;
+  const stale = [];
   for (const f of (await readdir(dir)).filter(n => /^t\d+.*\.json$/.test(n)).sort()) {
     const mod = await readJson(path.join(dir, f));
     const where = `cfa/data/${f}`;
@@ -285,6 +288,38 @@ async function checkCfa() {
       const subs = new Set((await readJson(path.join(dir, "qcm", f))).map(r => r[1]));
       rich.forEach(s => { if (s.qcmSub && !subs.has(s.qcmSub)) fail(`${where} ${s.id}`, `aucun QCM pour « ${s.qcmSub} »`); });
     }
+    // Version anglaise : même structure, mêmes figures que le français.
+    const enFile = path.join(dir, "en", f);
+    if (!existsSync(enFile)) fail(where, `version anglaise absente (cfa/data/en/${f})`);
+    else {
+      const en = await readJson(enFile);
+      const shape = (a, b, ctx) => {
+        if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) return fail(`${where} en ${ctx}`, "structure différente du français");
+        if (typeof a === "number" && a !== b) return fail(`${where} en ${ctx}`, `valeur ${b} au lieu de ${a}`);
+        if (typeof a === "string") {
+          if (a.trim() && !b.trim()) fail(`${where} en ${ctx}`, "texte vide");
+          if (/\.(id|k|v|kind|pos)$/.test(ctx) && a !== b) fail(`${where} en ${ctx}`, `« ${b} » au lieu de « ${a} »`);
+        } else if (a && typeof a === "object") {
+          if (Object.keys(a).join() !== Object.keys(b).join()) return fail(`${where} en ${ctx}`, "structure différente du français");
+          Object.keys(a).forEach(k => shape(a[k], b[k], `${ctx}.${k}`));
+        }
+      };
+      rich.forEach(s => {
+        const t = en.syntheses.find(x => x.id === s.id);
+        if (!t) return fail(`${where} en ${s.id}`, "synthèse non traduite");
+        translated++;
+        if (!t.title || !t.summary) fail(`${where} en ${s.id}`, "titre ou résumé absent");
+        shape({ key: s.key, sections: s.sections }, { key: t.key, sections: t.sections }, s.id);
+        t.key.forEach(k => text(k, `en ${s.id}`));
+        t.sections.forEach(x => x.blocks.forEach(b => block(b, `en ${s.id}/${x.id}`)));
+        if (t.src !== sourceHash(s, mod.formulas || [])) stale.push(`${mod.id}/${s.id}`);
+      });
+      (mod.formulas || []).filter(x => chapters.has(x.group)).forEach(x => {
+        const t = en.formulas[x.id];
+        if (!t || !t.name || !t.latex) return fail(`${where} en ${x.id}`, "formule non traduite");
+        tex(t.latex, true, `en ${x.id}`);
+      });
+    }
     (mod.formulas || []).forEach(x => {
       tex(x.latex, true, x.id);
       (x.vars || []).forEach(v => tex(v.sym, false, x.id));
@@ -299,7 +334,8 @@ async function checkCfa() {
     });
     (mod.calculations || []).forEach(x => x.steps.forEach(st => { if (st.latex) tex(st.latex, true, x.id); }));
   }
-  console.log(`  ${pages} synthèses, ${exprs} expressions compilées`);
+  console.log(`  ${pages} synthèses, dont ${translated} traduites en anglais, ${exprs} expressions compilées`);
+  if (stale.length) console.log(`  ! français modifié depuis la traduction, version anglaise à revoir : ${stale.join(", ")}`);
 }
 
 /* ---------- 7. Pages dans Chromium ---------- */
@@ -370,6 +406,14 @@ async function checkPages() {
               if (await page.locator(".syn-body .katex-error").count()) errs.push(`${where} : formule KaTeX en erreur`);
               const w = await page.evaluate(() => document.documentElement.scrollWidth);
               if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`);
+              // Même page en anglais, puis retour au français.
+              await page.locator('.syn-lang [data-lang="en"]').click();
+              await page.waitForSelector('article[lang="en"] .syn-body', { timeout: 5000 }).catch(() => errs.push(`${where} : la version anglaise ne s'affiche pas`));
+              if (await page.locator(".syn-body .katex-error").count()) errs.push(`${where}/en : formule KaTeX en erreur`);
+              const wEn = await page.evaluate(() => document.documentElement.scrollWidth);
+              if (wEn > vp.width + 1) errs.push(`${where}/en : débordement horizontal (${wEn} px)`);
+              await page.goBack();
+              await page.waitForSelector('article[lang="fr"] .syn-body', { timeout: 5000 });
               await page.goBack();
               await page.waitForSelector("a[data-syn]", { timeout: 5000 });
             }
@@ -392,6 +436,9 @@ async function checkPages() {
           await page.goto(`${base}cfa/#synthese/t01-ethics/r101`);
           await page.reload({ waitUntil: "networkidle" });
           if (!(await page.locator(".syn-body").count())) errs.push("un lien direct vers une synthèse ne l'ouvre pas");
+          await page.goto(`${base}cfa/#synthese/t01-ethics/r101/en`);
+          await page.reload({ waitUntil: "networkidle" });
+          if (!(await page.locator('article[lang="en"] .syn-body').count())) errs.push("un lien direct vers une synthèse anglaise ne l'ouvre pas");
         }
         const sw = await page.evaluate(() => document.documentElement.scrollWidth);
         if (sw > vp.width + 1) errs.push(`débordement horizontal (${sw} px pour ${vp.width} px)`);

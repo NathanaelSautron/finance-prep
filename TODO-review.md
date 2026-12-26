@@ -289,3 +289,17 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Comparaison** : faite par mots-clés et lecture ciblée, pas par relecture intégrale des 51 synthèses.
 - **Conventions** : DPO calculé sur le coût des ventes et non sur les achats (R46).
 - **Cité de mémoire** : anomalies (janvier, taille, valeur, momentum, surprises de résultats), sans étude citée (R43).
+
+## 15. CFA, versions anglaises des synthèses : doutes (26/12/2026)
+
+- **Corrections de relecture** : les 225 entrées retouchées n'ont pas été relues une seconde fois, seulement contrôlées par script (nombres, formules, affichage).
+- **Texte officiel d'Ethics** : l'anglais vient de notre français, mais n'a pas été comparé au *Code and Standards* ni au *Handbook*. Des ressemblances ponctuelles sont possibles sur les règles très courtes.
+- **Style** : « US » et « U.S. » coexistent, ainsi que la virgule avant « and ».
+- **Points du français relevés pendant la traduction, non corrigés** :
+  - R40 : dans le texte, `k` est le nombre d'actions par certificat ; dans la formule de fin de page (`cfa-fm-eqadr`), le nombre de certificats par action. Chaque formule est juste avec sa définition, mais la page ne donne pas la seconde.
+  - R12 : un avion de ligne est cité comme « service » différencié (corrigé en anglais seulement).
+  - R23 : la formule écrit DIO, le texte DOH ; le fonds de roulement net de la formule ne cite pas les titres négociables.
+  - R28 : contrat long, le critère est l'absence d'autre usage pour le vendeur, pas « pour personne d'autre ».
+  - R63 : convexité effective d'une obligation *putable* quand les taux montent, à vérifier.
+  - R88 : « trois fois plus de risque systématique » vaut pour l'écart-type ; c'est neuf fois en variance.
+  - R14 : la formule du multiplicateur de budget équilibré (1) suppose un taux d'impôt nul, à préciser.

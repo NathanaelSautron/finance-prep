@@ -30,6 +30,7 @@ const store = createStore(
     qcmByMod: {},
     calcDone: {},
     synthRead: {},
+    synthLang: "fr",
     manualRates: Array(10).fill(null),
     mockExams: { m1: { a: "", c: "" }, m2: { a: "", c: "" } },
     quizHistory: [],
@@ -222,7 +223,7 @@ async function bootstrap() {
           <div class="fp-h2 tabular-nums" style="margin-top:4px">${totalFormulas}</div>
         </div>
         <div class="fp-card fp-card-sm">
-          <div class="fp-xs fp-muted">Synthèses FR</div>
+          <div class="fp-xs fp-muted">Synthèses FR / EN</div>
           <div class="fp-h2 tabular-nums" style="margin-top:4px">${totalSyntheses}</div>
         </div>
       </div>
@@ -413,6 +414,7 @@ async function bootstrap() {
     modules,
     store,
     onOpenTab: (m, tab, opts) => shell.setView("topics", { m, tab, ...opts }),
+    loadEnglish: mod => loadModuleJsonFiles(`${CFA_CONFIG.dataBasePath}/en`, [CFA_CONFIG.moduleFiles[modules.indexOf(mod)]]).then(([data]) => data),
     countQcm: (m, sub) => allQcm.filter(q => q.m === m && q.topicSub === sub).length,
     onLaunchQcm: (m, s) => {
       const state = store.get();
@@ -664,7 +666,7 @@ async function bootstrap() {
     views: ["overview", "topics", "flashcards", "quiz", "formulas", "stats"],
     shareConfig: {
       title: "CFA® Level I · finance-prep",
-      text: `Plateforme gratuite de révision CFA® Level I (programme 2027) : 10 topics, ${totalSyntheses} synthèses FR, formules KaTeX imprimables, flashcards et 11 353 QCM.`,
+      text: `Plateforme gratuite de révision CFA® Level I (programme 2027) : 10 topics, ${totalSyntheses} synthèses en français et en anglais, formules KaTeX imprimables, flashcards et 11 353 QCM.`,
       url: CFA_CONFIG.canonicalUrl
     },
     searchSuggestions: CFA_CONFIG.searchSuggestions,
@@ -675,11 +677,11 @@ async function bootstrap() {
       if (!syn && window.location.hash.startsWith("#synthese/")) {
         history.pushState(null, "", window.location.pathname + window.location.search);
       }
-      synthesisOpen = syn ? { m: opts.m, s: opts.syn } : null;
+      synthesisOpen = syn ? { m: opts.m, s: opts.syn, lang: opts.lang } : null;
       if (syn) {
         activeTopicIdx = opts.m;
         activeTopicTab = "synthesis";
-        synthesisEngine.renderPage($("#view-topics"), opts.m, opts.syn);
+        synthesisEngine.renderPage($("#view-topics"), opts.m, opts.syn, opts.lang);
       } else if (viewId === "overview") renderOverview($("#view-overview"));
       else if (viewId === "topics") renderTopicWorkspace($("#view-topics"), opts);
       else if (viewId === "flashcards") flashcardEngine.render($("#view-flashcards"), opts);
@@ -689,7 +691,7 @@ async function bootstrap() {
     },
     onSearchSelect: hit => {
       if (hit.kind === "formula") shell.setView("formulas", { formulaId: hit.formulaId });
-      else if (hit.kind === "synthesis") window.location.hash = hit.hash;
+      else if (hit.kind === "synthesis") window.location.hash = synthesisHash(modules[hit.m], modules[hit.m].syntheses[hit.i], hit.i, synthesisEngine.getLang());
       else if (hit.kind === "calc") shell.setView("topics", { m: hit.m, tab: "calc" });
       else shell.setView("topics", { m: hit.m, tab: "map", i: hit.i, highlightId: hit.nodeId });
     },
@@ -714,7 +716,7 @@ async function bootstrap() {
   const openFromHash = () => {
     const target = parseSynthesisHash(window.location.hash, modules);
     if (target) {
-      if (!synthesisOpen || synthesisOpen.m !== target.m || synthesisOpen.s !== target.s) shell.setView("topics", { m: target.m, syn: target.s });
+      if (!synthesisOpen || synthesisOpen.m !== target.m || synthesisOpen.s !== target.s || synthesisOpen.lang !== target.lang) shell.setView("topics", { m: target.m, syn: target.s, lang: target.lang });
       return true;
     }
     if (synthesisOpen) shell.setView("topics", { m: synthesisOpen.m, tab: "synthesis" });
