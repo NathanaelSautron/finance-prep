@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 26 décembre 2026, 10 synthèses CFA T1 Ethics.
+Dernière mise à jour : 26 décembre 2026, compléments 2024 aux synthèses CFA.
 
 ## Où en est-on
 
@@ -55,6 +55,18 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T10 Portfolio Construction | 8–12 % | 6 | 8 | 2 | 4 | 547 | 56 |
 
 Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+
+### Compléments 2024 (26/12/2026)
+
+Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024 de l'utilisateur ont été comparées aux 51 synthèses de T2, T3, T5, T4 et T6.
+
+- **Ajouts T2** : moyenne harmonique et primes d'un taux (R1), capitalisation infra-annuelle (R4), espérance totale (R6), jackknife et exemple de Spearman (R7), critère de Roy (R8).
+- **Ajouts T4** : variante avant impôt du ROIC (R37).
+- **Ajouts T6** : vente à découvert, consignes d'ordre, organisation des échanges, reconstitution et diviseur d'indice (R41), anomalies de marché (R43), P/CF (R45), fonds de roulement prévu en jours (R46).
+- **T3 et T5** : aucun manque trouvé, fichiers inchangés. Aucune erreur avérée repérée par cette comparaison dans les cinq topics.
+- **verificateur-cfa** : 12 énoncés recalculés sans les réponses, aucun écart ; quatre précisions demandées, ajoutées ou sans effet sur le texte. **Relecture indépendante** (notions, originalité, complétude) : aucune grave, 4 moyennes et 8 mineures, corrigées.
+- Identifiants, QCM, cartes et formules inchangés.
+- **Prochaine étape** : relecture par l'utilisateur, puis choix de la suite.
 
 ### T3 Economics (25/12/2026)
 

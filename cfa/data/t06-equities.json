@@ -3351,7 +3351,7 @@
       "title": "Émission et négociation",
       "titleEn": "Equity Issuance and Trading",
       "summary": "Comment une action naît sur le marché primaire, s'échange ensuite, et comment mesurer sa liquidité et lire un indice.",
-      "minutes": 12,
+      "minutes": 15,
       "qcmSub": "41. Equity Issuance and Trading",
       "key": [
         "Marché primaire : des titres, le plus souvent nouveaux, sont vendus lors d'une offre. Marché secondaire : les investisseurs se les revendent.",
@@ -3764,6 +3764,21 @@
             {
               "k": "p",
               "x": "Par les prix, le titre au cours le plus élevé domine, sans raison économique. À poids égaux, les petites sociétés pèsent plus que dans le marché, et il faut rééquilibrer souvent."
+            },
+            {
+              "k": "p",
+              "x": "Deux entretiens à ne pas confondre : le **rebalancement** (*rebalancing*) remet les poids à leur cible, la **reconstitution** (*reconstitution*) change les titres. Il existe aussi une pondération **par les fondamentaux** (*fundamental weighting*), comme les bénéfices."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une division ne doit pas faire bouger un indice de prix",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Deux titres à 60 et 40 €, diviseur de 2 : l'indice vaut 50. Le premier est divisé en deux et cote 30 €. Le nouveau **diviseur** (*divisor*) est $70/50 = 1{,}4$, et l'indice reste à 50. Détails et autres cas dans R3, en Quantitative Methods."
+                }
+              ]
             }
           ]
         },
@@ -3793,6 +3808,158 @@
                   "x": "Achat à 50 €, IM de 40 %, MM de 25 % : $50 \\times 0{,}60/0{,}75 = 40$ €. Contrôle : la dette est de 30 €. À 40 €, il te reste 10 €, soit 25 % du titre."
                 }
               ]
+            }
+          ]
+        },
+        {
+          "id": "complement-vendre-a-decouvert",
+          "title": "Complément : vendre à découvert",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Être **long** sur une action (*long position*), c'est gagner si le cours monte. Être **short** (*short position*), c'est gagner s'il baisse. Pour une action, on passe par la **vente à découvert** (*short sale*) : le courtier te prête des titres, tu les vends, puis tu devras les racheter pour les rendre. Notion reprise de l'édition 2024 du programme : vérifie sa place dans le tien."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Parier contre une compagnie de croisières (fictive)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Tu vends 200 titres empruntés à 45 €. Pendant ce temps, un dividende de 0,60 € est versé et l'emprunt des titres coûte 40 €."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Rachat à",
+                    "Écart de cours",
+                    "Dividende et emprunt",
+                    "Résultat"
+                  ],
+                  "rows": [
+                    [
+                      "38 €",
+                      "+1 400 €",
+                      "−160 €",
+                      "**+1 240 €**"
+                    ],
+                    [
+                      "60 €",
+                      "−3 000 €",
+                      "−160 €",
+                      "**−3 160 €**"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le dividende est à **ta charge** : le prêteur des titres doit recevoir autant que s'il les avait gardés.",
+                "Tu laisses une garantie. Si le cours **monte**, tu peux recevoir un appel de marge.",
+                "Le prêteur peut réclamer ses titres, donc te forcer à racheter au mauvais moment."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le risque n'est pas symétrique",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un acheteur sans crédit perd au pire sa mise. Un vendeur à découvert gagne au plus le prix de vente, si le cours tombe à zéro ; sa perte, elle, n'a **pas de plafond**."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "complement-quand-un-ordre-s-active-et-expire",
+          "title": "Complément : quand un ordre s'active, quand il expire",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un ordre dit d'abord à quel prix traiter. Il peut aussi dire **à partir de quand** et **jusqu'à quand**. Notion reprise de l'édition 2024 du programme : vérifie sa place dans le tien."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Tu veux…",
+                "Consigne"
+              ],
+              "rows": [
+                [
+                  "Limiter la perte sur un titre détenu",
+                  "**Stop de vente** (*stop-loss*) : inactif, puis déclenché si le cours descend jusqu'au seuil"
+                ],
+                [
+                  "Limiter la perte sur une vente à découvert",
+                  "**Stop d'achat** (*stop-buy*) : déclenché si le cours monte jusqu'au seuil"
+                ],
+                [
+                  "Ne rien laisser traîner ce soir",
+                  "**Ordre de jour** (*day order*) : annulé à la clôture"
+                ],
+                [
+                  "Attendre plusieurs semaines",
+                  "**Valable jusqu'à annulation** (*good-till-cancelled*)"
+                ],
+                [
+                  "Prendre ce qui est disponible, tout de suite",
+                  "**Immédiat ou annulé** (*immediate-or-cancel*) : le reste est annulé"
+                ],
+                [
+                  "Vendre beaucoup sans alerter le marché",
+                  "**Ordre caché** (*hidden*) : rien n'est affiché. **Iceberg** : une petite partie se voit, le reste est caché"
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un stop ne garantit pas le prix",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Tu détiens une action à 34 € avec un stop de vente à 30 €. Une mauvaise nouvelle tombe la nuit et le titre ouvre à 26 €. Le stop se déclenche et devient un ordre au marché : tu vends vers **26 €**, pas à 30. Un *stop-limit* avec une limite à 29 € n'aurait pas vendu à 26, mais tu pourrais alors garder le titre pendant toute la chute."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "complement-qui-fixe-le-prix-d-un-echange",
+          "title": "Complément : comment un échange trouve son prix",
+          "blocks": [
+            {
+              "k": "table",
+              "head": [
+                "Organisation",
+                "D'où vient le prix",
+                "Exemple"
+              ],
+              "rows": [
+                [
+                  "Par les ordres (*order-driven*)",
+                  "Des règles associent les ordres : d'abord le meilleur prix, puis en général le plus ancien",
+                  "Une action échangée en bourse"
+                ],
+                [
+                  "Par les cotations d'un dealer (*quote-driven*)",
+                  "Le dealer annonce ses prix et traite pour son compte",
+                  "La plupart des obligations"
+                ],
+                [
+                  "Par courtage (*brokered*)",
+                  "Un courtier cherche une contrepartie, puis on négocie",
+                  "Un immeuble, un très gros bloc"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le moment compte aussi. Sur un marché **continu** (*continuous*), un échange a lieu dès que deux ordres se rencontrent. Lors d'un **fixing** (*call market*), les ordres s'accumulent, puis s'exécutent ensemble à un prix unique : c'est souvent le cas à l'ouverture et à la clôture d'une bourse."
             }
           ]
         }
@@ -4301,7 +4468,7 @@
       "title": "Introduction à la valorisation",
       "titleEn": "Introduction to Equity Valuation",
       "summary": "Distinguer prix et valeur, mesurer une entreprise de trois façons, puis choisir le bon modèle selon son profil.",
-      "minutes": 11,
+      "minutes": 12,
       "qcmSub": "43. Introduction to Equity Valuation",
       "key": [
         "Le prix se lit, la valeur s'**estime**. Si ta valeur dépasse le prix, l'action te paraît sous-évaluée.",
@@ -4717,6 +4884,67 @@
             {
               "k": "p",
               "x": "Chaque forme contient la précédente. Chercher une valeur différente du prix suppose donc que le marché n'est pas parfaitement efficient, au moins un moment."
+            },
+            {
+              "k": "h",
+              "x": "Les anomalies"
+            },
+            {
+              "k": "p",
+              "x": "Une **anomalie** (*anomaly*) est un gain anormal que l'on semblait pouvoir prévoir avec une information déjà connue. Quelques cas célèbres :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Famille",
+                "Ce que des études ont observé"
+              ],
+              "rows": [
+                [
+                  "Taille et valeur",
+                  "De meilleurs rendements passés pour les petites sociétés, et pour celles dont le prix est bas face aux comptes"
+                ],
+                [
+                  "Élan (*momentum*)",
+                  "Les gagnants des derniers mois continuent un temps de gagner"
+                ],
+                [
+                  "Résultats surprenants (*earnings surprise*)",
+                  "Le cours continue de glisser plusieurs semaines après l'annonce"
+                ],
+                [
+                  "Calendrier",
+                  "Des rendements plus élevés en janvier (*January effect*), surtout pour les petites sociétés"
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une stratégie à 3 % par an, vraiment ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un étudiant trouve qu'acheter des petites sociétés oubliées a battu l'indice de 3 points par an. Sa professeure lui rend sa copie avec quatre questions :"
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Le risque** : ces titres sont plus risqués. Après correction, il reste 1,2 point avant frais.",
+                    "**Les frais** : il faut acheter et vendre souvent des titres peu liquides, pour 1,5 point par an. Le gain a disparu.",
+                    "**Le hasard** : combien de règles as-tu essayées avant celle-ci (*data mining*) ?",
+                    "**La suite** : l'effet existe-t-il encore depuis qu'il est publié ?"
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Tant que ces quatre questions n'ont pas toutes une réponse, on ne peut pas dire que le marché se trompe. Et une vraie erreur de prix peut durer, à cause des **limites de l'arbitrage** (*limits to arbitrage*) : vendre à découvert coûte cher, et le prix peut s'écarter encore avant de revenir. Celui qui a raison trop tôt peut manquer d'argent avant la fin."
+            },
+            {
+              "k": "p",
+              "x": "Les biais des investisseurs, comme l'excès de confiance ou l'imitation des autres (*herding*), expliquent peut-être certains écarts. Mais que des gens se trompent ne suffit pas : encore faut-il qu'on puisse en tirer un gain régulier."
             }
           ]
         }
@@ -5983,7 +6211,7 @@
             },
             {
               "k": "p",
-              "x": "On peut utiliser le flux d'exploitation. Mais le FCFE décrit mieux ce qui revient aux actionnaires, et le FCFF ce qui revient à tous :"
+              "x": "On peut utiliser le flux d'exploitation (cours / flux, *price-to-cash-flow*, P/CF). Mais le FCFE décrit mieux ce qui revient aux actionnaires, et le FCFF ce qui revient à tous :"
             },
             {
               "k": "p",
@@ -6250,6 +6478,25 @@
             {
               "k": "p",
               "x": "Ne garde que ce qui fait bouger la trésorerie. Pinède réévalue un terrain de 5 M€ : l'actif monte, la caisse ne bouge pas. Laisse cette ligne de côté, comme une dépréciation de goodwill. Même règle pour les passifs."
+            },
+            {
+              "k": "p",
+              "x": "**Complément : le fonds de roulement.** Des délais en jours suffisent à le prévoir. On les suppose stables, puis on les convertit en montants. Le DPO est ici calculé sur le coût des ventes ; certains supports prennent les achats :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Créances} = DSO \\times \\frac{\\text{Ventes}}{365} \\qquad \\text{Stocks} = DOH \\times \\frac{\\text{Coût des ventes}}{365} \\qquad \\text{Fournisseurs} = DPO \\times \\frac{\\text{Coût des ventes}}{365}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "La boutique en ligne de Pinède",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Elle prévoit 73 M€ de ventes et 43,8 M€ de coût des ventes, soit 0,20 et 0,12 M€ par jour. Avec un DSO de 20, un DOH de 45 et un DPO de 30 : créances de 4,0, stocks de 5,4 et fournisseurs de 3,6. Le besoin est de $4{,}0 + 5{,}4 - 3{,}6 = 5{,}8$ M€. S'il était de 5,0 cette année, la croissance absorbe **0,8 M€** de trésorerie."
+                }
+              ]
             }
           ]
         },
