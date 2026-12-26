@@ -282,3 +282,10 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Ancien contenu** : les liens directs `t01-ethics/s01` à `s03` ne mènent plus à une synthèse.
 - **Dernières retouches** (R93, R95 à R100, R102) : non relues par un second vérificateur.
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
+
+## 14. CFA, compléments 2024 aux synthèses T2, T4 et T6 : doutes (26/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée. Les notions reprises de l'édition 2024 (moyenne harmonique, Roy, espérance totale, vente à découvert, ordres stop, organisation des marchés, anomalies) sont peut-être hors programme 2027 ; la plupart des ajouts le signalent sur la page.
+- **Comparaison** : faite par mots-clés et lecture ciblée, pas par relecture intégrale des 51 synthèses.
+- **Conventions** : DPO calculé sur le coût des ventes et non sur les achats (R46).
+- **Cité de mémoire** : anomalies (janvier, taille, valeur, momentum, surprises de résultats), sans étude citée (R43).

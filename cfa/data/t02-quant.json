@@ -8511,7 +8511,7 @@
    "title": "Rendements des actifs financiers",
    "titleEn": "Returns of Financial Assets and Instruments",
    "summary": "Mesurer un rendement sur une ou plusieurs périodes, l'annualiser, décomposer un taux exigé et passer du brut au net, du nominal au réel.",
-   "minutes": 9,
+   "minutes": 10,
    "qcmSub": "1. Returns of Financial Assets and Instruments",
    "key": [
     "Rendement total = variation de prix + revenu, le tout rapporté au prix de départ.",
@@ -8634,8 +8634,43 @@
         [
          "« À quel rythme mon capital a-t-il grandi ? »",
          "Géométrique"
+        ],
+        [
+         "« À quel prix moyen ai-je acheté, avec la même somme à chaque fois ? »",
+         "Harmonique"
         ]
        ]
+      },
+      {
+       "k": "h",
+       "x": "Complément : la moyenne harmonique"
+      },
+      {
+       "k": "p",
+       "x": "Quand tu investis toujours la même somme, tu obtiens plus de parts les jours où le cours est bas. Ces parts bon marché pèsent donc davantage. La **moyenne harmonique** (*harmonic mean*) en tient compte. Notion reprise de l'édition 2024 du programme : vérifie sa place dans le tien."
+      },
+      {
+       "k": "p",
+       "x": "$$\\bar X_H = \\frac{n}{\\sum_{i=1}^{n} \\dfrac{1}{X_i}}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "600 € par trimestre dans le même fonds",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "La part cote 20 €, puis 24 €, puis 30 €. Tu reçois 30, 25, puis 20 parts, soit 75 parts pour 1 800 €."
+        },
+        {
+         "k": "p",
+         "x": "Prix moyen payé : $1\\,800/75 = 24$ €. La formule donne le même résultat : $3/(1/20 + 1/24 + 1/30) = 24$. La moyenne arithmétique des cours, 24,67 €, est trop haute."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Pour des valeurs positives qui ne sont pas toutes égales, l'ordre est toujours le même : harmonique, puis géométrique, puis arithmétique, de la plus petite à la plus grande."
       }
      ]
     },
@@ -8753,6 +8788,25 @@
          "Titres à fort ratio valeur comptable / valeur de marché",
          "Actions"
         ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Pour une obligation, les couches s'additionnent, en approximation. Le taux obtenu est nominal ; le point de départ est le taux réel **sans risque** :"
+      },
+      {
+       "k": "p",
+       "x": "$$r \\approx r_{\\text{réel}} + \\pi^e + \\text{prime de défaut} + \\text{prime de liquidité} + \\text{prime d'échéance}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Deux emprunts à huit ans",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Taux réel 1,3 %, inflation attendue 2,1 %, prime d'échéance 0,7 %. Un emprunt d'État très liquide et sans risque de défaut rapporte environ $1{,}3 + 2{,}1 + 0{,}7 = 4{,}1\\%$. Une entreprise y ajoute 1,2 % pour le défaut et 0,5 % pour la liquidité, soit 5,8 %. L'écart de 1,7 point ne paie que ces deux risques."
+        }
        ]
       }
      ]
@@ -9716,6 +9770,25 @@
       {
        "k": "p",
        "x": "Le gain est réel mais borné : la capitalisation continue est le plafond."
+      },
+      {
+       "k": "p",
+       "x": "Pour faire grandir une somme pendant $N$ années avec un taux affiché, on **divise le taux** et on **multiplie le nombre de périodes** :"
+      },
+      {
+       "k": "p",
+       "x": "$$FV = PV\\left(1 + \\frac{r_s}{m}\\right)^{mN} \\qquad\\quad PV = FV\\left(1 + \\frac{r_s}{m}\\right)^{-mN}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "5 000 € pendant 3 ans à 4,2 %, capitalisés chaque mois",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Taux par mois : $4{,}2/12 = 0{,}35\\%$. Nombre de mois : 36. Valeur finale : $5\\,000 \\times 1{,}0035^{36} = 5\\,670{,}16$ €. Avec une seule capitalisation par an, tu aurais 5 656,83 €."
+        }
+       ]
       },
       {
        "k": "h",
@@ -11140,7 +11213,7 @@
    "title": "Lois de probabilité",
    "titleEn": "Statistical Distributions for Financial Asset Prices and Returns",
    "summary": "Calculer une espérance, une variance et une covariance, reconnaître les sept lois utiles et réviser une probabilité avec Bayes.",
-   "minutes": 9,
+   "minutes": 10,
    "qcmSub": "6. Statistical Distributions for Financial Asset Prices and Returns",
    "key": [
     "Espérance : somme des valeurs pondérées par leurs probabilités.",
@@ -12199,6 +12272,56 @@
       {
        "k": "p",
        "x": "Une information nouvelle change les probabilités, donc l'espérance. Dans l'arbre précédent, supposons que la première période soit une **hausse** (prix 55 €). Les issues possibles sont 66,55 € (36 %), 54,45 € (48 %) et 44,55 € (16 %). L'espérance passe de 53,06 à 57,22 €."
+      },
+      {
+       "k": "h",
+       "x": "Complément : remonter du cas particulier au cas général"
+      },
+      {
+       "k": "p",
+       "x": "On connaît souvent la moyenne dans chaque scénario, mais pas la moyenne générale. La **règle de l'espérance totale** (*total probability rule for expected value*) pondère les premières par la probabilité des scénarios. Notion reprise de l'édition 2024 du programme : vérifie sa place dans le tien."
+      },
+      {
+       "k": "p",
+       "x": "$$E(X) = \\sum_i P(S_i)\\,E(X \\mid S_i)$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Une station de ski et son enneigement (données fictives)",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "Enneigement",
+          "Recettes possibles, en M€",
+          "Moyenne dans ce cas"
+         ],
+         "rows": [
+          [
+           "Bon (35 %)",
+           "32 (70 %) ou 26 (30 %)",
+           "30,2"
+          ],
+          [
+           "Mauvais (65 %)",
+           "24 (40 %) ou 18 (60 %)",
+           "20,4"
+          ]
+         ]
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Le long d'une branche, on **multiplie** : la probabilité d'atteindre 32 M€ est $0{,}35 \\times 0{,}70 = 24{,}5\\%$.",
+          "Entre les branches, on **additionne** : $E(X) = 0{,}35 \\times 30{,}2 + 0{,}65 \\times 20{,}4 = 23{,}83$ M€."
+         ]
+        },
+        {
+         "k": "p",
+         "x": "La variance vaut 30,1, soit un écart-type de 5,5 M€. Elle a deux sources : l'incertitude qui reste une fois la neige connue (8,3) et l'écart entre bons et mauvais hivers (21,8). Ici, c'est surtout la météo qui rend les recettes risquées."
+        }
+       ]
       }
      ]
     },
@@ -12627,6 +12750,10 @@
       {
        "k": "p",
        "x": "Le **bootstrap** répond à la même question sans formule : on tire de nombreux échantillons **avec remise** dans les données, on calcule la statistique sur chacun, et l'écart-type de ces résultats estime l'erreur standard."
+      },
+      {
+       "k": "p",
+       "x": "**Complément : le jackknife.** Autre façon de mesurer l'erreur standard : on recalcule la statistique en retirant **une observation différente** à chaque fois. Avec 48 mois, cela fait 48 échantillons de 47 mois. Rien n'est tiré au hasard : deux analystes trouvent le même résultat, alors que deux bootstraps diffèrent un peu. Ces 48 résultats se ressemblent beaucoup, donc leur écart-type brut serait trop petit : une formule propre au jackknife le corrige."
       }
      ]
     },
@@ -12963,6 +13090,62 @@
       {
        "k": "p",
        "x": "Quand les hypothèses sont respectées, le test paramétrique est plus puissant. On ne le remplace donc pas par réflexe."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Les fonds chers rapportent-ils moins ? (données fictives)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "On classe six fonds par frais, puis par rendement, du plus faible au plus élevé."
+        },
+        {
+         "k": "table",
+         "head": [
+          "Fonds",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+         ],
+         "rows": [
+          [
+           "Rang des frais",
+           "1",
+           "2",
+           "3",
+           "4",
+           "5",
+           "6"
+          ],
+          [
+           "Rang du rendement",
+           "5",
+           "6",
+           "3",
+           "4",
+           "1",
+           "2"
+          ],
+          [
+           "Écart au carré",
+           "16",
+           "16",
+           "0",
+           "0",
+           "16",
+           "16"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "$r_s = 1 - \\dfrac{6 \\times 64}{6 \\times (36 - 1)} = -0{,}83$ : les fonds les plus chers sont plutôt les moins rentables, dans ce petit échantillon. Six fonds, c'est trop peu pour utiliser la loi de Student : on compare $r_s$ à une table propre à Spearman. Au-delà d'une trentaine de paires, la statistique $t$ convient."
+        }
+       ]
       }
      ]
     },
@@ -12998,7 +13181,7 @@
    "title": "Rendement et risque d'un portefeuille",
    "titleEn": "The Return and Risk of a Financial Portfolio",
    "summary": "Combiner des actifs, comprendre pourquoi la corrélation compte, puis placer la frontière efficiente, l'aversion au risque et le bêta.",
-   "minutes": 10,
+   "minutes": 11,
    "qcmSub": "8. The Return and Risk of a Financial Portfolio",
    "key": [
     "Le rendement attendu est une moyenne pondérée. Le risque, non.",
@@ -13694,6 +13877,79 @@
       {
        "k": "p",
        "x": "L'attitude face au risque combine la **volonté** (tempérament) et la **capacité** (horizon, patrimoine, besoins). En cas de conflit, on retient en pratique la plus prudente des deux."
+      }
+     ]
+    },
+    {
+     "id": "complement-ne-pas-passer-sous-un-plancher",
+     "title": "Complément : ne pas passer sous un plancher",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Certains investisseurs craignent surtout un résultat **trop bas** : une association doit payer ses salaires, un retraité son loyer. Ils fixent un plancher $R_L$. Le **critère de Roy** (*safety-first*) choisit le portefeuille dont le rendement attendu dépasse le plus ce plancher, en nombre d'écarts-types. Notion reprise de l'édition 2024 du programme : vérifie sa place dans le tien."
+      },
+      {
+       "k": "p",
+       "x": "$$SFRatio = \\frac{E(R_p) - R_L}{\\sigma_p}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Le plancher change le choix",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "Portefeuille",
+          "Rendement attendu",
+          "Écart-type",
+          "Ratio, plancher de 2 %",
+          "Ratio, plancher de 3 %"
+         ],
+         "rows": [
+          [
+           "Prudent",
+           "4 %",
+           "3 %",
+           "**0,67**",
+           "0,33"
+          ],
+          [
+           "Équilibré",
+           "7 %",
+           "8 %",
+           "0,63",
+           "**0,50**"
+          ],
+          [
+           "Offensif",
+           "9 %",
+           "14 %",
+           "0,50",
+           "0,43"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Relever le plancher d'un seul point fait passer du prudent à l'équilibré : le prudent rapporte trop peu pour garder une marge."
+        },
+        {
+         "k": "p",
+         "x": "Si les rendements sont normaux, le ratio le plus haut donne aussi la plus petite probabilité de passer sous le plancher. Avec 0,50, elle est de 31 % : la meilleure des trois, mais loin d'être nulle."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Un air de Sharpe",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Mets le taux sans risque à la place du plancher, et tu retrouves le ratio de Sharpe. Lis donc bien l'énoncé : s'il donne à la fois un taux sans risque et un minimum à atteindre, Roy utilise le **minimum**."
+        }
+       ]
       }
      ]
     },
