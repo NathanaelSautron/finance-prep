@@ -5,7 +5,7 @@
   "name": "Portfolio Construction",
   "session": 2,
   "weightLabel": "8–12 %",
-  "weightMid": 10.0,
+  "weightMid": 10,
   "tabs": [
     "synthesis",
     "map",
@@ -117,7 +117,8 @@
         }
       ],
       "answer": "σp = 10,72 %",
-      "trap": "N'oubliez jamais de prendre la racine carrée finale : 0,0115 est la variance, pas la volatilité !"
+      "trap": "N'oubliez jamais de prendre la racine carrée finale : 0,0115 est la variance, pas la volatilité !",
+      "group": "r87"
     },
     {
       "id": "cfa-t10-calc2",
@@ -151,7 +152,8 @@
         }
       ],
       "answer": "E(R) CAPM = 9,0 % · Ratio de Sharpe = 0,50",
-      "trap": "Vérifiez toujours si l'énoncé donne la PRIME de risque (E(Rm) − Rf) ou le RENDEMENT total du marché E(Rm) !"
+      "trap": "Vérifiez toujours si l'énoncé donne la PRIME de risque (E(Rm) − Rf) ou le RENDEMENT total du marché E(Rm) !",
+      "group": "r88"
     }
   ],
   "flashcards": [
@@ -168,7 +170,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r90"
     },
     {
       "id": "cfa-t10-fc2",
@@ -187,7 +190,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r88"
     },
     {
       "id": "cfa-t10-fc3",
@@ -202,7 +206,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r88"
     },
     {
       "id": "cfa-t10-fc4",
@@ -217,7 +222,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r90"
     },
     {
       "id": "cfa-t10-fc5",
@@ -232,7 +238,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r88"
     },
     {
       "id": "cfa-t10-fc6",
@@ -247,7 +254,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r91"
     },
     {
       "id": "cfa-t10-fc7",
@@ -262,7 +270,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r88"
     },
     {
       "id": "cfa-t10-fc8",
@@ -281,36 +290,11 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r91"
     }
   ],
   "qcm": [],
-  "formulaChapters": [
-    {
-      "id": "r87",
-      "title": "Rendement et risque d'un portefeuille (I)"
-    },
-    {
-      "id": "r88",
-      "title": "Rendement et risque d'un portefeuille (II)"
-    },
-    {
-      "id": "r89",
-      "title": "Vue d'ensemble de la gestion de portefeuille"
-    },
-    {
-      "id": "r90",
-      "title": "Politique et construction de portefeuille"
-    },
-    {
-      "id": "r91",
-      "title": "Biais comportementaux"
-    },
-    {
-      "id": "r92",
-      "title": "Introduction à la gestion du risque"
-    }
-  ],
   "formulas": [
     {
       "id": "cfa-fm-pmexp",
@@ -1670,24 +1654,3824 @@
   "qcmCount": 547,
   "syntheses": [
     {
-      "title": "Théorie moderne du portefeuille, CAL, CML et SML (CAPM)",
-      "summary": "La diversification élimine le risque spécifique ; seul le risque systématique (mesuré par le bêta) est rémunéré à l'équilibre du CAPM.",
-      "points": [
-        "Corrélation ρ < 1 : réduit l'écart-type du portefeuille sous la moyenne pondérée des écarts-types individuels. Le portefeuille tangent maximise le ratio de Sharpe (pente de la CML).",
-        "CML vs SML : la Capital Market Line utilise le risque total (σ) et ne s'applique qu'aux portefeuilles efficients ; la Security Market Line (CAPM : E(R) = Rf + β[E(Rm) − Rf]) utilise le bêta et s'applique à tout titre ou portefeuille.",
-        "Alpha de Jensen : α = R_p − [Rf + β(Rm − Rf)]. Un titre au-dessus de la SML offre un alpha positif (sous-évalué)."
+      "id": "r87",
+      "title": "Rendement et risque d'un portefeuille (I)",
+      "titleEn": "Portfolio Risk and Return: Part I",
+      "summary": "Deux fonds suffisent pour tout voir : la corrélation creuse la courbe, l'actif sans risque la transforme en droite, et ton aversion au risque choisit le point.",
+      "minutes": 14,
+      "qcmSub": "87. Portfolio Risk and Return-Part I",
+      "key": [
+        "Le rendement espéré d'un portefeuille est une moyenne pondérée. Son écart-type, non, sauf si la corrélation vaut +1 (poids positifs).",
+        "Avec des poids positifs, plus la corrélation est **basse**, plus le risque baisse.",
+        "La frontière **efficiente** est la partie haute de la frontière de variance minimale, à partir du portefeuille le moins risqué.",
+        "Avec un actif sans risque, ceux qui font les mêmes prévisions détiennent le **même** portefeuille risqué. Seul le dosage change.",
+        "Plus $A$ est grand, plus il faut de rendement espéré pour accepter le même risque.",
+        "Sur un échantillon, on divise par $T-1$."
       ],
-      "example": "EXEMPLE — Rf = 3 %, E(Rm) = 9 %, titre avec β = 1,2 → rendement exigé CAPM = 3 % + 1,2 × 6 % = 10,2 %. Si le rendement attendu estimé est 11,5 %, le titre est sous-évalué (alpha = +1,3 %)."
+      "sections": [
+        {
+          "id": "combiner-deux-fonds",
+          "title": "Combiner deux fonds",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Toute la fiche suit deux fonds fictifs. **Aurore** détient des actions : rendement espéré 9 %, écart-type 20 %. **Brume** détient des obligations : 5 % et 10 %. Leur corrélation est de 0,2. Que se passe-t-il quand on les mélange ?"
+            },
+            {
+              "k": "p",
+              "x": "Pour le rendement espéré, rien de surprenant : c'est la moyenne pondérée. Avec plus de deux actifs, on ajoute simplement des termes."
+            },
+            {
+              "k": "p",
+              "x": "$$E(R_p) = w_A E(R_A) + w_B E(R_B) \\qquad w_A + w_B = 1$$"
+            },
+            {
+              "k": "p",
+              "x": "Pour le risque, il faut un terme de plus, qui dépend de la façon dont les deux fonds bougent **ensemble** :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\sigma_p^2 = w_A^2\\sigma_A^2 + w_B^2\\sigma_B^2 + 2\\,w_A w_B\\,\\rho_{AB}\\,\\sigma_A\\sigma_B$$"
+            },
+            {
+              "k": "p",
+              "x": "Le produit $\\rho_{AB}\\,\\sigma_A\\sigma_B$ est la covariance. On peut donc écrire le dernier terme $2\\,w_A w_B\\,\\text{Cov}_{AB}$ : même résultat, mais on ne voit plus l'effet de la corrélation seule."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "40 % d'Aurore, 60 % de Brume (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Rendement espéré : $0{,}4 \\times 9 + 0{,}6 \\times 5 = 6{,}6\\,\\%$."
+                },
+                {
+                  "k": "p",
+                  "x": "Variance : $0{,}4^2 \\times 0{,}20^2 + 0{,}6^2 \\times 0{,}10^2 + 2 \\times 0{,}4 \\times 0{,}6 \\times 0{,}2 \\times 0{,}20 \\times 0{,}10 = 0{,}0064 + 0{,}0036 + 0{,}00192 = 0{,}01192$."
+                },
+                {
+                  "k": "p",
+                  "x": "Écart-type : $\\sqrt{0{,}01192} \\approx 10{,}9\\,\\%$. La moyenne pondérée des écarts-types donnerait 14 %. Les 3,1 points d'écart sont le **gain de diversification**."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Quatre oublis classiques",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le carré des poids, le facteur 2, le signe d'une corrélation négative, et la racine carrée finale. Un énoncé peut aussi donner des **variances** : prends leur racine avant de calculer $\\rho\\,\\sigma_A\\sigma_B$."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ce-que-change-la-correlation",
+          "title": "Ce que change la corrélation",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Posons la question à l'envers. Avec 40 % d'Aurore, quelle corrélation faut-il pour atteindre un risque donné ?"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Écart-type visé",
+                "Corrélation nécessaire",
+                "Lecture"
+              ],
+              "rows": [
+                [
+                  "14 %",
+                  "1",
+                  "Le maximum : aucun gain de diversification"
+                ],
+                [
+                  "12 %",
+                  "0,46",
+                  "Un lien moyen suffit déjà pour gagner 2 points"
+                ],
+                [
+                  "10 %",
+                  "0",
+                  "Le terme croisé est nul"
+                ],
+                [
+                  "6 %",
+                  "−0,67",
+                  "Il faut deux fonds qui s'opposent nettement"
+                ],
+                [
+                  "2 %",
+                  "−1",
+                  "Le minimum possible avec ces poids"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pourquoi 14 % tout juste avec $\\rho = 1$ ? Parce que la variance devient un carré parfait, $(w_A\\sigma_A + w_B\\sigma_B)^2$. Avec $\\rho = -1$, c'est aussi un carré, $(w_A\\sigma_A - w_B\\sigma_B)^2$."
+            },
+            {
+              "k": "p",
+              "x": "Ce second carré peut s'annuler, mais seulement pour un dosage précis :"
+            },
+            {
+              "k": "p",
+              "x": "$$w_A = \\frac{\\sigma_B}{\\sigma_A + \\sigma_B} = \\frac{10}{20 + 10} = \\frac{1}{3}$$"
+            },
+            {
+              "k": "fig",
+              "id": "courbes-correlation",
+              "title": "Aurore et Brume, selon leur corrélation",
+              "caption": "Données fictives. Les trois courbes relient les mêmes extrémités : 100 % Brume (10 % ; 5 %) et 100 % Aurore (20 % ; 9 %). Avec une corrélation de −1, un tiers d'Aurore annule le risque.",
+              "x": {
+                "label": "Écart-type (%)",
+                "min": 0,
+                "max": 22,
+                "ticks": [
+                  0,
+                  5,
+                  10,
+                  15,
+                  20
+                ]
+              },
+              "y": {
+                "label": "Rendement espéré (%)",
+                "min": 4,
+                "max": 10,
+                "ticks": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              },
+              "series": [
+                {
+                  "name": "ρ = 1",
+                  "kind": "line",
+                  "points": [
+                    [
+                      10,
+                      5
+                    ],
+                    [
+                      15,
+                      7
+                    ],
+                    [
+                      20,
+                      9
+                    ]
+                  ]
+                },
+                {
+                  "name": "ρ = 0,2",
+                  "kind": "line",
+                  "points": [
+                    [
+                      10,
+                      5
+                    ],
+                    [
+                      9.75,
+                      5.2
+                    ],
+                    [
+                      9.6,
+                      5.4
+                    ],
+                    [
+                      9.56,
+                      5.6
+                    ],
+                    [
+                      9.63,
+                      5.8
+                    ],
+                    [
+                      9.81,
+                      6
+                    ],
+                    [
+                      10.09,
+                      6.2
+                    ],
+                    [
+                      10.46,
+                      6.4
+                    ],
+                    [
+                      10.92,
+                      6.6
+                    ],
+                    [
+                      11.45,
+                      6.8
+                    ],
+                    [
+                      12.04,
+                      7
+                    ],
+                    [
+                      12.69,
+                      7.2
+                    ],
+                    [
+                      13.39,
+                      7.4
+                    ],
+                    [
+                      14.12,
+                      7.6
+                    ],
+                    [
+                      14.89,
+                      7.8
+                    ],
+                    [
+                      15.69,
+                      8
+                    ],
+                    [
+                      16.52,
+                      8.2
+                    ],
+                    [
+                      17.36,
+                      8.4
+                    ],
+                    [
+                      18.23,
+                      8.6
+                    ],
+                    [
+                      19.11,
+                      8.8
+                    ],
+                    [
+                      20,
+                      9
+                    ]
+                  ]
+                },
+                {
+                  "name": "ρ = −1",
+                  "kind": "line",
+                  "points": [
+                    [
+                      10,
+                      5
+                    ],
+                    [
+                      5,
+                      5.67
+                    ],
+                    [
+                      0,
+                      6.33
+                    ],
+                    [
+                      5,
+                      7
+                    ],
+                    [
+                      10,
+                      7.67
+                    ],
+                    [
+                      15,
+                      8.33
+                    ],
+                    [
+                      20,
+                      9
+                    ]
+                  ],
+                  "dash": true
+                }
+              ],
+              "marks": [
+                {
+                  "x": 0,
+                  "y": 6.33,
+                  "label": "risque nul",
+                  "pos": "r"
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ce tiers est la seule recette. À 40/60, même une corrélation de −1 laisse 2 % de risque. Et si la corrélation est au-dessus de −1, aucun dosage de poids positifs ne donne zéro. Sur le graphique, $\\rho = 1$ trace un segment, $\\rho = -1$ deux segments qui se rejoignent sur l'axe, et les autres valeurs une courbe entre les deux."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Diversifier, par rapport à quoi ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le risque passe sous la **moyenne pondérée** des écarts-types, pas forcément sous celui du fonds le plus calme. Avec 80 % d'Aurore, l'écart-type est de 16,5 %, bien plus que les 10 % de Brume."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ces règles supposent des poids positifs, donc pas de vente à découvert."
+            },
+            {
+              "k": "p",
+              "x": "Faut-il ajouter un actif à ton portefeuille ? Oui, à petite dose, si son ratio de Sharpe dépasse celui du portefeuille actuel multiplié par leur corrélation. Avec un Sharpe actuel de 0,40 et une corrélation de 0,3, il suffit que le nouvel actif fasse mieux que 0,12 : un actif médiocre seul peut donc être un bon ajout. C'est une bonne raison de chercher hors des actions de son pays."
+            },
+            {
+              "k": "p",
+              "x": "Un titre étranger ajoute aussi une devise. Son rendement pour toi combine les deux : $R = (1 + R_{\\text{local}})(1 + R_{\\text{devise}}) - 1$. S'il gagne 6 % et que sa devise perd 4 %, il te reste $1{,}06 \\times 0{,}96 - 1 = 1{,}76\\,\\%$."
+            }
+          ]
+        },
+        {
+          "id": "les-portefeuilles-a-garder",
+          "title": "Les portefeuilles à garder",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Prends maintenant tous les mélanges possibles, avec autant d'actifs risqués que tu veux. Pour chaque rendement espéré, garde celui qui a le plus petit écart-type : tu obtiens la **frontière de variance minimale** (*minimum-variance frontier*)."
+            },
+            {
+              "k": "p",
+              "x": "Son point le plus à gauche est le portefeuille de variance minimale globale (*global minimum-variance portfolio*, GMVP). Avec Aurore et Brume, il contient environ 14 % d'Aurore : 5,6 % de rendement espéré pour 9,6 % d'écart-type. C'est moins risqué que Brume seul, avec un meilleur rendement espéré."
+            },
+            {
+              "k": "p",
+              "x": "Brume seul est donc à écarter. Tous les points situés **sous** le GMVP sont dans ce cas : un autre portefeuille offre davantage pour le même risque. Ce qui reste, à partir du GMVP et vers le haut, est la **frontière efficiente** (*efficient frontier*) : le meilleur rendement espéré pour chaque niveau de risque."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un fonds de plus (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "On te propose le fonds Craie : 6 % de rendement espéré, 13 % d'écart-type. Est-il efficient ?"
+                },
+                {
+                  "k": "p",
+                  "x": "Compare-le au mélange de même rendement. Il faut 25 % d'Aurore : $0{,}25 \\times 9 + 0{,}75 \\times 5 = 6\\,\\%$. Écart-type de ce mélange : 9,8 %. Craie est **dominé** : même rendement espéré, plus de risque. Il pourrait seulement servir comme ingrédient d'un mélange plus large."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ajouter-un-actif-sans-risque",
+          "title": "Ajouter un actif sans risque",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Ajoute un placement sans risque à 2 %. Son écart-type est nul, sa covariance avec tout le reste aussi. Dans la formule du risque, deux termes sur trois disparaissent :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\sigma_p = w\\,\\sigma_{\\text{risqué}}$$"
+            },
+            {
+              "k": "p",
+              "x": "Seule compte la part risquée $w$. Le rendement espéré varie lui aussi en proportion de $w$ : les mélanges forment une **droite**, qui part du taux sans risque. On l'appelle *capital allocation line* (CAL)."
+            },
+            {
+              "k": "p",
+              "x": "$$E(R_p) = R_f + \\frac{E(R_{\\text{risqué}}) - R_f}{\\sigma_{\\text{risqué}}}\\,\\sigma_p$$"
+            },
+            {
+              "k": "p",
+              "x": "La pente est un ratio de Sharpe. Chaque portefeuille risqué a sa droite, et la plus raide gagne : c'est celle qui touche la frontière efficiente sans la couper. Le point de contact est le **portefeuille risqué optimal**."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le point de contact (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Avec un taux de 2 %, la droite la plus raide passe par environ 39 % d'Aurore et 61 % de Brume. Ce mélange rapporte 6,5 % en espérance, avec 10,8 % d'écart-type : pente d'environ 0,42."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Droite passant par",
+                    "Pente"
+                  ],
+                  "rows": [
+                    [
+                      "Brume seul",
+                      "0,30"
+                    ],
+                    [
+                      "Le GMVP",
+                      "0,37"
+                    ],
+                    [
+                      "Le mélange 39/61",
+                      "**0,42**"
+                    ],
+                    [
+                      "Aurore seul, le plus rentable",
+                      "0,35"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Remarque ce qu'on n'a pas utilisé : la personnalité de l'investisseur. Prudent ou audacieux, chacun a intérêt à détenir le même mélange 39/61 s'il fait les mêmes prévisions, puis à le doser avec le placement sans risque. C'est la **séparation en deux fonds** (*two-fund separation theorem*)."
+            }
+          ]
+        },
+        {
+          "id": "choisir-son-point",
+          "title": "Choisir son point sur la droite",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Il reste à doser, et c'est là que la personnalité compte. Un tirage rapporte 3 000 € une fois sur trois, et rien sinon : 1 000 € en moyenne. Contre quelle somme **certaine** l'échangerais-tu ?"
+            },
+            {
+              "k": "p",
+              "x": "Moins de 1 000 € : tu es **averse** au risque (*risk-averse*), car tu paies pour éviter l'incertitude. Exactement 1 000 € : tu y es **neutre** (*risk-neutral*). Plus de 1 000 € : tu l'aimes (*risk-seeking*). À rendement espéré égal, le premier choisit donc l'actif le moins risqué, le dernier le plus risqué, et le neutre n'a pas de préférence."
+            },
+            {
+              "k": "p",
+              "x": "Les modèles supposent que les investisseurs sont averses au risque et que les prix en tiennent compte. Cela n'interdit pas de détenir des actions. Tout dépend du prix demandé, et ce prix se calcule."
+            },
+            {
+              "k": "h",
+              "x": "Donner une note à chaque portefeuille"
+            },
+            {
+              "k": "p",
+              "x": "$$U = E(R) - \\tfrac{1}{2} A \\sigma^2$$"
+            },
+            {
+              "k": "p",
+              "x": "$U$ est l'**utilité** (*utility*) : le rendement espéré, moins une pénalité pour le risque. Écris $E(R)$ et $\\sigma$ en décimales. $A$ mesure l'aversion : positif pour un averse, et d'autant plus grand qu'il craint le risque ; nul pour un neutre ; négatif pour un amateur de risque. La note sert à **classer** des portefeuilles, pas à prévoir un gain."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le prix du risque pour deux investisseurs (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Tous deux peuvent rester à 2 % sans risque. Quel rendement espéré leur faut-il pour accepter les 20 % d'écart-type d'Aurore ?"
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "$A = 2$ : il faut $0{,}02 + \\tfrac{1}{2} \\times 2 \\times 0{,}20^2 = 6\\,\\%$. Aurore en offre 9 : il achète.",
+                    "$A = 6$ : il faut $0{,}02 + \\tfrac{1}{2} \\times 6 \\times 0{,}20^2 = 14\\,\\%$. Aurore ne suffit pas."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Les deux sont averses au risque. Le premier détient pourtant un placement très risqué, car il est assez payé."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "On suppose que seuls le rendement espéré et l'écart-type comptent. Relie tous les couples qui ont la même note : tu traces une **courbe d'indifférence** (*indifference curve*). Pour un averse, elle monte, car plus de risque exige plus de rendement. Plus $A$ est grand, plus elle est **raide**. Pour un neutre, elle est horizontale. Pour un même investisseur, une courbe plus haute vaut toujours mieux."
+            },
+            {
+              "k": "p",
+              "x": "Le meilleur dosage est le point où la CAL **touche** la courbe la plus haute possible. Les courbes au-dessus sont hors d'atteinte ; celles qui coupent la droite laissent mieux à prendre. Par le calcul :"
+            },
+            {
+              "k": "p",
+              "x": "$$w^* = \\frac{E(R_{\\text{risqué}}) - R_f}{A\\,\\sigma_{\\text{risqué}}^2}$$"
+            },
+            {
+              "k": "fig",
+              "id": "choix-sur-la-cal",
+              "title": "Une droite pour tous, un point pour chacun",
+              "caption": "Données fictives. La droite touche la courbe des mélanges au portefeuille 39/61. La courbe d'indifférence tracée est celle d'un investisseur avec A = 8 : il place environ 49 % en risqué. Avec A = 4, il en placerait environ 98 %.",
+              "x": {
+                "label": "Écart-type (%)",
+                "min": 0,
+                "max": 20,
+                "ticks": [
+                  0,
+                  5,
+                  10,
+                  15,
+                  20
+                ]
+              },
+              "y": {
+                "label": "Rendement espéré (%)",
+                "min": 0,
+                "max": 12,
+                "ticks": [
+                  0,
+                  2,
+                  4,
+                  6,
+                  8,
+                  10,
+                  12
+                ]
+              },
+              "series": [
+                {
+                  "name": "CAL",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      5,
+                      4.11
+                    ],
+                    [
+                      10,
+                      6.21
+                    ],
+                    [
+                      15,
+                      8.32
+                    ],
+                    [
+                      20,
+                      10.43
+                    ]
+                  ]
+                },
+                {
+                  "name": "Mélanges Aurore et Brume",
+                  "kind": "line",
+                  "points": [
+                    [
+                      10,
+                      5
+                    ],
+                    [
+                      9.75,
+                      5.2
+                    ],
+                    [
+                      9.6,
+                      5.4
+                    ],
+                    [
+                      9.56,
+                      5.6
+                    ],
+                    [
+                      9.63,
+                      5.8
+                    ],
+                    [
+                      9.81,
+                      6
+                    ],
+                    [
+                      10.09,
+                      6.2
+                    ],
+                    [
+                      10.46,
+                      6.4
+                    ],
+                    [
+                      10.92,
+                      6.6
+                    ],
+                    [
+                      11.45,
+                      6.8
+                    ],
+                    [
+                      12.04,
+                      7
+                    ],
+                    [
+                      12.69,
+                      7.2
+                    ],
+                    [
+                      13.39,
+                      7.4
+                    ],
+                    [
+                      14.12,
+                      7.6
+                    ],
+                    [
+                      14.89,
+                      7.8
+                    ],
+                    [
+                      15.69,
+                      8
+                    ],
+                    [
+                      16.52,
+                      8.2
+                    ],
+                    [
+                      17.36,
+                      8.4
+                    ],
+                    [
+                      18.23,
+                      8.6
+                    ],
+                    [
+                      19.11,
+                      8.8
+                    ],
+                    [
+                      20,
+                      9
+                    ]
+                  ]
+                },
+                {
+                  "name": "Indifférence, A = 8",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0,
+                      3.11
+                    ],
+                    [
+                      1,
+                      3.15
+                    ],
+                    [
+                      2,
+                      3.27
+                    ],
+                    [
+                      3,
+                      3.47
+                    ],
+                    [
+                      4,
+                      3.75
+                    ],
+                    [
+                      5,
+                      4.11
+                    ],
+                    [
+                      6,
+                      4.55
+                    ],
+                    [
+                      7,
+                      5.07
+                    ],
+                    [
+                      8,
+                      5.67
+                    ],
+                    [
+                      9,
+                      6.35
+                    ],
+                    [
+                      10,
+                      7.11
+                    ],
+                    [
+                      11,
+                      7.95
+                    ],
+                    [
+                      12,
+                      8.87
+                    ],
+                    [
+                      13,
+                      9.87
+                    ]
+                  ],
+                  "dash": true
+                }
+              ],
+              "marks": [
+                {
+                  "x": 10.79,
+                  "y": 6.55,
+                  "label": "39/61",
+                  "pos": "b"
+                },
+                {
+                  "x": 5.27,
+                  "y": 4.22,
+                  "label": "choix (A = 8)",
+                  "pos": "b"
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Un investisseur moins craintif a des courbes plus plates : son point glisse vers la droite, avec plus de portefeuille risqué, plus de risque et plus de rendement espéré."
+            }
+          ]
+        },
+        {
+          "id": "mesurer-sur-des-donnees",
+          "title": "Mesurer sur des données",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "D'où viennent les 20 % et la corrélation de 0,2 ? De séries de rendements passés. On ne voit presque jamais toute la population, seulement un **échantillon** : on divise donc par $T - 1$, où $T$ est le nombre de périodes."
+            },
+            {
+              "k": "p",
+              "x": "$$s^2 = \\frac{1}{T-1}\\sum_{t=1}^{T}(R_t - \\bar R)^2 \\qquad \\text{Cov}_{12} = \\frac{1}{T-1}\\sum_{t=1}^{T}(R_{1t} - \\bar R_1)(R_{2t} - \\bar R_2)$$"
+            },
+            {
+              "k": "p",
+              "x": "Si l'énoncé donne toute la population et sa vraie moyenne $\\mu$, on divise par $T$."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Quatre années de deux titres (données fictives)",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "Année",
+                    "Titre X",
+                    "Titre Y",
+                    "Écart de X",
+                    "Écart de Y",
+                    "Produit"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "8 %",
+                      "6 %",
+                      "3",
+                      "4",
+                      "12"
+                    ],
+                    [
+                      "2",
+                      "−4 %",
+                      "−1 %",
+                      "−9",
+                      "−3",
+                      "27"
+                    ],
+                    [
+                      "3",
+                      "12 %",
+                      "5 %",
+                      "7",
+                      "3",
+                      "21"
+                    ],
+                    [
+                      "4",
+                      "4 %",
+                      "−2 %",
+                      "−1",
+                      "−4",
+                      "4"
+                    ],
+                    [
+                      "Moyenne ou somme",
+                      "5 %",
+                      "2 %",
+                      "",
+                      "",
+                      "64"
+                    ]
+                  ]
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Variance de X : $(9 + 81 + 49 + 1)/3 = 46{,}67$, donc $s_X \\approx 6{,}83\\,\\%$.",
+                    "Variance de Y : $(16 + 9 + 9 + 16)/3 = 16{,}67$, donc $s_Y \\approx 4{,}08\\,\\%$.",
+                    "Covariance : $64/3 = 21{,}33$.",
+                    "Corrélation : $21{,}33/\\sqrt{46{,}67 \\times 16{,}67} \\approx 0{,}765$."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Les rendements étant en %, variances et covariance sont ici en %². En décimales, divise par 10 000 : 0,002133 pour la covariance."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La covariance donne un **signe** facile à lire : positive, les titres tendent à bouger ensemble ; négative, en sens opposé. Sa **taille**, elle, ne dit pas grand-chose : 21,33 mélange l'agitation de chaque titre et la force du lien. D'où la corrélation, sans unité et toujours entre −1 et +1 :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\rho_{12} = \\frac{\\text{Cov}_{12}}{\\sigma_1\\sigma_2}$$"
+            },
+            {
+              "k": "p",
+              "x": "À +1, les écarts à la moyenne sont proportionnels à chaque date, dans le même sens. À −1, ils le sont en sens opposé. Sur un graphique qui croise les deux titres, les points forment alors une droite parfaite."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Corrélation nulle et indépendance",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une corrélation (ou une covariance) nulle signifie : pas de relation **linéaire**. Un autre lien reste possible, par exemple deux titres qui bougent fort les mêmes jours, dans un sens ou dans l'autre."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ce-que-montre-l-histoire",
+          "title": "Ce que montre l'histoire",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Place 1 000 € pendant 30 ans, à deux taux proches de la moyenne américaine 1926-2017 (moyennes géométriques) :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Placement",
+                "Rendement annuel",
+                "Capital final",
+                "En pouvoir d'achat, inflation de 3 %"
+              ],
+              "rows": [
+                [
+                  "Bons du Trésor",
+                  "environ 3,4 %",
+                  "2 730 €",
+                  "1 120 €"
+                ],
+                [
+                  "Actions de grandes sociétés",
+                  "environ 10 %",
+                  "17 450 €",
+                  "7 190 €"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les bons du Trésor ont donc presque seulement suivi les prix. Le rendement réel est à peu près le rendement nominal moins l'inflation ; le calcul exact est $\\frac{1 + R_{\\text{nominal}}}{1 + \\pi} - 1$. Pour l'avenir, on fait le chemin inverse : taux réel sans risque, inflation attendue et prime de risque, à composer."
+            },
+            {
+              "k": "p",
+              "x": "L'écart a un prix : la volatilité annuelle était d'environ 3 % pour les bons, contre 20 % pour ces actions, avec une perte de plus de 40 % sur la pire année. Les petites sociétés sont allées plus loin encore dans les deux sens : environ 12 % par an, pour un peu plus de 30 % d'écart-type. Le classement par risque et le classement par rendement coïncident presque, ailleurs aussi. Une entorse : les obligations longues d'entreprise ont battu celles de l'État avec un peu **moins** de volatilité."
+            },
+            {
+              "k": "h",
+              "x": "Ce que moyenne et variance ne voient pas"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**L'asymétrie** (*skewness*). Elle est souvent négative pour les actions : les très grands écarts sont plutôt des baisses.",
+                "**Les queues épaisses** (*kurtosis* supérieur à 3). Les écarts extrêmes sont plus fréquents que dans une loi normale, des **deux** côtés.",
+                "**La liquidité**. Si revendre coûte 3 % et que tu gardes le titre un an, il doit rapporter environ 3 points de plus. Regarde le volume échangé et l'écart entre prix d'achat et de vente : la dette publique américaine passe ce test sans peine, beaucoup d'obligations privées ou de titres de petites places boursières, non."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Une loi normale a une asymétrie de 0 et un kurtosis de 3 : ce sont tes points de comparaison. Se limiter à l'espérance et à la variance reste une simplification commode."
+            }
+          ]
+        }
+      ]
     },
     {
-      "title": "IPS, finance comportementale et gouvernance des risques",
-      "summary": "L'Investment Policy Statement (IPS) traduit objectifs et contraintes du client ; la finance comportementale évite les erreurs cognitives et émotionnelles.",
-      "points": [
-        "Structure de l'IPS : Objectifs (rendement & tolérance au risque : capacité vs volonté — en cas de conflit, la plus faible l'emporte) + 5 Contraintes (Liquidité, Horizon, Fiscalité, Juridique, Circonstances uniques).",
-        "Biais cognitifs vs émotionnels : les biais cognitifs (conservatisme, confirmation, ancrage, illusion de contrôle) se corrigent par l'éducation ; les biais émotionnels (aversion aux pertes, excès de confiance, statu quo) se gèrent en adaptant le portefeuille.",
-        "Cadre de gestion des risques : gouvernance, tolérance au risque, budgétisation du risque et choix stratégique (éviter, prévenir, transférer via assurance/dérivés, ou accepter)."
+      "id": "r88",
+      "title": "Rendement et risque d'un portefeuille (II)",
+      "titleEn": "Portfolio Risk and Return: Part II",
+      "summary": "Le marché ne paie que le risque qu'on ne peut pas diversifier. Le bêta le mesure, le CAPM lui donne un prix, et quatre ratios jugent un gérant.",
+      "minutes": 16,
+      "qcmSub": "88. Portfolio Risk and Return-Part II",
+      "key": [
+        "**CML** : risque total, portefeuilles efficients seulement. **SML** : bêta, tout actif bien évalué.",
+        "Risque total = systématique + spécifique, mais l'addition se fait en **variance**.",
+        "Seul le risque **systématique** est rémunéré : l'autre s'élimine presque sans coût.",
+        "$\\beta_i = \\text{Cov}(R_i, R_m)/\\sigma_m^2 = \\rho_{i,m}\\,\\sigma_i/\\sigma_m$",
+        "Prévision **au-dessus** de la SML : titre sous-évalué.",
+        "Un seul gérant pour toute la fortune : Sharpe ou M². Un gérant parmi d'autres, dans un ensemble diversifié : Treynor ou Jensen."
       ],
-      "example": "EXEMPLE — Un client fortuné dispose d'une forte capacité à prendre du risque mais exprime une peur panique des baisses (faible volonté). L'allocation retenue dans l'IPS doit respecter la contrainte la plus restrictive : la faible volonté."
+      "sections": [
+        {
+          "id": "deux-titres-une-surprise",
+          "title": "Deux titres et une surprise",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Dans toute la fiche, le marché rapporte 8 % en espérance avec 16 % d'écart-type, et le taux sans risque est de 3 %. Voici deux titres fictifs, aussi agités l'un que l'autre :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "",
+                "Cobalt",
+                "Dune"
+              ],
+              "rows": [
+                [
+                  "Activité",
+                  "Éditeur de jeux vidéo",
+                  "Chaîne d'hôtels"
+                ],
+                [
+                  "Écart-type",
+                  "32 %",
+                  "32 %"
+                ],
+                [
+                  "Corrélation avec le marché",
+                  "0,25",
+                  "0,75"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Même risque, donc même rendement exigé ? Non : le modèle de cette fiche demande 5,5 % à Cobalt et **10,5 %** à Dune. Toute la fiche explique ces 5 points."
+            }
+          ]
+        },
+        {
+          "id": "ce-que-la-diversification-efface",
+          "title": "Ce que la diversification efface",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un jeu raté ne concerne que Cobalt. Le même mois, un autre titre de ton portefeuille aura une bonne surprise. Avec assez de titres, ces accidents se compensent. Ce risque-là est **non systématique** (*nonsystematic*, *unique*, *diversifiable*, *firm-specific*)."
+            },
+            {
+              "k": "p",
+              "x": "Une récession, elle, vide les hôtels, les avions et les restaurants en même temps. Ajouter des titres n'y change rien. Ce risque est **systématique** (*systematic*, *nondiversifiable*, *market risk*)."
+            },
+            {
+              "k": "fig",
+              "id": "nombre-de-titres",
+              "title": "Le risque quand on ajoute des titres",
+              "caption": "Données fictives : titres de même poids, écart-type de 40 %, corrélation de 0,2 entre eux. Le risque tombe vite, puis bute sur 17,9 %, que même un nombre infini de titres ne supprime pas.",
+              "x": {
+                "label": "Nombre de titres",
+                "min": 0,
+                "max": 50,
+                "ticks": [
+                  1,
+                  10,
+                  20,
+                  30,
+                  40,
+                  50
+                ]
+              },
+              "y": {
+                "label": "Écart-type du portefeuille (%)",
+                "min": 0,
+                "max": 45,
+                "ticks": [
+                  0,
+                  10,
+                  20,
+                  30,
+                  40
+                ]
+              },
+              "series": [
+                {
+                  "name": "Risque total",
+                  "kind": "line",
+                  "points": [
+                    [
+                      1,
+                      40
+                    ],
+                    [
+                      2,
+                      31
+                    ],
+                    [
+                      3,
+                      27.3
+                    ],
+                    [
+                      4,
+                      25.3
+                    ],
+                    [
+                      5,
+                      24
+                    ],
+                    [
+                      7,
+                      22.4
+                    ],
+                    [
+                      10,
+                      21.2
+                    ],
+                    [
+                      15,
+                      20.1
+                    ],
+                    [
+                      20,
+                      19.6
+                    ],
+                    [
+                      25,
+                      19.3
+                    ],
+                    [
+                      30,
+                      19
+                    ],
+                    [
+                      40,
+                      18.8
+                    ],
+                    [
+                      50,
+                      18.6
+                    ]
+                  ]
+                },
+                {
+                  "name": "Plancher systématique",
+                  "kind": "line",
+                  "points": [
+                    [
+                      1,
+                      17.9
+                    ],
+                    [
+                      50,
+                      17.9
+                    ]
+                  ],
+                  "dash": true
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Sur cette courbe, l'essentiel est gagné dès 20 titres. Les études sur des données réelles vont dans le même sens : 12 à 18 actions pour 90 % du bénéfice selon l'une, une trentaine selon l'autre. Le portefeuille de marché, qui contient tous les actifs risqués, n'a plus que du risque systématique."
+            },
+            {
+              "k": "p",
+              "x": "Pour un titre, on sépare les deux parts ainsi :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\sigma_i^2 = \\beta_i^2\\,\\sigma_m^2 + \\sigma_{e,i}^2$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "De quoi est fait le risque ? (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le bêta de Cobalt est de 0,5 et celui de Dune de 1,5 (calcul plus bas). La variance totale est la même : $32^2 = 1\\,024$."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Cobalt : part systématique $(0{,}5 \\times 16)^2 = 64$, soit 6 % du total.",
+                    "Dune : $(1{,}5 \\times 16)^2 = 576$, soit 56 %."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Des écarts-types ne s'additionnent pas",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Pour Cobalt, l'écart-type systématique est de 8 % et le spécifique de 31 %. Leur somme fait 39 %, alors que le total est de 32 %. « Risque total = systématique + spécifique » se calcule donc avec les **variances**."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ton portefeuille compte encore peu de titres, à parts à peu près égales, et son bêta est de 1. Tu ajoutes un titre. En général, le risque spécifique se dilue, beaucoup au début, de moins en moins ensuite. Le risque systématique, lui, suit le bêta du nouveau venu : Dune l'**augmente**, Cobalt le **diminue**."
+            },
+            {
+              "k": "p",
+              "x": "Pourquoi le marché ne paie-t-il pas les jeux ratés de Cobalt ? Imagine qu'il le fasse. Un investisseur bien diversifié, que ces accidents ne touchent presque pas, trouverait le titre bon marché. Il l'achèterait, et le cours monterait jusqu'à effacer ce supplément. L'argument suppose que diversifier ne coûte rien ou presque. Un titre n'est donc payé que pour le risque qu'il **apporte** à un portefeuille déjà diversifié. Il peut même être le plus agité de tous et avoir le rendement exigé le plus faible."
+            }
+          ]
+        },
+        {
+          "id": "le-beta",
+          "title": "Le bêta, mesure du risque qui reste",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le bêta répond à une question : quand le marché bouge de 1 %, de combien le titre bouge-t-il, en moyenne ? C'est la covariance avec le marché, ramenée à l'échelle de la variance du marché."
+            },
+            {
+              "k": "p",
+              "x": "$$\\beta_i = \\frac{\\text{Cov}(R_i, R_m)}{\\sigma_m^2} = \\rho_{i,m}\\,\\frac{\\sigma_i}{\\sigma_m}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Les deux chemins (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Dune, par la corrélation : $0{,}75 \\times 32/16 = 1{,}5$."
+                },
+                {
+                  "k": "p",
+                  "x": "Cobalt, par la covariance : $\\text{Cov} = 0{,}25 \\times 0{,}32 \\times 0{,}16 = 0{,}0128$, puis $0{,}0128/0{,}16^2 = 0{,}5$."
+                }
+              ]
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le marché a un bêta de **1**, moyenne de tous les titres pondérée par leur taille.",
+                "Au-dessus de 1, le titre amplifie, comme une compagnie aérienne. En dessous de 1, il amortit, comme un distributeur d'eau.",
+                "Un bêta de **0** signifie : sans corrélation avec le marché. Pas : sans risque."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le bêta d'un portefeuille est la moyenne pondérée des bêtas. Avec 30 % de Cobalt et 70 % de Dune : $0{,}3 \\times 0{,}5 + 0{,}7 \\times 1{,}5 = 1{,}2$."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Variance ou écart-type du marché ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Avec la covariance, divise par la **variance** du marché. Si l'énoncé donne un écart-type de 16 %, mets-le d'abord au carré. Et un bêta faible n'annonce pas un titre calme : Cobalt, à 0,5, est deux fois plus agité que le marché."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "En pratique, on l'estime par régression (moindres carrés) : en abscisse, les rendements du marché au-delà du taux sans risque ; en ordonnée, ceux du titre. La droite retenue est celle qui rend la somme des carrés des écarts la plus petite. C'est la *security characteristic line*, et sa **pente** est le bêta : plus raide que 45° si les axes ont la même échelle, il dépasse 1."
+            }
+          ]
+        },
+        {
+          "id": "le-prix-du-risque",
+          "title": "Le prix du risque : CAPM et SML",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **CAPM** (*capital asset pricing model*) assemble le tout. Le rendement exigé part du taux sans risque et ajoute la prime de marché (*market risk premium*), dosée par le bêta :"
+            },
+            {
+              "k": "p",
+              "x": "$$E(R_i) = R_f + \\beta_i\\,[E(R_m) - R_f]$$"
+            },
+            {
+              "k": "p",
+              "x": "Dune : $3 + 1{,}5 \\times 5 = 10{,}5\\,\\%$. Cobalt : $3 + 0{,}5 \\times 5 = 5{,}5\\,\\%$. Voilà les 5 points d'écart : même risque total, mais trois fois plus de risque systématique."
+            },
+            {
+              "k": "p",
+              "x": "Tant que la prime de marché est positive, un bêta supérieur à 1 donne un rendement exigé supérieur à celui du marché. À l'équilibre, « rendement attendu » et « rendement exigé » désignent le même nombre."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Prime ou rendement du marché ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "« Le marché rapporte 8 % » et « la prime de marché est de 5 % » sont deux informations différentes. Ne soustrais $R_f$ que dans le premier cas."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La **SML** (*security market line*) est le dessin de cette formule : bêta en abscisse, rendement attendu en ordonnée. On l'écrit aussi avec la covariance en abscisse ; la pente devient alors $[E(R_m) - R_f]/\\sigma_m^2$."
+            },
+            {
+              "k": "h",
+              "x": "Le cours affiché est-il le bon ?"
+            },
+            {
+              "k": "p",
+              "x": "Tu prévois, pour chaque titre, son cours et son dividende dans un an. Actualise-les au rendement exigé : tu obtiens le cours **juste**."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Données fictives",
+                "Cobalt",
+                "Dune"
+              ],
+              "rows": [
+                [
+                  "Cours + dividende prévus",
+                  "82,90 + 1,50 = 84,40 €",
+                  "54,15 + 1,10 = 55,25 €"
+                ],
+                [
+                  "Cours juste",
+                  "$84{,}40/1{,}055 = 80$ €",
+                  "$55{,}25/1{,}105 = 50$ €"
+                ],
+                [
+                  "Cours affiché",
+                  "78 €",
+                  "52 €"
+                ],
+                [
+                  "Conclusion",
+                  "**Sous-évalué** : acheter",
+                  "**Surévalué** : vendre à découvert, ou éviter"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'examen pose souvent la question en rendements : $\\hat R = (P_1 - P_0 + D_1)/P_0$, avec le cours affiché. Cobalt promet $84{,}40/78 - 1 = 8{,}2\\,\\%$, au-dessus des 5,5 % exigés. Dune promet 6,25 %, sous les 10,5 % exigés. Même verdict."
+            },
+            {
+              "k": "fig",
+              "id": "sml-deux-titres",
+              "title": "La SML et deux prévisions",
+              "caption": "Données fictives. La droite donne le rendement exigé pour chaque bêta. L'écart vertical entre un point et la droite est l'alpha prévu : +2,7 points pour Cobalt, −4,25 points pour Dune.",
+              "x": {
+                "label": "Bêta",
+                "min": 0,
+                "max": 2,
+                "ticks": [
+                  0,
+                  0.5,
+                  1,
+                  1.5,
+                  2
+                ]
+              },
+              "y": {
+                "label": "Rendement attendu (%)",
+                "min": 2,
+                "max": 14,
+                "ticks": [
+                  2,
+                  4,
+                  6,
+                  8,
+                  10,
+                  12,
+                  14
+                ]
+              },
+              "series": [
+                {
+                  "name": "SML",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      0.5,
+                      5.5
+                    ],
+                    [
+                      1,
+                      8
+                    ],
+                    [
+                      1.5,
+                      10.5
+                    ],
+                    [
+                      2,
+                      13
+                    ]
+                  ]
+                }
+              ],
+              "marks": [
+                {
+                  "x": 0.5,
+                  "y": 8.2,
+                  "label": "Cobalt",
+                  "pos": "t"
+                },
+                {
+                  "x": 1.5,
+                  "y": 6.25,
+                  "label": "Dune",
+                  "pos": "b"
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Haut sur le graphique, bas en prix",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'ordonnée est un **rendement**. Un cours trop bas donne un rendement prévu élevé, donc un point au-dessus de la droite. Cette lecture vaut si le CAPM et ta prévision sont justes."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "À 50 €, Dune promettrait $55{,}25/50 - 1 = 10{,}5\\,\\%$, tout juste l'exigé. Alpha nul, point sur la droite : aucun pari à prendre, mais aucune raison non plus de l'exclure d'un portefeuille."
+            },
+            {
+              "k": "p",
+              "x": "Le CAPM donne aussi un taux pour actualiser les flux d'un projet : on utilise le bêta **du projet**."
+            },
+            {
+              "k": "h",
+              "x": "Ce que le modèle suppose"
+            },
+            {
+              "k": "p",
+              "x": "Le CAPM décrit un monde simplifié. Côté **investisseurs** : ils sont rationnels et averses au risque, cherchent à maximiser leur utilité, raisonnent tous sur la même période unique et font les mêmes prévisions (*homogeneous expectations*). Leurs prévisions communes portent sur les rendements, les risques et les corrélations : ils voient donc la même frontière efficiente. Côté **marché** : aucun impôt ni frais, un prêt et un emprunt possibles au taux sans risque, des actifs qu'on peut fractionner à volonté, et des participants trop petits pour influencer les cours (*price takers*)."
+            }
+          ]
+        },
+        {
+          "id": "la-cml",
+          "title": "La CML : le marché et le taux sans risque",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Dans R87, chacun détenait le même portefeuille risqué, à condition de faire les mêmes prévisions. Si les prévisions diffèrent, chacun a sa CAL. Si elles sont identiques, il n'y en a plus qu'une. Et si tout le monde détient le même portefeuille risqué, il ne peut s'agir que de l'ensemble des actifs risqués : le **portefeuille de marché** (*market portfolio*), où chaque actif pèse sa valeur de marché."
+            },
+            {
+              "k": "p",
+              "x": "La CAL qui passe par lui s'appelle **CML** (*capital market line*) :"
+            },
+            {
+              "k": "p",
+              "x": "$$E(R_p) = R_f + \\frac{E(R_m) - R_f}{\\sigma_m}\\,\\sigma_p$$"
+            },
+            {
+              "k": "p",
+              "x": "Sa pente est le Sharpe du marché, ici $5/16 \\approx 0{,}31$. Avec 8 % d'écart-type, soit la moitié de celui du marché, un portefeuille efficient rapporte donc la moitié de la prime : $3 + 2{,}5 = 5{,}5\\,\\%$."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Prêter ou emprunter (données fictives)",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Tu places 70 % sur le marché et **prêtes** 30 % à 3 % : $0{,}7 \\times 8 + 0{,}3 \\times 3 = 6{,}5\\,\\%$, avec $0{,}7 \\times 16 = 11{,}2\\,\\%$ de risque. Tu es à gauche du marché (*lending portfolio*).",
+                    "Tu **empruntes** 30 % de ta mise à 3 % (achat sur marge) et places 130 % : $1{,}3 \\times 8 - 0{,}3 \\times 3 = 9{,}5\\,\\%$, avec 20,8 % de risque. Tu es à droite (*borrowing portfolio*)."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Le second est plus risqué que le marché, mais tout aussi **efficient**. Si tu empruntes plus cher que 3 %, la droite s'aplatit après le point du marché."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Ne plus confondre les deux droites"
+            },
+            {
+              "k": "p",
+              "x": "Demande-toi quel risque est en abscisse, et qui a le droit de s'y trouver. Place Cobalt, bien évalué, sur les deux graphiques :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Sur la **SML**, il est dessus : son bêta de 0,5 explique ses 5,5 %.",
+                "Face à la **CML**, il est loin dessous : pour 32 % d'écart-type, un portefeuille efficient offrirait $3 + 0{,}3125 \\times 32 = 13\\,\\%$. L'essentiel de son risque ne paie pas."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Tout titre isolé et tout portefeuille mal diversifié sont dans ce cas : à l'intérieur de la frontière efficiente, donc sous la CML. La SML, elle, ne regarde pas leur agitation. Deux titres bien évalués de bêta égal y occupent le même point."
+            },
+            {
+              "k": "h",
+              "x": "Gestion passive, gestion active"
+            },
+            {
+              "k": "p",
+              "x": "Lina, personnage fictif, pense que les cours reflètent déjà l'information. Un fonds qui suit un indice très large et des titres d'État courts lui suffisent : elle se place sur la CML. C'est la gestion **passive**. Marc croit ses prévisions meilleures que celles du marché. Dune pèse 2 % de l'indice ; il la juge trop chère et n'en détient que 0,5 %. Cobalt pèse 1 % ; il en met 3 %. C'est la gestion **active**."
+            }
+          ]
+        },
+        {
+          "id": "modeles-a-facteurs",
+          "title": "Expliquer un rendement par des facteurs",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un modèle qui estime un rendement attendu à partir de facteurs s'appelle *return generating model*. Le CAPM n'en a qu'un, le marché. Un modèle plus général garde souvent la prime de marché en premier, puis additionne plusieurs sensibilités (*factor loadings*), chacune multipliée par la prime de son facteur :"
+            },
+            {
+              "k": "p",
+              "x": "$$E(R_i) - R_f = \\beta_{i,1}\\,E(F_1) + \\beta_{i,2}\\,E(F_2) + \\dots + \\beta_{i,K}\\,E(F_K)$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Trois facteurs (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Sensibilités : 0,9 au marché (prime 5 %), 0,4 à la taille (prime 2 %), −0,2 au ratio valeur comptable sur valeur de marché (prime 3 %)."
+                },
+                {
+                  "k": "p",
+                  "x": "Prime du titre : $4{,}5 + 0{,}8 - 0{,}6 = 4{,}7\\,\\%$. Avec $R_f = 3\\,\\%$, le rendement attendu est de 7,7 %."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ces trois facteurs sont ceux de **Fama et French**. **Carhart** en ajoute un quatrième, le *momentum* : la tendance récente du titre. Ces modèles sont utiles pour décrire le passé des actions américaines ; rien ne garantit les mêmes primes demain."
+            },
+            {
+              "k": "p",
+              "x": "Trois sources de facteurs existent :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Macroéconomiques** (*macroeconomic*) : les taux d'intérêt, l'inflation, la croissance. Un hôtel se remplit quand l'économie va bien.",
+                "**Fondamentaux** (*fundamental*) : ce que disent les comptes et le cours, comme la marge, l'endettement, la taille ou le cours rapporté aux bénéfices.",
+                "**Statistiques** (*statistical*) : l'ordinateur cherche seul, sans théorie. À force d'essais, il trouve des coïncidences (*data mining*) qui ne se répètent pas. Les analystes préfèrent donc les deux premières familles, qui reposent sur une logique économique."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Le modèle de marché"
+            },
+            {
+              "k": "p",
+              "x": "Avec un seul facteur, le marché, et des rendements excédentaires, on retrouve $E(R_i) - R_f = \\beta_i[E(R_m) - R_f]$ : c'est le *single-index model*. Le **modèle de marché** (*market model*) est encore plus simple, car il utilise les rendements bruts :"
+            },
+            {
+              "k": "p",
+              "x": "$$R_i = \\alpha_i + \\beta_i R_m + e_i$$"
+            },
+            {
+              "k": "p",
+              "x": "$\\alpha_i$ est l'ordonnée à l'origine, $\\beta_i$ la pente et $e_i$ le **rendement anormal** (*abnormal return*) : ce que le marché n'explique pas. Le rendement attendu est $\\alpha_i + \\beta_i E(R_m)$. On estime la droite sur le passé, ce qui donne au passage le bêta. Les deux écritures s'accordent si $\\alpha_i = R_f(1 - \\beta_i)$."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le jour des résultats (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Pour Dune, la régression sur des rendements quotidiens donne $\\alpha = 0{,}02\\,\\%$ et $\\beta = 1{,}5$. Ce jour-là, le marché perd 2 % et Dune gagne 1 %."
+                },
+                {
+                  "k": "p",
+                  "x": "Rendement expliqué : $0{,}02 + 1{,}5 \\times (-2) = -2{,}98\\,\\%$. Rendement anormal : $1 - (-2{,}98) = 3{,}98\\,\\%$. On utilise le rendement **réalisé** du marché, pas son espérance."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "juger-un-gerant",
+          "title": "Juger un gérant",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Deux fonds ont battu le marché la même année. Lequel a le meilleur gérant ? Le marché a rapporté 8 % avec 16 % d'écart-type ; $R_f = 3\\,\\%$."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Mesure (données fictives)",
+                "Fonds Nord",
+                "Fonds Sud",
+                "Marché"
+              ],
+              "rows": [
+                [
+                  "Rendement, écart-type, bêta",
+                  "10 % ; 25 % ; 0,9",
+                  "8,4 % ; 15 % ; 0,8",
+                  "8 % ; 16 % ; 1"
+                ],
+                [
+                  "Sharpe : $(R_p - R_f)/\\sigma_p$",
+                  "0,28",
+                  "**0,36**",
+                  "0,31"
+                ],
+                [
+                  "M² : $R_f + \\text{Sharpe} \\times \\sigma_m$",
+                  "7,48 %",
+                  "**8,76 %**",
+                  "8 %"
+                ],
+                [
+                  "Treynor : $(R_p - R_f)/\\beta_p$",
+                  "**7,8 %**",
+                  "6,75 %",
+                  "5 %"
+                ],
+                [
+                  "Alpha de Jensen : $R_p - [R_f + \\beta_p(R_m - R_f)]$",
+                  "**+2,5 %**",
+                  "+1,4 %",
+                  "0"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les classements se contredisent, et c'est normal : l'évaluation (*performance evaluation*) dépend du risque que l'on regarde. Nord porte beaucoup de risque spécifique : Sharpe et M² le pénalisent, Treynor et Jensen ne le voient pas. La bonne question est : **que détiens-tu d'autre ?**"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Rien : un seul gérant** a toute ta fortune. Le risque total compte. Prends Sharpe ou M², et Sud.",
+                "**Beaucoup : plusieurs gérants** forment un ensemble bien diversifié. Le risque spécifique de Nord se dilue. Prends Treynor ou Jensen, et Nord."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Lire chaque mesure"
+            },
+            {
+              "k": "p",
+              "x": "**Sharpe** est la pente de la CAL du fonds : 0,36 pour Sud, contre 0,31 pour la CML. Sud est donc au-dessus de la CML, Nord en dessous. La mesure fonctionne pour tout portefeuille, concentré ou non, mais un Sharpe isolé ne dit rien. Ici, tout est calculé après coup ; avec des espérances, on l'utilise aussi pour choisir avant d'investir."
+            },
+            {
+              "k": "p",
+              "x": "**M²** traduit le Sharpe en rendement. On ramène le fonds au risque du marché, en empruntant s'il est moins risqué, en prêtant s'il l'est plus. Pour Sud : $3 + 0{,}36 \\times 16 = 8{,}76\\,\\%$. L'**alpha M²** est l'écart avec le marché : +0,76 point pour Sud, −0,52 pour Nord. Il est positif seulement si le Sharpe dépasse celui du marché. M² et Sharpe donnent toujours le même classement."
+            },
+            {
+              "k": "p",
+              "x": "**Treynor** est aussi une pente, mais face au bêta. **Jensen** est une distance verticale à la SML, en points de rendement. Pour un bêta positif, un point au-dessus de la SML a un alpha positif **et** un Treynor supérieur à celui du marché."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Rendement ou ratio ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "M² et l'alpha de Jensen se lisent en %, comme des rendements. Sharpe et Treynor sont des rendements **par unité** de risque. Et un M² positif n'est pas un exploit : c'est l'**alpha** M² qu'il faut regarder."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour **combiner** des titres mal évalués, on regarde aussi l'alpha divisé par l'écart-type spécifique, appelé ici ratio d'information (ou *appraisal ratio*). À alpha égal, le titre au risque spécifique le plus faible mérite plus de poids."
+            },
+            {
+              "k": "p",
+              "x": "L'attribution (*performance attribution*), partie de l'évaluation, cherche ensuite **d'où** vient l'écart avec l'indice."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Que vaut l'alpha de Nord ? (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Son bêta de 0,9 est estimé. S'il est en fait de 1,2, l'alpha tombe à $10 - (3 + 1{,}2 \\times 5) = 1\\,\\%$. Et pour prévoir, la prime de marché passée n'est elle-même qu'une estimation. Une décimale d'alpha ne départage pas deux gérants."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r89",
+      "title": "Vue d'ensemble de la gestion de portefeuille",
+      "titleEn": "Portfolio Management: An Overview",
+      "summary": "Pourquoi on juge un ensemble et pas un titre, comment se déroule la gestion, qui investit, et par quels véhicules.",
+      "minutes": 13,
+      "qcmSub": "89. Portfolio Management-An Overview",
+      "key": [
+        "On juge un actif à ce qu'il apporte à l'**ensemble** du portefeuille.",
+        "Ratio de diversification : plus il est **bas**, plus le risque a baissé.",
+        "Trois temps : **planifier** (IPS), **exécuter** (allocation, titres), **suivre** (mesurer, rééquilibrer).",
+        "Régime **DC** : le salarié porte le risque. Régime **DB** : l'employeur le porte.",
+        "Fonds **ouvert** : parts traitées à la valeur liquidative. Fonds **fermé** : au prix du marché, qui peut s'en écarter.",
+        "*No-load* signifie sans frais d'entrée ni de sortie, pas sans frais."
+      ],
+      "sections": [
+        {
+          "id": "juger-l-ensemble",
+          "title": "Juger l'ensemble, pas la ligne",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une action agitée peut calmer un portefeuille, et une action solide n'y rien changer. C'est la **perspective portefeuille** (*portfolio perspective*) : la bonne question n'est pas « ce titre est-il bon ? », mais « que change-t-il à ce que je détiens déjà ? »."
+            },
+            {
+              "k": "p",
+              "x": "Qui ne garde qu'un seul titre prend beaucoup de risque en plus, sans rendement espéré en plus : personne ne paie un risque qu'on pouvait éviter en diversifiant."
+            },
+            {
+              "k": "h",
+              "x": "Mesurer le bénéfice"
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Ratio de diversification} = \\frac{\\sigma_{\\text{portefeuille équipondéré}}}{\\sigma_{\\text{titre moyen}}}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Quatre titres (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Écarts-types annuels : 16 %, 34 %, 27 % et 35 %. Moyenne : 28 %. Le portefeuille à parts égales a un écart-type mesuré de 17,5 %."
+                },
+                {
+                  "k": "p",
+                  "x": "Ratio : $17{,}5/28 = 0{,}625$. Il reste 62,5 % du risque d'un titre moyen. Si le ratio valait 1, il resterait tout."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le ratio est donc bon quand il est **bas**. D'autres auteurs inversent la fraction : vérifie la définition donnée, et compare des écarts-types de même périodicité."
+            },
+            {
+              "k": "p",
+              "x": "Parts égales ne veut pas dire risque minimal : un optimiseur trouve souvent des poids plus efficaces."
+            },
+            {
+              "k": "h",
+              "x": "Ce qu'elle ne promet pas"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un titre, ou vingt (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un titre isolé (écart-type 30 %) et un panier de vingt titres semblables (18 %), tous à 8 % de rendement espéré. Avec une loi normale, on attend sur 100 années :"
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "",
+                    "Un titre",
+                    "Vingt titres"
+                  ],
+                  "rows": [
+                    [
+                      "Rendement espéré",
+                      "8 %",
+                      "8 %"
+                    ],
+                    [
+                      "Années au-dessus de +40 %",
+                      "14",
+                      "4"
+                    ],
+                    [
+                      "Années en dessous de −25 %",
+                      "14",
+                      "3"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le rendement espéré n'a pas bougé. Les années terribles deviennent rares, mais les années fabuleuses aussi."
+            },
+            {
+              "k": "p",
+              "x": "Le gain dépend des corrélations. Il est fort quand elles sont basses et les marchés calmes. En 2008, elles ont monté d'un coup, et des actifs habituellement peu liés ont chuté ensemble."
+            },
+            {
+              "k": "h",
+              "x": "D'où vient l'idée ?"
+            },
+            {
+              "k": "p",
+              "x": "**Faut-il juger un titre seul ?** Non, répond Markowitz au début des années 1950 : combinés, des titres imparfaitement corrélés sont moins risqués que leur moyenne, le risque étant mesuré par l'écart-type."
+            },
+            {
+              "k": "p",
+              "x": "**Alors, quel risque doit rapporter ?** Le seul risque de marché, selon les travaux menés séparément dans les années 1960 par Treynor, Sharpe, Lintner et Mossin (R88). L'ensemble forme la **théorie moderne du portefeuille** (*modern portfolio theory*, MPT)."
+            }
+          ]
+        },
+        {
+          "id": "une-annee-de-gestion",
+          "title": "Le processus, vu par un client",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Suivons la famille Okoye, cas fictif, qui confie son épargne à une société de gestion."
+            },
+            {
+              "k": "p",
+              "x": "**Janvier : planifier** (*planning*). La gérante écoute avant de parler de placements. Les Okoye ont 45 et 47 ans, veulent 5 % par an, supportent une baisse de 15 %, paieront des études dans six ans et sont fortement imposés. Elle en tire un document, l'**IPS** (*investment policy statement*, R90) : objectifs de rendement et de risque, contraintes (horizon, liquidité, impôts, droit, besoins propres) et indice de référence (*benchmark*), qui servira de juge."
+            },
+            {
+              "k": "p",
+              "x": "**Février : exécuter** (*execution*). Elle étudie le rendement et le risque de chaque classe d'actifs, puis donne un **rôle** à l'argent :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "une réserve disponible : liquidités ;",
+                "un revenu régulier : obligations, immobilier loué ;",
+                "de la croissance : actions, capital-investissement ;",
+                "un rempart contre l'inflation : matières premières et autres actifs réels."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Reste à choisir les titres. Son collègue Hugo et elle n'y vont pas par le même chemin. Hugo prévoit une baisse des taux, donc une reprise de la construction, donc un bon moment pour les cimentiers, et cherche enfin le meilleur : c'est le ***top-down***. Elle tombe sur un cimentier bien dirigé, estime qu'il vaut 60 € et le voit coter 45 € : c'est le ***bottom-up***. On peut combiner les deux : les classes par le haut, les titres par le bas."
+            },
+            {
+              "k": "p",
+              "x": "**Le reste de l'année : suivre** (*feedback*). Partis de 50 % d'actions, les Okoye en ont 57 % après une forte hausse. La gérante **rééquilibre** (*rebalancing*) : elle vend une partie des actions pour revenir vers 50 %. Elle surveille aussi la famille et les perspectives de chaque classe, mesure la performance et la compare au benchmark."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Faut-il rouvrir l'IPS ?",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "Événement",
+                    "Réponse"
+                  ],
+                  "rows": [
+                    [
+                      "La revue annuelle arrive",
+                      "Oui, c'est prévu"
+                    ],
+                    [
+                      "Un des deux perd son emploi",
+                      "Oui : la situation a changé"
+                    ],
+                    [
+                      "Le portefeuille a gagné 18 %",
+                      "Non. Leurs besoins sont les mêmes"
+                    ],
+                    [
+                      "Il a perdu 11 %",
+                      "Non plus. La limite de 15 % avait prévu ce cas"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Une performance récente peut justifier un **rééquilibrage**, pas une nouvelle politique."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qui-investit",
+          "title": "Qui investit, et avec quels besoins",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Deux questions suffisent à retrouver presque tout le profil d'un investisseur : **quand l'argent doit-il sortir, et peut-on prévoir ce moment ?**"
+            },
+            {
+              "k": "h",
+              "x": "Sorties proches ou imprévisibles"
+            },
+            {
+              "k": "p",
+              "x": "Le risque accepté est **faible** et le besoin de liquidité **élevé**."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**La banque.** Elle paie 1 % à ses déposants, prête à 4 % et vit des 3 points d'écart. Mais ses clients peuvent tout retirer demain. Horizon court ; le revenu sert à payer les intérêts dus.",
+                "**L'assureur dommages** (*property and casualty*, P&C). Une tempête ne prévient pas. Horizon court.",
+                "**L'assureur vie.** Même prudence et même liquidité, mais les versements sont lointains : horizon **long**. Dans les deux cas, les primes couvrent les sinistres, et le besoin de revenu est faible."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Sorties lointaines ou programmées"
+            },
+            {
+              "k": "p",
+              "x": "Le risque accepté est **élevé**, l'horizon **long** et le besoin de liquidité **faible**."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Le fonds de dotation** (*endowment*) finance sans fin une institution, comme une université. Le revenu nécessaire dépend du budget de dépenses.",
+                "**La fondation** (*foundation*) finance des causes ou de la recherche, souvent pour toujours. Avec 6 % de rendement et 2 % d'inflation, elle peut dépenser environ 4 % par an sans que son capital perde du pouvoir d'achat.",
+                "**Le régime de retraite à prestations définies.** Le revenu nécessaire dépend de l'âge des participants : plus ils sont âgés, plus il faut verser."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Cela dépend"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Le particulier.** Un logement dans deux ans et une retraite dans trente ne se préparent pas de la même façon. Beaucoup de pays reportent l'impôt sur les comptes de retraite jusqu'au retrait.",
+                "**Le fonds commun** (*mutual fund*). Tout est dans son mandat : un fonds « petites entreprises d'Asie » et un fonds « obligations d'État à deux ans » n'ont ni le même risque ni le même horizon. Point commun : il leur faut de la **liquidité** pour rembourser les parts.",
+                "**Le fonds souverain** (*sovereign wealth fund*). Il appartient à un État, qui y place souvent ses excédents, pétroliers par exemple. Les plus grands se comptent en centaines de milliards de dollars, voire davantage."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "deux-promesses-de-retraite",
+          "title": "Deux promesses de retraite",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un employeur peut promettre un **versement** ou une **pension**. Tout le reste en découle."
+            },
+            {
+              "k": "p",
+              "x": "**Il promet un versement** : c'est le régime à cotisations définies (*defined contribution*, DC). Il verse par exemple 4 % du salaire, et un peu plus si le salarié épargne aussi. La règle peut dépendre de l'âge, de l'ancienneté ou des bénéfices. Ensuite, sa promesse est tenue. Le salarié choisit les placements et **porte le risque** : si les marchés déçoivent, sa retraite baisse."
+            },
+            {
+              "k": "p",
+              "x": "**Il promet une pension** : c'est le régime à prestations définies (*defined benefit*, DB). Son montant dépend en général de l'ancienneté et du salaire de fin de carrière. Il doit la payer jusqu'au bout, alimente un fonds pour cela et décide des placements. **Il porte le risque** : si les marchés déçoivent, il doit verser davantage."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une pension DB (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le contrat accorde 1,5 % du dernier salaire par année de service. Un salarié part après 28 ans, avec 62 000 € de salaire."
+                },
+                {
+                  "k": "p",
+                  "x": "Pension annuelle : $0{,}015 \\times 28 \\times 62\\,000 = 26\\,040$ €, jusqu'à son décès, quel que soit le rendement du fonds."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour le salarié en DB, il reste un risque : que l'employeur ne puisse plus payer."
+            },
+            {
+              "k": "p",
+              "x": "On suit la santé du régime par son **surplus** : les actifs moins la valeur des pensions promises."
+            }
+          ]
+        },
+        {
+          "id": "l-industrie",
+          "title": "L'industrie de la gestion",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Les sociétés de gestion forment le ***buy-side*** : elles achètent des titres pour leurs clients. Les courtiers et les banques d'investissement forment le ***sell-side*** : ils vendent titres, analyses et services. Une société de gestion peut être indépendante ou appartenir à un groupe financier."
+            },
+            {
+              "k": "p",
+              "x": "Une société peut tout proposer (*full-service*) ou se limiter à un métier (*specialist*). Une *multi-boutique* réunit plusieurs spécialistes sous une même maison mère, chacun gardant sa méthode."
+            },
+            {
+              "k": "h",
+              "x": "Actif, passif, et entre les deux"
+            },
+            {
+              "k": "p",
+              "x": "Un gérant **actif** essaie de battre un indice, par l'analyse des entreprises, des graphiques ou des modèles quantitatifs. Un gérant **passif** le réplique. Le ***smart beta*** suit des règles fixes pour s'exposer à un facteur, comme la taille ou la valeur. Le programme le range avec le passif."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Encours et revenus (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un groupe gère 80 Md€ en actif, à 0,60 % de frais, et 20 Md€ en passif, à 0,10 %."
+                },
+                {
+                  "k": "p",
+                  "x": "Revenus : 480 M€ et 20 M€. Le passif fait 20 % des encours, mais 4 % des revenus. À l'échelle du secteur, le programme donne le même ordre de grandeur : environ un cinquième des encours, et une part des revenus bien plus petite. La part du passif a sans doute augmenté depuis."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Traditionnel ou alternatif"
+            },
+            {
+              "k": "p",
+              "x": "Les actifs **traditionnels** sont les actions et les obligations. Les **alternatifs** réunissent hedge funds, capital-investissement, immobilier et matières premières. Un milliard d'euros géré à 0,4 % rapporte 4 M€ par an à la société ; à 1,8 %, il en rapporte 18. On comprend que les maisons traditionnelles se mettent à l'alternatif."
+            },
+            {
+              "k": "h",
+              "x": "Ce qui change le métier"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Vingt ans de frais (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "10 000 € à 6 % par an avant frais. Avec 0,1 % de frais : 31 470 €. Avec 1 % : 26 530 €. Le gérant actif doit donc créer près de 5 000 € de valeur pour seulement faire jeu égal. Sur un marché développé, où beaucoup d'analystes regardent les mêmes titres, c'est difficile. Voilà pourquoi le **passif** progresse."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "**Les robots-conseillers** (*robo-advisors*) changent une autre équation. Une heure de conseiller coûte trop cher pour un client qui place 3 000 €. Un algorithme qui pose les questions et propose une allocation rend ce client rentable. Il attire donc les petits portefeuilles et les jeunes épargnants, et permet à des entreprises d'autres secteurs financiers de se lancer."
+            },
+            {
+              "k": "p",
+              "x": "**Les données** enfin : images satellites, paiements, textes. Les sociétés de gestion investissent dans l'informatique, ou achètent ces analyses, pour les exploiter vite."
+            }
+          ]
+        },
+        {
+          "id": "mettre-en-commun",
+          "title": "Investir ensemble : les fonds",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un placement collectif (*pooled investment*) réunit l'argent de nombreux investisseurs. Chacun détient des parts, qui valent :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Valeur liquidative par part} = \\frac{\\text{Actifs} - \\text{Dettes}}{\\text{Nombre de parts}}$$"
+            },
+            {
+              "k": "p",
+              "x": "C'est la **valeur liquidative** (*net asset value*, NAV). Le fonds détient 84 M€, doit 4 M€ et compte 5 millions de parts (données fictives) : une part vaut 16 €."
+            },
+            {
+              "k": "h",
+              "x": "Comment sortir d'un fonds ?"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Fonds ouvert** (*open-end*) : tu achètes ta part au fonds et tu la lui rends à la NAV, en général une fois par jour. S'il y a beaucoup de sorties, le fonds doit vendre des titres.",
+                "**Fonds fermé** (*closed-end*) : après son lancement, le fonds ne crée plus de parts et n'en rembourse pas. Tu vends la tienne à un autre investisseur, en bourse ou de gré à gré. S'il y a plus de vendeurs que d'acheteurs, elle peut coter 14,40 € pour une NAV de 16 € : une **décote** de 10 %. Dans le cas inverse, c'est une prime. La gestion est souvent active.",
+                "**ETF** : tu vends aussi en bourse, comme pour un fonds fermé, à tout moment de la séance. Mais de grands intermédiaires peuvent échanger des parts contre des titres avec le fonds, ce qui tient le prix très près de la NAV."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'**ETF** suit le plus souvent un indice. Tu peux l'acheter à crédit ou le vendre à découvert. Voici ce qui le sépare du fonds indiciel ouvert, question d'argent par question d'argent :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Ce que tu paies ou reçois",
+                "ETF",
+                "Fonds ouvert"
+              ],
+              "rows": [
+                [
+                  "Pour entrer",
+                  "Commission de courtage et écart entre prix d'achat et de vente ; une seule part suffit souvent",
+                  "Pas de courtage ; montant minimal parfois élevé"
+                ],
+                [
+                  "Chaque année",
+                  "Frais de gestion en général plus bas",
+                  "Frais de gestion en général plus hauts"
+                ],
+                [
+                  "Les dividendes",
+                  "Le plus souvent versés en espèces",
+                  "Réinvestissement souvent proposé"
+                ],
+                [
+                  "Si un gros porteur sort",
+                  "Il vend ses parts à quelqu'un d'autre. Le fonds garde ses titres",
+                  "Le fonds vend des titres pour le rembourser. La plus-value, donc l'impôt, peut retomber sur ceux qui restent (selon le pays)"
+                ]
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Les frais"
+            },
+            {
+              "k": "p",
+              "x": "Tous les fonds prélèvent des frais annuels, en pourcentage de la NAV. Les fonds *load* ajoutent des frais à l'entrée, à la sortie ou aux deux. Les fonds *no-load*, non. Un fonds actif coûte plus cher chaque année et renouvelle davantage ses titres (*turnover*), d'où des plus-values taxées plus tôt."
+            },
+            {
+              "k": "h",
+              "x": "Ce que le fonds détient"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Monétaire** : de la dette très courte, qui paie des intérêts. Beaucoup visent une part à une unité de monnaie. C'est un objectif, pas une garantie : il a déjà été manqué.",
+                "**Obligataire** : on précise l'échéance, la qualité, la région et l'émetteur (État, entreprise, titres exonérés d'impôt).",
+                "**Actions** : indiciel ou géré activement."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "solutions-sur-mesure",
+          "title": "Pour les plus gros patrimoines",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **compte géré séparément** (*separately managed account*) n'a qu'un propriétaire. Il n'y a pas de parts : les titres sont à toi, et la gestion s'adapte à ta situation. Les frais sont un pourcentage des actifs."
+            },
+            {
+              "k": "p",
+              "x": "Le **hedge fund** accueille peu d'investisseurs, tous qualifiés, avec un ticket d'entrée élevé : souvent plusieurs centaines de milliers de dollars. Il utilise levier et dérivés, est moins réglementé et publie moins d'informations."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "La note d'un « 2 et 20 » (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds de 40 M€ gagne 12 % dans l'année, soit 4,8 M€. Frais de gestion : 2 % de 40 M€, soit 0,8 M€. Commission de performance : 20 % de 4,8 M€, soit 0,96 M€."
+                },
+                {
+                  "k": "p",
+                  "x": "Total : 1,76 M€, plus du tiers du gain. La commission est ici calculée avant déduction des frais de gestion. Selon le contrat, les 20 % portent sur tout le gain ou seulement sur la part au-dessus d'un seuil (R80)."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Deux fonds, une baisse de 20 % (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Pour 100 € investis, le premier achète 100 € de titres et en vend 100 € à découvert : il est à peu près **neutre** au marché. Le second achète 130 € et vend 30 € : il lui reste 100 € d'exposition et il perd à peu près autant que le marché."
+                },
+                {
+                  "k": "p",
+                  "x": "Les deux s'appellent *hedge funds*. Le premier cas est minoritaire."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le **capital-investissement** (*private equity*) détient des entreprises et participe à leur direction. Compare deux fonds de dix participations :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "",
+                "Rachat (*buyout*)",
+                "Capital-risque (*venture capital*)"
+              ],
+              "rows": [
+                [
+                  "Entreprises",
+                  "Établies ; souvent toutes les actions sont rachetées et la société quitte la bourse",
+                  "Jeunes ; part souvent minoritaire"
+                ],
+                [
+                  "Argent",
+                  "Surtout de la dette",
+                  "Surtout des fonds propres"
+                ],
+                [
+                  "Travail du fonds",
+                  "Réorganiser, dégager de la trésorerie, puis revendre en 3 à 5 ans, souvent en bourse",
+                  "Conseiller, recruter, ouvrir un carnet d'adresses"
+                ],
+                [
+                  "Résultats types (fictifs)",
+                  "Sept réussites, trois déceptions",
+                  "Six échecs, trois résultats moyens, un triomphe qui paie le tout"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r90",
+      "title": "Planifier et construire un portefeuille",
+      "titleEn": "Basics of Portfolio Planning and Construction",
+      "summary": "D'une conversation avec un client à un portefeuille : écrire l'IPS, trancher sur le risque, choisir l'allocation, dépenser son budget de risque.",
+      "minutes": 12,
+      "qcmSub": "90. Basics of Portfolio Planning and Construction",
+      "key": [
+        "L'IPS s'écrit **avant** d'investir.",
+        "Objectifs : risque **et** rendement. Le reste (liquidité, horizon, impôts, droit, cas particuliers) forme les **contraintes**.",
+        "Capacité et volonté divergent ? On retient la **plus faible**.",
+        "Classes d'actifs : corrélations fortes **dans** une classe, faibles **entre** classes.",
+        "L'allocation stratégique fixe les poids de long terme ; la tactique s'en écarte un moment.",
+        "Exclure des secteurs oblige souvent à changer de **benchmark**."
+      ],
+      "sections": [
+        {
+          "id": "une-cliente",
+          "title": "Une cliente, un document",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Samira, personnage fictif, a 58 ans. Elle vend son cabinet de kinésithérapie : 900 000 € arrivent sur son compte. Elle veut acheter un studio à 120 000 € dans dix mois, arrêter de travailler à 63 ans et compléter alors sa retraite. Une baisse des marchés l'empêche de dormir. Elle refuse de financer le jeu en ligne."
+            },
+            {
+              "k": "p",
+              "x": "Que faut-il lui acheter ? Personne ne peut encore répondre. Il faut d'abord écrire son **IPS** (*investment policy statement*). Ce travail l'oblige à dire ce qu'elle veut, à vérifier que c'est réaliste, et donnera plus tard une règle à suivre quand les marchés s'agiteront."
+            },
+            {
+              "k": "h",
+              "x": "Ce que contient l'IPS"
+            },
+            {
+              "k": "p",
+              "x": "Un IPS répond à quatre questions :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Question",
+                "Ce qu'on y écrit",
+                "Pour Samira"
+              ],
+              "rows": [
+                [
+                  "Pour qui, et qui fait quoi ?",
+                  "Situation du client, but du document, responsabilités du gérant, du client et du dépositaire (*custodian*)",
+                  "58 ans, indépendante, un gérant mandaté"
+                ],
+                [
+                  "Pour arriver où ?",
+                  "**Objectifs** de risque et de rendement",
+                  "Faire progresser un peu son pouvoir d'achat, sans perdre plus d'un dixième en un an"
+                ],
+                [
+                  "Avec quelles limites ?",
+                  "**Contraintes** du client, puis **consignes** au gérant (*guidelines*) : actifs permis, dérivés, levier",
+                  "Studio dans dix mois ; pas de jeu en ligne ; pas de levier"
+                ],
+                [
+                  "Comment vérifier et corriger ?",
+                  "Benchmark, procédures de révision et d'urgence, et en annexe l'allocation cible, les écarts permis et le calendrier de rééquilibrage",
+                  "Revue chaque année en mars"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Au strict minimum : la situation et les contraintes du client, la stratégie choisie et le benchmark."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Où ranger ces phrases ?",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "Samira dit",
+                    "Rubrique",
+                    "Pourquoi"
+                  ],
+                  "rows": [
+                    [
+                      "« Je ne supporterais pas de perdre plus d'un dixième »",
+                      "Objectif de **risque**",
+                      "Elle fixe une limite de perte"
+                    ],
+                    [
+                      "« Il me faudra compléter ma retraite »",
+                      "Objectif de **rendement**",
+                      "Même dite comme une obligation, une exigence de rendement est un objectif"
+                    ],
+                    [
+                      "« Je signe pour le studio en octobre »",
+                      "**Contrainte** de liquidité",
+                      "La date s'impose au gérant"
+                    ],
+                    [
+                      "« Pas d'options ni de crédit dans mon portefeuille »",
+                      "**Consigne**",
+                      "Elle limite les outils, pas le but"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fixer-les-objectifs",
+          "title": "Fixer des objectifs qui tiennent ensemble",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Risque et rendement se décident **en même temps**. « Beaucoup de rendement, aucun risque » n'est pas un objectif. Le gérant vérifie que les deux sont compatibles."
+            },
+            {
+              "k": "p",
+              "x": "Chacun peut être **absolu** ou **relatif** à une référence :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "",
+                "Absolu",
+                "Relatif"
+              ],
+              "rows": [
+                [
+                  "Rendement",
+                  "« 5 % par an », ou « l'inflation plus 1,5 % » (objectif **réel**)",
+                  "« 1 point de mieux que l'indice »"
+                ],
+                [
+                  "Risque",
+                  "« Jamais plus de 60 000 € de perte en un an »",
+                  "« Jamais plus de 4 points sous l'indice », ou « au plus 1 chance sur 10 de finir 3 points ou plus sous l'indice »"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ces exemples concernent d'autres clients. Une banque, par exemple, vise un rendement supérieur au coût de ses dépôts. Une limite de risque peut être **stricte** (« jamais ») ou exprimée en **probabilité** (« 1 chance sur 10 »). Une limite stricte très basse ne laisse presque que des titres d'État courts."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le chiffre de Samira (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Elle vise 3 % réels par an, avec une inflation prévue de 2 %. Rendement nominal nécessaire : $1{,}03 \\times 1{,}02 - 1 = 5{,}06\\,\\%$. Un objectif **réel** protège son pouvoir d'achat ; un objectif nominal fixe de 5 % ne le ferait pas si l'inflation montait."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Viser le haut du classement",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "« Battre le fonds médian de ma catégorie » est une référence peu utile : on ne sait qu'en décembre quel fonds était au milieu, et personne ne pouvait l'acheter en janvier. Un bon benchmark doit être **investissable**, c'est-à-dire qu'on puisse l'acheter dès le départ."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trancher-sur-le-risque",
+          "title": "Trancher sur le risque",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Deux personnes parlent en Samira. Son **bilan** dit combien elle **peut** perdre : c'est la **capacité** (*ability*), que l'on évalue sur des faits. Son **tempérament** dit combien elle **accepte** de perdre : c'est la **volonté** (*willingness*), que l'on estime avec un questionnaire et une conversation."
+            },
+            {
+              "k": "p",
+              "x": "**Ce que dit son bilan.** Aucune dette, un métier qu'elle peut encore exercer cinq ans, de bonnes assurances, un capital bien supérieur à ses dépenses, et un horizon d'une trentaine d'années en comptant sa retraite. Sa capacité est plutôt forte."
+            },
+            {
+              "k": "p",
+              "x": "**Ce que dit son tempérament.** Elle dort mal dès que ses placements baissent. Sa volonté est faible."
+            },
+            {
+              "k": "p",
+              "x": "La règle : on retient **la plus faible des deux**. La tolérance de Samira est donc faible. Son gérant vérifie quand même d'où vient sa peur."
+            },
+            {
+              "k": "p",
+              "x": "Il lui demande ce qu'elle craint. « De tout perdre, comme mon oncle avec sa seule action. » Là, il peut agir : un panier de mille titres n'est pas une action unique, et il le montre. C'est une **information** à corriger. Si elle répond qu'elle le sait, mais qu'elle vendrait quand même à la première chute, il s'arrête : c'est son **caractère**. Il construit alors un portefeuille qu'elle pourra garder."
+            },
+            {
+              "k": "p",
+              "x": "Le frère de Samira est l'inverse : il rêve de tout miser, mais il a des dettes et un emploi instable. Sa volonté est forte, sa capacité faible. Sa tolérance est donc **faible** elle aussi."
+            }
+          ]
+        },
+        {
+          "id": "ecrire-les-contraintes",
+          "title": "Écrire les contraintes",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "**L'argent du studio.** 120 000 € dans dix mois : c'est une contrainte de **liquidité**. Un actif liquide se vend vite, sans rabais notable. Elle va sur un dépôt qui échoit avant la signature. Dans un fonds de capital-investissement, il faudrait revendre sa part en urgence : avec 15 % de rabais, 18 000 € disparaissent. Quand on ignore même la **date** du besoin, comme un assureur dommages, il faut garder encore plus de titres liquides ou à courte échéance."
+            },
+            {
+              "k": "p",
+              "x": "**Le reste de l'argent.** 780 000 €, pour des décennies : c'est l'**horizon**. Plus il est long, plus on peut accepter de risque et d'illiquidité. Une même cliente peut donc avoir **plusieurs** horizons."
+            },
+            {
+              "k": "p",
+              "x": "**Les impôts.** On compare toujours des rendements **après** impôt, à risque comparable."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Deux obligations de même risque (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "La première rapporte 4 %, taxés à 30 % : il reste $4 \\times 0{,}7 = 2{,}8\\,\\%$. La seconde rapporte 3 %, exonérés. La seconde est meilleure pour ce client. Pour une fondation non imposée, c'est la première."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le **compte** compte aussi. On loge en priorité ce qui est lourdement taxé, comme les intérêts d'obligations d'entreprise, dans les enveloppes où l'impôt est reporté ou supprimé. Le compte ordinaire reçoit ce qui est peu taxé : souvent les actions gardées longtemps, ou les titres exonérés. Les règles changent selon le pays."
+            },
+            {
+              "k": "p",
+              "x": "**Le droit.** Une autre cliente siège au conseil d'une société cotée, dont elle possède des titres. Elle connaît des informations que le marché ignore : elle ne peut pas les vendre n'importe quand, et son gérant doit le savoir. D'autres ont des limites fixées par un texte : un compte de retraite ou un trust peut, par exemple, plafonner les actions à une part donnée."
+            },
+            {
+              "k": "p",
+              "x": "**Ce qui n'appartient qu'à elle** (*unique circumstances*). Son refus du jeu en ligne entre ici. Cette rubrique accueille aussi des raisons **financières** : le salaire d'une ingénieure automobile dépend déjà de ce secteur, il vaut mieux ne pas y ajouter son épargne. Une chef d'entreprise peut refuser de détenir ses concurrents. D'autres motifs sont religieux, comme le refus des titres à intérêt, ou tiennent aux droits humains."
+            }
+          ]
+        },
+        {
+          "id": "choisir-les-classes",
+          "title": "Du document aux classes d'actifs",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "L'IPS dit ce qu'il faut. L'**allocation stratégique** (*strategic asset allocation*, SAA) dit combien mettre dans chaque **classe d'actifs**, à long terme."
+            },
+            {
+              "k": "p",
+              "x": "Une classe est bien définie si ses membres se ressemblent : corrélations **élevées à l'intérieur**, **faibles avec les autres** classes. Un ensemble « actions françaises et or » n'aurait aucun sens."
+            },
+            {
+              "k": "p",
+              "x": "Le découpage part de quatre blocs : liquidités, obligations, actions, immobilier. On coupe plus fin si les morceaux se comportent différemment :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "une **obligation**, selon son émetteur, sa qualité, son échéance et son pays ;",
+                "une **action**, selon la taille de l'entreprise, son pays (national ou étranger), sa région et son marché, développé ou émergent."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Se sont ajoutés ensuite les alternatifs : hedge funds, capital-investissement, matières premières, voire œuvres d'art ou brevets. L'ensemble doit couvrir à peu près tout ce que l'IPS autorise."
+            },
+            {
+              "k": "p",
+              "x": "Il faut ensuite des **prévisions** pour chaque classe : rendement espéré, écart-type, corrélations. Elles reposent sur une vision de l'économie à venir, pas seulement sur le passé. Connaître le client ne suffit donc pas. Un optimiseur en tire une frontière efficiente, comme en R87, mais avec des classes à la place des titres. On retient le point qui respecte le mieux l'IPS."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Deux allocations pour les 780 000 € (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'utilité est $U = E(R) - \\lambda\\sigma^2$, où $\\lambda$ joue le rôle de $\\tfrac{1}{2}A$ (R87). Le gérant estime que $\\lambda = 4$ pour Samira."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Équilibrée : 5,4 % de rendement espéré, 8 % d'écart-type. $U = 0{,}054 - 4 \\times 0{,}0064 = 0{,}0284$.",
+                    "Dynamique : 6,6 % et 13 %. $U = 0{,}066 - 4 \\times 0{,}0169 = -0{,}0016$."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "L'équilibrée l'emporte, et dépasse de peu les 5,06 % nécessaires, avant frais et impôts. Avec une loi normale, elle perdrait plus d'un dixième environ 3 années sur 100, contre 10 pour la dynamique. La limite de Samira n'est donc pas garantie : il faut le lui dire."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "s-ecarter-de-la-cible",
+          "title": "S'écarter de la cible, ou y revenir",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une fois les poids fixés, la solution la plus simple est d'acheter un indice par classe. Le seul risque est alors celui de l'allocation. Un gérant peut en prendre deux autres, volontairement :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**L'allocation tactique** (*tactical asset allocation*, TAA) : changer un moment les **poids des classes** pour profiter d'une occasion.",
+                "**La sélection de titres** (*security selection*) : s'écarter de l'indice **à l'intérieur** d'une classe."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Dans les deux cas, il faut que l'occasion existe **et** que le gérant sache la voir. Le risque **par rapport à l'indice** augmente à coup sûr ; le rendement, peut-être."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un pari tactique (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Politique : 50 % actions, 50 % obligations. Le gérant passe à 56/44. Les actions gagnent 10 %, les obligations 3 %."
+                },
+                {
+                  "k": "p",
+                  "x": "Gain dû au pari : $0{,}06 \\times 10 - 0{,}06 \\times 3 = +0{,}42$ point."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour certaines classes, la sélection est obligatoire. On n'achète pas un dix-millième de chaque immeuble de Lyon : on en choisit un ou deux, et le résultat dépend de ce choix. C'est vrai en général des actifs qu'on ne peut pas répliquer par un indice, hedge funds compris."
+            },
+            {
+              "k": "p",
+              "x": "À l'inverse, le **rééquilibrage** (*rebalancing*) ramène aux cibles. L'IPS fixe une fourchette : pour une cible de 50 %, plus ou moins 5 points, on agit sous 45 % ou au-dessus de 55 %."
+            },
+            {
+              "k": "h",
+              "x": "Un budget, trois dépenses"
+            },
+            {
+              "k": "p",
+              "x": "La **budgétisation du risque** (*risk budgeting*) traite le risque comme une somme à dépenser. On fixe le total acceptable, puis on le partage entre le risque systématique de l'allocation stratégique, les paris tactiques et la sélection."
+            },
+            {
+              "k": "p",
+              "x": "Ce budget peut être gaspillé. Confie les mêmes actions, face au même indice, à deux gérants actifs :"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Payer pour rien (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Chacun reçoit la moitié de l'argent. L'un surpondère les banques de 4 points, l'autre les sous-pondère de 4 points. À ton niveau, l'écart est de **zéro** : tu détiens l'indice, au prix de deux gestions actives."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "En réalité, les paris ne s'annulent qu'en partie, mais le risque actif **net** est en général inférieur à la somme des risques annoncés. Et chaque gérant achète et vend, ce qui avance l'impôt sur les plus-values."
+            },
+            {
+              "k": "p",
+              "x": "L'approche ***core-satellite*** limite ces deux défauts : le gros de l'argent, le cœur, suit des indices ; une petite part, les satellites, va à des gérants actifs. Avec 80 % à 0,10 % de frais et 20 % à 0,90 %, le coût moyen est de 0,26 %."
+            }
+          ]
+        },
+        {
+          "id": "tenir-compte-de-l-esg",
+          "title": "Tenir compte de l'ESG",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Samira refuse le jeu en ligne. C'est la forme la plus simple d'investissement responsable, mais il y en a d'autres. Pars de ce que le client **cherche** :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Effet sur les titres disponibles",
+                "Approche",
+                "Quel benchmark ?"
+              ],
+              "rows": [
+                [
+                  "**Aucun.** On garde tout, mais on analyse mieux",
+                  "**Intégration** (*ESG integration*) : ces critères entrent dans toute l'analyse",
+                  "Celui de la stratégie"
+                ],
+                [
+                  "**Aucun.** On garde les titres pour changer les entreprises",
+                  "**Engagement** (*active ownership*) : voter, dialoguer",
+                  "Celui de la stratégie"
+                ],
+                [
+                  "**On retire** quelques activités",
+                  "**Filtrage négatif** (*negative screening*)",
+                  "Un indice avec les mêmes exclusions"
+                ],
+                [
+                  "**On ne garde que** les bons élèves",
+                  "**Filtrage positif** (*positive screening*)",
+                  "Sur mesure"
+                ],
+                [
+                  "**On ne garde que** un sujet, comme l'eau",
+                  "**Thématique** (*thematic investing*)",
+                  "Sur mesure, parfois avec un gérant spécialisé"
+                ],
+                [
+                  "**On part** d'un effet à mesurer, avec un rendement",
+                  "**Impact** (*impact investing*)",
+                  "Sur mesure"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Avec une exclusion, un indice large n'est plus un juge équitable : il contient ce que le gérant n'a pas le droit d'acheter. L'IPS précise aussi **qui vote** aux assemblées : le client lui-même, ou le gérant selon ses instructions."
+            },
+            {
+              "k": "p",
+              "x": "Et le rendement ? Écarter le jeu en ligne fait perdre des points l'année où ce secteur s'envole, et trier les titres a un coût. Mais un secteur écarté peut aussi être celui qu'une loi va frapper, et des entreprises bien gouvernées peuvent mieux faire. Un effet est donc probable, sans que l'on sache dans quel sens."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r91",
+      "title": "Biais comportementaux",
+      "titleEn": "The Behavioral Biases of Individuals",
+      "summary": "Quinze façons prévisibles de se tromper : les reconnaître dans un mini-cas, les classer, et savoir lesquelles se corrigent.",
+      "minutes": 15,
+      "qcmSub": "91. The Behavioral Biases of Individuals",
+      "key": [
+        "Biais **cognitif** : raisonnement fautif. Il se corrige par l'information et la méthode.",
+        "Biais **émotionnel** : sentiment ou impulsion. On s'y **adapte** le plus souvent.",
+        "Neuf biais cognitifs : cinq protègent une croyance, quatre traitent mal l'information.",
+        "Six émotionnels : pertes, surconfiance, maîtrise de soi, statu quo, dotation, regret.",
+        "Aversion aux **pertes** n'est pas aversion au **risque** : elle peut pousser à en prendre plus.",
+        "Une anomalie n'est pas toujours une **inefficience** exploitable."
+      ],
+      "sections": [
+        {
+          "id": "se-corrige-t-il",
+          "title": "Première question : est-ce que cela se corrige ?",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La finance traditionnelle suppose des investisseurs parfaitement rationnels, qui utilisent toute l'information. Au début des années 1970, **Kahneman et Tversky** testent de vraies personnes. Elles se trompent, et surtout elles se trompent **dans le même sens**. Des erreurs au hasard se compenseraient ; celles-ci sont prévisibles."
+            },
+            {
+              "k": "p",
+              "x": "Les raisons sont banales : pas assez de temps, trop d'informations, des émotions. Mieux les connaître aide le client et le conseiller, et pourrait à la longue rapprocher les prix de ceux d'un marché efficient."
+            },
+            {
+              "k": "p",
+              "x": "Devant un cas, imagine que tu expliques calmement son erreur à la personne."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Elle répond « ah oui, je refais le calcul » : l'erreur est **cognitive** (*cognitive error*). Elle vient d'une statistique mal comprise, d'un oubli, d'une faute de logique.",
+                "Elle répond « je sais, mais je ne peux pas » : le biais est **émotionnel** (*emotional bias*). Il vient d'une impulsion ou d'un sentiment, souvent inconscient. On construit alors un portefeuille qui en tient compte."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Beaucoup de biais mêlent les deux. On agit d'abord sur la part cognitive, la plus facile à corriger. La frontière n'a d'ailleurs pas de définition officielle."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Famille",
+                "Biais"
+              ],
+              "rows": [
+                [
+                  "Cognitif : **protéger une croyance** (*belief perseverance*)",
+                  "Confirmation, conservatisme, rétrospection, illusion de contrôle, représentativité"
+                ],
+                [
+                  "Cognitif : **mal traiter l'information** (*information processing*)",
+                  "Cadrage, disponibilité, ancrage, comptabilité mentale"
+                ],
+                [
+                  "**Émotionnel**",
+                  "Regret, dotation, statu quo, maîtrise de soi, surconfiance, aversion aux pertes"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "proteger-une-croyance",
+          "title": "Protéger ce que l'on croit déjà",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Tu défends une action depuis un an, et un rapport sérieux la démolit. Deux croyances se heurtent : c'est la **dissonance cognitive** (*cognitive dissonance*). Tu peux revoir ton avis. Il est plus confortable de te dire que l'auteur n'y connaît rien. La croyance installée part donc avec un avantage, et cinq biais en découlent."
+            },
+            {
+              "k": "h",
+              "x": "Conservatisme (*conservatism*)"
+            },
+            {
+              "k": "p",
+              "x": "L'avis de départ était raisonnable, mais on le révise trop peu, surtout si la nouvelle est complexe et demande un effort. On garde alors une prévision ou un titre trop longtemps. Remède : traiter chaque nouvelle dès qu'elle arrive, et demander de l'aide si elle est technique."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Trop peu, trop tard (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une analyste estime à 10 % le risque qu'un emprunteur fasse défaut. Il paie soudain ses fournisseurs en retard. C'est le cas de 80 % des emprunteurs qui vont faire défaut, mais aussi de 20 % des autres."
+                },
+                {
+                  "k": "p",
+                  "x": "Probabilité révisée : $\\frac{0{,}10 \\times 0{,}80}{0{,}10 \\times 0{,}80 + 0{,}90 \\times 0{,}20} = \\frac{0{,}08}{0{,}26} \\approx 31\\,\\%$. Elle écrit 13 % : elle a bien vu la nouvelle, mais lui donne trop peu de poids."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Confirmation (*confirmation*)"
+            },
+            {
+              "k": "p",
+              "x": "Ici, on **trie** : on cherche ce qui nous donne raison, on écarte le reste, ou on le déforme. « Les ventes baissent ? Ils préparent un nouveau modèle. » Un analyste convaincu construit même son tableau de critères autour de son titre préféré. Sa confiance grandit sans raison. Remède : chercher exprès le meilleur argument **contraire**."
+            },
+            {
+              "k": "h",
+              "x": "Représentativité (*representativeness*)"
+            },
+            {
+              "k": "p",
+              "x": "« Cela ressemble à, donc c'est. » On range un cas dans une catégorie d'après quelques traits, sans vérifier. Deux oublis :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "la **fréquence de base** (*base-rate neglect*) : la catégorie est peut-être très rare ;",
+                "la **taille de l'échantillon** (*sample-size neglect*) : trois observations ne prouvent rien."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "L'alerte et la fraude (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Sur 1 000 sociétés, 40 truquent leurs comptes. Un logiciel signale 75 % des fraudeuses, mais aussi 10 % des sociétés honnêtes."
+                },
+                {
+                  "k": "p",
+                  "x": "Alertes : 30 fraudeuses et 96 honnêtes. Une société signalée n'a donc que $30/126 \\approx 24\\,\\%$ de chances de frauder."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le meilleur de 1 000 (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un ordinateur teste 1 000 règles d'achat tirées au sort. Chacune a une chance sur deux de battre l'indice dans l'année. Après cinq ans, environ $1\\,000 \\times 0{,}5^5 \\approx 31$ l'ont battu à chaque fois. Il suffit de montrer ces 31-là pour vendre du talent. Celui d'un gérant ne se juge donc pas sur quelques bonnes années."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Une étiquette peut aussi cacher le cas réel. On achète une société parce qu'elle appartient à un secteur dit « défensif », sans regarder ses propres comptes, où les dettes ont triplé en cinq ans. Remède : revenir aux fréquences et à l'historique complet."
+            },
+            {
+              "k": "h",
+              "x": "Illusion de contrôle (*illusion of control*)"
+            },
+            {
+              "k": "p",
+              "x": "On croit peser sur un résultat qui nous échappe. Un épargnant suit douze titres heure par heure et passe vingt ordres par mois : surveiller lui donne l'impression de piloter. D'autres misent tout sur la société où ils travaillent. Conséquences : trop d'opérations, trop peu de diversification. Ce biais voyage avec l'**illusion de connaissance** (*illusion of knowledge*), qui consiste à croire que plus d'informations rend forcément plus juste. Remède : admettre la part du hasard et demander un avis contraire."
+            },
+            {
+              "k": "h",
+              "x": "Rétrospection (*hindsight*)"
+            },
+            {
+              "k": "p",
+              "x": "Après coup, l'événement paraît évident, et même inévitable. C'est que l'on voit ce qui est arrivé, jamais les autres issues possibles. On se rappelle aussi ses prévisions justes, et on arrange les autres."
+            },
+            {
+              "k": "p",
+              "x": "On se croit alors bon prévisionniste, et on juge une méthode sur **un** résultat. Une règle qui gagne 6 fois sur 10 perdra souvent la première fois : l'abandonner pour ce seul échec est une erreur. Remède : écrire ses prévisions et leurs raisons, puis les relire."
+            }
+          ]
+        },
+        {
+          "id": "mal-traiter-l-information",
+          "title": "Mal traiter l'information",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Ancrage et ajustement (*anchoring and adjustment*)"
+            },
+            {
+              "k": "p",
+              "x": "On part d'un nombre déjà connu et on s'en éloigne trop peu. Une maison a été estimée 400 000 €. On découvre 80 000 € de travaux : l'acheteur ne propose que 20 000 € de moins. En finance, l'ancre est souvent le cours du jour, ou la dernière estimation de bénéfice. Remède : refaire l'estimation comme si l'ancien chiffre n'existait pas."
+            },
+            {
+              "k": "h",
+              "x": "Comptabilité mentale (*mental accounting*)"
+            },
+            {
+              "k": "p",
+              "x": "L'argent est rangé dans des tiroirs, selon son origine ou son but, et chaque tiroir a ses règles. Exemple : garder 10 000 € sur un « livret vacances » à 2 % tout en remboursant 10 000 € de crédit à 7 %. Chaque ligne se défend. Ensemble, elles coûtent 500 € par an."
+            },
+            {
+              "k": "p",
+              "x": "En bourse, le tiroir le plus courant sépare le **revenu** et la **plus-value** : on dépense les dividendes, on ne vend jamais. Personne ne regarde alors l'ensemble : corrélations ignorées, positions qui s'annulent, risque total inadapté. Remède : décider au niveau du **portefeuille total**. Un titre risqué peut y avoir sa place, à la bonne taille."
+            },
+            {
+              "k": "p",
+              "x": "L'étude de Camerer et de ses coauteurs (1997) sur les taxis de New York en donne un exemple connu : beaucoup de chauffeurs raisonnaient jour par jour, avec une recette cible, et s'arrêtaient donc plus tôt les jours où le travail payait le mieux. La recette cible jouait aussi le rôle d'une ancre."
+            },
+            {
+              "k": "h",
+              "x": "Cadrage (*framing*)"
+            },
+            {
+              "k": "p",
+              "x": "La réponse change avec la **présentation**, à contenu égal. Tversky et Kahneman l'ont montré : devant des gains, on préfère le certain ; devant les mêmes résultats décrits en pertes, on préfère parier."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un fonds, deux brochures (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Rendement moyen 5 %, écart-type 12 %, distribution supposée normale."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Brochure A : « deux années sur trois, entre −7 % et +17 % ».",
+                    "Brochure B : « environ 95 % des années, entre −19 % et +29 % »."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Le risque est le même, mais B fait fuir davantage."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Conséquence : une tolérance au risque mal mesurée, donc un portefeuille trop prudent ou trop risqué. Quelqu'un à qui l'on ne montre que les variations du mois surestimera le risque d'un placement de vingt ans. Remède : poser la question de plusieurs façons, avec un questionnaire neutre."
+            },
+            {
+              "k": "h",
+              "x": "Disponibilité (*availability*)"
+            },
+            {
+              "k": "p",
+              "x": "On juge fréquent ce qui **vient vite à l'esprit** : un fait récent, vécu ou très médiatisé."
+            },
+            {
+              "k": "p",
+              "x": "Demande autour de toi trois sociétés de gestion. Tu obtiendras celles qui font de la publicité. Sur des milliers de fonds, la plupart des épargnants n'en compareront jamais que ces trois-là : ils ont confondu « connu » et « bon ». Le même réflexe fait craindre un krach juste après un krach, sans regarder l'historique, et réduit le portefeuille aux noms familiers. Remède : partir d'une liste complète, établie sur des critères écrits."
+            }
+          ]
+        },
+        {
+          "id": "quand-l-emotion-decide",
+          "title": "Quand l'émotion décide",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Aversion aux pertes (*loss aversion*)"
+            },
+            {
+              "k": "p",
+              "x": "Perdre 1 000 € fait plus mal que gagner 1 000 € ne fait plaisir. Gain et perte se jugent par rapport à un **point de référence**, souvent le prix d'achat."
+            },
+            {
+              "k": "fig",
+              "id": "valeur-ressentie",
+              "title": "Ce que l'on ressent",
+              "caption": "Courbe illustrative, inspirée de la théorie de Kahneman et Tversky (1979). Une perte de 100 pèse ici plus de deux fois autant qu'un gain de 100. Le zéro est le point de référence.",
+              "x": {
+                "label": "Gain ou perte (€)",
+                "min": -100,
+                "max": 100,
+                "ticks": [
+                  -100,
+                  -50,
+                  0,
+                  50,
+                  100
+                ]
+              },
+              "y": {
+                "label": "Valeur ressentie",
+                "min": -140,
+                "max": 80,
+                "ticks": [
+                  -120,
+                  -80,
+                  -40,
+                  0,
+                  40,
+                  80
+                ]
+              },
+              "series": [
+                {
+                  "name": "Valeur ressentie",
+                  "kind": "line",
+                  "points": [
+                    [
+                      -100,
+                      -129.5
+                    ],
+                    [
+                      -80,
+                      -106.4
+                    ],
+                    [
+                      -60,
+                      -82.6
+                    ],
+                    [
+                      -40,
+                      -57.8
+                    ],
+                    [
+                      -20,
+                      -31.4
+                    ],
+                    [
+                      -10,
+                      -17.1
+                    ],
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      10,
+                      7.6
+                    ],
+                    [
+                      20,
+                      14
+                    ],
+                    [
+                      40,
+                      25.7
+                    ],
+                    [
+                      60,
+                      36.7
+                    ],
+                    [
+                      80,
+                      47.3
+                    ],
+                    [
+                      100,
+                      57.5
+                    ]
+                  ]
+                }
+              ],
+              "ghosts": [
+                [
+                  [
+                    -100,
+                    0
+                  ],
+                  [
+                    100,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    0,
+                    -140
+                  ],
+                  [
+                    0,
+                    80
+                  ]
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un procès, deux côtés (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une plaignante a une chance sur deux d'obtenir 80 000 €. On lui propose 40 000 € pour arrêter. Elle accepte souvent : c'est un gain sûr."
+                },
+                {
+                  "k": "p",
+                  "x": "En face, l'entreprise peut payer 40 000 € tout de suite, ou risquer de payer 80 000 € une fois sur deux. Elle préfère souvent plaider : 40 000 €, ce serait une perte sûre."
+                },
+                {
+                  "k": "p",
+                  "x": "En moyenne, tout vaut 40 000 €. Seul change le **point de référence** : l'une compte des gains, l'autre des pertes."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'exemple s'inspire des expériences de Kahneman et Tversky (1979). Il montre le lien avec le cadrage : le même résultat, vu comme un gain ou comme une perte, ne donne pas le même choix."
+            },
+            {
+              "k": "p",
+              "x": "Dans un portefeuille, cela donne l'**effet de disposition** (*disposition effect*). Verdier, achetée 50 €, cote 56 € : on vend, pour être sûr du gain. Lunel, achetée 50 €, cote 31 € : on la garde, ou on en rachète pour se refaire. À la longue, on paie des frais pour vendre ses bons titres et on accumule les mauvais. Les professionnels n'y échappent pas. Remède : juger chaque titre sur ses perspectives, en cachant le prix d'achat."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Pertes ou risque ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une même personne peut fuir le risque quand elle gagne et le chercher quand elle perd : c'est l'aversion aux **pertes**. L'aversion au **risque** est stable et rationnelle : à rendement espéré égal, toujours le moins risqué."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Surconfiance (*overconfidence*)"
+            },
+            {
+              "k": "p",
+              "x": "On surestime ce que l'on sait (c'est l'illusion de connaissance) ou ce que l'on devine. Elle se nourrit de l'**auto-attribution** (*self-attribution*) : mes succès viennent de moi (*self-enhancing*), mes échecs de la malchance (*self-protecting*)."
+            },
+            {
+              "k": "p",
+              "x": "Elle se voit dans les chiffres. « Le titre finira entre 48 et 52 € » : la fourchette est trop étroite, donc l'incertitude est sous-estimée (*prediction overconfidence*). « J'en suis sûr à 95 % » : c'est la probabilité d'avoir raison qui est gonflée (*certainty overconfidence*). Résultat : risque sous-estimé, rendement surestimé, trop d'opérations, trop peu de titres. Remède : relire toutes ses décisions passées, ratées comprises."
+            },
+            {
+              "k": "p",
+              "x": "Elle a une part cognitive, mais le programme la classe parmi les émotionnels : se croire bon fait du bien, donc on y tient."
+            },
+            {
+              "k": "h",
+              "x": "Manque de maîtrise de soi (*self-control*)"
+            },
+            {
+              "k": "p",
+              "x": "Le présent pèse plus que l'avenir. Beaucoup préfèrent 100 € aujourd'hui à 110 € dans un mois, mais 110 € dans treize mois à 100 € dans douze : l'attente est la même, seul le « tout de suite » change. C'est l'**actualisation hyperbolique** (*hyperbolic discounting*)."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Commencer dans dix ans (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "200 € par mois pendant 30 ans à 5 % donnent environ 166 000 €. En commençant dix ans plus tard, environ 82 000 €."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La moitié manque. La tentation est alors de prendre trop de risque pour la rattraper. Autre symptôme : remplir son portefeuille de titres à revenu, pour pouvoir dépenser. Remèdes : un **budget** d'épargne, si possible prélevé automatiquement, et un **plan** d'investissement avec son allocation, relus à date fixe."
+            },
+            {
+              "k": "h",
+              "x": "Trois façons de ne pas bouger"
+            },
+            {
+              "k": "p",
+              "x": "Une cliente n'a pas touché à ses actions depuis longtemps. Sa réponse à « pourquoi ? » révèle le biais :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Elle répond",
+                "Biais",
+                "Effet et remède"
+              ],
+              "rows": [
+                [
+                  "« Bah, c'est comme ça »",
+                  "**Statu quo** (*status quo*) : ne rien faire est confortable",
+                  "Un risque qui ne convient plus. Remède : lui montrer, chiffres à l'appui, ce que coûte l'inaction"
+                ],
+                [
+                  "« Elles valent bien plus que ça »",
+                  "**Dotation** (*endowment*) : on surestime ce qu'on possède, en particulier un héritage",
+                  "On garde de l'inadapté, ou des titres familiers qui rassurent. Test : écrire un prix de vente juste avant de regarder le cours. Aujourd'hui, les rachèterait-elle à ce cours ?"
+                ],
+                [
+                  "« Et si je vends et que ça monte ? »",
+                  "**Aversion au regret** (*regret aversion*) : peur de se reprocher un geste",
+                  "Portefeuille trop prudent, ou imitation des autres. Remède : rappeler qu'un portefeuille diversifié contient toujours des perdants"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le **statu quo** a un usage utile. Si l'épargne retraite est automatique, sauf refus (*opt out*), bien plus de salariés y participent que s'il faut s'inscrire (*opt in*). Thaler et Sunstein (2008) défendent cette façon d'organiser les choix et discutent aussi du don d'organes. On ne corrige pas le biais : on le met au service de la personne."
+            },
+            {
+              "k": "p",
+              "x": "Pour la **dotation**, les expériences sont nettes : pour un même objet, le prix demandé par ceux qui le possèdent dépasse ce que les autres acceptent de payer."
+            },
+            {
+              "k": "p",
+              "x": "Le **regret** a une asymétrie : une erreur due à un **acte** (*error of commission*) fait plus mal qu'une erreur due à une **absence** d'acte (*error of omission*). D'où l'inaction, ou le **comportement grégaire** (*herding*) : se tromper avec tout le monde est moins humiliant."
+            }
+          ]
+        },
+        {
+          "id": "reconnaitre-un-biais",
+          "title": "Reconnaître un biais dans un mini-cas",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "L'examen décrit une scène et demande le nom, ou la famille. Cherche le **mécanisme**, pas le résultat : beaucoup mènent à une mauvaise diversification."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Tu hésites entre",
+                "Ce qui les sépare"
+              ],
+              "rows": [
+                [
+                  "Conservatisme et ancrage",
+                  "Une **vision** révisée trop lentement, ou un **nombre** de départ"
+                ],
+                [
+                  "Conservatisme et statu quo",
+                  "Une croyance mal révisée (cognitif), ou le confort de ne rien changer (émotionnel)"
+                ],
+                [
+                  "Conservatisme et confirmation",
+                  "L'information est sous-pondérée, ou **triée**"
+                ],
+                [
+                  "Représentativité et conservatisme",
+                  "Juger d'après la **catégorie**, ou réviser trop peu un avis déjà formé"
+                ],
+                [
+                  "Représentativité et disponibilité",
+                  "« Cela y ressemble », ou « je m'en souviens bien »"
+                ],
+                [
+                  "Illusion de contrôle et surconfiance",
+                  "« Je peux influencer le résultat » (cognitif), ou « mon jugement est bon » (émotionnel)"
+                ],
+                [
+                  "Comptabilité mentale et cadrage",
+                  "**Je** range l'argent dans des tiroirs, ou **on** me présente la question autrement"
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Tout écart n'est pas un biais",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un couple garde tout en liquide avant d'acheter une maison en mars. Un retraité ne détient que des obligations, car il a besoin d'un revenu régulier et ne pourrait pas absorber une grosse perte. Ces portefeuilles sont peu diversifiés, mais chacun a une raison. Cherche un **mécanisme**, pas seulement un portefeuille étrange."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour la famille, reviens au test du début. « Je n'avais pas compris ce tableau » : cognitif. « Rien que d'y penser, je vends » : émotionnel."
+            }
+          ]
+        },
+        {
+          "id": "des-personnes-au-marche",
+          "title": "Des personnes au marché",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Si beaucoup d'investisseurs se trompent dans le même sens, les prix peuvent-ils s'écarter ? Une **anomalie** (*anomaly*) est un résultat que le modèle de rendement n'explique pas. Elle ne devient une **inefficience** que si l'on peut en tirer un gain ajusté du risque. Souvent, l'explication est plus simple. Une règle semble gagner 4 % par an de 2005 à 2015 ; on la teste sur 1985-2005, et le gain disparaît : c'était un hasard de période, ou un échantillon trop court. Ou bien le gain payait un risque que le modèle mesurait mal."
+            },
+            {
+              "k": "h",
+              "x": "La vie d'une bulle"
+            },
+            {
+              "k": "p",
+              "x": "Imagine une bulle sur les fermes verticales, et Paul, un gérant fictif."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**L'indice passe de 100 à 180.** Paul en détient depuis 110. Il se félicite et relit ses notes : « je le savais » (auto-attribution, rétrospection). Sûr de lui, il échange davantage et concentre son portefeuille.",
+                "**De 180 à 240.** Une étude montre que ces fermes perdent de l'argent. Il la juge « déjà dépassée » (confirmation). Sa collègue, qui n'y croyait pas, finit par acheter : elle ne supporte plus de voir les autres gagner (regret).",
+                "**De 240 à 190.** Pour Paul, 240 reste le « vrai » prix, donc 190 est une affaire (ancrage). Il rachète. L'indice finira à 70."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pourquoi personne n'arrête la hausse ? Un fonds a vendu l'indice à découvert à 150, avec raison sur le fond. À 240, il avait perdu 60 % du montant vendu et ses clients étaient partis. Souvent, la vente à découvert n'est même pas permise. Un gérant prudent resté à l'écart est dans la même situation : rester investi peut donc être un choix rationnel. Les biais sont une cause possible des bulles, pas une explication complète."
+            },
+            {
+              "k": "h",
+              "x": "Les actions décotées battent les actions de croissance"
+            },
+            {
+              "k": "p",
+              "x": "Les titres ***value*** se paient peu cher par rapport à leurs bénéfices et à leurs fonds propres, et versent souvent de bons dividendes. Les titres ***growth*** sont l'inverse. Sur longue période, les premiers ont rapporté plus. Deux explications :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Par le risque.** Fama et French (1992) ajoutent la taille et le ratio valeur comptable sur valeur de marché : l'anomalie disparaît pour l'essentiel. L'écart paierait donc un risque.",
+                "**Par la psychologie.** L'**effet de halo** (*halo effect*), une forme de représentativité : une entreprise admirable donne l'impression d'une action admirable. On oublie de demander son prix, et les actions de croissance finissent **surévaluées**."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Rester près de chez soi"
+            },
+            {
+              "k": "p",
+              "x": "Un pays pèse 3 % de la bourse mondiale. Ses habitants y placent pourtant 60 % de leurs actions (chiffres fictifs, mais l'ordre de grandeur est courant). C'est le **biais domestique** (*home bias*). Certains se croient mieux informés sur leur pays, d'autres y sont simplement attachés. Dans les deux cas, le portefeuille est moins diversifié qu'il pourrait l'être."
+            },
+            {
+              "k": "p",
+              "x": "La même familiarité joue pour les marques : on sous-estime le risque d'une société parce qu'on utilise ses produits. Ici, c'est **l'habitude** qui rassure. Dans l'effet de halo, c'est **l'admiration**."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r92",
+      "title": "Introduction à la gestion du risque",
+      "titleEn": "Introduction to Risk Management",
+      "summary": "Gérer le risque, ce n'est pas l'éviter : c'est décider lequel prendre, le mesurer, et se débarrasser du reste.",
+      "minutes": 13,
+      "qcmSub": "92. Introduction to Risk Management",
+      "key": [
+        "But : prendre les **bons** risques, au niveau voulu. Pas les réduire au minimum.",
+        "La **gouvernance** fixe la tolérance pour toute l'entreprise ; le **budget** répartit ce risque.",
+        "Trois risques financiers : marché, crédit, liquidité. Les autres sont non financiers, **solvabilité** comprise.",
+        "VaR : perte **minimale** dans les pires cas. CVaR : perte **moyenne** dans ces cas.",
+        "Assurance : *risk transfer*. Dérivés : *risk shifting*.",
+        "Les risques **s'enchaînent**, surtout en période de crise."
+      ],
+      "sections": [
+        {
+          "id": "choisir-ses-risques",
+          "title": "Choisir ses risques",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Vélorail, entreprise fictive, fabrique des vélos électriques. Elle prend un risque à chaque nouveau modèle, et c'est son métier : elle sait concevoir un vélo. Elle vend aussi au Canada, et le dollar canadien peut baisser. Là, elle n'a aucun talent particulier."
+            },
+            {
+              "k": "p",
+              "x": "Une bonne gestion du risque ne cherche donc pas à tout réduire. Elle peut **augmenter** le premier risque et **réduire** le second. Le but est d'avoir l'ensemble de risques le mieux adapté à ses objectifs et à sa tolérance."
+            },
+            {
+              "k": "p",
+              "x": "La **gestion des risques** (*risk management*) est le processus complet : fixer ce qu'on accepte, repérer et mesurer les risques, les modifier, puis surveiller. Pourquoi en prendre ? Parce que sans risque, on n'espère pas mieux que le taux sans risque."
+            },
+            {
+              "k": "p",
+              "x": "Vélorail ne choisit pas le cours du dollar canadien. Elle choisit la part de ses ventes faite au Canada, et la part qu'elle couvre. Voilà ce qui se contrôle : la **nature** et la **quantité** des risques. Le résultat de l'année, lui, dépend aussi du hasard."
+            },
+            {
+              "k": "p",
+              "x": "La démarche vaut pour une usine, une banque, un portefeuille ou une famille. Une famille cherche la plus grande utilité espérée, pas le plus grand rendement."
+            }
+          ]
+        },
+        {
+          "id": "qui-decide-de-quoi",
+          "title": "Qui décide de quoi",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un dirigeant n'est pas toujours là quand un risque apparaît. Il faut une organisation qui fonctionne sans lui : le **cadre de gestion des risques** (*risk management framework*). Il sert à aligner les risques pris sur les objectifs de l'entreprise."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Moment",
+                "Éléments du cadre",
+                "Chez Vélorail"
+              ],
+              "rows": [
+                [
+                  "**Décider**",
+                  "Gouvernance (*risk governance*), tolérance au risque, analyse stratégique",
+                  "La direction veut croître au Canada, sans jouer sur la devise"
+                ],
+                [
+                  "**Faire**",
+                  "Identification et mesure, gestion et atténuation",
+                  "Le trésorier estime l'exposition en dollars canadiens et la couvre"
+                ],
+                [
+                  "**Contrôler**",
+                  "Suivi dans le temps, communication à tous les niveaux",
+                  "Un tableau de bord mensuel, lu à l'usine comme au siège"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Il s'appuie sur des procédures, des outils d'analyse et des systèmes informatiques. Les réglages quotidiens, comme le montant maximal qu'un acheteur peut engager seul, **appliquent** le cadre ; ils ne le définissent pas."
+            },
+            {
+              "k": "h",
+              "x": "Gouvernance"
+            },
+            {
+              "k": "p",
+              "x": "La **gouvernance des risques** vient d'en haut et couvre **toute** l'entreprise : ni l'usine seule, ni un service seul. Elle sert les objectifs d'ensemble, dit quels risques rechercher et lesquels refuser, et organise la surveillance. Un **comité des risques** réunit les métiers. Il peut découvrir, par exemple, que l'usine achète des moteurs en dollars canadiens pendant que les ventes en encaissent : une partie du risque s'annule toute seule."
+            },
+            {
+              "k": "h",
+              "x": "Tolérance"
+            },
+            {
+              "k": "p",
+              "x": "La **tolérance au risque** (*risk tolerance*) est le maximum que l'entreprise accepte au total, et le tri entre les risques à prendre et les autres. Deux fabricants du même vélo peuvent en avoir une très différente :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Vélorail** a peu de dettes, trente ans de métier et une chaîne qu'elle peut réorganiser en une semaine. Elle peut viser haut.",
+                "**Cyclonex** est endettée, vient de se lancer et dépend d'une autorisation renouvelée chaque année. Elle doit viser bas."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Solidité financière, savoir-faire, vitesse de réaction, réglementation : voilà ce qui décide. Chaque risque, interne ou externe, est comparé à ce qu'il peut rapporter. Une fois le niveau choisi, on cherche le **meilleur rendement** possible à ce niveau."
+            },
+            {
+              "k": "h",
+              "x": "Budget"
+            },
+            {
+              "k": "p",
+              "x": "Le **budget de risque** (*risk budgeting*) répartit ce maximum, pour l'employer là où il rapporte le plus."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un budget de 6 M€, vu de trois façons (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "La direction fixe un maximum : 6 M€ de VaR annuelle à 5 %. C'est la **tolérance**, décidée par la gouvernance. Ce maximum est ensuite partagé : c'est le **budget**."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Par **activité** : 4 M€ pour les nouveaux modèles, 1,5 M€ pour les placements, 0,5 M€ pour le change.",
+                    "Par **facteur** : combien de ces 6 M€ viennent du dollar canadien, du prix de l'acier, des taux ? On estime chaque effet, on les réunit et on compare le total au maximum.",
+                    "Dans l'**unité** qui convient : la VaR ici ; ailleurs le bêta d'un portefeuille d'actions, la duration d'un portefeuille d'obligations ou une variance."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Si les risques sont imparfaitement corrélés, la VaR totale est en général inférieure à la somme."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reperer-les-risques",
+          "title": "Repérer les risques",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La question de tri : ce risque naît-il **sur un marché financier** ?"
+            },
+            {
+              "k": "h",
+              "x": "Oui : trois risques financiers"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Marché** (*market risk*) : les prix (actions, matières premières), les taux ou les devises bougent. Le dollar canadien baisse.",
+                "**Crédit** (*credit risk*) : celui qui te doit de l'argent ne paie pas. Un distributeur fait défaut.",
+                "**Liquidité** (*liquidity risk*) : il faut vendre vite, donc sous la juste valeur."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Non : les risques non financiers"
+            },
+            {
+              "k": "p",
+              "x": "**Ils viennent de l'intérieur.**"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Opérationnel** (*operational*) : une erreur, une procédure ratée, une machine arrêtée, un pirate informatique.",
+                "**Modèle** (*model*) : le tableur qui évalue un actif se trompe.",
+                "**Extrêmes** (*tail*) : on a cru rares des événements qui ne le sont pas, par exemple en supposant une loi normale.",
+                "**Comptable** (*accounting*) : des choix ou des estimations comptables sont jugés inexacts.",
+                "**Solvabilité** (*solvency*) : la trésorerie manque pour continuer."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "**Ils viennent de l'extérieur.**"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Réglementaire** (*regulatory*) : les règles du métier changent. Une norme sur les batteries impose de tout revoir.",
+                "**Politique** (*political*), impôts compris : un gouvernement agit hors de ces règles. Il ferme une frontière ou crée une taxe.",
+                "**Juridique** (*legal*) : un client blessé attaque en justice.",
+                "**Règlement-livraison** (*settlement*) : l'une des parties livre, l'autre ne paie pas à temps."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Liquidité ou solvabilité ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "La **liquidité** concerne un **actif** : on le brade. C'est un risque financier. La **solvabilité** concerne l'**entreprise** : elle ne peut plus continuer. Le programme la classe parmi les risques non financiers. La même frontière piège le règlement-livraison : lui aussi est non financier."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Pour une personne"
+            },
+            {
+              "k": "p",
+              "x": "Prends un couple de 35 ans avec deux enfants. Si l'un des deux meurt, un salaire disparaît : c'est le risque de **mortalité** (*mortality risk*), couvert par une assurance vie. À 70 ans, les enfants sont partis et le problème s'inverse : vivre jusqu'à 98 ans avec une épargne prévue pour 88. C'est le risque de **longévité** (*longevity risk*), couvert par une rente viagère (*lifetime annuity*). Le risque de santé, lui, les suit toute leur vie ; une assurance santé en couvre une partie. À chaque âge, ils décident quels risques garder, prévenir ou céder."
+            },
+            {
+              "k": "h",
+              "x": "Un risque en appelle un autre"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un mauvais trimestre pour Vélorail (cas fictif)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une norme canadienne change (**réglementaire**). Le distributeur se retrouve avec un stock invendable et ne paie plus (**crédit**). Vélorail doit vendre ses placements dans l'urgence, en pleine baisse (**marché**, puis **liquidité**). Sa banque refuse alors de renouveler son prêt : elle ne peut plus payer ses salariés (**solvabilité**)."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Un remède peut aussi créer un risque. Vélorail dépendait d'un seul fabricant de batteries ; elle en ajoute un second, au Japon. Elle dépend moins du premier, mais paie désormais en yens (**marché**) et doit contrôler deux qualités (**opérationnel**). Les dérivés n'échappent pas à la règle : une couverture gagnante ne vaut que si la contrepartie paie (**crédit**) et si le contrat est solide (**juridique**)."
+            },
+            {
+              "k": "p",
+              "x": "On ne peut donc pas étudier chaque risque comme s'il était seul. En temps de crise, ces enchaînements décident parfois de la survie."
+            }
+          ]
+        },
+        {
+          "id": "mesurer",
+          "title": "Mesurer",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Chaque mesure répond à une question. Choisis d'abord la question."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Question",
+                "Mesure"
+              ],
+              "rows": [
+                [
+                  "De combien ce placement varie-t-il, pris **seul** ?",
+                  "Écart-type. Trompeur si la distribution penche vers les pertes (asymétrie négative) ou a des queues épaisses"
+                ],
+                [
+                  "Qu'ajoute cette action à un portefeuille **diversifié** ?",
+                  "Bêta"
+                ],
+                [
+                  "Que perd cette obligation si les **taux** montent ?",
+                  "Duration"
+                ],
+                [
+                  "Que devient cette option si… ?",
+                  "Le prix du sous-jacent bouge : **delta**. Delta bouge à son tour : **gamma**. La volatilité change : **vega**. Le taux sans risque change : **rho**"
+                ],
+                [
+                  "Que perd-on un **mauvais** mois ?",
+                  "VaR et CVaR"
+                ]
+              ]
+            },
+            {
+              "k": "h",
+              "x": "VaR et CVaR"
+            },
+            {
+              "k": "p",
+              "x": "Toutes deux mesurent le risque de **baisse** (*downside risk*). La **VaR** (*value at risk*) a trois ingrédients : un montant, une durée, une probabilité."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un mois, 5 % (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Vélorail place 2 M€. Rendement mensuel supposé normal : moyenne 0,5 %, écart-type 4 %."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**VaR à 5 %** : $1{,}645 \\times 4 - 0{,}5 = 6{,}08\\,\\%$, soit environ 121 600 €. Un mois sur vingt en moyenne, la perte est d'**au moins** ce montant.",
+                    "**CVaR** (*conditional VaR*) : la perte **moyenne** de ces mauvais mois, ici environ 7,75 %, soit 155 000 €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "var-cvar",
+              "title": "Les mauvais mois de Vélorail",
+              "caption": "Données simulées avec une loi normale. À gauche du trait VaR se trouvent 5 % des mois. La CVaR est la perte moyenne de cette zone, sans limite dans ce modèle ; en réalité, on ne perd pas plus que les 2 M€ placés.",
+              "x": {
+                "label": "Rendement du mois (%)",
+                "min": -14,
+                "max": 14,
+                "ticks": [
+                  -12,
+                  -8,
+                  -4,
+                  0,
+                  4,
+                  8,
+                  12
+                ]
+              },
+              "y": {
+                "label": "Fréquence (% des mois, par point)",
+                "min": 0,
+                "max": 12,
+                "ticks": [
+                  0,
+                  2,
+                  4,
+                  6,
+                  8,
+                  10
+                ]
+              },
+              "series": [
+                {
+                  "name": "Rendements",
+                  "kind": "line",
+                  "points": [
+                    [
+                      -14,
+                      0.01
+                    ],
+                    [
+                      -13,
+                      0.03
+                    ],
+                    [
+                      -12,
+                      0.08
+                    ],
+                    [
+                      -11,
+                      0.16
+                    ],
+                    [
+                      -10,
+                      0.32
+                    ],
+                    [
+                      -9,
+                      0.59
+                    ],
+                    [
+                      -8,
+                      1.04
+                    ],
+                    [
+                      -7,
+                      1.72
+                    ],
+                    [
+                      -6,
+                      2.66
+                    ],
+                    [
+                      -5,
+                      3.88
+                    ],
+                    [
+                      -4,
+                      5.3
+                    ],
+                    [
+                      -3,
+                      6.8
+                    ],
+                    [
+                      -2,
+                      8.2
+                    ],
+                    [
+                      -1,
+                      9.3
+                    ],
+                    [
+                      0,
+                      9.9
+                    ],
+                    [
+                      1,
+                      9.9
+                    ],
+                    [
+                      2,
+                      9.3
+                    ],
+                    [
+                      3,
+                      8.2
+                    ],
+                    [
+                      4,
+                      6.8
+                    ],
+                    [
+                      5,
+                      5.3
+                    ],
+                    [
+                      6,
+                      3.88
+                    ],
+                    [
+                      7,
+                      2.66
+                    ],
+                    [
+                      8,
+                      1.72
+                    ],
+                    [
+                      9,
+                      1.04
+                    ],
+                    [
+                      10,
+                      0.59
+                    ],
+                    [
+                      11,
+                      0.32
+                    ],
+                    [
+                      12,
+                      0.16
+                    ],
+                    [
+                      13,
+                      0.08
+                    ],
+                    [
+                      14,
+                      0.03
+                    ]
+                  ]
+                }
+              ],
+              "vlines": [
+                {
+                  "x": -7.75,
+                  "label": "CVaR"
+                },
+                {
+                  "x": -6.08,
+                  "label": "VaR"
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "La VaR n'est pas la perte maximale",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Elle dit où **commencent** les pires cas, pas où ils finissent. Vue de l'autre côté, elle est la perte que l'on ne dépasse pas dans 95 % des mois : c'est la même phrase, retournée."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Avec les mêmes 2 M€, un analyste qui part des vingt derniers mois réels, dont un krach à −11 %, trouvera un autre chiffre que nos 121 600 €. Les deux VaR sont « justes » : elles dépendent de la méthode, des données et de la distribution supposée. Le programme rappelle que les banques s'en servent pour leurs fonds propres minimaux. On la complète toujours par d'autres mesures."
+            },
+            {
+              "k": "p",
+              "x": "Le programme rapproche la CVaR de la perte en cas de défaut d'un prêt (*loss given default*) : dans les deux cas, on suppose le pire arrivé et on demande combien il coûte."
+            },
+            {
+              "k": "h",
+              "x": "Imaginer le pire"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un choc, ou plusieurs (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le portefeuille contient 800 000 € d'obligations (duration 5), 700 000 € d'actions et 300 000 € de titres canadiens. Le reste est en liquidités."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "***Stress test*** : une seule variable, un choc fort. Taux +2 points : $-5 \\times 2\\,\\% \\times 800\\,000 = -80\\,000$ €.",
+                    "**Scénario** (*scenario analysis*) : plusieurs variables ensemble. Taux +2 points, actions −25 %, dollar canadien −10 % : $-80\\,000 - 175\\,000 - 30\\,000 = -285\\,000$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Quand les données manquent"
+            },
+            {
+              "k": "p",
+              "x": "Vélorail a trois sources, de la plus objective à la plus fragile :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Des cas semblables ailleurs.** Combien de fabricants ont subi une cyberattaque l'an dernier, et combien ont-ils perdu en moyenne ? Un grand groupe d'entreprises donne une fréquence et un coût, là où une seule n'a presque aucun cas. C'est la voie du risque opérationnel.",
+                "**Des prix.** Assurer la créance de son plus gros client, qui n'a jamais fait défaut, coûte 1,2 % par an. Ce prix contient l'avis du marché, plus la marge de l'assureur. Les dérivés donnent la même information.",
+                "**Un jugement.** Personne n'a de statistiques sur le vote d'une future taxe carbone. On écrit une estimation et ses raisons, car un risque laissé en blanc sera compté pour zéro."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "agir",
+          "title": "Agir",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Vélorail regarde ses risques un par un :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**On lui propose des motos.** Le métier est différent, les procès fréquents, le gain mince. La direction **évite** ce risque (*avoid*) : elle refuse.",
+                "**Une batterie peut prendre feu à l'usine.** Des capteurs coûtent moins cher que la perte **espérée** qu'ils évitent (probabilité × montant) : elle **prévient** (*prevent*).",
+                "**Un nouveau modèle peut échouer.** C'est son métier : elle **accepte** (*accept*), et répartit le risque en lançant plusieurs modèles.",
+                "**L'usine peut brûler malgré tout.** Trop gros pour elle : elle **transfère** (*transfer*) à un assureur.",
+                "**L'acier se paie en dollars américains.** Elle achète des dollars à terme : elle **modifie** la forme de son risque (*shift*)."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Accepter n'est pas oublier"
+            },
+            {
+              "k": "p",
+              "x": "Vélorail vend 20 000 vélos par an. Elle s'attend à 2 % de retours sous garantie, à 150 € pièce : elle met 60 000 € en réserve et n'assure rien. C'est de l'**auto-assurance** (*self-insurance*) : le risque est mesuré et financé. Sans calcul ni réserve, le même mot cacherait une simple absence de décision."
+            },
+            {
+              "k": "h",
+              "x": "Transférer : quelqu'un d'autre paie"
+            },
+            {
+              "k": "p",
+              "x": "Assurer des vélos contre le vol est facile : des milliers de contrats, des vols **peu corrélés**, et des primes qui couvrent la moyenne. Assurer une région contre les inondations l'est moins : tous les clients appellent le même jour. L'assureur cède alors une partie du risque à un autre : c'est la **réassurance**."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "***Surety bond*** : une garantie paie si un **partenaire** ne tient pas son contrat.",
+                "***Fidelity bond*** : elle paie si un **salarié** vole ou fraude."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Déplacer : changer la forme des résultats"
+            },
+            {
+              "k": "p",
+              "x": "Vélorail détient des actions cotées 100 €. Trois contrats changent ce qu'elle aura dans un an :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Cours dans un an (données fictives)",
+                "Sans contrat",
+                "Vente à terme à 102 €",
+                "Achat d'un put à 95 €, prime 4 €",
+                "Vente d'un call à 110 €, prime 3 €"
+              ],
+              "rows": [
+                [
+                  "70 €",
+                  "70 €",
+                  "102 €",
+                  "91 €",
+                  "73 €"
+                ],
+                [
+                  "100 €",
+                  "100 €",
+                  "102 €",
+                  "96 €",
+                  "103 €"
+                ],
+                [
+                  "130 €",
+                  "130 €",
+                  "102 €",
+                  "126 €",
+                  "113 €"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La vente à terme supprime toute surprise, bonne ou mauvaise. Le put pose un **plancher** et laisse la hausse, moins la prime. Le call vendu rapporte 3 € de prime, mais plafonne le gain et n'arrête pas la baisse. (Les intérêts sur les primes sont ignorés.) Aucun n'est « moins de risque » tout court : chacun redessine la **distribution** des résultats. C'est le sens de *risk shifting*. Un future ou un swap peut jouer le même rôle que ce forward, y compris pour une devise."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Deux mots à ne pas mélanger",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un sinistre remboursé par un **assureur** : *risk transfer*. Un résultat remodelé par un **dérivé** : *risk shifting*."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Comment choisir ? On compare le coût et le bénéfice de chaque solution, et on en combine souvent plusieurs : des capteurs **et** une assurance. Puis on mesure ce qui **reste**. Aucune méthode ne garantit le résultat, mais ce qui reste doit correspondre à la tolérance fixée au départ."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
