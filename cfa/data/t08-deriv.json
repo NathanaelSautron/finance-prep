@@ -54,7 +54,8 @@
         }
       ],
       "answer": "F0(T) = 102,90 €",
-      "trap": "Les avantages/revenus (dividendes, convenience yield) RÉDUISENT le prix forward, tandis que les coûts de stockage (storage costs) l'AUGMENTENT."
+      "trap": "Les avantages/revenus (dividendes, convenience yield) RÉDUISENT le prix forward, tandis que les coûts de stockage (storage costs) l'AUGMENTENT.",
+      "group": "r73"
     },
     {
       "id": "cfa-t08-calc2",
@@ -88,7 +89,8 @@
         }
       ],
       "answer": "p0 = 2,12 €",
-      "trap": "La Put-Call Parity ne s'applique strictement qu'aux options EUROPÉENNES de même sous-jacent, même strike et même échéance."
+      "trap": "La Put-Call Parity ne s'applique strictement qu'aux options EUROPÉENNES de même sous-jacent, même strike et même échéance.",
+      "group": "r78"
     },
     {
       "id": "cfa-t08-calc3",
@@ -123,7 +125,8 @@
         }
       ],
       "answer": "c0 = 8,16 €",
-      "trap": "Les probabilités réelles subjectives de hausse/baisse n'entrent JAMAIS dans le prix d'une option par arbitrage : seule la probabilité risque-neutre π intervient."
+      "trap": "Les probabilités réelles subjectives de hausse/baisse n'entrent JAMAIS dans le prix d'une option par arbitrage : seule la probabilité risque-neutre π intervient.",
+      "group": "r79"
     }
   ],
   "flashcards": [
@@ -140,7 +143,8 @@
           "depth": 0
         }
       ],
-      "hasNum": true
+      "hasNum": true,
+      "group": "r74"
     },
     {
       "id": "cfa-t08-fc2",
@@ -159,7 +163,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r71"
     },
     {
       "id": "cfa-t08-fc3",
@@ -174,7 +179,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r78"
     },
     {
       "id": "cfa-t08-fc4",
@@ -193,7 +199,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r77"
     },
     {
       "id": "cfa-t08-fc5",
@@ -208,7 +215,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r77"
     },
     {
       "id": "cfa-t08-fc6",
@@ -223,52 +231,11 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r78"
     }
   ],
   "qcm": [],
-  "formulaChapters": [
-    {
-      "id": "r70",
-      "title": "Instruments dérivés et marchés"
-    },
-    {
-      "id": "r71",
-      "title": "Engagements à terme et options : caractéristiques"
-    },
-    {
-      "id": "r72",
-      "title": "Avantages, risques et usages"
-    },
-    {
-      "id": "r73",
-      "title": "Arbitrage, réplication et coût de portage"
-    },
-    {
-      "id": "r74",
-      "title": "Prix et valeur des forwards"
-    },
-    {
-      "id": "r75",
-      "title": "Prix et valeur des futures"
-    },
-    {
-      "id": "r76",
-      "title": "Swaps de taux et autres swaps"
-    },
-    {
-      "id": "r77",
-      "title": "Prix et valeur des options"
-    },
-    {
-      "id": "r78",
-      "title": "Parité put-call"
-    },
-    {
-      "id": "r79",
-      "title": "Modèle binomial à une période"
-    }
-  ],
   "formulas": [
     {
       "id": "cfa-fm-dvnot",
@@ -1803,24 +1770,3498 @@
   "qcmCount": 908,
   "syntheses": [
     {
-      "title": "Forwards, Futures et Swaps : engagements fermes et absence d'arbitrage",
-      "summary": "Un engagement ferme oblige les deux parties à échanger à terme ; son prix à l'initiation est fixé pour que la valeur initiale du contrat soit nulle.",
-      "points": [
-        "Prix forward sans arbitrage : F₀(T) = (S₀ − PV(Revenus) + PV(Coûts)) × (1 + r)^T. Plus les coûts de stockage sont élevés, plus F₀ monte ; les dividendes/revenus réduisent F₀.",
-        "Forward vs Futures : les futures sont standardisés, négociés en bourse, compensés (CCP) et marqués au marché quotidiennement (appels de marge), ce qui réduit drastiquement le risque de contrepartie.",
-        "Swap de taux fixe/variable : équivalent économique à une série de forwards (ou à une obligation fixe contre une obligation à taux variable). Sa valeur est nulle à l'initiation puis évolue avec la courbe des taux."
+      "id": "r70",
+      "title": "Les dérivés et leurs marchés",
+      "titleEn": "Derivative Instrument and Derivative Market Features",
+      "summary": "Ce qu'est un contrat dérivé, à quoi il sert selon le sous-jacent, et ce qui change entre une bourse et le gré à gré.",
+      "minutes": 10,
+      "qcmSub": "70. Derivative Instrument and Derivative Market Features",
+      "key": [
+        "Un dérivé tire sa valeur d'un **sous-jacent** : actif, taux, indice, ou même météo.",
+        "Un engagement à terme ne coûte rien au départ. Ce que l'un gagne, l'autre le perd.",
+        "**Couvrir** réduit un risque que tu as déjà. **Spéculer** en crée un.",
+        "Bourse : contrats standards, liquides, garantis par une chambre de compensation. Gré à gré : contrats sur mesure, moins transparents.",
+        "La compensation centrale réduit le risque de contrepartie, mais elle le **concentre** en un seul lieu."
       ],
-      "example": "EXEMPLE — Action à 100 €, taux sans risque 4 %, dividende PV = 2 € sur 1 an : F₀ = (100 − 2) × 1,04 = 101,92 €. Si le marché cote 104 €, vendre le forward et acheter l'action à crédit génère un arbitrage sans risque."
+      "sections": [
+        {
+          "id": "un-contrat-sur-autre-chose",
+          "title": "Un contrat sur autre chose",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un **dérivé** (*derivative*) est un contrat dont la valeur dépend d'autre chose : le **sous-jacent** (*underlying*). Ce peut être une action, un baril, un taux d'intérêt, un indice ou une température. Pour un taux ou un indice, on n'achète rien de concret : le contrat suit un chiffre."
+            },
+            {
+              "k": "p",
+              "x": "Prends le cas le plus simple, le contrat à terme (*forward*). Il fixe aujourd'hui les conditions d'un échange futur :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "ce qu'on échange, et en quelle quantité (la **taille du contrat**, *contract size*) ;",
+                "à quel prix : le **prix à terme** (*forward price*) ;",
+                "à quelle date : la **date de règlement** (*settlement date* ou *maturity date*)."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le jour de la signature, personne ne paie. Le prix à terme est choisi pour que le contrat ne vaille rien, ni pour l'un ni pour l'autre."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Du café dans cinq mois (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Moka Brume, un torréfacteur, s'engage à acheter 20 tonnes de café à 4 200 € la tonne, dans cinq mois. Cinq mois plus tard, le café vaut 4 650 € la tonne au comptant (*spot price*)."
+                },
+                {
+                  "k": "p",
+                  "x": "Il paie 450 € de moins que le marché. Son gain est de $20 \\times (4\\,650 - 4\\,200) = 9\\,000$ €, et le vendeur perd 9 000 €."
+                },
+                {
+                  "k": "p",
+                  "x": "À toi : et si le café finit à 3 900 € ? Moka Brume perd 6 000 €, et le vendeur les gagne."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour une quantité $Q$, le gain de l'acheteur est donc $Q \\times (S_T - F_0)$ ; négatif, c'est une perte. Il n'est nul que si le cours final est égal au prix convenu."
+            },
+            {
+              "k": "p",
+              "x": "L'acheteur a une exposition **longue** (*long*) : comme un propriétaire, il profite d'une hausse. Le vendeur a une exposition **courte** (*short*). Le total est toujours nul : c'est un **jeu à somme nulle** (*zero-sum game*)."
+            }
+          ]
+        },
+        {
+          "id": "livrer-ou-payer-la-difference",
+          "title": "Livrer ou payer la différence",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Il y a deux façons de terminer le contrat :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "la **livraison physique** (*deliverable*) : le bien contre l'argent ;",
+                "le **règlement en espèces** (*cash-settled*) : le perdant verse la différence, et chacun va ensuite sur le marché s'il en a besoin."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Même résultat pour Moka Brume",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le café finit à 4 650 €."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Livraison** : il paie 84 000 € et reçoit 20 tonnes.",
+                    "**Espèces** : il reçoit 9 000 €, puis achète 20 tonnes au marché pour 93 000 €. Coût net : $93\\,000 - 9\\,000 = 84\\,000$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Sans frais de transaction, les deux se valent. Pour un indice ou un taux, livrer serait difficile ou impossible : le règlement en espèces est la règle."
+            }
+          ]
+        },
+        {
+          "id": "couvrir-ou-parier",
+          "title": "Couvrir ou parier",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Moka Brume devait de toute façon acheter du café. Son contrat supprime une incertitude qu'il avait déjà : c'est une **couverture** (*hedge*). Elle est complète si le contrat reproduit exactement son risque : même produit, même quantité, même date. Sinon, elle est partielle."
+            },
+            {
+              "k": "p",
+              "x": "Un fonds sans besoin de café qui signe le même contrat prend un risque nouveau : c'est de la **spéculation**. Le contrat est identique ; c'est la situation de départ qui change."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Dans quel sens se couvrir ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Demande-toi quelle opération t'attend au comptant. Tu devras acheter : achète à terme. Tu devras vendre : vends à terme. Le contrat avance l'opération, sans en changer le sens."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Ce que le comptant n'offre pas"
+            },
+            {
+              "k": "p",
+              "x": "Moka Brume pourrait acheter son café aujourd'hui et l'entreposer. Il lui faudrait payer les 20 tonnes tout de suite, puis trouver un entrepôt et une assurance. Avec le contrat, il garde cet argent pour son activité. Un spéculateur, lui, peut contrôler les mêmes 20 tonnes avec un petit dépôt : c'est l'**effet de levier** (*leverage*)."
+            },
+            {
+              "k": "p",
+              "x": "Les frais de négociation sont en général plus faibles, et un ordre important pèse moins sur le prix du bien."
+            }
+          ]
+        },
+        {
+          "id": "partir-du-besoin",
+          "title": "Partir du besoin",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Presque tout peut servir de sous-jacent. Le plus simple est de partir de ce qui t'inquiète."
+            },
+            {
+              "k": "h",
+              "x": "« Je vendrai plus tard, et le prix peut baisser »"
+            },
+            {
+              "k": "p",
+              "x": "Vends à terme. C'est le cas d'une mine de cuivre, d'un éditeur de jeux français qui sera payé en yens, ou d'un fonds qui craint une chute des actions et vend un **indice** en gardant ses titres."
+            },
+            {
+              "k": "h",
+              "x": "« J'achèterai plus tard, et le prix peut monter »"
+            },
+            {
+              "k": "p",
+              "x": "Achète à terme. Une compagnie aérienne le fait pour son kérosène, souvent en plusieurs échéances. Un importateur de thé le fait pour sa devise. Un gérant qui attend des versements le fait sur un indice d'actions ou d'**obligations** : il est investi d'un seul coup, à bas coût."
+            },
+            {
+              "k": "h",
+              "x": "« J'emprunterai plus tard, et les taux peuvent monter »"
+            },
+            {
+              "k": "p",
+              "x": "Une ville verrouille aujourd'hui le **taux** de son emprunt de l'an prochain."
+            },
+            {
+              "k": "h",
+              "x": "« Un événement me coûterait cher »"
+            },
+            {
+              "k": "p",
+              "x": "Un porteur d'obligations se protège contre un **défaut** avec un *credit default swap* (CDS) : il paie une prime régulière et sera indemnisé. Une station de ski se protège d'un hiver doux avec un dérivé **météo**. Un assureur qui verse des rentes se protège contre une **longévité** plus grande que prévu. Il existe aussi des dérivés sur **cryptoactifs**."
+            },
+            {
+              "k": "p",
+              "x": "Pour les matières premières, l'examen distingue ce qu'on extrait du sol (*hard commodities* : métaux, énergie) et ce qu'on cultive ou élève (*soft commodities* : café, blé, bétail)."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Taux et obligations vont en sens contraire",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Si les taux montent, le prix des obligations baisse. Qui a verrouillé un **taux** à payer (acheteur d'un accord de taux futur, ou FRA) gagne alors ; qui a acheté une **obligation** à terme perd. Attention : le *future* de taux est coté 100 − taux, et son acheteur perd lui aussi."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Deux autres familles"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Une **option** donne un droit, sans obligation : acheter pour un *call*, vendre pour un *put*.",
+                "Un **swap** est une série d'échanges. Dans le cas courant, l'un paie un taux fixe, l'autre un taux variable, indexé sur un **taux de référence du marché** (*market reference rate*, MRR). Payer le fixe revient à emprunter à taux fixe pour placer à taux variable."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Elles sont détaillées au chapitre suivant."
+            }
+          ]
+        },
+        {
+          "id": "les-marches-organises",
+          "title": "Les marchés organisés",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un dérivé **coté** (*exchange-traded derivative*, ETD) se négocie sur une bourse : c'est le cas des *futures* et de certaines options. L'Inde, le Brésil et les États-Unis, avec le CME Group, comptent parmi les plus grandes places en nombre de contrats."
+            },
+            {
+              "k": "p",
+              "x": "La bourse impose toutes les clauses, **sauf le prix** : taille, date, qualité, mode de règlement. Tout le monde négocie donc la même chose. Trois effets suivent :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "acheteurs et vendeurs se trouvent vite : le marché est **liquide**, et les frais sont plus bas ;",
+                "tu sors avant l'échéance en prenant la position inverse ;",
+                "les prix et les volumes sont publiés, sous l'œil d'un régulateur."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les **teneurs de marché** (*market makers*) affichent un prix d'achat et un prix de vente. Ils vivent surtout de l'écart entre les deux, pas de paris sur la direction."
+            },
+            {
+              "k": "h",
+              "x": "La chambre de compensation"
+            },
+            {
+              "k": "p",
+              "x": "Dès qu'un échange est conclu, la **chambre de compensation** (*clearinghouse*) prend la place de chacun : elle devient l'acheteur du vendeur et le vendeur de l'acheteur. Cette substitution s'appelle la **novation**. Tu n'as plus à connaître l'autre partie, car la chambre garantit le paiement."
+            },
+            {
+              "k": "p",
+              "x": "Pour tenir sa promesse, elle demande des garanties. Sur un future, les **deux** côtés font un dépôt, et celui dont la position perd verse de l'argent en plus. Sur une option, c'est le vendeur : l'acheteur a déjà payé sa prime."
+            },
+            {
+              "k": "p",
+              "x": "Suppose que Moka Brume achète plutôt un *future*. Son ordre est exécuté, puis la chambre l'enregistre à son nom et organise les versements pendant cinq mois : toute cette étape est la **compensation** (*clearing*). Le dernier jour, le café ou l'argent change de mains : c'est le **règlement** (*settlement*)."
+            }
+          ]
+        },
+        {
+          "id": "le-gre-a-gre",
+          "title": "Le gré à gré",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Sur le marché de **gré à gré** (*over-the-counter*, OTC), il n'y a pas de lieu central. Des banques, les *dealers*, négocient avec leurs clients et entre elles. On y trouve les *forwards*, la plupart des swaps et certaines options."
+            },
+            {
+              "k": "p",
+              "x": "Son atout est le **sur-mesure**. Moka Brume veut 23,5 tonnes d'un café précis, livrées le 11 mars à son entrepôt ? Aucune bourse ne le propose, une banque peut le faire. Autre motif : rester discret sur sa stratégie."
+            },
+            {
+              "k": "p",
+              "x": "En échange, il accepte :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "un **risque de contrepartie** (*counterparty risk*) : la banque peut faillir, et la banque court le même risque sur lui ;",
+                "moins de transparence et une régulation plus légère ;",
+                "des frais plus élevés et une sortie plus difficile ;",
+                "une gestion des paiements plus lourde."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les parties peuvent prévoir des garanties dans leur contrat. Le risque baisse alors, sans disparaître."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "« De gré à gré » ne veut pas dire « sans garantie »",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une garantie en gré à gré vient d'une clause négociée ou d'une règle propre à certains contrats. Sur une bourse, elle est automatique et suit des règles communes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quand-le-gre-a-gre-passe-par-une-chambre",
+          "title": "Quand le gré à gré passe par une chambre",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Pendant la crise de 2008, personne ne savait vraiment qui devait quoi à qui. Les régulateurs ont alors imposé la **compensation centrale obligatoire** (*central clearing mandate*) à de nombreux swaps."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le swap est conclu avec un *dealer* et enregistré sur une plateforme : aux États-Unis, une *swap execution facility* (SEF).",
+                "Une **contrepartie centrale** (*central counterparty*, CCP) remplace le contrat par deux autres, un avec chaque partie."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Avant : la banque A dépend de B, B dépend de C. Après : chacune ne dépend que de la CCP."
+            },
+            {
+              "k": "p",
+              "x": "Le contrat reste pourtant de gré à gré : il se négocie avec un *dealer* et ses clauses restent en partie libres. Il gagne surtout en sécurité et en visibilité."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le risque ne s'évapore pas",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Il était éparpillé entre des centaines de banques ; il se retrouve dans quelques chambres. La défaillance de l'une d'elles toucherait tout le marché."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
-      "title": "Options, parité Put-Call et modèle binomial à 1 période",
-      "summary": "L'acheteur d'une option détient un droit sans obligation (profil asymétrique) ; la parité Put-Call relie exactement call, put, sous-jacent et bon sans risque européens.",
-      "points": [
-        "Valeur d'option = Valeur intrinsèque + Valeur temps. Pour un call : max(0, S − X) ; pour un put : max(0, X − S). Une hausse de volatilité augmente la valeur des calls ET des puts.",
-        "Parité Put-Call européenne : c₀ + X/(1+r)^T = p₀ + S₀. Elle permet de répliquer synthétiquement chacun des 4 instruments (ex. Fiduciary Call = Protective Put).",
-        "Modèle binomial (probabilité risque-neutre) : π = (1 + r − d) / (u − d). Les probabilités réelles de hausse n'entrent pas dans le prix d'absence d'arbitrage !"
+      "id": "r71",
+      "title": "Engagements fermes et options",
+      "titleEn": "Forward Commitment and Contingent Claim Features and Instruments",
+      "summary": "Forwards, futures, swaps, CDS et options : qui doit quoi, quand l'argent circule, et combien chacun gagne à l'échéance.",
+      "minutes": 11,
+      "qcmSub": "71. Forward Commitment and Contingent Claim Features and Instruments",
+      "key": [
+        "**Engagement ferme** : les deux parties doivent s'exécuter (forward, future, swap). **Créance conditionnelle** : le paiement dépend d'un événement (option, CDS).",
+        "Future = forward standard, coté, garanti et **réglé chaque jour**.",
+        "Sous la marge de maintien, tu remontes jusqu'à la marge **initiale**.",
+        "Point mort : $X + c_0$ pour un call, $X - p_0$ pour un put. C'est le même pour l'acheteur et le vendeur.",
+        "Parmi les positions simples sur options, seul le vendeur d'un call **nu** (*naked call*), sans l'action, a une perte sans plafond. Un vendeur à terme sans l'actif court le même risque."
       ],
-      "example": "EXEMPLE — S₀ = 50 €, X = 50 €, PV(X) = 48 €, call = 6 € → Put sans arbitrage p₀ = 6 + 48 − 50 = 4 €."
+      "sections": [
+        {
+          "id": "deux-familles",
+          "title": "Deux familles",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une seule question suffit à classer un dérivé : quelqu'un peut-il finir sans rien devoir ?"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Engagement ferme** (*forward commitment*) : non. Les deux parties ont signé une obligation. Ce sont les forwards, les futures et la plupart des swaps.",
+                "**Créance conditionnelle** (*contingent claim*) : oui. Le paiement n'a lieu que si un événement se produit. Ce sont les options et les dérivés de crédit."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le nom peut tromper",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le *credit default swap* contient le mot « swap », mais son vendeur ne paie que s'il y a un accident de crédit. C'est une créance conditionnelle."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "du-forward-au-future",
+          "title": "Du forward au future",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un **forward** se signe entre deux parties, pour une date et un prix fixés. Il est taillé sur mesure, presque impossible à revendre, peu surveillé et peu visible. Chacun porte le risque que l'autre ne paie pas. En général, l'argent ne circule qu'à la fin."
+            },
+            {
+              "k": "p",
+              "x": "Un **future** repose sur la même promesse. Mais il est standardisé et coté, ses prix sont publiés, une chambre de compensation le garantit, et les gains et les pertes sont payés **chaque jour**."
+            }
+          ]
+        },
+        {
+          "id": "la-marge-jour-apres-jour",
+          "title": "La marge, jour après jour",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Chaque soir, la bourse fixe un **prix de règlement** (*settlement price*), souvent une moyenne des derniers échanges. Elle ajuste ensuite les comptes : c'est le **marquage au marché** (*mark-to-market*)."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Marge initiale** (*initial margin*) : le dépôt exigé avant de commencer. Il est faible, de l'ordre d'une forte variation sur une journée.",
+                "**Marge de maintien** (*maintenance margin*) : le plancher.",
+                "**Appel de marge** (*margin call*) : si le solde passe sous le plancher, tu verses de quoi revenir à la marge **initiale**. Sinon, ta position est fermée."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Trois jours sur le cuivre (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Lina achète un contrat de 5 tonnes à 8 400 €. Marge initiale : 2 500 €. Maintien : 1 900 €."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Soir",
+                    "Prix",
+                    "Gain du jour",
+                    "Solde avant appel",
+                    "Versement",
+                    "Solde"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "8 440",
+                      "+200",
+                      "2 700",
+                      "0",
+                      "2 700"
+                    ],
+                    [
+                      "2",
+                      "8 270",
+                      "−850",
+                      "1 850",
+                      "**650**",
+                      "2 500"
+                    ],
+                    [
+                      "3",
+                      "8 350",
+                      "+400",
+                      "2 900",
+                      "0",
+                      "2 900"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Contrôle : elle a versé $2\\,500 + 650 = 3\\,150$ € et il lui reste 2 900 €. Sa perte est de 250 €, soit $5 \\times (8\\,350 - 8\\,400)$. Les gains quotidiens du vendeur sont exactement opposés ; ses soldes, non : 2 300, 3 150, puis 2 750 €, sans aucun appel."
+                },
+                {
+                  "k": "p",
+                  "x": "Après chaque règlement, sa position repart au dernier prix. Le soir du deuxième jour, tout se passe comme si elle avait acheté à 8 270 €."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Ce n'est pas la marge d'un achat d'actions",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "Après la même chute",
+                    "Future de Lina",
+                    "Actions achetées à crédit"
+                  ],
+                  "rows": [
+                    [
+                      "La marge est…",
+                      "une garantie",
+                      "ton apport, le reste est un **prêt**"
+                    ],
+                    [
+                      "Intérêts à payer",
+                      "aucun",
+                      "oui, sur le prêt"
+                    ],
+                    [
+                      "Après un appel, tu remontes à…",
+                      "la marge **initiale**",
+                      "la marge de **maintien**"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La bourse fixe les niveaux de marge. Elle peut aussi borner la variation d'une séance (*price limits*). Si le prix d'équilibre est au-delà de la borne, les échanges s'arrêtent presque ce jour-là, et tu peux rester bloqué. D'autres marchés préfèrent une courte pause quand la limite est touchée (*circuit breaker*)."
+            }
+          ]
+        },
+        {
+          "id": "les-swaps",
+          "title": "Les swaps",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un **swap** prévoit un échange à plusieurs dates. Le plus courant oppose un taux fixe à un taux variable (MRR). Le **notionnel** (*notional*) sert seulement à calculer : en général, il ne change pas de mains. À chaque date, seul le **net** est versé."
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Paiement} = \\text{Notionnel} \\times \\text{Taux annuel} \\times \\text{Fraction d'année}$$"
+            },
+            {
+              "k": "p",
+              "x": "Le taux variable est en général fixé au **début** de la période et payé à la **fin**. Le premier échange est donc connu dès la signature."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Les Bus du Marais empruntent (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Cette société a emprunté 40 M€ à taux variable. Elle entre dans un swap de trois ans, à paiements semestriels, où elle **paie** 2,9 % fixe (*fixed-rate payer*) et reçoit le MRR (*floating-rate receiver*). On compte un demi-an par période."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "MRR à la signature : 2,5 %. Au mois 6, elle doit 580 000 € et reçoit 500 000 €. Elle verse **80 000 €**.",
+                    "MRR au mois 6 : 3,3 %. Au mois 12, elle doit 580 000 € et reçoit 660 000 €. Elle encaisse **80 000 €**."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Le variable reçu paie les intérêts de son emprunt (hors marge de la banque). Il lui reste 2,9 % fixe : elle a fabriqué une dette à taux fixe."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le taux fixe est choisi pour que le swap ne vaille rien au départ. Si le marché attend ensuite des taux plus hauts, le swap prend de la valeur pour celui qui paie le fixe, et l'autre perd autant."
+            },
+            {
+              "k": "p",
+              "x": "Un swap ressemble à une suite de forwards sur le taux variable, tous au même prix : le taux fixe. Une nuance : un forward sur taux règle souvent au début de la période, le swap à la fin."
+            },
+            {
+              "k": "p",
+              "x": "Sans CCP, chaque partie porte le risque de l'autre. Avec une CCP, il y a des marges et un marquage au marché, comme pour un future."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "La base de jours",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'exemple compte des demi-années pile. Un vrai contrat compte souvent les jours réels sur 360. Certains taux au jour le jour, comme le SOFR composé, ne sont même connus qu'en fin de période. Suis l'énoncé."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-credit-default-swap",
+          "title": "Le credit default swap",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **CDS** ressemble à une assurance contre le défaut d'un émetteur."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "L'**acheteur de protection** (*protection buyer*) verse une prime régulière.",
+                "Le **vendeur de protection** ne paie que si un **événement de crédit** (*credit event*) survient : défaut de paiement, faillite, ou restructuration imposée aux créanciers. Il compense alors la perte de valeur du titre."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une protection sur 15 M€ (données fictives)",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Prime de 1,2 % par an : 180 000 € par an, soit 45 000 € par trimestre.",
+                    "L'émetteur fait défaut et le titre ne vaut plus que 35 %. Le vendeur verse $15 \\times (1 - 0{,}35) = 9{,}75$ M€.",
+                    "La prime donne un ordre de grandeur du risque perçu : $1{,}2/0{,}65 \\approx 1{,}8\\,\\%$ de défaut par an."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ce dernier calcul vient d'une approximation : $\\text{prime} \\approx \\text{probabilité de défaut} \\times \\text{perte en cas de défaut}$ (*loss given default*). La prime est proche de l'écart de rendement de l'obligation. En réalité, les deux rémunèrent aussi le risque et le manque de liquidité."
+            },
+            {
+              "k": "p",
+              "x": "Une banque qui détient ces 15 M€ d'obligations achète la protection : si l'émetteur tombe, sa perte est compensée. En face, un fonds encaisse 180 000 € par an sans rien acheter. Si l'émetteur fait défaut, il subira pourtant la perte, un peu comme s'il détenait les titres. Le contrat désigne un **titre de référence** (*reference obligation*), qui définit ce qui est protégé."
+            }
+          ]
+        },
+        {
+          "id": "les-options",
+          "title": "Les options",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une **option** donne à son acheteur un droit. Il paie pour cela une **prime** (*premium*) dès le départ, contrairement à un forward."
+            },
+            {
+              "k": "table",
+              "head": [
+                "",
+                "Acheteur (*holder*)",
+                "Vendeur (*writer*)"
+              ],
+              "rows": [
+                [
+                  "**Call**",
+                  "peut acheter au prix $X$",
+                  "doit vendre si l'acheteur le demande"
+                ],
+                [
+                  "**Put**",
+                  "peut vendre au prix $X$",
+                  "doit acheter si l'acheteur le demande"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "$X$ est le **prix d'exercice** (*exercise price* ou *strike*). Aux États-Unis, un contrat porte le plus souvent sur 100 actions. Une option **européenne** s'exerce seulement à l'échéance, une option **américaine** à tout moment. Le temps restant s'appelle *time to expiration*."
+            },
+            {
+              "k": "p",
+              "x": "L'acheteur exerce si cela l'arrange. Sinon, il laisse l'option mourir. Sa valeur à l'échéance n'est donc jamais négative :"
+            },
+            {
+              "k": "p",
+              "x": "$$c_T = \\max(0,\\, S_T - X) \\qquad p_T = \\max(0,\\, X - S_T)$$"
+            },
+            {
+              "k": "p",
+              "x": "Ce montant est le **payoff**. Pour le **profit**, retire la prime payée. À ce niveau, on ne compte pas d'intérêts sur la prime. Le profit du vendeur est l'exact opposé : là aussi, c'est un jeu à somme nulle."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un call à 4 €, un put à 3 €, tous deux au prix d'exercice de 70 €",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "Cours final",
+                    "Call : payoff",
+                    "Acheteur du call",
+                    "Put : payoff",
+                    "Acheteur du put"
+                  ],
+                  "rows": [
+                    [
+                      "61 €",
+                      "0",
+                      "−4",
+                      "9",
+                      "+6"
+                    ],
+                    [
+                      "72 €",
+                      "2",
+                      "−2",
+                      "0",
+                      "−3"
+                    ],
+                    [
+                      "80 €",
+                      "10",
+                      "+6",
+                      "0",
+                      "−3"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Pour les vendeurs, change les signes : à 61 €, celui du put perd 6 €. À 72 €, l'acheteur du call exerce, même s'il perd : récupérer 2 € vaut mieux que rien."
+                }
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "profits",
+              "title": "Le profit de l'acheteur, à l'échéance",
+              "caption": "Prix d'exercice de 70 €, call à 4 €, put à 3 €. Chaque ligne coupe zéro à son point mort. Le profit du vendeur est l'image inversée par rapport à zéro.",
+              "x": {
+                "label": "Cours final de l'action (€)",
+                "min": 50,
+                "max": 90,
+                "ticks": [
+                  50,
+                  60,
+                  70,
+                  80,
+                  90
+                ]
+              },
+              "y": {
+                "label": "Profit (€)",
+                "min": -10,
+                "max": 20,
+                "ticks": [
+                  -10,
+                  -5,
+                  0,
+                  5,
+                  10,
+                  15,
+                  20
+                ]
+              },
+              "series": [
+                {
+                  "name": "Acheteur du call",
+                  "kind": "line",
+                  "points": [
+                    [
+                      50.0,
+                      -4.0
+                    ],
+                    [
+                      70.0,
+                      -4.0
+                    ],
+                    [
+                      90.0,
+                      16.0
+                    ]
+                  ]
+                },
+                {
+                  "name": "Acheteur du put",
+                  "kind": "line",
+                  "points": [
+                    [
+                      50.0,
+                      17.0
+                    ],
+                    [
+                      70.0,
+                      -3.0
+                    ],
+                    [
+                      90.0,
+                      -3.0
+                    ]
+                  ],
+                  "dash": true
+                }
+              ],
+              "ghosts": [
+                [
+                  [
+                    50,
+                    0
+                  ],
+                  [
+                    90,
+                    0
+                  ]
+                ]
+              ],
+              "marks": [
+                {
+                  "x": 74,
+                  "y": 0,
+                  "label": "74 €",
+                  "pos": "l"
+                },
+                {
+                  "x": 67,
+                  "y": 0,
+                  "label": "67 €",
+                  "pos": "l"
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Jusqu'où gagner, jusqu'où perdre"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Call.** Point mort (*breakeven*) à $X + c_0$, ici 74 €. L'acheteur risque sa prime et son gain n'a pas de limite. Pour le vendeur, c'est l'inverse : il gagne au plus 4 €, et sa perte n'a pas de limite.",
+                "**Put.** Point mort à $X - p_0$, ici 67 €. Une action ne descend pas sous zéro : l'acheteur gagne au plus $X - p_0 = 67$ €, et le vendeur perd au plus ce montant."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour ne pas te perdre dans les sens : acheter un call ou **vendre un put**, c'est profiter d'une hausse. Vendre un call ou acheter un put, c'est profiter d'une baisse. L'examen écrit *long call*, *short call*, *long put*, *short put* : *long* pour l'acheteur, *short* pour le vendeur."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Exercer ou gagner : deux seuils",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'acheteur du put exerce dès que l'action passe sous 70 €, mais il ne gagne de l'argent que sous 67 €. À 68 €, il exerce et perd 1 €. Pour le pire cas du vendeur, une action à zéro, pense à la prime : il perd $70 - 3 = 67$ €, pas 70 €."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r72",
+      "title": "Avantages, risques et usages des dérivés",
+      "titleEn": "Derivative Benefits, Risks, and Issuer and Investor Uses",
+      "summary": "Pourquoi utiliser un dérivé, ce qui peut mal tourner, et comment une entreprise ou un gérant s'en sert.",
+      "minutes": 9,
+      "qcmSub": "72. Derivative Benefits, Risks, and Issuer and Investor Uses",
+      "key": [
+        "Un dérivé déplace un risque vite, à bas coût et sans vendre les titres.",
+        "Levier $\\approx$ 1 / taux de marge.",
+        "**Risque de base** : la couverture ne suit pas exactement ce que tu couvres.",
+        "**Risque de liquidité** : une bonne couverture peut échouer si tu n'as pas l'argent des appels de marge.",
+        "Comptabilité de couverture : **flux** futurs, **juste valeur** au bilan, ou **investissement net** dans une filiale."
+      ],
+      "sections": [
+        {
+          "id": "ce-que-les-derives-apportent",
+          "title": "Ce que les dérivés apportent",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Déplacer un risque sans toucher au reste"
+            },
+            {
+              "k": "p",
+              "x": "Un gérant peut réduire son exposition aux actions en un après-midi, sans vendre une seule ligne. Une société peut passer d'un taux variable à un taux fixe sans rembourser sa dette, à moindre coût. Le risque passe à quelqu'un qui l'accepte."
+            },
+            {
+              "k": "h",
+              "x": "Obtenir un profil sur mesure"
+            },
+            {
+              "k": "p",
+              "x": "Une action seule te donne tout : la hausse et la baisse. Les options découpent ce profil. Un call en garde seulement la hausse. Un put ajouté à l'action en retire la chute. Le prix de cette découpe est la prime."
+            },
+            {
+              "k": "h",
+              "x": "Agir avec moins de moyens"
+            },
+            {
+              "k": "p",
+              "x": "Les **avantages opérationnels** (*operational advantages*) sont concrets. Prends un gérant qui croit à une baisse du blé. Sans dérivé, il devrait emprunter du blé pour le vendre à découvert (*short selling*). Avec un future, il vend, tout simplement. Et celui qui croit à une hausse n'a ni silo, ni camion, ni assurance à payer. Chacun bloque une petite marge au lieu du prix entier, et trouve facilement une contrepartie."
+            },
+            {
+              "k": "h",
+              "x": "Ce que tout le monde y gagne"
+            },
+            {
+              "k": "p",
+              "x": "Comme corriger un écart de prix coûte peu, les écarts durent moins : les marchés sont plus **efficients**. Et les prix parlent : c'est la **découverte des prix** (*price discovery*)."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Lire dans les prix (données simulées)",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Un call de six mois cote 6,30 €. Le cours, le prix d'exercice, la durée et le taux sont connus. Seule une volatilité de 25 % explique ce prix : c'est la **volatilité implicite** (*implied volatility*). Si le même call cotait 7,78 €, elle serait de 35 %.",
+                    "Trois futures de taux successifs cotent 96,85, 97,10 et 97,35, soit 3,15 %, 2,90 % et 2,65 %. Le marché semble attendre deux baisses de 0,25 point."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un prix à terme n'est pas une prévision pure",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Il vient d'abord du prix au comptant et du coût de portage (chapitre suivant). Il donne un indice sur les attentes, mais il est décalé par ce portage et par les primes de risque."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-levier",
+          "title": "Le levier",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Avec une marge de 8 %, tu contrôles 100 € de sous-jacent avec 8 €. Le levier est de $1/0{,}08 = 12{,}5$."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une petite baisse, une grosse perte (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Notionnel de 250 000 €, marge de 20 000 €. L'indice perd 3 %, soit 7 500 €. Par rapport à la marge : $7\\,500/20\\,000 = 37{,}5\\,\\%$, c'est-à-dire $12{,}5 \\times 3\\,\\%$."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Selon le contrat et la période, la marge d'un future ne représente souvent que quelques pour cent du notionnel. Elle monte en général quand le marché s'agite."
+            }
+          ]
+        },
+        {
+          "id": "ce-qui-peut-mal-tourner",
+          "title": "Ce qui peut mal tourner",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Le risque de base (*basis risk*)"
+            },
+            {
+              "k": "p",
+              "x": "Tu couvres avec un contrat qui ne colle pas parfaitement : autre produit, autre qualité, autre lieu, ou autre **date**. L'écart entre le prix au comptant et le prix du future s'appelle la **base**. Si elle bouge, il reste un risque. Un portefeuille d'actions choisies une à une, couvert par un indice large, a le même problème."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Du tournesol couvert avec du colza (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une coopérative vendra du tournesol dans trois mois. Aucun contrat ne lui convient, alors elle vend des futures sur le colza à 640 € la tonne."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Trois mois plus tard, le tournesol vaut 585 € et le future 610 €.",
+                    "Elle gagne $640 - 610 = 30$ € sur le future. Prix obtenu : $585 + 30 = 615$ €.",
+                    "Au départ, le tournesol valait 620 € : la base était de −20 €. Elle est maintenant de −25 €. Ces 5 € sont l'effet de la base."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Sans couverture, elle aurait touché 585 €. La couverture est imparfaite, mais utile."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Le risque de liquidité (*liquidity risk*)"
+            },
+            {
+              "k": "p",
+              "x": "La couverture et la position couverte ne paient pas en même temps."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Riche sur le papier, à court d'argent",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un producteur de lithium vendra 1 000 tonnes dans six mois et a vendu autant de futures. Le prix monte de 900 € la tonne. Son stock futur vaut 900 000 € de plus, mais il ne touchera rien avant six mois. La chambre, elle, réclame 900 000 € **maintenant**. S'il ne peut pas payer, sa position est fermée et la couverture disparaît au pire moment."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Le risque de contrepartie"
+            },
+            {
+              "k": "p",
+              "x": "Pose une question : qui peut encore te devoir de l'argent demain ?"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Tu as vendu une option** : personne. Ta prime est déjà encaissée.",
+                "**Tu as acheté une option de gré à gré** : le vendeur, jusqu'à l'échéance.",
+                "**Tu as signé un forward** : l'autre partie, si tu es gagnant. Et toi, si tu perds. Tout le gain accumulé est en jeu, sauf si le contrat prévoit des versements réguliers ou une CCP.",
+                "**Tu as un contrat coté** : la chambre, qui a pris des garanties. Sur un future, on ne te doit jamais beaucoup plus qu'une journée."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "La complexité"
+            },
+            {
+              "k": "p",
+              "x": "Un **produit structuré** (*structured product*) mélange un titre classique et des dérivés. Son acheteur voit mal ce qu'il risque et ce qu'il paie."
+            },
+            {
+              "k": "h",
+              "x": "Le risque systémique (*systemic risk*)"
+            },
+            {
+              "k": "p",
+              "x": "Trop de paris à crédit chez de grands acteurs peuvent ébranler tout le système. Les régulateurs ont répondu par la compensation centrale des swaps. Elle allège le risque entre banques et le concentre dans les chambres."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un dérivé est-il risqué ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Regarde la position **entière**. Vendre un future est un pari pour celui qui n'a rien, et une protection pour celui qui détient l'actif."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cote-entreprise-issuer",
+          "title": "Côté entreprise (*issuer*)",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Dans le programme, l'« émetteur » (*issuer*) est l'entreprise qui utilise des dérivés pour gérer son bilan et son résultat. Elle veut des résultats et un bilan qui bougent moins. Mais un dérivé est inscrit à sa juste valeur, dont les variations passent normalement au résultat. Si l'élément couvert est compté autrement, le résultat saute alors que le risque est couvert."
+            },
+            {
+              "k": "p",
+              "x": "La **comptabilité de couverture** (*hedge accounting*) corrige cela : elle fait apparaître les gains et les pertes du dérivé au résultat **en même temps** que ceux de l'élément couvert. Il en existe trois types, selon ce que l'on protège."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Des flux à venir** (*cash flow hedge*). Une compagnie aérienne achète à terme son kérosène de l'hiver. Une vente future en dollars ou une dette à taux variable entrent aussi ici. La part efficace du gain ou de la perte attend dans les **autres éléments du résultat global** (OCI), puis passe au résultat en même temps que le flux.",
+                "**Une valeur au bilan** (*fair value hedge*). Une banque a prêté à taux fixe et craint une hausse des taux. Une dette fixe ou un stock peuvent aussi être couverts. Le dérivé et l'élément couvert passent **tous deux** au résultat et se compensent.",
+                "**Une filiale étrangère** (*net investment hedge*). Un groupe suisse a une filiale au Brésil et emprunte en réals, ou vend des réals à terme. L'effet du change va en OCI, face à celui de la filiale."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un même swap, deux étiquettes",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une société à dette variable paie le fixe : elle fige des **flux**, c'est un *cash flow hedge*. La banque du prêt à taux fixe paie aussi le fixe : elle protège une **valeur**, c'est un *fair value hedge*. Regarde ce qui est couvert, pas l'instrument."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Autre *fair value hedge* : un émetteur à dette fixe reçoit le fixe et paie le variable. La duration de l'ensemble raccourcit et sa valeur bouge moins avec les taux. Ses paiements, eux, deviennent variables."
+            },
+            {
+              "k": "p",
+              "x": "Par défaut, une dette est souvent comptée au coût amorti, et un stock au plus bas de son coût et de sa valeur nette de réalisation. La couverture de juste valeur s'applique quand l'entreprise la désigne et respecte les conditions de la norme."
+            }
+          ]
+        },
+        {
+          "id": "cote-gerant-investor",
+          "title": "Côté gérant (*investor*)",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le gérant veut régler son exposition, souvent pour peu de temps et avec peu d'argent."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Objectif",
+                "Moyen"
+              ],
+              "rows": [
+                [
+                  "Profiter vite d'un marché",
+                  "Acheter des futures sur indice, en gardant sa trésorerie"
+                ],
+                [
+                  "Monter ou baisser le bêta",
+                  "Acheter ou vendre des futures sur indice"
+                ],
+                [
+                  "Allonger la duration",
+                  "Swap où il **reçoit** le fixe et paie le variable"
+                ],
+                [
+                  "Raccourcir la duration",
+                  "Swap où il **paie** le fixe, ou vente de futures sur obligations"
+                ],
+                [
+                  "Limiter une chute, garder la hausse",
+                  "Acheter des puts sur indice, et payer la prime"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Recevoir le fixe, c'est comme détenir une obligation à taux fixe financée à taux variable. Voilà pourquoi la duration augmente."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r73",
+      "title": "Arbitrage, réplication et coût de portage",
+      "titleEn": "Arbitrage, Replication, and the Cost of Carry in Pricing Derivatives",
+      "summary": "Trouver un prix à terme sans rien prévoir : il suffit de compter ce que coûte et rapporte la détention de l'actif.",
+      "minutes": 9,
+      "qcmSub": "73. Arbitrage, Replication, and the Cost of Carry in Pricing Derivatives",
+      "key": [
+        "Deux positions aux mêmes paiements futurs ont le même prix aujourd'hui.",
+        "$F_0(T) = [S_0 + PV(\\text{coûts}) - PV(\\text{avantages})](1 + r)^T$.",
+        "Prix à terme trop haut : **achète** l'actif, **vends** à terme. Trop bas : l'inverse.",
+        "On actualise au taux sans risque, car la position couverte est **certaine**.",
+        "Change : la devise au taux le plus élevé vaut moins cher à terme."
+      ],
+      "sections": [
+        {
+          "id": "un-prix-sans-prevision",
+          "title": "Un prix sans prévision",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une action se valorise en actualisant des flux attendus, à un taux qui tient compte du risque. Un dérivé suit une autre logique : on compare son prix à celui d'une position équivalente."
+            },
+            {
+              "k": "p",
+              "x": "La **loi du prix unique** (*law of one price*) dit que deux positions aux mêmes paiements dans **tous** les scénarios coûtent la même chose. Sinon, un **arbitrage** est possible : acheter la moins chère, vendre la plus chère, au même moment. Le gain est certain, sans mise de fonds."
+            },
+            {
+              "k": "p",
+              "x": "Ces occasions sont rares et vite fermées, car ceux qui en profitent font bouger les prix. Un petit écart peut durer s'il est plus faible que les frais de transaction."
+            }
+          ]
+        },
+        {
+          "id": "le-prix-a-terme-de-base",
+          "title": "Le prix à terme de base",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Tu veux avoir une action dans neuf mois. Deux chemins y mènent :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "t'engager aujourd'hui à l'acheter à terme ;",
+                "emprunter, l'acheter tout de suite, puis rembourser dans neuf mois."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "À l'arrivée, tu as l'action dans les deux cas. Tu dois donc payer la même somme. Sans dividende ni frais de garde :"
+            },
+            {
+              "k": "p",
+              "x": "$$F_0(T) = S_0 (1 + r)^T$$"
+            },
+            {
+              "k": "p",
+              "x": "$r$ est le taux sans risque annuel composé et $T$ la durée en années."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une action à 64 € (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Taux de 4 %, échéance dans neuf mois : $F_0 = 64 \\times 1{,}04^{0{,}75} = 65{,}91$ €."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Et si tout le monde pense que l'action va monter ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le prix à terme ne change pas pour autant. Cet espoir est déjà dans les 64 € du comptant. Un prix à terme au-dessus du comptant n'annonce pas une hausse : il reflète le coût de l'argent."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gagner-sur-une-erreur-de-prix",
+          "title": "Gagner sur une erreur de prix",
+          "blocks": [
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le marché cote 67 € au lieu de 65,91 €",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le terme est trop cher : tu le vends et tu te procures l'action (*cash-and-carry*)."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Aujourd'hui** : emprunte 64 €, achète l'action, vends-la à terme à 67 €. Mise : zéro.",
+                    "**Dans neuf mois** : livre l'action, reçois 67 €, rembourse 65,91 €. Il reste **1,09 €**, quel que soit le cours."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le marché cote 65 €",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le terme est trop bas : fais l'inverse (*reverse cash-and-carry*)."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Aujourd'hui** : vends l'action à découvert, place les 64 €, achète à terme à 65 €.",
+                    "**Dans neuf mois** : ton placement vaut 65,91 €. Paie 65 €, rends l'action. Il reste **0,91 €**."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ces ordres poussent le terme et le comptant l'un vers l'autre, jusqu'à ce que le gain disparaisse."
+            },
+            {
+              "k": "p",
+              "x": "Le raisonnement suppose des conditions idéales : même taux pour prêter et emprunter, vente à découvert possible et gratuite, aucun frais, aucun défaut. En pratique, elles ne sont pas toutes remplies : on obtient une petite zone de prix sans arbitrage, plutôt qu'un prix unique."
+            }
+          ]
+        },
+        {
+          "id": "la-replication",
+          "title": "La réplication",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "**Répliquer** (*replication*), c'est fabriquer un dérivé avec d'autres instruments."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Achat à terme** = emprunter + acheter l'actif. Résultat final : $S_T - S_0(1 + r)^T$.",
+                "**Vente à terme** = vendre à découvert + placer l'argent. Résultat final : $S_0(1 + r)^T - S_T$."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "On peut retourner l'idée. Achète l'actif et vends-le à terme : tu connais déjà la somme finale. Tu as donc un placement **sans risque**, qui doit rapporter le taux sans risque."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Pourquoi le taux sans risque ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'action à 64 € peut finir à 40 ou à 90 €. Mais si tu l'as achetée et vendue à terme à 65,91 €, tu recevras 65,91 € dans les deux cas. Tes 64 € auront rapporté 4 % par an, comme un placement sûr. Le risque de l'action a disparu de la position, donc aussi du taux. Les investisseurs peuvent rester prudents : on ne leur demande pas d'être indifférents au risque (*risk neutral*)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-cout-de-portage",
+          "title": "Le coût de portage",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Détenir l'actif a des conséquences que l'acheteur à terme ne subit pas. Leur total est le **coût de portage** (*cost of carry*)."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Élément",
+                "Exemples",
+                "Effet sur le prix à terme"
+              ],
+              "rows": [
+                [
+                  "Financement",
+                  "L'argent immobilisé, au taux sans risque : un coût d'opportunité, toujours présent",
+                  "Monte"
+                ],
+                [
+                  "Coûts de détention",
+                  "Stockage, assurance, perte de qualité",
+                  "Monte"
+                ],
+                [
+                  "Avantages en argent",
+                  "Dividendes, coupons",
+                  "Baisse"
+                ],
+                [
+                  "Avantage pratique",
+                  "*Convenience yield*",
+                  "Baisse"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "$$F_0(T) = \\left[S_0 + PV_0(\\text{coûts}) - PV_0(\\text{avantages})\\right](1 + r)^T$$"
+            },
+            {
+              "k": "p",
+              "x": "Les coûts comptent surtout pour les matières premières. Pour un titre financier, ils sont négligeables."
+            },
+            {
+              "k": "p",
+              "x": "Le **rendement de commodité** (*convenience yield*) n'est pas de l'argent reçu. C'est l'intérêt d'avoir le bien sous la main : une usine qui a son stock continue de tourner pendant une pénurie. Il est fort quand le bien est rare."
+            },
+            {
+              "k": "p",
+              "x": "Il se reconnaît à un signe : le bien est **difficile à vendre à découvert**, car ceux qui en ont refusent de le prêter. Sans cela, un arbitrage ramènerait le prix à terme à sa valeur sans cet avantage."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une action qui verse un dividende",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Même action à 64 €. Elle verse 1,50 € dans trois mois."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "$PV_0(\\text{dividende}) = 1{,}50/1{,}04^{0{,}25} = 1{,}485$ €.",
+                    "$F_0 = (64 - 1{,}485) \\times 1{,}04^{0{,}75} = 64{,}38$ €."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Autre écriture : $65{,}91 - 1{,}50 \\times 1{,}04^{0{,}5} = 64{,}38$ €. Le dividende tombe six mois avant la fin : il est donc capitalisé sur six mois, et non soustrait tel quel."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Du cacao qui vaut moins cher à terme",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Comptant de 6 000 € la tonne, taux de 3 %, échéance dans six mois. Valeur actuelle du stockage : 90 €. Valeur actuelle de l'avantage pratique : 210 €. $F_0 = (6\\,000 + 90 - 210) \\times 1{,}03^{0{,}5} = 5\\,967{,}55$ €."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Comparer le terme et le comptant"
+            },
+            {
+              "k": "p",
+              "x": "Le terme dépasse le comptant quand financement et coûts l'emportent sur les avantages. Il passe en dessous dans le cas contraire. Les deux sont égaux si les avantages compensent exactement **le financement et les coûts**, pas seulement les coûts."
+            }
+          ]
+        },
+        {
+          "id": "en-taux-continus",
+          "title": "En taux continus",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Avec un indice, les dividendes tombent presque chaque jour. On utilise alors des taux **continus**, avec $c$ pour les coûts et $b$ pour les avantages, en pourcentage annuel :"
+            },
+            {
+              "k": "p",
+              "x": "$$F_0(T) = S_0 \\, e^{(r + c - b)T}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un indice à 4 200 points",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Taux continu de 3,5 %, dividendes continus de 2,1 %, échéance dans trois mois : $F_0 = 4\\,200 \\times e^{(0{,}035 - 0{,}021) \\times 0{,}25} = 4\\,214{,}73$."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Un taux continu $r$ correspond à un taux annuel effectif de $e^r - 1$. Dans l'autre sens, un taux annuel de 4 % vaut $\\ln(1{,}04) = 3{,}92\\,\\%$ en continu. Dans l'exposant, mets toujours $T$ en années."
+            }
+          ]
+        },
+        {
+          "id": "le-change-a-terme",
+          "title": "Le change à terme",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une devise est un actif qui rapporte : son propre taux d'intérêt. On écrit le cours comme un prix : combien de **devise de prix** (*price currency*) pour une unité de **devise de base** (*base currency*)."
+            },
+            {
+              "k": "p",
+              "x": "$$F_0 = S_0 \\, \\frac{(1 + r_{\\text{prix}})^T}{(1 + r_{\\text{base}})^T} \\qquad \\text{ou, en continu,} \\qquad F_0 = S_0 \\, e^{(r_{\\text{prix}} - r_{\\text{base}})T}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Franc suisse contre euro (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un euro vaut 0,9400 franc. Taux à un an : 1 % en francs, 2,5 % en euros. $F_0 = 0{,}9400 \\times 1{,}01/1{,}025 = 0{,}9262$ franc. En continu, avec $\\ln(1{,}01)$ et $\\ln(1{,}025)$ : $0{,}9400 \\times e^{0{,}00995 - 0{,}02469} = 0{,}9262$."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'euro rapporte plus, donc il vaut moins cher à terme : on dit qu'il est en **déport** (*forward discount*). Cette baisse annule l'avantage de taux pour qui se couvre. Sinon, il suffirait d'emprunter en francs, de placer en euros et de revendre les euros à terme. Sans vente à terme, l'opération reste un pari sur le change."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le terme cote 0,9300 : trop haut",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Emprunte 94 000 francs et change-les en 100 000 €.",
+                    "Place-les à 2,5 % et vends dès maintenant les 102 500 € à terme à 0,9300.",
+                    "Dans un an : $102\\,500 \\times 0{,}93 = 95\\,325$ francs. Rembourse 94 940 francs. Gain certain : **385 francs**."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Si le terme cote trop bas, emprunte en euros, place en francs et achète les euros à terme."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Quel taux au numérateur ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Celui de la devise dans laquelle le prix est exprimé. Contrôle ensuite le résultat : la devise au taux le plus élevé doit valoir moins à terme qu'au comptant."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r74",
+      "title": "Prix et valeur des forwards",
+      "titleEn": "Pricing and Valuation of Forward Contracts",
+      "summary": "Suivre la valeur d'un contrat jusqu'à l'échéance, puis passer aux taux : taux implicite et accord de taux futur.",
+      "minutes": 7,
+      "qcmSub": "74. Pricing and Valuation of Forward Contracts",
+      "key": [
+        "Le **prix** est figé à la signature. La **valeur** part de zéro et bouge.",
+        "$V_t = S_t - F_0(T)/(1 + r)^{T - t}$ pour l'acheteur ; signe opposé pour le vendeur.",
+        "Seuls comptent les coûts et avantages qui **restent** à venir.",
+        "Taux implicite : placer longtemps doit rapporter autant que placer court, puis replacer.",
+        "FRA : l'acheteur paie le fixe et gagne si le taux monte. Règlement **au début** de la période, donc actualisé."
+      ],
+      "sections": [
+        {
+          "id": "le-prix-ne-bouge-pas-la-valeur-si",
+          "title": "Le prix ne bouge pas, la valeur si",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **prix** à terme $F_0(T)$ est écrit dans le contrat. La **valeur** $V_t(T)$ est ce que vaudrait le contrat si tu voulais en sortir."
+            },
+            {
+              "k": "p",
+              "x": "À l'échéance, l'acheteur paie $F_0(T)$ et reçoit un actif qui vaut $S_T$. Avant l'échéance, compare ces deux éléments en valeur du jour : l'actif vaut $S_t$, et le paiement à venir vaut $F_0(T)$ actualisé."
+            },
+            {
+              "k": "p",
+              "x": "$$V_t(T) = S_t - \\frac{F_0(T)}{(1 + r)^{T - t}}$$"
+            },
+            {
+              "k": "p",
+              "x": "Au départ, la formule donne zéro, puisque $F_0(T) = S_0(1 + r)^T$. À la fin, elle donne $S_T - F_0(T)$. Le vendeur a la valeur opposée."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un forward d'un an, quatre mois avant la fin (données fictives)",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Au départ : action à 48 €, taux de 3 %. $F_0 = 48 \\times 1{,}03 = 49{,}44$ €.",
+                    "Huit mois plus tard, l'action vaut 51,20 €. Il reste quatre mois : $V = 51{,}20 - 49{,}44/1{,}03^{1/3} = 51{,}20 - 48{,}96 = 2{,}24$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Comment toucher ces 2,24 € sans attendre ? Vends l'action à découvert pour 51,20 € et place 48,96 €. À l'échéance, ce placement donne 49,44 € : juste de quoi payer l'action prévue au contrat et la rendre."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Deux erreurs classiques",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Actualiser sur la durée totale. Il faut la durée **restante** : 4 mois ici, pas 12 ni 8.",
+                    "Comparer $S_t$ à $F_0(T)$. À 49,20 €, l'action est **sous** le prix à terme de 49,44 €. Pourtant le contrat vaut $49{,}20 - 48{,}96 = 0{,}24$ € pour l'acheteur. Le bon repère est le prix à terme **actualisé**."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Juste après la signature, la moindre hausse de l'actif donne donc une valeur positive à l'acheteur."
+            }
+          ]
+        },
+        {
+          "id": "avec-des-couts-ou-des-avantages",
+          "title": "Avec des coûts ou des avantages",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "$$V_t(T) = \\left[S_t + PV_t(\\text{coûts}) - PV_t(\\text{avantages})\\right] - \\frac{F_0(T)}{(1 + r)^{T - t}}$$"
+            },
+            {
+              "k": "p",
+              "x": "On ne garde que ce qui tombera **entre maintenant et l'échéance**. Un dividende déjà versé n'intervient plus."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un forward qui tient compte d'un dividende",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Suppose un autre contrat, au même prix de 49,44 €, à quatre mois de la fin. L'action vaut 51,20 € et versera un dividende dont la valeur actuelle est de 0,60 €. Valeur pour l'acheteur : $51{,}20 - 0{,}60 - 48{,}96 = 1{,}64$ €. Il ne recevra pas ce dividende : son contrat vaut moins."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lire-un-taux-futur-dans-la-courbe",
+          "title": "Lire un taux futur dans la courbe",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Les taux zéro-coupon (*zero rates* ou *spot rates*) contiennent des **taux à terme implicites** (*implied forward rates*, IFR). L'idée : deux placements de même durée totale doivent rapporter autant."
+            },
+            {
+              "k": "p",
+              "x": "$$(1 + z_{A+B})^{A+B} = (1 + z_A)^A \\, (1 + IFR_{A,B})^B$$"
+            },
+            {
+              "k": "p",
+              "x": "$A$ est l'attente avant le début, $B$ la **durée** du placement. $IFR_{1,2}$ s'écrit aussi **1y2y** : un taux sur deux ans, qui commence dans un an. En mois, on écrit par exemple 6m3m."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le taux 1y2y (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Taux zéro-coupon de 2,4 % à un an et de 3,1 % à trois ans."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "100 € placés trois ans : $100 \\times 1{,}031^3 = 109{,}59$ €.",
+                    "100 € placés un an : 102,40 €.",
+                    "Il manque un facteur de $109{,}59/102{,}40 = 1{,}0702$ sur deux ans, soit $\\sqrt{1{,}0702} - 1 = 3{,}45\\,\\%$ par an."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Ce qu'une courbe permet de calculer",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Ta courbe donne les taux à 1, 2, 3 et 4 ans. Tu peux en tirer 1y1y, 1y2y, 1y3y, 2y1y, 2y2y et 3y1y. Rien de plus : additionne les deux chiffres, le total ne doit pas dépasser 4. Le second chiffre est une **durée**, pas une date de fin : 1y2y se termine dans trois ans."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "l-accord-de-taux-futur",
+          "title": "L'accord de taux futur",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un **FRA** (*forward rate agreement*) fixe dès maintenant un taux pour une période future. Le notionnel ne circule pas : on règle seulement l'écart."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Acheteur** (*long*, payeur du fixe) : paie le taux fixe, reçoit le MRR. Il gagne si les taux montent. C'est la position d'un futur **emprunteur**.",
+                "**Vendeur** (*short*, receveur du fixe) : l'inverse. C'est la position d'un futur **prêteur**."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le taux fixe d'équilibre est le taux implicite. Sur le marché monétaire, on utilise des intérêts **simples**. Pour simplifier, on compte ici des mois de 30 jours sur 360 ; en pratique, ce sont souvent les jours réels sur 360. Suis l'énoncé."
+            },
+            {
+              "k": "p",
+              "x": "$$1 + z_{\\text{long}} \\, \\tau_{\\text{long}} = (1 + z_{\\text{court}} \\, \\tau_{\\text{court}})(1 + IFR \\times \\tau)$$"
+            },
+            {
+              "k": "p",
+              "x": "où $\\tau$ est la fraction d'année de la période couverte."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Taux à trois mois, dans six mois (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "MRR de 2,6 % à six mois et de 2,9 % à neuf mois. $\\dfrac{1 + 0{,}029 \\times 0{,}75}{1 + 0{,}026 \\times 0{,}5} = \\dfrac{1{,}02175}{1{,}013} = 1{,}008638$. Pour trois mois : 0,8638 %. En taux annuel, multiplie par 4 : **3,455 %**."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Le règlement"
+            },
+            {
+              "k": "p",
+              "x": "Le MRR est constaté au **début** de la période, et le FRA est réglé tout de suite. Or les intérêts, eux, se paient à la fin. On actualise donc l'écart, au MRR constaté. Si le résultat est négatif, l'acheteur paie :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Reçu par l'acheteur} = \\frac{N \\times (MRR - \\text{taux fixe}) \\times \\tau}{1 + MRR \\times \\tau}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une coopérative empruntera 8 M€ dans six mois",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Elle achète le FRA à 3,455 %. Six mois plus tard, le MRR à trois mois est de 3,9 %."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Écart en fin de période : $8\\,000\\,000 \\times (0{,}039 - 0{,}03455) \\times 0{,}25 \\approx 8\\,900$ €.",
+                    "Reçu au début : $8\\,900/(1 + 0{,}039 \\times 0{,}25) \\approx 8\\,814$ €. Placés trois mois à 3,9 %, ils redeviennent 8 900 €.",
+                    "Son emprunt lui coûte 78 000 € d'intérêts. Moins 8 900 €, il reste 69 100 € : bien **3,455 %** par an."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Si le MRR était tombé à 2,9 %, elle aurait payé l'écart, mais emprunté moins cher. Le total serait le même."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Garde tes décimales",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Ici, arrondir le taux fixe à 3,5 % changerait le règlement de 10 %. Garde le taux complet jusqu'à la dernière étape. Attention aussi à la notation de marché : un FRA « 6×9 » commence au mois 6 et **finit** au mois 9. C'est le même que 6m3m."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les FRA servent surtout aux institutions financières, dont les actifs et les dettes réagissent aux taux."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une banque et ses échéances",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Elle prête sur neuf mois avec des dépôts de trois mois. Elle devra donc les renouveler deux fois, à un taux inconnu. Elle achète deux FRA, 3m3m et 6m3m : son coût, FRA compris, est fixé jusqu'au bout, hors marge de crédit."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Mis bout à bout, ces FRA couvrent plusieurs périodes : c'est l'idée du swap, l'outil le plus courant chez les entreprises et les investisseurs. Un FRA seul équivaut à un swap d'une période, au moment du paiement près."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r75",
+      "title": "Prix et valeur des futures",
+      "titleEn": "Pricing and Valuation of Futures Contracts",
+      "summary": "Ce que change le règlement quotidien : la valeur revient à zéro chaque soir, et le prix peut s'écarter un peu de celui d'un forward.",
+      "minutes": 6,
+      "qcmSub": "75. Pricing and Valuation of Futures Contracts",
+      "key": [
+        "Au départ, même formule de prix que pour un forward.",
+        "Future : le prix bouge et la valeur revient à **zéro** chaque soir.",
+        "Futures de taux : cotation = 100 − taux. Tu gagnes à l'achat si les taux **baissent**.",
+        "Cours et taux corrélés **positivement** : l'acheteur préfère le future au forward.",
+        "Biais de convexité : l'acheteur d'un FRA gagne un peu moins qu'il ne perd, pour un même mouvement de taux."
+      ],
+      "sections": [
+        {
+          "id": "meme-prix-de-depart",
+          "title": "Même prix de départ",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "À la signature, un future se calcule comme un forward :"
+            },
+            {
+              "k": "p",
+              "x": "$$f_0(T) = \\left[S_0 + PV_0(\\text{coûts}) - PV_0(\\text{avantages})\\right](1 + r)^T$$"
+            },
+            {
+              "k": "p",
+              "x": "À ce prix, le contrat ne vaut rien au départ. Le raisonnement est celui de la synthèse « Arbitrage, réplication et coût de portage » : on part du comptant et on ajoute le portage, sans prévision."
+            }
+          ]
+        },
+        {
+          "id": "deux-vies-differentes",
+          "title": "Deux vies différentes",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Ensuite, l'argent ne circule pas au même rythme."
+            },
+            {
+              "k": "table",
+              "head": [
+                "",
+                "Forward",
+                "Future"
+              ],
+              "rows": [
+                [
+                  "Prix du contrat",
+                  "Figé jusqu'au bout",
+                  "Remplacé chaque soir par le prix de règlement"
+                ],
+                [
+                  "Valeur",
+                  "S'accumule, positive ou négative",
+                  "Payée, puis remise à zéro"
+                ],
+                [
+                  "Argent versé",
+                  "En général à la fin",
+                  "Chaque jour"
+                ],
+                [
+                  "Montant qu'un défaut peut coûter",
+                  "Tout le gain accumulé",
+                  "À peu près le mouvement d'une journée"
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le même achat de cuivre, vu des deux côtés (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Prix de départ : 8 400 € la tonne, pour 5 tonnes. Trois soirs de suite, le contrat est coté 8 440, 8 270, puis 8 350 €."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Future** : +200, −850, +400 €. Le total est de −250 €, déjà payé. La position vaut zéro et porte maintenant sur 8 350 €.",
+                    "**Forward** : rien n'a été versé. Le prix reste 8 400 € et la valeur est négative, d'environ −250 € actualisés."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Ce qui compte, c'est le règlement quotidien",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "La vraie différence n'est pas « bourse ou gré à gré ». Un forward réglé chaque jour, avec des marges, se comporte comme un future."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-futures-de-taux-d-interet",
+          "title": "Les futures de taux d'intérêt",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un **future de taux** (*interest rate future*) est la version cotée du FRA. Pour garder des prix qui montent quand les taux baissent, comme pour une obligation, on cote :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Cours} = 100 - 100 \\times MRR$$"
+            },
+            {
+              "k": "p",
+              "x": "où le MRR est le taux à terme, annualisé, que le marché cote pour la période du contrat. Un cours de 96,85 correspond donc à 3,15 %."
+            },
+            {
+              "k": "p",
+              "x": "La **valeur d'un point de base** (*basis point value*, BPV) donne le gain ou la perte pour 0,01 % de taux :"
+            },
+            {
+              "k": "p",
+              "x": "$$BPV = \\text{Notionnel} \\times 0{,}0001 \\times \\text{Fraction d'année}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un contrat de 5 M€ sur un taux à trois mois (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "$BPV = 5\\,000\\,000 \\times 0{,}0001 \\times 0{,}25 = 125$ €. Le cours passe de 96,85 à 96,97 : le taux a baissé de 12 points de base. L'acheteur gagne $12 \\times 125 = 1\\,500$ €."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Acheter un FRA ou acheter un future : sens opposés",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'acheteur d'un FRA gagne si les taux **montent**. L'acheteur d'un future de taux gagne s'ils **baissent**. Un futur emprunteur se couvre donc en **achetant** un FRA, ou en **vendant** des futures."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pourquoi-les-deux-prix-peuvent-s-ecarter",
+          "title": "Pourquoi les deux prix peuvent s'écarter",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Avec un future, tu peux retirer tes gains au-dessus de la marge initiale et les placer. Tes pertes, il faut les financer. Le niveau des taux à ces moments-là compte donc. Prends l'**acheteur** :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Corrélation positive** entre le cours du contrat et les taux : il gagne quand les taux sont hauts et place bien son argent. Il perd quand les taux sont bas et se finance à bon compte. Il préfère le future, dont le prix théorique est un peu **plus élevé**.",
+                "**Corrélation négative** : il place mal ses gains et finance cher ses pertes. Il préfère le forward, et le future vaut un peu **moins**.",
+                "**Taux constants, ou sans lien avec le cours** : aucune différence de prix."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour le vendeur, les préférences s'inversent."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Combien cela pèse-t-il ? (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Sur un contrat de trois mois, un gain de 10 000 € tombe à mi-parcours. Placé 45 jours à 4 % au lieu de 3 %, il rapporte $10\\,000 \\times 1\\,\\% \\times 45/360 = 12{,}50$ € de plus."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "C'est minuscule, et on néglige en général cet écart de prix. Il compte encore moins quand un contrat de gré à gré est lui aussi soumis à des marges quotidiennes."
+            }
+          ]
+        },
+        {
+          "id": "le-biais-de-convexite",
+          "title": "Le biais de convexité",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Pour les taux, un autre écart apparaît. Un future paie le même montant par point de base, à la hausse comme à la baisse. Un FRA, lui, paie un montant **actualisé au taux constaté**. Si le taux monte, on divise par plus ; s'il baisse, par moins."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un FRA de 100 M€ sur un an, à 3 % (données fictives)",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Le MRR finit à 3,5 % : l'acheteur reçoit $500\\,000/1{,}035 = 483\\,092$ €.",
+                    "Il finit à 2,5 % : l'acheteur paie $500\\,000/1{,}025 = 487\\,805$ €."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Avec le même mouvement de 0,5 %, l'acheteur gagne moins qu'il ne perd. Pour le vendeur, c'est l'inverse : l'asymétrie est en sa faveur."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "C'est le **biais de convexité** (*convexity bias*). Le nom rappelle les obligations : leur prix monte plus quand les taux baissent qu'il ne baisse quand ils montent. Le vendeur du FRA, qui gagne à la baisse des taux, a ce même profil."
+            },
+            {
+              "k": "p",
+              "x": "L'effet grandit avec la durée de la période. Sur trois mois au lieu d'un an, l'écart entre les deux montants tombe de 4 713 € à 308 €. On le néglige donc souvent sur les taux courts, mais pas sur les taux longs."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Nomme toujours la position",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "« Le biais est favorable » ne veut rien dire seul. Il est défavorable à l'acheteur du FRA, qui paie le fixe, et favorable au vendeur, qui le reçoit."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r76",
+      "title": "Swaps de taux et autres swaps",
+      "titleEn": "Pricing and Valuation of Interest Rates and Other Swaps",
+      "summary": "Trouver le taux fixe d'un swap, comprendre pourquoi il ressemble à une série de FRA ou à deux obligations, et suivre sa valeur.",
+      "minutes": 6,
+      "qcmSub": "76. Pricing and Valuation of Interest Rates and Other Swaps",
+      "key": [
+        "Le **prix** d'un swap est son taux fixe. Il ne change plus après la signature.",
+        "Taux d'équilibre : $s = (1 - DF_N)/\\sum DF_i$, par période.",
+        "Payeur du fixe : valeur = **variable reçu − fixe payé**, en valeurs actuelles.",
+        "Vus un par un, les FRA qui composent le swap ne valent en général pas zéro. Leur **somme**, si.",
+        "Payer le fixe = émettre une obligation à taux fixe et acheter une obligation à taux variable."
+      ],
+      "sections": [
+        {
+          "id": "prix-et-valeur-d-un-swap",
+          "title": "Prix et valeur d'un swap",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **prix** d'un swap est un taux : le taux fixe qui rend le contrat équitable au départ, appelé *par swap rate*. Personne ne verse d'argent pour entrer. Ce taux reste ensuite le même jusqu'à la fin."
+            },
+            {
+              "k": "p",
+              "x": "La **valeur** part de zéro et suit la courbe des taux. Pour celui qui paie le fixe (*fixed-rate payer*) :"
+            },
+            {
+              "k": "p",
+              "x": "$$V = PV(\\text{variables à recevoir}) - PV(\\text{fixes à payer})$$"
+            },
+            {
+              "k": "p",
+              "x": "Si les taux attendus montent, il recevra plus : sa valeur monte. S'ils baissent, il perd. Celui qui reçoit le fixe et paie le variable (*floating-rate payer*) a la valeur opposée."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le taux du marché bouge, pas le tien",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Demain, un **nouveau** swap sera proposé à un autre taux. Celui de ton contrat ne change pas. C'est l'écart entre les deux qui donne de la valeur à ton contrat."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trouver-le-taux-fixe",
+          "title": "Trouver le taux fixe",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Au départ, les deux côtés doivent valoir autant. On procède en trois temps :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "calcule les facteurs d'actualisation (*discount factors*) $DF_i$ à partir des taux zéro-coupon ;",
+                "déduis-en les taux à terme implicites $f_i$, un par période ;",
+                "cherche le taux $s$ qui égalise les deux valeurs actuelles."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "$$\\sum_{i=1}^{N} f_i \\, DF_i = s \\sum_{i=1}^{N} DF_i \\qquad \\Rightarrow \\qquad s = \\frac{1 - DF_N}{\\sum_{i=1}^{N} DF_i}$$"
+            },
+            {
+              "k": "p",
+              "x": "Le taux fixe est donc une **moyenne** des taux à terme, où les paiements proches pèsent un peu plus. Ici, $s$ et $f_i$ sont des taux **par période**."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Deux ans, paiements semestriels (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Taux zéro-coupon annuels effectifs de 2,0 %, 2,4 %, 2,7 % et 2,9 % à 6, 12, 18 et 24 mois."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Mois",
+                    "$DF$",
+                    "Taux à terme, annualisé"
+                  ],
+                  "rows": [
+                    [
+                      "6",
+                      "0,99015",
+                      "1,99 %"
+                    ],
+                    [
+                      "12",
+                      "0,97656",
+                      "2,78 %"
+                    ],
+                    [
+                      "18",
+                      "0,96082",
+                      "3,28 %"
+                    ],
+                    [
+                      "24",
+                      "0,94443",
+                      "3,47 %"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Somme des facteurs : 3,87196. $s = (1 - 0{,}94443)/3{,}87196 = 1{,}4352\\,\\%$ par semestre, soit **2,87 %** par an. Ce taux est bien entre le plus petit et le plus grand taux à terme."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un taux de quelle durée ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un taux zéro-coupon annuel effectif s'actualise avec une puissance en **années** : six mois, c'est $1{,}02^{0{,}5}$, et non $1{,}02^1$. Si l'énoncé donne un taux déjà exprimé par trimestre ou par semestre, l'exposant est le numéro de la période."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "un-swap-comme-une-serie-de-fra",
+          "title": "Un swap comme une série de FRA",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Chaque paiement échange un taux fixe contre un taux variable futur : c'est ce que fait un FRA. Le premier est à part, car son taux variable est déjà connu à la signature. Les suivants dépendent de taux encore inconnus."
+            },
+            {
+              "k": "p",
+              "x": "Un FRA isolé aurait son propre taux d'équilibre à chaque date. Le swap impose le **même** taux partout. Pris seul, chaque morceau a donc une valeur."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le swap précédent, sur 30 M€, pour le payeur du fixe",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "Mois",
+                    "Taux à terme − 2,87 %",
+                    "Valeur actuelle"
+                  ],
+                  "rows": [
+                    [
+                      "6",
+                      "−0,88 %",
+                      "−130 750 €"
+                    ],
+                    [
+                      "12",
+                      "−0,09 %",
+                      "−12 923 €"
+                    ],
+                    [
+                      "18",
+                      "+0,41 %",
+                      "+58 424 €"
+                    ],
+                    [
+                      "24",
+                      "+0,60 %",
+                      "+85 248 €"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Total : zéro, aux arrondis près. Quand la courbe monte, le payeur du fixe s'attend à verser de l'argent au début et à en recevoir à la fin. Si elle était plate, chaque morceau vaudrait zéro."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Une différence de calendrier demeure. Un FRA est réglé au début de la période, pour un montant actualisé ; le swap paie à la fin. La valeur est la même, mais pas la date."
+            }
+          ]
+        },
+        {
+          "id": "un-swap-comme-deux-obligations",
+          "title": "Un swap comme deux obligations",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Imagine que chaque côté ajoute le notionnel au dernier paiement. Les deux montants s'annulent, donc rien ne change. Mais chaque jambe devient une obligation :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**payer le fixe** = avoir émis une obligation à taux fixe, et détenir une obligation à taux variable (*floating-rate note*, FRN) ;",
+                "**recevoir le fixe** = détenir l'obligation fixe, et avoir émis la variable."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "$$V_{\\text{payeur du fixe}} = P_{\\text{variable}} - P_{\\text{fixe}}$$"
+            },
+            {
+              "k": "p",
+              "x": "Cette image est pratique : juste après un paiement, une obligation à taux variable sans risque de crédit vaut son nominal. Il reste à actualiser l'obligation fixe. Elle explique aussi la duration : celui qui paie le fixe gagne quand les taux montent."
+            }
+          ]
+        },
+        {
+          "id": "valoriser-en-cours-de-vie",
+          "title": "Valoriser en cours de vie",
+          "blocks": [
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un an plus tard, les taux ont monté",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le swap de 30 M€ vient de faire son deuxième paiement. Il en reste deux. Taux zéro-coupon : 3,2 % à six mois, 3,4 % à un an. Les facteurs sont 0,98437 et 0,96712, soit 1,95149 au total."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Par le nouveau taux** : $(1 - 0{,}96712)/1{,}95149 = 1{,}6850\\,\\%$ par semestre. Écart avec ton taux, avant arrondi : 0,2497 %. Valeur : $30\\,000\\,000 \\times 0{,}2497\\,\\% \\times 1{,}95149 \\approx 146\\,200$ €.",
+                    "**Par les obligations** : la variable vaut 30 000 000 €, la fixe 29 853 800 €. Écart : 146 200 €."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Le payeur du fixe pourrait sortir en recevant cette somme. Pour l'autre partie, la valeur est de −146 200 €."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Entre deux dates de paiement, il faut aussi compter le variable déjà fixé pour la période en cours. Ces valeurs servent chaque jour aux marges et au marquage au marché."
+            },
+            {
+              "k": "h",
+              "x": "Les autres swaps"
+            },
+            {
+              "k": "p",
+              "x": "La même logique vaut pour d'autres sous-jacents. Un swap de **devises** échange deux dettes dans deux monnaies, en général avec les notionnels. Un swap d'**actions** échange le rendement d'un titre ou d'un indice contre un taux. Un swap de **matières premières** échange un prix fixe contre le prix du marché. À chaque fois : projette les flux, actualise, compare les deux côtés."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r77",
+      "title": "Prix et valeur des options",
+      "titleEn": "Pricing and Valuation of Options",
+      "summary": "Séparer valeur d'exercice et valeur temps, encadrer le prix d'une option, et savoir ce qui la fait monter ou baisser.",
+      "minutes": 9,
+      "qcmSub": "77. Pricing and Valuation of Options",
+      "key": [
+        "Prime = **valeur d'exercice + valeur temps**. À l'échéance, la valeur temps est nulle.",
+        "Option **hors de la monnaie** : l'exercer maintenant ne rapporterait rien. Avec cette définition, toute la prime est de la valeur temps.",
+        "Bornes européennes : le plancher utilise $X$ **actualisé**.",
+        "La volatilité fait monter le call **et** le put.",
+        "Taux plus haut : call en hausse, put en baisse. Dividendes : l'inverse."
+      ],
+      "sections": [
+        {
+          "id": "pourquoi-une-option-est-plus-difficile-a-valoriser",
+          "title": "Pourquoi une option est plus difficile à valoriser",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Compare deux positions sur une action à 58 € : un achat à terme à 59,15 €, et un call de prix d'exercice 55 €, payé 6,30 €."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Cours final",
+                "Achat à terme",
+                "Call, prime déduite"
+              ],
+              "rows": [
+                [
+                  "75 €",
+                  "+15,85 €",
+                  "+13,70 €"
+                ],
+                [
+                  "40 €",
+                  "−19,15 €",
+                  "−6,30 €"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le forward suit le cours euro pour euro, à la hausse comme à la baisse. Le call garde la hausse et arrête la perte à la prime. Cette **asymétrie** a un prix : l'option vaut quelque chose dès le départ, alors que le forward vaut zéro. Et ce prix dépend des chances d'être exercée, que le forward n'a pas à connaître."
+            }
+          ]
+        },
+        {
+          "id": "dans-la-monnaie-ou-non",
+          "title": "Dans la monnaie ou non",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Demande-toi si exercer **maintenant** rapporterait quelque chose. On ignore la prime déjà payée. C'est la *moneyness*."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Cours",
+                "Call",
+                "Put"
+              ],
+              "rows": [
+                [
+                  "$S > X$",
+                  "dans la monnaie (*in the money*, ITM)",
+                  "hors de la monnaie"
+                ],
+                [
+                  "$S = X$",
+                  "à la monnaie (*at the money*, ATM)",
+                  "à la monnaie"
+                ],
+                [
+                  "$S < X$",
+                  "hors de la monnaie (*out of the money*, OTM)",
+                  "dans la monnaie"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "On désigne une option par son échéance et son prix d'exercice : « le call mars 55 »."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Dans la monnaie ne veut pas dire gagnant",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un call 55 acheté 6 € est dans la monnaie quand l'action vaut 58 €. Exercé là, il ferait pourtant perdre 3 € à son acheteur."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-deux-morceaux-de-la-prime",
+          "title": "Les deux morceaux de la prime",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La **valeur d'exercice** (*exercise value* ou *intrinsic value*) est ce que rapporterait un exercice immédiat : $\\max(0,\\, S - X)$ pour un call, $\\max(0,\\, X - S)$ pour un put. Le reste est la **valeur temps** (*time value*)."
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Prime} = \\text{Valeur d'exercice} + \\text{Valeur temps}$$"
+            },
+            {
+              "k": "p",
+              "x": "Pourquoi payer 2,24 € un put qui ne sert à rien aujourd'hui ? Parce que l'action a six mois pour tomber sous 55 €. La valeur temps, dite aussi **valeur spéculative**, paie cette possibilité. Elle disparaît à l'échéance : il n'y a plus rien à attendre."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Six mois avant l'échéance (données simulées)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Action à 58 €, prix d'exercice de 55 €, taux de 4 %, volatilité de 25 %."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Call à 6,30 €** : 3,00 € de valeur d'exercice et 3,30 € de valeur temps.",
+                    "**Put à 2,24 €** : il est hors de la monnaie. Tout est de la valeur temps."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "valeur-temps",
+              "title": "La valeur temps est l'écart entre les deux lignes",
+              "caption": "Call européen de prix d'exercice 55 €, taux de 4 %, volatilité de 25 % (données simulées). Six mois avant l'échéance, le prix reste au-dessus de ce que l'option vaudra si l'action ne bouge plus.",
+              "x": {
+                "label": "Cours de l'action (€)",
+                "min": 40,
+                "max": 75,
+                "ticks": [
+                  40,
+                  45,
+                  50,
+                  55,
+                  60,
+                  65,
+                  70,
+                  75
+                ]
+              },
+              "y": {
+                "label": "Valeur du call (€)",
+                "min": 0,
+                "max": 25,
+                "ticks": [
+                  0,
+                  5,
+                  10,
+                  15,
+                  20,
+                  25
+                ]
+              },
+              "series": [
+                {
+                  "name": "Six mois avant l'échéance",
+                  "kind": "line",
+                  "points": [
+                    [
+                      40.0,
+                      0.153
+                    ],
+                    [
+                      41.0,
+                      0.216
+                    ],
+                    [
+                      42.0,
+                      0.298
+                    ],
+                    [
+                      43.0,
+                      0.402
+                    ],
+                    [
+                      44.0,
+                      0.532
+                    ],
+                    [
+                      45.0,
+                      0.691
+                    ],
+                    [
+                      46.0,
+                      0.882
+                    ],
+                    [
+                      47.0,
+                      1.109
+                    ],
+                    [
+                      48.0,
+                      1.373
+                    ],
+                    [
+                      49.0,
+                      1.678
+                    ],
+                    [
+                      50.0,
+                      2.024
+                    ],
+                    [
+                      51.0,
+                      2.412
+                    ],
+                    [
+                      52.0,
+                      2.843
+                    ],
+                    [
+                      53.0,
+                      3.318
+                    ],
+                    [
+                      54.0,
+                      3.835
+                    ],
+                    [
+                      55.0,
+                      4.394
+                    ],
+                    [
+                      56.0,
+                      4.993
+                    ],
+                    [
+                      57.0,
+                      5.63
+                    ],
+                    [
+                      58.0,
+                      6.304
+                    ],
+                    [
+                      59.0,
+                      7.012
+                    ],
+                    [
+                      60.0,
+                      7.752
+                    ],
+                    [
+                      61.0,
+                      8.522
+                    ],
+                    [
+                      62.0,
+                      9.319
+                    ],
+                    [
+                      63.0,
+                      10.141
+                    ],
+                    [
+                      64.0,
+                      10.985
+                    ],
+                    [
+                      65.0,
+                      11.849
+                    ],
+                    [
+                      66.0,
+                      12.732
+                    ],
+                    [
+                      67.0,
+                      13.63
+                    ],
+                    [
+                      68.0,
+                      14.543
+                    ],
+                    [
+                      69.0,
+                      15.468
+                    ],
+                    [
+                      70.0,
+                      16.404
+                    ],
+                    [
+                      71.0,
+                      17.349
+                    ],
+                    [
+                      72.0,
+                      18.303
+                    ],
+                    [
+                      73.0,
+                      19.264
+                    ],
+                    [
+                      74.0,
+                      20.231
+                    ],
+                    [
+                      75.0,
+                      21.204
+                    ]
+                  ]
+                },
+                {
+                  "name": "À l'échéance",
+                  "kind": "line",
+                  "points": [
+                    [
+                      40.0,
+                      0.0
+                    ],
+                    [
+                      55.0,
+                      0.0
+                    ],
+                    [
+                      75.0,
+                      20.0
+                    ]
+                  ],
+                  "dash": true
+                }
+              ],
+              "marks": [
+                {
+                  "x": 58,
+                  "y": 6.304,
+                  "label": "6,30 € à 58 €",
+                  "pos": "l"
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Deux définitions de la valeur d'exercice",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une option **européenne** ne s'exerce pas aujourd'hui : $X$ sera payé plus tard. On peut donc calculer sa valeur d'exercice avec $X$ **actualisé**, $X/(1 + r)^{T - t}$. C'est la version de la fiche de formules de ce chapitre."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Notre call à 6,30 €",
+                    "Valeur d'exercice",
+                    "Valeur temps"
+                  ],
+                  "rows": [
+                    [
+                      "Exercice immédiat, avec $X$",
+                      "3,00 €",
+                      "3,30 €"
+                    ],
+                    [
+                      "Exercice prévu à l'échéance, avec $X$ actualisé",
+                      "4,07 €",
+                      "2,24 €"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Les sommes tombent juste aux arrondis près. Si l'énoncé parle d'une option européenne et donne le taux et la durée, il attend sans doute la seconde. S'il ne donne que le cours et le prix d'exercice, prends la première."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-bornes-d-une-option-europeenne",
+          "title": "Les bornes d'une option européenne",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Sans aucun modèle, on sait déjà entre quelles limites le prix doit se trouver. Reprends l'action à 58 €, qui ne verse aucun revenu. Le prix d'exercice actualisé est $55/1{,}04^{0{,}5} = 53{,}93$ €."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le call vaut entre **4,07 €** et **58 €**.",
+                "Le put vaut entre **0** et **53,93 €**."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "En général :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\max\\left(0,\\, S_t - \\frac{X}{(1 + r)^{T - t}}\\right) \\le c_t \\le S_t$$"
+            },
+            {
+              "k": "p",
+              "x": "$$\\max\\left(0,\\, \\frac{X}{(1 + r)^{T - t}} - S_t\\right) \\le p_t \\le \\frac{X}{(1 + r)^{T - t}}$$"
+            },
+            {
+              "k": "h",
+              "x": "D'où viennent-elles ?"
+            },
+            {
+              "k": "p",
+              "x": "Franchis une borne, et un arbitrage apparaît."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un call trop cher, un call trop bon marché",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Il cote 60 €.** Vends-le et achète l'action à 58 €. Il te reste 2 €, et tu as l'action si on te la réclame.",
+                    "**Il cote 3,50 €.** Achète-le, vends l'action à découvert et place 53,93 €. Il te reste 0,57 €. À l'échéance, ton placement vaut 55 € : assez pour racheter l'action, puisque le call plafonne ce prix à 55 €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le put suit la même logique. Il rapporte au mieux $X$, à l'échéance : il ne peut pas valoir plus que $X$ actualisé. Et l'action accompagnée du put vaudra au moins $X$ à la fin : à eux deux, ils valent au moins $X$ actualisé."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un put européen peut valoir moins que X − S",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une action s'est effondrée à 20 €. Un put européen à deux ans a un prix d'exercice de 80 €, et le taux est de 5 %. Son plancher est $80/1{,}05^2 - 20 = 52{,}56$ €, alors que $X - S = 60$ €. Il peut coter 53 €, car les 80 € n'arriveront que dans deux ans. Avec $X$ non actualisé, sa valeur temps serait de −7 €. Un put **américain**, lui, ne vaut jamais moins que $X - S$ : on l'exercerait aussitôt. Son plafond est $X$, sans actualisation."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ce-qui-fait-bouger-le-prix",
+          "title": "Ce qui fait bouger le prix",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Six facteurs comptent. Range-les selon leur effet quand ils **augmentent**."
+            },
+            {
+              "k": "h",
+              "x": "Les effets opposés"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Cours de l'action** : bon pour le call, mauvais pour le put.",
+                "**Prix d'exercice** : mauvais pour le call, qui paiera plus ; bon pour le put, qui recevra plus.",
+                "**Taux sans risque** : bon pour le call, mauvais pour le put, car $X$ actualisé diminue. Dans notre exemple, si le taux passe de 2 à 4 %, le call monte de 5,98 à 6,30 € et le put baisse de 2,44 à 2,24 €.",
+                "**Revenus du sous-jacent** (dividendes, coupons, *convenience yield*) : mauvais pour le call, bons pour le put. Le cours baisse quand le dividende est détaché, et le porteur du call ne le touche pas.",
+                "**Coûts de détention** (stockage, assurance) : bons pour le call, mauvais pour le put. Avec un call, tu profites de la hausse sans payer l'entrepôt."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pour les trois derniers, retiens le lien avec le prix à terme : ce qui le fait monter aide le call et nuit au put."
+            },
+            {
+              "k": "h",
+              "x": "L'effet commun : la volatilité"
+            },
+            {
+              "k": "p",
+              "x": "Plus l'action peut bouger, plus un gros gain devient possible. Une grosse perte aussi, mais l'acheteur s'en moque : il ne perd que sa prime. Le call **et** le put montent. À l'inverse, si le cours ne pouvait plus bouger, il n'y aurait plus rien à payer pour l'incertitude : seule resterait la valeur d'exercice, actualisée. Dans notre exemple, si la volatilité passe de 25 à 35 %, le call monte de 6,30 à 7,78 € et le put de 2,24 à 3,71 €."
+            },
+            {
+              "k": "h",
+              "x": "L'effet presque commun : la durée"
+            },
+            {
+              "k": "p",
+              "x": "Plus de temps, c'est plus de chances d'un grand mouvement. Le call sans dividende monte, et le put en général aussi. L'exception est le put **européen** très dans la monnaie, surtout si le taux est élevé et la durée déjà longue. La figure le montre : avec une action à 25 €, le put à deux ans vaut moins que celui à six mois. Les 80 € arrivent plus tard, et il n'y a presque plus de baisse à espérer."
+            },
+            {
+              "k": "fig",
+              "id": "put-profond",
+              "title": "Un put européen peut perdre à attendre",
+              "caption": "Put de prix d'exercice 80 €, taux de 5 %, volatilité de 30 % (données simulées). Quand l'action est très basse, le put à deux ans vaut moins que celui à six mois. Quand elle remonte, c'est l'inverse.",
+              "x": {
+                "label": "Cours de l'action (€)",
+                "min": 10,
+                "max": 100,
+                "ticks": [
+                  10,
+                  25,
+                  40,
+                  55,
+                  70,
+                  85,
+                  100
+                ]
+              },
+              "y": {
+                "label": "Valeur du put (€)",
+                "min": 0,
+                "max": 70,
+                "ticks": [
+                  0,
+                  10,
+                  20,
+                  30,
+                  40,
+                  50,
+                  60,
+                  70
+                ]
+              },
+              "series": [
+                {
+                  "name": "Échéance dans six mois",
+                  "kind": "line",
+                  "points": [
+                    [
+                      10.0,
+                      68.072
+                    ],
+                    [
+                      13.0,
+                      65.072
+                    ],
+                    [
+                      16.0,
+                      62.072
+                    ],
+                    [
+                      19.0,
+                      59.072
+                    ],
+                    [
+                      22.0,
+                      56.072
+                    ],
+                    [
+                      25.0,
+                      53.072
+                    ],
+                    [
+                      28.0,
+                      50.072
+                    ],
+                    [
+                      31.0,
+                      47.072
+                    ],
+                    [
+                      34.0,
+                      44.072
+                    ],
+                    [
+                      37.0,
+                      41.073
+                    ],
+                    [
+                      40.0,
+                      38.075
+                    ],
+                    [
+                      43.0,
+                      35.081
+                    ],
+                    [
+                      46.0,
+                      32.098
+                    ],
+                    [
+                      49.0,
+                      29.137
+                    ],
+                    [
+                      52.0,
+                      26.215
+                    ],
+                    [
+                      55.0,
+                      23.357
+                    ],
+                    [
+                      58.0,
+                      20.592
+                    ],
+                    [
+                      61.0,
+                      17.954
+                    ],
+                    [
+                      64.0,
+                      15.474
+                    ],
+                    [
+                      67.0,
+                      13.181
+                    ],
+                    [
+                      70.0,
+                      11.096
+                    ],
+                    [
+                      73.0,
+                      9.232
+                    ],
+                    [
+                      76.0,
+                      7.595
+                    ],
+                    [
+                      79.0,
+                      6.18
+                    ],
+                    [
+                      82.0,
+                      4.976
+                    ],
+                    [
+                      85.0,
+                      3.967
+                    ],
+                    [
+                      88.0,
+                      3.132
+                    ],
+                    [
+                      91.0,
+                      2.452
+                    ],
+                    [
+                      94.0,
+                      1.903
+                    ],
+                    [
+                      97.0,
+                      1.466
+                    ],
+                    [
+                      100.0,
+                      1.121
+                    ]
+                  ]
+                },
+                {
+                  "name": "Échéance dans deux ans",
+                  "kind": "line",
+                  "points": [
+                    [
+                      10.0,
+                      62.562
+                    ],
+                    [
+                      13.0,
+                      59.562
+                    ],
+                    [
+                      16.0,
+                      56.563
+                    ],
+                    [
+                      19.0,
+                      53.566
+                    ],
+                    [
+                      22.0,
+                      50.574
+                    ],
+                    [
+                      25.0,
+                      47.597
+                    ],
+                    [
+                      28.0,
+                      44.643
+                    ],
+                    [
+                      31.0,
+                      41.728
+                    ],
+                    [
+                      34.0,
+                      38.868
+                    ],
+                    [
+                      37.0,
+                      36.08
+                    ],
+                    [
+                      40.0,
+                      33.38
+                    ],
+                    [
+                      43.0,
+                      30.785
+                    ],
+                    [
+                      46.0,
+                      28.306
+                    ],
+                    [
+                      49.0,
+                      25.953
+                    ],
+                    [
+                      52.0,
+                      23.735
+                    ],
+                    [
+                      55.0,
+                      21.654
+                    ],
+                    [
+                      58.0,
+                      19.712
+                    ],
+                    [
+                      61.0,
+                      17.909
+                    ],
+                    [
+                      64.0,
+                      16.243
+                    ],
+                    [
+                      67.0,
+                      14.707
+                    ],
+                    [
+                      70.0,
+                      13.298
+                    ],
+                    [
+                      73.0,
+                      12.009
+                    ],
+                    [
+                      76.0,
+                      10.833
+                    ],
+                    [
+                      79.0,
+                      9.763
+                    ],
+                    [
+                      82.0,
+                      8.791
+                    ],
+                    [
+                      85.0,
+                      7.91
+                    ],
+                    [
+                      88.0,
+                      7.113
+                    ],
+                    [
+                      91.0,
+                      6.393
+                    ],
+                    [
+                      94.0,
+                      5.743
+                    ],
+                    [
+                      97.0,
+                      5.158
+                    ],
+                    [
+                      100.0,
+                      4.631
+                    ]
+                  ],
+                  "dash": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r78",
+      "title": "La parité put-call",
+      "titleEn": "Option Replication Using Put-Call Parity",
+      "summary": "Une seule égalité relie action, call, put et placement sans risque. Elle sert à trouver un prix, à fabriquer une position et à lire la dette d'une entreprise.",
+      "minutes": 6,
+      "qcmSub": "78. Option Replication Using Put-Call Parity",
+      "key": [
+        "$S_0 + p_0 = c_0 + X/(1 + r)^T$ : **action + put = call + placement**.",
+        "Options européennes, même sous-jacent, même prix d'exercice, même échéance.",
+        "Les deux côtés finissent à $\\max(S_T, X)$.",
+        "Pour isoler un élément : un signe moins veut dire **vendre**, ou emprunter pour le placement.",
+        "Actions d'une société endettée = call sur ses actifs. Dette risquée = dette sans risque − put."
+      ],
+      "sections": [
+        {
+          "id": "deux-facons-de-s-assurer",
+          "title": "Deux façons de s'assurer",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Tu veux avoir, à l'échéance, le plus grand de deux montants : le cours de l'action ou $X$. Deux portefeuilles y parviennent."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "L'**action protégée** (*protective put*) : l'action et un put. Si le cours chute, tu vends à $X$.",
+                "Le **call garanti par un placement** (*fiduciary call*) : un call et un placement sans risque qui vaudra $X$. Si le cours monte, tu utilises $X$ pour exercer."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Même résultat dans tous les cas, donc même prix aujourd'hui. C'est la **parité put-call** (*put-call parity*) :"
+            },
+            {
+              "k": "p",
+              "x": "$$S_0 + p_0 = c_0 + \\frac{X}{(1 + r)^T}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Contrôle pour un prix d'exercice de 45 €",
+              "blocks": [
+                {
+                  "k": "table",
+                  "head": [
+                    "À l'échéance",
+                    "Action à 38 €",
+                    "Action à 51 €"
+                  ],
+                  "rows": [
+                    [
+                      "Action + put",
+                      "$38 + 7 = 45$",
+                      "$51 + 0 = 51$"
+                    ],
+                    [
+                      "Call + placement",
+                      "$0 + 45 = 45$",
+                      "$6 + 45 = 51$"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Les conditions"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Les options sont **européennes**.",
+                "Elles ont le même sous-jacent, le même prix d'exercice et la même échéance.",
+                "Le placement sans risque rembourse exactement $X$ à cette date.",
+                "Le sous-jacent ne verse rien d'ici là. Sinon, remplace $S_0$ par $S_0 - PV_0(\\text{revenus})$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trouver-un-prix-manquant",
+          "title": "Trouver un prix manquant",
+          "blocks": [
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le put à partir du call (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Action à 42 €, prix d'exercice de 45 €, huit mois, taux de 3,5 %, call à 2,10 €."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Placement : $45/1{,}035^{8/12} = 43{,}98$ €.",
+                    "$p_0 = 2{,}10 + 43{,}98 - 42 = 4{,}08$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Et si le put se négocie à 4,60 € ? Le côté « action + put » est trop cher. Vends-le, achète l'autre :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "vends le put et l'action à découvert : $+4{,}60 + 42$ ;",
+                "achète le call et place 43,98 € : $-2{,}10 - 43{,}98$."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Tu gardes **0,52 €** aujourd'hui. À l'échéance, les deux côtés s'annulent. En pratique, l'égalité tient aux frais de transaction près."
+            }
+          ]
+        },
+        {
+          "id": "fabriquer-une-position",
+          "title": "Fabriquer une position",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Isole l'élément voulu. Un signe plus se lit « acheter », un signe moins « vendre ». Un placement négatif est un **emprunt**. On note $PV(X)$ le placement."
+            },
+            {
+              "k": "p",
+              "x": "Pour un **call synthétique** (*synthetic call*), pars de la parité et fais passer le placement de l'autre côté : $c_0 = S_0 + p_0 - PV(X)$. Lis la recette : achète l'action, achète le put, emprunte $PV(X)$. Un call, c'est donc une action achetée en partie à crédit, avec une assurance contre la baisse."
+            },
+            {
+              "k": "p",
+              "x": "À toi pour les trois autres :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "put : $c_0 + PV(X) - S_0$, soit un call, un placement et une action vendue à découvert ;",
+                "action : $c_0 + PV(X) - p_0$, soit un call, un placement et un put vendu ;",
+                "placement sans risque : $S_0 + p_0 - c_0$, soit une action, un put et un call vendu."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Action protégée et call couvert",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le **call couvert** (*covered call*) est une action détenue et un call vendu. Il coûte $S_0 - c_0$. La parité donne $S_0 - c_0 = PV(X) - p_0$ : c'est un placement avec un put **vendu**. Tu encaisses la prime et tu gardes le risque de baisse. C'est le contraire d'une protection."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "avec-un-contrat-a-terme",
+          "title": "Avec un contrat à terme",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une action peut elle-même être fabriquée : achète-la à terme, ce qui ne coûte rien, et place $F_0(T)$ actualisé pour payer le moment venu. Remplace $S_0$ par ce placement. C'est la **parité put-call-forward** (*put-call forward parity*) :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\frac{F_0(T)}{(1 + r)^T} + p_0 = c_0 + \\frac{X}{(1 + r)^T}$$"
+            },
+            {
+              "k": "p",
+              "x": "Le prix au comptant n'apparaît plus. En réarrangeant : $p_0 - c_0 = \\dfrac{X - F_0(T)}{(1 + r)^T}$."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Vérification sur le même titre",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "$F_0 = 42 \\times 1{,}035^{8/12} = 42{,}97$ €. $p_0 - c_0 = (45 - 42{,}97)/1{,}035^{8/12} = 1{,}98$ €, comme $4{,}08 - 2{,}10$."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Cette forme se lit d'un coup d'œil. Si le prix d'exercice est égal au prix à terme, call et put valent autant. S'il est plus élevé, comme ici, le put vaut plus."
+            }
+          ]
+        },
+        {
+          "id": "une-entreprise-vue-comme-une-option",
+          "title": "Une entreprise vue comme une option",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Prends une société avec une seule dette, qui rembourse $D$ à la date $T$. Ses actifs vaudront $V_T$. Les actionnaires ont une responsabilité limitée (*limited liability*) : ils ne perdent jamais plus que leur mise."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Les actions sont un call** sur les actifs, de prix d'exercice $D$ : $\\max(0,\\, V_T - D)$. Si les actifs valent plus que la dette, ils remboursent et gardent le reste. Sinon, ils laissent l'entreprise aux créanciers.",
+                "**La dette est un placement moins un put** : $\\min(V_T, D) = D - \\max(0,\\, D - V_T)$. Les créanciers prêtent et, en même temps, **vendent** un put aux actionnaires. Un **défaut** (*default*) revient à exercer ce put : les actionnaires « vendent » l'entreprise pour $D$. Aucun argent ne leur est versé ; la partie de la dette qui manque n'est simplement jamais remboursée."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "En valeurs d'aujourd'hui :"
+            },
+            {
+              "k": "p",
+              "x": "$$V_0 = \\underbrace{c_0}_{\\text{actions}} + \\underbrace{PV(D) - p_0}_{\\text{dette risquée}}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Les Chantiers Belcourt (données fictives, en M€)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Actifs de 90, dette de 80 à rembourser dans un an, taux sans risque de 4 %. Les actions valent 17 en bourse."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Dette : $90 - 17 = 73$.",
+                    "Sans risque, elle vaudrait $80/1{,}04 = 76{,}9$. Le put vaut donc **3,9** : c'est le prix du risque de défaut.",
+                    "Rendement promis : $80/73 - 1 = 9{,}6\\,\\%$, soit un **écart de crédit** (*credit spread*) de 5,6 points au-dessus du taux sans risque.",
+                    "Actifs à 105 dans un an : 80 aux créanciers, 25 aux actionnaires. Actifs à 62 : 62 et 0."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Plus le put a de valeur, plus l'écart de crédit est grand. Cela arrive si les actifs baissent, ou s'ils deviennent plus volatils. Un projet risqué peut ainsi enrichir les actionnaires aux dépens des créanciers."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Ne perds pas la dette en route",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "On lit parfois que les actionnaires détiennent « les actifs et un put ». C'est incomplet. Actifs + put donne $\\max(V_T, D)$. Il faut encore retirer la dette due pour obtenir $\\max(0,\\, V_T - D)$. La formule complète est $c_0 = V_0 + p_0 - PV(D)$."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r79",
+      "title": "Le modèle binomial à une période",
+      "titleEn": "Valuing a Derivative Using a One-Period Binomial Model",
+      "summary": "Deux scénarios suffisent pour donner un prix à une option, par couverture ou par probabilités risque-neutres.",
+      "minutes": 6,
+      "qcmSub": "79. Valuing a Derivative Using a One-Period Binomial Model",
+      "key": [
+        "Ratio de couverture : écart des payoffs / écart des cours.",
+        "Une option couverte ne vaut qu'un seul montant à la fin : actualise-le au **taux sans risque**.",
+        "$\\pi = (1 + r - d)/(u - d)$ : une probabilité de calcul, pas une prévision.",
+        "Les probabilités **réelles** ne servent pas.",
+        "Il faut $d < 1 + r < u$."
+      ],
+      "sections": [
+        {
+          "id": "deux-scenarios",
+          "title": "Deux scénarios",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Dans une période, l'action vaudra $S_1^u$ (hausse) ou $S_1^d$ (baisse). Rien d'autre n'est possible. On note $u = S_1^u/S_0$ et $d = S_1^d/S_0$ : ce sont des **facteurs**, pas des rendements. Le taux $r$ est celui de la période entière."
+            },
+            {
+              "k": "p",
+              "x": "Un seul cas va nous servir jusqu'au bout (données fictives) : action à **80 €**, qui vaudra **100 €** ou **72 €**. Taux de 2 % sur la période. Prix d'exercice de **86 €**."
+            },
+            {
+              "k": "table",
+              "head": [
+                "",
+                "Hausse",
+                "Baisse"
+              ],
+              "rows": [
+                [
+                  "Action",
+                  "100 €",
+                  "72 €"
+                ],
+                [
+                  "Facteur",
+                  "1,25",
+                  "0,90"
+                ],
+                [
+                  "Call",
+                  "14 €",
+                  "0"
+                ],
+                [
+                  "Put",
+                  "0",
+                  "14 €"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le modèle ne demande donc que le cours, le prix d'exercice, l'ampleur des deux mouvements et le taux. Les deux facteurs n'ont pas à être symétriques ni inverses l'un de l'autre, même si certains énoncés le supposent."
+            }
+          ]
+        },
+        {
+          "id": "par-la-couverture",
+          "title": "Par la couverture",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "L'idée est de construire une position qui vaut la même chose dans les deux scénarios. Elle est alors sans risque, et on sait l'actualiser."
+            },
+            {
+              "k": "p",
+              "x": "Vends un call et achète $h$ actions. Le **ratio de couverture** (*hedge ratio*) est :"
+            },
+            {
+              "k": "p",
+              "x": "$$h = \\frac{c_1^u - c_1^d}{S_1^u - S_1^d}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le prix du call",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "$h = (14 - 0)/(100 - 72) = 0{,}5$ action par call vendu.",
+                    "Hausse : $0{,}5 \\times 100 - 14 = 36$ €. Baisse : $0{,}5 \\times 72 - 0 = 36$ €. Certain.",
+                    "Aujourd'hui, cette position vaut $36/1{,}02 = 35{,}29$ €.",
+                    "Elle coûte $0{,}5 \\times 80 - c_0$. Donc $c_0 = 40 - 35{,}29 = 4{,}71$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Le put"
+            },
+            {
+              "k": "p",
+              "x": "Le put et l'action bougent en sens contraire. Ils se protègent donc l'un l'autre : **achète les deux**."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le prix du put",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "$h = (0 - 14)/(100 - 72) = -0{,}5$. Le signe moins veut dire : une demi-action **achetée** par put **acheté**.",
+                    "Hausse : $50 + 0 = 50$ €. Baisse : $36 + 14 = 50$ €.",
+                    "$p_0 = 50/1{,}02 - 40 = 9{,}02$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le signe de h",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Avec « hausse moins baisse » en haut et en bas, $h$ est positif pour un call et négatif pour un put. Certains cours inversent le numérateur du put pour garder un nombre positif. Le prix est le même. Retiens la position : actions achetées contre call **vendu**, ou actions achetées avec put **acheté**."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Et si le marché ne suit pas ce prix ?"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le call cote 5,50 €",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Il est trop cher : vends-le et achète une demi-action pour 40 €. Il te manque 34,50 €, que tu empruntes. À la fin, ta position vaut 36 € dans tous les cas et tu rembourses $34{,}50 \\times 1{,}02 = 35{,}19$ €. Gain certain : **0,81 €**."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "par-les-probabilites-risque-neutres",
+          "title": "Par les probabilités risque-neutres",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un raccourci donne le même résultat. On cherche la probabilité de hausse pour laquelle l'action rapporterait en moyenne le taux sans risque :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\pi u + (1 - \\pi) d = 1 + r \\qquad \\Rightarrow \\qquad \\pi = \\frac{1 + r - d}{u - d}$$"
+            },
+            {
+              "k": "p",
+              "x": "C'est la **probabilité risque-neutre** (*risk-neutral probability*), ou pseudo-probabilité. Celle de la baisse est $1 - \\pi$. Ensuite, toujours trois gestes : les payoffs, leur moyenne avec $\\pi$, l'actualisation au taux sans risque."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Les deux options d'un coup",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "$\\pi = (1{,}02 - 0{,}90)/(1{,}25 - 0{,}90) = 0{,}3429$. Baisse : 0,6571.",
+                    "$c_0 = 0{,}3429 \\times 14/1{,}02 = 4{,}71$ €.",
+                    "$p_0 = 0{,}6571 \\times 14/1{,}02 = 9{,}02$ €.",
+                    "Contrôle par la parité : $c_0 - p_0 = -4{,}31$ € et $80 - 86/1{,}02 = -4{,}31$ €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La même $\\pi$ sert pour le call, le put et tout autre dérivé sur cette action. Elle ne dépend que de $u$, $d$ et $r$, pas du prix d'exercice."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Et la vraie probabilité ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un analyste est sûr à 70 % de la hausse. Il calcule $0{,}70 \\times 14/1{,}02 = 9{,}61$ €. C'est faux : à ce prix, tout le monde vendrait le call et se couvrirait, pour un gain sans risque. Son avis peut faire bouger le cours de l'action, et donc agir par $S_0$. Il n'entre pas dans la formule."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pourquoi-cela-marche",
+          "title": "Pourquoi cela marche",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le taux sans risque surprend, car une option est très risquée. Mais le prix vient d'une position **couverte**, dont le résultat est certain. On ne suppose pas que les investisseurs ignorent le risque. Personne n'est obligé non plus de monter cette couverture : il suffit qu'elle soit possible."
+            },
+            {
+              "k": "p",
+              "x": "Il faut une condition : $d < 1 + r < u$. Sinon, l'action ferait toujours mieux, ou toujours moins bien, que le placement, et un arbitrage serait possible. Cette condition garde $\\pi$ entre 0 et 1. Si ton calcul sort de cet intervalle, cherche l'erreur."
+            }
+          ]
+        },
+        {
+          "id": "ce-que-le-modele-confirme",
+          "title": "Ce que le modèle confirme",
+          "blocks": [
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une action plus agitée",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Même action à 80 €, mais qui finira à 108 € ou à 64 €. $\\pi = (1{,}02 - 0{,}80)/(1{,}35 - 0{,}80) = 0{,}40$. Le call rapporte 22 € en hausse : $c_0 = 0{,}40 \\times 22/1{,}02 = 8{,}63$ €. Le put rapporte 22 € en baisse : $p_0 = 0{,}60 \\times 22/1{,}02 = 12{,}94$ €."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les deux options montent : la volatilité, ici l'écart entre les deux scénarios, augmente leur valeur. La différence entre put et call reste de 4,31 €, comme l'exige la parité."
+            },
+            {
+              "k": "h",
+              "x": "Et avec plus de scénarios ?"
+            },
+            {
+              "k": "p",
+              "x": "Enchaîne deux périodes avec les facteurs 1,25 et 0,90. L'action part de 80 € et finit à 125, 90 ou 64,80 €. On calcule les payoffs à la fin, puis on remonte d'une période à la fois, avec la même formule. Avec beaucoup de périodes très courtes, le modèle devient plus réaliste. À ce niveau, une période suffit."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

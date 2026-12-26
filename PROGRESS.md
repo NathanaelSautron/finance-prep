@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 25 décembre 2026, 19 synthèses CFA T7 Fixed Income.
+Dernière mise à jour : 26 décembre 2026, 10 synthèses CFA T8 Derivatives.
 
 ## Où en est-on
 
@@ -22,7 +22,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T4 Financial Statement Analysis | **synthèses refaites**, fusionnées (PR #30) : 13 synthèses (R27 à R38, plus R26b hors programme 2027) ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T6 Equity Investments | **synthèses refaites**, fusionnées (PR #31) : 12 synthèses (R39 à R50), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T7 Fixed Income | **synthèses refaites**, branche `claude/project-thread-uonc0y` (formules T7 déjà fusionnées) : 19 synthèses (R51 à R69), 12 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T1, T8 à T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T8 Derivatives | **synthèses refaites**, branche `claude/project-thread-dpe1gb` (formules T8 déjà fusionnées) : 10 synthèses (R70 à R79), 3 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T1, T9, T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -47,7 +48,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T5 Corporate Finance | 6–9 % | 7 | 6 | 2 | 3 | 636 | 30 |
 | T6 Equities | 11–14 % | 12 | 8 | 3 | 4 | 1087 | 122 |
 | T7 Fixed Income | 11–14 % | 19 | 8 | 3 | 4 | 1701 | 124 |
-| T8 Derivatives and Risk Management | 6–9 % | 2 | 6 | 3 | 3 | 908 | 290 |
+| T8 Derivatives and Risk Management | 6–9 % | 10 | 6 | 3 | 3 | 908 | 290 |
 | T9 Alternative Investments | 6–9 % | 2 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 2 | 8 | 2 | 4 | 547 | 56 |
 
@@ -62,6 +63,16 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Écarts assumés avec les notes** : Cournot et Stackelberg présentés en quantités (la version en prix est signalée) ; cibles de la Fed et de la Banque du Japon à 2 % ; réserves obligatoires américaines à 0 % depuis mars 2020.
 - **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
 - **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
+
+### T8 Derivatives (26/12/2026)
+
+- **Fait** : 10 synthèses, une par reading (R70 à R79), à la place des 2 anciennes. Les 6 flashcards et 3 calculs gardent identifiant et contenu ; ils ont reçu un `group`. `formulaChapters` est retiré : les 36 formules se rattachent aux synthèses. QCM non modifiés.
+- **Sources** : notes fournies par l'utilisateur et ses fiches 2024, hors dépôt, utilisées pour le périmètre seulement. Exemples et chiffres originaux, données fictives ou simulées.
+- **verificateur-cfa** : 24 énoncés recalculés sans les réponses, aucun écart. Relecture des notions : 2 remarques graves et 9 moyennes, corrigées. Relecture des retouches : 3 moyennes et 10 mineures, corrigées ensuite sans nouvelle relecture.
+- **Complétude et originalité** (lecteur-sources) : premier passage, 3 reprises graves et une vingtaine de moyennes, réécrites, et quelques oublis, comblés. Second passage : plus aucune reprise grave ni moyenne.
+- **Écarts assumés avec les notes** : biais de convexité défavorable à l'acheteur du FRA (R75) ; coûts et revenus de détention agissent sur le call dans le même sens que sur le prix à terme (R77) ; un put européen peut valoir moins que X − S (R77) ; actions = actifs + put − dette sans risque (R78) ; un dividende versé en cours de vie est capitalisé (R73).
+- **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T8. Les 10 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
+- **Prochaine étape** : T9 Alternative Investments.
 
 ### T7 Fixed Income (25/12/2026)
 

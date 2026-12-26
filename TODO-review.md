@@ -244,3 +244,11 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **À confirmer** : accès au marché des émetteurs risqués (R53) ; coupons des CMBS surtout fixes aux États-Unis et variables en Europe (R69).
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement. Les réécritures du second passage n'ont pas été recomparées à toutes les notes.
 - **Dernières retouches** (R54, R56, R57, R59, R60, R63, R66, R68, R69) : non relues par un second vérificateur.
+
+## 10. CFA T8 Derivatives, synthèses : doutes (26/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée. La valeur d'un swap en cours de vie (R76) relève peut-être du niveau 2.
+- **Valeur d'exercice avant l'échéance** (R77) : les notes utilisent X, la fiche de formules `cfa-fm-dvexval` utilise X actualisé. De mémoire, le programme officiel actualise. La synthèse montre les deux ; à trancher.
+- **Cité de mémoire** : grandes places de dérivés (R70) ; passage par l'OCI des couvertures de flux et d'investissement net (R72) ; base de jours et SOFR composé (R71, R74).
+- **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
+- **Dernières retouches** (R70 à R72, R74 à R77, R79) : non relues par un second vérificateur.
