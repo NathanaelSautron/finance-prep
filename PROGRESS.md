@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 26 décembre 2026, compléments 2024 aux synthèses CFA.
+Dernière mise à jour : 26 décembre 2026, versions anglaises des synthèses CFA.
 
 ## Où en est-on
 
@@ -27,6 +27,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T10 Portfolio | **synthèses refaites**, branche `claude/project-thread-52xsdm` (part de celle de T9 ; formules T10 déjà fusionnées) : 6 synthèses (R87 à R92), 6 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T1 Ethics | **synthèses refaites**, branche `claude/project-thread-unyy9w` (part de celle de T10) : 10 synthèses (R93 à R102) ; sans carte mentale ni flashcard nouvelle, cas pratiques et QCM inchangés |
 
+- **Versions anglaises** (26/12/2026, branche `claude/project-thread-dtjrlt`) : les 103 synthèses et les 484 formules de leurs pages (nom et équation) existent en anglais, dans `cfa/data/en/`, avec un choix FR / EN sur chaque page et sur la liste. Traduites depuis notre français, sans ouvrir de source. Relues par d'autres agents que les traducteurs : 225 entrées corrigées, dont 6 contresens. `npm run check` vert. Flashcards, calculs guidés, cartes mentales et formulaire restent en français. Doutes : `TODO-review.md`, section 15.
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
 - **verificateur-quant** (énoncés sans réponses) : 76 énoncés recalculés, puis 23 après réécriture des exemples ; aucun écart de calcul. Un énoncé de la première feuille était ambigu (taux effectif de 6 % affiché) ; il est confirmé dans la seconde. Les derniers ajustements (indice à quatre titres, T-bill à 120 jours) n'ont été recalculés que par script de l'auteur.

@@ -15,6 +15,14 @@ html[data-theme="dark"] { --syn-1: #1f9d73; --syn-2: #c98a1b; --syn-3: #3d8fd1; 
 .syn-link .syn-sum { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
 .syn-link .syn-foot { margin-top: auto; padding-top: 8px; }
 
+/* Choix de la langue */
+.syn-lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.syn-lang button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 40px; min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+.syn-lang button:hover { color: var(--fg); }
+.syn-lang button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg, #fff); }
+.syn-lang button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; box-shadow: inset 0 0 0 2px var(--card); }
+@media (pointer: coarse) { .syn-lang button { min-width: 44px; min-height: 40px; } }
+
 /* Page */
 .syn-page { max-width: 1080px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .syn-body { min-width: 0; display: flex; flex-direction: column; gap: 32px; }

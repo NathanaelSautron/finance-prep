@@ -1,0 +1,6184 @@
+{
+ "syntheses": [
+  {
+   "id": "r12",
+   "src": "095733ea14e2",
+   "title": "The Firm and Market Structures",
+   "summary": "When to produce, when to stop, and how the number of competitors sets price and profit.",
+   "key": [
+    "Short run: the firm keeps going as long as revenue covers **variable costs**. Long run: revenue must cover **all** costs.",
+    "Whatever the market structure, profit is highest where $MR = MC$.",
+    "Long-run economic profit: zero under perfect and monopolistic competition, possible in an oligopoly or a monopoly.",
+    "In an oligopoly, firms are **interdependent**: the price falls between the competitive price and the monopoly price.",
+    "The HHI responds better to mergers than the concentration ratio does, but neither one sees barriers to entry."
+   ],
+   "sections": [
+    {
+     "id": "les-mots-de-base",
+     "title": "The basic terms",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Term",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "**Short run**",
+         "At least one factor is fixed, usually capital: premises, machines. The scale cannot change"
+        ],
+        [
+         "**Long run**",
+         "Everything is variable: the firm can change its size or leave"
+        ],
+        [
+         "Fixed and variable costs (*TFC*, *TVC*)",
+         "Fixed costs are owed even with no output; variable costs follow quantity. $TC = TFC + TVC$. A permanent employee is a **quasi-fixed** cost: it changes only in steps"
+        ],
+        [
+         "Average costs (*ATC*, *AVC*)",
+         "Total cost or variable cost, divided by quantity"
+        ],
+        [
+         "Average revenue (*AR*)",
+         "Total revenue divided by quantity: this is the price"
+        ],
+        [
+         "Marginal revenue and marginal cost (*MR*, *MC*)",
+         "What one more unit brings in, and what it costs"
+        ],
+        [
+         "**Economic profit**",
+         "Revenue minus all costs, including the normal return on the owner's capital and labor"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "So **zero** economic profit is not bad news: the owners earn exactly what they would get elsewhere, and nobody has a reason to enter or exit."
+      }
+     ]
+    },
+    {
+     "id": "produire-s-arreter-ou-partir",
+     "title": "Produce, shut down, or exit",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "In the short run, fixed costs are lost either way. The only question is: **does selling reduce the loss?** In the long run, you can get out of them. The question becomes: does the business pay for everything it costs?"
+      },
+      {
+       "k": "table",
+       "head": [
+        "In prices (price taker)",
+        "In totals (always valid)",
+        "Short run",
+        "Long run"
+       ],
+       "rows": [
+        [
+         "$AR > ATC$",
+         "$TR > TC$",
+         "Continue",
+         "Stay"
+        ],
+        [
+         "$AR = ATC$",
+         "$TR = TC$",
+         "Continue",
+         "Stay: breakeven point"
+        ],
+        [
+         "$AVC < AR < ATC$",
+         "$TVC < TR < TC$",
+         "Continue, with a smaller loss",
+         "Exit the market"
+        ],
+        [
+         "$AR < AVC$",
+         "$TR < TVC$",
+         "Shut down",
+         "Exit the market"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The **short-run shutdown point** is therefore $AR = AVC$. The long-run one is $AR = ATC$: it is the same as the breakeven point."
+      },
+      {
+       "k": "fig",
+       "id": "couts",
+       "title": "Two prices decide everything (fictional data)",
+       "caption": "Fixed cost of €225. Below €10, the firm shuts down at once. Between €10 and €27.50, it continues in the short run. Above €27.50, it is profitable. The marginal cost curve crosses the other two at their minimum.",
+       "x": {
+        "label": "Quantity produced",
+        "min": 0,
+        "max": 22,
+        "ticks": [
+         0,
+         5,
+         10,
+         15,
+         20
+        ]
+       },
+       "y": {
+        "label": "Price and costs (€ per unit)",
+        "min": 0,
+        "max": 60,
+        "ticks": [
+         0,
+         10,
+         20,
+         30,
+         40,
+         50,
+         60
+        ]
+       },
+       "series": [
+        {
+         "name": "Average total cost (ATC)",
+         "kind": "line",
+         "points": [
+          [
+           5,
+           57.5
+          ],
+          [
+           5.5,
+           52.93
+          ],
+          [
+           6,
+           49.1
+          ],
+          [
+           6.5,
+           45.84
+          ],
+          [
+           7,
+           43.04
+          ],
+          [
+           7.5,
+           40.62
+          ],
+          [
+           8,
+           38.52
+          ],
+          [
+           8.5,
+           36.7
+          ],
+          [
+           9,
+           35.1
+          ],
+          [
+           9.5,
+           33.71
+          ],
+          [
+           10,
+           32.5
+          ],
+          [
+           10.5,
+           31.45
+          ],
+          [
+           11,
+           30.55
+          ],
+          [
+           11.5,
+           29.79
+          ],
+          [
+           12,
+           29.15
+          ],
+          [
+           12.5,
+           28.62
+          ],
+          [
+           13,
+           28.21
+          ],
+          [
+           13.5,
+           27.89
+          ],
+          [
+           14,
+           27.67
+          ],
+          [
+           14.5,
+           27.54
+          ],
+          [
+           15,
+           27.5
+          ],
+          [
+           15.5,
+           27.54
+          ],
+          [
+           16,
+           27.66
+          ],
+          [
+           16.5,
+           27.86
+          ],
+          [
+           17,
+           28.14
+          ],
+          [
+           17.5,
+           28.48
+          ],
+          [
+           18,
+           28.9
+          ],
+          [
+           18.5,
+           29.39
+          ],
+          [
+           19,
+           29.94
+          ],
+          [
+           19.5,
+           30.56
+          ],
+          [
+           20,
+           31.25
+          ],
+          [
+           20.5,
+           32
+          ],
+          [
+           21,
+           32.81
+          ],
+          [
+           21.5,
+           33.69
+          ]
+         ]
+        },
+        {
+         "name": "Average variable cost (AVC)",
+         "kind": "line",
+         "points": [
+          [
+           1,
+           18.1
+          ],
+          [
+           1.5,
+           17.23
+          ],
+          [
+           2,
+           16.4
+          ],
+          [
+           2.5,
+           15.62
+          ],
+          [
+           3,
+           14.9
+          ],
+          [
+           3.5,
+           14.22
+          ],
+          [
+           4,
+           13.6
+          ],
+          [
+           4.5,
+           13.03
+          ],
+          [
+           5,
+           12.5
+          ],
+          [
+           5.5,
+           12.03
+          ],
+          [
+           6,
+           11.6
+          ],
+          [
+           6.5,
+           11.23
+          ],
+          [
+           7,
+           10.9
+          ],
+          [
+           7.5,
+           10.62
+          ],
+          [
+           8,
+           10.4
+          ],
+          [
+           8.5,
+           10.23
+          ],
+          [
+           9,
+           10.1
+          ],
+          [
+           9.5,
+           10.03
+          ],
+          [
+           10,
+           10
+          ],
+          [
+           10.5,
+           10.03
+          ],
+          [
+           11,
+           10.1
+          ],
+          [
+           11.5,
+           10.23
+          ],
+          [
+           12,
+           10.4
+          ],
+          [
+           12.5,
+           10.62
+          ],
+          [
+           13,
+           10.9
+          ],
+          [
+           13.5,
+           11.23
+          ],
+          [
+           14,
+           11.6
+          ],
+          [
+           14.5,
+           12.03
+          ],
+          [
+           15,
+           12.5
+          ],
+          [
+           15.5,
+           13.03
+          ],
+          [
+           16,
+           13.6
+          ],
+          [
+           16.5,
+           14.23
+          ],
+          [
+           17,
+           14.9
+          ],
+          [
+           17.5,
+           15.62
+          ],
+          [
+           18,
+           16.4
+          ],
+          [
+           18.5,
+           17.23
+          ],
+          [
+           19,
+           18.1
+          ],
+          [
+           19.5,
+           19.03
+          ],
+          [
+           20,
+           20
+          ],
+          [
+           20.5,
+           21.03
+          ],
+          [
+           21,
+           22.1
+          ],
+          [
+           21.5,
+           23.23
+          ]
+         ]
+        },
+        {
+         "name": "Marginal cost (MC)",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           1,
+           16.3
+          ],
+          [
+           1.5,
+           14.68
+          ],
+          [
+           2,
+           13.2
+          ],
+          [
+           2.5,
+           11.88
+          ],
+          [
+           3,
+           10.7
+          ],
+          [
+           3.5,
+           9.68
+          ],
+          [
+           4,
+           8.8
+          ],
+          [
+           4.5,
+           8.07
+          ],
+          [
+           5,
+           7.5
+          ],
+          [
+           5.5,
+           7.07
+          ],
+          [
+           6,
+           6.8
+          ],
+          [
+           6.5,
+           6.67
+          ],
+          [
+           7,
+           6.7
+          ],
+          [
+           7.5,
+           6.88
+          ],
+          [
+           8,
+           7.2
+          ],
+          [
+           8.5,
+           7.67
+          ],
+          [
+           9,
+           8.3
+          ],
+          [
+           9.5,
+           9.07
+          ],
+          [
+           10,
+           10
+          ],
+          [
+           10.5,
+           11.07
+          ],
+          [
+           11,
+           12.3
+          ],
+          [
+           11.5,
+           13.67
+          ],
+          [
+           12,
+           15.2
+          ],
+          [
+           12.5,
+           16.88
+          ],
+          [
+           13,
+           18.7
+          ],
+          [
+           13.5,
+           20.67
+          ],
+          [
+           14,
+           22.8
+          ],
+          [
+           14.5,
+           25.07
+          ],
+          [
+           15,
+           27.5
+          ],
+          [
+           15.5,
+           30.07
+          ],
+          [
+           16,
+           32.8
+          ],
+          [
+           16.5,
+           35.67
+          ],
+          [
+           17,
+           38.7
+          ],
+          [
+           17.5,
+           41.88
+          ],
+          [
+           18,
+           45.2
+          ],
+          [
+           18.5,
+           48.67
+          ],
+          [
+           19,
+           52.3
+          ],
+          [
+           19.5,
+           56.07
+          ]
+         ]
+        }
+       ],
+       "marks": [
+        {
+         "x": 15,
+         "y": 27.5,
+         "label": "€27.50",
+         "pos": "l"
+        },
+        {
+         "x": 10,
+         "y": 10,
+         "label": "€10",
+         "pos": "b"
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In the figure, at €20 the firm produces about 13.3 units (where $MC = 20$) and loses €106. If it shut down, it would lose its €225 of fixed costs. So it continues, but with no long-run future."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A riverside café leased for the year",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Rent and fixed contracts: €40,000. Variable costs for the season: €70,000."
+        },
+        {
+         "k": "table",
+         "head": [
+          "Revenue",
+          "Result if it opens",
+          "Result if it closes",
+          "Decision"
+         ],
+         "rows": [
+          [
+           "€115,000",
+           "+€5,000",
+           "−€40,000",
+           "Open and keep the lease"
+          ],
+          [
+           "€90,000",
+           "−€20,000",
+           "−€40,000",
+           "Open this season, do not renew the lease"
+          ],
+          [
+           "€60,000",
+           "−€50,000",
+           "−€40,000",
+           "Close right away"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Always compare in the same order: first with $TVC$ for the short run, then with $TC$ for the long run."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "What about imperfect competition?"
+      },
+      {
+       "k": "p",
+       "x": "A firm that sets its own price (a *price searcher*) faces a downward-sloping demand curve: to sell more, it must cut its price, so $MR < P$. Reasoning in **totals** avoids any confusion and works for every firm."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "For a price taker, $TR$ is a straight line. The $TC$ curve can cross it twice: there are then **two** breakeven points, and the maximum profit lies between them.",
+        "If $TC$ stays above $TR$ everywhere, there is no breakeven point. In the short run, the firm chooses the quantity where the gap is smallest, or shuts down if even $TVC$ is not covered."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In a competitive market, widespread losses mean that the industry produces too much: the price has fallen below $ATC$. This does not last. Firms leave, supply shrinks, and the price climbs back to $ATC$."
+      }
+     ]
+    },
+    {
+     "id": "la-taille-et-les-couts",
+     "title": "Size and costs",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "In the long run, the firm chooses its size. The **long-run average total cost** (LRATC) curve gives, for each level of output, the lowest possible average cost at the right size. It is the envelope of the short-run curves (SRATC), one for each plant size."
+      },
+      {
+       "k": "fig",
+       "id": "lratc",
+       "title": "Long-run average cost (fictional data)",
+       "caption": "The cost falls, levels off, then rises. The minimum efficient scale is the smallest size that reaches the lowest cost, here 4.",
+       "x": {
+        "label": "Scale of production (thousands of units)",
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10
+        ]
+       },
+       "y": {
+        "label": "Average cost (€)",
+        "min": 20,
+        "max": 70,
+        "ticks": [
+         20,
+         30,
+         40,
+         50,
+         60,
+         70
+        ]
+       },
+       "series": [
+        {
+         "name": "LRATC",
+         "kind": "line",
+         "points": [
+          [
+           0.5,
+           54.5
+          ],
+          [
+           0.75,
+           51.12
+          ],
+          [
+           1,
+           48
+          ],
+          [
+           1.25,
+           45.12
+          ],
+          [
+           1.5,
+           42.5
+          ],
+          [
+           1.75,
+           40.12
+          ],
+          [
+           2,
+           38
+          ],
+          [
+           2.25,
+           36.12
+          ],
+          [
+           2.5,
+           34.5
+          ],
+          [
+           2.75,
+           33.12
+          ],
+          [
+           3,
+           32
+          ],
+          [
+           3.25,
+           31.12
+          ],
+          [
+           3.5,
+           30.5
+          ],
+          [
+           3.75,
+           30.12
+          ],
+          [
+           4,
+           30
+          ],
+          [
+           4.25,
+           30
+          ],
+          [
+           4.5,
+           30
+          ],
+          [
+           4.75,
+           30
+          ],
+          [
+           5,
+           30
+          ],
+          [
+           5.25,
+           30
+          ],
+          [
+           5.5,
+           30
+          ],
+          [
+           5.75,
+           30
+          ],
+          [
+           6,
+           30
+          ],
+          [
+           6.25,
+           30.12
+          ],
+          [
+           6.5,
+           30.5
+          ],
+          [
+           6.75,
+           31.12
+          ],
+          [
+           7,
+           32
+          ],
+          [
+           7.25,
+           33.12
+          ],
+          [
+           7.5,
+           34.5
+          ],
+          [
+           7.75,
+           36.12
+          ],
+          [
+           8,
+           38
+          ],
+          [
+           8.25,
+           40.12
+          ],
+          [
+           8.5,
+           42.5
+          ],
+          [
+           8.75,
+           45.12
+          ],
+          [
+           9,
+           48
+          ],
+          [
+           9.25,
+           51.12
+          ],
+          [
+           9.5,
+           54.5
+          ]
+         ]
+        }
+       ],
+       "marks": [
+        {
+         "x": 4,
+         "y": 30,
+         "label": "Minimum scale",
+         "pos": "b"
+        }
+       ]
+      },
+      {
+       "k": "table",
+       "head": [
+        "When scale increases, ATC…",
+        "Name",
+        "Causes",
+        "Logical response"
+       ],
+       "rows": [
+        [
+         "falls",
+         "**Economies of scale** (increasing returns to scale)",
+         "Specialized tasks, mass production, better equipment, volume discounts on purchases",
+         "Grow"
+        ],
+        [
+         "stays flat",
+         "**Constant returns to scale**",
+         "The effects offset each other",
+         "No pressure"
+        ],
+        [
+         "rises",
+         "**Diseconomies of scale**",
+         "Heavy hierarchy, harder to motivate people, less innovation and initiative",
+         "Downsize"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The bottom of the curve is the **minimum efficient scale**. Under perfect competition, every firm must operate there in the long run: the price then equals the minimum of the LRATC. A firm that is too small or too large loses money, then adjusts or disappears."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Higher costs or higher average cost?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A larger plant always costs more **in total**. When you talk about scale, look only at the cost **per unit**. A cannery doubles its floor space, and its total bill rises by 70% for twice as many cans: the cost per can falls, so these are economies of scale."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-quatre-structures-de-marche",
+     "title": "The four market structures",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Five questions place a market: How many sellers, and how large? Are the products different or identical? How much power over price? How easy is it to enter and exit? Do firms compete on anything other than price?"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Perfect competition",
+        "Monopolistic competition",
+        "Oligopoly",
+        "Monopoly"
+       ],
+       "rows": [
+        [
+         "Sellers",
+         "Very many, all small",
+         "Many",
+         "A few",
+         "Only one"
+        ],
+        [
+         "Barriers to entry",
+         "Very low",
+         "Low",
+         "High",
+         "Very high"
+        ],
+        [
+         "Barriers to exit",
+         "Very low",
+         "Low",
+         "High",
+         "Very high"
+        ],
+        [
+         "Products",
+         "Identical (homogeneous)",
+         "Similar but differentiated",
+         "Close substitutes, identical or differentiated",
+         "No good substitute"
+        ],
+        [
+         "Firms compete on",
+         "Price only",
+         "Price, marketing, quality, features",
+         "Price, marketing, quality, features",
+         "Advertising"
+        ],
+        [
+         "Pricing power",
+         "None",
+         "Limited",
+         "Limited to significant",
+         "Significant"
+        ],
+        [
+         "Firm's demand curve",
+         "Horizontal (perfectly elastic)",
+         "Downward sloping, fairly elastic",
+         "Downward sloping, in between",
+         "The market demand, often the steepest"
+        ],
+        [
+         "Relationship at equilibrium",
+         "$P = MR = MC$",
+         "$P > MR = MC$",
+         "$P > MR = MC$",
+         "$P > MR = MC$"
+        ],
+        [
+         "Long-run economic profit",
+         "Zero",
+         "Zero",
+         "Can stay positive",
+         "Can stay positive"
+        ]
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Perfect competition**: raw milk or corn in one region. Each producer sells all it wants at the market price, and nothing at one cent more.",
+        "**Monopolistic competition**: hair salons, restaurants, shampoo. A price increase drives away some customers, not all of them.",
+        "**Oligopoly**: airliners or mobile operators (differentiated products and services), steel or cement (nearly identical products). What matters is the small number of firms, not differentiation. The barriers often come from economies of scale.",
+        "**Monopoly**: a city's water supply, or a drug still under patent."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A monopoly rests on some form of protection: **patents and copyrights**, control of an **essential resource** or, most often, a **law or regulation** that reserves the business for one firm."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Two cells not to guess",
+       "blocks": [
+        {
+         "k": "ul",
+         "x": [
+          "A monopoly does advertise: it defends itself against distant substitutes and tries to expand its demand.",
+          "Under perfect competition, there are no brands and no advertising: why promote a product that everyone else sells in identical form?"
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The ranking of demand slopes is a guide, not a law: an oligopolist's demand can be more or less elastic than that of a firm in monopolistic competition."
+      }
+     ]
+    },
+    {
+     "id": "la-concurrence-monopolistique",
+     "title": "Monopolistic competition",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Many independent sellers offer products that customers see as different. The large number has three consequences: each firm carries little weight, each follows the **average** price rather than the price of each rival, and price-fixing would be impossible to organize."
+      },
+      {
+       "k": "p",
+       "x": "The firm produces the quantity where $MR = MC$, then reads the price off its demand curve."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A coffee roaster, from the short run to the long run",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Demand: $P = 50 - Q$, so $MR = 50 - 2Q$. Constant marginal cost of €10, fixed costs of €300."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Short run: $50 - 2Q = 10$ gives $Q = 20$ and $P = €30$. Average cost is $10 + 300/20 = €25$, so profit is €100.",
+          "**Through entry**: this profit attracts competitors, and each firm's demand shrinks. With $P = 44.64 - Q$, you get $Q = 17.32$ and $P = ATC = €27.32$: zero profit.",
+          "**Through marketing**: with no new entrant at all, if the roaster spends €100 on advertising to keep its customers, average cost rises to €30, which is the price. Profit is zero here too."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "So advertising is both a weapon and a way to use up the profit. That is why it weighs so much in these industries."
+      },
+      {
+       "k": "h",
+       "x": "Is it waste?"
+      },
+      {
+       "k": "p",
+       "x": "Compared with perfect competition, the price is slightly higher and the firm does not produce at its minimum average cost: it keeps **excess capacity**. But this extra cost pays for variety. A city where every restaurant served the same menu would eat more cheaply, but not better. The real question is how much variety is worth its price. The more customers see a product as irreplaceable, the steeper its demand and the more valuable the differentiation."
+      },
+      {
+       "k": "p",
+       "x": "One last point: a firm that chooses its price has **no well-defined supply curve**. One given price can go with several quantities, depending on demand."
+      }
+     ]
+    },
+    {
+     "id": "l-oligopole-cinq-facons-de-reagir-aux-rivaux",
+     "title": "Oligopoly: five ways to react to rivals",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Firms in an oligopoly are **interdependent**: your demand depends on what the others do. So there is no single answer: each model makes an assumption about rivals' costs and how they react."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Model",
+        "Assumption",
+        "Result",
+        "Clue in the question"
+       ],
+       "rows": [
+        [
+         "**Kinked demand curve**",
+         "Rivals follow price cuts, not price increases",
+         "Sticky price",
+         "Demand is more elastic above the current price than below it"
+        ],
+        [
+         "**Cournot**",
+         "A **duopoly**: two firms with identical costs decide **at the same time**, each assuming that the other will keep its choice from the previous period",
+         "Equal shares",
+         "Simultaneous decisions"
+        ],
+        [
+         "**Stackelberg**",
+         "A **leader** decides first, the other adapts",
+         "The leader keeps the larger share of the profit",
+         "Sequential decisions"
+        ],
+        [
+         "**Nash equilibrium**",
+         "Each one makes its best choice given the other's choice",
+         "Nobody gains by changing alone",
+         "Payoff table"
+        ],
+        [
+         "**Dominant firm**",
+         "One large firm has lower costs",
+         "It sets the price, the small firms take it",
+         "One market share far above the others"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The kinked demand curve"
+      },
+      {
+       "k": "fig",
+       "id": "coude",
+       "title": "Kinked demand and the gap in marginal revenue (fictional data)",
+       "caption": "The kink is at 40 units and €30. At that quantity, marginal revenue jumps from €20 to €6. As long as marginal cost stays between these two values, the price does not move.",
+       "x": {
+        "label": "Quantity",
+        "min": 0,
+        "max": 60,
+        "ticks": [
+         0,
+         10,
+         20,
+         30,
+         40,
+         50,
+         60
+        ]
+       },
+       "y": {
+        "label": "€ per unit",
+        "min": 0,
+        "max": 45,
+        "ticks": [
+         0,
+         10,
+         20,
+         30,
+         40
+        ]
+       },
+       "series": [
+        {
+         "name": "Perceived demand",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           40
+          ],
+          [
+           40,
+           30
+          ],
+          [
+           60,
+           18
+          ]
+         ]
+        },
+        {
+         "name": "Marginal revenue before the kink",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           40
+          ],
+          [
+           40,
+           20
+          ]
+         ]
+        },
+        {
+         "name": "Marginal revenue after the kink",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           40,
+           6
+          ],
+          [
+           45,
+           0
+          ]
+         ]
+        }
+       ],
+       "marks": [
+        {
+         "x": 40,
+         "y": 30,
+         "label": "Kink"
+        }
+       ],
+       "vlines": [
+        {
+         "x": 40,
+         "label": ""
+        }
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "If you raise your price, the others stay put: you lose many customers. Demand is **elastic** above the kink.",
+        "If you cut it, everyone follows: you gain few sales. Demand is **less elastic** below it.",
+        "Marginal revenue therefore has a **gap** at the kink. For any firm whose marginal cost passes through this gap, the price at the kink is the one that **maximizes profit**. That cost can move a little without any change in price."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "From monopoly to competition, with the same numbers"
+      },
+      {
+       "k": "p",
+       "x": "Market demand: $P = 100 - Q$. Marginal cost: €10, no fixed cost. Only the behavior changes."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Behavior",
+        "Quantities",
+        "Price",
+        "Profits"
+       ],
+       "rows": [
+        [
+         "Monopoly or perfect collusion",
+         "45 in total",
+         "€55",
+         "€2,025 in total"
+        ],
+        [
+         "Cournot",
+         "30 and 30",
+         "€40",
+         "€900 each"
+        ],
+        [
+         "Stackelberg",
+         "45 (leader) and 22.5",
+         "€32.50",
+         "€1,012.50 and €506.25"
+        ],
+        [
+         "Perfect competition",
+         "90 in total",
+         "€10",
+         "€0"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Remember the range: **competition < Cournot < monopoly**. With more firms, the Cournot price slides toward the competitive price. In this example, it equals $10 + 90/(n+1)$: €40 with two firms, €25 with five, €18.18 with ten."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Prices or quantities?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The classic Cournot and Stackelberg models are about **quantities**, as here. Some study materials tell them in terms of prices. On the exam, the useful contrast is the same: simultaneous moves and equal shares on one side, sequential moves and a first-mover advantage on the other. If the question follows the price version, remember its conclusion: the price leader charges **more** and keeps, even in the long run, the largest **market share** and the largest share of profits."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "These two models, built on fixed rules (*rules-based models*), are the ancestors of **strategic games**, for which John Nash provided a general framework: the best choice depends on how you expect the others to react. The Cournot equilibrium is in fact a Nash equilibrium."
+      },
+      {
+       "k": "h",
+       "x": "Finding a Nash equilibrium"
+      },
+      {
+       "k": "p",
+       "x": "Take one player, fix the other's choice, and keep the best payoff. Repeat with the other choice, then switch players. If the answer does not depend on the other player, it is a **dominant strategy**."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Two ferry companies",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Profits for the season in thousands of euros: Azur first, then Boréal."
+        },
+        {
+         "k": "table",
+         "head": [
+          "",
+          "Boréal: high price",
+          "Boréal: low price"
+         ],
+         "rows": [
+          [
+           "Azur: high price",
+           "500 ; 400",
+           "200 ; 550"
+          ],
+          [
+           "Azur: low price",
+           "650 ; 150",
+           "300 ; 250"
+          ]
+         ]
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Azur: if Boréal goes high, 650 beats 500. If Boréal goes low, 300 beats 200. The low price dominates.",
+          "Boréal: if Azur goes high, 550 beats 400. If Azur goes low, 250 beats 150. The low price dominates.",
+          "Equilibrium: low price on both sides, 300 and 250. With two high prices, they would earn 500 and 400!"
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "So the Nash equilibrium is not necessarily the best joint outcome. Nor does it require two dominant strategies: if only one player has one, the other picks its best response to it, and the equilibrium can combine a high price and a low price. The gap with the best joint outcome is what makes collusion tempting, and cheating too."
+      },
+      {
+       "k": "h",
+       "x": "Collusion"
+      },
+      {
+       "k": "p",
+       "x": "**Collusion** is an agreement among competitors on prices or on quantities. A **cartel** is an organized agreement: OPEC, for example, sets oil production quotas. If one member gains too little by honoring the agreement, the others can even compensate it, as long as the joint gain is larger. Perfect collusion **maximizes the total profit** of the industry. Because it reduces competition, it is illegal in many countries."
+      },
+      {
+       "k": "p",
+       "x": "Each member has an incentive to cheat: sell a little more at the high price that the others are holding up. If several do so, the agreement can collapse quickly. It holds better when:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "there are **few firms**;",
+        "their **products** are similar;",
+        "their **cost structures** are similar;",
+        "orders are **small and frequent**: cheating is spotted quickly and pays little;",
+        "**retaliation** is certain and severe;",
+        "**outside competition**, actual or potential, is weak."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The dominant firm"
+      },
+      {
+       "k": "p",
+       "x": "The large firm subtracts from market demand what the small firms will supply at each price. What is left is its own demand, to which it applies $MR = MC$ and sets the price. The small firms take that price as given and produce until their marginal cost equals it."
+      },
+      {
+       "k": "p",
+       "x": "If a small firm slashes its price, it gains sales for the moment. But the dominant firm cuts its price too, and its lower costs let it hold out. In the long run, the small firms reduce output or exit: the dominant firm's share **increases**."
+      },
+      {
+       "k": "h",
+       "x": "What to conclude about oligopoly"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "The price lies between that of perfect competition and that of **perfect collusion**, which is simply the **monopoly** price.",
+        "Without collusion, the long-run equilibrium is a Nash equilibrium.",
+        "Economic profit can last thanks to the barriers, even if it often tends to erode.",
+        "There is no single optimal pricing strategy, and no well-defined supply curve."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "identifier-une-structure-et-mesurer-la-concentration",
+     "title": "Identifying a structure and measuring concentration",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "To judge pricing power in an industry, look at the number of firms, the barriers to entry, the available substitutes, and how much non-price competition there is. Interdependence is present in **every** oligopoly, but you can find a little of it in monopolistic competition: on its own, it proves nothing."
+      },
+      {
+       "k": "p",
+       "x": "Ticking off these criteria gives the structure a **name**, not a **measurement**: you do not know how much power each firm has, or how far the price is above the perfectly competitive one. Ideally, you would measure the elasticity of each firm's demand. That estimate is difficult and imprecise. Regulators, who must for instance approve or block a merger, therefore use a proxy: **market shares**."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Measure",
+        "Calculation",
+        "Strength",
+        "Weakness"
+       ],
+       "rows": [
+        [
+         "**N-firm concentration ratio**",
+         "Sum of the shares of the $N$ largest firms",
+         "Simple",
+         "Responds little to mergers among large firms"
+        ],
+        [
+         "**Herfindahl-Hirschman index** (HHI)",
+         "Sum of the **squares** of the shares",
+         "Responds clearly to mergers",
+         "Slightly harder to interpret at a glance"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A merger between the top two",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Market shares: 28%, 22%, 18%, 14%, 6%, 5%, 4%, and 3%. The top two merge."
+        },
+        {
+         "k": "table",
+         "head": [
+          "Four-firm measure",
+          "Before",
+          "After",
+          "Change"
+         ],
+         "rows": [
+          [
+           "Concentration ratio",
+           "$28 + 22 + 18 + 14 = 82\\%$",
+           "$50 + 18 + 14 + 6 = 88\\%$",
+           "+7%"
+          ],
+          [
+           "HHI",
+           "$0.28^2 + 0.22^2 + 0.18^2 + 0.14^2 = 0.1788$",
+           "$0.50^2 + 0.18^2 + 0.14^2 + 0.06^2 = 0.3056$",
+           "+71%"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "After the merger, only three of the original top four slots are filled: bring in the **next** firm in the ranking, here the one with 6%."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "With shares written as whole percentages, the same HHI is 1,788 and then 3,056. Both conventions exist: check which one the question uses. If all the shares are known, the full HHI is computed over all firms."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "The shared limitation",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Neither measure takes **barriers to entry** into account, and neither directly measures market power or the elasticity of demand. A firm with 60% of a market that is easy to enter may have almost no power: at the first price increase, competitors show up. Its demand is very elastic despite a high index."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "A loss is not enough to justify shutting down in the short run. Always compare revenue with **variable** costs.",
+        "$MR = MC$ holds everywhere. $P = MR$ holds only under perfect competition.",
+        "\"Zero profit in the long run\" points to two structures: perfect competition **and** monopolistic competition.",
+        "Perfect collusion and monopoly give the **same** price: the firms then behave as one.",
+        "Greater simplicity is the advantage of the concentration ratio; sensitivity to mergers is the advantage of the HHI."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r13",
+   "src": "50b6e06f8809",
+   "title": "Understanding Business Cycles",
+   "summary": "Recognize a phase of the cycle from employment, inventories, housing, and inflation.",
+   "key": [
+    "A cycle has four phases that always come back, but with **no fixed length or size**.",
+    "Credit cycles amplify business cycles and last longer on average.",
+    "Firms first adjust **intensity** (hours, pace, maintenance), and only then headcount and machines.",
+    "Inventory-sales ratio: it rises near the peak and falls early in the recovery.",
+    "A leading indicator turns before the cycle, a lagging indicator after it. Unemployment turns late."
+   ],
+   "sections": [
+    {
+     "id": "les-phases-du-cycle",
+     "title": "The phases of the cycle",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The **business cycle** is the alternation of rises and falls in activity, shared by most sectors of the economy."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Phase",
+        "Real GDP",
+        "Around the trend"
+       ],
+       "rows": [
+        [
+         "**Expansion**",
+         "It increases",
+         "Growth strengthens relative to the trend"
+        ],
+        [
+         "**Peak**",
+         "It stops rising and turns down",
+         "The gap is at its highest"
+        ],
+        [
+         "**Contraction** or recession",
+         "It decreases",
+         "Growth weakens relative to the trend, then drops below it"
+        ],
+        [
+         "**Trough**",
+         "It stops falling and turns up",
+         "The gap is at its lowest"
+        ]
+       ]
+      },
+      {
+       "k": "fig",
+       "id": "cycle",
+       "title": "A cycle around its trend (simulated data)",
+       "caption": "Trend of 2% per year and a regular eight-year cycle, for readability. Real cycles have no fixed length or size.",
+       "x": {
+        "label": "Years",
+        "min": 0,
+        "max": 10,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10
+        ]
+       },
+       "y": {
+        "label": "Real GDP (index)",
+        "min": 95,
+        "max": 130,
+        "ticks": [
+         100,
+         110,
+         120,
+         130
+        ]
+       },
+       "series": [
+        {
+         "name": "Real GDP",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           100
+          ],
+          [
+           0.25,
+           101.48
+          ],
+          [
+           0.5,
+           102.94
+          ],
+          [
+           0.75,
+           104.33
+          ],
+          [
+           1,
+           105.63
+          ],
+          [
+           1.25,
+           106.79
+          ],
+          [
+           1.5,
+           107.81
+          ],
+          [
+           1.75,
+           108.64
+          ],
+          [
+           2,
+           109.29
+          ],
+          [
+           2.25,
+           109.73
+          ],
+          [
+           2.5,
+           109.98
+          ],
+          [
+           2.75,
+           110.05
+          ],
+          [
+           3,
+           109.94
+          ],
+          [
+           3.25,
+           109.68
+          ],
+          [
+           3.5,
+           109.3
+          ],
+          [
+           3.75,
+           108.84
+          ],
+          [
+           4,
+           108.33
+          ],
+          [
+           4.25,
+           107.81
+          ],
+          [
+           4.5,
+           107.32
+          ],
+          [
+           4.75,
+           106.91
+          ],
+          [
+           5,
+           106.61
+          ],
+          [
+           5.25,
+           106.45
+          ],
+          [
+           5.5,
+           106.47
+          ],
+          [
+           5.75,
+           106.69
+          ],
+          [
+           6,
+           107.11
+          ],
+          [
+           6.25,
+           107.76
+          ],
+          [
+           6.5,
+           108.62
+          ],
+          [
+           6.75,
+           109.7
+          ],
+          [
+           7,
+           110.96
+          ],
+          [
+           7.25,
+           112.39
+          ],
+          [
+           7.5,
+           113.96
+          ],
+          [
+           7.75,
+           115.63
+          ],
+          [
+           8,
+           117.35
+          ],
+          [
+           8.25,
+           119.09
+          ],
+          [
+           8.5,
+           120.8
+          ],
+          [
+           8.75,
+           122.43
+          ],
+          [
+           9,
+           123.95
+          ],
+          [
+           9.25,
+           125.32
+          ],
+          [
+           9.5,
+           126.51
+          ],
+          [
+           9.75,
+           127.49
+          ],
+          [
+           10,
+           128.25
+          ]
+         ]
+        },
+        {
+         "name": "Trend",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           100
+          ],
+          [
+           0.25,
+           100.5
+          ],
+          [
+           0.5,
+           101.01
+          ],
+          [
+           0.75,
+           101.51
+          ],
+          [
+           1,
+           102.02
+          ],
+          [
+           1.25,
+           102.53
+          ],
+          [
+           1.5,
+           103.05
+          ],
+          [
+           1.75,
+           103.56
+          ],
+          [
+           2,
+           104.08
+          ],
+          [
+           2.25,
+           104.6
+          ],
+          [
+           2.5,
+           105.13
+          ],
+          [
+           2.75,
+           105.65
+          ],
+          [
+           3,
+           106.18
+          ],
+          [
+           3.25,
+           106.72
+          ],
+          [
+           3.5,
+           107.25
+          ],
+          [
+           3.75,
+           107.79
+          ],
+          [
+           4,
+           108.33
+          ],
+          [
+           4.25,
+           108.87
+          ],
+          [
+           4.5,
+           109.42
+          ],
+          [
+           4.75,
+           109.97
+          ],
+          [
+           5,
+           110.52
+          ],
+          [
+           5.25,
+           111.07
+          ],
+          [
+           5.5,
+           111.63
+          ],
+          [
+           5.75,
+           112.19
+          ],
+          [
+           6,
+           112.75
+          ],
+          [
+           6.25,
+           113.31
+          ],
+          [
+           6.5,
+           113.88
+          ],
+          [
+           6.75,
+           114.45
+          ],
+          [
+           7,
+           115.03
+          ],
+          [
+           7.25,
+           115.6
+          ],
+          [
+           7.5,
+           116.18
+          ],
+          [
+           7.75,
+           116.77
+          ],
+          [
+           8,
+           117.35
+          ],
+          [
+           8.25,
+           117.94
+          ],
+          [
+           8.5,
+           118.53
+          ],
+          [
+           8.75,
+           119.12
+          ],
+          [
+           9,
+           119.72
+          ],
+          [
+           9.25,
+           120.32
+          ],
+          [
+           9.5,
+           120.92
+          ],
+          [
+           9.75,
+           121.53
+          ],
+          [
+           10,
+           122.14
+          ]
+         ]
+        }
+       ],
+       "marks": [
+        {
+         "x": 2.71,
+         "y": 110.05,
+         "label": "Peak",
+         "pos": "r"
+        },
+        {
+         "x": 5.35,
+         "y": 106.44,
+         "label": "Trough",
+         "pos": "b"
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The official curriculum sometimes divides the cycle differently: **recovery**, **expansion**, **slowdown**, and **contraction**. The recovery starts at the trough and the slowdown starts at the peak. Read the description rather than the label."
+      },
+      {
+       "k": "h",
+       "x": "Three ways to date a cycle"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Measure",
+        "What you look at",
+        "Peak and trough in the figure"
+       ],
+       "rows": [
+        [
+         "**Classical cycle**",
+         "The level of real GDP, compared with a starting date",
+         "2.7 years and 5.3 years"
+        ],
+        [
+         "**Growth cycle**",
+         "The percentage gap between GDP and its trend, or **potential** level",
+         "2.0 years and 6.0 years"
+        ],
+        [
+         "**Growth rate cycle**",
+         "The annualized growth rate from one period to the next, measured here over one year",
+         "0.4 years and 4.6 years"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The growth rate turns **first**: a car slows down before it backs up. Study materials present this measure as the one economists and practitioners prefer, precisely because it signals turning points earlier."
+      },
+      {
+       "k": "h",
+       "x": "Dating in practice"
+      },
+      {
+       "k": "p",
+       "x": "The common rule refers to **two consecutive quarters**: of falling real GDP for a contraction, of rising real GDP for an expansion. The bodies that officially date cycles, such as the NBER in the United States, are more demanding: they cross-check employment and unemployment, industrial production, income, and other series. Study materials also mention inflation."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Recurring does not mean regular",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Some cycles last one year, others more than ten. They also differ in intensity. So be wary of any \"normal\" length or size. And the concept really applies only to economies made up mostly of businesses: subsistence farming or a planned economy fluctuates for other reasons."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ce-qui-se-passe-a-chaque-phase",
+     "title": "What happens in each phase",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Trough",
+        "Expansion",
+        "Peak",
+        "Contraction"
+       ],
+       "rows": [
+        [
+         "GDP growth",
+         "Goes from negative to positive",
+         "Accelerates",
+         "Slows down",
+         "Negative"
+        ],
+        [
+         "Employment",
+         "High unemployment; overtime and temporary work pick up again",
+         "Hiring accelerates, unemployment falls",
+         "Hiring slows down, unemployment is **still** falling",
+         "Fewer hours, then rising unemployment"
+        ],
+        [
+         "Households and businesses",
+         "Durable goods and housing may pick up again",
+         "Equipment spending and construction increase",
+         "Spending grows more slowly",
+         "Consumption, construction, and investment decline"
+        ],
+        [
+         "Inflation",
+         "Moderate or falling",
+         "May pick up",
+         "Accelerates",
+         "Falls **with a lag**"
+        ],
+        [
+         "Imports",
+         "Still weak",
+         "Rise with income",
+         "Remain high",
+         "Fall with income"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Two rows make the difference on the exam. At the peak, spending, investment, and hiring slow down but stay **positive**: unemployment has not started rising yet. At the trough, overtime picks up before hiring does: employment therefore follows the recovery with a lag."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Which phase?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A country reports growth down from 3.1% to 1.9%, inflation climbing to 4.2%, less hiring, and unemployment at its lowest level. The very low unemployment suggests a strong expansion. But growth is slowing and inflation is accelerating: the economy is **near the peak**."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-cycles-de-credit",
+     "title": "Credit cycles",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A **credit cycle** describes changes in the cost and availability of loans. In an expansion, lenders are confident: they lend more, and more cheaply. When activity weakens, they tighten their terms."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Amplification**: credit that is too loose can create a **bubble**: prices held up only by unrealistic expectations. That was the case of US housing before 2007, fueled by subprime mortgages. When credit tightens, it makes the fall worse.",
+        "**Coincidence**: when the two cycles overlap, expansions tend to be stronger, and recessions deeper and longer.",
+        "**Mismatch**: they do not always overlap. On average, credit cycles are **longer**."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The sector most tied to credit is **construction**: people borrow to build and to buy, so the cost and availability of loans decide almost everything there."
+      }
+     ]
+    },
+    {
+     "id": "les-entreprises-stocks-travail-capital",
+     "title": "Businesses: inventories, labor, capital",
+     "blocks": [
+      {
+       "k": "h",
+       "x": "Inventories"
+      },
+      {
+       "k": "p",
+       "x": "A firm wants enough inventory to serve its customers, without tying up too much money in it. Its **inventory-sales ratio** therefore returns to a normal level when growth is steady. It moves away from that level at turning points, because sales change faster than production, then goes back to normal once production has adjusted."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Timing",
+        "Sales",
+        "Inventory-sales ratio",
+        "Response"
+       ],
+       "rows": [
+        [
+         "Near the peak",
+         "They slow down, unsold goods pile up",
+         "Above normal",
+         "Produce less, which feeds the contraction"
+        ],
+        [
+         "Early recovery",
+         "They speed up and empty the shelves",
+         "Below normal",
+         "Produce more, which feeds the expansion"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A bicycle manufacturer",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "At its normal pace, it has 300 bicycles in stock for 200 sales per month: a ratio of 1.5. Sales drop to 160 while the plant still turns out 200. One month later, inventory reaches 340 and the ratio 2.13. To get back to 1.5 with 160 sales, it needs an inventory of 240: the plant will run at a slow pace."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Swelling inventories push GDP up",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The statistics count any increase in inventories as production, **intended or not**. Unsold goods can therefore make growth look solid just as demand is weakening. Look at the inventory-sales ratio alongside GDP."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Labor and machines"
+      },
+      {
+       "k": "p",
+       "x": "Hiring, laying off, buying or selling a plant is expensive, and laying people off too quickly damages morale and loyalty. So firms proceed in stages."
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "First",
+        "If the change looks lasting"
+       ],
+       "rows": [
+        [
+         "**Labor**",
+         "Change the work pace and overtime",
+         "Hire or lay off"
+        ],
+        [
+         "**Capital, in an expansion**",
+         "Use existing machines more",
+         "Invest in new capacity"
+        ],
+        [
+         "**Capital, in a contraction**",
+         "Use machines less",
+         "Cut maintenance and let equipment age, without necessarily selling it"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The result: layoffs come late in a contraction, and hiring comes late in a recovery."
+      }
+     ]
+    },
+    {
+     "id": "les-menages",
+     "title": "Households",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Consumption is the largest component of GDP. It depends on current income and on **expected** income, and so on confidence in job prospects."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Spending",
+        "Sensitivity to the cycle",
+        "Reason"
+       ],
+       "rows": [
+        [
+         "**Durable goods**: car, computer, fitted kitchen",
+         "Very high (highly cyclical)",
+         "Expensive purchases, easy to put off for a year or two"
+        ],
+        [
+         "**Services**",
+         "Medium",
+         "A mix of **discretionary** spending, such as a concert or a weekend away, and spending that is hard to cut, such as an internet subscription or medical care"
+        ],
+        [
+         "**Nondurable goods**: groceries, household products",
+         "Low",
+         "People buy them in every phase"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Durable purchases can stay weak even early in the recovery: households wait until they feel secure about their jobs."
+      }
+     ]
+    },
+    {
+     "id": "le-logement",
+     "title": "Housing",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Housing is a smaller part of GDP than consumption, but it swings so widely that it matters a lot in the cycle. Four drivers:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Mortgage rates**: low rates stimulate buying and building.",
+        "**Housing costs relative to income**: what counts is affordability, including the cost of credit.",
+        "**Speculative activity**: people buy because prices are rising. Construction ends up exceeding needs, then prices drop and speculative demand disappears.",
+        "**Demographics**: people aged 25 to 40 account for the most household formation. Migration from the countryside to cities in industrializing countries also creates a strong need for housing."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Rising incomes, a stalling market",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Late in an expansion, incomes in a city grow by 4% over the year and home prices by 11%. An apartment that cost 5 years of income now costs $5 \\times 1.11/1.04 = 5.34$. Affordability gets worse: sales can fall **even while incomes rise**."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "le-commerce-exterieur",
+     "title": "Foreign trade",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Three variables matter: the country's growth, its trading partners' growth, and the exchange rate."
+      },
+      {
+       "k": "table",
+       "head": [
+        "If…",
+        "Imports",
+        "Exports"
+       ],
+       "rows": [
+        [
+         "the country's growth accelerates",
+         "Increase",
+         "Little direct effect"
+        ],
+        [
+         "its partners' growth accelerates",
+         "Little direct effect",
+         "Increase"
+        ],
+        [
+         "the country's currency appreciates",
+         "Increase: foreign goods become cheaper",
+         "Decrease: the country's goods become more expensive"
+        ],
+        [
+         "the country's currency depreciates",
+         "Decrease",
+         "Increase"
+        ]
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "If growth slows down, at home or among trading partners, the effect is reversed.",
+        "The effect of **GDP** is more direct and faster.",
+        "The effect of the **exchange rate** is slow: trade responds to a lasting trend, not to a few weeks of turbulence. It can also work in the opposite direction from the GDP effect."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-indicateurs-economiques",
+     "title": "Economic indicators",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Type",
+        "Turns…",
+        "Common examples"
+       ],
+       "rows": [
+        [
+         "**Leading**",
+         "before the cycle",
+         "Building permits, new orders, stock market indexes, spread between long-term and short-term rates, average weekly hours, consumer expectations, initial claims for unemployment insurance"
+        ],
+        [
+         "**Coincident**",
+         "at the same time",
+         "Industrial production, payroll employment, personal income excluding transfers, sales"
+        ],
+        [
+         "**Lagging**",
+         "after it",
+         "Duration of unemployment, inventory-sales ratio, labor cost per unit of output, bank lending rates, outstanding business loans, services inflation"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The exact makeup of the indexes varies from one country to another. Do not learn it by heart: it is unlikely to be tested. Focus on the logic: what **prepares** activity is leading, what **measures** it is coincident, what **results** from it is lagging."
+      },
+      {
+       "k": "p",
+       "x": "A **diffusion index** shows the share of an index's components that are moving in the same direction as the index. If 8 components out of 10 are rising, the move is broad; if only 3 are rising, it is fragile."
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "At the peak, unemployment is still falling. In a contraction, it rises.",
+        "In a contraction, inflation does not fall immediately.",
+        "Early in an expansion, the inventory-sales ratio **falls**, because sales exceed expectations.",
+        "Early in a recession, the stock of machines **ages**: firms do not sell it, they stop renewing it.",
+        "Unemployment is lagging, but **initial claims for unemployment insurance** are a leading indicator."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r14",
+   "src": "47259e35286d",
+   "title": "Fiscal Policy",
+   "summary": "Spending, taxes, debt, and the multiplier: how the government acts on demand, and why the effect often comes too late.",
+   "key": [
+    "Larger deficit = **expansionary** policy. Smaller deficit = **contractionary** policy.",
+    "Multiplier: $1/[1 - MPC(1-t)]$. It increases with the MPC and decreases with the tax rate.",
+    "A spending increase financed by an equal tax increase still stimulates demand.",
+    "The crowding-out effect is a reason **to worry** about debt; Ricardian equivalence is a reason **not to**.",
+    "Three lags: recognition, action, impact."
+   ],
+   "sections": [
+    {
+     "id": "budget-et-monnaie-qui-fait-quoi",
+     "title": "Budget and money: who does what",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Fiscal policy",
+        "Monetary policy"
+       ],
+       "rows": [
+        [
+         "Who acts",
+         "Government and legislature",
+         "Central bank"
+        ],
+        [
+         "Levers",
+         "Spending and taxes",
+         "Quantity of money and credit, policy rate"
+        ],
+        [
+         "Shared goal",
+         "Growth and stable prices",
+         "Growth and stable prices"
+        ],
+        [
+         "Specific goal",
+         "Redistribute income and wealth, steer resources",
+         "No redistribution goal"
+        ],
+        [
+         "Expansionary",
+         "Spend more or tax less",
+         "More money and credit: expansionary, accommodative, easy"
+        ],
+        [
+         "Contractionary",
+         "Spend less or tax more",
+         "Less money and credit: contractionary, restrictive, tight"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "If revenues equal spending, the budget is **balanced**. If they exceed it, the budget is in **surplus**; otherwise, it is in **deficit**."
+      },
+      {
+       "k": "p",
+       "x": "A balanced budget is a possible **outcome**, not a goal in itself, and it has nothing to do with the central bank. Redistribution is a secondary goal, specific to fiscal policy, and it answers to social and political reasons."
+      }
+     ]
+    },
+    {
+     "id": "a-quoi-sert-la-politique-budgetaire",
+     "title": "What fiscal policy is for",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "Influence **aggregate demand**, and so activity and employment.",
+        "**Redistribute** income and wealth.",
+        "**Steer resources** toward certain sectors or certain groups."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Cutting taxes or spending more widens the deficit and supports demand, growth, and employment. Doing the opposite slows them. So governments let the deficit grow in a recession, and reduce it when inflation takes off."
+      },
+      {
+       "k": "table",
+       "head": [
+        "School",
+        "What it thinks"
+       ],
+       "rows": [
+        [
+         "**Keynesians**",
+         "Powerful effect on demand when the economy is below full employment"
+        ],
+        [
+         "**Monetarists**",
+         "Only a temporary effect. Money should be used to control inflation over time, not to correct every cycle"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Decide, or let it work"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Discretionary policy",
+        "Automatic stabilizers"
+       ],
+       "rows": [
+        [
+         "Trigger",
+         "A decision, a vote",
+         "The state of the economy, with no vote"
+        ],
+        [
+         "In a recession",
+         "Stimulus package, tax cut",
+         "Tax receipts fall and unemployment benefits rise: the deficit widens and supports activity"
+        ],
+        [
+         "In a boom",
+         "Tax increase, spending cuts",
+         "Tax receipts rise and benefits fall: the deficit melts away and slows activity"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Stabilizers work without waiting for a political decision: that is their great advantage."
+      }
+     ]
+    },
+    {
+     "id": "la-dette-publique",
+     "title": "Government debt",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Each deficit adds to the debt, and debt costs interest. You compare debt with the size of the economy using the **debt ratio**: total government debt divided by GDP. The year's deficit and the interest expense are also expressed relative to GDP. Beyond a certain level, investors may doubt the country's solvency."
+      },
+      {
+       "k": "p",
+       "x": "Tax revenues follow GDP. With constant tax rates, and if the budget is balanced before interest, what happens next depends on a race between interest and growth:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**real interest rate > real growth**: the ratio increases;",
+        "**real interest rate < real growth**: the ratio decreases."
+       ]
+      },
+      {
+       "k": "fig",
+       "id": "dette",
+       "title": "Two countries, same starting debt (fictional data)",
+       "caption": "Initial debt of 90% of GDP and a budget balanced before interest. Only the ranking of the real rate and real growth changes.",
+       "x": {
+        "label": "Years",
+        "min": 0,
+        "max": 20,
+        "ticks": [
+         0,
+         5,
+         10,
+         15,
+         20
+        ]
+       },
+       "y": {
+        "label": "Debt / GDP (%)",
+        "min": 50,
+        "max": 140,
+        "ticks": [
+         60,
+         80,
+         100,
+         120,
+         140
+        ]
+       },
+       "series": [
+        {
+         "name": "Real rate 3%, growth 1%",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           90
+          ],
+          [
+           1,
+           91.8
+          ],
+          [
+           2,
+           93.6
+          ],
+          [
+           3,
+           95.5
+          ],
+          [
+           4,
+           97.3
+          ],
+          [
+           5,
+           99.3
+          ],
+          [
+           6,
+           101.2
+          ],
+          [
+           7,
+           103.2
+          ],
+          [
+           8,
+           105.3
+          ],
+          [
+           9,
+           107.4
+          ],
+          [
+           10,
+           109.5
+          ],
+          [
+           11,
+           111.7
+          ],
+          [
+           12,
+           113.9
+          ],
+          [
+           13,
+           116.1
+          ],
+          [
+           14,
+           118.4
+          ],
+          [
+           15,
+           120.8
+          ],
+          [
+           16,
+           123.2
+          ],
+          [
+           17,
+           125.6
+          ],
+          [
+           18,
+           128.1
+          ],
+          [
+           19,
+           130.6
+          ],
+          [
+           20,
+           133.2
+          ]
+         ]
+        },
+        {
+         "name": "Real rate 1%, growth 3%",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           90
+          ],
+          [
+           1,
+           88.3
+          ],
+          [
+           2,
+           86.5
+          ],
+          [
+           3,
+           84.9
+          ],
+          [
+           4,
+           83.2
+          ],
+          [
+           5,
+           81.6
+          ],
+          [
+           6,
+           80
+          ],
+          [
+           7,
+           78.5
+          ],
+          [
+           8,
+           76.9
+          ],
+          [
+           9,
+           75.4
+          ],
+          [
+           10,
+           74
+          ],
+          [
+           11,
+           72.5
+          ],
+          [
+           12,
+           71.1
+          ],
+          [
+           13,
+           69.7
+          ],
+          [
+           14,
+           68.4
+          ],
+          [
+           15,
+           67.1
+          ],
+          [
+           16,
+           65.8
+          ],
+          [
+           17,
+           64.5
+          ],
+          [
+           18,
+           63.2
+          ],
+          [
+           19,
+           62
+          ],
+          [
+           20,
+           60.8
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "After ten years, the first country is at 109.5% of GDP and the second at 74.0%, with no difference at all in their budgets before interest."
+      },
+      {
+       "k": "h",
+       "x": "Should you worry?"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Yes",
+        "No"
+       ],
+       "rows": [
+        [
+         "**Heavier future taxes**, which discourage work and business creation and reduce long-term growth",
+         "The debt is owed mostly to **residents**: the country owes money to itself"
+        ],
+        [
+         "**Loss of confidence**: lenders refuse to refinance. The country defaults if the debt is in a foreign currency, or creates money if the debt is in its own, at the cost of inflation",
+         "It finances **productive capital**, whose gains will help pay it back"
+        ],
+        [
+         "**Crowding-out effect**: the government borrows heavily, interest rates rise, and firms invest less, which **reduces the effect** of the deficit on demand",
+         "It can trigger useful **tax reform**"
+        ],
+        [
+         "",
+         "**Ricardian equivalence** holds: households save exactly what the government borrows"
+        ],
+        [
+         "",
+         "The economy is **below capacity**: government borrowing takes resources away from no one"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Crowding out and Ricardian equivalence",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Both are about how the private sector reacts, but they sit in opposite camps. Crowding out says: government borrowing **harms** investment, so debt is a worry. Equivalence says: private saving **offsets** everything, so the size of the deficit changes nothing."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-outils",
+     "title": "The tools",
+     "blocks": [
+      {
+       "k": "h",
+       "x": "Spending tools"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Tool",
+        "What it covers",
+        "Good to know"
+       ],
+       "rows": [
+        [
+         "**Transfer payments** (entitlement programs)",
+         "Public pensions, benefits",
+         "**Not in GDP**: no good or service is purchased. What counts is the spending the recipient does afterward"
+        ],
+        [
+         "**Current spending**",
+         "Government wages, supplies, maintenance",
+         "The regular running of government"
+        ],
+        [
+         "**Capital spending**",
+         "Roads, schools, hospitals, networks",
+         "Should raise future productivity"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The government pays for what the market supplies poorly: defense and other services that benefit everyone, a minimum standard of living, and research that is too risky for the private sector, for example in clean energy. It also spends to prepare for growth, through infrastructure, and to support employment in the short run."
+      },
+      {
+       "k": "h",
+       "x": "Revenue tools"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Direct taxes",
+        "Indirect taxes"
+       ],
+       "rows": [
+        [
+         "Base",
+         "Income and wealth",
+         "Goods and services"
+        ],
+        [
+         "Examples",
+         "Income tax, corporate tax, capital gains tax, wealth tax, estate tax, social security contributions",
+         "Value-added tax (VAT), sales taxes, excise taxes"
+        ],
+        [
+         "Strength",
+         "Can be progressive, and so redistribute",
+         "Quick to change, cheap to collect, discourage tobacco, alcohol, or gambling"
+        ],
+        [
+         "Limitation",
+         "Slow to change",
+         "Ignore the buyer's income"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A good tax system has four qualities:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**simplicity**: easy to understand and to enforce;",
+        "**efficiency**: it interferes little with market choices and does not discourage work;",
+        "**fairness**: horizontal equality means the same situation pays the same tax; vertical equality means the better-off pay more. This is the most subjective quality;",
+        "**sufficiency**: it funds the planned spending."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Speed and power"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Fast**: indirect taxes. A tax can change almost overnight, and bring in money right away.",
+        "**Slow**: direct taxes, transfers, and above all large public works. Between the vote for a tunnel and the first shovel in the ground, the recession may be over.",
+        "**The announcement matters too**: households and firms react to what they expect. A VAT cut promised for September can freeze purchases in July, and an announced increase in income tax can reduce demand well before it takes effect."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "To support demand, **direct spending** is the most effective, because every euro is spent at least once. A **tax cut** is a little less so, because part of it is saved. It works better if it targets **low incomes**, whose **marginal propensity to consume** (MPC) is higher."
+      }
+     ]
+    },
+    {
+     "id": "le-multiplicateur-budgetaire",
+     "title": "The fiscal multiplier",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "What the government spends becomes someone's income, and that person spends part of it, and so on. In each round, taxes take their share, what is left is **disposable income**, and households save a piece of it."
+      },
+      {
+       "k": "p",
+       "x": "$$\\text{multiplier} = \\frac{1}{1 - MPC\\,(1-t)}$$"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "€40 billion of public works, MPC of 90%, tax rate of 30%",
+       "blocks": [
+        {
+         "k": "ul",
+         "x": [
+          "Share spent again in each round: $0.9 \\times (1 - 0.3) = 0.63$.",
+          "Rounds: 40, then 25.2, then 15.9, then 10.0…",
+          "Multiplier: $1/(1 - 0.63) = 2.70$. Added demand: $40 \\times 2.70 = €108.1$ billion at most."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "fig",
+       "id": "tours",
+       "title": "Successive rounds of the multiplier",
+       "caption": "Government spending of €40 billion, propensity to consume of 90%, tax rate of 30%. Each round adds 63% of the previous one. The total approaches €108.1 billion.",
+       "x": {
+        "label": "Number of rounds",
+        "min": 0,
+        "max": 12,
+        "ticks": [
+         0,
+         2,
+         4,
+         6,
+         8,
+         10,
+         12
+        ]
+       },
+       "y": {
+        "label": "Added demand, cumulative (€ billion)",
+        "min": 0,
+        "max": 120,
+        "ticks": [
+         0,
+         20,
+         40,
+         60,
+         80,
+         100,
+         120
+        ]
+       },
+       "series": [
+        {
+         "name": "Cumulative total",
+         "kind": "line",
+         "dots": true,
+         "points": [
+          [
+           1,
+           40
+          ],
+          [
+           2,
+           65.2
+          ],
+          [
+           3,
+           81.08
+          ],
+          [
+           4,
+           91.08
+          ],
+          [
+           5,
+           97.38
+          ],
+          [
+           6,
+           101.35
+          ],
+          [
+           7,
+           103.85
+          ],
+          [
+           8,
+           105.43
+          ],
+          [
+           9,
+           106.42
+          ],
+          [
+           10,
+           107.04
+          ],
+          [
+           11,
+           107.44
+          ],
+          [
+           12,
+           107.69
+          ]
+         ]
+        },
+        {
+         "name": "Limit",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           108.11
+          ],
+          [
+           12,
+           108.11
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "k": "table",
+       "head": [
+        "What changes…",
+        "Multiplier",
+        "Effect"
+       ],
+       "rows": [
+        [
+         "nothing (MPC 90%, tax 30%)",
+         "2.70",
+         "Baseline"
+        ],
+        [
+         "the tax rate: 40%",
+         "2.17",
+         "Higher tax, weaker effect"
+        ],
+        [
+         "the MPC: 70%",
+         "1.96",
+         "More saving, weaker effect"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The sign follows the decision. A €40 billion **cut** removes €108.1 billion of demand."
+      },
+      {
+       "k": "h",
+       "x": "Paying for the spending with taxes"
+      },
+      {
+       "k": "p",
+       "x": "A **lump-sum** tax increase of €40 billion, on top of the 30% rate, removes only $40 \\times 0.9 = €36$ billion of consumption in the first round: the rest would have been saved. In total, it removes $36 \\times 2.70 = €97.3$ billion."
+      },
+      {
+       "k": "p",
+       "x": "The net effect is $108.1 - 97.3 = +€10.8$ billion, even though the deficit has not moved. The **balanced budget multiplier** is therefore **positive**. To cancel the effect on demand, the government would have to raise more: $40/0.9 = €44.4$ billion."
+      },
+      {
+       "k": "h",
+       "x": "Ricardian equivalence"
+      },
+      {
+       "k": "p",
+       "x": "A forward-looking household knows that a deficit means taxes to come. If it saves today **exactly** what it needs to pay its future share, principal and interest, the stimulus has no effect on demand. If it underestimates that burden, part of the stimulus gets through. The equivalence is named after David Ricardo; whether it holds in practice remains an **open question**."
+      }
+     ]
+    },
+    {
+     "id": "pourquoi-la-mise-en-uvre-est-difficile",
+     "title": "Why implementation is difficult",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Lag",
+        "What takes time",
+        "What shortens it"
+       ],
+       "rows": [
+        [
+         "**Recognition lag**",
+         "Understanding the state of the economy",
+         "More frequent statistics"
+        ],
+        [
+         "**Action lag**",
+         "Debating, voting, adopting",
+         "An emergency procedure"
+        ],
+        [
+         "**Impact lag**",
+         "Households and firms react, the multiplier plays out",
+         "Measures that reach spending quickly"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Because of these lags, and of forecasts that are sometimes wrong, a policy can become **counterproductive**: a stimulus passed during a recession takes effect during the recovery and fuels inflation."
+      },
+      {
+       "k": "p",
+       "x": "Five other obstacles:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Misreading economic statistics**: full employment cannot be observed directly. Stimulating an economy already at full employment creates nothing but inflation.",
+        "**Crowding out**: higher interest rates reduce private investment, and so part of the effect of the stimulus. How large this is remains debated.",
+        "**Supply shortages**: if activity is held back by a lack of labor or materials, adding demand raises prices, not output.",
+        "**Limits to deficits**: a deficit judged excessive pushes interest rates up and makes the situation worse.",
+        "**Multiple targets**: with high unemployment and high inflation, stimulus makes one worse and restraint makes the other worse."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "expansionniste-ou-restrictive",
+     "title": "Expansionary or contractionary?",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "What you observe",
+        "Stance"
+       ],
+       "rows": [
+        [
+         "The deficit increases, or the surplus decreases",
+         "Expansionary"
+        ],
+        [
+         "The deficit decreases, or the surplus increases",
+         "Contractionary"
+        ],
+        [
+         "A **revenue** item increases (higher VAT)",
+         "Contractionary"
+        ],
+        [
+         "A **spending** item increases (rail lines)",
+         "Expansionary"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The observed deficit can mislead you, though. In a recession, it widens on its own because of automatic stabilizers. To find out what the government intends, you calculate the **structural (or cyclically adjusted) budget deficit**: the one you would have, under the same rules, **if the economy were at full employment**."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A deficit that doubles with no stimulus",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "As % of GDP",
+          "Normal year",
+          "Recession year"
+         ],
+         "rows": [
+          [
+           "Observed deficit",
+           "2.0",
+           "4.5"
+          ],
+          [
+           "Part due to the cycle",
+           "0.0",
+           "2.5"
+          ],
+          [
+           "Structural deficit",
+           "2.0",
+           "2.0"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "The deficit has more than doubled, but the stance has not changed: no new measure was taken."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "In the formula, $(1-t)$ multiplies the MPC. Forgetting the tax gives $1/(1 - 0.9) = 10$ instead of 2.70.",
+        "Transfers are not government purchases: they do not enter GDP directly.",
+        "Publishing statistics more often shortens the **recognition** lag, not the other two.",
+        "\"Spending and taxes rise by the same amount\": demand **increases**.",
+        "Get the direction right: it is a real interest rate **below** real growth that brings the debt ratio down."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r15",
+   "src": "bbd640b4ff6d",
+   "title": "Monetary Policy",
+   "summary": "What a central bank does, how a policy rate reaches prices, and when the machinery gets stuck.",
+   "key": [
+    "A central bank's primary goal: **price stability**.",
+    "Three tools: policy rate, reserve requirements, open market operations. Buying securities is **expansionary**.",
+    "Four channels: short-term rates, asset prices, expectations, exchange rate.",
+    "Neutral rate = trend real growth + target inflation. Above it, policy is contractionary.",
+    "Blockages: long-term rates that move the opposite way, liquidity trap, floor on interest rates, banks that do not lend."
+   ],
+   "sections": [
+    {
+     "id": "la-banque-centrale",
+     "title": "The central bank",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Role",
+        "In practice"
+       ],
+       "rows": [
+        [
+         "**Issuing money**",
+         "It has a monopoly on this. Money was long convertible into gold; today it is **fiat money**, which is legal tender and holds its value only through trust"
+        ],
+        [
+         "**Banker to the government and to banks**",
+         "It keeps their accounts"
+        ],
+        [
+         "**Supervising payments**",
+         "It oversees clearing and settlement, including across borders. In many countries, it also sets risk and reserve rules for banks"
+        ],
+        [
+         "**Lender of last resort**",
+         "It lends to banks that run short of cash, which calms panics and bank runs"
+        ],
+        [
+         "**Holder of reserves**",
+         "It holds the country's gold and foreign currency"
+        ],
+        [
+         "**Conducting monetary policy**",
+         "It influences the quantity of money and credit"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Why aim for stable prices"
+      },
+      {
+       "k": "p",
+       "x": "High inflation gets in everyone's way. Firms must constantly redo their price lists: these are **menu costs**. Cash loses value, so households make extra trips and transactions to hold as little of it as possible: these are **shoe leather costs**."
+      },
+      {
+       "k": "p",
+       "x": "Depending on the country, there are other goals too: full employment, often understood as the strongest **sustainable** growth, a stable exchange rate, and **moderate** long-term interest rates."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Reasonable long-term rates",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A long-term rate that is too low encourages borrowing and inflation; one that is too high chokes investment. The central bank aims for the middle ground, not for the lowest possible rate."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The inflation target"
+      },
+      {
+       "k": "p",
+       "x": "The most common target is **2%**, often with a margin of one percentage point on each side. Across developed countries, targets sit at around 2% to 3%. Central banks avoid 0%, because the slightest surprise would tip the country into **deflation**, a general fall in prices that is hard to stop. The central bank targets future inflation, about **two years** ahead: today's inflation results from decisions already made."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "United States and Japan: beware of old study materials",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Some study materials still say that the Fed and the Bank of Japan have no numerical target. In fact, the Fed has targeted 2% since 2012, with a mandate that also includes maximum employment and moderate long-term rates. The Bank of Japan has targeted 2% since January 2013, after years of deflation."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-trois-outils",
+     "title": "The three tools",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Tool",
+        "To stimulate",
+        "To slow down"
+       ],
+       "rows": [
+        [
+         "**Policy rate**",
+         "Cut it",
+         "Raise it"
+        ],
+        [
+         "**Reserve requirements**",
+         "Reduce them",
+         "Increase them"
+        ],
+        [
+         "**Open market operations**",
+         "Buy securities",
+         "Sell securities"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The policy rate"
+      },
+      {
+       "k": "p",
+       "x": "This is the main instrument: when inflation goes **below** the target, the central bank starts by cutting it. It is the rate at which the central bank lends to banks. If it falls, their funding costs less, they lend more, and the other rates follow."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Central bank",
+        "Name to know"
+       ],
+       "rows": [
+        [
+         "Federal Reserve (Fed)",
+         "**Discount rate**: the Fed lends to banks that are short of reserves"
+        ],
+        [
+         "European Central Bank (ECB)",
+         "**Refinancing rate**, the rate on its main refinancing operations. Today, the ECB steers mostly with the **deposit facility** rate"
+        ],
+        [
+         "Bank of England",
+         "**Two-week repo rate**, the rate on a two-week repurchase agreement"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The **federal funds rate** is different: it is the rate at which US banks lend their reserves **to each other**, overnight. The market determines it; the Fed announces a target and makes sure the rate stays there."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Reading a repurchase agreement",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The central bank buys securities for £50.00 million, and the bank commits to buying them back for £50.08 million two weeks later. The difference is interest: 0.16% for 14 days, or about 4.2% per year."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Reserve requirements"
+      },
+      {
+       "k": "p",
+       "x": "This is the share of deposits that a bank must keep in reserve. Reducing it frees up funds to lend. But nobody is forced to act: if banks do not want to **lend**, or if customers do not want to **borrow**, nothing happens. In the United States, this ratio has been set at 0% since March 2020."
+      },
+      {
+       "k": "h",
+       "x": "Open market operations"
+      },
+      {
+       "k": "p",
+       "x": "When the central bank buys securities, it pays for them with new money. In **investors'** accounts, cash replaces the securities they sold. Banks then have **excess reserves**, credit expands, and rates fall. Selling securities takes this money back out. The curriculum presents this as the tool **most used by the Fed** to reach its target rate."
+      }
+     ]
+    },
+    {
+     "id": "la-transmission-a-l-economie",
+     "title": "Transmission to the economy",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The **monetary transmission mechanism** links the policy rate to prices. Here is the case of an **increase**; for a cut, reverse each effect."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Channel",
+        "Effect of an increase in the policy rate"
+       ],
+       "rows": [
+        [
+         "**Short-term rates**",
+         "Bank loans cost more: fewer purchases on credit, fewer investment projects"
+        ],
+        [
+         "**Asset prices**",
+         "Future cash flows are discounted at a higher rate: stocks, bonds, and homes lose value. Households feel less wealthy and save more: this is the **wealth effect**"
+        ],
+        [
+         "**Expectations**",
+         "Households and firms expect weaker growth, and sometimes further increases: they spend less"
+        ],
+        [
+         "**Exchange rate**",
+         "Foreign capital flows in, the currency appreciates, and exports become more expensive"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "All of them push in the same direction: lower aggregate demand, and so less pressure on prices."
+      },
+      {
+       "k": "h",
+       "x": "An expansionary policy, step by step"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "The central bank buys securities: bank **reserves** rise.",
+        "The **interbank** rate falls, then the other short-term rates, then usually long-term rates.",
+        "The fall in **real** rates weakens the currency on the foreign exchange market.",
+        "Firms invest, households buy homes, cars, and durable goods, and foreigners buy more of the country's products.",
+        "Consumption, investment, and net exports increase: aggregate demand rises, along with real GDP, employment, and **inflation**."
+       ]
+      },
+      {
+       "k": "table",
+       "head": [
+        "Policy",
+        "Growth",
+        "Market rates",
+        "Inflation",
+        "Domestic currency"
+       ],
+       "rows": [
+        [
+         "Contractionary",
+         "Decreases",
+         "Increase",
+         "Decreases",
+         "Appreciates"
+        ],
+        [
+         "Expansionary",
+         "Increases",
+         "Decrease",
+         "Increases",
+         "Depreciates"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "These effects on output are **short-run** effects. If **money neutrality** holds, in the long run money changes only prices, not real output."
+      }
+     ]
+    },
+    {
+     "id": "une-banque-centrale-efficace",
+     "title": "An effective central bank",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Quality",
+        "Why"
+       ],
+       "rows": [
+        [
+         "**Independence**",
+         "Fighting inflation can cost growth and jobs. A government would rather stimulate the economy before an election. A central bank must be able to say no"
+        ],
+        [
+         "**Credibility**",
+         "It does what it announces. If people believe it, wages and contracts build in its target, and inflation moves toward it on its own: a self-fulfilling prophecy"
+        ],
+        [
+         "**Transparency**",
+         "It publishes its forecasts, its inflation reports, and the indicators it follows. Its decisions become predictable, which strengthens its credibility"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A heavily indebted government that set the target itself would not be very credible: inflation lightens its debt."
+      },
+      {
+       "k": "p",
+       "x": "Independence comes in **degrees**. Even a very autonomous central bank has leaders appointed by politicians."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Operational independence**: it chooses the policy rate.",
+        "**Target independence**: it also chooses the measure of inflation, the level of the target, and the time allowed to reach it."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The ECB has **both**. Most of the others have only the first."
+      }
+     ]
+    },
+    {
+     "id": "que-peut-on-cibler",
+     "title": "What can a central bank target?",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Target",
+        "How it works",
+        "Where it is used"
+       ],
+       "rows": [
+        [
+         "**Interest rate targeting**",
+         "Add money when rates rise above the target band, withdraw it when they fall below",
+         "Common in the past"
+        ],
+        [
+         "**Inflation targeting**",
+         "Adjust the policy rate according to expected inflation",
+         "The most widespread, sometimes required by law: euro area, United Kingdom, Canada, Australia, Brazil, Mexico"
+        ],
+        [
+         "**Exchange rate targeting**",
+         "Defend an exchange rate against another currency, often the dollar",
+         "Mostly developing countries"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The neutral rate"
+      },
+      {
+       "k": "p",
+       "x": "$$\\text{neutral rate} = \\text{trend real growth} + \\text{target inflation}$$"
+      },
+      {
+       "k": "p",
+       "x": "The neutral interest rate is the policy rate that neither stimulates nor slows the economy. Example: trend growth of 1.5% and a target of 2% give 3.5%. A policy rate of 4.75% is then **contractionary**, and a rate of 2% **expansionary**, even if it has just been raised."
+      },
+      {
+       "k": "h",
+       "x": "Defending an exchange rate"
+      },
+      {
+       "k": "table",
+       "head": [
+        "The domestic currency…",
+        "Intervention",
+        "Domestic effect"
+       ],
+       "rows": [
+        [
+         "falls **below** the target",
+         "Buy back its own currency with its foreign currency reserves",
+         "Less money, higher rates"
+        ],
+        [
+         "rises **above** it",
+         "Sell its own currency for foreign currency",
+         "More money, lower rates"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Pegging a currency has a price:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "the money supply and interest rates become more **volatile**, because they serve the exchange rate;",
+        "**foreign currency reserves run out** if the currency stays weak for too long;",
+        "the country in effect takes on the **inflation** of the anchor country, and must accept interest rates that do not always suit its own situation."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "What a peg requires, and what it does not",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Inflation ends up matching that of the anchor country. The **quantity of money**, however, does not have to grow at the same pace as in that country: the central bank adjusts it day by day to hold the exchange rate. And of all the types of targeting, exchange rate targeting responds **least** to domestic conditions."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "quand-la-politique-monetaire-se-grippe",
+     "title": "When monetary policy jams",
+     "blocks": [
+      {
+       "k": "h",
+       "x": "Long-term rates go the other way"
+      },
+      {
+       "k": "p",
+       "x": "A long-term rate contains expected inflation. A **credible** increase in the policy rate can therefore make it **fall**."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A tightening that lowers the ten-year rate",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Before: a 1.5% real yield and 3% expected inflation, or about 4.5%. The central bank raises its rate, the market believes it and now expects only 2% inflation. The long-term rate drops to about 3.5%, while short-term rates rise. The slowing effect is partly canceled."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The reverse also happens: money creation seen as inflationary pushes long-term rates up while short-term rates fall. A tightening seen as too harsh, which raises fears of a recession, also makes long-term bonds attractive and lowers their yield. **Bond market vigilantes** are bond investors whose buying and selling work against the central bank. If the target has long been credible, expectations move little and this effect stays weak."
+      },
+      {
+       "k": "h",
+       "x": "The liquidity trap"
+      },
+      {
+       "k": "p",
+       "x": "In a **liquidity trap**, the demand for money becomes very elastic: people hold any extra money instead of buying securities. Creating more of it no longer lowers short-term rates. The typical sign: prices that **fall despite an expansionary policy**."
+      },
+      {
+       "k": "h",
+       "x": "The floor on interest rates"
+      },
+      {
+       "k": "p",
+       "x": "To fight deflation, the central bank would need to cut its policy rate, but it hits a floor near **zero**. Deflation is therefore harder to fight than inflation. In practice, a few central banks have gone slightly below zero, such as the ECB between 2014 and 2022 with its deposit rate. The room for maneuver remains thin: for the exam, reason with a floor at zero."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Deflation and disinflation",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Going from 6% to 3% inflation is **disinflation**: prices are still rising, but more slowly. **Deflation** is **negative** inflation."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Banks do not lend"
+      },
+      {
+       "k": "p",
+       "x": "Even with plentiful reserves, a bank may prefer caution. When the credit bubble burst in 2008, many banks first rebuilt their capital. With rates already close to zero, central banks turned to **quantitative easing** (QE): massive asset purchases, beyond the usual short-term securities, to bring rates down and create reserves that get lending going again."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**United Kingdom**: purchases of government bonds, from 5 to 25 years at first, then of all those with 3 years or more. Some study materials mention only the 3-to-5-year range. Worried banks held on to a good part of the reserves created.",
+        "**United States**: purchases of mortgage-backed securities to help housing. When the first program proved insufficient, a second one followed, \"QE2\", with purchases of long-term Treasury bonds to bring long-term rates down."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Buying risky securities cleans up banks' balance sheets, but it can transfer the risk to the **public** sector."
+      },
+      {
+       "k": "h",
+       "x": "Developing economies"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "The government debt market is not very liquid: rates give poor information and open market operations are difficult.",
+        "The economy changes fast: the neutral rate is hard to estimate.",
+        "Financial innovations constantly shift the demand for money.",
+        "The central bank sometimes lacks credibility, after past failures, or independence."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "budget-et-monnaie-ensemble",
+     "title": "Fiscal and monetary policy together",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Monetary",
+        "Fiscal",
+        "Interest rates",
+        "Output",
+        "Private spending",
+        "Public spending"
+       ],
+       "rows": [
+        [
+         "Contractionary",
+         "Contractionary",
+         "Higher",
+         "Lower",
+         "Lower",
+         "Lower"
+        ],
+        [
+         "Expansionary",
+         "Expansionary",
+         "Lower",
+         "Higher",
+         "Higher",
+         "Higher"
+        ],
+        [
+         "Contractionary",
+         "Expansionary",
+         "Higher",
+         "Higher",
+         "Lower",
+         "Higher"
+        ],
+        [
+         "Expansionary",
+         "Contractionary",
+         "Lower",
+         "**Varies**",
+         "Higher",
+         "Lower"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Rebuild each row from one question: who borrows, and at what price? Interest rates mostly follow monetary policy, and private spending moves opposite to interest rates. An accommodative central bank makes credit cheap, which benefits households and firms. A tight budget reduces the government's share. When the two combine, as in the last row, the private sector advances and the public sector retreats: the total depends on the strength of each."
+      },
+      {
+       "k": "p",
+       "x": "In the third row, the table shows higher output thanks to fiscal policy. Rates rise for two reasons: the government borrows more and the central bank tightens. The government's share of GDP increases. In the fourth row, it decreases and the private sector takes over."
+      },
+      {
+       "k": "h",
+       "x": "Which stimulus works best?"
+      },
+      {
+       "k": "p",
+       "x": "The ranking used in the curriculum, from strongest to weakest. The order of the last two varies from study to study:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**direct** government spending;",
+        "transfers targeted at **poor** households;",
+        "tax cuts for **workers**;",
+        "**untargeted** transfers."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The logic is that of the propensity to consume. And any stimulus works better when monetary policy is **expansionary** at the same time: inflation rises a little, real rates fall, and firms invest."
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "A purchase of securities increases reserves and money, but it **lowers** the interbank rate.",
+        "An increase in the policy rate makes the domestic currency **rise** in value.",
+        "The discount rate applies to a loan from the Fed; the federal funds rate applies to a loan between banks.",
+        "A central bank can be independent without choosing its target: that is even the most common case.",
+        "To say whether a policy is contractionary, compare the policy rate with the **neutral** rate, not with the previous rate."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r16",
+   "src": "684ccb2d8f7e",
+   "title": "Introduction to Geopolitics",
+   "summary": "Classify countries, tools, and risks, then estimate their effect on a portfolio.",
+   "key": [
+    "Two axes: cooperation or not, globalization or nationalism. They give four profiles.",
+    "Hegemony is open to the world but **noncooperative**; bilateralism is cooperative but **nationalist**.",
+    "IMF: exchange rates and balance of payments. World Bank: poverty and development. WTO: trade rules.",
+    "Event risk: known date. Exogenous risk: surprise. Thematic risk: known and slow.",
+    "You assess a risk by its likelihood, its impact, and its velocity."
+   ],
+   "sections": [
+    {
+     "id": "de-quoi-parle-t-on",
+     "title": "What is this about?",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "**Geopolitics** has two meanings: **relations between nations**, and the study of how **geography** influences those relations. A landlocked country depends on its neighbors to export; a mountainous country sometimes controls the water of an entire region."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**State actors**: governments.",
+        "**Nonstate actors**: companies, nongovernmental organizations, individuals."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cooperer-ou-non",
+     "title": "To cooperate or not",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Countries cooperate on diplomacy, defense, the economy, and culture. In economic matters, this means free movement of goods, services, and capital, harmonized tariffs, common rules, and technology transfers."
+      },
+      {
+       "k": "p",
+       "x": "Cooperation is a **spectrum**, not a switch. The same country can be very open on trade and closed on defense. Its position changes with its leaders, its domestic politics, and the length of its **political cycle**."
+      },
+      {
+       "k": "h",
+       "x": "Why cooperate"
+      },
+      {
+       "k": "p",
+       "x": "A country cooperates when it serves its **national interest**. These interests form a hierarchy: at the top is whatever ensures **survival**, such as security, water, or food. The country's **natural resources** (its geophysical resource endowment) shape its priorities: what it lacks to live, it must get through trade. A desert country that exports solar power and imports its food needs borders that are open in both directions."
+      },
+      {
+       "k": "h",
+       "x": "The other drivers"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Standardization**: common standards make exchanges easier between governments as well as between companies. The international accounting standards, IFRS, are one example.",
+        "**Culture**: a shared language or a common migration history brings countries closer.",
+        "Solid **institutions**, whether **formal** (laws, courts, agencies) or **informal** (practices, customs): they reassure partners. A video game publisher, for example, is more willing to set up where copyright is respected.",
+        "**Soft power**: the ability to influence other countries **without using force or threatening to use it**, for example through cultural exchanges."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mondialisation-et-nationalisme",
+     "title": "Globalization and nationalism",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "**Globalization** is the gradual integration of economies and cultures. According to the World Bank, world trade was about a quarter of world output in the early 1970s and about 60% before the 2008 crisis; it has stayed close to that level since."
+      },
+      {
+       "k": "p",
+       "x": "In this chapter, **nationalism** simply means pursuing your economic interests without others, or against them. Forget the other meanings of the word."
+      },
+      {
+       "k": "p",
+       "x": "A country that leans toward globalization trades many goods and services, lets capital and currencies move freely, and opens up to other cultures."
+      },
+      {
+       "k": "h",
+       "x": "Four profiles"
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Less cooperative",
+        "Cooperative"
+       ],
+       "rows": [
+        [
+         "**Globalization**",
+         "Hegemony",
+         "Multilateralism"
+        ],
+        [
+         "**Nationalism**",
+         "Autarky",
+         "Bilateralism"
+        ]
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Autarky**: the country wants to produce almost everything it needs itself. The government often controls industry and the media.",
+        "**Hegemony**: the country is open, but powerful enough to influence others without really negotiating.",
+        "**Bilateralism**: it cooperates, but one partner at a time. It may sign many agreements while avoiding multi-country frameworks.",
+        "**Multilateralism**: it cooperates extensively and with many countries. **Regionalism** is a variant of it, limited to neighbors."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Few countries fit perfectly into one box: this is a framework for reading the world."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Classifying a country",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Valdor, a fictional country, has signed eleven trade agreements, each with only one partner at a time. It refuses to join regional organizations and promotes domestic production. It is **bilateral**: eleven two-party agreements do not make one multi-party agreement."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "When companies go further than their government"
+      },
+      {
+       "k": "p",
+       "x": "Companies and investors look abroad for customers, lower costs, returns, or diversification, even when their government is reluctant."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "Buying foreign **securities**: **portfolio investment flows**.",
+        "Owning **plants or facilities** abroad: **foreign direct investment** (FDI)."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "trois-organisations-internationales",
+     "title": "Three international organizations",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "",
+        "International Monetary Fund (*IMF*)",
+        "World Bank",
+        "World Trade Organization (*WTO*)"
+       ],
+       "rows": [
+        [
+         "Mission",
+         "Monetary cooperation and exchange stability",
+         "Reduce poverty, support development",
+         "Keep trade flowing freely and predictably"
+        ],
+        [
+         "Means",
+         "Temporary, conditional loans to members with **balance of payments** difficulties; support for the multilateral payments system and for the growth of trade",
+         "Low-interest loans, interest-free credits, grants, technical advice, and partnerships, for education, health, infrastructure, agriculture, public administration, the financial and private sectors, and the environment",
+         "Agreements negotiated, signed, then ratified by parliaments; **dispute settlement**"
+        ],
+        [
+         "Keyword",
+         "Currency crisis",
+         "Developing countries",
+         "Rules and disputes"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The World Bank brings together two institutions, owned by their member countries:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "the **IBRD** (International Bank for Reconstruction and Development) lends to middle-income countries and to **creditworthy** poor countries. It has 189 members;",
+        "the **IDA** (International Development Association) helps the **poorest** countries."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The WTO is the **only** international organization in charge of the global rules of trade. Its agreements make up the **multilateral trading system**. A country that signs them is bound as if by **contract**: it can no longer raise its barriers at will, and its exporters benefit from the same promise elsewhere. If there is a dispute, it argues its case instead of retaliating."
+      }
+     ]
+    },
+    {
+     "id": "les-outils-geopolitiques",
+     "title": "Geopolitical tools",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "These are the means by which actors, mostly states, defend their interests."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Family",
+        "Cooperative",
+        "Noncooperative"
+       ],
+       "rows": [
+        [
+         "**National security tools**",
+         "Alliances and agreements, between two or more countries, to prevent a conflict or prepare for one",
+         "Armed conflict, espionage"
+        ],
+        [
+         "**Economic tools**",
+         "Free trade area, common market, economic or monetary union",
+         "Domestic content requirements, voluntary export restraint, **nationalization**"
+        ],
+        [
+         "**Financial tools**",
+         "Free exchange of currencies, openness to foreign investment",
+         "Currency controls, limits on foreign investment, **sanctions**"
+        ]
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "A security tool is **active** if it is in use, **threatened** if its use is only likely.",
+        "An armed conflict destroys productive capital and causes migration.",
+        "**Nationalization** is when the government takes control of companies or of a whole sector.",
+        "**Sanctions** target the financial interests of a specific actor. They often go along with security tools."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Economic or financial?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Ask yourself what is being blocked. **Goods**: economic tool. **Money** (currencies, capital, assets): financial tool. Voluntarily limiting your exports is therefore economic and noncooperative; banning the conversion of your currency is financial."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "le-risque-geopolitique",
+     "title": "Geopolitical risk",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "**Geopolitical risk** is the possibility that an event disrupts peaceful international relations. It acts on prices through the **risk premium**: the higher the risk, the more return investors require, and the more the country's assets fall. An easing of tensions has the opposite effect."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A two-point premium",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A toll road company pays €5 per year, with no end in sight. At an 8% required return, it is worth $5/0.08 = €62.50$. A border crisis pushes the required return up to 10%: it is now worth only $5/0.10 = €50$, down 20%, with no change in the dividend."
+        }
+       ]
+      },
+      {
+       "k": "table",
+       "head": [
+        "Type",
+        "What you know in advance",
+        "Examples"
+       ],
+       "rows": [
+        [
+         "**Event risk**",
+         "The **date**, not the outcome",
+         "Election, referendum, treaty deadline"
+        ],
+        [
+         "**Exogenous risk**",
+         "Nothing: it is a surprise",
+         "Sudden war, uprising"
+        ],
+        [
+         "**Thematic risk**",
+         "The **theme**, which plays out over years",
+         "Migration, cyberattacks"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Three questions"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Likelihood**: how probable is it?",
+        "**Impact**: how much would it cost the portfolio?",
+        "**Velocity**: how fast would prices react?"
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A cooperative, open country reduces the likelihood of **some** risks, such as armed conflict. It increases others: its supply chains are more exposed, as in 2020 and 2021 during the pandemic. Globalization **shifts** risk more than it removes it."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Velocity",
+        "Typical effect",
+        "Who should deal with it"
+       ],
+       "rows": [
+        [
+         "**High**",
+         "Markets react at once, especially after an **exogenous** shock or a scheduled **event**",
+         "The **short-term** investor. The long-term investor usually does not need to react"
+        ],
+        [
+         "**Medium**",
+         "Costs and production disrupted at certain companies or in certain sectors",
+         "The analyst covering the affected sector"
+        ],
+        [
+         "**Low**",
+         "Slow effects of **thematic** risks, often on environmental, social, and governance (ESG) issues",
+         "The **long-term** investor"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A **black swan** meets three conditions: an **exogenous** event, **unlikely**, with a large **short-term** effect."
+      }
+     ]
+    },
+    {
+     "id": "agir-en-investisseur",
+     "title": "Acting as an investor",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "**Prioritize**: analysis takes time. Start with high-impact risks.",
+        "**Set the scope**: will the effect be **discrete**, on one company or sector, or **broad**, on a country, a region, or the world?",
+        "**Place it in the cycle**: the same shock does more damage in a **recession** than in an expansion.",
+        "**Build scenarios** (scenario analysis), quantitative or qualitative.",
+        "**Track signposts**: data that signal whether the likelihood is rising or falling, such as the cost of insuring ships in a tense area."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Two scenarios for a fund",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A fund puts at 15% the probability of a naval blockade that would cost it 12%, and at 40% that of a new tax that would cost it 1%. Expected losses: 1.8% and 0.4%. The blockade is less likely, but it deserves analysis first."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "Hegemony is open to trade **and** noncooperative.",
+        "Several bilateral agreements do not add up to multilateralism.",
+        "Long horizon: analyze **thematic** risks first.",
+        "An election is an **event** risk, even if its outcome is a surprise: the date was known.",
+        "Aid to poor countries: World Bank. Balance of payments crisis: IMF. Trade dispute: WTO."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r17",
+   "src": "40ccf190f5a8",
+   "title": "International Trade",
+   "summary": "Who gains and who loses when a country opens up, protects itself, or joins a trading bloc.",
+   "key": [
+    "A country gains by specializing where its **relative** cost is lowest: that is comparative advantage.",
+    "Overall, the gains exceed the losses, but some workers and some industries lose.",
+    "Tariffs, quotas, and voluntary export restraints raise the price, help domestic producers, and hurt domestic consumers.",
+    "The difference lies in **who collects the rent**: the government, or foreign exporters.",
+    "Blocs, from least to most integrated: free trade area, customs union, common market, economic union, monetary union."
+   ],
+   "sections": [
+    {
+     "id": "pourquoi-echanger",
+     "title": "Why trade",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A country has an **absolute advantage** if it produces a good with fewer resources than others. It has a **comparative advantage** if it gives up less of other goods to make it: its **relative cost** is lower. It is the second one that justifies trade."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Alba and Borée, two fictional countries",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Possible output in one day of work:"
+        },
+        {
+         "k": "table",
+         "head": [
+          "",
+          "Chairs only",
+          "Tables only",
+          "Cost of one chair"
+         ],
+         "rows": [
+          [
+           "Alba",
+           "12",
+           "6",
+           "0.5 table"
+          ],
+          [
+           "Borée",
+           "4",
+           "4",
+           "1 table"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Alba is better at everything. Yet a chair costs it half a table, compared with a whole table in Borée: Alba has the comparative advantage in **chairs**, and Borée in **tables**."
+        },
+        {
+         "k": "table",
+         "head": [
+          "Division of labor",
+          "Chairs",
+          "Tables"
+         ],
+         "rows": [
+          [
+           "Each country splits its day in half",
+           "$6 + 2 = 8$",
+           "$3 + 2 = 5$"
+          ],
+          [
+           "Borée makes only tables; Alba spends three quarters of its day on chairs",
+           "9",
+           "$1.5 + 4 = 5.5$"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "Total output increases for both goods. Any exchange price between 1 and 2 chairs per table benefits both countries."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Comparative advantage comes from two differences between countries: **technology** and **resource endowments** (land, labor, capital)."
+      },
+      {
+       "k": "h",
+       "x": "The other gains"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Economies of scale**, thanks to a larger market.",
+        "More **variety**.",
+        "More **competition**, and so lower prices and better quality. A domestic monopoly loses some of its power.",
+        "A better **allocation of resources**."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Two countries can even export the same type of good to each other. One sells its hard cheeses and buys the other's fresh cheeses: each specializes, and customers have more choice. This is monopolistic competition on a world scale."
+      }
+     ]
+    },
+    {
+     "id": "qui-paie-la-note",
+     "title": "Who pays the bill",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The two costs cited most often are **job losses** in industries that compete with imports and **rising inequality**."
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "Importing country",
+        "Exporting country"
+       ],
+       "rows": [
+        [
+         "Consumers of the good",
+         "**Gain**: lower price",
+         "May **lose**: foreign demand pushes the price up"
+        ],
+        [
+         "Producers and workers in the industry",
+         "**Lose**",
+         "**Gain**, at least in the short run"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In industries that compete with imports, employment **and profitability** decline; in exporting industries, both improve. The shock is harder in labor-intensive work. If a high-wage country imports toys assembled at low cost, its assembly workers lose their jobs or see their wages fall, while all buyers gain a little."
+      },
+      {
+       "k": "p",
+       "x": "The usual conclusion: the gains **exceed** the losses, especially in the **long run**, after workers have retrained. The winners could, at least in theory, compensate the losers and still come out ahead. In practice, nothing makes this compensation automatic, and unemployment can rise during the transition."
+      }
+     ]
+    },
+    {
+     "id": "pourquoi-se-proteger",
+     "title": "Why protect",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Argument",
+        "What economic theory says"
+       ],
+       "rows": [
+        [
+         "**Infant industry**: time to move along the **learning curve** and reach a competitive size",
+         "Defensible"
+        ],
+        [
+         "**National security**: keep at home the production that is vital in a conflict",
+         "Defensible"
+        ],
+        [
+         "**Protecting domestic jobs**",
+         "Little support: other jobs are created elsewhere, and prices rise"
+        ],
+        [
+         "**Protecting a domestic industry**",
+         "Little support: often a lobbying success paid for by consumers"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "Governments also invoke **retaliation** against foreign barriers, tariff **revenue**, the response to foreign **subsidies**, and the fight against **dumping**, which means exports sold below their cost of production."
+      }
+     ]
+    },
+    {
+     "id": "les-restrictions-commerciales",
+     "title": "Trade restrictions",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Restriction",
+        "How it works"
+       ],
+       "rows": [
+        [
+         "**Tariff**",
+         "Tax on an imported good, collected by the government"
+        ],
+        [
+         "**Quota**",
+         "Cap on the quantity imported over a period"
+        ],
+        [
+         "**Voluntary export restraint** (VER)",
+         "The **exporting** country limits its own sales, often to avoid something worse"
+        ],
+        [
+         "**Minimum domestic content**",
+         "Share of a product that must come from the country"
+        ],
+        [
+         "**Export subsidy**",
+         "The government pays its companies that export"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Quota or VER: look for who decides",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Imagine motorcycles moving from country A to country B. If **B**, the buyer, sets the cap, it is a quota. If **A**, the seller, restrains itself, it is a VER. Domestic content, by contrast, is a rule that a country imposes on manufacturing, first of all on its own companies."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Measuring the effect of a tariff"
+      },
+      {
+       "k": "p",
+       "x": "**Consumer surplus** is the gap between what buyers were willing to pay and what they do pay. **Producer surplus** is the gap between the price received and the lowest price at which sellers would have agreed to sell. Their total, together with government revenue, measures **welfare**."
+      },
+      {
+       "k": "fig",
+       "id": "tarif",
+       "title": "A €5 tariff (fictional data)",
+       "caption": "Gray line: world price of €20. Dashed line: price after the tariff. The horizontal gap between supply and demand is the quantity imported: 200 at a price of €20, 100 at a price of €25.",
+       "x": {
+        "label": "Quantity (thousands)",
+        "min": 0,
+        "max": 400,
+        "ticks": [
+         0,
+         100,
+         200,
+         300,
+         400
+        ]
+       },
+       "y": {
+        "label": "Price (€)",
+        "min": 10,
+        "max": 45,
+        "ticks": [
+         10,
+         20,
+         30,
+         40
+        ]
+       },
+       "series": [
+        {
+         "name": "Domestic supply",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           10
+          ],
+          [
+           300,
+           40
+          ]
+         ]
+        },
+        {
+         "name": "Domestic demand",
+         "kind": "line",
+         "points": [
+          [
+           60,
+           44
+          ],
+          [
+           400,
+           10
+          ]
+         ]
+        },
+        {
+         "name": "Price with tariff",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           25
+          ],
+          [
+           400,
+           25
+          ]
+         ]
+        }
+       ],
+       "ghosts": [
+        [
+         [
+          0,
+          20
+         ],
+         [
+          400,
+          20
+         ]
+        ]
+       ],
+       "marks": [
+        {
+         "x": 100,
+         "y": 20,
+         "label": "100",
+         "pos": "b"
+        },
+        {
+         "x": 300,
+         "y": 20,
+         "label": "300",
+         "pos": "b"
+        },
+        {
+         "x": 150,
+         "y": 25,
+         "label": "150",
+         "pos": "l"
+        },
+        {
+         "x": 250,
+         "y": 25,
+         "label": "250"
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The winners and the losers",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Domestic supply: $10P - 100$. Demand: $500 - 10P$. World price: €20. The government adds a €5 tariff. Quantities in thousands, amounts in thousands of euros."
+        },
+        {
+         "k": "table",
+         "head": [
+          "",
+          "Before (€20)",
+          "After (€25)"
+         ],
+         "rows": [
+          [
+           "Domestic production",
+           "100",
+           "150"
+          ],
+          [
+           "Consumption",
+           "300",
+           "250"
+          ],
+          [
+           "Imports",
+           "200",
+           "100"
+          ]
+         ]
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Consumers: $5 \\times (300 + 250)/2 = 1{,}375$ of surplus **lost**.",
+          "Producers: $5 \\times (100 + 150)/2 = 625$ of surplus **gained**.",
+          "Government: $5 \\times 100 = 500$ of revenue.",
+          "What is left: $1{,}375 - 625 - 500 = 250$ that nobody recovers. This is the **deadweight loss**."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In the figure, this deadweight loss corresponds to the **two triangles** of 125 each. The one on the left comes from units produced at too high a cost at home. The one on the right comes from purchases that are given up."
+      },
+      {
+       "k": "h",
+       "x": "Quota: the question of the license"
+      },
+      {
+       "k": "p",
+       "x": "A quota is **equivalent** to the tariff if it brings imports down to the same level, here 100. The price then also rises to €25. But what happens to the 500? It all depends on the **import licenses**, which the government may or may not charge for."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Measure",
+        "Who receives the 500",
+        "Loss for the importing country"
+       ],
+       "rows": [
+        [
+         "Tariff",
+         "The government",
+         "250"
+        ],
+        [
+         "Quota, licenses **sold** at full value",
+         "The government",
+         "250"
+        ],
+        [
+         "Quota, licenses **given** to foreign exporters",
+         "Foreign exporters: this is the **quota rent**",
+         "750"
+        ],
+        [
+         "VER",
+         "Foreign exporters",
+         "750"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "For the same level of imports, the VER and the quota with free licenses therefore cost the importing country the most. If the government gave the licenses to domestic importers instead, the rent would stay at home and the loss would be 250."
+      },
+      {
+       "k": "h",
+       "x": "The common effects"
+      },
+      {
+       "k": "p",
+       "x": "For the importing country, a tariff, a quota, a VER, and minimum domestic content all work in the same direction:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "Imports fall, the domestic price rises.",
+        "Domestic production and producer surplus increase.",
+        "Consumption and consumer surplus decrease.",
+        "Foreign exporters lose with a tariff, because they sell less.",
+        "National welfare decreases, **with one exception**."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The exception: a **large country**. If it buys a large share of world output, a tariff, or a quota whose rent it keeps, can **lower the world price** to its advantage. In the example, if that price fell from €20 to €18, the domestic price would be €23 and imports 140. Consumers would lose 855, producers would gain 345, and the government 700: the country would gain 190 compared with free trade at €20, at the expense of foreign sellers. This holds only for tariffs and quotas, never for a small country or a VER, and it assumes that the others do not retaliate."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "The hidden losers",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The final consumer is not the only one who pays. A tariff on sugar pleases sugar beet growers, but it raises the cost of every recipe at the country's **cookie factories**. Their cookies cost more, they sell fewer of them, and jobs disappear far from the protected industry."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The export subsidy"
+      },
+      {
+       "k": "p",
+       "x": "It helps exporters, but producers then prefer to sell abroad: the price **rises in the exporting country** and its consumers lose."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Small country**: the domestic price rises by the amount of the subsidy. With the same curves, a world price of €35, and a €5 subsidy, it goes to €40. Producers: +1,375. Consumers: −625. Government: $5 \\times 200 = 1{,}000$ paid out. Net result: −250.",
+        "**Large country**: the extra supply lowers the **world** price. Foreign consumers benefit, foreign producers suffer. In the end, the exporting government pays and the **importing countries** benefit."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-restrictions-de-capitaux",
+     "title": "Capital restrictions",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A country can also limit financial flows:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "by banning foreigners from investing, everywhere or in certain sectors;",
+        "by banning or taxing the income that its residents earn on investments abroad;",
+        "by preventing foreign companies from **repatriating** their profits."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "In general, these measures **reduce** welfare. In the **short run**, they have helped developing countries absorb massive inflows in times of euphoria and sudden outflows in times of panic. In the long run, a country cut off from international capital markets may lose more than it gained."
+      }
+     ]
+    },
+    {
+     "id": "les-blocs-commerciaux",
+     "title": "Trading blocs",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A **trading bloc** (or regional trading agreement) reduces barriers among its members. The five levels are nested: to reach one, a bloc must meet the conditions of all the levels before it."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Level",
+        "What is added",
+        "Example"
+       ],
+       "rows": [
+        [
+         "**Free trade area**",
+         "Goods and services move without barriers among members",
+         "NAFTA, replaced in 2020 by the United States-Mexico-Canada Agreement"
+        ],
+        [
+         "**Customs union**",
+         "Same restrictions toward **nonmembers**",
+         "European Union and Turkey, for industrial products"
+        ],
+        [
+         "**Common market**",
+         "Free movement of **labor** and **capital**",
+         "European single market"
+        ],
+        [
+         "**Economic union**",
+         "Common **institutions** and economic policy",
+         "European Union"
+        ],
+        [
+         "**Monetary union**",
+         "Single **currency**, which lowers the cost of trade",
+         "Euro area"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Find the level",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Four fictional countries apply the same external tariff. Their residents work freely throughout the area. Each keeps its own currency and decides its budget alone. The common tariff and the free movement of labor are in place; common policies are missing. This is a **common market**."
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Gains and risks"
+      },
+      {
+       "k": "p",
+       "x": "Members specialize according to their comparative advantage, and their companies compete more with each other. The goal is to **increase the welfare** of members, not to protect their industries or to fill the customs coffers, which tend to empty instead. Some industries and workers lose out and have to adapt."
+      },
+      {
+       "k": "p",
+       "x": "The net result can even turn negative if the bloc closes itself off from the rest of the world:"
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Paying a member more",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A nonmember sells an engine for €50, or €60 with a €10 tariff. A member sells it for €56. After the agreement, the member's engine enters duty-free: the buyer pays €56 and gains €4. But the government loses €10 of revenue. The country now pays €56 to foreigners instead of €50: it loses **€6 per engine**. This is **trade diversion**."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "A country can be less efficient at everything and still have a comparative advantage.",
+        "Opening up to trade **increases** employment in exporting industries and **lowers** the price of imported goods.",
+        "Tariff revenue is calculated on imports **after** the measure.",
+        "An export subsidy hurts consumers in the **exporting** country.",
+        "Capital and labor free to move, separate policies: common market, not economic union."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r18",
+   "src": "79ba19206902",
+   "title": "Capital Flows and the FX Market",
+   "summary": "Read a quote, measure a change, tell exchange rate regimes apart, and link trade, saving, and capital.",
+   "key": [
+    "A **price/base** quote gives the price of **one unit of the base currency**. If it rises, the base currency appreciates.",
+    "The appreciation and depreciation percentages are **never equal**.",
+    "Real rate = nominal rate × price index of the **base** currency / price index of the **price** currency.",
+    "A trade deficit means that the country invests more than it saves: foreigners finance the difference.",
+    "Capital in the short and medium term, trade in the long term: that is what drives exchange rates."
+   ],
+   "sections": [
+    {
+     "id": "le-marche-et-ses-acteurs",
+     "title": "The market and its participants",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The foreign exchange (FX) market is the **largest financial market** in the world by daily volume. People use it to buy foreign goods and services, but above all for **capital flows**: buying securities, companies, or real estate elsewhere."
+      },
+      {
+       "k": "p",
+       "x": "Receiving or paying an amount in a foreign currency at a later date exposes you to **foreign exchange risk**."
+      },
+      {
+       "k": "table",
+       "head": [
+        "",
+        "**Hedging**",
+        "**Speculating**"
+       ],
+       "rows": [
+        [
+         "Effect on foreign exchange risk",
+         "It **reduces** a risk you already have",
+         "It **increases** it"
+        ],
+        [
+         "Example",
+         "An exporter sells forward the currency it is going to receive",
+         "A fund buys a currency it believes is undervalued"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The test is the effect of the trade, not the business of whoever makes it: banks, funds, and companies do both."
+      },
+      {
+       "k": "h",
+       "x": "Who sells, who buys"
+      },
+      {
+       "k": "p",
+       "x": "On the sell side, the **large international banks** create and offer the contracts. On the buy side:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Corporations**: they settle their trade and hedge their future cash flows.",
+        "**Investment accounts**: real money accounts (mutual funds, pension funds, insurers) **do not use derivatives**; leveraged accounts (hedge funds, proprietary trading firms) **do use them**.",
+        "**Governments and government entities**: sovereign wealth funds and public pension funds, for payments, investments, or bets. Central banks sometimes intervene to influence the exchange rate in the short term.",
+        "**Individuals** and small institutions (the retail market): tourism, investments, trading."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lire-une-cotation",
+     "title": "Reading a quote",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The rate 1.08 USD/EUR reads \"1.08 dollars **per** euro\". The euro is the **base currency**: you buy one unit of it. The dollar is the **price currency**: it is what you pay with."
+      },
+      {
+       "k": "p",
+       "x": "This is the notation of the CFA curriculum. In the markets, the order is often written the other way round: always check what the question means by \"per\"."
+      },
+      {
+       "k": "table",
+       "head": [
+        "P/B rate…",
+        "Base currency",
+        "Price currency"
+       ],
+       "rows": [
+        [
+         "rises",
+         "Appreciates",
+         "Depreciates"
+        ],
+        [
+         "falls",
+         "Depreciates",
+         "Appreciates"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The quote is a **direct quote** for you if your currency is the **price** currency: you read how much of your money one foreign unit costs. It is an **indirect quote** if your currency is the base. So 1.08 USD/EUR is direct in New York and indirect in Paris. To go from one to the other, take the inverse: $1/1.08 = 0.9259$ EUR/USD."
+      },
+      {
+       "k": "h",
+       "x": "Spot and forward"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "The **spot rate** applies to immediate delivery: two business days for most currencies.",
+        "The **forward rate** sets today the price of a future exchange, for example in 30, 60, or 90 days or in one year."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A Canadian exporter hedges",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "It will receive CHF 5 million in four months and sells them forward at 1.62 CAD/CHF. It will get $5 \\times 1.62 = \\text{CAD } 8.10$ million whatever happens. If the franc is worth only CAD 1.55 at maturity, the exporter has avoided a loss of CAD 0.35 million. If it is worth 1.70, it has given up a gain."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "calculer-une-variation",
+     "title": "Calculating a change",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The change in the P/B rate directly gives the change in the **base currency**. For the price currency, you must first invert the rates."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The euro goes from 0.96 to 0.92 CHF",
+       "blocks": [
+        {
+         "k": "ul",
+         "x": [
+          "Euro (base): $0.92/0.96 - 1 = -4.17\\%$.",
+          "Swiss franc: $1/0.96 = 1.0417$ then $1/0.92 = 1.0870$ EUR/CHF, or **+4.35%**.",
+          "Shorter: $0.96/0.92 - 1 = +4.35\\%$. The old rate goes on top."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "With $d$ the depreciation of the base currency in absolute value:"
+      },
+      {
+       "k": "p",
+       "x": "$$\\text{appreciation of the price currency} = \\frac{1}{1-d} - 1$$"
+      },
+      {
+       "k": "fig",
+       "id": "asymetrie",
+       "title": "Appreciation always exceeds depreciation",
+       "caption": "When one currency loses d%, the other gains d/(1 − d). The gap is tiny for a few percent, huge for a large drop.",
+       "x": {
+        "label": "Depreciation of one currency",
+        "min": 0,
+        "max": 50,
+        "ticks": [
+         0,
+         10,
+         20,
+         30,
+         40,
+         50
+        ],
+        "unit": "%"
+       },
+       "y": {
+        "label": "Appreciation of the other (%)",
+        "min": 0,
+        "max": 100,
+        "ticks": [
+         0,
+         25,
+         50,
+         75,
+         100
+        ]
+       },
+       "series": [
+        {
+         "name": "Actual appreciation",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           2,
+           2.04
+          ],
+          [
+           4,
+           4.17
+          ],
+          [
+           6,
+           6.38
+          ],
+          [
+           8,
+           8.7
+          ],
+          [
+           10,
+           11.11
+          ],
+          [
+           12,
+           13.64
+          ],
+          [
+           14,
+           16.28
+          ],
+          [
+           16,
+           19.05
+          ],
+          [
+           18,
+           21.95
+          ],
+          [
+           20,
+           25
+          ],
+          [
+           22,
+           28.21
+          ],
+          [
+           24,
+           31.58
+          ],
+          [
+           26,
+           35.14
+          ],
+          [
+           28,
+           38.89
+          ],
+          [
+           30,
+           42.86
+          ],
+          [
+           32,
+           47.06
+          ],
+          [
+           34,
+           51.52
+          ],
+          [
+           36,
+           56.25
+          ],
+          [
+           38,
+           61.29
+          ],
+          [
+           40,
+           66.67
+          ],
+          [
+           42,
+           72.41
+          ],
+          [
+           44,
+           78.57
+          ],
+          [
+           46,
+           85.19
+          ],
+          [
+           48,
+           92.31
+          ],
+          [
+           50,
+           100
+          ]
+         ]
+        },
+        {
+         "name": "If the two were equal",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           0
+          ],
+          [
+           50,
+           50
+          ]
+         ]
+        }
+       ],
+       "marks": [
+        {
+         "x": 20,
+         "y": 25,
+         "label": "−20% and +25%",
+         "pos": "l"
+        },
+        {
+         "x": 50,
+         "y": 100,
+         "label": "−50% and +100%",
+         "pos": "l"
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "For the same change in the rate, the appreciation is **always the larger** of the two percentages. That is often enough to rule out an answer choice without calculating."
+      }
+     ]
+    },
+    {
+     "id": "taux-nominal-et-taux-reel",
+     "title": "Nominal rate and real rate",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The quoted rate is the **nominal exchange rate**. The **real exchange rate** also takes prices into account: it compares what your money buys abroad with what it bought at a reference date."
+      },
+      {
+       "k": "p",
+       "x": "$$\\text{real}_{P/B} = \\text{nominal}_{P/B} \\times \\frac{CPI_{\\text{base}}}{CPI_{\\text{price}}}$$"
+      },
+      {
+       "k": "p",
+       "x": "The price indexes (CPI) equal 100 at the reference date. They are placed the **opposite** way from the currencies: base on top."
+      },
+      {
+       "k": "table",
+       "head": [
+        "What increases",
+        "Real P/B rate",
+        "Purchasing power of the price currency in the base country"
+       ],
+       "rows": [
+        [
+         "The nominal P/B rate",
+         "Rises",
+         "Falls"
+        ],
+        [
+         "Prices in the **base** currency's country, relative to the other",
+         "Rises",
+         "Falls"
+        ],
+        [
+         "Prices in the **price** currency's country, relative to the other",
+         "Falls",
+         "Rises"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The zloty against the euro (fictional data)",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "At the start: 4.50 PLN/EUR and both indexes at 100. A few years later: 4.30 PLN/EUR, an index of 130 in Poland and 112 in the euro area."
+        },
+        {
+         "k": "p",
+         "x": "$$4.30 \\times \\frac{112}{130} = 3.70 \\text{ PLN/EUR}$$"
+        },
+        {
+         "k": "p",
+         "x": "The euro loses 4.4% in nominal terms, but 17.7% in real terms. For someone in Poland, euro area goods have become much cheaper compared with Polish goods. The two forces work in the same direction here: a lower exchange rate, and prices that have risen more in Poland."
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A real rate can also stay **stable** while the exchange rate moves. If the P/B rate falls by 10% while prices in the base country rise by 11.1% more than yours, $0.90 \\times 1.111 \\approx 1.00$: your purchasing power over there has not changed."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "What the real rate does not tell you",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A 6% fall in the real P/B rate can come from a 6% fall in the nominal rate with no inflation gap, or from a stable exchange rate with prices rising faster in the price currency's country, or from countless other mixes. It is a **product**: knowing the result gives you neither of the two factors. The only certainty is that the base currency buys 6% less in the other country."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "les-regimes-de-change",
+     "title": "Exchange rate regimes",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The classification in the curriculum, inspired by the IMF's, has nine regimes, from the most rigid to the most flexible."
+      },
+      {
+       "k": "h",
+       "x": "Without a currency of its own"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Regime",
+        "How it works",
+        "Monetary policy"
+       ],
+       "rows": [
+        [
+         "**Formal dollarization**",
+         "Use another country's currency",
+         "None, and no say in it"
+        ],
+        [
+         "**Monetary union**",
+         "Share a currency, such as the euro",
+         "Shared: each member takes part in the decision"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "x": "With its own currency"
+      },
+      {
+       "k": "table",
+       "head": [
+        "Regime",
+        "How it works",
+        "Room for maneuver"
+       ],
+       "rows": [
+        [
+         "**Currency board**",
+         "Guaranteed exchange at a **fixed** rate, with every unit issued backed by foreign reserves. Example: Hong Kong",
+         "Almost none: the country imports foreign inflation, with a little leeway on short-term rates"
+        ],
+        [
+         "**Conventional fixed peg**",
+         "Margin of about ±1% around one currency or a basket of the currencies of its main trading partners",
+         "Small, but larger than under the three previous regimes"
+        ],
+        [
+         "**Target zone** (horizontal bands)",
+         "Wider margin, for example ±2%",
+         "Slightly larger"
+        ],
+        [
+         "**Crawling peg**",
+         "Rate adjusted at regular intervals",
+         "Close to the fixed peg"
+        ],
+        [
+         "**Crawling bands**",
+         "Bands that **widen** over time",
+         "Increasing"
+        ],
+        [
+         "**Managed float**",
+         "Interventions based on inflation, employment, or the balance of payments, with no announced target or path",
+         "Large, but trading partners can react and make the exchange rate less stable"
+        ],
+        [
+         "**Independent float**",
+         "The market decides. The central bank steps in only to smooth out sudden moves",
+         "Maximum"
+        ]
+       ]
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Direct** intervention: buying or selling currencies. **Indirect**: changing interest rates, regulating, persuading market participants.",
+        "**Passive** crawling peg: the inflation gap is corrected after the fact. **Active** crawling peg: the adjustments are announced in advance, which **guides** inflation expectations.",
+        "Crawling bands often serve as a **transition** toward a float, when the central bank is not credible enough to drop the peg all at once."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Three similar regimes",
+       "blocks": [
+        {
+         "k": "table",
+         "head": [
+          "Question",
+          "Dollarization",
+          "Currency board",
+          "Fixed peg"
+         ],
+         "rows": [
+          [
+           "Does the country issue a currency?",
+           "No",
+           "Yes",
+           "Yes"
+          ],
+          [
+           "Can the exchange rate move?",
+           "Not applicable",
+           "No, the exchange is guaranteed",
+           "A little, within the margin"
+          ],
+          [
+           "Who keeps the income from issuing money (**seigniorage**)?",
+           "The foreign central bank",
+           "The country",
+           "The country"
+          ]
+         ]
+        },
+        {
+         "k": "p",
+         "x": "How residents pay for things day to day does not define the regime: what counts are the rules for **issuing** and **converting** money."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "change-commerce-et-capitaux",
+     "title": "Exchange rates, trade, and capital",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "When a currency appreciates, foreign products become cheaper for the country's residents and its own products more expensive for others: **imports rise**, **exports fall**."
+      },
+      {
+       "k": "ul",
+       "x": [
+        "In the **short and medium term**, **capital flows** dominate: a portfolio can move in seconds.",
+        "In the **long term**, **trade flows** take over, as saving, investment, and prices adjust."
+       ]
+      },
+      {
+       "k": "h",
+       "x": "The balance of payments"
+      },
+      {
+       "k": "p",
+       "x": "A country that buys more from abroad than it sells must finance the gap: it borrows or sells assets. The mirror image of a **trade deficit** is therefore a **capital account surplus**, meaning a net inflow of capital. Conversely, a **trade surplus** goes with a **capital account deficit**: the country invests its surplus abroad. China did this for a long time by buying US debt."
+      },
+      {
+       "k": "p",
+       "x": "Official statistics use the term \"financial account\" for these flows instead. Here, \"capital account\" covers all of them, as in the curriculum."
+      },
+      {
+       "k": "p",
+       "x": "$$X - M = (S - I) + (T - G)$$"
+      },
+      {
+       "k": "p",
+       "x": "Exports minus imports = (private saving minus investment) + (taxes minus government spending). The right-hand side therefore compares the country's **total** saving, private and public ($T - G$), with its investment."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "A country living beyond its savings",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "As % of GDP: private saving 18, investment 21, taxes 30, government spending 34."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "$X - M = (18 - 21) + (30 - 34) = -7$: the trade deficit is 7% of GDP.",
+          "Foreigners supply this 7%: a capital account surplus.",
+          "If households save 2 points more, with investment and the budget unchanged, the deficit falls to 5%."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "A government deficit that is not covered by extra private saving therefore comes with a trade deficit: these are **twin deficits**."
+      },
+      {
+       "k": "p",
+       "x": "To **reduce** a trade deficit, a country must save more or invest less, and so spend less relative to its income. The capital inflow then shrinks too: it is the same phenomenon seen from the other side."
+      }
+     ]
+    },
+    {
+     "id": "pourquoi-limiter-les-flux-de-capitaux",
+     "title": "Why limit capital flows",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Capital restrictions can target inflows, outflows, or both. Four goals:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Calming asset prices**: when foreign money is large relative to the economy, a sudden outflow sends assets plunging, especially the most **liquid** ones such as stocks and bonds.",
+        "**Holding a fixed exchange rate**: with fewer flows to offset, monetary and fiscal policy can serve the domestic economy.",
+        "**Keeping rates low**: if savers cannot go looking for better returns elsewhere, the central bank gains independence. China is the usual example.",
+        "**Protecting strategic industries**, such as defense or telecommunications, from a foreign takeover."
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Three wishes, two possible",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "A fixed exchange rate, free capital flows, and an independent monetary policy do not go together. A country that wants the first and the third must restrict **capital**. This is the common thread between the second and third goals."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "The USD/EUR rate falls: it is the **euro** that depreciates, because it is the base.",
+        "Never give both currencies the same percentage.",
+        "*Real money* does not mean \"small\": the only test is that no derivatives are used.",
+        "Banks: sell side. Hedge funds and insurers: buy side.",
+        "Capital restrictions aim for **lower** domestic interest rates, not higher ones."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r19",
+   "src": "ad73cf0669d4",
+   "title": "Exchange Rate Calculations",
+   "summary": "Cross-rates, no-arbitrage forward rates, forward points, premium and discount: one method and one check for each.",
+   "key": [
+    "Cross-rate: treat currencies like fractions and cancel the common currency.",
+    "$F = S \\times \\dfrac{1 + i_{\\text{price}}}{1 + i_{\\text{base}}}$: the interest rates go in the **same order** as the currencies.",
+    "The currency with the higher interest rate trades at a forward **discount**.",
+    "One forward point is one unit of the **last decimal place** of the spot rate.",
+    "The forward rate prevents arbitrage. It does not predict the future spot rate."
+   ],
+   "sections": [
+    {
+     "id": "les-cours-croises",
+     "title": "Cross-rates",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "A **cross-rate** is the exchange rate between two currencies derived from their rates against a third one, usually the dollar or the euro. You need it when the pair is not traded much directly."
+      },
+      {
+       "k": "p",
+       "x": "Write out the units and cancel them like fractions:"
+      },
+      {
+       "k": "table",
+       "head": [
+        "The common currency is…",
+        "Operation",
+        "Example"
+       ],
+       "rows": [
+        [
+         "on the bottom in one, on top in the other",
+         "**Multiply**",
+         "$150 \\text{ JPY/USD} \\times 1.25 \\text{ USD/GBP} = 187.50$ JPY/GBP"
+        ],
+        [
+         "on the bottom in both",
+         "**Divide**",
+         "$10.40 \\text{ SEK/USD} \\div 3.90 \\text{ PLN/USD} = 2.6667$ SEK/PLN"
+        ],
+        [
+         "on top in both",
+         "**Divide**, the other way round",
+         "$1.08 \\text{ USD/EUR} \\div 1.26 \\text{ USD/GBP} = 0.8571$ GBP/EUR"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "If the result has the right currencies but in the wrong order, take the inverse: 187.50 JPY/GBP becomes 0.00533 GBP/JPY."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "Check by following the money",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "You have 1.38 CAD/USD and 0.65 USD/AUD. How many Canadian dollars for one Australian dollar? One AUD gives USD 0.65, which gives $0.65 \\times 1.38 = \\text{CAD } 0.897$. The rate is therefore 0.897 CAD/AUD, and you get the same result by canceling the USD."
+        }
+       ]
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "The order requested",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The answer choices almost always include the inverse of the right result. Before you choose, reread the pair requested: SEK/PLN is not PLN/SEK."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "le-cours-a-terme-sans-arbitrage",
+     "title": "The no-arbitrage forward rate",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "You have money to invest for one year. You can invest it at home. You can also convert it, invest it abroad, and lock in today the rate for converting it back. Both strategies are **risk-free**: they must earn the same return. This is **covered interest rate parity**, a **no-arbitrage condition**. It assumes that the currencies trade freely and that a forward market exists."
+      },
+      {
+       "k": "p",
+       "x": "$$1 + i_{\\text{price}} = \\frac{1}{S}\\,(1 + i_{\\text{base}})\\,F$$"
+      },
+      {
+       "k": "p",
+       "x": "The right-hand side shows the three steps: convert at the spot rate, invest abroad, come back at the forward rate. This gives:"
+      },
+      {
+       "k": "p",
+       "x": "$$F = S\\,\\frac{1 + i_{\\text{price}}}{1 + i_{\\text{base}}} \\qquad\\quad S = F\\,\\frac{1 + i_{\\text{base}}}{1 + i_{\\text{price}}}$$"
+      },
+      {
+       "k": "p",
+       "x": "In questions that mention \"domestic\" and \"foreign\" rates, with an exchange rate in domestic currency per foreign unit, the domestic currency is the **price** currency."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "At one year",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Spot: 1.3500 CAD/USD. One-year rates: 3% in Canada, 5% in the United States."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "$F = 1.3500 \\times 1.03/1.05 = 1.3243$ CAD/USD.",
+          "Change: $1.3243/1.3500 - 1 = -1.90\\%$, close to the interest rate difference of $3 - 5 = -2\\%$.",
+          "The USD earns more: it is cheaper forward than spot. That is consistent."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "h",
+       "x": "Less than one year"
+      },
+      {
+       "k": "p",
+       "x": "Short-term rates are **money market yields**: annual, with no compounding, on a 360-day year. You scale them to a period of j days with $i \\times j/360$."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "At 180 days, with the same annual rates",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "$$F = 1.3500 \\times \\frac{1 + 0.03 \\times 180/360}{1 + 0.05 \\times 180/360} = 1.3500 \\times \\frac{1.015}{1.025} = 1.3368$$"
+        },
+        {
+         "k": "p",
+         "x": "The gap is −0.98%, about half the one-year gap."
+        }
+       ]
+      },
+      {
+       "k": "fig",
+       "id": "terme",
+       "title": "The forward rate moves away from spot over time",
+       "caption": "Spot rate of 1.3500 CAD/USD. When the US dollar earns more, it trades at a forward discount; when it earns less, at a premium. The gap grows almost in proportion to the maturity.",
+       "x": {
+        "label": "Contract maturity",
+        "min": 0,
+        "max": 360,
+        "ticks": [
+         0,
+         90,
+         180,
+         270,
+         360
+        ],
+        "unit": " j"
+       },
+       "y": {
+        "label": "Forward rate (CAD/USD)",
+        "min": 1.3,
+        "max": 1.41,
+        "ticks": [
+         1.3,
+         1.32,
+         1.34,
+         1.36,
+         1.38,
+         1.4
+        ]
+       },
+       "series": [
+        {
+         "name": "CAD 3%, USD 5%",
+         "kind": "line",
+         "points": [
+          [
+           0,
+           1.35
+          ],
+          [
+           30,
+           1.3478
+          ],
+          [
+           60,
+           1.3455
+          ],
+          [
+           90,
+           1.3433
+          ],
+          [
+           120,
+           1.3411
+          ],
+          [
+           150,
+           1.339
+          ],
+          [
+           180,
+           1.3368
+          ],
+          [
+           210,
+           1.3347
+          ],
+          [
+           240,
+           1.3326
+          ],
+          [
+           270,
+           1.3305
+          ],
+          [
+           300,
+           1.3284
+          ],
+          [
+           330,
+           1.3263
+          ],
+          [
+           360,
+           1.3243
+          ]
+         ]
+        },
+        {
+         "name": "CAD 6%, USD 3%",
+         "kind": "line",
+         "dash": true,
+         "points": [
+          [
+           0,
+           1.35
+          ],
+          [
+           30,
+           1.3534
+          ],
+          [
+           60,
+           1.3567
+          ],
+          [
+           90,
+           1.36
+          ],
+          [
+           120,
+           1.3634
+          ],
+          [
+           150,
+           1.3667
+          ],
+          [
+           180,
+           1.37
+          ],
+          [
+           210,
+           1.3732
+          ],
+          [
+           240,
+           1.3765
+          ],
+          [
+           270,
+           1.3797
+          ],
+          [
+           300,
+           1.3829
+          ],
+          [
+           330,
+           1.3861
+          ],
+          [
+           360,
+           1.3893
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "For a mental estimate: gap ≈ difference in annual rates × maturity in years."
+      },
+      {
+       "k": "h",
+       "x": "Working back to the spot rate or an interest rate"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Spot**: one-year forward rate of 1.1500 USD/CHF, 4.5% in the United States, 1% in Switzerland. $S = 1.1500 \\times 1.01/1.045 = 1.1115$ USD/CHF.",
+        "**Interest rate**: 11.2000 NOK/EUR spot, 11.3120 at one year, 2.5% in the euro area. $F/S = 1.01$, so $i_{NOK} = 1.01 \\times 1.025 - 1 = 3.53\\%$.",
+        "**Direction only**: if the forward P/B rate is **below** spot, the **base** currency has the higher interest rate."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "quand-le-cours-a-terme-est-faux",
+     "title": "When the forward rate is wrong",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "The strategy: **borrow** one currency, **convert** it at the spot rate, **invest** in the other, and **sell forward** the final amount. If the result exceeds the debt, the gain is certain and requires no money up front."
+      },
+      {
+       "k": "box",
+       "v": "ex",
+       "title": "The market quotes 1.3500 at one year instead of 1.3243",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "The USD is too expensive forward: you need to sell it forward, and so invest in it today."
+        },
+        {
+         "k": "ul",
+         "x": [
+          "Borrow CAD 100,000 at 3%. Debt in one year: CAD 103,000.",
+          "Convert at 1.3500: USD 74,074.07.",
+          "Invest at 5%: USD 77,777.78.",
+          "Sell forward at 1.3500: CAD 105,000.",
+          "Profit: **CAD 2,000**, known from day one."
+         ]
+        }
+       ]
+      },
+      {
+       "k": "p",
+       "x": "If the forward rate were too low, for example 1.3000, you would do the reverse. Borrow USD 100,000, convert into CAD 135,000, invest at 3% to get CAD 139,050, then buy back USD 106,961.54 forward. The debt is USD 105,000: profit of USD 1,961.54."
+      },
+      {
+       "k": "p",
+       "x": "These trades correct the anomaly. In the first case, spot purchases of USD push $S$ **up** and forward sales push $F$ **down**, until parity is restored."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "Which direction?",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Calculate the theoretical rate. If the quoted rate is **above** it, sell the base currency forward, and so borrow the price currency. If it is **below** it, borrow the base currency."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "points-de-terme-prime-et-decote",
+     "title": "Forward points, premium, and discount",
+     "blocks": [
+      {
+       "k": "h",
+       "x": "Forward points"
+      },
+      {
+       "k": "p",
+       "x": "Forward rates are often quoted as a difference from the spot rate, in **forward points**. One point is one unit of the last decimal place of the spot rate."
+      },
+      {
+       "k": "table",
+       "head": [
+        "Spot",
+        "Forward quote",
+        "Calculation",
+        "Forward rate"
+       ],
+       "rows": [
+        [
+         "1.3500 (4 decimals)",
+         "−131.7 points",
+         "$1.3500 - 0.01317$",
+         "1.33683"
+        ],
+        [
+         "0.8640 (4 decimals)",
+         "+12.5 points",
+         "$0.8640 + 0.00125$",
+         "0.86525"
+        ],
+        [
+         "151.20 (2 decimals)",
+         "−95 points",
+         "$151.20 - 0.95$",
+         "150.25"
+        ],
+        [
+         "0.8640",
+         "+0.45%",
+         "$0.8640 \\times 1.0045$",
+         "0.8679"
+        ],
+        [
+         "0.8640",
+         "−0.30%",
+         "$0.8640 \\times 0.9970$",
+         "0.8614"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "The last two rows are quoted as a **percentage**: you multiply, you do not add."
+      },
+      {
+       "k": "h",
+       "x": "Premium or discount"
+      },
+      {
+       "k": "table",
+       "head": [
+        "For the…",
+        "Formula",
+        "One-year example"
+       ],
+       "rows": [
+        [
+         "**base** currency (USD)",
+         "$F/S - 1$",
+         "$1.3243/1.3500 - 1 = -1.90\\%$: **forward discount**"
+        ],
+        [
+         "**price** currency (CAD)",
+         "$S/F - 1$",
+         "$1.3500/1.3243 - 1 = +1.94\\%$: **forward premium**"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "If $F > S$, it will take **more** of the price currency to buy one unit of the base: the base is at a premium. When one currency is at a premium, the other is at a discount, with slightly different percentages: this is the same asymmetry as for appreciation and depreciation."
+      },
+      {
+       "k": "p",
+       "x": "For a simple **annualized** figure, multiply by the number of periods in the year: the 0.98% discount at 180 days is about 1.95% per year."
+      }
+     ]
+    },
+    {
+     "id": "le-terme-n-est-pas-une-prevision",
+     "title": "The forward rate is not a forecast",
+     "blocks": [
+      {
+       "k": "p",
+       "x": "Two lines of reasoning seem to contradict each other:"
+      },
+      {
+       "k": "ul",
+       "x": [
+        "**Covered parity**: the high-rate currency trades at a forward discount.",
+        "**Capital flows**: a rate increase attracts investors and makes the currency rise in the spot market."
+       ]
+      },
+      {
+       "k": "p",
+       "x": "They are not about the same thing. The first links prices **at the same moment**. The second describes a reaction **over time**."
+      },
+      {
+       "k": "p",
+       "x": "You can write that the expected change in the spot rate is close to $i_{\\text{price}} - i_{\\text{base}}$, but that is an extra assumption, not a consequence of arbitrage. In the data, the interest rate difference is a **poor predictor** of future exchange rates, even if it may be unbiased and point in the right direction. A forward rate is a price, not an opinion."
+      },
+      {
+       "k": "box",
+       "v": "piege",
+       "title": "\"Must depreciate\"",
+       "blocks": [
+        {
+         "k": "p",
+         "x": "Many questions say that the currency with the higher interest rate \"must depreciate\" by about the interest rate difference. Read this as: it is cheaper **forward** than spot. In a question on covered parity, take it that way. If you are asked for a forecast of the future spot rate, the forward rate is not one."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "verifier-un-cours-a-terme-sans-calculatrice",
+     "title": "Checking a forward rate without a calculator",
+     "blocks": [
+      {
+       "k": "table",
+       "head": [
+        "Higher interest rate",
+        "The forward P/B rate must be",
+        "Base currency",
+        "Price currency"
+       ],
+       "rows": [
+        [
+         "**Base** currency",
+         "below spot",
+         "Discount",
+         "Premium"
+        ],
+        [
+         "**Price** currency",
+         "above spot",
+         "Premium",
+         "Discount"
+        ],
+        [
+         "Equal rates",
+         "equal to spot",
+         "Neither",
+         "Neither"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "x": "You can check the size too: for a 2-point interest rate difference over six months, expect about 1%. A result of 2% is a sign that annual rates were used without scaling them to six months."
+      }
+     ]
+    },
+    {
+     "id": "pieges-d-examen",
+     "title": "Exam traps",
+     "blocks": [
+      {
+       "k": "ul",
+       "x": [
+        "An annual rate cannot be used as is for a 90-day contract.",
+        "−131.7 points on a rate with four decimals is −0.01317, not −0.1317.",
+        "\"Premium on the Canadian dollar\" when the rate is in CAD/USD: calculate $S/F - 1$.",
+        "A forward discount does not mean that the currency **will** fall.",
+        "In a cross-rate question, the \"multiply\" choice is tempting when you need to divide: write out the units."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "formulas": {
+  "cfa-fm-ecprofit": {
+   "name": "Economic profit and accounting profit",
+   "latex": "\\pi_{\\text{econ}} = TR - \\text{accounting costs} - \\text{implicit costs}"
+  },
+  "cfa-fm-ecrev": {
+   "name": "Total, average, and marginal revenue (TR, AR, MR)",
+   "latex": "TR = P \\times Q \\qquad AR = \\frac{TR}{Q} = P \\qquad MR = \\frac{\\Delta TR}{\\Delta Q}"
+  },
+  "cfa-fm-eccost": {
+   "name": "Total, average, and marginal cost (TC, ATC, AVC, MC)",
+   "latex": "TC = TFC + TVC"
+  },
+  "cfa-fm-ecmrmc": {
+   "name": "Profit-maximizing quantity (MR = MC)",
+   "latex": "MR = MC"
+  },
+  "cfa-fm-ecbe": {
+   "name": "Breakeven point",
+   "latex": "TR = TC \\iff P = ATC"
+  },
+  "cfa-fm-ecshut": {
+   "name": "Produce, shut down, or exit",
+   "latex": "TR < TVC \\Rightarrow \\text{shut down in the short run}"
+  },
+  "cfa-fm-ecmono": {
+   "name": "Profit under monopolistic competition",
+   "latex": "\\pi = (P_1 - ATC_1) \\times Q_1"
+  },
+  "cfa-fm-eccournot": {
+   "name": "Cournot oligopoly: quantities and price",
+   "latex": "q_1 = q_2 = \\frac{a - c}{3b} \\qquad P = a - b(q_1 + q_2)"
+  },
+  "cfa-fm-eckink": {
+   "name": "Kinked demand curve",
+   "latex": "D = \\begin{cases} D_{P\\uparrow} & \\text{if } P > P_0 \\\\ D_{P\\downarrow} & \\text{if } P < P_0 \\end{cases}"
+  },
+  "cfa-fm-ecleader": {
+   "name": "Dominant firm",
+   "latex": "MR_L = MC_L \\qquad Q_F = Q_T - Q_L"
+  },
+  "cfa-fm-eccr": {
+   "name": "Concentration ratio",
+   "latex": "CR_N = \\sum_{i=1}^{N} s_i"
+  },
+  "cfa-fm-echhi": {
+   "name": "Herfindahl-Hirschman index (HHI)",
+   "latex": "HHI = \\sum_{i=1}^{N} s_i^2"
+  },
+  "cfa-fm-ecdiff": {
+   "name": "Diffusion index",
+   "latex": "\\text{Index} = 100 \\times \\frac{\\sum \\text{scores}}{\\text{number of components}}"
+  },
+  "cfa-fm-ecbudget": {
+   "name": "Budget balance",
+   "latex": "\\text{Balance} = \\text{revenues} - \\text{spending}"
+  },
+  "cfa-fm-ecfiscratio": {
+   "name": "Fiscal ratios relative to GDP",
+   "latex": "\\text{Debt/GDP} = \\frac{\\text{government debt}}{\\text{GDP}}"
+  },
+  "cfa-fm-ecdebt": {
+   "name": "Government debt and its real burden",
+   "latex": "\\text{Debt}_t = \\text{Debt}_{t-1} + \\text{deficit}_t"
+  },
+  "cfa-fm-ecyd": {
+   "name": "Net taxes and disposable income",
+   "latex": "YD = Y - NT = (1 - t)\\,Y"
+  },
+  "cfa-fm-ecmpc": {
+   "name": "Marginal propensities to consume and to save (MPC, MPS)",
+   "latex": "c + s = 1"
+  },
+  "cfa-fm-fmult": {
+   "name": "Fiscal multiplier",
+   "latex": "k = \\frac{1}{1 - c(1 - t)}"
+  },
+  "cfa-fm-ecbal": {
+   "name": "Balanced budget multiplier",
+   "latex": "\\Delta Y = \\frac{\\Delta G - c\\,\\Delta T}{1 - c} = \\Delta G \\quad \\text{if } \\Delta T = \\Delta G"
+  },
+  "cfa-fm-ecneutral": {
+   "name": "Neutral rate",
+   "latex": "\\text{Neutral rate} = g_{\\text{trend}} + \\pi_{\\text{target}}"
+  },
+  "cfa-fm-eccumul": {
+   "name": "Cumulative fiscal multiplier",
+   "latex": "\\text{Multiplier} = \\frac{\\text{cumulative effect on real GDP}}{\\text{stimulus}}"
+  },
+  "cfa-fm-ectariff": {
+   "name": "Tariff: price and imports",
+   "latex": "P_1 = P^* + t"
+  },
+  "cfa-fm-ecwelf": {
+   "name": "Tariff: winners and losers (welfare effects)",
+   "latex": "\\Delta \\text{welfare} = -(L_S + L_D)"
+  },
+  "cfa-fm-ecquota": {
+   "name": "Quota and voluntary export restraint (VER)",
+   "latex": "R = (P_{\\text{quota}} - P^*) \\times \\text{quantity imported}"
+  },
+  "cfa-fm-ecsub": {
+   "name": "Export subsidy",
+   "latex": "P_1 = P_0 + s"
+  },
+  "cfa-fm-ecinv": {
+   "name": "Inverse quote",
+   "latex": "S_{B/P} = \\frac{1}{S_{P/B}}"
+  },
+  "cfa-fm-ecfxchg": {
+   "name": "Appreciation and depreciation of a currency",
+   "latex": "\\%\\Delta_{\\text{base}} = \\frac{S_1}{S_0} - 1"
+  },
+  "cfa-fm-ecreal": {
+   "name": "Real exchange rate",
+   "latex": "\\text{Real}_{P/B} = S_{P/B} \\times \\frac{CPI_B}{CPI_P}"
+  },
+  "cfa-fm-ecrealchg": {
+   "name": "Change in the real exchange rate",
+   "latex": "\\%\\Delta \\text{real} = (1 + \\%\\Delta S) \\times \\frac{1 + \\pi_B}{1 + \\pi_P} - 1"
+  },
+  "cfa-fm-bop": {
+   "name": "Macroeconomic identity: saving, investment, and trade balance",
+   "latex": "X - M = (S - I) + (T - G)"
+  },
+  "cfa-fm-eccross": {
+   "name": "Cross-rate",
+   "latex": "\\frac{A}{C} = \\frac{A}{B} \\times \\frac{B}{C}"
+  },
+  "cfa-fm-cirp": {
+   "name": "Covered interest rate parity (forward FX rate)",
+   "latex": "F_{P/B} = S_{P/B} \\times \\frac{1 + r_P}{1 + r_B}"
+  },
+  "cfa-fm-ecfwdpart": {
+   "name": "Gap between forward and spot over a given period",
+   "latex": "F_{P/B} - S_{P/B} = S_{P/B} \\times \\frac{(r_P - r_B)\\,\\tau}{1 + r_B\\,\\tau}"
+  },
+  "cfa-fm-ecpoints": {
+   "name": "Forward points",
+   "latex": "F = S + \\frac{\\text{points}}{k}"
+  },
+  "cfa-fm-ecprem": {
+   "name": "Forward premium or discount",
+   "latex": "\\text{Premium}_{\\text{base}} = \\frac{F_{P/B}}{S_{P/B}} - 1"
+  },
+  "cfa-fm-ecarbcirp": {
+   "name": "Covered interest arbitrage",
+   "latex": "R_{\\text{covered}} = \\frac{F_{P/B}}{S_{P/B}} \\times (1 + r_B) - 1"
+  },
+  "cfa-fm-ectriang": {
+   "name": "Triangular arbitrage",
+   "latex": "\\text{Gain} = \\text{amount}_C \\times \\left[\\left(\\frac{A}{C}\\right)_{\\text{quoted}} - \\frac{A}{B} \\times \\frac{B}{C}\\right]"
+  },
+  "cfa-fm-ecfuture": {
+   "name": "The forward rate seen as a forecast of the spot rate",
+   "latex": "\\%\\Delta S_{t+1} = \\frac{F_t}{S_t} - 1 = \\frac{r_P - r_B}{1 + r_B}"
+  }
+ }
+}

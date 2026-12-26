@@ -6,6 +6,8 @@
    - riche  : { id, title, summary, minutes, key[], sections[{ id, title, blocks[] }], qcmSub }
    - simple : { title, summary, points[], example } (topics pas encore refondus)
    Blocs : p, h, ul, table, box (ex | piege), fig.
+   Version anglaise : même adresse suivie de /en ; textes chargés à la
+   demande par loadEnglish(mod) et superposés à la synthèse française.
    ============================================================ */
 
 import { $, $$, esc, highlightFigures } from "./utils.js";
@@ -14,19 +16,42 @@ import { renderLatexToHtml } from "./formula-engine.js";
 
 const PREFIX = "#synthese/";
 const COLORS = ["var(--syn-1)", "var(--syn-2)", "var(--syn-3)"];
-const BOX_TAGS = { ex: "Exemple", piege: "À ne pas confondre" };
+
+/** Textes de la page dans les deux langues. */
+const UI = {
+  fr: {
+    locale: "fr-FR", colon: " : ", ex: "Exemple", piege: "À ne pas confondre", table: "Tableau",
+    data: "Voir les données", series: "Série", back: "← Synthèses", print: "Imprimer", read: "✓ Lue", markRead: "Marquer comme lue", open: "Lire →",
+    position: (i, n) => `synthèse ${i} sur ${n}`, minutes: n => `${n} min de lecture`,
+    count: (n, done) => `${n} synthèse${n > 1 ? "s" : ""}, une page chacune${done ? ` · <strong>${done}</strong> lue${done > 1 ? "s" : ""}` : ""}`,
+    toc: "Sommaire", essentials: "L'essentiel", formulas: "Formules du chapitre", practice: "S'entraîner sur ce chapitre",
+    qcm: n => `20 QCM (sur ${n})`, calc: "Calculs guidés", map: "Carte mentale", practiceNote: "",
+    others: "Autres synthèses", prev: "← Précédente", next: "Suivante →", loading: "Chargement…",
+    missing: "La version anglaise n'a pas pu être chargée. Voici la version française."
+  },
+  en: {
+    locale: "en-US", colon: ": ", ex: "Example", piege: "Don't mix up", table: "Table",
+    data: "View the data", series: "Series", back: "← Summaries", print: "Print", read: "✓ Read", markRead: "Mark as read", open: "Read →",
+    position: (i, n) => `summary ${i} of ${n}`, minutes: n => `${n} min read`,
+    count: (n, done) => `${n} ${n > 1 ? "summaries" : "summary"}, one page each${done ? ` · <strong>${done}</strong> read` : ""}`,
+    toc: "Contents", essentials: "Key takeaways", formulas: "Chapter formulas", practice: "Practice this chapter",
+    qcm: n => `20 questions (of ${n})`, calc: "Guided calculations", map: "Mind map", practiceNote: "Flashcards, calculations and mind maps are in French.",
+    others: "Other summaries", prev: "← Previous", next: "Next →", loading: "Loading…"
+  }
+};
+let ui = UI.fr;
 
 export const synthesisKey = (s, idx) => s.id || `s${String(idx + 1).padStart(2, "0")}`;
-export const synthesisHash = (mod, s, idx) => `${PREFIX}${mod.id}/${synthesisKey(s, idx)}`;
+export const synthesisHash = (mod, s, idx, lang = "fr") => `${PREFIX}${mod.id}/${synthesisKey(s, idx)}${lang === "en" ? "/en" : ""}`;
 
-/** Lit l'adresse courante ; renvoie { m, s } ou null si ce n'est pas une synthèse. */
+/** Lit l'adresse courante ; renvoie { m, s, lang } ou null si ce n'est pas une synthèse. */
 export function parseSynthesisHash(hash, modules) {
   if (!hash || !hash.startsWith(PREFIX)) return null;
-  const [modId, key] = hash.slice(PREFIX.length).split("/");
+  const [modId, key, lang] = hash.slice(PREFIX.length).split("/");
   const m = modules.findIndex(x => x.id === modId);
   if (m < 0) return null;
   const s = (modules[m].syntheses || []).findIndex((x, i) => synthesisKey(x, i) === key);
-  return s < 0 ? null : { m, s };
+  return s < 0 ? null : { m, s, lang: lang === "en" ? "en" : "fr" };
 }
 
 const isNarrow = () => window.innerWidth < 640;
@@ -34,7 +59,7 @@ const isNarrow = () => window.innerWidth < 640;
 const splitTex = tex => (isNarrow() ? tex.split(/(?:\\q?quad\s*)*\\qquad(?:\s*\\q?quad)*/).map(t => t.trim()).filter(t => t && t !== "\\Rightarrow") : [tex]);
 const stackMath = src => src.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => splitTex(tex).map(t => "$$" + t + "$$").join("\n\n"));
 const inline = src => richText(src).replace(/^<p>|<\/p>$/g, "");
-const num = v => Number(v).toLocaleString("fr-FR", { maximumFractionDigits: 3 }).replace("-", "−");
+const num = v => Number(v).toLocaleString(ui.locale, { maximumFractionDigits: 3 }).replace("-", "−");
 
 /* ---------- Figures SVG ---------- */
 // Largeur du repère : plus étroite sur téléphone, pour garder des textes lisibles.
@@ -100,8 +125,8 @@ function renderFigure(fig) {
         <div class="syn-fig-tip" hidden></div>
       </div>
       <figcaption>${esc(fig.caption)}</figcaption>
-      <details class="no-print"><summary>Voir les données</summary>
-        <div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>Série</th><th>${esc(fig.x.label)}</th><th>${esc(fig.y.label)}</th></tr></thead>
+      <details class="no-print"><summary>${ui.data}</summary>
+        <div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>${ui.series}</th><th>${esc(fig.x.label)}</th><th>${esc(fig.y.label)}</th></tr></thead>
         <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       </details>
     </figure>`;
@@ -135,7 +160,7 @@ function bindFigure(el, fig) {
     cross.setAttribute("x1", sx(near));
     cross.setAttribute("x2", sx(near));
     cross.setAttribute("visibility", "visible");
-    tip.innerHTML = `<div class="fp-muted">${esc(fig.x.label)} : ${num(near)}${esc(fig.x.unit || "")}</div>${lines.map(([i, n, v]) => `<div><span style="color:${COLORS[i]}" aria-hidden="true">●</span> ${esc(n)} : <strong>${v}</strong></div>`).join("")}`;
+    tip.innerHTML = `<div class="fp-muted">${esc(fig.x.label)}${ui.colon}${num(near)}${esc(fig.x.unit || "")}</div>${lines.map(([i, n, v]) => `<div><span style="color:${COLORS[i]}" aria-hidden="true">●</span> ${esc(n)}${ui.colon}<strong>${v}</strong></div>`).join("")}`;
     tip.hidden = false;
     const left = (sx(near) / W) * box.width;
     const flip = left > box.width / 2;
@@ -150,12 +175,12 @@ function renderBlock(b) {
   if (b.k === "h") return `<h3>${inline(b.x)}</h3>`;
   if (b.k === "ul") return `<ul>${b.x.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`;
   if (b.k === "table") {
-    return `<div class="fp-table-wrap" tabindex="0" role="region" aria-label="Tableau"><table class="fp-table">
+    return `<div class="fp-table-wrap" tabindex="0" role="region" aria-label="${ui.table}"><table class="fp-table">
       <thead><tr>${b.head.map(h => `<th scope="col">${inline(h)}</th>`).join("")}</tr></thead>
       <tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
   if (b.k === "box") {
-    return `<div class="syn-box is-${esc(b.v)}"><div class="syn-box-title"><span class="syn-box-tag">${BOX_TAGS[b.v] || "Note"}</span>${inline(b.title)}</div>${b.blocks.map(renderBlock).join("")}</div>`;
+    return `<div class="syn-box is-${esc(b.v)}"><div class="syn-box-title"><span class="syn-box-tag">${b.v === "ex" || b.v === "piege" ? ui[b.v] : "Note"}</span>${inline(b.title)}</div>${b.blocks.map(renderBlock).join("")}</div>`;
   }
   if (b.k === "fig") return renderFigure(b);
   return "";
@@ -167,92 +192,143 @@ function renderSimpleBody(s) {
     <section class="syn-section syn-rich">
       ${s.summary ? `<p style="font-weight:500">${highlightFigures(s.summary)}</p>` : ""}
       ${s.points && s.points.length ? `<ul>${s.points.map(p => `<li>${highlightFigures(p)}</li>`).join("")}</ul>` : ""}
-      ${s.example ? `<div class="syn-box is-ex"><span class="syn-box-tag">Exemple</span>${highlightFigures(s.example)}</div>` : ""}
+      ${s.example ? `<div class="syn-box is-ex"><span class="syn-box-tag">${ui.ex}</span>${highlightFigures(s.example)}</div>` : ""}
     </section>`;
 }
 
-export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, countQcm }) {
+export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, countQcm, loadEnglish }) {
+  const english = new Map(); // topic → { syntheses, formulas }
+  const getLang = () => (loadEnglish && store.get().synthLang === "en" ? "en" : "fr");
+  const setLang = lang => { if (store.get().synthLang !== lang) { store.get().synthLang = lang; store.save(); } };
+
+  const langSwitch = lang => (loadEnglish ? `
+    <div class="syn-lang no-print" role="group" aria-label="Langue / Language">
+      ${[["fr", "Français", "FR"], ["en", "English", "EN"]].map(([id, name, short]) => `<button type="button" data-lang="${id}" lang="${id}" aria-label="${name}" aria-pressed="${id === lang}">${short}</button>`).join("")}
+    </div>` : "");
+
+  /** Affiche en français tout de suite, ou en anglais une fois les textes chargés. */
+  function withLang(el, mod, lang, paint) {
+    el.dataset.synView = "";
+    if (lang !== "en") return paint("fr");
+    if (english.has(mod.id)) return paint("en", english.get(mod.id));
+    const token = String(Math.random());
+    el.dataset.synView = token;
+    el.innerHTML = `<p class="fp-sm fp-muted" lang="en">${UI.en.loading}</p>`;
+    return loadEnglish(mod).then(data => { english.set(mod.id, data); return true; }, () => false).then(ok => {
+      // Le lecteur a pu changer de page pendant le chargement.
+      if (el.dataset.synView !== token || !el.firstElementChild || el.firstElementChild.textContent !== UI.en.loading) return;
+      if (ok) paint("en", english.get(mod.id));
+      else { paint("fr"); el.insertAdjacentHTML("afterbegin", `<p class="fp-sm" role="alert">${UI.fr.missing}</p>`); }
+    });
+  }
+
+  /** Synthèse dans la langue voulue ; à défaut de traduction, le français. */
+  const localized = (s, data) => {
+    const t = data && data.syntheses.find(x => x.id === s.id);
+    return t ? { ...s, ...t } : s;
+  };
   const readKey = (mod, s, i) => `${mod.id}/${synthesisKey(s, i)}`;
   const reads = () => { const st = store.get(); if (!st.synthRead) st.synthRead = {}; return st.synthRead; };
 
   function renderList(panel, mIdx) {
+    withLang(panel, modules[mIdx], getLang(), (lang, data) => paintList(panel, mIdx, lang, data));
+  }
+
+  function paintList(panel, mIdx, lang, data) {
+    ui = UI[lang];
     const mod = modules[mIdx];
-    const list = mod.syntheses || [];
+    const list = (mod.syntheses || []).map(s => localized(s, data));
     const done = list.filter((s, i) => reads()[readKey(mod, s, i)]).length;
     panel.innerHTML = `
-      <p class="fp-sm fp-muted" style="margin:0">${list.length} synthèse${list.length > 1 ? "s" : ""}, une page chacune${done ? ` · <strong>${done}</strong> lue${done > 1 ? "s" : ""}` : ""}</p>
-      <div class="syn-grid">
+      <div class="fp-row-between fp-wrap" style="gap:8px">
+        <p class="fp-sm fp-muted" style="margin:0" lang="${lang}">${ui.count(list.length, done)}</p>
+        ${langSwitch(lang)}
+      </div>
+      <div class="syn-grid" lang="${lang}">
         ${list.map((s, i) => `
-          <a class="syn-link fp-card fp-card-sm" href="${esc(synthesisHash(mod, s, i))}" data-syn="${esc(synthesisKey(s, i))}">
+          <a class="syn-link fp-card fp-card-sm" href="${esc(synthesisHash(mod, s, i, lang))}" data-syn="${esc(synthesisKey(s, i))}">
             <div class="fp-h3" style="line-height:1.4">${i + 1}. ${esc(s.title)}</div>
             ${s.summary ? `<div class="syn-sum fp-xs fp-muted">${esc(s.summary)}</div>` : ""}
             <div class="syn-foot fp-row-between fp-xs">
-              <span class="fp-muted">${s.minutes ? `${s.minutes} min de lecture` : ""}</span>
-              ${reads()[readKey(mod, s, i)] ? `<span class="fp-badge fp-badge-success">✓ Lue</span>` : `<span style="color:var(--primary);font-weight:600">Lire →</span>`}
+              <span class="fp-muted">${s.minutes ? ui.minutes(s.minutes) : ""}</span>
+              ${reads()[readKey(mod, s, i)] ? `<span class="fp-badge fp-badge-success">${ui.read}</span>` : `<span style="color:var(--primary);font-weight:600">${ui.open}</span>`}
             </div>
           </a>`).join("")}
       </div>`;
+    $$(".syn-lang button", panel).forEach(b => b.addEventListener("click", () => {
+      setLang(b.dataset.lang);
+      renderList(panel, mIdx);
+    }));
   }
 
-  function renderPage(containerEl, mIdx, sIdx) {
+  /** L'adresse fixe la langue de la page, et devient la préférence du lecteur. */
+  function renderPage(containerEl, mIdx, sIdx, lang = "fr") {
+    setLang(lang);
+    withLang(containerEl, modules[mIdx], getLang(), (shown, data) => paintPage(containerEl, mIdx, sIdx, shown, data));
+  }
+
+  function paintPage(containerEl, mIdx, sIdx, lang, data) {
+    ui = UI[lang];
     const mod = modules[mIdx];
-    const list = mod.syntheses;
+    const list = mod.syntheses.map(x => localized(x, data));
     const s = list[sIdx];
     const rich = Array.isArray(s.sections);
     const key = readKey(mod, s, sIdx);
     const group = s.id;
     const has = arr => group && (arr || []).filter(x => x.group === group).length;
-    const formulas = group ? (mod.formulas || []).filter(f => f.group === group) : [];
+    const formulas = group ? (mod.formulas || []).filter(f => f.group === group).map(f => ({ ...f, ...(data && data.formulas[f.id]) })) : [];
     const nFc = has(mod.flashcards);
     const nCalc = has(mod.calculations);
     const mapIdx = group ? (mod.maps || []).findIndex(x => x.group === group) : -1;
     const nQcm = s.qcmSub ? countQcm(mIdx, s.qcmSub) : 0;
-    const toc = rich ? [...s.sections.map(x => ({ id: x.id, title: x.title })), ...(formulas.length ? [{ id: "formules", title: "Formules du chapitre" }] : [])] : [];
+    const toc = rich ? [...s.sections.map(x => ({ id: x.id, title: x.title })), ...(formulas.length ? [{ id: "formules", title: ui.formulas }] : [])] : [];
     const navLink = (i, label) => (list[i]
-      ? `<a class="syn-link fp-card fp-card-sm" href="${esc(synthesisHash(mod, list[i], i))}"><span class="fp-xs fp-muted">${label}</span><span style="font-weight:600">${i + 1}. ${esc(list[i].title)}</span></a>` : "");
+      ? `<a class="syn-link fp-card fp-card-sm" href="${esc(synthesisHash(mod, list[i], i, lang))}"><span class="fp-xs fp-muted">${label}</span><span style="font-weight:600">${i + 1}. ${esc(list[i].title)}</span></a>` : "");
 
     containerEl.innerHTML = `
-      <article class="fp-stack" style="gap:22px">
+      <article class="fp-stack" style="gap:22px" lang="${lang}">
         <header class="fp-stack-sm" style="max-width:1080px;margin:0 auto;width:100%">
           <div class="fp-row-between fp-wrap no-print" style="gap:8px">
-            <button type="button" class="syn-back fp-btn fp-btn-sm">← Synthèses ${esc(mod.shortCode)}</button>
+            <button type="button" class="syn-back fp-btn fp-btn-sm">${ui.back} ${esc(mod.shortCode)}</button>
             <div class="fp-row fp-wrap" style="gap:6px">
+              ${langSwitch(lang)}
               <button type="button" class="syn-read fp-btn fp-btn-sm"></button>
-              <button type="button" class="syn-print fp-btn fp-btn-sm">Imprimer</button>
+              <button type="button" class="syn-print fp-btn fp-btn-sm">${ui.print}</button>
             </div>
           </div>
-          <div class="fp-xs fp-muted" style="margin-top:8px">${esc(mod.shortCode)} · ${esc(mod.name)}, synthèse ${sIdx + 1} sur ${list.length}${s.minutes ? ` · ${s.minutes} min` : ""}</div>
+          <div class="fp-xs fp-muted" style="margin-top:8px">${esc(mod.shortCode)} · ${esc(mod.name)}, ${ui.position(sIdx + 1, list.length)}${s.minutes ? ` · ${s.minutes} min` : ""}</div>
           <h1 class="fp-h1" tabindex="-1" style="outline:none">${esc(s.title)}</h1>
-          ${rich ? `${s.titleEn ? `<div class="fp-sm fp-muted" lang="en"><em>${esc(s.titleEn)}</em></div>` : ""}<p class="fp-muted" style="margin:0;line-height:1.6;max-width:72ch">${esc(s.summary)}</p>` : ""}
+          ${rich ? `${s.titleEn && lang === "fr" ? `<div class="fp-sm fp-muted" lang="en"><em>${esc(s.titleEn)}</em></div>` : ""}<p class="fp-muted" style="margin:0;line-height:1.6;max-width:72ch">${esc(s.summary)}</p>` : ""}
         </header>
 
         <div class="syn-page ${toc.length ? "has-toc" : ""}">
-          ${toc.length ? `<nav class="syn-toc no-print" aria-label="Sommaire"><strong>Sommaire</strong><ol>${toc.map(t => `<li><button type="button" data-to="${esc(t.id)}">${esc(t.title)}</button></li>`).join("")}</ol></nav>` : ""}
+          ${toc.length ? `<nav class="syn-toc no-print" aria-label="${ui.toc}"><strong>${ui.toc}</strong><ol>${toc.map(t => `<li><button type="button" data-to="${esc(t.id)}">${esc(t.title)}</button></li>`).join("")}</ol></nav>` : ""}
           <div class="syn-body">
             ${rich ? `
               <section class="fp-card surf-primary fp-stack-sm">
-                <h2 class="fp-h3">L'essentiel</h2>
+                <h2 class="fp-h3">${ui.essentials}</h2>
                 <ul class="syn-key">${s.key.map(k => `<li>${inline(k)}</li>`).join("")}</ul>
               </section>
               ${s.sections.map(x => `<section class="syn-section" id="syn-${esc(x.id)}"><h2>${esc(x.title)}</h2><div class="syn-rich">${x.blocks.map(renderBlock).join("")}</div></section>`).join("")}
               ${formulas.length ? `
                 <section class="syn-section" id="syn-formules">
-                  <h2>Formules du chapitre</h2>
+                  <h2>${ui.formulas}</h2>
                   <div class="syn-formulas">${formulas.map(f => `<div class="fp-card fp-card-sm fp-stack-sm"><strong class="fp-sm">${esc(f.name)}</strong><div class="fm-eq-box">${splitTex(f.latex).map(t => renderLatexToHtml(t, true)).join("")}</div></div>`).join("")}</div>
                 </section>` : ""}
             ` : renderSimpleBody(s)}
 
             ${nFc || nCalc || nQcm || mapIdx >= 0 ? `
               <section class="fp-card fp-stack-sm no-print">
-                <h2 class="fp-h3">S'entraîner sur ce chapitre</h2>
+                <h2 class="fp-h3">${ui.practice}</h2>
+                ${ui.practiceNote && (nFc || nCalc || mapIdx >= 0) ? `<p class="fp-xs fp-muted" style="margin:0">${ui.practiceNote}</p>` : ""}
                 <div class="fp-row fp-wrap" style="gap:8px">
                   ${nFc ? `<button type="button" class="syn-go fp-btn fp-btn-primary" data-tab="flashcards">${nFc} flashcards</button>` : ""}
-                  ${nQcm ? `<button type="button" class="syn-qcm fp-btn">20 QCM (sur ${nQcm})</button>` : ""}
-                  ${nCalc ? `<button type="button" class="syn-go fp-btn" data-tab="calc">Calculs guidés</button>` : ""}
-                  ${mapIdx >= 0 ? `<button type="button" class="syn-go fp-btn" data-tab="map">Carte mentale</button>` : ""}
+                  ${nQcm ? `<button type="button" class="syn-qcm fp-btn">${ui.qcm(nQcm)}</button>` : ""}
+                  ${nCalc ? `<button type="button" class="syn-go fp-btn" data-tab="calc">${ui.calc}</button>` : ""}
+                  ${mapIdx >= 0 ? `<button type="button" class="syn-go fp-btn" data-tab="map">${ui.map}</button>` : ""}
                 </div>
               </section>` : ""}
-            <nav class="syn-nav no-print" aria-label="Autres synthèses">${navLink(sIdx - 1, "← Précédente")}${navLink(sIdx + 1, "Suivante →")}</nav>
+            <nav class="syn-nav no-print" aria-label="${ui.others}">${navLink(sIdx - 1, ui.prev)}${navLink(sIdx + 1, ui.next)}</nav>
           </div>
         </div>
       </article>`;
@@ -260,7 +336,7 @@ export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, 
     const readBtn = $(".syn-read", containerEl);
     const paintRead = () => {
       const on = !!reads()[key];
-      readBtn.textContent = on ? "✓ Lue" : "Marquer comme lue";
+      readBtn.textContent = on ? UI[lang].read : UI[lang].markRead;
       readBtn.setAttribute("aria-pressed", String(on));
     };
     paintRead();
@@ -269,6 +345,9 @@ export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, 
       store.save();
       paintRead();
     });
+    $$(".syn-lang button", containerEl).forEach(b => b.addEventListener("click", () => {
+      window.location.hash = synthesisHash(mod, s, sIdx, b.dataset.lang);
+    }));
     $(".syn-back", containerEl).addEventListener("click", () => onOpenTab(mIdx, "synthesis", {}));
     $(".syn-print", containerEl).addEventListener("click", () => window.print());
     $$(".syn-toc button", containerEl).forEach(b => b.addEventListener("click", () => {
@@ -282,5 +361,5 @@ export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, 
     $("h1", containerEl).focus({ preventScroll: true });
   }
 
-  return { renderList, renderPage };
+  return { renderList, renderPage, getLang };
 }
