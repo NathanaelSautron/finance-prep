@@ -202,6 +202,15 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Convention d'embargo** : compté ici après les dates purgées ; d'autres auteurs le comptent dès la fin du bloc de test. À comparer au livre de López de Prado.
 - **Corrections de rigueur** : appliquées après la relecture indépendante, sans second passage du vérificateur.
 
+### 4.25 Module M13 Méthode de recherche (26/12/2026)
+- **Livres non accessibles** : connaissances établies ; contrôle d'originalité à faire si les PDF sont fournis (*Trading Decoded*, prévu pour M11 à M13, ni lu ni cité ici).
+- **Références dont l'existence, la revue et le numéro ont été vus dans une recherche en ligne, articles non lus** : Harvey, Liu et Zhu (RFS 29(1), 2016) ; Hou, Xue et Zhang (RFS 33(5), 2020) ; McLean et Pontiff (JF 71(1), 2016) ; Oster (JBES 37(2), 2019).
+- **Existence vue en ligne, volume et numéro cités de mémoire** : Jensen, Kelly et Pedersen (JF 78(5), 2023) ; Gelman et Carlin (*Perspectives on Psychological Science* 9(6), 2014).
+- **Citées de mémoire, non vérifiées** : Benjamini et Hochberg (JRSS B 57(1), 1995) ; Angrist et Pischke, *Mostly Harmless Econometrics* (2009, ch. 3).
+- **Formule d'Oster** (étape 7) et usage de R_max = 1,3·R̃ : de mémoire, à comparer à l'article ; présentés comme une approximation.
+- **Débat sur la réplication en finance** (étape 5, limites) : résumé qualitatif, sans chiffre, à confronter aux articles.
+- **Corrections de rigueur** : appliquées après la relecture indépendante, sans second passage du vérificateur.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

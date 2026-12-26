@@ -1737,7 +1737,146 @@ function labLeakCv(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv };
+/* ---------- Labo : chercher la bonne spécification quand l'effet est nul ---------- */
+// m statistiques t de loi N(0,1), corrélées deux à deux (corrélation rho ≥ 0) : t_j = √ρ·F + √(1 − ρ)·e_j.
+// Probabilité qu'au moins une dépasse c en valeur absolue : intégration numérique sur le facteur commun F.
+export function falseFindingProb(m, rho, c) {
+  const a = Math.sqrt(rho), b = Math.sqrt(1 - rho), h = 0.05;
+  let none = 0, mass = 0;
+  for (let i = -160; i <= 160; i++) {
+    const f = i * h, w = bsNormPdf(f);
+    const inside = bsNormCdf((c - a * f) / b) - bsNormCdf((-c - a * f) / b);
+    none += w * inside ** m;
+    mass += w;
+  }
+  return 1 - none / mass;
+}
+
+function labSpecSearch(el, def) {
+  let seed = 4;
+  const M = 50;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("sp-m", "Spécifications essayées m", 1, M, 1, 20)}
+        ${slider("sp-rho", "Corrélation entre statistiques t", 0, 0.95, 0.05, 0.5)}
+        ${slider("sp-c", "Seuil exigé sur |t|", 1.96, 3.96, 0.1, 1.96)}
+        <button type="button" class="fp-btn fp-btn-sm" id="sp-new">Nouveau chercheur</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="sp-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> corrélation choisie · <span class="qt-key" style="background:var(--chart-2)"></span> essais indépendants · <span class="qt-key" style="background:var(--muted)"></span> un seul essai</div>
+      </div>
+      <div class="qt-lab-plot" id="sp-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−");
+  function update() {
+    const m = get("sp-m"), rho = get("sp-rho"), c = get("sp-c");
+    el.querySelector("#sp-m-out").textContent = String(m);
+    el.querySelector("#sp-rho-out").textContent = fr(rho);
+    el.querySelector("#sp-c-out").textContent = fr(c);
+    const ms = Array.from({ length: M }, (_, i) => i + 1);
+    const cur = ms.map(k => [k, 100 * falseFindingProb(k, rho, c)]);
+    const ind = ms.map(k => [k, 100 * falseFindingProb(k, 0, c)]);
+    const p = cur[m - 1][1];
+    el.querySelector("#sp-plot").innerHTML = curveSvg({
+      series: [
+        { pts: ms.map(k => [k, ind[0][1]]), color: "var(--muted)", dash: true, width: 1.6 },
+        { pts: ind, color: "var(--chart-2)" },
+        { pts: cur, color: "var(--chart-1)", width: 3 }
+      ],
+      marker: m,
+      xLabel: "nombre de spécifications essayées m", yLabel: "au moins un « résultat » (%)",
+      title: `Probabilité d'au moins un faux résultat : ${fr(p, 1)} % pour ${m} spécifications`,
+      xFmt: v => String(Math.round(v))
+    });
+    // Un chercheur simulé : m statistiques t alors que l'effet est nul.
+    const z = normalSampler(mulberry32(seed));
+    const F = z();
+    const ts = Array.from({ length: M }, () => Math.sqrt(rho) * F + Math.sqrt(1 - rho) * z()).slice(0, m);
+    const best = ts.reduce((s, t) => (Math.abs(t) > Math.abs(s) ? t : s), 0);
+    const hits = ts.filter(t => Math.abs(t) > c).length;
+    el.querySelector("#sp-out").innerHTML = `
+      <div>Probabilité d'au moins un faux résultat : <strong>${fr(p, 1)} %</strong></div>
+      <div>Si les essais étaient indépendants : ${fr(ind[m - 1][1], 1)} % · avec un seul essai : ${fr(ind[0][1], 1)} %</div>
+      <div>Ce chercheur : meilleur t = <strong>${fr(best)}</strong>, ${hits} spécification${hits > 1 ? "s" : ""} au-delà du seuil sur ${m}</div>
+      <div class="fp-muted">${hits ? "Il peut publier un « résultat » alors que l'effet est nul." : "Il n'a rien trouvé cette fois, ce qui est la bonne réponse."}</div>`;
+  }
+  ["sp-m", "sp-rho", "sp-c"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#sp-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : filtre de publication et réplication ---------- */
+// 400 études du même effet vrai ; erreur-type uniforme entre 0,10 et 0,50 (% par mois) ; estimation ~ N(effet, se²).
+// Une étude significative (|t| > 1,96) est toujours publiée ; une autre l'est avec la probabilité q.
+// Chaque étude publiée et significative est refaite une fois, avec la même erreur-type.
+export function publicationSim({ effect, q, seed = 9, N = 400 }) {
+  const rand = mulberry32(seed), z = normalSampler(mulberry32(seed + 1000));
+  const st = [];
+  for (let i = 0; i < N; i++) {
+    const se = 0.1 + 0.4 * rand(), b = effect + se * z(), u = rand(), b2 = effect + se * z();
+    const sig = Math.abs(b) > 1.96 * se;
+    st.push({ se, b, sig, pub: sig || u < q, ok: Math.sign(b2) === Math.sign(b) && Math.abs(b2) > 1.96 * se });
+  }
+  const mean = a => (a.length ? a.reduce((s, x) => s + x.b, 0) / a.length : NaN);
+  const pub = st.filter(x => x.pub), sig = st.filter(x => x.sig);
+  return { st, all: mean(st), pub: mean(pub), nPub: pub.length, nSig: sig.length, rep: sig.length ? sig.filter(x => x.ok).length / sig.length : NaN };
+}
+
+function labPublicationFunnel(el, def) {
+  let seed = 9;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("pf-e", "Effet vrai (% par mois)", 0, 1, 0.05, 0.2)}
+        ${slider("pf-q", "Études non significatives publiées", 0, 100, 5, 10, " %")}
+        <button type="button" class="fp-btn fp-btn-sm" id="pf-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="pf-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> publiée · <span class="qt-key" style="background:var(--muted)"></span> restée dans un tiroir · <span class="qt-key" style="background:var(--chart-3)"></span> effet vrai · <span class="qt-key" style="background:var(--chart-2)"></span> moyenne publiée</div>
+      </div>
+      <div class="qt-lab-plot" id="pf-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const fr = (x, d = 2) => (Number.isFinite(x) ? (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace(".", ",").replace("-", "−") : "—");
+  function funnel(r, effect) {
+    const W = 640, H = 360, L = 54, R = 16, T = 18, B = 44;
+    const x0 = -1.5, x1 = 2.5, y0 = 0, y1 = 0.52;
+    const sx = v => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+    const sy = v => T + ((v - y0) / (y1 - y0)) * (H - T - B);
+    const dots = pub => r.st.filter(s => s.pub === pub).map(s => `<circle cx="${sx(Math.max(x0, Math.min(x1, s.b))).toFixed(1)}" cy="${sy(s.se).toFixed(1)}" r="${pub ? 3 : 2.4}" fill="${pub ? "var(--chart-1)" : "var(--muted)"}" fill-opacity="${pub ? 0.75 : 0.4}" />`).join("");
+    const vline = (v, color, dash) => (Number.isFinite(v) ? `<line x1="${sx(v)}" y1="${T}" x2="${sx(v)}" y2="${H - B}" stroke="${color}" stroke-width="2.6" ${dash ? 'stroke-dasharray="7 5"' : ""} />` : "");
+    return `
+    <svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(`Entonnoir de 400 études simulées : effet vrai ${fr(effect)}, moyenne publiée ${fr(r.pub)}`)}">
+      ${[-1, 0, 1, 2].map(t => `<line x1="${sx(t)}" y1="${T}" x2="${sx(t)}" y2="${H - B}" class="qt-grid"/><text x="${sx(t)}" y="${H - B + 16}" text-anchor="middle" class="qt-tick">${fr(t, 0)}</text>`).join("")}
+      ${[0.1, 0.2, 0.3, 0.4, 0.5].map(t => `<line x1="${L}" y1="${sy(t)}" x2="${W - R}" y2="${sy(t)}" class="qt-grid"/><text x="${L - 6}" y="${sy(t) + 4}" text-anchor="end" class="qt-tick">${fr(t, 1)}</text>`).join("")}
+      ${[-1, 1].map(s => `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(s * 1.96 * 0.52)}" y2="${sy(0.52)}" stroke="var(--fg)" stroke-opacity="0.5" stroke-dasharray="3 4" />`).join("")}
+      ${dots(false)}${dots(true)}
+      ${vline(effect, "var(--chart-3)", false)}${vline(r.pub, "var(--chart-2)", true)}
+      <text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" class="qt-axis">effet estimé (% par mois) ; pointillés fins : |t| = 1,96</text>
+      <text x="14" y="${(T + H - B) / 2}" text-anchor="middle" class="qt-axis" transform="rotate(-90 14 ${(T + H - B) / 2})">erreur-type (précis en haut)</text>
+    </svg>`;
+  }
+  function update() {
+    const effect = get("pf-e"), q = get("pf-q") / 100;
+    el.querySelector("#pf-e-out").textContent = fr(effect);
+    el.querySelector("#pf-q-out").textContent = `${get("pf-q")} %`;
+    const r = publicationSim({ effect, q, seed });
+    el.querySelector("#pf-plot").innerHTML = funnel(r, effect);
+    const gap = r.pub - effect;
+    el.querySelector("#pf-out").innerHTML = `
+      <div>Moyenne des 400 études : ${fr(r.all)} · des ${r.nPub} publiées : <strong>${fr(r.pub)}</strong> (effet vrai : ${fr(effect)})</div>
+      <div>Études significatives : ${r.nSig} sur 400</div>
+      <div>Réplications réussies (même signe, |t| &gt; 1,96) : <strong>${Number.isFinite(r.rep) ? `${fr(100 * r.rep, 0)} %` : "—"}</strong> des études significatives</div>
+      <div class="fp-muted">${effect === 0 ? "L'effet est nul : toutes les études significatives sont des faux positifs." : gap > 0.05 ? `La littérature publiée surestime l'effet d'un facteur ${fr(r.pub / effect, 1)}.` : "Ici, la littérature publiée donne une image à peu près juste."}</div>`;
+  }
+  ["pf-e", "pf-q"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#pf-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

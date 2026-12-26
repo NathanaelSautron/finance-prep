@@ -1,12 +1,12 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 26 décembre 2026, module M12 Machine learning en finance.
+Dernière mise à jour : 26 décembre 2026, module M13 Méthode de recherche.
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives fusionné (PR #16). M12 Machine learning en finance rédigé et vérifié sur la branche `claude/project-thread-438stf`.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives fusionné (PR #16). M12 Machine learning en finance rédigé et vérifié sur la branche `claude/project-thread-438stf` (PR #39). M13 Méthode de recherche rédigé et vérifié sur `claude/project-thread-lfj7w1`, qui part de la branche de M12 : à fusionner après la PR #39. Les 13 modules du programme sont écrits ; M3 reste en statut `pilote`.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
 - **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant a repris le 26/12/2026 à la demande de l'utilisateur, pour M12 puis M13, un module par pull request.
 
@@ -215,7 +215,7 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | M10 | Modélisation financière | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M11 | Stratégies quantitatives | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M12 | Machine learning en finance | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
-| M13 | voir `quant/data/programme.json` | | à venir |
+| M13 | Méthode de recherche | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 
 ## Livres reçus (20/12/2026)
 
@@ -455,6 +455,16 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : par script Chromium à 1280 et 390 px, clair et sombre : 9 onglets, curseurs des deux labos aux bornes ; aucun NaN, aucune erreur KaTeX, aucun débordement, console sans erreur. Le sous-agent `testeur-interface` n'a pas été utilisé.
 - `npm run check` : vert (12 modules, 36/36 exercices Python, 10/10 pages Chromium, AMF et CFA compris) ; un avertissement sans effet : le QCM q24 n'est rattaché à aucune formule.
 
+## Vérification du module M13
+
+- **Contenu** : 8 étapes (lire un article, décoder un tableau, puissance, tests multiples, crédibilité, réplication, robustesse, présentation), 2 labos SVG nouveaux (`spec-search`, `publication-funnel`), 3 exercices Python, 6 calculs, 15 formules, 24 QCM, 16 flashcards, 3 questions d'entretien. Données fictives ou simulées.
+- **Sources** : `../finance-sources/` inaccessible ; connaissances établies, état des références dans `TODO-review.md` 4.25.
+- **verificateur-quant** (feuille sans réponses, options mélangées, `--seed 131`) : **32/32** (24 QCM, 8 questions de contrôle) ; calculs, formules et sorties Python retrouvés. Un écart d'arrondi dans un exemple (8,86 corrigé en 8,85).
+- **Relecture de rigueur** : 0 remarque grave ; 4 moyennes sur les énoncés et 5 sur le cours (portée du test de permutation, conditions du terme d'interaction, entonnoir quand l'effet est nul, arrondi 1,12 corrigé en 1,13, plage des erreurs-types du labo), plus des mineures et cosmétiques. Les moyennes et l'essentiel des autres sont traitées par l'auteur, sans second passage du vérificateur sur les textes corrigés.
+- **Python** : les trois solutions passent, les trois codes à trous échouent (CPython). **Pyodide non testé** (CDN).
+- **Interface** : par script Chromium à 1280 et 390 px, clair et sombre : 9 onglets, curseurs des deux labos aux bornes ; aucun NaN, aucune erreur KaTeX, aucun débordement, console sans erreur. Le sous-agent `testeur-interface` n'a pas été utilisé.
+- `npm run check` : vert (13 modules, 39/39 exercices Python, 10/10 pages Chromium, AMF et CFA compris) ; avertissements sans effet : q23 et q24 ne sont rattachés à aucune formule.
+
 ## Audit de phase 0 (droits) : en attente de décision
 
 - `cfa/data/media/` : au moins un visuel est une capture de page de manuel (source Bloomberg citée).
@@ -475,6 +485,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **26/12/2026, phase 3 (M13)** : module M13 Méthode de recherche rédigé sur `claude/project-thread-lfj7w1` (part de la branche de M12) ; deux labos, trois exercices Python ; vérification indépendante 32/32, relecture de rigueur appliquée ; originalité non contrôlée faute de livres. Le programme Quant est complet. Prochaine étape : choix de l'utilisateur (statut de M3, contrôle d'originalité si les livres sont fournis, ou retour au CFA).
 - **26/12/2026, phase 3 (M12)** : module M12 Machine learning en finance rédigé sur `claude/project-thread-438stf` ; deux labos, trois exercices Python ; vérification indépendante 32/32, relecture de rigueur appliquée ; originalité non contrôlée faute de livres. Prochaine étape : M13.
 - **25/12/2026, phase 3 (M11)** : module M11 Stratégies quantitatives rédigé sur `quant-m11-strategies` ; deux labos (`turnover-decay`, `kelly-growth`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (0 erreur mathématique grave, 1 défaut d'affichage à `k = 1` dans `labKellyGrowth` et 7 imprécisions de formulation/hypothèses corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
 - **25/12/2026, phase 3 (M10)** : module M10 Modélisation financière rédigé sur `quant-m10-modelisation` ; deux labos (`dcf-sensitivity`, `lbo-returns`) ; trois exercices Python ; vérification indépendante 32/32 et relecture de rigueur (2 erreurs corrigées dont la conservation de la trésorerie excédentaire dans `labLboReturns` et un échappement `\text` en `s5`, 4 imprécisions et 4 remarques mineures corrigées) ; originalité non contrôlée faute d'accès à `../finance-sources/` ; `npm run check` vert ; statut passé à `publie`.
