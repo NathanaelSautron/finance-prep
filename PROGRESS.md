@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 26 décembre 2026, 10 synthèses CFA T8 Derivatives.
+Dernière mise à jour : 26 décembre 2026, 7 synthèses CFA T9 Alternative Investments.
 
 ## Où en est-on
 
@@ -23,7 +23,8 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T6 Equity Investments | **synthèses refaites**, fusionnées (PR #31) : 12 synthèses (R39 à R50), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T7 Fixed Income | **synthèses refaites**, branche `claude/project-thread-uonc0y` (formules T7 déjà fusionnées) : 19 synthèses (R51 à R69), 12 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T8 Derivatives | **synthèses refaites**, branche `claude/project-thread-dpe1gb` (formules T8 déjà fusionnées) : 10 synthèses (R70 à R79), 3 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T1, T9, T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
+| T9 Alternative Investments | **synthèses refaites**, branche `claude/project-thread-0zu02s` (part de celle de T8 ; formules T9 déjà fusionnées) : 7 synthèses (R80 à R86), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T1, T10 | anciennes synthèses, ouvertes aussi en page entière ; contenu à refaire |
 
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
 - **Remplacé** : les 21 anciennes synthèses de T2, issues d'une extraction de PDF abîmée. Les identifiants des 8 flashcards, 3 calculs et 5 formules d'origine sont conservés, donc la progression des visiteurs aussi.
@@ -49,7 +50,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T6 Equities | 11–14 % | 12 | 8 | 3 | 4 | 1087 | 122 |
 | T7 Fixed Income | 11–14 % | 19 | 8 | 3 | 4 | 1701 | 124 |
 | T8 Derivatives and Risk Management | 6–9 % | 10 | 6 | 3 | 3 | 908 | 290 |
-| T9 Alternative Investments | 6–9 % | 2 | 6 | 0 | 2 | 638 | 18 |
+| T9 Alternative Investments | 6–9 % | 7 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 2 | 8 | 2 | 4 | 547 | 56 |
 
 Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
@@ -64,6 +65,16 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
 - **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
 
+### T9 Alternative Investments (26/12/2026)
+
+- **Fait** : 7 synthèses, une par reading (R80 à R86), à la place des 2 anciennes. Les 6 flashcards gardent identifiant et contenu ; elles ont reçu un `group`. `formulaChapters` est retiré : les 19 formules se rattachent aux synthèses. Carte mentale et QCM non modifiés.
+- **Sources** : notes fournies par l'utilisateur et ses fiches 2024, hors dépôt, utilisées pour le périmètre seulement. Exemples et chiffres originaux, données fictives ou simulées.
+- **verificateur-cfa** : 25 énoncés recalculés sans les réponses, aucun écart. Relecture des notions : 12 remarques moyennes, corrigées. Relecture des retouches : 1 moyenne (fusion renégociée, R85), corrigée. Dernière relecture de cinq fiches, limitée aux passages réécrits : aucune remarque grave ni moyenne.
+- **Complétude et originalité** (lecteur-sources) : premier passage, 16 reprises graves et une quarantaine de moyennes, réécrites pour l'essentiel. Second passage : 1 grave et 13 moyennes, réécrites, sans troisième passage. Oublis relevés comblés, sauf statistiques datées (R82, R86), laissées de côté.
+- **Écarts assumés avec les notes** : cascade européenne stricte, rien au gérant avant remboursement du capital (R80) ; la backwardation exige un convenience yield supérieur à financement plus stockage (R84) ; la sécurité du proof of stake vient de la garantie bloquée, pas du calcul (R86) ; biais de survie défini au sens large (R85).
+- **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T9. Les 7 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
+- **Prochaine étape** : T10 Portfolio.
+
 ### T8 Derivatives (26/12/2026)
 
 - **Fait** : 10 synthèses, une par reading (R70 à R79), à la place des 2 anciennes. Les 6 flashcards et 3 calculs gardent identifiant et contenu ; ils ont reçu un `group`. `formulaChapters` est retiré : les 36 formules se rattachent aux synthèses. QCM non modifiés.
@@ -72,7 +83,7 @@ Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste �
 - **Complétude et originalité** (lecteur-sources) : premier passage, 3 reprises graves et une vingtaine de moyennes, réécrites, et quelques oublis, comblés. Second passage : plus aucune reprise grave ni moyenne.
 - **Écarts assumés avec les notes** : biais de convexité défavorable à l'acheteur du FRA (R75) ; coûts et revenus de détention agissent sur le call dans le même sens que sur le prix à terme (R77) ; un put européen peut valoir moins que X − S (R77) ; actions = actifs + put − dette sans risque (R78) ; un dividende versé en cours de vie est capitalisé (R73).
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T8. Les 10 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
-- **Prochaine étape** : T9 Alternative Investments.
+- **Prochaine étape** : T9 Alternative Investments (fait).
 
 ### T7 Fixed Income (25/12/2026)
 

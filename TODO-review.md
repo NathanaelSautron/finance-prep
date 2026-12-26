@@ -252,3 +252,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Cité de mémoire** : grandes places de dérivés (R70) ; passage par l'OCI des couvertures de flux et d'investissement net (R72) ; base de jours et SOFR composé (R71, R74).
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** (R70 à R72, R74 à R77, R79) : non relues par un second vérificateur.
+
+## 11. CFA T9 Alternative Investments, synthèses : doutes (26/12/2026)
+
+- **Programme** : liste officielle 2027 non consultée.
+- **Cascade européenne** (R80) : un exemple des notes paie le gérant dès la première année, avant remboursement du capital. La synthèse suit la définition stricte ; à vérifier dans le livre.
+- **Rendement passé des matières premières** (R84) : supérieur à celui des actions selon les notes. Un vérificateur en doute ; la synthèse l'attribue au programme et le nuance.
+- **« 1 et 30 » ou « 1 ou 30 »** (R85) : libellé du programme à confirmer. La synthèse montre les deux.
+- **Affirmations du programme jugées datées** (R86) : proof of work le plus répandu, stablecoins non remboursables. La synthèse le signale.
+- **Cité de mémoire** : règles sur les stablecoins (UE, États-Unis), régime fiscal des REIT, premier hedge fund dans les années 1940. Passage d'Ethereum au proof of stake (septembre 2022) et produits Bitcoin au comptant (janvier 2024) : confirmés seulement par des titres de résultats de recherche.
+- **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.

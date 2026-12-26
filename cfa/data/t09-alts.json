@@ -105,7 +105,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r80"
     },
     {
       "id": "cfa-t09-fc2",
@@ -120,7 +121,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r81"
     },
     {
       "id": "cfa-t09-fc3",
@@ -135,7 +137,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r81"
     },
     {
       "id": "cfa-t09-fc4",
@@ -154,7 +157,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r84"
     },
     {
       "id": "cfa-t09-fc5",
@@ -173,7 +177,8 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r83"
     },
     {
       "id": "cfa-t09-fc6",
@@ -188,36 +193,11 @@
           "depth": 0
         }
       ],
-      "hasNum": false
+      "hasNum": false,
+      "group": "r80"
     }
   ],
   "qcm": [],
-  "formulaChapters": [
-    {
-      "id": "r80",
-      "title": "Caractéristiques, méthodes et structures"
-    },
-    {
-      "id": "r81",
-      "title": "Performance et rendements"
-    },
-    {
-      "id": "r82",
-      "title": "Capital-investissement et dette privée"
-    },
-    {
-      "id": "r83",
-      "title": "Immobilier et infrastructures"
-    },
-    {
-      "id": "r84",
-      "title": "Ressources naturelles"
-    },
-    {
-      "id": "r85",
-      "title": "Hedge funds"
-    }
-  ],
   "formulas": [
     {
       "id": "cfa-fm-albase",
@@ -1022,24 +1002,3197 @@
   "qcmCount": 638,
   "syntheses": [
     {
-      "title": "Private Equity, Private Debt et structures de frais (2 & 20)",
-      "summary": "Les investissements alternatifs offrent diversification et prime d'illiquidité, au prix d'une valorisation moins fréquente et de structures de frais asymétriques.",
-      "points": [
-        "Limited Partnership : le General Partner (GP) gère le fonds avec responsabilité illimitée ; les Limited Partners (LP) apportent le capital avec responsabilité limitée.",
-        "Frais Hedge Funds / PE : frais de gestion (sur capital engagé en PE, sur AUM en Hedge Fund) + commission de surperformance (carried interest / incentive fee) encadrée par un hurdle rate (hard ou soft) et un High-Water Mark (HWM).",
-        "Courbe en J (J-curve) en Private Equity : rendement négatif au début (frais + appels de fonds), puis fort redressement lors des cessions. Mesuré par MOIC et TRI."
+      "id": "r80",
+      "title": "Caractéristiques, méthodes et structures",
+      "titleEn": "Alternative Investment Features, Methods, and Structures",
+      "summary": "Ce qui range un placement parmi les alternatifs, comment on y accède, et comment le gérant est payé.",
+      "minutes": 12,
+      "qcmSub": "80. Alternative Investment Features, Methods, and Structures",
+      "key": [
+        "Est alternatif ce qui n'est pas une position **acheteuse** en monétaire, actions ou obligations cotées.",
+        "Trois familles : **capital privé**, **actifs réels**, **hedge funds**.",
+        "Fonds, co-investissement, direct : les frais baissent, l'expertise exigée monte.",
+        "Private capital : frais de gestion sur le capital **engagé**. Hedge fund : sur les **actifs gérés**.",
+        "Seuil souple : une fois franchi, commission sur tout le gain. Seuil strict : sur l'excédent seulement.",
+        "Répartition américaine : favorable au gérant. Européenne : favorable aux investisseurs."
       ],
-      "example": "EXEMPLE — Hedge Fund démarrant à 100 M€, frais 2 % (sur AUM de fin) et 20 % au-delà du HWM (100 M€) net de frais de gestion. Si le fonds monte à 120 M€ : management fee = 2,4 M€, gain net = 17,6 M€, incentive fee = 3,52 M€ → rendement net LP = 14,08 %."
+      "sections": [
+        {
+          "id": "ce-qui-rend-un-placement-alternatif",
+          "title": "Ce qui rend un placement alternatif",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un placement **traditionnel** est une position acheteuse (*long-only*) en liquidités, en actions cotées ou en obligations cotées. Le reste est **alternatif** (*alternative investments*). La plupart de ces placements sont gérés activement et beaucoup se revendent mal."
+            },
+            {
+              "k": "h",
+              "x": "Ce que l'investisseur espère"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Se diversifier** : ces placements ne suivent qu'en partie les actions et les obligations. Le lien est faible pour les matières premières, nettement plus fort pour le private equity.",
+                "**Gagner plus** : une prime récompense l'argent bloqué longtemps, et certains marchés, moins suivis, laissent plus d'occasions à un bon gérant."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ce sont des espoirs, pas des garanties."
+            },
+            {
+              "k": "h",
+              "x": "Ce qu'il accepte en échange"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Des montants minimaux élevés et un horizon long.",
+                "Une revente lente, parfois impossible avant plusieurs années.",
+                "Des coûts et une complexité supérieurs, et des gérants très spécialisés.",
+                "Une **asymétrie d'information** : le gérant en sait bien plus que toi. D'où des commissions liées au résultat, pour rapprocher ses intérêts des tiens.",
+                "Des historiques courts ou peu fiables. Rendement et volatilité passés sont donc difficiles à juger.",
+                "Des structures juridiques particulières, avec parfois un accès direct à l'actif."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Diversifié par temps calme seulement",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une corrélation faible est une moyenne. En pleine crise, elle peut monter fortement, et tout baisse ensemble. Compte dessus pour réduire les à-coups ordinaires, pas comme une assurance."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trois-grandes-familles",
+          "title": "Trois grandes familles",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Le capital privé (private capital)"
+            },
+            {
+              "k": "p",
+              "x": "Il finance des entreprises hors des marchés publics."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Private equity** : du capital dans des sociétés non cotées, ou cotées que l'on veut retirer de la bourse. Le **rachat avec effet de levier** (*leveraged buyout*, LBO) reprend une société établie, souvent mature ou en déclin, avec beaucoup de dette. C'est la spécialité de la majorité des fonds. Le **capital-risque** (*venture capital*) mise sur de jeunes sociétés sans historique.",
+                "**Private debt** : prêts directs, prêts aux jeunes pousses (*venture debt*) et dette d'entreprises en difficulté (*distressed debt*)."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Détails : R82."
+            },
+            {
+              "k": "h",
+              "x": "Les actifs réels (real assets)"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Immobilier** : logements et locaux professionnels. Tu peux y entrer comme propriétaire, ou comme prêteur garanti par les murs, soit toi-même, soit par un titre.",
+                "**Infrastructure** : des actifs durables au service du public. L'**économique** transporte personnes, énergie ou données ; la **sociale** soigne et enseigne. Beaucoup de projets sont des **partenariats public-privé** : une entreprise construit et exploite un hôpital pendant trente ans, par exemple, puis le rend à la collectivité.",
+                "**Ressources naturelles** : les terres agricoles (*farmland*), les forêts (*timberland*) et les matières premières. Pour ces dernières, on achète rarement le produit : on préfère un contrat à terme, un fonds indiciel ou l'action d'un producteur. Une ferme rapporte un loyer, des récoltes ou de l'élevage ; une forêt, du bois.",
+                "**Autres** : objets de collection, actifs incorporels comme les brevets, actifs numériques."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Détails : R83, R84 et R86."
+            },
+            {
+              "k": "h",
+              "x": "Les hedge funds"
+            },
+            {
+              "k": "p",
+              "x": "Ce sont des fonds privés aux méthodes très libres, en général réservés aux investisseurs qualifiés. Le mot *hedge*, « couverture », vient de leur histoire : il ne dit rien du risque pris aujourd'hui. Détails : R85."
+            }
+          ]
+        },
+        {
+          "id": "trois-portes-d-entree",
+          "title": "Trois portes d'entrée",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Prends une caisse de retraite fictive qui veut investir 40 M€ dans des entreprises non cotées. Elle a trois possibilités."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Passer par un fonds** (*fund investing*). Elle confie l'argent à un gérant, qui choisit, suit et revend les sociétés. Elle ne décide de rien, mais n'a pas besoin d'équipe spécialisée : la *due diligence* de chaque société revient au gérant. Elle paie des frais de gestion et une commission de performance. Avant de signer, elle lit le *term sheet* : qui peut entrer, ce que le fonds a le droit d'acheter, et combien il prélève.",
+                "**Co-investir** (*co-investing*). Elle entre dans le fonds et obtient le droit de placer aussi de l'argent **à côté** de lui, dans certains dossiers. Ses frais moyens baissent et elle apprend le métier. Elle doit analyser ces dossiers elle-même. Le gérant y gagne aussi : plus de capitaux, donc des opérations plus grosses ou plus variées.",
+                "**Investir en direct** (*direct investing*). Elle achète la société seule. Aucun gérant externe à payer, contrôle maximal. En revanche, elle a peu de lignes, un ticket plus gros et toute l'analyse à sa charge. Cette voie convient aux très grands investisseurs dotés d'une équipe."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Du fonds au direct, les frais diminuent pendant que le contrôle, la concentration et le travail d'analyse augmentent."
+            }
+          ]
+        },
+        {
+          "id": "la-societe-en-commandite",
+          "title": "La société en commandite",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La plupart des fonds privés sont des **limited partnerships**. Deux rôles s'y opposent."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le **general partner** (GP) est le gérant. Il prend toutes les décisions et répond des dettes de la structure.",
+                "Les **limited partners** (LP) sont les investisseurs. Leur risque est borné. Un LP qui s'engage pour 5 M€ dans un fonds de 100 M€ en possède 5 %. Si le fonds fait faillite avec 30 M€ de dettes impayées, il perd au plus ses 5 M€ ; le reste concerne le GP. En échange, il n'a en principe pas son mot à dire sur les achats. Le nombre de LP est en général limité."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ces structures sont moins réglementées qu'une société cotée. Elles n'acceptent donc en général que des investisseurs **accrédités**. La loi vérifie deux choses : une fortune suffisante pour encaisser l'échec, et la capacité de juger un tel dossier."
+            },
+            {
+              "k": "h",
+              "x": "L'argent arrive par étapes"
+            },
+            {
+              "k": "p",
+              "x": "Le LP signe un **engagement** (*commitment*). Il n'en verse qu'une partie au départ. Le GP demande la suite au moment d'acheter, par des **appels de capital** (*capital calls*), souvent étalés sur trois à cinq ans. Le GP choisit les dates. Le capital promis mais pas encore investi s'appelle *dry powder*."
+            },
+            {
+              "k": "h",
+              "x": "Les contrats"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le **limited partnership agreement** fixe les règles communes.",
+                "Une **side letter** ajoute des conditions pour un seul LP. Exemple : un droit d'exemption (*excusal right*), qui lui permet de ne pas répondre à un appel de capital donné.",
+                "La clause **most-favored-nation** permet à un LP d'obtenir aussi les avantages accordés à d'autres."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les **master limited partnerships** (MLP) sont un cas à part. Leurs parts peuvent être cotées, donc plus faciles à revendre. On les trouve surtout dans les ressources naturelles et l'immobilier."
+            }
+          ]
+        },
+        {
+          "id": "les-frais-de-gestion",
+          "title": "Les frais de gestion",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le gérant touche d'abord un pourcentage annuel fixe, souvent entre 1 et 2 %. La question utile est : un pourcentage **de quoi** ?"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Hedge fund** : des actifs gérés (*assets under management*), en général leur valeur nette.",
+                "**Private capital** : du capital **engagé**, même s'il n'est pas encore appelé."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pourquoi l'engagement ? Si seuls les montants investis étaient facturés, le gérant aurait intérêt à acheter vite, même de mauvais dossiers. En pratique, l'assiette passe souvent au capital investi après les premières années. Sans précision, retiens l'engagement."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une assiette qui change tout (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds a recueilli 90 M€ d'engagements et en a investi 25 M€. À 1,8 %, les frais de l'année sont de $1{,}8\\,\\% \\times 90 = 1{,}62$ M€. Rapportés aux 25 M€ réellement au travail, ils pèsent 6,5 %. C'est une des causes des rendements négatifs du début."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "la-commission-de-performance",
+          "title": "La commission de performance",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le gérant reçoit aussi une part $p$ des gains : *performance fee*, *incentive fee* ou *carried interest*. Un hedge fund la calcule en général en fin d'année ; un fonds de capital privé, au fil des distributions. Elle est souvent soumise à un rendement minimal $h$, le **seuil** (*hurdle rate* ou *preferred return*)."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Ici, $r$ est le rendement avant commission, déjà net des frais de gestion et des autres charges. Pour les contrats qui calculent autrement, voir R81.",
+                "**Seuil souple** (*soft hurdle*) : une fois $h$ atteint, la commission porte sur **tout** le gain, soit $p \\times r$.",
+                "**Seuil strict** (*hard hurdle*) : elle porte seulement sur ce qui dépasse, soit $p \\times \\max(0,\\, r - h)$.",
+                "**Rattrapage** (*catch-up clause*) : les LP reçoivent tout jusqu'à $h$. Le GP reçoit ensuite tout, jusqu'à détenir la part $p$ du total. Puis on partage normalement."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Avec un rattrapage complet, la tranche réservée au GP vaut $\\dfrac{h \\times p}{1 - p}$. Le rattrapage est donc terminé quand le rendement atteint $\\dfrac{h}{1 - p}$. Ensuite, le résultat est celui du seuil souple."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Trois contrats, trois rendements (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Commission de 15 %, seuil de 6 %. Le rattrapage représente $6 \\times 0{,}15/0{,}85 = 1{,}06$ point : il finit à 7,06 %."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Rendement du fonds",
+                    "Souple",
+                    "Strict",
+                    "Rattrapage"
+                  ],
+                  "rows": [
+                    [
+                      "5 %",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "6,5 %",
+                      "0,975 %",
+                      "0,075 %",
+                      "0,50 %"
+                    ],
+                    [
+                      "15 %",
+                      "2,25 %",
+                      "1,35 %",
+                      "2,25 %"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "À 15 %, l'écart entre souple et strict vaut $p \\times h = 0{,}9$ point : le prix du choix de contrat."
+                }
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "commission-seuils",
+              "title": "La commission selon le contrat",
+              "caption": "Commission de 15 %, seuil de 6 %. Le contrat souple saute dès le seuil. Le rattrapage le rejoint à 7,06 %. Au-delà, le strict reste 0,9 point sous le souple.",
+              "x": {
+                "label": "Rendement du fonds (%)",
+                "min": 0,
+                "max": 16,
+                "ticks": [
+                  0,
+                  2,
+                  4,
+                  6,
+                  8,
+                  10,
+                  12,
+                  14,
+                  16
+                ]
+              },
+              "y": {
+                "label": "Commission (% du capital)",
+                "min": 0,
+                "max": 2.5,
+                "ticks": [
+                  0,
+                  0.5,
+                  1,
+                  1.5,
+                  2,
+                  2.5
+                ]
+              },
+              "series": [
+                {
+                  "name": "Seuil souple",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      6.0,
+                      0.0
+                    ],
+                    [
+                      6.0,
+                      0.9
+                    ],
+                    [
+                      16.0,
+                      2.4
+                    ]
+                  ]
+                },
+                {
+                  "name": "Seuil strict",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      6.0,
+                      0.0
+                    ],
+                    [
+                      16.0,
+                      1.5
+                    ]
+                  ]
+                },
+                {
+                  "name": "Rattrapage",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      6.0,
+                      0.0
+                    ],
+                    [
+                      7.06,
+                      1.06
+                    ],
+                    [
+                      16.0,
+                      2.4
+                    ]
+                  ],
+                  "dash": true
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Le plus haut historique"
+            },
+            {
+              "k": "p",
+              "x": "Avec un **high-water mark**, la commission n'est due que si la valeur du fonds dépasse sa plus haute valeur nette atteinte à une date de calcul passée (au départ, ta mise). Tu ne paies donc pas une seconde fois la même hausse après une chute. Chaque investisseur a son propre repère, car il dépend de sa date d'entrée. Calcul sur plusieurs années : R81."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Seuil ou plus haut historique ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le seuil exige un **rendement minimal** sur la période. Le plus haut historique regarde **le passé** du fonds. Un contrat peut combiner les deux."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qui-est-paye-en-premier",
+          "title": "Qui est payé en premier ?",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La **cascade de distribution** (*waterfall*) fixe l'ordre des versements."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Américaine** (*deal-by-deal*) : le gérant prend sa part à chaque vente gagnante. Il est payé tôt, parfois avant que les LP aient récupéré leur mise. Une vente perdante ne réduit pas sa part sur les ventes gagnantes : même si toutes les ventes tombent la même année, il touche donc plus.",
+                "**Européenne** (*whole-of-fund*) : tout va aux LP jusqu'au remboursement complet de leur capital, seuil compris. Le gérant attend donc souvent la fin du fonds."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La clause de **restitution** (*clawback*) oblige le gérant à rendre des commissions si des pertes ultérieures montrent qu'il a trop reçu."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Trois ventes, une mauvaise à la fin (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds place 100 M€ dans trois sociétés. Part du gérant : 20 %, sans seuil et hors frais de gestion."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Vente",
+                    "Mise",
+                    "Prix",
+                    "Cumul rendu",
+                    "Commission américaine",
+                    "Commission européenne"
+                  ],
+                  "rows": [
+                    [
+                      "Année 2",
+                      "30",
+                      "48",
+                      "48",
+                      "3,6",
+                      "0"
+                    ],
+                    [
+                      "Année 4",
+                      "40",
+                      "43",
+                      "91",
+                      "0,6",
+                      "0"
+                    ],
+                    [
+                      "Année 6",
+                      "30",
+                      "18",
+                      "109",
+                      "0",
+                      "1,8"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Avant l'année 6, le fonds a rendu moins de 100 M€ : la version européenne ne paie rien. À la fin, elle donne $20\\,\\% \\times 9 = 1{,}8$ M€. La version américaine a versé 4,2 M€. Avec un clawback, le gérant rend $4{,}2 - 1{,}8 = 2{,}4$ M€."
+                },
+                {
+                  "k": "p",
+                  "x": "Côté investisseurs, sur toute la durée : $(109 - 4{,}2)/100 - 1 = 4{,}8\\,\\%$ en version américaine sans clawback, contre $(109 - 1{,}8)/100 - 1 = 7{,}2\\,\\%$ dans les deux autres cas."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Dans cet exemple, le total final est alors le même, mais le gérant a disposé de l'argent plus tôt. Le cas le moins favorable aux LP est donc la cascade américaine **sans** clawback."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Avant ou après le paiement ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le high-water mark **empêche** un paiement. Le clawback **reprend** un paiement déjà fait."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
-      "title": "Immobilier, Infrastructures, Matières premières et Actifs numériques",
-      "summary": "Chaque sous-classe alternative répond à des moteurs économiques distincts : flux indexés sur l'inflation, structure à terme des futures ou effets de réseau.",
-      "points": [
-        "Immobilier & REITs : les REITs cotés apportent liquidité et distribution obligatoire élevée, mais corrèlent davantage aux actions à court terme que l'immobilier direct.",
-        "Matières premières : rendement total sur futures = Collateral Yield + Spot Return + Roll Yield. En backwardation (F < S), le roll yield est positif ; en contango (F > S), il est négatif.",
-        "Actifs numériques : rendement très volatil, corrélation instable, risque de conservation/réglementaire ; valorisation liée à l'adoption réseau et à la rareté programmée."
+      "id": "r81",
+      "title": "Performance et rendements",
+      "titleEn": "Alternative Investment Performance and Returns",
+      "summary": "Mesurer ce qu'un placement alternatif rapporte vraiment, une fois comptés le temps, la dette, les frais et les valeurs estimées.",
+      "minutes": 13,
+      "qcmSub": "81. Alternative Investment Performance and Returns",
+      "key": [
+        "Courbe en J : rendement négatif pendant l'engagement **et** le déploiement.",
+        "Le TRI tient compte des dates ; le multiple (MOIC) les ignore.",
+        "$r_L = r + \\frac{V_B}{V_0}(r - r_B)$ : la dette aide seulement si $r > r_B$.",
+        "Des valeurs estimées lissent les rendements : volatilité et corrélation **sous-estimées**.",
+        "Frais : l'énoncé fixe l'assiette, le seuil, le repère et l'ordre de calcul.",
+        "Indices : biais de survie et d'historique ajouté gonflent le rendement."
       ],
-      "example": "EXEMPLE — Un contrat pétrole spot cote 80 $, le future 3 mois cote 77 $ (backwardation, convenience yield élevé). En roulant long le contrat, l'investisseur capte un roll yield positif."
+      "sections": [
+        {
+          "id": "pourquoi-la-comparaison-est-difficile",
+          "title": "Pourquoi la comparaison est difficile",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un fonds d'actions sans dette se juge vite : prix quotidiens, frais simples. Pour un placement alternatif, quatre éléments brouillent la mesure :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**une valeur sans marché** : le prix est estimé par le gérant ou un expert ;",
+                "**une dette cachée derrière le résultat** : 12 % sans emprunt et 12 % avec beaucoup d'emprunt ne se valent pas ;",
+                "**un argent qui n'arrive pas d'un coup** : appels et remboursements s'étalent sur des années ;",
+                "**des frais, des impôts et des règles comptables** propres à chaque fonds."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Devant un rendement affiché, demande donc : sur quelle période, avec quelle dette, avec quels prix, et net de quoi ? Une correction exacte est rarement possible, mais un chiffre brut ne se compare pas à celui d'un indice boursier."
+            }
+          ]
+        },
+        {
+          "id": "la-courbe-en-j",
+          "title": "La courbe en J",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La vie d'un fonds de capital privé a trois phases."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Engagement** (*capital commitment*) : le gérant cherche des dossiers et appelle du capital. Les frais courent, sans revenu en face. Rendement négatif.",
+                "**Déploiement** (*capital deployment*) : il finance et transforme les sociétés. Le rendement reste en général négatif, car ces sociétés consomment du cash avant d'en produire.",
+                "**Distribution** (*capital distribution*) : si tout va bien, les sociétés rapportent et se vendent. La courbe se redresse, puis tend à s'aplatir quand il reste peu de sociétés à vendre."
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "courbe-j",
+              "title": "L'argent d'un fonds, année après année",
+              "caption": "Données fictives. Cumul des sommes reçues moins les sommes versées. Le creux arrive en année 4 ; l'investisseur récupère sa mise pendant l'année 8.",
+              "x": {
+                "label": "Année",
+                "min": 1,
+                "max": 10,
+                "ticks": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              },
+              "y": {
+                "label": "Flux cumulés (M€)",
+                "min": -100,
+                "max": 60,
+                "ticks": [
+                  -100,
+                  -80,
+                  -60,
+                  -40,
+                  -20,
+                  0,
+                  20,
+                  40,
+                  60
+                ]
+              },
+              "series": [
+                {
+                  "name": "Flux cumulés",
+                  "kind": "line",
+                  "points": [
+                    [
+                      1.0,
+                      -22.0
+                    ],
+                    [
+                      2.0,
+                      -52.0
+                    ],
+                    [
+                      3.0,
+                      -76.0
+                    ],
+                    [
+                      4.0,
+                      -84.0
+                    ],
+                    [
+                      5.0,
+                      -74.0
+                    ],
+                    [
+                      6.0,
+                      -46.0
+                    ],
+                    [
+                      7.0,
+                      -6.0
+                    ],
+                    [
+                      8.0,
+                      28.0
+                    ],
+                    [
+                      9.0,
+                      46.0
+                    ],
+                    [
+                      10.0,
+                      52.0
+                    ]
+                  ]
+                }
+              ],
+              "ghosts": [
+                [
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    10,
+                    0
+                  ]
+                ]
+              ],
+              "marks": [
+                {
+                  "x": 4,
+                  "y": -84,
+                  "label": "−84 M€",
+                  "pos": "b"
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Juger trop tôt",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un rendement négatif en troisième année n'annonce pas forcément un mauvais fonds. Compare-le à des fonds qui ont fait leur premier investissement la même année (*vintage year*)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tri-et-multiple",
+          "title": "TRI et multiple",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **taux de rendement interne** (TRI, *IRR*) calculé sur toute la vie du fonds est la mesure de référence. Il dépend des montants et des dates (*money-weighted*). C'est adapté ici, car le gérant **choisit** quand l'argent entre et sort."
+            },
+            {
+              "k": "p",
+              "x": "Sa limite : un TRI de 20 % sur un argent rendu au bout d'un an ne dit pas ce que tu gagneras ensuite. Le comparer à un autre suppose un taux pour l'argent en attente et pour l'argent déjà rendu."
+            },
+            {
+              "k": "p",
+              "x": "Le **multiple du capital investi** (*multiple of invested capital*, MOIC, ou *money multiple*) est plus simple :"
+            },
+            {
+              "k": "p",
+              "x": "$$MOIC = \\frac{\\text{sommes distribuées} + \\text{valeur restante}}{\\text{capital versé}}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Même multiple, autre histoire (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds a appelé 40 M€, rendu 46 M€ et détient encore 26 M€ : $MOIC = (46 + 26)/40 = 1{,}80$."
+                },
+                {
+                  "k": "p",
+                  "x": "Suppose maintenant un seul versement et un seul remboursement, avec ce même multiple. Au bout de trois ans : $1{,}8^{1/3} - 1 = 21{,}6\\,\\%$ par an. Au bout de huit ans : $1{,}8^{1/8} - 1 = 7{,}6\\,\\%$. Le multiple ne voit pas la différence."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "l-effet-de-levier",
+          "title": "L'effet de levier",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Emprunter permet d'investir plus que sa mise. Les hedge funds le font beaucoup. Un gain de 0,3 % sur un écart de prix devient intéressant quand on le multiplie par dix. L'argent vient d'un courtier spécialisé (*prime broker*), par un prêt sur marge ; un dérivé produit un effet voisin sans prêt direct."
+            },
+            {
+              "k": "p",
+              "x": "$$r_L = r + \\frac{V_B}{V_0}\\,(r - r_B)$$"
+            },
+            {
+              "k": "p",
+              "x": "$r$ est le rendement des actifs, $r_B$ le coût de l'emprunt, $V_0$ les fonds propres et $V_B$ la dette."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "20 M€ de fonds propres, 30 M€ empruntés à 4,5 % (données fictives)",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Les actifs font 7 % : $7 + 1{,}5 \\times (7 - 4{,}5) = 10{,}75\\,\\%$.",
+                    "Ils font 4,5 % : $r_L = 4{,}5\\,\\%$. La dette ne change rien.",
+                    "Ils font 2 % : $2 + 1{,}5 \\times (2 - 4{,}5) = -1{,}75\\,\\%$. Les actifs gagnent, l'investisseur perd."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Contrôle du premier cas : $50 \\times 7\\,\\% - 30 \\times 4{,}5\\,\\% = 2{,}15$ M€, soit 10,75 % de 20 M€."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Quand le prêteur s'inquiète"
+            },
+            {
+              "k": "p",
+              "x": "Si les actifs baissent, les fonds propres peuvent passer sous le minimum exigé. C'est l'**appel de marge** (*margin call*) : il faut apporter de l'argent ou vendre."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Vendre au mauvais moment",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Même fonds, avec un minimum de 35 % de fonds propres. Les 50 M€ d'actifs tombent à 45 M€ : il reste 15 M€ de fonds propres, soit 33,3 %. Pour revenir à 35 %, les actifs doivent descendre à $15/0{,}35 = 42{,}86$ M€. Il faut donc vendre pour 2,14 M€ et rembourser. Autre solution : apporter $0{,}35 \\times 45 - 15 = 0{,}75$ M€ et réduire la dette d'autant."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le danger est la réaction en chaîne : vendre 2 M€ d'un titre peu échangé peut faire chuter son prix, et déclencher un deuxième appel. Au même moment, les prêteurs deviennent souvent plus stricts. Une bonne idée peut donc échouer faute de temps."
+            }
+          ]
+        },
+        {
+          "id": "des-valeurs-estimees",
+          "title": "Des valeurs estimées",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "La comptabilité classe la **juste valeur** (*fair value*) selon la qualité des données."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Niveau 1** : prix coté d'un actif identique, sur un marché actif. Exemple : une action cotée.",
+                "**Niveau 2** : pas de prix coté pour cet actif, mais des données observables, comme une courbe de taux ou le prix d'un actif similaire. Exemple : beaucoup de dérivés.",
+                "**Niveau 3** : des données non observables, faute de transactions. Exemple : un immeuble ou une société non cotée."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Au niveau 3, l'estimation part souvent du prix payé et change lentement. Le jour de la vente peut réserver une surprise. Entre-temps, les variations sont **lissées**."
+            },
+            {
+              "k": "fig",
+              "id": "valeur-lissee",
+              "title": "Le même actif, vu de deux façons",
+              "caption": "Données simulées. Chaque trimestre, l'estimation ne rattrape que 30 % de l'écart avec le prix de marché. Volatilité trimestrielle : 7,5 % pour le prix, 2,7 % pour l'estimation.",
+              "x": {
+                "label": "Trimestre",
+                "min": 0,
+                "max": 16,
+                "ticks": [
+                  0,
+                  4,
+                  8,
+                  12,
+                  16
+                ]
+              },
+              "y": {
+                "label": "Valeur (base 100)",
+                "min": 90,
+                "max": 150,
+                "ticks": [
+                  90,
+                  100,
+                  110,
+                  120,
+                  130,
+                  140,
+                  150
+                ]
+              },
+              "series": [
+                {
+                  "name": "Prix de marché",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      100.0
+                    ],
+                    [
+                      1.0,
+                      101.5
+                    ],
+                    [
+                      2.0,
+                      110.4
+                    ],
+                    [
+                      3.0,
+                      117.8
+                    ],
+                    [
+                      4.0,
+                      125.5
+                    ],
+                    [
+                      5.0,
+                      141.6
+                    ],
+                    [
+                      6.0,
+                      131.8
+                    ],
+                    [
+                      7.0,
+                      128.0
+                    ],
+                    [
+                      8.0,
+                      118.1
+                    ],
+                    [
+                      9.0,
+                      119.0
+                    ],
+                    [
+                      10.0,
+                      129.1
+                    ],
+                    [
+                      11.0,
+                      130.8
+                    ],
+                    [
+                      12.0,
+                      137.3
+                    ],
+                    [
+                      13.0,
+                      121.0
+                    ],
+                    [
+                      14.0,
+                      124.1
+                    ],
+                    [
+                      15.0,
+                      118.0
+                    ],
+                    [
+                      16.0,
+                      134.5
+                    ]
+                  ]
+                },
+                {
+                  "name": "Valeur estimée",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      100.0
+                    ],
+                    [
+                      1.0,
+                      100.4
+                    ],
+                    [
+                      2.0,
+                      103.4
+                    ],
+                    [
+                      3.0,
+                      107.7
+                    ],
+                    [
+                      4.0,
+                      113.1
+                    ],
+                    [
+                      5.0,
+                      121.6
+                    ],
+                    [
+                      6.0,
+                      124.7
+                    ],
+                    [
+                      7.0,
+                      125.7
+                    ],
+                    [
+                      8.0,
+                      123.4
+                    ],
+                    [
+                      9.0,
+                      122.1
+                    ],
+                    [
+                      10.0,
+                      124.2
+                    ],
+                    [
+                      11.0,
+                      126.2
+                    ],
+                    [
+                      12.0,
+                      129.5
+                    ],
+                    [
+                      13.0,
+                      127.0
+                    ],
+                    [
+                      14.0,
+                      126.1
+                    ],
+                    [
+                      15.0,
+                      123.7
+                    ],
+                    [
+                      16.0,
+                      126.9
+                    ]
+                  ],
+                  "dash": true
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'actif n'est pas moins risqué : il est moins souvent mesuré. Conséquences : volatilité et corrélation trop basses, ratio de Sharpe flatteur. Le rendement paraît aussi trop élevé tant que des pertes ne sont pas constatées."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le sens du biais",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le lissage **réduit** la volatilité et la corrélation affichées. Il ne les augmente jamais dans une question de ce type."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quand-peut-on-sortir",
+          "title": "Quand peut-on sortir ?",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Imagine un fonds de 100 M€ après une mauvaise année. Un tiers des clients veut partir. S'il faut les payer demain, le gérant brade ses positions, et la perte retombe sur ceux qui restent. Les hedge funds prévoient donc des freins dans le contrat."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Parcours d'une sortie (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Tu as placé 2 M€. Le contrat prévoit un *lockup* de 12 mois, un préavis de 60 jours, des frais de sortie de 1 % et un *gate* de 20 % de la valeur du fonds, soit 20 M€. Tu veux tout récupérer, à valeur inchangée."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Mois 8** : demande refusée. Le **lockup** bloque la mise au début (certains contrats laissent partir, contre une grosse pénalité).",
+                    "**Mois 14** : demande acceptée, mais payable au mois 16. Le **notice period**, souvent de 30 à 90 jours, laisse au gérant le temps de vendre calmement.",
+                    "**Mois 16** : les demandes totalisent 30 M€. Le gérant active le **gate** et ne rend que 20 M€. Tu reçois les deux tiers de ta demande, soit 1,33 M€. Le reste attend.",
+                    "**Sur la somme rendue** : le **redemption fee** retient 1 %, environ 13 300 €, pour couvrir les ventes que ta sortie impose."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Trois moments différents",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Lockup : au **début**. Préavis : après **chaque demande**. Gate : pendant une période **tendue**, sur décision du gérant."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "des-frais-qui-se-negocient",
+          "title": "Des frais qui se négocient",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Deux clients d'un même fonds peuvent payer des frais différents. Celui qui arrive tôt, apporte beaucoup ou accepte d'attendre a plus de poids dans la discussion."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Au lancement, le gérant peut offrir des **founders shares**, moins chères ou plus faciles à revendre, pour attirer les premiers clients.",
+                "Plus tard, on échange souvent du **temps contre du prix** : un lockup de trois ans au lieu d'un, contre une baisse des frais.",
+                "Les références restent **2 and 20** pour un hedge fund (2 % de gestion, 20 % de performance) et **1 and 10** pour un fonds de fonds. Beaucoup de contrats sont désormais en dessous.",
+                "L'**either/or fee** remplace l'addition par un choix : le gérant reçoit le **plus élevé** des deux frais. Certains contrats déduisent ensuite d'une bonne année les frais fixes payés pendant une mauvaise."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Either/or (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Contrat : 1,5 % de 80 M€ d'actifs, ou 25 % du gain. Gain de 3 M€ : $\\max(1{,}20 ;\\ 0{,}75) = 1{,}20$ M€. Gain de 12 M€ : $\\max(1{,}20 ;\\ 3{,}00) = 3{,}00$ M€."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "calculer-un-rendement-net",
+          "title": "Calculer un rendement net",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Aucune règle ne vaut partout. Avant de calculer, cherche quatre informations dans l'énoncé : l'assiette des frais de gestion (début ou fin d'année), l'ordre (commission avant ou après ces frais), le seuil, le plus haut historique."
+            },
+            {
+              "k": "p",
+              "x": "Deux expressions reviennent dans les énoncés. *Calculated independently* : la commission porte sur le gain brut. *Net of management fees* : on retire d'abord les frais de gestion $M$. Sans seuil ni repère :"
+            },
+            {
+              "k": "p",
+              "x": "$$\\text{Indépendante} = p \\times \\max(0,\\ V_1 - V_0) \\qquad \\text{Nette} = p \\times \\max(0,\\ V_1 - V_0 - M)$$"
+            },
+            {
+              "k": "p",
+              "x": "$$r_{net} = \\frac{V_1 - V_0 - M - \\text{Commission}}{V_0}$$"
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une année, cinq contrats (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds passe de 80 à 92 M€ avant frais. Gestion : 1,5 %. Performance : 20 %."
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Contrat",
+                    "Gestion",
+                    "Performance",
+                    "Rendement net"
+                  ],
+                  "rows": [
+                    [
+                      "Commissions indépendantes, gestion sur la valeur finale",
+                      "1,38",
+                      "$0{,}2 \\times 12 = 2{,}40$",
+                      "10,28 %"
+                    ],
+                    [
+                      "Performance nette de la gestion",
+                      "1,38",
+                      "$0{,}2 \\times 10{,}62 = 2{,}124$",
+                      "10,62 %"
+                    ],
+                    [
+                      "Idem, gestion sur la valeur de départ",
+                      "1,20",
+                      "$0{,}2 \\times 10{,}80 = 2{,}16$",
+                      "10,80 %"
+                    ],
+                    [
+                      "Idem ligne 2, seuil souple de 5 %",
+                      "1,38",
+                      "2,124 : le seuil est dépassé",
+                      "10,62 %"
+                    ],
+                    [
+                      "Idem ligne 2, seuil strict de 5 %",
+                      "1,38",
+                      "$0{,}2 \\times (10{,}62 - 4) = 1{,}324$",
+                      "11,62 %"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Le seuil strict de 5 % se calcule sur les 80 M€ de départ : 4 M€."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Si l'énoncé ne donne que des pourcentages, pose un capital de départ de 100."
+            },
+            {
+              "k": "h",
+              "x": "Plusieurs années avec un plus haut historique"
+            },
+            {
+              "k": "p",
+              "x": "Deux règles : chaque année part de la valeur **nette** de l'année d'avant, et le repère ne redescend jamais."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "La suite du même fonds",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Contrat de la ligne 2, plus un high-water mark. Le repère de départ est la mise de 80 M€."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Année 1** : valeur nette $92 - 1{,}38 - 2{,}124 = 88{,}496$. C'est le nouveau repère. Rendement net : 10,62 %.",
+                    "**Année 2**, 84 M€ avant frais : gestion de 1,26, aucune commission. Valeur nette 82,74. Rendement : $82{,}74/88{,}496 - 1 = -6{,}50\\,\\%$.",
+                    "**Année 3**, 97 M€ avant frais : gestion de 1,455. Commission : $0{,}2 \\times (97 - 1{,}455 - 88{,}496) = 1{,}410$. Valeur nette 94,135. Rendement : $94{,}135/82{,}74 - 1 = 13{,}77\\,\\%$."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Sans repère, la commission de l'année 3 aurait été de $0{,}2 \\times (97 - 1{,}455 - 82{,}74) = 2{,}561$ M€. L'écart vient de la remontée de 82,74 à 88,496, déjà payée une première fois."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Suppose qu'un seuil **strict** de 5 %, calculé sur le repère, s'applique seulement l'année 3 : la commission de l'année 3 tombe à $0{,}2 \\times (7{,}049 - 4{,}425) = 0{,}525$ M€. Un seuil **souple** franchi laisse 1,410 M€. D'autres contrats calculent le seuil sur la valeur de début d'année : lis l'énoncé."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Quatre erreurs qui coûtent des points",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "Repartir de la valeur **brute** de l'année précédente.",
+                    "Prendre comme repère la dernière valeur, alors qu'il faut la plus haute.",
+                    "Oublier les frais de gestion une année de perte.",
+                    "Rapporter le rendement au repère : le dénominateur est la valeur nette de début d'année."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Un **fonds de fonds** ajoute ses propres frais à des résultats déjà nets : exemple en R85."
+            }
+          ]
+        },
+        {
+          "id": "des-indices-a-lire-avec-prudence",
+          "title": "Des indices à lire avec prudence",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un indice de fonds alternatifs mélange des structures différentes, à des stades différents. Comparer des fonds de même *vintage year* corrige une partie du problème. Restent des biais de données. En voici deux ; R85 en ajoute un troisième, la sélection."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Biais de survie** (*survivorship bias*) : les fonds disparus sortent des données. Il ne reste que les survivants, meilleurs en moyenne. Le rendement est surestimé et le risque sous-estimé. L'effet est fort pour les hedge funds, dont beaucoup ferment dans leurs premières années : plus d'un quart en trois ans, selon certaines estimations.",
+                "**Biais d'historique ajouté** (*backfill bias*) : un fonds qui entre dans l'indice y apporte son passé. Or ce sont surtout ceux qui ont réussi qui demandent à entrer. Le rendement monte encore."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r82",
+      "title": "Capital-investissement et dette privée",
+      "titleEn": "Investments in Private Capital: Equity and Debt",
+      "summary": "Financer des entreprises loin de la bourse : à quel stade entrer, sous quelle forme, et comment ressortir.",
+      "minutes": 11,
+      "qcmSub": "82. Investments in Private Capital-Equity and Debt",
+      "key": [
+        "LBO : société établie et beaucoup de dette. Venture capital : société jeune et peu de certitudes.",
+        "Les fonds de capital-risque entrent en général au stade **seed**.",
+        "Vendre à une entreprise : *trade sale*. À un autre fonds : *secondary sale*. Au public : IPO.",
+        "Une recapitalisation rapporte du cash, mais **ce n'est pas une vraie sortie**.",
+        "Dette mezzanine, ou *venture debt* : un prêt souvent assorti d'un droit sur le capital.",
+        "Étale tes engagements sur plusieurs *vintage years*."
+      ],
+      "sections": [
+        {
+          "id": "le-rachat-avec-effet-de-levier",
+          "title": "Le rachat avec effet de levier",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **private capital** réunit le private equity et la private debt : des financements obtenus hors des marchés publics. Les entreprises détenues par un fonds sont ses *portfolio companies*."
+            },
+            {
+              "k": "p",
+              "x": "Dans un **LBO** (*leveraged buyout*), le fonds achète une société en empruntant une grande partie du prix. Si elle était cotée, elle quitte la bourse (*going private*). La dette est en général portée par la société achetée et garantie par ses actifs. C'est donc elle qui rembourse, avec l'argent qu'elle dégage. Le travail du fonds est de la rendre plus rentable : revoir les prix, fermer un site, changer de fournisseurs."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "D'où vient le gain ? (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds achète un fabricant de vélos 200 M€ : 70 M€ de sa poche, 130 M€ de dette. En cinq ans, la trésorerie de la société rembourse 50 M€. Le fonds revend l'entreprise 250 M€."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Reste pour le fonds : $250 - 80 = 170$ M€.",
+                    "Multiple : $170/70 = 2{,}43$. Rendement annuel : $2{,}43^{1/5} - 1 = 19{,}4\\,\\%$.",
+                    "Les 100 M€ de gain viennent pour moitié de la hausse du prix, pour moitié de la dette remboursée."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Deux variantes se distinguent par l'équipe aux commandes :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Management buyout** (MBO) : les dirigeants **actuels** participent à l'achat et restent.",
+                "**Management buy-in** (MBI) : une équipe **extérieure** prend leur place."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-capital-risque-stade-par-stade",
+          "title": "Le capital-risque, stade par stade",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le **venture capital** finance des sociétés jeunes. Beaucoup échouent, quelques-unes rapportent énormément. L'investisseur est actif : siège au conseil, aide au recrutement des dirigeants clés."
+            },
+            {
+              "k": "p",
+              "x": "Il lui arrive même d'occuper un poste de direction. Il achète surtout des actions ordinaires, mais aussi des **actions de préférence convertibles** ou de la dette convertible."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "L'intérêt d'un titre convertible (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds apporte 6 M€ contre des actions de préférence, convertibles en 25 % du capital. En cas de vente, il choisit : récupérer sa mise en premier, ou convertir. Convertir est mieux au-dessus de 24 M€."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Société vendue 60 M€ : il convertit et reçoit 15 M€.",
+                    "Vendue 10 M€ : il ne convertit pas et récupère ses 6 M€ avant les actionnaires ordinaires, au lieu de 2,5 M€.",
+                    "Vendue 4 M€ : il prend les 4 M€."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Comme les fondateurs, il gagne si la société prend de la valeur : leurs intérêts vont dans le même sens. Mais il est remboursé avant eux en cas d'échec."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Suivons une société fictive qui met au point un capteur de fuites d'eau :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Date",
+                "Ce qui se passe",
+                "Stade"
+              ],
+              "rows": [
+                [
+                  "2030",
+                  "Deux ingénieurs ont un croquis et un plan d'affaires. Une ancienne patronne leur confie 150 000 €",
+                  "*Pre-seed* ou *angel*"
+                ],
+                [
+                  "2031",
+                  "Un prototype fonctionne chez dix clients tests. Un fonds de capital-risque apporte 1,5 M€ : c'est en général le premier stade où un tel fonds investit",
+                  "*Seed*"
+                ],
+                [
+                  "2032",
+                  "L'équipe passe à vingt personnes et loue un atelier. Toujours aucune vente",
+                  "*Early stage* ou *start-up*"
+                ],
+                [
+                  "2034",
+                  "Le capteur se vend. Il faut 12 M€ pour une deuxième usine et une version connectée. Après ce tour, le fonds a la majorité des voix : un cas fréquent",
+                  "*Later stage* ou *expansion*"
+                ],
+                [
+                  "2037",
+                  "La cotation est prévue dans un an. Un prêt relais, remboursé par la vente des actions, finance l'attente",
+                  "*Mezzanine stage*"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les trois premières étapes forment le *formative stage*."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Deux sens de mezzanine",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "*Mezzanine stage* désigne un **moment** : juste avant l'introduction en bourse. *Mezzanine debt* désigne un **instrument** : une dette subordonnée."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "une-part-minoritaire-dans-une-societe-cotee",
+          "title": "Une part minoritaire dans une société cotée",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un fonds peut aussi prendre une part minoritaire (*minority equity investing*) dans une société cotée qui cherche de quoi grandir. La forme courante est le **PIPE** (*private investment in public equity*) : la société vend des actions à quelques institutions, sans offre au public. C'est plus rapide, moins cher et cela demande moins de publications."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Public ou privé ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Dans un PIPE, l'**entreprise** est cotée. C'est l'**opération** qui est privée."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sortir-de-l-investissement",
+          "title": "Sortir de l'investissement",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un fonds garde une société environ cinq ans en moyenne. Pour savoir de quelle sortie il s'agit, demande-toi **qui achète**."
+            },
+            {
+              "k": "h",
+              "x": "Une entreprise : trade sale"
+            },
+            {
+              "k": "p",
+              "x": "L'acheteur est dit stratégique : il exerce un métier proche. Un groupe de plomberie qui rachète notre fabricant de capteurs pourra les vendre à ses propres clients. Pour cette synergie, il accepte parfois de payer plus que la valeur de la société seule. La vente, négociée ou aux enchères, va plus vite qu'une cotation et coûte moins cher. Le revers : seuls quelques groupes sont intéressés, et l'annonce d'un rachat par un concurrent inquiète souvent dirigeants et salariés."
+            },
+            {
+              "k": "h",
+              "x": "Le public : trois chemins vers la cotation"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**IPO** (*initial public offering*) : des banques placent les actions. C'est la voie la plus courante vers la bourse. Le prix obtenu est souvent bon, et le fonds peut garder des actions pour profiter de la suite. Mais il faut payer les banques, publier ses comptes et accepter le risque d'un marché peu demandeur. Le marché accueille mieux une société déjà grosse, aux résultats réguliers, dont on comprend le projet de croissance ; une petite société aux ventes irrégulières y est mal reçue.",
+                "**Direct listing** : les actions existantes sont cotées sans banque garante. C'est moins cher, plus rare, et la société ne lève en principe pas d'argent.",
+                "**SPAC** (*special purpose acquisition company*, ou *blank check company*) : une coquille déjà cotée a levé de l'argent pour acheter une société non cotée, inconnue au départ. Si elle ne trouve rien dans le délai prévu, elle rembourse."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le SPAC vu par la société achetée (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un SPAC a levé 200 M€ et propose de fusionner avec notre fabricant."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**Pour la société** : le prix se négocie avec une seule contrepartie, sans attendre l'humeur du marché, et les promoteurs du SPAC apportent leur réseau. Mais la fusion peut échouer, et les autorités demandent de plus en plus d'explications.",
+                    "**Pour les actionnaires du SPAC** : beaucoup d'actions peuvent être revendues juste après l'annonce, et cette offre en attente pèse sur le cours (*overhang*). De plus, les promoteurs ont reçu des actions et des bons presque gratuits. S'ils détiennent 20 % des titres, 200 M€ de cash ne représentent que 80 % de ce que suggère le prix affiché : c'est la **dilution**."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Un autre fonds : secondary sale"
+            },
+            {
+              "k": "p",
+              "x": "La société passe à un autre fonds de private equity ou à un groupe d'investisseurs."
+            },
+            {
+              "k": "h",
+              "x": "Personne : write-off"
+            },
+            {
+              "k": "p",
+              "x": "L'investissement a échoué. Le fonds constate la perte ou liquide."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "La recapitalisation",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "La société emprunte pour verser un gros dividende au fonds. On la cite souvent parmi les sorties, mais le fonds **garde le contrôle** : ce n'en est pas vraiment une. La société, elle, est plus endettée."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "la-dette-privee",
+          "title": "La dette privée",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Des investisseurs prêtent directement à une entreprise, sans passer par le marché obligataire."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Direct lending** : un prêt en général prioritaire, garanti et encadré par des clauses (*covenants*). Si le fonds emprunte lui-même pour prêter davantage, on parle ici de *leveraged loan*.",
+                "**Venture debt** : un prêt à une jeune société pas encore rentable, souvent convertible ou accompagné de bons (*warrants*). Les fondateurs lèvent de l'argent sans trop céder leur part.",
+                "**Mezzanine debt** : une dette remboursée après la dette prioritaire. Le risque est compensé par un taux plus élevé et souvent par un droit de conversion ou des bons.",
+                "**Distressed debt** : la dette d'une société mature en défaut ou presque. Un investisseur passif achète une créance à 40 % de sa valeur parce que l'entreprise lui paraît saine et seulement à court d'argent. Un investisseur actif prend part au plan de redressement, et parfois au capital.",
+                "**Unitranche debt** : un seul prêt qui mélange plusieurs rangs, avec un seul taux. Son rang se situe entre le prioritaire et le subordonné."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le taux d'une unitranche (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une société aurait pu emprunter 60 M€ prioritaires à 7 % et 40 M€ subordonnés à 11 %. Un taux unique équivalent serait de $0{,}6 \\times 7 + 0{,}4 \\times 11 = 8{,}6\\,\\%$ sur 100 M€."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Leveraged loan, deux usages",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Dans ce chapitre, c'est le **prêteur** qui s'endette. Ailleurs, le terme désigne souvent un prêt à une entreprise déjà très endettée."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Pourquoi prêter ainsi ? Le taux est en général plus élevé que celui d'une obligation cotée, car le prêt se revend mal et l'emprunteur est plus fragile. Il est le plus souvent **variable** (SOFR plus une marge, par exemple) : si les taux montent, le revenu suit, mais la charge de l'emprunteur aussi. Prise seule, cette dette est peu corrélée aux placements classiques."
+            },
+            {
+              "k": "p",
+              "x": "Tout se joue dans le contrat. Qui est payé avant toi ? Quels actifs peux-tu saisir ? Peux-tu convertir ? L'entreprise dégage-t-elle assez pour payer ? La réponse sépare un revenu régulier, celui de la dette prioritaire, d'un pari plus rémunérateur, celui de la mezzanine."
+            }
+          ]
+        },
+        {
+          "id": "risque-rendement-et-diversification",
+          "title": "Risque, rendement et diversification",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Dans les statistiques, le private equity a rapporté plus que les actions mondiales, et son rendement a varié davantage. La dette des LBO et l'impossibilité de vendre vite expliquent une partie de ce risque."
+            },
+            {
+              "k": "p",
+              "x": "Les deux chiffres sont à corriger mentalement. Le **rendement** est sans doute surestimé : les fonds déclarent leurs résultats eux-mêmes, et les échecs manquent. Le **risque** est sans doute sous-estimé : on réévalue rarement les sociétés (R81)."
+            },
+            {
+              "k": "p",
+              "x": "Pour classer les formes de capital privé, imagine une entreprise en faillite et demande qui perd en premier."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Placement",
+                "S'il y a un problème",
+                "Risque et rendement attendu"
+              ],
+              "rows": [
+                [
+                  "Private equity",
+                  "Payé en dernier, s'il reste quelque chose",
+                  "Les plus élevés"
+                ],
+                [
+                  "Mezzanine",
+                  "Payée après la dette prioritaire",
+                  "Élevés"
+                ],
+                [
+                  "Unitranche",
+                  "Rang intermédiaire",
+                  "Moyens à élevés"
+                ],
+                [
+                  "Prêt direct prioritaire",
+                  "Payé d'abord, avec des garanties",
+                  "Moyens"
+                ],
+                [
+                  "Dette prioritaire immobilière",
+                  "Garantie par un immeuble loué",
+                  "Faibles"
+                ],
+                [
+                  "Dette d'infrastructure",
+                  "Garantie par un service indispensable",
+                  "Les plus faibles"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Dans l'ensemble, le capital privé suit assez nettement les marchés cotés : sa corrélation est positive, bien plus proche de 1 que de 0. La diversification existe, mais elle est **partielle**, et les valeurs lissées la font paraître meilleure."
+            },
+            {
+              "k": "h",
+              "x": "L'année de départ compte"
+            },
+            {
+              "k": "p",
+              "x": "Le **vintage year** est l'année du premier investissement du fonds. Il fixe les prix d'achat et la conjoncture des premières années. Un départ en **expansion** favorise surtout les fonds qui financent de jeunes sociétés : clients et capitaux sont faciles à trouver. Un départ en **récession** favorise les fonds de *distressed debt* : les entreprises en difficulté sont nombreuses et leurs créances se vendent avec une forte décote."
+            },
+            {
+              "k": "p",
+              "x": "Personne ne sait prédire le cycle. Mieux vaut donc répartir ses engagements entre plusieurs années : 10 M€ par an pendant quatre ans, plutôt que 40 M€ d'un coup."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r83",
+      "title": "Immobilier et infrastructures",
+      "titleEn": "Real Estate and Infrastructure",
+      "summary": "Deux actifs réels qui rapportent des loyers ou des péages, avec un risque qui va presque de l'obligation à l'action.",
+      "minutes": 11,
+      "qcmSub": "83. Real Estate and Infrastructure",
+      "key": [
+        "Immobilier : deux axes, **privé ou public**, **dette ou capital**.",
+        "Détention directe : contrôle. REIT coté : liquidité et diversification.",
+        "Risque croissant : core, core-plus, value-add, opportunistic.",
+        "Infrastructure : à construire (**greenfield**) ou existante (**brownfield**).",
+        "Flux les plus sûrs : **secondary-stage**, déjà en service et sans travaux.",
+        "La dette est moins risquée que le capital, et rapporte donc moins."
+      ],
+      "sections": [
+        {
+          "id": "quatre-facons-d-investir-dans-l-immobilier",
+          "title": "Quatre façons d'investir dans l'immobilier",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un immeuble rapporte un **loyer** et, parfois, une **plus-value**. L'immobilier de rendement comprend surtout les bureaux, les commerces, l'industrie et la logistique, et les logements loués."
+            },
+            {
+              "k": "p",
+              "x": "Deux questions classent chaque placement. Es-tu **propriétaire ou prêteur** ? Passes-tu par un **contrat privé** ou par un **titre négociable** (marché public) ?"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Propriétaire, marché privé** : tu achètes seul, avec un associé (*joint venture*) ou dans une *limited partnership*, où le GP s'occupe des immeubles et les LP apportent l'argent. Tu peux aussi passer, de façon indirecte, par un fonds ou un REIT non coté.",
+                "**Propriétaire, marché public** : tu n'as jamais l'immeuble lui-même, mais une action ou une part de fonds. Le cas type est le REIT coté, une société qui détient des immeubles et reverse les loyers ; l'action d'un promoteur en est un autre.",
+                "**Prêteur, marché privé** : tu finances un achat ou un chantier, avec les murs en garantie, ou plus risqué, en mezzanine.",
+                "**Prêteur, marché public** : tu achètes un titre alimenté par des crédits immobiliers : MBS et CMO sur des logements, CMBS sur des locaux commerciaux, *covered bonds* émis par une banque, *mortgage REIT*."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "En cas de défaut, le prêteur se paie en premier sur le bien. Le propriétaire a les commandes, mais il ne possède que ce qui reste : valeur du bien moins dette."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Le propriétaire encaisse le choc (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un entrepôt vaut 12 M€, financé par 7,2 M€ d'emprunt. *Loan-to-value* : 60 %. Capital : 4,8 M€. La valeur baisse de 15 %, à 10,2 M€. Le capital tombe à 3 M€, soit **−37,5 %**. Le prêteur n'a rien perdu, mais le ratio passe à 70,6 %."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'immobilier privé demande donc un gros chèque et des compétences de gestion. Avec 500 €, tu peux en revanche acheter quelques actions d'un REIT qui possède deux cents entrepôts, et les revendre le jour même."
+            }
+          ]
+        },
+        {
+          "id": "detenir-en-direct-ou-par-un-reit",
+          "title": "Détenir en direct ou par un REIT",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Deux investisseurs fictifs ont chacun 2 M€. Inès achète un local commercial. Paul achète des actions d'un REIT."
+            },
+            {
+              "k": "table",
+              "head": [
+                "Question",
+                "Inès, en direct",
+                "Paul, par un REIT coté"
+              ],
+              "rows": [
+                [
+                  "Qui décide des travaux ou du loyer ?",
+                  "Elle seule : c'est son grand avantage",
+                  "Des gérants spécialisés"
+                ],
+                [
+                  "Que se passe-t-il si un locataire part ?",
+                  "Plus de revenu : tout dépend d'un seul bien",
+                  "Presque rien, sur des centaines de baux"
+                ],
+                [
+                  "Combien ça vaut ce soir ?",
+                  "Elle l'ignore, il faut un expert",
+                  "Le cours de bourse"
+                ],
+                [
+                  "Comment vendre ?",
+                  "Des mois et des frais",
+                  "Un ordre de bourse"
+                ],
+                [
+                  "Quel lien avec la bourse ?",
+                  "Faible",
+                  "Plus fort, surtout en crise"
+                ],
+                [
+                  "Et l'impôt ?",
+                  "Intérêts et amortissement réduisent souvent son revenu imposable",
+                  "Le REIT n'est en général pas taxé sur ce qu'il distribue"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'**amortissement** est une charge comptable, sans sortie d'argent. Inès peut le déduire même une année où son local vaut plus cher. En échange, elle doit gérer le bien et bien connaître son quartier."
+            },
+            {
+              "k": "h",
+              "x": "Les trois sortes de REIT"
+            },
+            {
+              "k": "p",
+              "x": "Un **REIT** (*real estate investment trust*) détient de l'immobilier et redistribue ses revenus. S'il respecte les règles, surtout de distribution, le bénéfice versé n'est imposé qu'une fois, chez l'actionnaire : c'est la fin de la double imposition."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "*Equity REIT* : possède des immeubles.",
+                "*Mortgage REIT* : prête ou achète des créances hypothécaires.",
+                "*Hybrid REIT* : fait les deux."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Quand Paul vend, un autre investisseur prend sa place. Le REIT ne rend pas d'argent et garde ses immeubles. Un fonds ouvert, lui, doit rembourser les sortants, donc parfois vendre un bien dans l'urgence. Pour juger un REIT, on dispose d'un bénéfice par action comptable et, souvent, d'une **valeur d'actif net** (*net asset value*), qui n'est pas une mesure normalisée."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Deux diversifications",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un immeuble détenu en direct diversifie un **portefeuille d'actions**. Mais ta **poche immobilière** reste concentrée sur un seul bien. Précise toujours de quelle diversification tu parles."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Mortgage REIT",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Il s'achète comme une action, mais t'expose à de la **dette** immobilière."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quatre-strategies-immobilieres",
+          "title": "Quatre stratégies immobilières",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Imagine quatre immeubles de bureaux :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Core** : récent, bien situé, plein de locataires solides. On vit du loyer. Le fonds est souvent ouvert (*open-end*) : pas de date de fin, on peut entrer ou sortir au fil du temps.",
+                "**Core-plus** : bon immeuble, avec quelques travaux ou quelques étages à relouer.",
+                "**Value-add** : immeuble vieilli, à rénover sérieusement avant de relouer.",
+                "**Opportunistic** : tour presque vide, achetée à un propriétaire aux abois, à transformer en logements. On compte aussi sur une reprise du marché."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les trois autres passent plutôt par des fonds fermés (*closed-end*), à durée limitée, même si des fonds core-plus ouverts existent."
+            },
+            {
+              "k": "p",
+              "x": "Le risque et le rendement attendu montent dans cet ordre. Avant le core se place la **dette prioritaire** : prêt hypothécaire de premier rang ou CMBS bien noté. Dette prioritaire et core ressemblent à des obligations, car leurs revenus sont réguliers. L'opportunistic ressemble à une action."
+            },
+            {
+              "k": "p",
+              "x": "Dans un portefeuille d'actions et d'obligations, une part d'immobilier a en général amélioré le rendement par unité de risque. L'effet est moins net avec un REIT coté, qui se comporte en partie comme une action. Deux points sont à surveiller : la solidité des locataires et la hausse des taux, qui renchérit la dette et pèse sur la valeur des immeubles."
+            }
+          ]
+        },
+        {
+          "id": "les-infrastructures",
+          "title": "Les infrastructures",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Ce sont des équipements durables et chers, utiles à toute une population. Les trois premiers groupes forment l'infrastructure **économique**, le dernier la **sociale** :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**transport** : métro, pont, aéroport ;",
+                "**réseaux et services** (*utilities*) : eau potable, électricité, chauffage urbain ;",
+                "**télécoms** (*information and communication technology*) : fibre optique, antennes, centres de données ;",
+                "**social** : lycée, hôpital, tribunal."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'investisseur privé n'a pas toujours le même rôle. Parfois, il construit un lycée et l'État lui paie un loyer. Parfois, il achète un aéroport existant et l'exploite. Parfois, il vend l'ouvrage une fois fini. Quand public et privé se partagent le projet, on parle de **partenariat public-privé**."
+            },
+            {
+              "k": "h",
+              "x": "Qui paie, et pour quoi ?"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Contrat",
+                "Le client paie…",
+                "Qui porte le risque de demande ?"
+              ],
+              "rows": [
+                [
+                  "*Availability payment*",
+                  "la mise à disposition, utilisée ou non",
+                  "Celui qui paie, souvent l'État"
+                ],
+                [
+                  "*Usage-based payment*",
+                  "chaque utilisation",
+                  "L'investisseur"
+                ],
+                [
+                  "*Take-or-pay*",
+                  "un volume minimal, même s'il en prend moins",
+                  "Le client, jusqu'à ce minimum"
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Take-or-pay (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un industriel réserve 500 unités par mois dans un terminal, à 12 € l'unité. Il n'en utilise que 380. Il paie quand même $500 \\times 12 = 6\\,000$ €, contre 4 560 € à l'usage."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "À quel stade entrer ?"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Greenfield** : tout est à construire. Le montage courant est *build-operate-transfer* : bâtir, exploiter, puis remettre l'actif à l'État ou à un tiers.",
+                "**Brownfield** : l'actif existe. On l'agrandit, on le privatise, ou l'État le vend et le reloue (*sale-leaseback*).",
+                "**Secondary-stage** : un cas particulier de brownfield. L'actif tourne déjà et ne demande aucun investissement de plus."
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "greenfield-secondary",
+              "title": "Construire ou acheter un actif en service",
+              "caption": "Données fictives, à partir des flux annuels de deux projets. Le projet à construire descend plus bas et récupère sa mise en année 10. L'actif en service rapporte dès la première année, mais finit avec un gain plus faible.",
+              "x": {
+                "label": "Année",
+                "min": 0,
+                "max": 11,
+                "ticks": [
+                  0,
+                  2,
+                  4,
+                  6,
+                  8,
+                  10
+                ]
+              },
+              "y": {
+                "label": "Flux cumulés (M€)",
+                "min": -120,
+                "max": 40,
+                "ticks": [
+                  -120,
+                  -80,
+                  -40,
+                  0,
+                  40
+                ]
+              },
+              "series": [
+                {
+                  "name": "Greenfield",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      -40.0
+                    ],
+                    [
+                      1.0,
+                      -90.0
+                    ],
+                    [
+                      2.0,
+                      -110.0
+                    ],
+                    [
+                      3.0,
+                      -104.0
+                    ],
+                    [
+                      4.0,
+                      -93.0
+                    ],
+                    [
+                      5.0,
+                      -78.0
+                    ],
+                    [
+                      6.0,
+                      -61.0
+                    ],
+                    [
+                      7.0,
+                      -43.0
+                    ],
+                    [
+                      8.0,
+                      -24.0
+                    ],
+                    [
+                      9.0,
+                      -4.0
+                    ],
+                    [
+                      10.0,
+                      16.0
+                    ],
+                    [
+                      11.0,
+                      37.0
+                    ]
+                  ]
+                },
+                {
+                  "name": "Secondary-stage",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      -95.0
+                    ],
+                    [
+                      1.0,
+                      -87.0
+                    ],
+                    [
+                      2.0,
+                      -78.8
+                    ],
+                    [
+                      3.0,
+                      -70.4
+                    ],
+                    [
+                      4.0,
+                      -61.8
+                    ],
+                    [
+                      5.0,
+                      -53.0
+                    ],
+                    [
+                      6.0,
+                      -44.0
+                    ],
+                    [
+                      7.0,
+                      -34.8
+                    ],
+                    [
+                      8.0,
+                      -25.4
+                    ],
+                    [
+                      9.0,
+                      -15.8
+                    ],
+                    [
+                      10.0,
+                      -6.0
+                    ],
+                    [
+                      11.0,
+                      4.0
+                    ]
+                  ],
+                  "dash": true
+                }
+              ],
+              "ghosts": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    11,
+                    0
+                  ]
+                ]
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Par quel véhicule ?"
+            },
+            {
+              "k": "p",
+              "x": "Un aéroport ne tient pas dans un portefeuille ordinaire. En direct, on immobilise des centaines de millions pour des décennies. Un fonds de private equity réunit plusieurs investisseurs, mais reste peu liquide. Un ETF, un fonds commun ou un MLP coté se revend vite, avec une limite : peu d'actifs d'infrastructure sont cotés, et l'on retrouve surtout les mêmes secteurs. Pour la dette aussi, tu as le choix entre un placement privé et des obligations négociables."
+            }
+          ]
+        },
+        {
+          "id": "risque-et-rendement-des-infrastructures",
+          "title": "Risque et rendement des infrastructures",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Du flux le plus sûr au moins sûr : **secondary-stage**, autres **brownfield**, **greenfield**, surtout quand la demande est inconnue et que personne ne la garantit. Le rendement attendu monte dans le même ordre."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Un **secondary-stage** donne un revenu prévisible et peu de surprises.",
+                "Un **brownfield** verse un revenu courant assez élevé, avec peu de croissance. Attention à un service que l'État vient de céder : personne ne sait encore ce qu'il rapporte sous gestion privée.",
+                "Un **greenfield**, comme un parc éolien en mer, rapporte peu au début, mais peut croître davantage."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Deux autres critères comptent : es-tu prêteur ou propriétaire, et dans quel pays ? Combine-les."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Quand les critères se contredisent",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Projet A : prêter pour construire un barrage dans un pays émergent. Projet B : acheter des actions d'une autoroute européenne ouverte depuis vingt ans. Dans A, la **dette** rassure, mais le chantier et le pays inquiètent. Dans B, le pays et le stade rassurent, mais tu es **actionnaire**. Impossible de trancher sans les contrats."
+                },
+                {
+                  "k": "p",
+                  "x": "Les cas extrêmes sont plus simples : le moins risqué cumule dette, actif en service et pays développé ; le plus risqué, capital, chantier et pays en développement."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Un projet risqué dans un pays en développement n'est pas forcément mauvais. Si les habitants s'enrichissent, le trafic peut croître longtemps ; de tels placements ont parfois bien rémunéré la patience."
+            },
+            {
+              "k": "p",
+              "x": "Une fois l'ouvrage en service, il a peu de concurrents : on ne construit pas un second pont à côté du premier. Les contrats durent des décennies. Les flux sont donc stables et peu liés à la bourse. Ceux de la dette d'infrastructure le sont encore plus : ils dépendent peu du cycle économique. C'est utile à une assurance ou à une caisse de retraite qui doit verser des rentes dans trente ans, comme à un fonds souverain."
+            },
+            {
+              "k": "h",
+              "x": "Les risques à passer en revue"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Moment",
+                "Ce qui peut arriver"
+              ],
+              "rows": [
+                [
+                  "Pendant les travaux",
+                  "Retard, surcoût : risque de **construction**, absent si l'actif existe déjà"
+                ],
+                [
+                  "En service",
+                  "Panne, mauvaise gestion : risque d'**exploitation**, si un opérateur privé en a la charge"
+                ],
+                [
+                  "À tout moment",
+                  "Moins d'usagers que prévu, tarif modifié par le régulateur, dette trop lourde"
+                ]
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Le stade ne dit pas tout",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un greenfield payé à la disponibilité peut être plus sûr qu'une route ancienne payée au passage. Pour l'examen, garde l'ordre par stade, sauf si l'énoncé précise le contrat."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Direct ne veut pas dire propriétaire",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un prêt que tu accordes toi-même est aussi un placement direct. Il devient indirect dès qu'un véhicule, coté ou non, se place entre toi et l'actif."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r84",
+      "title": "Ressources naturelles",
+      "titleEn": "Natural Resources",
+      "summary": "Terres, forêts et matières premières : ce qui fait leur prix, et pourquoi un contrat à terme ne rapporte pas la même chose que le produit.",
+      "minutes": 10,
+      "qcmSub": "84. Natural Resources",
+      "key": [
+        "La forêt offre une **option** : attendre un meilleur prix du bois.",
+        "L'exposition aux matières premières passe surtout par des **dérivés**.",
+        "Contango : terme au-dessus du comptant, mauvais pour l'acheteur de futures. Backwardation : l'inverse.",
+        "Backwardation : le *convenience yield* dépasse **financement et stockage**.",
+        "À court terme, l'offre réagit peu : les chocs vont dans les **prix**.",
+        "Corrélation **positive** avec l'inflation, faible avec actions et obligations."
+      ],
+      "sections": [
+        {
+          "id": "terres-et-forets",
+          "title": "Terres et forêts",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Trois biens se partagent la surface : le terrain nu (*raw land*), la terre agricole (*farmland*) et la forêt (*timberland*). On les achète en direct ou par un ETF, un REIT, une *limited partnership* ou une LLC. Tous se revendent lentement, peuvent être loués et gagner de la valeur. La différence : ce que le sol **produit**."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "Le **terrain nu** ne produit rien. Son prix dépend presque seulement de l'endroit : bord de ville ou milieu de nulle part.",
+                "La **terre agricole** ajoute une récolte. L'eau, la qualité du sol et la distance jusqu'au silo ou au port pèsent donc dans son prix. Elle appartient surtout à des familles.",
+                "La **forêt** ajoute du bois, sur des surfaces immenses. Il faut des moyens et un métier : elle appartient surtout à des institutions, qui la confient souvent à une TIMO (*timberland investment management organization*). Le terrain nu est lui aussi surtout détenu par des institutions, selon le programme."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "L'option de la forêt"
+            },
+            {
+              "k": "p",
+              "x": "Un arbre non coupé continue de pousser. Le propriétaire peut donc attendre si le prix est bas. La plupart des cultures n'ont pas cette souplesse : une fois mûres, il faut récolter."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Couper ou attendre ? (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une parcelle porte 10 000 m³ de bois, à 50 € le m³ : 500 000 € aujourd'hui. Le volume croît de 4 % par an, et le prix prévu dans deux ans est de 60 €."
+                },
+                {
+                  "k": "p",
+                  "x": "Dans deux ans : $10\\,816 \\times 60 = 648\\,960$ €. Actualisé à 6 %, cela vaut 577 572 €. Si la prévision est bonne, attendre est préférable."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "L'agriculteur gère le risque autrement : il **vend** des futures avant la récolte."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Fixer le prix d'une récolte (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une exploitante vend des futures sur le colza à 460 € la tonne. À la récolte, le cours est de 415 €. Elle vend son colza 415 € et gagne 45 € sur les futures : elle a bien obtenu 460 €, si le futures a convergé vers le prix local."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Terres et forêts intéressent aussi les investisseurs attentifs au climat, car les plantes captent du carbone. L'effet est surtout net pour les forêts."
+            },
+            {
+              "k": "p",
+              "x": "Pour emprunter, on s'adresse surtout à une banque ou à un prêteur privé : il n'y a pas de marché de titres aussi développé que pour les immeubles. Un particulier peut contourner la question avec les actions d'un REIT agricole."
+            }
+          ]
+        },
+        {
+          "id": "s-exposer-aux-matieres-premieres",
+          "title": "S'exposer aux matières premières",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Les matières premières (*commodities*) forment trois secteurs : **énergie**, **agriculture** et **métaux**, industriels ou précieux. Un contrat précise aussi la **qualité** du produit et le **lieu** de livraison : deux lots ne valent pas forcément la même chose."
+            },
+            {
+              "k": "p",
+              "x": "Aucun véhicule ne donne le prix du produit sans rien ajouter. Pour choisir, demande-toi quel **problème** tu acceptes en plus :"
+            },
+            {
+              "k": "table",
+              "head": [
+                "Problème accepté",
+                "Véhicules concernés"
+              ],
+              "rows": [
+                [
+                  "Stocker, assurer, livrer",
+                  "Le produit physique. Utile surtout à qui s'en sert, comme un torréfacteur"
+                ],
+                [
+                  "Renouveler des contrats et suivre les marges",
+                  "Futures, options sur futures, forwards et swaps : la voie la plus courante. Pour les futures, une chambre de compensation réduit fortement le risque de contrepartie"
+                ],
+                [
+                  "Dépendre d'un émetteur",
+                  "L'ETN, qui est une dette de banque. L'ETF évite ce risque, mais détient souvent des futures. Les deux conviennent à qui ne peut acheter que des titres cotés"
+                ],
+                [
+                  "Dépendre d'un gérant et payer ses frais",
+                  "*Managed futures*, souvent confiés à un *commodity trading advisor* (CTA), en partenariat privé ou en fonds ouvert à tous ; fonds limité à un secteur ; compte géré séparé (*separately managed account*) pour un très gros client"
+                ]
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Une matière première ne verse ni intérêt ni dividende : tout le gain vient de son prix et, avec des futures, du renouvellement et du cash déposé."
+            },
+            {
+              "k": "h",
+              "x": "Le rôle des États"
+            },
+            {
+              "k": "p",
+              "x": "Un prix de matière première est aussi une décision politique. Un État peut garantir un prix à ses agriculteurs, subventionner le pain, refuser un permis de forage ou posséder la compagnie minière. La transition énergétique ajoute un mouvement de fond : le charbon et le pétrole perdent des débouchés, les métaux des batteries, comme le lithium, en gagnent."
+            }
+          ]
+        },
+        {
+          "id": "le-prix-a-terme",
+          "title": "Le prix à terme",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un torréfacteur a besoin de café dans un an. S'il l'achète maintenant, il emprunte et loue un entrepôt. Mais ses machines ne s'arrêteront pas si un cargo a du retard. Cette tranquillité ne rapporte pas d'argent, mais elle a une valeur : le **convenience yield**. L'acheteur à terme n'a ni ces coûts, ni cette tranquillité."
+            },
+            {
+              "k": "p",
+              "x": "$$F_0 \\approx S_0(1 + r) + C - Y$$"
+            },
+            {
+              "k": "p",
+              "x": "$C$ est le coût de stockage et $Y$ le convenience yield, tous deux en valeur à l'échéance. L'échéance est ici d'un an."
+            },
+            {
+              "k": "p",
+              "x": "Autre écriture : $F_0 = S_0 + \\text{coût de portage net}$, où le **coût de portage net** (*net cost of carry*) réunit financement et stockage, moins le convenience yield. Son signe donne la réponse : **positif**, contango ; **négatif**, backwardation."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un an de café (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Comptant : 4 000 € la tonne. Taux : 3 %. Stockage : 100 €."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Stocks abondants, avantage de 60 € : $4\\,120 + 100 - 60 = 4\\,160$ €, soit un portage net de +160 €. Le terme est **au-dessus** : *contango*.",
+                    "Pénurie, avantage de 400 € : $4\\,120 + 100 - 400 = 3\\,820$ €, soit un portage net de −180 €. Le terme est **en dessous** : *backwardation*."
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Le point de bascule est $120 + 100 = 220$ € : financement **plus** stockage."
+                }
+              ]
+            },
+            {
+              "k": "fig",
+              "id": "courbes-terme",
+              "title": "Deux courbes de prix à terme",
+              "caption": "Même café, mêmes coûts, étalés régulièrement sur l'année. Seul l'avantage de détenir le stock change : 60 € ou 400 € par an.",
+              "x": {
+                "label": "Échéance (mois)",
+                "min": 0,
+                "max": 12,
+                "ticks": [
+                  0,
+                  3,
+                  6,
+                  9,
+                  12
+                ]
+              },
+              "y": {
+                "label": "Prix à terme (€/tonne)",
+                "min": 3800,
+                "max": 4200,
+                "ticks": [
+                  3800,
+                  3900,
+                  4000,
+                  4100,
+                  4200
+                ]
+              },
+              "series": [
+                {
+                  "name": "Contango",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      4000.0
+                    ],
+                    [
+                      3.0,
+                      4040.0
+                    ],
+                    [
+                      6.0,
+                      4080.0
+                    ],
+                    [
+                      9.0,
+                      4120.0
+                    ],
+                    [
+                      12.0,
+                      4160.0
+                    ]
+                  ]
+                },
+                {
+                  "name": "Backwardation",
+                  "kind": "line",
+                  "points": [
+                    [
+                      0.0,
+                      4000.0
+                    ],
+                    [
+                      3.0,
+                      3955.0
+                    ],
+                    [
+                      6.0,
+                      3910.0
+                    ],
+                    [
+                      9.0,
+                      3865.0
+                    ],
+                    [
+                      12.0,
+                      3820.0
+                    ]
+                  ],
+                  "dash": true
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Une condition incomplète",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "On lit parfois que la backwardation apparaît dès que le *convenience yield* dépasse le stockage. Il doit aussi couvrir le coût de l'argent. Avec 150 € dans l'exemple, le terme vaut 4 070 € : c'est encore un contango."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pourquoi-la-courbe-change-ton-rendement",
+          "title": "Pourquoi la courbe change ton rendement",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un acheteur de futures doit remplacer son contrat avant l'échéance. En **contango**, le contrat suivant coûte plus cher. Si le comptant ne bouge pas, ce contrat perd ensuite de la valeur en convergeant vers lui. En **backwardation**, c'est l'inverse."
+            },
+            {
+              "k": "p",
+              "x": "Le rendement d'une position garantie par du cash a trois sources :"
+            },
+            {
+              "k": "p",
+              "x": "$$R \\approx R_{\\text{comptant}} + R_{\\text{renouvellement}} + R_{\\text{garantie}}$$"
+            },
+            {
+              "k": "p",
+              "x": "Le **roll yield** (renouvellement) dépend de la courbe ; le **collateral yield** (garantie) est l'intérêt du cash déposé."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un renouvellement en contango (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le contrat proche vaut 4 000 €, le suivant 4 080 €. Roll yield : $(4\\,000 - 4\\,080)/4\\,000 = -2\\,\\%$. Si le comptant gagne 1 % et que le cash rapporte 0,7 % sur la période, le total est d'environ $1 - 2 + 0{,}7 = -0{,}3\\,\\%$. Le produit a monté, l'investisseur a perdu."
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Pour qui est-ce mauvais ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le contango pénalise l'**acheteur** de futures. Pour le vendeur, le même écart est favorable."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ce-qui-fait-bouger-les-prix",
+          "title": "Ce qui fait bouger les prix",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Suis le cuivre. Un grand pays lance un plan d'électrification : les fabricants de câbles commandent tous en même temps. Les mines tournent déjà à plein régime, et en ouvrir une prend dix ans ou plus. On vide d'abord les **stocks**. Quand ils sont bas, seul le **prix** peut encore bouger."
+            },
+            {
+              "k": "p",
+              "x": "C'est la règle générale : la **demande** suit la croissance mondiale, l'**offre** réagit peu à court terme (*inelastic*), et le prix absorbe le choc. D'où une forte volatilité."
+            },
+            {
+              "k": "p",
+              "x": "Le climat agit dans les deux sens. Une gelée au Brésil fait bondir le café ; une récolte record le fait baisser. Pour les mines et le pétrole, la contrainte est géologique : on a commencé par les gisements faciles, et chaque nouveau coûte plus cher à exploiter."
+            },
+            {
+              "k": "p",
+              "x": "Le **producteur** décide des années à l'avance : il se demande si la demande et les règles justifieront une nouvelle mine. L'**investisseur** regarde plus près : les stocks baissent-ils plus vite que prévu ?"
+            },
+            {
+              "k": "h",
+              "x": "D'où vient le rendement d'une terre ?"
+            },
+            {
+              "k": "p",
+              "x": "De ce qu'elle produit, et de son prix de revente. Les deux sont liés : une forêt que l'on vient de couper se revend moins cher, car l'acheteur attendra des décennies. Pour une ferme, une mauvaise récolte pèse sur le revenu de l'année ; une baisse durable du blé pèse aussi sur le prix de l'hectare."
+            }
+          ]
+        },
+        {
+          "id": "leur-place-dans-un-portefeuille",
+          "title": "Leur place dans un portefeuille",
+          "blocks": [
+            {
+              "k": "ul",
+              "x": [
+                "**Matières premières** : volatilité supérieure à celle des actions et des obligations mondiales. Le programme leur attribue aussi un rendement passé supérieur, mais ce résultat dépend beaucoup des dates et de l'indice.",
+                "**Terres et forêts** : rendement moyen également élevé, avec une volatilité inférieure à celle des actions et proche de celle des obligations. Une partie de ce calme vient sans doute de valeurs **estimées**, donc lissées (R81)."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Leur corrélation avec les actions et les obligations a été faible : elles diversifient. Celle des matières premières avec l'**inflation** est positive, car leurs prix en font partie. Elles tendent donc à faire mieux que les titres financiers quand l'inflation est forte, et moins bien quand elle est basse."
+            },
+            {
+              "k": "p",
+              "x": "En contrepartie, tu t'exposes à la météo et à la géopolitique."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Lire le signe (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Une année, l'inflation passe de 2 à 6 %. Un indice de matières premières gagne 18 %, un portefeuille d'actions et d'obligations perd 9 %. L'indice compense une partie de la perte **parce qu'il** monte avec l'inflation : c'est cette corrélation positive qui en fait une couverture."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r85",
+      "title": "Hedge funds",
+      "titleEn": "Hedge Funds",
+      "summary": "Des fonds très libres dans leurs choix, classés en quatre familles, dont il faut séparer le talent, le marché et les frais.",
+      "minutes": 12,
+      "qcmSub": "85. Hedge Funds",
+      "key": [
+        "Quatre familles : **equity hedge**, **event-driven**, **relative value**, **opportunistic**.",
+        "Market neutral : exposition au marché proche de zéro. Short bias : exposition nette négative.",
+        "Convertible arbitrage : *relative value*. Merger arbitrage : *event-driven*.",
+        "Fonds de fonds : accès et diversification, contre une **seconde couche de frais**.",
+        "Rendement = bêta de marché + bêta de stratégie + alpha. Le levier vise surtout les deux derniers.",
+        "Les indices surestiment le rendement : survie, sélection, historique ajouté."
+      ],
+      "sections": [
+        {
+          "id": "un-fonds-peu-contraint",
+          "title": "Un fonds peu contraint",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le premier hedge fund, dans les années 1940, achetait des actions et en vendait d'autres à découvert pour dépendre moins du marché. Le nom est resté, pas la recette : certains fonds actuels parient sur le yen, d'autres sur une fusion."
+            },
+            {
+              "k": "p",
+              "x": "Ce qui les réunit est ce que leur contrat **autorise** : s'endetter, vendre à découvert, utiliser des dérivés, concentrer les positions. Les titres achetés sont le plus souvent ordinaires, des actions et des dettes. Le but est de gagner de l'argent quand un prix paraît faux ou bouge beaucoup, pas de battre un indice de quelques dixièmes. On regarde donc surtout le rendement obtenu et le risque pris pour l'obtenir."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Je veux récupérer 1 M€ dans trois mois",
+              "blocks": [
+                {
+                  "k": "ul",
+                  "x": [
+                    "D'un **ETF** : facile, demain si tu veux. Le prix et les positions sont publiés, les frais sont faibles, et la loi encadre ce que le gérant peut faire.",
+                    "D'un **hedge fund** : peut-être, si le blocage initial est passé et si tu préviens à temps. Tu ne sauras pas exactement ce qu'il détient : il ne dévoile pas ses idées, et la valeur affichée vient de lui.",
+                    "D'un fonds de **private equity** : non, sauf à revendre ta part avec une décote. Les sociétés détenues se vendront dans plusieurs années."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le hedge fund se place donc entre les deux par sa liquidité. Il est aussi bien plus libre qu'un fonds public, et plus cher."
+            },
+            {
+              "k": "p",
+              "x": "Deux éléments rapprochent les intérêts : le gérant place souvent son propre argent dans le fonds, et le *high-water mark* évite de le payer pour une simple remontée après une perte (R80)."
+            }
+          ]
+        },
+        {
+          "id": "brute-nette-lire-une-exposition",
+          "title": "Brute, nette : lire une exposition",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Avant les stratégies, retiens deux mesures, rapportées au capital du fonds :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "exposition **brute** (*gross*) : achats **plus** ventes à découvert ;",
+                "exposition **nette** (*net*) : achats **moins** ventes à découvert."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un fonds de 50 M€ (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Il achète pour 65 M€ d'actions et en vend pour 40 M€ à découvert. Brute : $105/50 = 210\\,\\%$. Nette : $25/50 = 50\\,\\%$. Le fonds est **net acheteur** (*net long*). Il travaille sur 105 M€ de positions, mais seuls 25 M€ suivent le marché, si les deux côtés ont le même bêta."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "equity-hedge-choisir-des-actions",
+          "title": "Equity hedge : choisir des actions",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le gérant part de chaque société, à l'achat comme à la vente. Il utilise aussi des dérivés sur actions. La vente à découvert peut viser un titre jugé trop cher, ou un indice si le but est seulement de réduire le risque de marché."
+            },
+            {
+              "k": "h",
+              "x": "Les trois styles acheteurs"
+            },
+            {
+              "k": "p",
+              "x": "Ils gardent en général une exposition nette positive. Leur différence tient au critère de choix :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Fundamental long/short** : l'écart entre le prix et la valeur estimée.",
+                "**Fundamental growth** : la croissance future des ventes. On achète celles qui accélèrent, on vend celles qui calent.",
+                "**Fundamental value** : le prix bas par rapport aux bénéfices ou aux actifs. Quand le marché préfère la croissance, ce style souffre, même avec de bons choix."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Les deux styles sans pari haussier"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Market neutral** : le gérant équilibre achats et ventes pour que le bêta net soit proche de zéro. À bêtas égaux, il faut des montants égaux. Il reste l'écart entre bons et mauvais titres, souvent petit, donc amplifié par la dette. Le choix peut reposer sur les comptes ou sur les graphiques.",
+                "**Short bias** : le fonds est vendeur net. Il enquête sur des sociétés que le marché admire à tort : profits gonflés, dette cachée, stratégie sans issue. Il perd en général quand le marché monte."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "event-driven-parier-sur-une-operation",
+          "title": "Event-driven : parier sur une opération",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Ici, le gain dépend d'un événement propre à une société. Les fonds utilisent actions, actions de préférence et dette, et restent plutôt net long."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Merger arbitrage** : acheter la cible d'une acquisition et, si le paiement se fait en actions, vendre l'acquéreur à découvert.",
+                "**Distressed/restructuring** : acheter les titres d'une société en difficulté et miser sur son redressement. Le fonds vend parfois un autre titre de la même société à découvert, pour limiter la perte.",
+                "**Activist** : acheter 5 ou 10 % d'une société, puis faire campagne : remplacer le directeur général, céder une filiale, rendre du cash aux actionnaires.",
+                "**Special situations** : les autres opérations qui changent la valeur d'un titre, par exemple une filiale mise en bourse séparément ou un gros rachat d'actions."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une fusion payée en actions (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'acquéreur, coté 50 €, offre 0,6 action pour chaque titre de la cible, cotée 28 €. Le fonds achète une cible et vend 0,6 acquéreur : 30 € encaissés contre 28 € payés."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "**La fusion se fait** : il échange sa cible contre 0,6 action et solde sa vente. Gain : **2 €**, quel que soit le cours de l'acquéreur.",
+                    "**Elle échoue** : la cible retombe à 22 €, l'acquéreur monte à 52 €. Perte : $6 + 0{,}6 \\times 2 = 7{,}20$ €.",
+                    "**Les conditions changent** : avec une parité abaissée à 0,55, il doit racheter 0,05 action au marché. À 50 €, cela coûte 2,50 € : le gain de 2 € devient une perte de 0,50 €."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Un arbitrage risqué",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le mot « arbitrage » suggère un gain certain. Ce n'est pas le cas : on touche un petit gain fréquent contre une grosse perte rare."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "relative-value-jouer-un-ecart",
+          "title": "Relative value : jouer un écart",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Deux titres proches s'éloignent l'un de l'autre. Le fonds achète le moins cher, vend l'autre, et attend que l'écart se referme."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Convertible arbitrage** : typiquement, acheter une obligation convertible jugée bon marché et vendre l'action du même émetteur à découvert, avec parfois des options.",
+                "**Fixed income, spécialisé** : écarts de prix ou de qualité entre titres adossés à des actifs (ABS, MBS) ou obligations à haut rendement.",
+                "**Fixed income, général** : même idée, entre des émetteurs et des obligations variés.",
+                "**Multistrategy** : tout écart utile, dans une classe d'actifs ou entre plusieurs."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Comment choisir la famille ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Demande-toi ce qui doit arriver pour gagner. Une **annonce** ou une opération : *event-driven*. Le **rapprochement de deux prix** : *relative value*. L'arbitrage de convertibles est dans le second cas."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "opportunistic-partir-du-monde",
+          "title": "Opportunistic : partir du monde",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Le gérant raisonne sur l'économie ou les matières premières, souvent avec des ETF et des dérivés."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Macro** : achats et ventes sur actions, taux, devises et matières premières, selon une vision mondiale. Exemple : vendre une devise dont le pays manque de réserves. Il lui faut des mouvements amples ; dans un marché que les banques centrales maintiennent calme, il a peu à gagner.",
+                "**Managed futures** : contrats à terme sur matières premières, souvent gérés par des CTA, parfois aussi sur actifs financiers. Ces prix finissent souvent par se corriger d'eux-mêmes : si le cuivre double, des mines rouvrent et des usines passent à l'aluminium."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Certains supports appellent toute cette famille « macro »."
+            }
+          ]
+        },
+        {
+          "id": "entrer-sortir-payer",
+          "title": "Entrer, sortir, payer",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Fonds commun ou compte séparé"
+            },
+            {
+              "k": "p",
+              "x": "Un **fonds collectif** (*commingled fund*) réunit plusieurs investisseurs, souvent en structure **master-feeder** : un fonds national et un fonds *offshore* collectent l'argent, puis alimentent un même fonds maître, qui investit. On adapte ainsi la fiscalité et les règles à chaque public, tout en partageant les coûts."
+            },
+            {
+              "k": "p",
+              "x": "Un **compte géré séparé** (*separately managed account*) sert un seul gros client. Deux comptes de ce type peuvent suivre des stratégies opposées. Le client dicte ses règles et négocie les frais. Mais le gérant n'a pas d'argent à lui dans ce compte, et y place surtout les positions faciles à vendre. Et c'est au client de contrôler les opérations."
+            },
+            {
+              "k": "p",
+              "x": "Juridiquement, le fonds est une *limited partnership* ou une LLC, où le GP gère et touche la commission. Lis surtout le *private placement memorandum* : il décrit la stratégie, les risques et les frais. Les statuts (*articles of incorporation*) et le *partnership agreement* fixent le reste. Aucune date de fin n'est prévue, ce qui ne protège pas d'une fermeture anticipée."
+            },
+            {
+              "k": "h",
+              "x": "Les conditions de sortie"
+            },
+            {
+              "k": "p",
+              "x": "Après un *lockup*, tu déposes une demande avec un préavis (*notice period*). Un *soft lockup* permet de partir plus tôt contre une pénalité. En période tendue, un **gate** plafonne les retraits, sans les supprimer : l'exemple de R81 suit une demande du début à la fin. Un frais de rachat (*redemption fee*) peut couvrir les coûts causés à ceux qui restent."
+            },
+            {
+              "k": "h",
+              "x": "Les frais"
+            },
+            {
+              "k": "p",
+              "x": "L'ancien modèle « 2 % et 20 % » recule. Une formule plus récente associe 1 % de gestion et 30 % de la performance obtenue **au-dessus d'un indice de référence**. Beaucoup de contrats (*1 or 30*) ne retiennent que le plus élevé des deux : c'est l'*either/or fee* de R81."
+            },
+            {
+              "k": "h",
+              "x": "Le fonds de fonds"
+            },
+            {
+              "k": "p",
+              "x": "Un **fund of funds** répartit l'argent entre plusieurs hedge funds. Il choisit les gérants, ouvre la porte à des montants plus petits et propose souvent de meilleures conditions de sortie. Le prix à payer est un second étage de frais, à l'origine 1 % et 10 %."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Deux étages (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds de fonds de 30 M€ place 18 M€ et 12 M€ dans deux fonds. Un an après, ils valent 20,7 et 12,6 M€, nets de leurs propres frais : 33,3 M€ en tout, soit +11 %. Il prélève 0,8 % de la valeur finale, puis 8 % du gain net de ces frais."
+                },
+                {
+                  "k": "ul",
+                  "x": [
+                    "Gestion : $0{,}8\\,\\% \\times 33{,}3 = 0{,}266$ M€.",
+                    "Performance : $8\\,\\% \\times (3{,}3 - 0{,}266) = 0{,}243$ M€.",
+                    "Rendement net : $(3{,}3 - 0{,}266 - 0{,}243)/30 = 9{,}30\\,\\%$, contre 11 % en direct."
+                  ]
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Autre inconvénient : tu paies la commission de chaque fonds gagnant, même si un autre a perdu autant."
+            }
+          ]
+        },
+        {
+          "id": "d-ou-vient-la-performance",
+          "title": "D'où vient la performance ?",
+          "blocks": [
+            {
+              "k": "ul",
+              "x": [
+                "**Bêta de marché** : ce que le marché entier apporte. Un fonds indiciel le donne presque gratuitement.",
+                "**Bêta de stratégie** : l'effet des secteurs ou styles choisis.",
+                "**Alpha** : l'effet du choix des titres par le gérant."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Décomposer 9 % (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un fonds gagne 9 %. Son exposition au marché vaut 0,5 et le marché a gagné 8 % : le bêta de marché explique 4 points. Les secteurs choisis en expliquent 2. Restent **3 points** d'alpha. (On ignore ici le taux sans risque.) Payer 20 % sur les 9 points, c'est donc aussi payer le marché."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Regarde ce qu'il reste à payer cher. Un fonds qui vend à découvert enlève une partie du bêta de marché, que tu peux obtenir ailleurs à bas prix. Il s'endette ensuite, surtout pour grossir le bêta de stratégie et l'alpha. Mais la dette grossit aussi tout bêta de marché conservé, et les frais sont dus même sans alpha."
+            }
+          ]
+        },
+        {
+          "id": "des-moyennes-trop-belles",
+          "title": "Des moyennes trop belles",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Déclarer ses résultats à un indice est volontaire. Trois biais s'ajoutent :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Survie** (*survivorship*) : les fonds fermés n'apparaissent pas, y compris ceux qui ont disparu trop tôt pour entrer dans l'indice.",
+                "**Sélection** (*selection*) : chaque fournisseur fixe ses critères de taille ou d'ancienneté et classe les stratégies à sa façon ; de plus, les fonds décevants se déclarent moins. Deux indices ne se comparent donc pas directement.",
+                "**Historique ajouté** (*backfill*) : le passé flatteur d'un nouvel entrant est intégré après coup."
+              ]
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Ce que cachent trois fermetures (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Sur dix fonds, sept ont gagné 9 % et trois ont fermé après −15 %. L'indice affiche 9 %. La vraie moyenne est $(7 \\times 9 - 3 \\times 15)/10 = 1{,}8\\,\\%$."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Les corrélations publiées sont faussées elles aussi, et les résultats changent beaucoup selon la période."
+            },
+            {
+              "k": "p",
+              "x": "Malgré son nom, un hedge fund moyen ressemble plus à une action qu'à une obligation. Il peut diversifier un portefeuille, à condition de savoir quelle stratégie on ajoute : un fonds long/short net acheteur apporte peu à qui détient déjà beaucoup d'actions. Tout dépend aussi d'une équipe : si le gérant part, la stratégie part avec lui. D'où l'importance de la *due diligence*."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r86",
+      "title": "Actifs numériques",
+      "titleEn": "Introduction to Digital Assets",
+      "summary": "Comprendre ce qu'est une blockchain, ce que l'on achète vraiment, et ce que cela change dans un portefeuille.",
+      "minutes": 12,
+      "qcmSub": "86. Introduction to Digital Assets",
+      "key": [
+        "Une blockchain est un registre **partagé**, mis à jour par **consensus**.",
+        "*Proof of work* : des mineurs calculent. *Proof of stake* : des validateurs bloquent une garantie.",
+        "*Permissionless* : ouvert à tous, sans autorité ni confiance préalable.",
+        "En général, une cryptomonnaie a sa propre blockchain ; un token utilise une blockchain existante.",
+        "La plupart n'ont **aucun flux** : pas de valeur fondamentale classique.",
+        "Rendement et volatilité très élevés ; corrélation faible, mais instable."
+      ],
+      "sections": [
+        {
+          "id": "un-registre-sans-gardien",
+          "title": "Un registre sans gardien",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Un **actif numérique** (*digital asset*) se crée, se conserve et se transfère sous forme électronique. La plupart reposent sur un **registre distribué** (*distributed ledger technology*, DLT) : les participants partagent une même base, copiée et synchronisée sur plusieurs machines."
+            },
+            {
+              "k": "p",
+              "x": "Trois éléments suffisent : un **registre**, un **réseau** de participants et une règle pour se mettre d'accord, le **mécanisme de consensus**. Une fois acceptée, une écriture est visible des participants et presque impossible à modifier. La **cryptographie** protège l'accès et prouve qui a signé."
+            },
+            {
+              "k": "p",
+              "x": "La **blockchain** est la forme de DLT la plus connue. Les transactions y sont groupées en blocs. Chaque bloc contient une empreinte (*hash*) du bloc précédent."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Pourquoi on ne triche pas facilement",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Modifie une transaction du bloc 12 : son empreinte change. Le bloc 13, qui contient l'ancienne empreinte, ne correspond plus, ni le 14, ni les suivants. Il faut alors tout refaire, et convaincre le réseau d'accepter cette nouvelle version."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Le bénéfice : deux inconnus peuvent échanger directement et vite, sans banque pour certifier l'écriture, et chacun peut vérifier l'historique. Le prix à payer : ce qui est inscrit reste lisible, même une donnée que tu voudrais effacer, et certains systèmes demandent une énorme puissance de calcul."
+            },
+            {
+              "k": "p",
+              "x": "Un **smart contract** est un programme inscrit sur la blockchain. Il s'exécute seul quand sa condition est remplie : par exemple, une assurance récolte qui verse 1 000 € dès que la station météo enregistre moins de 20 mm de pluie en un mois. Un prêt peut fonctionner de même et saisir la garantie sans tribunal."
+            }
+          ]
+        },
+        {
+          "id": "se-mettre-d-accord",
+          "title": "Se mettre d'accord",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "Proof of work (PoW)"
+            },
+            {
+              "k": "p",
+              "x": "Des **mineurs** cherchent la solution d'un problème de calcul. Le premier qui la trouve ajoute le bloc et reçoit des unités de cryptomonnaie. Le système consomme beaucoup d'électricité. Pour tricher, il faudrait réunir plus de la moitié de la puissance de calcul (*51 % attack*) : plus le réseau est grand, plus c'est cher. Bitcoin fonctionne ainsi."
+            },
+            {
+              "k": "h",
+              "x": "Proof of stake (PoS)"
+            },
+            {
+              "k": "p",
+              "x": "Des **validateurs** bloquent une garantie en cryptomonnaie (*staking*). Ils proposent et attestent les blocs, et touchent un rendement sur cette garantie. Un tricheur peut la perdre. La sécurité vient donc de l'**argent mis en jeu**. Ethereum utilise ce système depuis septembre 2022."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Ce que dit parfois un manuel",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Certains supports décrivent le PoS comme un mécanisme émergent, ou lient sa sécurité à la puissance de calcul. Le programme présente aussi le PoW comme le plus répandu. À l'examen, fie-toi au nom de l'acteur : **mineur**, c'est le PoW ; **validateur**, c'est le PoS, même si le reste de la phrase parle de puissance de calcul."
+                }
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Réseau ouvert ou fermé"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "*Permissionless* : chacun peut lire, écrire et valider. Aucune autorité centrale, et aucun besoin de faire confiance à l'autre partie. Exemple : Bitcoin.",
+                "*Permissioned* : chaque rôle a ses droits. Dans un registre partagé entre dix ports, les transporteurs ajoutent leurs conteneurs, et la douane consulte sans rien écrire. Moins de vérifications à faire, donc un coût plus bas."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-cryptomonnaies",
+          "title": "Les cryptomonnaies",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Une **cryptomonnaie** est émise par des acteurs privés, sans banque centrale. Elle permet un transfert rapide, sans intermédiaire. Elle circule en général sur sa **propre** blockchain ; un **token** est créé sur une blockchain existante. La frontière est floue : beaucoup de stablecoins sont techniquement des tokens. Beaucoup de cryptomonnaies plafonnent leur offre pour jouer le rôle de réserve de valeur, mais leur prix reste très instable."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Bitcoin** : la première et la plus échangée. Son offre est plafonnée à 21 millions d'unités.",
+                "**Altcoins** : toutes les autres, chacune avec un réseau conçu pour un usage différent, d'où leur nombre. **Ether** alimente Ethereum, une blockchain programmable : elle sert à payer l'usage du réseau.",
+                "**Stablecoins**, une sous-famille : leur valeur suit un actif, souvent le dollar, grâce à des réserves. Exemple : Tether. Une version *algorithmique* ajuste l'offre par programme, sans réserve suffisante : elle est plus fragile. L'une des plus grosses, TerraUSD, s'est effondrée en mai 2022.",
+                "**Meme coins**, autre sous-famille : nés d'une plaisanterie, comme Dogecoin. Le prix dépend de la mode : ceux qui arrivent tard financent souvent les gains des autres."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "À part : la **monnaie numérique de banque centrale** (*central bank digital currency*, CBDC). C'est la monnaie officielle sous forme numérique. Son émetteur est public : ce n'est donc pas une cryptomonnaie au sens ci-dessus."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Stable ne veut pas dire garanti",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "La stabilité dépend des réserves et de l'émetteur. Pour le programme, un stablecoin n'a pas de garantie légale et ne s'échange pas de droit contre de la monnaie officielle. En pratique, plusieurs grands émetteurs remboursent sous conditions, et les règles ont évolué depuis dans l'Union européenne et aux États-Unis."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-tokens",
+          "title": "Les tokens",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "**Tokeniser**, c'est inscrire sur une blockchain la propriété d'un actif, pour la suivre et la prouver plus simplement. On distingue les tokens par le **droit** qu'ils donnent."
+            },
+            {
+              "k": "p",
+              "x": "Prenons une plateforme fictive de stockage de fichiers en ligne, qui pourrait émettre quatre tokens :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "de quoi **payer** son espace de stockage : un *utility token*. Il ne verse rien, il se consomme ;",
+                "de quoi **voter** sur les règles du réseau : un *governance token*, utile sur un réseau sans autorité centrale ;",
+                "une **part** de la société, avec dividendes éventuels : un *security token*. Pour ce titre, l'intérêt est la simplicité : conservation, règlement et registre des propriétaires se font au même endroit ;",
+                "un **objet unique**, par exemple le premier logo signé : un *non-fungible token* (NFT). Son certificat prouve l'authenticité, et aucun autre NFT ne le remplace."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Une **initial coin offering** (ICO) vend des tokens au public pour financer un projet. Notre plateforme pourrait ainsi lever 3 M€ en quelques semaines, sans banque ni prospectus complet, là où une introduction en bourse prend des mois. L'acheteur en paie le prix : peu de contrôles, en général aucun vote, et beaucoup de projets se sont révélés frauduleux."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Où classer une ICO ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "L'acheteur apporte de l'argent à un projet et espère un gain : le programme la traite donc avec les **security tokens**, même si le token sert ensuite à payer un service."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-quoi-c-est-different-d-une-action",
+          "title": "En quoi c'est différent d'une action",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Compare une action d'une entreprise cotée et un bitcoin."
+            },
+            {
+              "k": "h",
+              "x": "Que reçois-tu ?"
+            },
+            {
+              "k": "p",
+              "x": "L'action donne droit à une part des bénéfices : on peut estimer sa valeur. Le bitcoin ne verse rien. Il vaut ce qu'un autre acceptera de payer, en pariant sur sa rareté et son usage pour transférer de la valeur. Il existe des exceptions partielles : un *security token* à dividende, ou le revenu du *staking*."
+            },
+            {
+              "k": "h",
+              "x": "Qui te protège ?"
+            },
+            {
+              "k": "p",
+              "x": "Pour l'action, un dépositaire tient le registre, et une autorité surveille le marché. Pour le bitcoin, le réseau tient le registre, et la surveillance varie. Selon le pays, l'actif est rangé avec les matières premières, les titres ou dans une catégorie à part. Certaines plateformes ont un statut proche d'une bourse, d'autres presque aucun contrôle, et les prix peuvent y être manipulés."
+            },
+            {
+              "k": "h",
+              "x": "Que peux-tu en faire ?"
+            },
+            {
+              "k": "p",
+              "x": "Le bitcoin peut servir à payer, surtout en ligne. Mais un commerçant n'est en général pas obligé de l'accepter, quelques pays l'interdisent, et les frais montent quand le réseau est saturé."
+            },
+            {
+              "k": "p",
+              "x": "Les grands investisseurs sont malgré tout plus nombreux qu'avant à s'y intéresser."
+            },
+            {
+              "k": "p",
+              "x": "La réglementation change vite : vérifie la date de tout ce que tu lis sur ce point, y compris ici."
+            }
+          ]
+        },
+        {
+          "id": "comment-investir",
+          "title": "Comment investir",
+          "blocks": [
+            {
+              "k": "h",
+              "x": "En direct"
+            },
+            {
+              "k": "p",
+              "x": "Tu achètes une cryptomonnaie, un token ou un NFT, et la transaction s'inscrit sur la blockchain. Tes clés d'accès sont dans un **portefeuille numérique** (*wallet*). Si tu les perds, tu perds l'accès à tes actifs."
+            },
+            {
+              "k": "p",
+              "x": "Où acheter ? Le plus souvent sur une **plateforme centralisée** : une entreprise tient le carnet d'ordres et garde souvent tes clés. C'est simple, mais tu dépends d'elle. Un piratage de ses serveurs peut exposer les clés des clients, et sa faillite bloque leurs avoirs : celle de FTX, en novembre 2022, l'a montré."
+            },
+            {
+              "k": "p",
+              "x": "Une **plateforme décentralisée** remplace l'entreprise par un programme qui tourne sur de nombreuses machines. Il n'y a pas de serveur unique à attaquer. En revanche, en cas de problème, à qui se plaindre ? Pour un régulateur, la question est la même."
+            },
+            {
+              "k": "p",
+              "x": "Les échanges ont lieu en continu, nuit et week-end compris. Risques propres : faux projets, vol, hausse organisée puis vente massive (*pump and dump*), et **whales**, de gros détenteurs capables de faire bouger le prix."
+            },
+            {
+              "k": "h",
+              "x": "Par un intermédiaire"
+            },
+            {
+              "k": "p",
+              "x": "Ici, tu n'as pas de clés à protéger. Regarde ce que tu détiens vraiment :"
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**une part de fonds** : un *coin trust*, sorte de fonds fermé échangé de gré à gré, aux avoirs visibles mais aux frais parfois lourds ; ou un produit coté (ETP), qui suit le prix par des dérivés, du cash ou l'actif lui-même. Les États-Unis admettent des produits Bitcoin au comptant depuis janvier 2024 ;",
+                "**un contrat** : un *futures* Bitcoin, réglé en espèces. L'effet de levier s'ajoute à un prix déjà très mobile, sur un marché moins profond que celui des grands indices ;",
+                "**une entreprise** : l'action d'un mineur, d'une plateforme ou d'un fabricant de puces. Tu prends aussi le risque de sa gestion ;",
+                "**le travail d'un gérant** : un hedge fund spécialisé, qui peut acheter, vendre à découvert, suivre des modèles ou miner."
+              ]
+            },
+            {
+              "k": "h",
+              "x": "Des actifs réels sous forme de token"
+            },
+            {
+              "k": "p",
+              "x": "Un **asset-backed token** représente une part d'un actif physique ou financier, qui le garantit. On peut ainsi diviser un bien cher."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Un immeuble en 10 000 morceaux (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un immeuble de 5 M€ est divisé en 10 000 tokens de 500 €. Un petit investisseur peut entrer, et la revente devient plus simple s'il existe des acheteurs. Le token ne rend pas l'immeuble lui-même plus liquide."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "La propriété se vérifie sur le registre, et il y a moins d'intermédiaires à payer. En contrepartie, une autorité y verra souvent un titre financier, avec les obligations qui vont avec. Beaucoup de ces tokens sont créés par *smart contract* sur Ethereum."
+            },
+            {
+              "k": "p",
+              "x": "Les **dApps** sont des applications sans serveur central. La **finance décentralisée** (*decentralized finance*, DeFi) en assemble plusieurs, au code public, pour prêter, emprunter ou échanger sans banque. Pour l'instant, elle sert plus à spéculer qu'à financer des projets."
+            },
+            {
+              "k": "box",
+              "v": "piege",
+              "title": "Et l'actif derrière ?",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Le token adossé à de l'or est une forme **numérique** d'un actif qui ne l'est pas. Tu l'achètes en direct sur la blockchain, mais sa valeur dépend de l'or et de celui qui le garde."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "risque-rendement-et-portefeuille",
+          "title": "Risque, rendement et portefeuille",
+          "blocks": [
+            {
+              "k": "p",
+              "x": "Pour un actif sans flux comme Bitcoin, le gain vient seulement du prix de revente. L'offre plafonnée nourrit l'image d'« or numérique », mais la rareté ne suffit pas : il faut aussi des acheteurs."
+            },
+            {
+              "k": "ul",
+              "x": [
+                "**Plus d'utilisateurs** rendent un réseau plus utile, ce qui en attire d'autres (*network effect*). Une innovation peut accélérer ce mouvement, ou le détourner vers un concurrent.",
+                "**L'humeur des marchés** compte beaucoup : quand les investisseurs fuient le risque, ces actifs sont vendus parmi les premiers.",
+                "**Une loi** peut fermer un marché du jour au lendemain, comme en Chine en 2021."
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Sur leur courte histoire, Bitcoin et les autres ont affiché un rendement et une volatilité très supérieurs à ceux des actifs classiques. La corrélation avec ces derniers a été faible, mais elle peut monter en période de tension."
+            },
+            {
+              "k": "box",
+              "v": "ex",
+              "title": "Une petite dose suffit à changer le risque (données fictives)",
+              "blocks": [
+                {
+                  "k": "p",
+                  "x": "Un portefeuille classique a une volatilité de 10 %. L'actif numérique : 70 %. Volatilité de l'ensemble :"
+                },
+                {
+                  "k": "table",
+                  "head": [
+                    "Part numérique",
+                    "Corrélation de 0,2",
+                    "Corrélation de 0,6"
+                  ],
+                  "rows": [
+                    [
+                      "3 %",
+                      "10,3 %",
+                      "11,1 %"
+                    ],
+                    [
+                      "10 %",
+                      "12,5 %",
+                      "14,3 %"
+                    ]
+                  ]
+                },
+                {
+                  "k": "p",
+                  "x": "Une corrélation de 0,2 ne suffit pas à compenser une telle volatilité : ici, le risque total augmente dans les quatre cas. L'intérêt dépend donc du rendement espéré, que personne ne connaît."
+                }
+              ]
+            },
+            {
+              "k": "p",
+              "x": "Ajoute deux risques que la volatilité ne montre pas : la **conservation** (*custody*) des clés et la **liquidité** le jour où tout le monde vend."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
