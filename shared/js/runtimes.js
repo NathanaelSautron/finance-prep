@@ -1,15 +1,16 @@
 /* ============================================================
    finance-prep · shared/js/runtimes.js
-   Langages exécutés dans le navigateur : Python (Pyodide), R (webR),
-   C et C++ (Clang compilé en WebAssembly). Chaque outil n'est
+   Langages exécutés dans le navigateur : Python et SQL (Pyodide, qui
+   contient SQLite), R (webR), C et C++ (Clang compilé en WebAssembly). Chaque outil n'est
    téléchargé qu'au premier clic sur « Exécuter ». Aucun serveur,
    aucune donnée envoyée.
-   Chaque `run(code, tests, packages, onStatus)` renvoie
-   { ok, out, phase?, error?, images? } : phase "code" ou "tests".
+   Chaque `run(code, tests, packages, onStatus, ex)` renvoie
+   { ok, out, phase?, error?, images?, table? } : phase "code" ou "tests".
    ============================================================ */
 
 import { withTests } from "./clang-build.js";
 import { runRExercise } from "./r-run.js";
+import { pythonProgram } from "./py-harness.js";
 
 export const PYODIDE_VERSION = "314.0.8";
 export const WEBR_VERSION = "0.6.1";
@@ -44,7 +45,9 @@ function loadPyodideOnce(onStatus) {
   return pyodidePromise;
 }
 
-async function runPython(code, tests, packages, onStatus) {
+async function runPython(source, sourceTests, packages, onStatus, ex = {}) {
+  const { code, tests } = pythonProgram(ex, source, sourceTests);
+  const sql = ex.language === "sql";
   const py = await loadPyodideOnce(onStatus);
   if (packages && packages.length) {
     onStatus(`Chargement des paquets : ${packages.join(", ")}…`);
@@ -56,17 +59,19 @@ async function runPython(code, tests, packages, onStatus) {
   onStatus("Exécution…");
   // Espace de noms neuf à chaque exécution : pas d'état caché entre deux essais.
   const ns = py.globals.get("dict")();
+  let table;
   try {
     await py.runPythonAsync(code, { globals: ns });
+    if (sql) table = JSON.parse(ns.get("_table_json"));
   } catch (err) {
     ns.destroy();
-    return { out, ok: false, error: lastLines(err, 4), phase: "code" };
+    return { out, ok: false, error: sql ? lastLines(String(err.message).trim(), 1).replace("RuntimeError: ", "") : lastLines(err, 4), phase: "code" };
   }
   try {
     await py.runPythonAsync(tests, { globals: ns });
-    return { out, ok: true };
+    return { out, table, ok: true };
   } catch (err) {
-    return { out, ok: false, error: lastLines(err, 3), phase: "tests" };
+    return { out, table, ok: false, error: lastLines(err, 3), phase: "tests" };
   } finally {
     ns.destroy();
   }
@@ -166,6 +171,7 @@ const runClangLanguage = lang => async (code, tests, packages, onStatus) => {
 /* ---------- Table des langages ---------- */
 export const LANGUAGES = {
   python: { label: "Python", tool: "Pyodide", size: "une dizaine de Mo, plus les paquets", run: runPython },
+  sql: { label: "SQL", tool: "Pyodide", size: "une dizaine de Mo, plus les paquets", run: runPython },
   r: { label: "R", tool: "webR", size: "une vingtaine de Mo", run: runR },
   c: { label: "C", tool: "Clang", size: "une vingtaine de Mo, et environ 100 Mo en mémoire", run: runClangLanguage("c") },
   cpp: { label: "C++", tool: "Clang", size: "une vingtaine de Mo, et environ 100 Mo en mémoire", run: runClangLanguage("cpp") }

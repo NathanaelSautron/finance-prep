@@ -1,0 +1,2232 @@
+{
+  "id": "m14-donnees",
+  "number": 14,
+  "shortCode": "M14",
+  "name": "Données et outils du quant",
+  "level": "Socle",
+  "duration": "14 à 18 h",
+  "prerequisites": [
+    "m00-programmation"
+  ],
+  "tracks": [
+    "gestion-actifs",
+    "derives",
+    "data-ml"
+  ],
+  "status": "publie",
+  "summary": "SQL, pandas, API de marché, contrôles de données et Git : obtenir des données justes, datées et reproductibles.",
+  "objective": "Interroger une base en SQL, préparer des séries avec pandas, récupérer des données par une API, les contrôler par des tests et versionner le tout avec Git, sans jamais utiliser une information future.",
+  "sourcesNote": "Module rédigé pour ce site. Des passages des chapitres 5 à 8, 10 et 11 de McKinney ont été consultés pour le périmètre des étapes pandas ; le comportement décrit est celui de pandas 3, différent de l'édition 2017 sur plusieurs points. SQL, API, pytest et Git reposent sur des connaissances établies et sur les documentations officielles citées. Textes, exemples, code et questions sont originaux ; les données sont fictives ou simulées. L'état des références est détaillé dans TODO-review.md (4.27).",
+  "why": {
+    "question": "Pourquoi un module entier sur les données ?",
+    "text": "Un modèle brillant nourri de données fausses donne un résultat faux, avec beaucoup de décimales. Une ligne comptée deux fois, un bénéfice connu trop tôt, une division d'actions oubliée : aucune de ces fautes ne plante. Elles se voient dans un résultat trop beau, ou ne se voient pas.\n\nCe module suit le trajet d'une donnée : la **comprendre** (étape 1), l'**interroger** en SQL (étapes 2 à 4), la **préparer** avec pandas (étapes 5 à 7), la **récupérer** et la **contrôler** (étapes 8 et 9), puis **garder la trace** du travail avec Git (étape 10). Il suppose les bases de Python : étapes 1 à 4 de M0."
+  },
+  "steps": [
+    {
+      "id": "s1-tables-dates",
+      "title": "Tables, clés et dates : savoir ce qu'une ligne raconte",
+      "intuition": "Avant tout calcul, pose une question à ta table : **que représente une ligne ?** Un titre ? Un titre un jour donné ? Un ordre ? C'est le **grain** (*grain*) de la table. La plupart des erreurs de données viennent d'une ligne qui ne représente pas ce qu'on croyait.\n\nPose ensuite une seconde question : **quand le savait-on ?** Un bénéfice du premier trimestre n'est pas connu le 31 mars, mais le jour de sa publication.",
+      "example": "Exemple fictif : le bénéfice par action de la société NORD pour le trimestre clos le 31 mars 2026.\n\n```\ntitre  fin_trimestre  publie_le   charge_le   bpa\nNORD   2026-03-31     2026-05-06  2026-05-07  1.24\nNORD   2026-03-31     2026-08-05  2026-08-05  1.19\n```\n\nLa seconde ligne est une révision. Que savais-tu à la clôture de ces trois dates ?\n\n- Le 30 avril : rien sur ce trimestre.\n- Le 30 juin : 1,24.\n- Le 1er septembre : 1,19.\n\nÉcraser 1,24 par 1,19 effacerait ce que le marché croyait en juin.",
+      "statement": "- La **clé primaire** (*primary key*) identifie une ligne de façon unique. Pour des cours quotidiens, c'est le couple (titre, jour), pas le titre seul.\n- La **clé étrangère** (*foreign key*) renvoie à la clé d'une autre table : le titre d'une position renvoie à la table des titres.\n- Le **type** dit ce qu'une colonne contient : texte, entier, nombre à virgule, date. Une date écrite `03/04/2026` est ambiguë ; le format ISO `2026-04-03` ne l'est pas, et il se trie correctement même en texte.\n\nPour une donnée qui arrive avec retard, garde **trois dates** :\n\n- la date **observée** : la période que décrit le chiffre ;\n- la date de **publication** : le jour où tout le monde a pu le lire ;\n- la date d'**import** : le jour où il est entré dans ta base.\n\nUne révision **s'ajoute** comme une nouvelle ligne. À la date $t$, on ne garde que les lignes publiées au plus tard en $t$, puis, pour chaque période, la dernière version. Une telle base est dite *point-in-time*.",
+      "assumptions": [
+        "Convention de l'exemple : la publication a lieu avant la clôture, donc le chiffre est connu à la clôture du même jour. S'il paraît le soir, il n'est utilisable que le lendemain.",
+        "La clé (titre, fin de trimestre) ne suffit plus dès qu'on garde les révisions : il faut y ajouter la date de publication."
+      ],
+      "limits": "Beaucoup de fournisseurs ne donnent pas la date de publication, ou livrent un historique déjà révisé. On applique alors un délai prudent, par exemple trois mois, et on l'écrit. Un symbole boursier n'est pas un identifiant stable : il peut changer, ou être réattribué à une autre société. Le module M11 montre ce que ces défauts coûtent dans un backtest.",
+      "check": {
+        "q": "Une table contient un cours de clôture par titre et par jour. Quelle est sa clé primaire ?",
+        "o": [
+          "Le titre",
+          "Le couple (titre, jour)",
+          "Le jour",
+          "Le couple (titre, cours)"
+        ],
+        "a": 1,
+        "e": "Un seul cours existe pour un titre donné un jour donné : le couple identifie la ligne.",
+        "oe": [
+          "Le même titre revient chaque jour : il n'identifie pas une ligne.",
+          "",
+          "Tous les titres cotés partagent le même jour.",
+          "Un titre peut clôturer deux jours au même prix : le couple ne serait pas unique."
+        ]
+      }
+    },
+    {
+      "id": "s2-sql-lire",
+      "title": "SQL : filtrer, agréger et se méfier de NULL",
+      "intuition": "SQL (*Structured Query Language*) décrit **le résultat voulu**, pas la façon de le calculer. Tu écris « donne-moi les frais moyens par style de fonds », et la base choisit comment s'y prendre. C'est le langage de presque toutes les bases où dorment les cours, les ordres et les positions.",
+      "example": "Exemple fictif : six fonds et leurs frais annuels, en %.\n\n```\nnom     style        frais\nAubier  actions      1.2\nBrise   actions      NULL\nCime    actions      1.8\nDune    obligations  0.6\nEstran  obligations  0.4\nFjord   monétaire    NULL\n```\n\n```sql\nSELECT style, COUNT(*) AS nb, COUNT(frais) AS nb_frais, AVG(frais) AS frais_moyens\nFROM fonds\nGROUP BY style\nHAVING COUNT(*) >= 2\nORDER BY frais_moyens DESC;\n```\n\n```\nstyle        nb  nb_frais  frais_moyens\nactions      3   2         1.5\nobligations  2   2         0.5\n```\n\nLa moyenne des fonds actions porte sur **deux** fonds, pas trois : $(1{,}2 + 1{,}8)/2 = 1{,}5$. Le fonds monétaire disparaît à cause de `HAVING`.",
+      "statement": "Une requête s'écrit dans un ordre et se **lit** dans un autre :\n\n- `FROM` : quelles tables ;\n- `WHERE` : quelles lignes garder ;\n- `GROUP BY` : comment les regrouper ;\n- `HAVING` : quels groupes garder ;\n- `SELECT` : quelles colonnes calculer ;\n- `ORDER BY`, puis `LIMIT` : dans quel ordre, et combien.\n\n`WHERE` filtre des lignes, avant le regroupement ; `HAVING` filtre des groupes, après.\n\n`NULL` veut dire **valeur inconnue**, pas zéro. Toute comparaison avec `NULL` donne « inconnu », et `WHERE` ne garde que ce qui est vrai. Donc `frais = NULL` ne renvoie jamais rien : on écrit `frais IS NULL`. De même, `frais <> 1.2` élimine aussi les fonds sans frais renseignés.\n\n`COUNT(*)` compte les lignes. `COUNT(frais)`, `SUM(frais)` et `AVG(frais)` ignorent les `NULL`.",
+      "assumptions": [
+        "Sans ORDER BY, l'ordre des lignes n'est pas garanti, même s'il semble stable.",
+        "Une colonne du SELECT qui n'est ni agrégée ni dans GROUP BY est refusée par la plupart des bases. SQLite l'accepte et choisit une ligne arbitraire : ne t'y fie pas."
+      ],
+      "limits": "Chaque base a son dialecte : les fonctions de date, l'arrondi ou la division entre entiers diffèrent. En SQLite et PostgreSQL, `1 / 2` vaut 0 ; écris `1.0 / 2`.\n\nNe construis jamais une requête en collant du texte saisi par un utilisateur. Passe les valeurs en **paramètres** : `con.execute(\"SELECT * FROM cours WHERE titre = ?\", (titre,))`. Sinon, un texte malveillant peut devenir du SQL : c'est une injection SQL.",
+      "check": {
+        "q": "La table `fonds` a 40 lignes, dont 10 sans frais renseignés. Parmi les autres, 5 ont des frais de 1. Combien de lignes renvoie `SELECT * FROM fonds WHERE frais <> 1` ?",
+        "o": [
+          "35",
+          "30",
+          "0",
+          "25"
+        ],
+        "a": 3,
+        "e": "Les 10 lignes à `NULL` donnent « inconnu » et sont écartées, tout comme les 5 lignes égales à 1 : $40 - 10 - 5 = 25$.",
+        "oe": [
+          "Ce compte garde les 10 lignes à `NULL`. Or `NULL <> 1` n'est pas vrai : c'est inconnu.",
+          "30 est le nombre de lignes renseignées, avant d'ôter les 5 qui valent 1.",
+          "`NULL` ne bloque pas toute la requête : seules les lignes concernées sont écartées.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s3-sql-joindre",
+      "title": "SQL : joindre deux tables sans perdre ni multiplier des lignes",
+      "intuition": "Tes positions sont dans une table, les cours dans une autre. Une **jointure** (*join*) les rapproche grâce à une clé commune. Deux accidents la guettent : une position sans cours **disparaît**, et une position qui trouve deux cours est comptée **deux fois**. Dans les deux cas, aucune erreur ne s'affiche.",
+      "example": "Exemple fictif : trois positions, et une table de cours où OPAL a été chargé deux fois.\n\n```\npositions          cours\ntitre  quantite    titre  cloture\nNORD   10          NORD   50\nOPAL   20          OPAL   30\nVEGA   5           OPAL   30\n```\n\n```sql\nSELECT SUM(p.quantite * c.cloture)\nFROM positions p\nJOIN cours c ON c.titre = p.titre;\n```\n\nRésultat : 1 700. OPAL compte deux fois ($2 \\times 600$) et VEGA, sans cours, a disparu. La valeur des deux positions cotées est de $500 + 600 = 1\\,100$, et il manque celle de VEGA.\n\nAvec `LEFT JOIN`, VEGA reste, avec un cours à `NULL` : le trou devient visible.",
+      "statement": "- `INNER JOIN` (ou `JOIN`) garde les paires dont la clé existe **des deux côtés**.\n- `LEFT JOIN` garde en plus chaque ligne de gauche sans correspondance, complétée par des `NULL`.\n- `FULL JOIN` garde les lignes sans correspondance des deux côtés.\n\nSi la clé $c$ apparaît $g_c$ fois à gauche et $d_c$ fois à droite, elle produit $g_c \\times d_c$ lignes :\n\n$$N_{\\text{inner}} = \\sum_c g_c\\, d_c$$\n\nLe nombre de lignes de gauche n'est conservé par un `LEFT JOIN` que si la clé est **unique à droite**.\n\n**Où placer une condition ?** Dans un `LEFT JOIN`, une condition sur la table de droite se place dans `ON`. Placée dans `WHERE`, elle élimine les lignes à `NULL` et transforme la jointure en `INNER JOIN`.",
+      "assumptions": [
+        "Une clé égale à NULL ne correspond à rien, pas même à un autre NULL.",
+        "Réflexe : compte les lignes avant et après chaque jointure, et cherche les clés sans correspondance."
+      ],
+      "limits": "`SELECT DISTINCT` cache souvent un doublon au lieu de le corriger. Il peut même supprimer deux lignes légitimes, par exemple deux ordres identiques. Remonte à la cause : la clé de la table de droite n'est pas unique, ou la jointure oublie une partie de la clé, comme le jour.",
+      "check": {
+        "q": "Tu joins 100 positions à une table de cours avec un `LEFT JOIN` sur le titre. Le résultat a 130 lignes. Quelle est la cause ?",
+        "o": [
+          "Certains titres ont plusieurs lignes dans la table des cours",
+          "Certaines positions n'ont pas de cours",
+          "La table des cours contient des titres absents du portefeuille",
+          "Certains cours valent `NULL`"
+        ],
+        "a": 0,
+        "e": "Un `LEFT JOIN` ne peut ajouter des lignes que si une clé se répète à droite.",
+        "oe": [
+          "",
+          "Elles gardent une seule ligne chacune, avec un cours à `NULL` : le total n'augmente pas.",
+          "Un `LEFT JOIN` ignore les lignes de droite sans correspondance.",
+          "Un cours à `NULL` occupe une ligne comme un autre : il ne multiplie rien."
+        ]
+      }
+    },
+    {
+      "id": "s4-sql-fenetres",
+      "title": "SQL : regarder la ligne d'avant avec les fonctions de fenêtre",
+      "intuition": "Un rendement compare un cours à celui de la séance précédente. Or `GROUP BY` écrase les lignes d'un groupe en une seule. Une **fonction de fenêtre** (*window function*) fait un calcul sur un groupe de lignes **sans les écraser** : chaque ligne reste, avec une colonne en plus.",
+      "example": "Exemple fictif : deux titres sur trois séances. Le 4 mars manque.\n\n```sql\nSELECT titre, jour, cloture,\n       LAG(cloture) OVER (PARTITION BY titre ORDER BY jour) AS veille\nFROM cours\nORDER BY titre, jour;\n```\n\n```\ntitre  jour        cloture  veille  rendement calculé\nNORD   2026-03-02  50.00    NULL    NULL\nNORD   2026-03-03  51.00    50.00   +2 %\nNORD   2026-03-05  49.98    51.00   -2 %\nOPAL   2026-03-02  20.00    NULL    NULL\nOPAL   2026-03-03  19.00    20.00   -5 %\nOPAL   2026-03-05  19.95    19.00   +5 %\n```\n\nLe dernier rendement couvre **deux jours** : `LAG` prend la **ligne** précédente, pas la veille du calendrier. Sans `PARTITION BY titre`, le premier rendement d'OPAL comparerait son cours à celui de NORD.",
+      "statement": "Une fenêtre se décrit après `OVER` : `PARTITION BY` sépare les groupes, `ORDER BY` range les lignes dans chaque groupe.\n\n- `LAG(x)` : valeur de la ligne précédente ; `LEAD(x)` : valeur de la suivante, donc une information future si l'ordre est chronologique.\n- `ROW_NUMBER()` : numéro de la ligne dans son groupe.\n- `SUM(x) OVER (PARTITION BY g)` : total du groupe, répété sur chaque ligne.\n- `SUM(x) OVER (PARTITION BY g ORDER BY jour)` : total **cumulé** jusqu'à la ligne courante.\n\nUne fenêtre se calcule après `WHERE` et `GROUP BY`. Pour filtrer son résultat, on lui donne un nom avec une **expression de table commune** (*common table expression*, CTE) :\n\n```sql\nWITH classe AS (\n  SELECT titre, jour, cloture,\n         ROW_NUMBER() OVER (PARTITION BY titre ORDER BY jour DESC) AS rang\n  FROM cours\n)\nSELECT titre, jour, cloture FROM classe WHERE rang = 1;\n```\n\nCette requête donne la **dernière valeur connue** de chaque titre. Pour la connaître à une date $t$, ajoute `WHERE jour <= t` **dans** la CTE.",
+      "assumptions": [
+        "L'ordre de la fenêtre doit être sans ex æquo : avec deux lignes le même jour, ROW_NUMBER choisit arbitrairement.",
+        "Le cumul par défaut inclut toutes les lignes à égalité avec la ligne courante. Précise ROWS UNBOUNDED PRECEDING pour avancer ligne par ligne."
+      ],
+      "limits": "Un `WHERE jour >= '2026-03-03'` placé avant la fenêtre supprime aussi la ligne dont `LAG` avait besoin : le premier rendement devient `NULL`. Calcule d'abord sur un historique plus long, puis filtre dehors. Les fonctions de fenêtre existent dans toutes les grandes bases actuelles, mais pas dans d'anciennes versions.",
+      "check": {
+        "q": "Tu veux garder les lignes où `ROW_NUMBER() OVER (...)` vaut 1. Que faut-il écrire ?",
+        "o": [
+          "Le numéro directement dans `WHERE`",
+          "Un `GROUP BY` sur le numéro",
+          "Une CTE qui calcule le numéro, puis un `WHERE` dans la requête extérieure",
+          "`LIMIT 1` à la fin de la requête"
+        ],
+        "a": 2,
+        "e": "La fenêtre est calculée après `WHERE`. Il faut donc filtrer dans une seconde étape.",
+        "oe": [
+          "À ce stade, la fenêtre n'est pas encore calculée : la requête est refusée.",
+          "`GROUP BY` regroupe des lignes. Il ne sélectionne pas la première.",
+          "",
+          "`LIMIT 1` garde une ligne pour toute la requête, pas une par titre."
+        ]
+      }
+    },
+    {
+      "id": "s5-pandas-index",
+      "title": "pandas : l'index aligne tes calculs, parfois malgré toi",
+      "intuition": "pandas est la bibliothèque Python des tableaux de données. Un `DataFrame` ressemble à une feuille de calcul, avec une différence majeure : chaque ligne porte une **étiquette**, son index. Quand tu additionnes deux colonnes, pandas associe les étiquettes, pas les positions. C'est une protection, et parfois un piège.",
+      "example": "Exemple fictif : des quantités et des prix qui ne couvrent pas les mêmes titres.\n\n```python\nimport pandas as pd\n\nquantite = pd.Series([100.0, 60.0, 80.0], index=[\"AUBE\", \"BRAISE\", \"CLE\"])\nprix = pd.Series([2.0, 3.0, 5.0], index=[\"BRAISE\", \"CLE\", \"DUNE\"])\nvaleur = quantite * prix\nprint(valeur)\nprint(valeur.sum())\n```\n\n```\nAUBE        NaN\nBRAISE    120.0\nCLE       240.0\nDUNE        NaN\ndtype: float64\n360.0\n```\n\nAucune erreur, et un total de 360 qui **oublie** AUBE. NumPy aurait multiplié case par case : $100 \\times 2$, donc AUBE au prix de BRAISE. Ici, pandas t'évite une faute, mais `sum` masque le trou.",
+      "statement": "**Choisir des lignes et des colonnes**\n\n- `df[\"prix\"]` : une colonne. `df[[\"titre\", \"prix\"]]` : plusieurs.\n- `df.loc[etiquette, colonne]` : par étiquette. Une tranche `loc[\"a\":\"c\"]` **inclut** la fin.\n- `df.iloc[i, j]` : par position. Une tranche `iloc[0:2]` **exclut** la fin.\n- `df[(df[\"prix\"] > 10) & (df[\"secteur\"] == \"Santé\")]` : par condition. Les parenthèses sont obligatoires, et on écrit `&`, pas `and`.\n\n**Valeurs manquantes.** `NaN` n'est égal à rien, pas même à lui-même : utilise `isna()`. `sum` et `mean` l'ignorent par défaut ; la somme d'une colonne entièrement vide vaut 0. `sum(min_count=1)` renvoie alors `NaN`.\n\n**Copies.** Depuis pandas 3, tout morceau extrait d'un tableau se comporte comme une **copie** (*copy-on-write*). Modifier `p = df[\"poids\"]` ne change plus `df`. Pour modifier `df`, écris en une seule étape :\n\n```python\ndf.loc[df[\"secteur\"] == \"Énergie\", \"poids\"] = 0\n```",
+      "assumptions": [
+        "Comportement vérifié avec pandas 3.0. Avec pandas 1 ou 2, modifier un morceau pouvait changer l'original : beaucoup de tutoriels et de livres décrivent encore cet ancien comportement.",
+        "L'index peut contenir des doublons : contrôle avec df.index.is_unique."
+      ],
+      "limits": "Écrire `df[condition][\"poids\"] = 0` modifie une copie, aussitôt perdue : `df` reste intact et pandas affiche un avertissement. Convertir en NumPy avec `to_numpy()` supprime les étiquettes, donc l'alignement : fais-le seulement quand l'ordre est garanti.",
+      "check": {
+        "q": "`a` contient les titres X et Y, `b` les titres Y et Z. Que contient `a + b` ?",
+        "o": [
+          "Deux lignes : première avec première, seconde avec seconde",
+          "Une seule ligne, Y",
+          "Une erreur, car les index diffèrent",
+          "Trois lignes : X et Z à `NaN`, Y calculé"
+        ],
+        "a": 3,
+        "e": "pandas prend l'union des étiquettes. Il ne calcule que celles présentes des deux côtés.",
+        "oe": [
+          "C'est ce que ferait NumPy. pandas aligne les étiquettes, pas les positions.",
+          "Les étiquettes non communes ne sont pas supprimées : elles deviennent `NaN`.",
+          "pandas aligne sans rien dire : c'est justement ce qui rend l'oubli difficile à voir.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s6-pandas-groupes",
+      "title": "pandas : format long, groupes et fusions contrôlées",
+      "intuition": "Le même jeu de cours s'écrit de deux façons. En **format long**, une ligne par titre et par jour : pratique pour stocker et filtrer. En **format large**, une colonne par titre : pratique pour calculer une corrélation. Savoir passer de l'un à l'autre évite la moitié des boucles.",
+      "example": "Exemple fictif : le poids de chaque titre **dans son secteur**.\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({\"secteur\": [\"Énergie\", \"Énergie\", \"Santé\", \"Santé\"],\n                   \"titre\": [\"NORD\", \"OPAL\", \"LYRA\", \"VEGA\"],\n                   \"valeur\": [300, 100, 150, 450]})\ndf[\"total\"] = df.groupby(\"secteur\")[\"valeur\"].transform(\"sum\")\ndf[\"poids\"] = df[\"valeur\"] / df[\"total\"]\nprint(df)\n```\n\n```\n   secteur titre  valeur  total  poids\n0  Énergie  NORD     300    400   0.75\n1  Énergie  OPAL     100    400   0.25\n2    Santé  LYRA     150    600   0.25\n3    Santé  VEGA     450    600   0.75\n```\n\n`transform` a renvoyé **quatre** lignes. `sum` seul en aurait renvoyé deux, une par secteur.",
+      "statement": "**Regrouper** se fait en trois temps : séparer par clé, calculer sur chaque groupe, recoller.\n\n- `groupby(...).agg(...)` : une ligne **par groupe**, comme `GROUP BY` en SQL.\n- `groupby(...).transform(...)` : une ligne **par ligne de départ**, comme une fonction de fenêtre.\n\n**Changer de forme.** `pivot(index=\"jour\", columns=\"titre\", values=\"cloture\")` passe de long à large, et refuse les doublons. `pivot_table` les accepte et en fait la **moyenne** par défaut : un doublon peut y passer inaperçu. `melt` fait le chemin inverse.\n\n**Fusionner** avec `merge`, l'équivalent de la jointure :\n\n```python\npositions.merge(cours, on=\"titre\", how=\"left\",\n                validate=\"many_to_one\", indicator=True)\n```\n\n- `validate=\"many_to_one\"` lève une erreur si la clé se répète à droite.\n- `indicator=True` ajoute une colonne `_merge` : `both` ou `left_only`. Compte les `left_only` pour voir les titres sans cours.",
+      "assumptions": [
+        "Les lignes dont la clé de groupe est manquante sont écartées par défaut : ajoute dropna=False pour les garder.",
+        "Contrairement à SQL, merge associe entre elles deux clés manquantes."
+      ],
+      "limits": "`groupby(...).apply(...)` accepte n'importe quelle fonction, mais il est souvent bien plus lent que `agg` ou `transform` avec une opération intégrée. Une moyenne de rendements par groupe donne le même poids à chaque titre : pour un secteur, on veut en général une moyenne **pondérée** par la valeur.",
+      "check": {
+        "q": "Tu veux ajouter à chaque ligne l'écart entre le rendement du titre et la moyenne de son secteur. Que choisir ?",
+        "o": [
+          "`groupby(\"secteur\")[\"r\"].mean()`, puis une soustraction directe",
+          "`groupby(\"secteur\")[\"r\"].transform(\"mean\")`, puis une soustraction",
+          "`df[\"r\"].mean()`, puis une soustraction",
+          "`pivot_table` avec le secteur en colonnes"
+        ],
+        "a": 1,
+        "e": "`transform` renvoie une valeur par ligne de départ, déjà alignée : la soustraction est directe.",
+        "oe": [
+          "Ce résultat a une ligne par secteur, avec le secteur pour index : il ne s'aligne pas avec les lignes de départ.",
+          "",
+          "C'est la moyenne de tous les titres, tous secteurs confondus.",
+          "On obtiendrait un tableau large de moyennes, sans l'écart de chaque titre."
+        ]
+      }
+    },
+    {
+      "id": "s7-pandas-temps",
+      "title": "Séries temporelles : dates, fuseaux et dernière valeur connue",
+      "intuition": "Associer un cours à un bénéfice demande de répondre à une question précise : **quel était le dernier chiffre publié à ce moment-là ?** Une égalité de dates ne suffit pas, car les deux tables n'ont presque jamais les mêmes dates. Il faut une jointure « à la date du » (*as-of join*).",
+      "example": "Exemple fictif : un bénéfice par action de 1,35 est publié le 29 avril 2026 **après** la clôture. Le précédent, 1,10, date du 10 février.\n\n```python\nimport pandas as pd\n\ncours = pd.DataFrame({\"jour\": pd.to_datetime(\n    [\"2026-04-28\", \"2026-04-29\", \"2026-04-30\", \"2026-05-04\"])})\npub = pd.DataFrame({\"publie_le\": pd.to_datetime([\"2026-02-10\", \"2026-04-29\"]),\n                    \"bpa\": [1.10, 1.35]})\nprint(pd.merge_asof(cours, pub, left_on=\"jour\", right_on=\"publie_le\",\n                    allow_exact_matches=False))\n```\n\n```\n        jour  publie_le   bpa\n0 2026-04-28 2026-02-10  1.10\n1 2026-04-29 2026-02-10  1.10\n2 2026-04-30 2026-04-29  1.35\n3 2026-05-04 2026-04-29  1.35\n```\n\nAvec l'option par défaut, la ligne du 29 avril recevrait 1,35 : à la clôture de ce jour, personne ne le connaissait.",
+      "statement": "**La jointure « à la date du ».** Pour chaque ligne de gauche datée $t$, `merge_asof` prend la dernière ligne de droite dont la date vérifie $s \\le t$, ou $s < t$ avec `allow_exact_matches=False` :\n\n$$x_t = x_{s^*}, \\qquad s^* = \\max\\{s : s \\le t\\}$$\n\nLes deux tables doivent être **triées** par date. `by=\"titre\"` sépare les titres ; `tolerance` refuse une valeur trop ancienne.\n\n**Les décalages.** `shift(1)` prend la ligne précédente : avec plusieurs titres, passe par `groupby(\"titre\")`. `shift(-1)` prend la suivante, donc le futur.\n\n**Les fréquences.** `resample(\"ME\").last()` garde la dernière valeur de chaque mois. L'étiquette est la fin du mois civil, même si la dernière séance est plus tôt.\n\n**Les fuseaux.** `tz_localize` **attribue** un fuseau à une heure qui n'en a pas. `tz_convert` **traduit** une heure d'un fuseau à un autre. Stocke en temps universel (UTC), affiche en heure locale.",
+      "assumptions": [
+        "Une donnée publiée en séance demande une heure, pas seulement une date.",
+        "Avec pandas 3, pct_change ne comble plus les trous : le rendement est NaN avant et après une valeur manquante."
+      ],
+      "limits": "Les calendriers diffèrent : une place peut être fermée quand l'autre cote. Combler par la dernière valeur (`ffill`) crée des rendements nuls artificiels, puis un rattrapage ; combler par la suivante (`bfill`) utilise le futur.\n\nEntre les changements d'heure américain et européen, l'écart entre New York et Paris passe de 6 à 5 heures pendant quelques semaines. Un décalage fixe de 6 heures est donc faux.\n\nSi une révision d'un ancien trimestre est publiée après le trimestre suivant, `merge_asof` la choisira, car elle est la plus récente **par date de publication**. Garde alors d'abord la période la plus récente connue.",
+      "check": {
+        "q": "Un indicateur est publié le jour J à 18 h, après la clôture. Tu prends position à la clôture de J. Quelle jointure convient ?",
+        "o": [
+          "La dernière valeur dont la date de publication est au plus J",
+          "La valeur de la période en cours à la date J",
+          "La dernière valeur dont la date de publication est strictement antérieure à J",
+          "La valeur la plus proche de J, avant ou après"
+        ],
+        "a": 2,
+        "e": "À la clôture de J, le chiffre du soir n'existe pas encore : il faut exclure l'égalité.",
+        "oe": [
+          "L'égalité inclut le chiffre de 18 h, inconnu à la clôture.",
+          "La période décrite est souvent finie bien avant la publication, ou pas encore finie : c'est une anticipation.",
+          "",
+          "La plus proche peut être dans le futur."
+        ]
+      }
+    },
+    {
+      "id": "s8-api-marche",
+      "title": "API de marché : demander des données sans se faire refuser",
+      "intuition": "Une **API** (*application programming interface*) est un guichet pour programmes. Ton code envoie une demande à une adresse, le serveur répond par un texte structuré. Comme à un guichet, il y a des règles : montrer sa carte, ne pas demander trop vite, et revenir plus tard si le guichet est fermé.",
+      "example": "Exemple fictif : la réponse d'un fournisseur imaginaire, au format JSON.\n\n```\n{\n  \"titre\": \"NORD\",\n  \"devise\": \"EUR\",\n  \"lignes\": [\n    {\"jour\": \"2026-03-02\", \"cloture\": 50.0},\n    {\"jour\": \"2026-03-03\", \"cloture\": 51.0}\n  ],\n  \"page_suivante\": 2\n}\n```\n\nLe champ `page_suivante` dit qu'il reste des données. Un programme qui s'arrête ici aurait un historique **tronqué**, sans aucune erreur.\n\nAvec 23 400 lignes et 500 lignes par page, il faut $\\lceil 23\\,400 / 500 \\rceil = 47$ appels.",
+      "statement": "**Le code de réponse** dit quoi faire :\n\n- `200` : réussi. Vérifie quand même le contenu.\n- `400` ou `404` : la demande est fausse ou la ressource n'existe pas. Réessayer à l'identique ne sert à rien.\n- `401` ou `403` : clé absente, invalide, ou droits insuffisants.\n- `429` : trop de demandes. Attends, en respectant l'en-tête `Retry-After` s'il est présent.\n- `500` à `599` : problème du côté du serveur. Souvent passager : réessaie.\n\n**Réessayer sans insister.** On double l'attente à chaque échec (*exponential backoff*) : $a_k = a_0\\, 2^{k}$ après l'échec numéro $k = 0, 1, 2, \\dots$ On fixe un nombre maximal d'essais, et on ajoute un peu de hasard si plusieurs programmes tournent ensemble.\n\n**La clé secrète** ne s'écrit jamais dans le code. On la lit dans l'environnement :\n\n```python\nimport os\ncle = os.environ[\"CLE_API\"]     # erreur immédiate si elle manque\n```\n\n**Garder la réponse brute** dans un fichier daté, avant tout nettoyage. Tu pourras refaire le traitement sans rappeler le serveur, et prouver ce que tu as reçu.",
+      "assumptions": [
+        "Fixe toujours un délai maximal (timeout) : sans lui, un programme peut attendre indéfiniment.",
+        "Réessayer est sans danger pour une lecture. Pour l'envoi d'un ordre, un second essai peut créer un second ordre."
+      ],
+      "limits": "Ce module n'appelle aucun fournisseur réel : dans une page web, la clé serait visible de tous, et les données de marché sont soumises à une licence. Avant d'utiliser une source gratuite, lis ses conditions : usage personnel ou commercial, redistribution, délai. Vérifie aussi si les cours sont déjà ajustés, et de quoi.",
+      "check": {
+        "q": "Ton programme reçoit le code 401. Que doit-il faire ?",
+        "o": [
+          "S'arrêter avec un message clair sur la clé d'accès",
+          "Attendre et réessayer avec un délai croissant",
+          "Passer à la page suivante",
+          "Remplacer la réponse par une liste vide"
+        ],
+        "a": 0,
+        "e": "401 signale un problème d'identification : le même appel échouera toujours.",
+        "oe": [
+          "",
+          "L'attente aide pour une erreur passagère (429 ou 5xx), pas pour une clé refusée.",
+          "Les pages suivantes seront refusées aussi, et il manquerait des données.",
+          "L'erreur disparaîtrait et ton historique serait vide sans que personne ne le sache."
+        ]
+      }
+    },
+    {
+      "id": "s9-controles-tests",
+      "title": "Contrôler ses données : tests, divisions d'actions et dividendes",
+      "intuition": "Une action passe de 82 € à 20,50 € en une nuit. Krach ? Non : la société a donné quatre actions neuves pour une ancienne. Ta fortune n'a pas bougé, mais ton code voit −75 %. Un contrôle automatique doit poser la question **avant** que le chiffre entre dans un modèle.",
+      "example": "Exemple fictif : le lendemain d'une clôture à 82 €, chaque action est divisée en 4. L'action clôture à 20,91 €.\n\n- Rendement brut : $20{,}91/82 - 1 = -74{,}5\\,\\%$. Faux.\n- Cours ajusté de la veille : $82/4 = 20{,}50$ €.\n- Rendement ajusté : $20{,}91/20{,}50 - 1 = +2\\,\\%$. Correct.\n\nPlus tard, l'action clôture à 40 €. Le lendemain, elle détache un dividende de 1 € et clôture à 39,40 €. Son cours baisse de 1,5 %, mais l'actionnaire a gagné $(39{,}40 + 1)/40 - 1 = +1\\,\\%$.",
+      "statement": "**Division d'actions** (*split*) de ratio $m$ : on divise par $m$ tous les cours **antérieurs** à la date d'effet, et on multiplie les volumes par $m$.\n\n**Rendement total** (*total return*), dividende $D_t$ compris, avec des cours déjà ajustés des divisions :\n\n$$R_t = \\frac{P_t + D_t}{P_{t-1}} - 1$$\n\n**Des contrôles écrits une fois, relancés à chaque import** :\n\n```python\nimport pandas as pd\nimport pytest\n\ndef controler(cours):\n    if cours.duplicated([\"titre\", \"jour\"]).any():\n        raise ValueError(\"doublon (titre, jour)\")\n    if not (cours[\"cloture\"] > 0).all():      # attrape aussi les NaN\n        raise ValueError(\"cours manquant ou négatif\")\n\n@pytest.mark.parametrize(\"mauvais\", [0.0, -3.0, float(\"nan\")])\ndef test_cours_absurde(mauvais):\n    cours = pd.DataFrame({\"titre\": [\"NORD\"], \"jour\": [\"2026-03-02\"],\n                          \"cloture\": [mauvais]})\n    with pytest.raises(ValueError):\n        controler(cours)\n```\n\n`parametrize` lance le même test sur chaque valeur. Ajoute ces contrôles : jours de bourse manquants, variation supérieure à un seuil, nombre de lignes comparé à la veille, dates futures.",
+      "assumptions": [
+        "Un contrôle bloque ou alerte. Un doublon bloque ; une variation de 25 % alerte, car elle peut être vraie.",
+        "Les actions concernées n'ont pas de cours légitimement nul ou négatif. Un contrat à terme peut en avoir : adapte la règle."
+      ],
+      "limits": "Un historique ajusté **change à chaque nouvelle opération** : le cours ajusté de 2015 n'est pas celui que l'on voyait en 2015. Garde les cours bruts et la liste des opérations, puis recalcule.\n\nUne autre méthode multiplie les cours antérieurs par $1 - D_t/P_{t-1}$. Elle donne un rendement de $P_t/(P_{t-1} - D_t) - 1$, soit $+1{,}03\\,\\%$ dans l'exemple au lieu de $+1\\,\\%$. L'écart est faible, mais ne mélange pas les deux.\n\nSupprimer toutes les fortes variations effacerait aussi les vrais krachs : cherche une explication avant de corriger.",
+      "check": {
+        "q": "Une action est divisée en 5 le jour J. Comment rendre l'historique comparable ?",
+        "o": [
+          "Multiplier par 5 les cours antérieurs à J",
+          "Diviser par 5 les cours à partir de J",
+          "Diviser par 5 les cours antérieurs à J",
+          "Supprimer la ligne du jour J"
+        ],
+        "a": 2,
+        "e": "Les cours d'avant J sont exprimés par ancienne action. On les ramène à une action nouvelle.",
+        "oe": [
+          "L'écart serait aggravé : il faudrait multiplier les cours à partir de J, ou diviser les précédents.",
+          "Ces cours sont déjà exprimés par action nouvelle : on créerait une seconde rupture.",
+          "",
+          "Le saut resterait entre J−1 et J+1."
+        ]
+      }
+    },
+    {
+      "id": "s10-git",
+      "title": "Git : revenir en arrière et travailler à plusieurs",
+      "intuition": "Tu as déjà nommé un fichier `modele_final_v3_ok.py`. **Git** remplace cette habitude : il garde des photographies successives du projet, avec leur auteur, leur date et la raison du changement. On peut comparer deux versions, revenir à l'une d'elles, et travailler à deux sans s'écraser.",
+      "example": "Exemple fictif : corriger un seuil sans toucher à la version qui marche.\n\n```\ngit switch -c seuil-alerte           # créer une branche et y aller\ngit status                           # voir ce qui a changé\ngit diff                             # relire chaque ligne modifiée\ngit add controles.py                 # choisir ce qui entre dans le commit\ngit commit -m \"Alerte à 15 % au lieu de 20 %\"\ngit push -u origin seuil-alerte      # envoyer la branche\n```\n\nEnsuite, une **pull request** propose de fusionner la branche. Un collègue relit, les tests tournent, puis on fusionne. `main` n'a jamais cessé de fonctionner.",
+      "statement": "- Un **commit** est un état enregistré du projet, relié à son ou ses parents.\n- Une **branche** est une étiquette mobile posée sur un commit. En créer une ne copie rien.\n- `HEAD` désigne l'endroit où tu travailles.\n- **Fusionner** (*merge*) : si `main` n'a pas bougé, son étiquette avance simplement (*fast-forward*). Sinon, Git crée un commit à deux parents.\n- Un **conflit** apparaît quand les deux côtés ont changé les mêmes lignes, ou des lignes voisines. Git écrit les deux versions dans le fichier ; tu choisis, tu effaces les repères, tu relances les tests, puis `git add` et `git commit`.\n\n**Annuler sans danger.** `git restore fichier` abandonne une modification non enregistrée : elle est perdue. `git revert <commit>` crée un nouveau commit qui fait l'inverse : c'est la bonne façon d'annuler un changement déjà partagé.\n\n**À ne jamais versionner** : clés et mots de passe, données sous licence, gros fichiers de données, résultats que le code sait refaire. On les liste dans `.gitignore`.",
+      "assumptions": [
+        "Un commit par idée, avec un message qui dit pourquoi : c'est lui qu'on relira dans six mois.",
+        "Git est l'outil, installé sur ta machine. GitHub et GitLab sont des sites qui hébergent des dépôts Git."
+      ],
+      "limits": "`.gitignore` n'a aucun effet sur un fichier **déjà** suivi. Et supprimer une clé dans un nouveau commit ne l'efface pas de l'historique : révoque-la tout de suite, puis nettoie.\n\nGit compare du texte ligne par ligne : il suit mal un classeur Excel ou un carnet Jupyter avec ses sorties. Il ne vérifie pas non plus le sens d'une fusion : deux changements sans conflit peuvent donner un code faux. D'où l'intérêt de lancer les tests à chaque pull request. L'onglet Labos montre une fusion pas à pas ; les vraies commandes s'essaient sur ta machine.",
+      "check": {
+        "q": "Tu as envoyé une clé d'API dans un commit sur un dépôt partagé. Que fais-tu en premier ?",
+        "o": [
+          "Ajouter le fichier à `.gitignore`",
+          "Révoquer la clé chez le fournisseur et en créer une autre",
+          "Supprimer la clé dans un nouveau commit",
+          "Rendre le dépôt privé"
+        ],
+        "a": 1,
+        "e": "Dès que la clé a été partagée, elle doit être considérée comme connue. Seule la révocation la rend inutilisable.",
+        "oe": [
+          "`.gitignore` n'agit ni sur un fichier déjà suivi, ni sur l'historique.",
+          "",
+          "L'ancien commit reste lisible dans l'historique.",
+          "Des copies ont pu être faites, et les collaborateurs y ont toujours accès."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-asof-join",
+      "type": "asof-join",
+      "title": "La jointure dans le temps",
+      "description": "Une société fictive publie un résultat par trimestre, et son cours saute le jour de la publication. Une stratégie achète si le dernier résultat « connu » est bon, vend sinon. Déplace la séance où tu décides, change le délai de publication, et compare deux jointures : sur la fin du trimestre, ou sur la date de publication.",
+      "dataNote": "Résultats et cours simulés (graine 35) : 12 trimestres de 63 séances, saut de 3 % à chaque publication, bruit quotidien de 0,3 %. Le gain est mesuré sur les séances 127 à 818.",
+      "takeaway": "Avec 30 séances de délai, la jointure sur la fin du trimestre utilise un chiffre pas encore publié près d'un jour sur deux. Le gain affiché, 39 %, vient entièrement de là : avec la bonne date, il est proche de zéro."
+    },
+    {
+      "id": "lab-git-graph",
+      "type": "git-graph",
+      "title": "Une branche, une fusion, un conflit",
+      "description": "Tu changes un seuil sur une branche pendant que main évolue, ou non. Avance commande par commande et regarde trois choses : le graphe des commits, les étiquettes main, nettoyage et HEAD, et le contenu du fichier dans ton dossier.",
+      "dataNote": "Situation fictive. Les états affichés suivent ceux obtenus avec Git 2.43 sur le même scénario ; les lettres remplacent les identifiants de commits.",
+      "takeaway": "Une branche est une étiquette, pas une copie. Git fusionne seul des lignes différentes, et te laisse choisir quand la même ligne a changé des deux côtés."
+    }
+  ],
+  "python": [
+    {
+      "id": "sql1-valeur-secteur",
+      "language": "sql",
+      "title": "SQL : valeur du portefeuille par secteur, trous compris",
+      "context": "Calcule la valeur du portefeuille par secteur à la clôture du **31 mars 2026**. Une position sans cours ce jour-là ne doit pas disparaître : compte-la dans la colonne `sans_cours`. Les secteurs sont rangés du plus gros au plus petit.",
+      "dataNote": "Titres, quantités et cours fictifs.",
+      "packages": [],
+      "tables": [
+        {
+          "name": "positions",
+          "columns": [
+            "titre TEXT",
+            "quantite INTEGER"
+          ],
+          "key": "titre",
+          "rows": [
+            [
+              "NORD",
+              120
+            ],
+            [
+              "OPAL",
+              300
+            ],
+            [
+              "LYRA",
+              50
+            ],
+            [
+              "VEGA",
+              80
+            ],
+            [
+              "CIME",
+              40
+            ]
+          ]
+        },
+        {
+          "name": "titres",
+          "columns": [
+            "titre TEXT",
+            "secteur TEXT"
+          ],
+          "key": "titre",
+          "rows": [
+            [
+              "NORD",
+              "Énergie"
+            ],
+            [
+              "OPAL",
+              "Énergie"
+            ],
+            [
+              "LYRA",
+              "Santé"
+            ],
+            [
+              "VEGA",
+              "Santé"
+            ],
+            [
+              "CIME",
+              "Industrie"
+            ],
+            [
+              "DUNE",
+              "Industrie"
+            ]
+          ]
+        },
+        {
+          "name": "cours",
+          "columns": [
+            "titre TEXT",
+            "jour TEXT",
+            "cloture REAL"
+          ],
+          "key": "titre, jour",
+          "rows": [
+            [
+              "NORD",
+              "2026-03-30",
+              51.5
+            ],
+            [
+              "NORD",
+              "2026-03-31",
+              50
+            ],
+            [
+              "OPAL",
+              "2026-03-30",
+              19
+            ],
+            [
+              "OPAL",
+              "2026-03-31",
+              20
+            ],
+            [
+              "LYRA",
+              "2026-03-31",
+              140
+            ],
+            [
+              "VEGA",
+              "2026-03-30",
+              90
+            ],
+            [
+              "CIME",
+              "2026-03-31",
+              75
+            ],
+            [
+              "DUNE",
+              "2026-03-31",
+              33
+            ]
+          ]
+        }
+      ],
+      "starter": "SELECT t.secteur,\n       SUM(p.quantite * c.cloture) AS valeur,\n       COUNT(*) - ___ AS sans_cours        -- positions sans cours ce jour-là\nFROM positions p\nJOIN titres t ON t.titre = p.titre\nLEFT JOIN cours c ON c.titre = p.titre AND ___\nGROUP BY ___\nORDER BY valeur DESC;\n",
+      "solution": "SELECT t.secteur,\n       SUM(p.quantite * c.cloture) AS valeur,\n       COUNT(*) - COUNT(c.cloture) AS sans_cours   -- positions sans cours ce jour-là\nFROM positions p\nJOIN titres t ON t.titre = p.titre\nLEFT JOIN cours c ON c.titre = p.titre AND c.jour = '2026-03-31'\nGROUP BY t.secteur\nORDER BY valeur DESC;\n",
+      "tests": "assert colonnes == [\"secteur\", \"valeur\", \"sans_cours\"], \"garde les trois colonnes demandées\"\nassert len(lignes) == 3, \"il faut une ligne par secteur détenu\"\nassert sum(l[2] for l in lignes) == 1, \"une position, VEGA, n'a pas de cours le 31 mars : elle doit être comptée\"\nassert lignes == [(\"Énergie\", 12000.0, 0), (\"Santé\", 7000.0, 1), (\"Industrie\", 3000.0, 0)], \"vérifie la date et le regroupement\"\nsans_cime = dict((l[0], l[1:]) for l in rejouer(\"DELETE FROM cours WHERE titre = 'CIME'\"))\nassert sans_cime[\"Industrie\"] == (None, 1), \"un secteur sans aucun cours doit rester visible\"\nautre = dict((l[0], l[1:]) for l in rejouer(\"UPDATE positions SET quantite = 100 WHERE titre = 'LYRA'; INSERT INTO cours VALUES ('VEGA', '2026-04-01', 1.0)\"))\nassert autre[\"Santé\"] == (14000.0, 1), \"la requête doit garder la seule date du 31 mars\"\negaux = dict((l[0], l[1:]) for l in rejouer(\"UPDATE cours SET cloture = 50 WHERE titre = 'OPAL'\"))\nassert egaux[\"Énergie\"] == (21000.0, 0), \"deux titres au même cours sont deux positions distinctes\"\nvide = rejouer(\"DELETE FROM cours WHERE titre = 'LYRA'; UPDATE positions SET quantite = 1000 WHERE titre = 'CIME'\")\nassert vide == [(\"Industrie\", 75000.0, 0), (\"Énergie\", 12000.0, 0), (\"Santé\", None, 2)], \"compte toutes les positions sans cours et range les secteurs par valeur\"\n",
+      "hints": [
+        "`COUNT(colonne)` ne compte que les valeurs renseignées. Quelle colonne vaut `NULL` quand le cours manque ?",
+        "La condition sur le jour se place dans `ON`. Dans `WHERE`, elle éliminerait la position sans cours. La date s'écrit entre apostrophes, au format AAAA-MM-JJ.",
+        "On veut une ligne par secteur : c'est la clé de regroupement."
+      ],
+      "explain": "Énergie : $120 \\times 50 + 300 \\times 20 = 12\\,000$. Santé : $50 \\times 140 = 7\\,000$, sans VEGA, dont le dernier cours date du 30 mars. Industrie : $40 \\times 75 = 3\\,000$. La colonne `sans_cours` dit que le total de la santé est incomplet : c'est plus honnête qu'un chiffre plausible.",
+      "expected": "secteur   | valeur  | sans_cours\nÉnergie   | 12000.0 | 0\nSanté     | 7000.0  | 1\nIndustrie | 3000.0  | 0"
+    },
+    {
+      "id": "sql2-rendements-notes",
+      "language": "sql",
+      "title": "SQL : rendements et dernière note de crédit connue",
+      "context": "Pour chaque titre et chaque jour, calcule le rendement depuis la ligne précédente, en %, et la dernière **note de crédit** publiée au plus tard ce jour-là. La première ligne de chaque titre n'a pas de rendement : elle ne doit pas apparaître.",
+      "dataNote": "Titres, cours et notes de crédit fictifs. Convention : les notes sont publiées avant la clôture, donc connues à la clôture du même jour.",
+      "packages": [],
+      "tables": [
+        {
+          "name": "cours",
+          "columns": [
+            "titre TEXT",
+            "jour TEXT",
+            "cloture REAL"
+          ],
+          "rows": [
+            [
+              "OPAL",
+              "2026-03-02",
+              20
+            ],
+            [
+              "NORD",
+              "2026-03-03",
+              51
+            ],
+            [
+              "NORD",
+              "2026-03-02",
+              50
+            ],
+            [
+              "OPAL",
+              "2026-03-05",
+              19.95
+            ],
+            [
+              "NORD",
+              "2026-03-05",
+              49.98
+            ],
+            [
+              "OPAL",
+              "2026-03-03",
+              19
+            ]
+          ]
+        },
+        {
+          "name": "notes",
+          "columns": [
+            "titre TEXT",
+            "jour TEXT",
+            "note TEXT"
+          ],
+          "key": "titre, jour",
+          "rows": [
+            [
+              "NORD",
+              "2025-11-20",
+              "A"
+            ],
+            [
+              "NORD",
+              "2026-03-04",
+              "BBB"
+            ],
+            [
+              "OPAL",
+              "2026-03-05",
+              "BB"
+            ],
+            [
+              "NORD",
+              "2026-06-01",
+              "BB"
+            ]
+          ]
+        }
+      ],
+      "starter": "WITH r AS (\n  SELECT titre, jour,\n         cloture / LAG(cloture) OVER (PARTITION BY ___ ORDER BY jour) - 1 AS rendement\n  FROM cours\n)\nSELECT titre, jour,\n       ROUND(100 * rendement, 2) AS rendement_pct,\n       (SELECT n.note FROM notes n\n        WHERE n.titre = r.titre AND ___\n        ORDER BY ___\n        LIMIT 1) AS note\nFROM r\nWHERE ___\nORDER BY titre, jour;\n",
+      "solution": "WITH r AS (\n  SELECT titre, jour,\n         cloture / LAG(cloture) OVER (PARTITION BY titre ORDER BY jour) - 1 AS rendement\n  FROM cours\n)\nSELECT titre, jour,\n       ROUND(100 * rendement, 2) AS rendement_pct,\n       (SELECT n.note FROM notes n\n        WHERE n.titre = r.titre AND n.jour <= r.jour\n        ORDER BY n.jour DESC\n        LIMIT 1) AS note\nFROM r\nWHERE rendement IS NOT NULL\nORDER BY titre, jour;\n",
+      "tests": "assert colonnes == [\"titre\", \"jour\", \"rendement_pct\", \"note\"], \"garde les quatre colonnes demandées\"\nassert len(lignes) == 4, \"deux rendements par titre : la première ligne de chaque titre ne compte pas\"\nassert [l[2] for l in lignes] == [2.0, -2.0, -5.0, 5.0], \"vérifie le découpage par titre\"\nassert [l[3] for l in lignes] == [\"A\", \"BBB\", None, \"BB\"], \"prends la dernière note publiée au plus tard ce jour-là\"\nplus = rejouer(\"INSERT INTO notes VALUES ('NORD', '2024-01-10', 'AA'); INSERT INTO cours VALUES ('NORD', '2026-06-02', 49.98)\")\nassert [l[3] for l in plus if l[0] == \"NORD\"] == [\"A\", \"BBB\", \"BB\"], \"une note plus ancienne ne doit pas l'emporter\"\nassert plus[2][2] == 0.0, \"un rendement nul est un vrai rendement : il doit rester\"\nassert abs(rejouer(\"UPDATE cours SET cloture = 51.17 WHERE cloture = 51.0\")[0][2] - 2.34) < 1e-9, \"garde deux décimales\"\n",
+      "hints": [
+        "Sans séparation, le premier cours d'OPAL serait comparé au dernier cours de NORD.",
+        "La note doit dater au plus tard du jour du cours. Parmi elles, on veut la plus récente : quel ordre la met en premier ?",
+        "Une valeur inconnue se teste avec `IS NULL` ou `IS NOT NULL`, jamais avec `=`."
+      ],
+      "explain": "Le 3 mars, NORD est encore noté A : la note BBB n'arrive que le 4. Le 5 mars, elle est connue. OPAL n'a aucune note avant le 5 mars : la sous-requête renvoie `NULL`, ce qui est la bonne réponse. La note BB de juin n'apparaît nulle part, car elle est dans le futur.",
+      "expected": "titre | jour       | rendement_pct | note\nNORD  | 2026-03-03 | 2.0           | A\nNORD  | 2026-03-05 | -2.0          | BBB\nOPAL  | 2026-03-03 | -5.0          | NULL\nOPAL  | 2026-03-05 | 5.0           | BB"
+    },
+    {
+      "id": "py1-nettoyer-cours",
+      "language": "python",
+      "title": "pandas : nettoyer des cours et corriger une division d'actions",
+      "context": "Un fichier contient une correction chargée en double, un cours manquant et une division d'actions. Complète `nettoyer` : garder la **dernière version chargée** de chaque ligne, retirer les cours manquants, ajuster les cours d'avant la division, puis calculer les rendements par titre.",
+      "dataNote": "Titres et cours fictifs. NORD divise son action en 4 le 4 février 2026.",
+      "packages": [
+        "pandas"
+      ],
+      "starter": "import pandas as pd\n\nbrut = pd.DataFrame(\n    [(\"NORD\", \"2026-02-03\", 82.00, \"2026-02-04\"),   # remplace le 84 chargé la veille\n     (\"NORD\", \"2026-02-02\", 80.00, \"2026-02-02\"),\n     (\"NORD\", \"2026-02-03\", 84.00, \"2026-02-03\"),\n     (\"NORD\", \"2026-02-04\", 20.91, \"2026-02-04\"),\n     (\"OPAL\", \"2026-02-02\", 50.00, \"2026-02-02\"),\n     (\"OPAL\", \"2026-02-03\", None, \"2026-02-03\"),\n     (\"OPAL\", \"2026-02-04\", 49.00, \"2026-02-04\"),\n     (\"OPAL\", \"2026-02-05\", 49.98, \"2026-02-05\")],\n    columns=[\"titre\", \"jour\", \"cloture\", \"charge_le\"])\ndivisions = pd.DataFrame({\"titre\": [\"NORD\"], \"jour\": [\"2026-02-04\"], \"ratio\": [4]})\n\ndef nettoyer(brut, divisions):\n    df = brut.copy()\n    for colonne in [\"jour\", \"charge_le\"]:\n        df[colonne] = pd.to_datetime(df[colonne])\n    # 1. Dernière version chargée de chaque (titre, jour), sans cours manquant\n    df = df.sort_values(___).drop_duplicates([\"titre\", \"jour\"], keep=___)\n    df = df.dropna(subset=[\"cloture\"]).sort_values([\"titre\", \"jour\"], ignore_index=True)\n    # 2. Cours antérieurs à la division ramenés à l'action nouvelle\n    df[\"ajuste\"] = df[\"cloture\"].astype(float)\n    for d in divisions.itertuples():\n        avant = (df[\"titre\"] == d.titre) & (df[\"jour\"] ___ pd.Timestamp(d.jour))\n        df.loc[avant, \"ajuste\"] /= ___\n    # 3. Rendement depuis le cours précédent du même titre\n    df[\"rendement\"] = df.___[\"ajuste\"].pct_change()\n    return df\n\npropre = nettoyer(brut, divisions)\nprint(propre[[\"titre\", \"jour\", \"ajuste\", \"rendement\"]].round({\"rendement\": 4}))\n",
+      "solution": "import pandas as pd\n\nbrut = pd.DataFrame(\n    [(\"NORD\", \"2026-02-03\", 82.00, \"2026-02-04\"),   # remplace le 84 chargé la veille\n     (\"NORD\", \"2026-02-02\", 80.00, \"2026-02-02\"),\n     (\"NORD\", \"2026-02-03\", 84.00, \"2026-02-03\"),\n     (\"NORD\", \"2026-02-04\", 20.91, \"2026-02-04\"),\n     (\"OPAL\", \"2026-02-02\", 50.00, \"2026-02-02\"),\n     (\"OPAL\", \"2026-02-03\", None, \"2026-02-03\"),\n     (\"OPAL\", \"2026-02-04\", 49.00, \"2026-02-04\"),\n     (\"OPAL\", \"2026-02-05\", 49.98, \"2026-02-05\")],\n    columns=[\"titre\", \"jour\", \"cloture\", \"charge_le\"])\ndivisions = pd.DataFrame({\"titre\": [\"NORD\"], \"jour\": [\"2026-02-04\"], \"ratio\": [4]})\n\ndef nettoyer(brut, divisions):\n    df = brut.copy()\n    for colonne in [\"jour\", \"charge_le\"]:\n        df[colonne] = pd.to_datetime(df[colonne])\n    # 1. Dernière version chargée de chaque (titre, jour), sans cours manquant\n    df = df.sort_values(\"charge_le\").drop_duplicates([\"titre\", \"jour\"], keep=\"last\")\n    df = df.dropna(subset=[\"cloture\"]).sort_values([\"titre\", \"jour\"], ignore_index=True)\n    # 2. Cours antérieurs à la division ramenés à l'action nouvelle\n    df[\"ajuste\"] = df[\"cloture\"].astype(float)\n    for d in divisions.itertuples():\n        avant = (df[\"titre\"] == d.titre) & (df[\"jour\"] < pd.Timestamp(d.jour))\n        df.loc[avant, \"ajuste\"] /= d.ratio\n    # 3. Rendement depuis le cours précédent du même titre\n    df[\"rendement\"] = df.groupby(\"titre\")[\"ajuste\"].pct_change()\n    return df\n\npropre = nettoyer(brut, divisions)\nprint(propre[[\"titre\", \"jour\", \"ajuste\", \"rendement\"]].round({\"rendement\": 4}))\n",
+      "tests": "def _proches(serie, attendu):\n    return len(serie) == len(attendu) and all((a != a and b is None) or (b is not None and abs(a - b) < 1e-9) for a, b in zip(serie, attendu))\n_nord = propre[propre[\"titre\"] == \"NORD\"]\n_opal = propre[propre[\"titre\"] == \"OPAL\"]\nassert _proches(_nord[\"cloture\"], [80.0, 82.0, 20.91]), \"garde la correction chargée le 4 février (82), pas la première version (84)\"\nassert _proches(_nord[\"ajuste\"], [20.0, 20.5, 20.91]), \"ajuste seulement les cours antérieurs à la division\"\nassert _proches(_nord[\"rendement\"], [None, 0.025, 0.02]), \"calcule les rendements sur les cours ajustés\"\nassert _proches(_opal[\"rendement\"], [None, -0.02, 0.02]), \"le premier rendement de chaque titre doit rester vide\"\n_b = pd.DataFrame([(\"X\", \"2026-01-05\", 30.0, \"2026-01-05\"), (\"X\", \"2026-01-06\", 11.0, \"2026-01-06\"), (\"X\", \"2026-01-05\", 33.0, \"2026-01-09\"),\n                   (\"Y\", \"2026-01-05\", 9.0, \"2026-01-05\"), (\"Y\", \"2026-01-06\", 9.9, \"2026-01-06\")], columns=[\"titre\", \"jour\", \"cloture\", \"charge_le\"])\n_c = nettoyer(_b, pd.DataFrame({\"titre\": [\"X\"], \"jour\": [\"2026-01-06\"], \"ratio\": [3]}))\nassert _proches(_c[\"ajuste\"], [11.0, 11.0, 9.0, 9.9]), \"le ratio vient de la table des divisions, et ne touche que le titre concerné\"\nassert _proches(_c[\"rendement\"], [None, 0.0, None, 0.1])\n_b = pd.DataFrame([(\"X\", \"2026-01-05\", 60, \"2026-01-05\"), (\"X\", \"2026-01-06\", 30, \"2026-01-06\"), (\"X\", \"2026-01-07\", 10, \"2026-01-07\")], columns=[\"titre\", \"jour\", \"cloture\", \"charge_le\"])\n_c = nettoyer(_b, pd.DataFrame({\"titre\": [\"X\", \"X\"], \"jour\": [\"2026-01-06\", \"2026-01-07\"], \"ratio\": [2, 3]}))\nassert _proches(_c[\"ajuste\"], [10.0, 10.0, 10.0]), \"deux divisions successives doivent se cumuler\"\n_b = pd.DataFrame([(\"X\", \"2026-01-05\", 60.0, \"2026-01-05\"), (\"X\", \"2026-01-06\", 99.0, \"2026-01-06\"), (\"X\", \"2026-01-06\", None, \"2026-01-08\")], columns=[\"titre\", \"jour\", \"cloture\", \"charge_le\"])\nassert len(nettoyer(_b, divisions)) == 1, \"un cours annulé par une correction vide ne doit pas revenir\"\nassert len(brut) == 8 and \"ajuste\" not in brut.columns and brut[\"jour\"].iloc[0] == \"2026-02-03\", \"nettoyer ne doit pas modifier les données brutes\"\n",
+      "hints": [
+        "Trie d'abord par date d'import : la dernière ligne de chaque couple est alors la version la plus récente.",
+        "Le jour de la division, l'action cote déjà au nouveau prix : l'inégalité est stricte.",
+        "Le ratio de la division en cours se lit avec `d.ratio`.",
+        "Sans regroupement par titre, le premier rendement d'OPAL serait calculé à partir du dernier cours de NORD."
+      ],
+      "explain": "NORD : $80/4 = 20$, $82/4 = 20{,}50$, puis 20,91. Les rendements sont $+2{,}5\\,\\%$ et $+2\\,\\%$, au lieu de $-74{,}5\\,\\%$ le jour de la division. OPAL : le cours du 3 février manque, donc $49/50 - 1 = -2\\,\\%$ couvre deux séances. Garde cette information si tu calcules une volatilité quotidienne.",
+      "expected": "  titre       jour  ajuste  rendement\n0  NORD 2026-02-02   20.00        NaN\n1  NORD 2026-02-03   20.50      0.025\n2  NORD 2026-02-04   20.91      0.020\n3  OPAL 2026-02-02   50.00        NaN\n4  OPAL 2026-02-04   49.00     -0.020\n5  OPAL 2026-02-05   49.98      0.020"
+    },
+    {
+      "id": "py2-dernier-resultat",
+      "language": "python",
+      "title": "pandas : associer à chaque cours le dernier résultat publié",
+      "context": "Les résultats trimestriels sont publiés **après la clôture**. Associe à chaque cours le dernier bénéfice par action (BPA) réellement connu à la clôture, titre par titre, puis calcule le rapport entre BPA et cours. Une donnée de plus de 200 jours ne doit pas être utilisée.",
+      "dataNote": "Titres, cours et résultats fictifs.",
+      "packages": [
+        "pandas"
+      ],
+      "starter": "import pandas as pd\n\ncours = pd.DataFrame({\n    \"titre\": [\"NORD\", \"NORD\", \"NORD\", \"OPAL\", \"OPAL\", \"OPAL\"],\n    \"jour\": pd.to_datetime([\"2026-04-30\", \"2026-05-06\", \"2026-05-07\"] * 2),\n    \"cloture\": [50.0, 48.0, 52.0, 20.0, 21.0, 22.0]})\nresultats = pd.DataFrame({\n    \"titre\": [\"NORD\", \"NORD\", \"OPAL\", \"OPAL\"],\n    \"fin_trimestre\": pd.to_datetime([\"2025-12-31\", \"2026-03-31\", \"2025-06-30\", \"2026-03-31\"]),\n    \"publie_le\": pd.to_datetime([\"2026-02-12\", \"2026-05-06\", \"2025-08-01\", \"2026-05-05\"]),\n    \"bpa\": [1.20, 1.30, 0.40, 0.55]})\n\ndef associer(cours, resultats):\n    # merge_asof exige deux tables triées par date\n    gauche = cours.sort_values(\"jour\")\n    droite = resultats.sort_values(___)\n    df = pd.merge_asof(gauche, droite, left_on=\"jour\", right_on=___, by=___,\n                       allow_exact_matches=___,             # publié après la clôture\n                       tolerance=pd.Timedelta(days=___))\n    df[\"bpa_sur_cours\"] = df[\"bpa\"] / df[\"cloture\"]\n    return df.sort_values([\"titre\", \"jour\"], ignore_index=True)\n\ntable = associer(cours, resultats)\nprint(table[[\"titre\", \"jour\", \"bpa\", \"bpa_sur_cours\"]].round({\"bpa_sur_cours\": 4}))\n",
+      "solution": "import pandas as pd\n\ncours = pd.DataFrame({\n    \"titre\": [\"NORD\", \"NORD\", \"NORD\", \"OPAL\", \"OPAL\", \"OPAL\"],\n    \"jour\": pd.to_datetime([\"2026-04-30\", \"2026-05-06\", \"2026-05-07\"] * 2),\n    \"cloture\": [50.0, 48.0, 52.0, 20.0, 21.0, 22.0]})\nresultats = pd.DataFrame({\n    \"titre\": [\"NORD\", \"NORD\", \"OPAL\", \"OPAL\"],\n    \"fin_trimestre\": pd.to_datetime([\"2025-12-31\", \"2026-03-31\", \"2025-06-30\", \"2026-03-31\"]),\n    \"publie_le\": pd.to_datetime([\"2026-02-12\", \"2026-05-06\", \"2025-08-01\", \"2026-05-05\"]),\n    \"bpa\": [1.20, 1.30, 0.40, 0.55]})\n\ndef associer(cours, resultats):\n    # merge_asof exige deux tables triées par date\n    gauche = cours.sort_values(\"jour\")\n    droite = resultats.sort_values(\"publie_le\")\n    df = pd.merge_asof(gauche, droite, left_on=\"jour\", right_on=\"publie_le\", by=\"titre\",\n                       allow_exact_matches=False,           # publié après la clôture\n                       tolerance=pd.Timedelta(days=200))\n    df[\"bpa_sur_cours\"] = df[\"bpa\"] / df[\"cloture\"]\n    return df.sort_values([\"titre\", \"jour\"], ignore_index=True)\n\ntable = associer(cours, resultats)\nprint(table[[\"titre\", \"jour\", \"bpa\", \"bpa_sur_cours\"]].round({\"bpa_sur_cours\": 4}))\n",
+      "tests": "def _liste(s):\n    return [None if x != x else round(float(x), 6) for x in s]\nassert len(table) == 6, \"une ligne par cours, ni plus ni moins\"\nassert _liste(table[\"bpa\"])[:3] == [1.2, 1.2, 1.3], \"NORD : le résultat publié le 6 mai après la clôture n'est utilisable que le 7\"\nassert _liste(table[\"bpa\"])[3:] == [None, 0.55, 0.55], \"OPAL : le résultat de 2025 est trop ancien le 30 avril, celui du 5 mai est connu le 6\"\nassert _liste(table[\"bpa_sur_cours\"])[0] == 0.024\n_c = pd.DataFrame({\"titre\": [\"A\", \"A\", \"A\"], \"jour\": pd.to_datetime([\"2026-07-20\", \"2026-07-21\", \"2026-01-31\"]), \"cloture\": [10.0, 10.0, 10.0]})\n_r = pd.DataFrame({\"titre\": [\"B\", \"A\"], \"fin_trimestre\": pd.to_datetime([\"2025-12-31\", \"2025-12-31\"]), \"publie_le\": pd.to_datetime([\"2026-01-15\", \"2026-01-01\"]), \"bpa\": [9.0, 1.0]})\nassert _liste(associer(_c, _r)[\"bpa\"]) == [1.0, 1.0, None], \"vérifie le tri, la séparation par titre et la limite de 200 jours\"\n",
+      "hints": [
+        "La question est « qu'avait-on le droit de savoir ? » : quelle colonne porte cette date ?",
+        "`by` sépare les titres. Sans lui, NORD recevrait le résultat d'OPAL.",
+        "`allow_exact_matches` décide du cas où les deux dates sont égales. À la clôture du jour de publication, le chiffre est-il connu ?"
+      ],
+      "explain": "Le 6 mai, NORD garde l'ancien BPA de 1,20 : $1{,}20/48 = 2{,}5\\,\\%$. Le 7 mai, il passe à $1{,}30/52 = 2{,}5\\,\\%$. Le 30 avril, le dernier résultat d'OPAL a 272 jours : la tolérance le refuse, et `NaN` dit clairement qu'on ne sait pas.",
+      "expected": "  titre       jour   bpa  bpa_sur_cours\n0  NORD 2026-04-30  1.20         0.0240\n1  NORD 2026-05-06  1.20         0.0250\n2  NORD 2026-05-07  1.30         0.0250\n3  OPAL 2026-04-30   NaN            NaN\n4  OPAL 2026-05-06  0.55         0.0262\n5  OPAL 2026-05-07  0.55         0.0250"
+    },
+    {
+      "id": "py3-client-api-pytest",
+      "language": "python",
+      "runner": "pytest",
+      "title": "Python et pytest : un client d'API qui réessaie",
+      "context": "`telecharger` lit toutes les pages d'une API et réessaie après une erreur passagère. Complète la fonction, puis les deux tests. Le serveur est remplacé par une fausse fonction qui suit un scénario : les tests sont rapides, sans réseau ni vraie attente. **pytest** lance chaque fonction dont le nom commence par `test_`.",
+      "dataNote": "Serveur et réponses fictifs : aucun appel réel.",
+      "packages": [
+        "pytest"
+      ],
+      "starter": "import pytest\n\nPASSAGERES = {429, 500, 502, 503}\n\ndef telecharger(appeler, attendre, essais=4):\n    \"\"\"appeler(page) renvoie (code, corps) ; attendre(s) patiente s secondes.\"\"\"\n    lignes, page = [], 1\n    while page is not None:\n        for k in range(essais):\n            code, corps = appeler(page)\n            if code == 200:\n                break\n            if code not in ___:\n                raise RuntimeError(f\"erreur définitive {code}\")\n            if k == essais - 1:\n                raise RuntimeError(f\"abandon après {essais} essais\")\n            attendre(___)                      # 1, 2, 4... secondes\n        lignes.extend(corps[\"lignes\"])\n        page = ___                             # None après la dernière page\n    return lignes\n\ndef faux_serveur(scenario):\n    \"\"\"Répond dans l'ordre du scénario et note les pages demandées.\"\"\"\n    demandes, reponses = [], iter(scenario)\n    def appeler(page):\n        demandes.append(page)\n        return next(reponses)\n    return appeler, demandes\n\nP1 = (200, {\"lignes\": [50.0, 51.0], \"page_suivante\": 2})\nP2 = (200, {\"lignes\": [49.98], \"page_suivante\": None})\n\ndef test_deux_pages_et_deux_pannes():\n    appeler, demandes = faux_serveur([P1, (503, None), (429, None), P2])\n    attentes = []\n    assert telecharger(appeler, attentes.append) == [50.0, 51.0, 49.98]\n    assert demandes == [1, 2, 2, 2]\n    assert attentes == ___\n\ndef test_cle_refusee_sans_reessai():\n    appeler, demandes = faux_serveur([(401, None), P1, P2])\n    with pytest.raises(___):\n        telecharger(appeler, lambda s: None)\n    assert len(demandes) == 1\n",
+      "solution": "import pytest\n\nPASSAGERES = {429, 500, 502, 503}\n\ndef telecharger(appeler, attendre, essais=4):\n    \"\"\"appeler(page) renvoie (code, corps) ; attendre(s) patiente s secondes.\"\"\"\n    lignes, page = [], 1\n    while page is not None:\n        for k in range(essais):\n            code, corps = appeler(page)\n            if code == 200:\n                break\n            if code not in PASSAGERES:\n                raise RuntimeError(f\"erreur définitive {code}\")\n            if k == essais - 1:\n                raise RuntimeError(f\"abandon après {essais} essais\")\n            attendre(2 ** k)                   # 1, 2, 4... secondes\n        lignes.extend(corps[\"lignes\"])\n        page = corps[\"page_suivante\"]          # None après la dernière page\n    return lignes\n\ndef faux_serveur(scenario):\n    \"\"\"Répond dans l'ordre du scénario et note les pages demandées.\"\"\"\n    demandes, reponses = [], iter(scenario)\n    def appeler(page):\n        demandes.append(page)\n        return next(reponses)\n    return appeler, demandes\n\nP1 = (200, {\"lignes\": [50.0, 51.0], \"page_suivante\": 2})\nP2 = (200, {\"lignes\": [49.98], \"page_suivante\": None})\n\ndef test_deux_pages_et_deux_pannes():\n    appeler, demandes = faux_serveur([P1, (503, None), (429, None), P2])\n    attentes = []\n    assert telecharger(appeler, attentes.append) == [50.0, 51.0, 49.98]\n    assert demandes == [1, 2, 2, 2]\n    assert attentes == [1, 2]\n\ndef test_cle_refusee_sans_reessai():\n    appeler, demandes = faux_serveur([(401, None), P1, P2])\n    with pytest.raises(RuntimeError):\n        telecharger(appeler, lambda s: None)\n    assert len(demandes) == 1\n",
+      "tests": "def _essai(scenario, **options):\n    appeler, demandes = faux_serveur(scenario)\n    attentes = []\n    try:\n        return telecharger(appeler, attentes.append, **options), demandes, attentes\n    except RuntimeError as erreur:\n        return str(erreur), demandes, attentes\n_panne = (500, None)\n_r, _d, _a = _essai([_panne] * 9)\nassert \"abandon\" in _r and len(_d) == 4 and _a == [1, 2, 4], \"après 4 échecs, abandonne sans attendre une fois de plus\"\n_r, _d, _a = _essai([_panne, _panne, _panne, P1, _panne, P2])\nassert _r == [50.0, 51.0, 49.98] and _a == [1, 2, 4, 1], \"l'attente repart de 1 seconde à chaque nouvelle page\"\n_r, _d, _a = _essai([(200, {\"lignes\": [1.0], \"page_suivante\": 7}), P2])\nassert _d == [1, 7], \"le numéro de la page suivante est donné par la réponse\"\n_r, _d, _a = _essai([(404, None), P1, P2])\nassert \"définitive\" in _r and _d == [1] and _a == [], \"une erreur 404 ne se réessaie pas\"\n_r, _d, _a = _essai([_panne] * 9, essais=2)\nassert \"abandon\" in _r and len(_d) == 2 and _a == [1], \"respecte le nombre d'essais demandé\"\nassert _essai([_panne] * 5 + [P2], essais=6)[0] == [49.98], \"respecte le nombre d'essais demandé\"\nfor _c in (401, 403):\n    assert \"définitive\" in _essai([(_c, None), P1, P2])[0], \"une clé refusée ne se réessaie pas\"\nfor _c in (429, 500, 502, 503):\n    assert _essai([(_c, None), P1, P2])[0] == [50.0, 51.0, 49.98], \"une erreur passagère se réessaie\"\ndef _echoue(test):\n    try:\n        test()\n    except BaseException:\n        return True\n    return False\n_vraie = telecharger\ndef telecharger(appeler, attendre, essais=4):          # version fautive : n'attend jamais, ne lit que la première page\n    code, corps = appeler(1)\n    return corps[\"lignes\"] if corps else []\nassert _echoue(test_deux_pages_et_deux_pannes) and _echoue(test_cle_refusee_sans_reessai), \"tes tests doivent échouer quand la fonction est fausse\"\ntelecharger = _vraie\n",
+      "hints": [
+        "L'ensemble des codes qui méritent un nouvel essai est défini en haut du fichier.",
+        "L'attente double à chaque échec : 1, 2, 4. Que vaut `2 ** k` pour k = 0, 1, 2 ?",
+        "Regarde la forme de `P1` : la réponse dit elle-même quelle page demander ensuite.",
+        "Dans le premier test, la page 2 échoue deux fois avant de réussir. Combien d'attentes, et lesquelles ?"
+      ],
+      "explain": "La page 2 échoue deux fois : on attend 1 s puis 2 s, d'où `[1, 2]`. Le code 401 arrête tout au premier appel. En vrai, `appeler` enverrait la requête et `attendre` serait `time.sleep`. Les recevoir en paramètres rend le code testable : c'est l'**injection de dépendances**.",
+      "expected": "..\n2 passed"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m14-calc1",
+      "category": "SQL",
+      "title": "Prévoir le nombre de lignes d'une jointure",
+      "prompt": "Deux tables fictives sont jointes sur le titre. Combien de lignes renvoient un INNER JOIN, puis un LEFT JOIN (table des ordres à gauche) ?",
+      "inputs": [
+        {
+          "label": "Ordres (gauche)",
+          "value": "NORD 2 lignes ; OPAL 1 ; VEGA 3 ; LYRA 1"
+        },
+        {
+          "label": "Cours (droite)",
+          "value": "NORD 2 lignes ; OPAL 1 ; VEGA 1 ; DUNE 4"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Une clé à la fois",
+          "detail": "Chaque clé commune produit le produit de ses deux effectifs.",
+          "latex": "2 \\times 2 + 1 \\times 1 + 3 \\times 1 = 8"
+        },
+        {
+          "title": "Clés sans correspondance",
+          "detail": "LYRA n'existe qu'à gauche : une ligne de plus en LEFT JOIN. DUNE n'existe qu'à droite : rien.",
+          "latex": "8 + 1 = 9"
+        }
+      ],
+      "answer": "INNER JOIN : 8 lignes. LEFT JOIN : 9 lignes.",
+      "trap": "Croire qu'un LEFT JOIN rend toujours les 7 lignes de gauche. C'est vrai seulement si la clé est unique à droite."
+    },
+    {
+      "id": "quant-m14-calc2",
+      "category": "SQL",
+      "title": "Compter et moyenner avec des NULL",
+      "prompt": "Six fonds fictifs ont pour performance annuelle, en % : 4 ; NULL ; 1 ; NULL ; −2 ; 5. Donne COUNT(*), COUNT(perf), SUM(perf), AVG(perf), puis la moyenne obtenue si l'on remplace NULL par 0.",
+      "inputs": [
+        {
+          "label": "Performances",
+          "value": "4 ; NULL ; 1 ; NULL ; −2 ; 5"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Compter",
+          "detail": "COUNT(*) compte les lignes ; COUNT(perf) compte les valeurs renseignées.",
+          "latex": "6 \\quad \\text{et} \\quad 4"
+        },
+        {
+          "title": "Somme et moyenne",
+          "detail": "Les deux fonctions ignorent NULL.",
+          "latex": "4 + 1 - 2 + 5 = 8, \\qquad \\frac{8}{4} = 2"
+        },
+        {
+          "title": "NULL remplacé par 0",
+          "detail": "La même somme est divisée par 6.",
+          "latex": "\\frac{8}{6} \\approx 1{,}33"
+        }
+      ],
+      "answer": "COUNT(*) = 6 ; COUNT(perf) = 4 ; SUM = 8 ; AVG = 2 %. Avec des zéros : 1,33 %.",
+      "trap": "Remplacer une valeur inconnue par zéro : la performance n'était pas nulle, elle manquait."
+    },
+    {
+      "id": "quant-m14-calc3",
+      "category": "Données de marché",
+      "title": "Division d'actions, dividende et rendement total",
+      "prompt": "Une action fictive clôture à 120 € le jour 1 et à 123 € le jour 2. Le jour 3, elle est divisée en 3 et clôture à 41,82 €. Le jour 4, elle détache un dividende de 0,82 € et clôture à 41,41 €. Donne le rendement total des jours 2, 3 et 4, puis le rendement cumulé avec dividende réinvesti.",
+      "inputs": [
+        {
+          "label": "Clôtures",
+          "value": "120 ; 123 ; 41,82 ; 41,41 €"
+        },
+        {
+          "label": "Division",
+          "value": "3 pour 1, effective le jour 3"
+        },
+        {
+          "label": "Dividende",
+          "value": "0,82 € par action nouvelle, détaché le jour 4"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ajuster les jours 1 et 2",
+          "detail": "On divise par 3 les cours d'avant la division.",
+          "latex": "120/3 = 40, \\qquad 123/3 = 41"
+        },
+        {
+          "title": "Jours 2 et 3",
+          "detail": "Rendements sur les cours ajustés.",
+          "latex": "\\frac{41}{40} - 1 = 2{,}5\\,\\%, \\qquad \\frac{41{,}82}{41} - 1 = 2\\,\\%"
+        },
+        {
+          "title": "Jour 4",
+          "detail": "Le dividende s'ajoute au cours.",
+          "latex": "\\frac{41{,}41 + 0{,}82}{41{,}82} - 1 \\approx 0{,}98\\,\\%"
+        },
+        {
+          "title": "Cumul",
+          "detail": "On multiplie les facteurs.",
+          "latex": "1{,}025 \\times 1{,}02 \\times 1{,}0098 - 1 \\approx 5{,}58\\,\\%"
+        }
+      ],
+      "answer": "+2,5 % ; +2 % ; +0,98 % ; cumul : +5,58 %.",
+      "trap": "Oublier le dividende : le jour 4 semble perdre 0,98 % alors que l'actionnaire a gagné 0,98 %."
+    },
+    {
+      "id": "quant-m14-calc4",
+      "category": "Séries temporelles",
+      "title": "Mesurer une anticipation",
+      "prompt": "Une société fictive clôt son premier trimestre le 31 mars 2026 et le publie le 12 mai après la clôture. Son trimestre précédent a été publié le 19 février. Une base associe le résultat du premier trimestre à tous les jours du 1er avril au 30 juin. Quelle part de ces jours civils utilise un chiffre inconnu à la clôture ? Quel résultat fallait-il utiliser le 30 avril ?",
+      "inputs": [
+        {
+          "label": "Fin du trimestre",
+          "value": "31 mars 2026"
+        },
+        {
+          "label": "Publication",
+          "value": "12 mai 2026, après la clôture"
+        },
+        {
+          "label": "Période étudiée",
+          "value": "du 1er avril au 30 juin"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Longueur de la période",
+          "detail": "Avril, mai et juin.",
+          "latex": "30 + 31 + 30 = 91"
+        },
+        {
+          "title": "Jours fautifs",
+          "detail": "Du 1er avril au 12 mai inclus, car la publication suit la clôture.",
+          "latex": "30 + 12 = 42"
+        },
+        {
+          "title": "Part",
+          "detail": "Jours fautifs sur jours de la période.",
+          "latex": "\\frac{42}{91} \\approx 46{,}2\\,\\%"
+        }
+      ],
+      "answer": "42 jours sur 91, soit 46,2 %. Le 30 avril, il fallait utiliser le trimestre précédent, publié le 19 février.",
+      "trap": "Arrêter le compte au 11 mai : le 12 mai à la clôture, le chiffre n'est pas encore publié."
+    },
+    {
+      "id": "quant-m14-calc5",
+      "category": "API",
+      "title": "Pages, débit et attentes",
+      "prompt": "Une API fictive renvoie au plus 500 lignes par page et accepte 10 appels par minute, que tu espaces régulièrement. Tu veux 23 400 lignes. Combien d'appels faut-il, et combien de temps s'écoule entre le premier et le dernier ? Par ailleurs, combien de temps attends-tu en tout si un appel échoue trois fois avant de réussir, avec des attentes de 1, 2 puis 4 secondes ?",
+      "inputs": [
+        {
+          "label": "Lignes",
+          "value": "23 400"
+        },
+        {
+          "label": "Taille d'une page",
+          "value": "500"
+        },
+        {
+          "label": "Débit",
+          "value": "10 appels par minute, réguliers"
+        },
+        {
+          "label": "Attentes",
+          "value": "1 ; 2 ; 4 s"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Nombre de pages",
+          "detail": "On arrondit au-dessus : la dernière page est incomplète.",
+          "latex": "\\left\\lceil \\frac{23\\,400}{500} \\right\\rceil = \\lceil 46{,}8 \\rceil = 47"
+        },
+        {
+          "title": "Durée entre le premier et le dernier appel",
+          "detail": "47 appels laissent 46 intervalles de 6 secondes.",
+          "latex": "46 \\times 6 = 276 \\text{ s}"
+        },
+        {
+          "title": "Attentes après échec",
+          "detail": "Somme d'une suite géométrique.",
+          "latex": "1 + 2 + 4 = 2^3 - 1 = 7 \\text{ s}"
+        }
+      ],
+      "answer": "47 appels ; 276 s, soit 4 min 36 s ; 7 s d'attente pour les trois échecs.",
+      "trap": "Arrondir 46,8 à 46 pages : les 400 dernières lignes manqueraient."
+    },
+    {
+      "id": "quant-m14-calc6",
+      "category": "Séries temporelles",
+      "title": "Une clôture américaine à l'heure de Paris",
+      "prompt": "La Bourse de New York clôture à 16 h, heure locale. En 2026, New York passe à l'heure d'été le 8 mars et Paris le 29 mars. Quelle heure est-il à Paris à la clôture des 6 mars, 16 mars et 1er avril ?",
+      "inputs": [
+        {
+          "label": "Décalage de New York",
+          "value": "UTC−5 en hiver, UTC−4 en été"
+        },
+        {
+          "label": "Décalage de Paris",
+          "value": "UTC+1 en hiver, UTC+2 en été"
+        }
+      ],
+      "steps": [
+        {
+          "title": "6 mars",
+          "detail": "Hiver des deux côtés.",
+          "latex": "16 + 5 = 21 \\text{ h UTC}, \\qquad 21 + 1 = 22 \\text{ h}"
+        },
+        {
+          "title": "16 mars",
+          "detail": "Été à New York, hiver à Paris.",
+          "latex": "16 + 4 = 20 \\text{ h UTC}, \\qquad 20 + 1 = 21 \\text{ h}"
+        },
+        {
+          "title": "1er avril",
+          "detail": "Été des deux côtés.",
+          "latex": "16 + 4 = 20 \\text{ h UTC}, \\qquad 20 + 2 = 22 \\text{ h}"
+        }
+      ],
+      "answer": "22 h, 21 h, puis 22 h.",
+      "trap": "Ajouter toujours 6 heures : entre le 8 et le 28 mars 2026, l'écart n'est que de 5 heures."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m14-point-in-time",
+      "name": "Dernière version connue à une date",
+      "tag": "Données",
+      "summary": "Ce qu'une base point-in-time renvoie à la date t.",
+      "latex": "v(t) = \\max\\{\\, p : p \\le t \\,\\}",
+      "vars": [
+        {
+          "sym": "p",
+          "desc": "Dates de publication des versions d'un même chiffre"
+        },
+        {
+          "sym": "t",
+          "desc": "Date à laquelle on se place"
+        },
+        {
+          "sym": "v(t)",
+          "desc": "Publication de la version à utiliser"
+        }
+      ],
+      "assumptions": [
+        "Une publication du jour t est faite avant la décision prise en t ; sinon, prendre p < t.",
+        "Chaque révision est gardée comme une ligne."
+      ],
+      "example": {
+        "given": "Versions publiées les jours 10, 45 et 90 ; t = 60.",
+        "calcLatex": "\\max\\{10,\\ 45\\}",
+        "result": "version du jour 45"
+      },
+      "pitfall": "Prendre la version la plus récente de toutes : ici celle du jour 90, encore inconnue.",
+      "qcmIds": [
+        "quant-m14-q01",
+        "quant-m14-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-moyenne-null",
+      "name": "Moyenne SQL avec des valeurs manquantes",
+      "tag": "SQL",
+      "summary": "AVG divise par le nombre de valeurs renseignées.",
+      "latex": "\\text{AVG}(x) = \\frac{\\sum_{i \\,:\\, x_i \\text{ connu}} x_i}{\\text{COUNT}(x)}",
+      "vars": [
+        {
+          "sym": "x_i",
+          "desc": "Valeur de la ligne i"
+        },
+        {
+          "sym": "\\text{COUNT}(x)",
+          "desc": "Nombre de valeurs non NULL"
+        }
+      ],
+      "assumptions": [
+        "Au moins une valeur est renseignée ; sinon le résultat est NULL."
+      ],
+      "example": {
+        "given": "Valeurs 3, NULL, 9.",
+        "calcLatex": "\\frac{3 + 9}{2}",
+        "result": "6"
+      },
+      "pitfall": "Diviser par COUNT(*), qui compte aussi les lignes sans valeur : on trouverait 4.",
+      "qcmIds": [
+        "quant-m14-q03",
+        "quant-m14-q04"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-jointure-inner",
+      "name": "Taille d'une jointure interne",
+      "tag": "SQL",
+      "summary": "Chaque clé commune produit toutes ses paires.",
+      "latex": "N_{\\text{inner}} = \\sum_{c} g_c\\, d_c",
+      "vars": [
+        {
+          "sym": "g_c",
+          "desc": "Nombre de lignes de gauche ayant la clé c"
+        },
+        {
+          "sym": "d_c",
+          "desc": "Nombre de lignes de droite ayant la clé c"
+        }
+      ],
+      "assumptions": [
+        "Clés non NULL.",
+        "Jointure par égalité."
+      ],
+      "example": {
+        "given": "Clé A : 3 et 2 lignes ; clé B : 1 et 4 ; clé C : 5 et 0.",
+        "calcLatex": "3 \\times 2 + 1 \\times 4 + 5 \\times 0",
+        "result": "10"
+      },
+      "pitfall": "Additionner les effectifs au lieu de les multiplier.",
+      "qcmIds": [
+        "quant-m14-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-jointure-left",
+      "name": "Taille d'une jointure à gauche",
+      "tag": "SQL",
+      "summary": "Les lignes de gauche sans correspondance sont gardées une fois.",
+      "latex": "N_{\\text{left}} = \\sum_{c} g_c\\, \\max(d_c,\\ 1)",
+      "vars": [
+        {
+          "sym": "g_c",
+          "desc": "Lignes de gauche ayant la clé c"
+        },
+        {
+          "sym": "d_c",
+          "desc": "Lignes de droite ayant la clé c, éventuellement 0"
+        }
+      ],
+      "assumptions": [
+        "Une clé de gauche égale à NULL compte comme une clé sans correspondance."
+      ],
+      "example": {
+        "given": "Clé A : 3 et 2 lignes ; clé B : 1 et 4 ; clé C : 5 et 0.",
+        "calcLatex": "3 \\times 2 + 1 \\times 4 + 5 \\times 1",
+        "result": "15"
+      },
+      "pitfall": "Penser que le résultat a toujours autant de lignes que la table de gauche.",
+      "qcmIds": [
+        "quant-m14-q06",
+        "quant-m14-q07"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-rendement-lag",
+      "name": "Rendement avec la ligne précédente",
+      "tag": "SQL",
+      "summary": "Ce que calcule cloture / LAG(cloture) − 1.",
+      "latex": "R_i = \\frac{P_i}{P_{i-1}} - 1",
+      "vars": [
+        {
+          "sym": "P_i",
+          "desc": "Cours de la ligne i, dans l'ordre des dates d'un même titre"
+        },
+        {
+          "sym": "P_{i-1}",
+          "desc": "Cours de la ligne précédente du même titre"
+        }
+      ],
+      "assumptions": [
+        "Cours strictement positifs, ajustés des divisions d'actions.",
+        "Lignes triées par date et séparées par titre."
+      ],
+      "example": {
+        "given": "Cours successifs d'un titre : 80 € puis 78 €.",
+        "calcLatex": "\\frac{78}{80} - 1",
+        "result": "−2,5 %"
+      },
+      "pitfall": "La ligne précédente n'est pas toujours la séance précédente : un trou donne un rendement sur plusieurs jours.",
+      "qcmIds": [
+        "quant-m14-q08",
+        "quant-m14-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-cumul-fenetre",
+      "name": "Total cumulé par fenêtre",
+      "tag": "SQL",
+      "summary": "SUM(x) OVER (PARTITION BY g ORDER BY jour ROWS UNBOUNDED PRECEDING).",
+      "latex": "S_i = \\sum_{j \\le i} x_j",
+      "vars": [
+        {
+          "sym": "x_j",
+          "desc": "Valeur de la ligne j du groupe"
+        },
+        {
+          "sym": "S_i",
+          "desc": "Total jusqu'à la ligne i, comprise"
+        }
+      ],
+      "assumptions": [
+        "Lignes d'un même groupe, dans un ordre sans ex æquo."
+      ],
+      "example": {
+        "given": "Achats successifs : 40, 25, −15 titres.",
+        "calcLatex": "40 + 25 - 15",
+        "result": "50 titres à la troisième ligne"
+      },
+      "pitfall": "Oublier ORDER BY dans la fenêtre : on obtient le total du groupe sur chaque ligne.",
+      "qcmIds": [
+        "quant-m14-q10"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-poids-groupe",
+      "name": "Poids dans le groupe",
+      "tag": "pandas",
+      "summary": "Ce que donne la division par transform(\"sum\").",
+      "latex": "w_i = \\frac{V_i}{\\sum_{j \\in G(i)} V_j}",
+      "vars": [
+        {
+          "sym": "V_i",
+          "desc": "Valeur de la ligne i"
+        },
+        {
+          "sym": "G(i)",
+          "desc": "Groupe auquel appartient la ligne i"
+        }
+      ],
+      "assumptions": [
+        "Somme du groupe non nulle."
+      ],
+      "example": {
+        "given": "Secteur composé de trois lignes : 200, 300 et 500.",
+        "calcLatex": "\\frac{300}{200 + 300 + 500}",
+        "result": "30 % pour la deuxième ligne"
+      },
+      "pitfall": "Diviser par le total de tout le portefeuille : les poids d'un secteur ne somment plus à 1.",
+      "qcmIds": [
+        "quant-m14-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-jointure-asof",
+      "name": "Jointure à la date du (as-of)",
+      "tag": "Séries temporelles",
+      "summary": "Dernière valeur publiée avant la date voulue.",
+      "latex": "x_t = x_{s^*}, \\qquad s^* = \\max\\{\\, s : s < t \\,\\}",
+      "vars": [
+        {
+          "sym": "s",
+          "desc": "Dates de publication, pour un même titre"
+        },
+        {
+          "sym": "t",
+          "desc": "Date du cours"
+        },
+        {
+          "sym": "s^*",
+          "desc": "Dernière publication antérieure à t"
+        }
+      ],
+      "assumptions": [
+        "Inégalité stricte si la publication suit la clôture ; sinon s ≤ t.",
+        "Tables triées par date.",
+        "Périodes publiées dans l'ordre : une révision tardive d'un ancien trimestre demande un traitement à part."
+      ],
+      "example": {
+        "given": "Publications les jours 12 et 40, après la clôture ; cours du jour 40.",
+        "calcLatex": "\\max\\{\\, s \\in \\{12,\\ 40\\} : s < 40 \\,\\}",
+        "result": "valeur publiée le jour 12"
+      },
+      "pitfall": "Joindre sur la fin de la période décrite, connue seulement plus tard.",
+      "qcmIds": [
+        "quant-m14-q14",
+        "quant-m14-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-part-anticipation",
+      "name": "Part des dates avec anticipation",
+      "tag": "Séries temporelles",
+      "summary": "Fréquence d'usage d'un chiffre pas encore publié.",
+      "latex": "\\pi = \\frac{\\min(d,\\ L)}{L}",
+      "vars": [
+        {
+          "sym": "d",
+          "desc": "Délai de publication, en jours après la fin de la période"
+        },
+        {
+          "sym": "L",
+          "desc": "Durée entre deux fins de période"
+        }
+      ],
+      "assumptions": [
+        "Même délai à chaque période.",
+        "Publication après la clôture : le jour de publication compte comme fautif."
+      ],
+      "example": {
+        "given": "Délai de 45 jours, trimestre de 90 jours.",
+        "calcLatex": "\\frac{45}{90}",
+        "result": "50 %"
+      },
+      "pitfall": "Juger le défaut négligeable parce que chaque chiffre est exact : c'est sa date qui est fausse.",
+      "qcmIds": [
+        "quant-m14-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-nombre-pages",
+      "name": "Nombre d'appels d'une API paginée",
+      "tag": "API",
+      "summary": "Division arrondie à l'entier supérieur.",
+      "latex": "n = \\left\\lceil \\frac{N}{m} \\right\\rceil",
+      "vars": [
+        {
+          "sym": "N",
+          "desc": "Nombre de lignes voulues"
+        },
+        {
+          "sym": "m",
+          "desc": "Taille maximale d'une page"
+        }
+      ],
+      "assumptions": [
+        "Toutes les pages sont pleines, sauf peut-être la dernière."
+      ],
+      "example": {
+        "given": "1 210 lignes, 200 par page.",
+        "calcLatex": "\\left\\lceil \\frac{1\\,210}{200} \\right\\rceil = \\lceil 6{,}05 \\rceil",
+        "result": "7 appels"
+      },
+      "pitfall": "Arrondir au plus proche : 6 appels laisseraient 10 lignes de côté.",
+      "qcmIds": [
+        "quant-m14-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-attente-exponentielle",
+      "name": "Attente totale en doublant le délai",
+      "tag": "API",
+      "summary": "Somme des attentes quand K échecs sont chacun suivis d'un nouvel essai.",
+      "latex": "A_K = \\sum_{k=0}^{K-1} a_0\\, 2^{k} = a_0\\,(2^{K} - 1)",
+      "vars": [
+        {
+          "sym": "a_0",
+          "desc": "Première attente"
+        },
+        {
+          "sym": "K",
+          "desc": "Nombre d'échecs suivis d'une attente"
+        }
+      ],
+      "assumptions": [
+        "Attente doublée à chaque échec, sans plafond ni part de hasard.",
+        "Un client qui abandonne n'attend pas après son dernier échec."
+      ],
+      "example": {
+        "given": "Première attente de 2 s ; 4 échecs, chacun suivi d'un nouvel essai.",
+        "calcLatex": "2 \\times (2^4 - 1)",
+        "result": "30 s"
+      },
+      "pitfall": "Réessayer sans attendre : on aggrave l'encombrement et l'on risque un blocage.",
+      "qcmIds": [
+        "quant-m14-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-ajustement-division",
+      "name": "Cours ajusté d'une division d'actions",
+      "tag": "Données de marché",
+      "summary": "Ramène les cours anciens à l'action nouvelle.",
+      "latex": "P_t^{\\text{aj}} = \\frac{P_t}{m} \\quad \\text{pour } t < \\tau",
+      "vars": [
+        {
+          "sym": "m",
+          "desc": "Nombre d'actions nouvelles pour une ancienne"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Date d'effet de la division"
+        }
+      ],
+      "assumptions": [
+        "Une seule division après t ; sinon, on divise par le produit des ratios.",
+        "Volumes ajustés dans l'autre sens."
+      ],
+      "example": {
+        "given": "Clôture de 150 € la veille d'une division en 5.",
+        "calcLatex": "\\frac{150}{5}",
+        "result": "30 €"
+      },
+      "pitfall": "Ajuster aussi le jour d'effet, qui cote déjà au nouveau prix.",
+      "qcmIds": [
+        "quant-m14-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-rendement-total",
+      "name": "Rendement total avec dividende",
+      "tag": "Données de marché",
+      "summary": "Ce que gagne l'actionnaire sur la période.",
+      "latex": "R_t = \\frac{P_t + D_t}{P_{t-1}} - 1",
+      "vars": [
+        {
+          "sym": "P_t",
+          "desc": "Cours à la date t"
+        },
+        {
+          "sym": "D_t",
+          "desc": "Dividende par action détaché en t"
+        },
+        {
+          "sym": "P_{t-1}",
+          "desc": "Cours précédent"
+        }
+      ],
+      "assumptions": [
+        "Cours ajustés des divisions d'actions.",
+        "Avant impôts et frais."
+      ],
+      "example": {
+        "given": "Cours de 60 € puis 58,80 €, dividende de 1,80 € détaché le second jour.",
+        "calcLatex": "\\frac{58{,}80 + 1{,}80}{60} - 1",
+        "result": "+1 %"
+      },
+      "pitfall": "Comparer un indice hors dividendes à un fonds qui les réinvestit.",
+      "qcmIds": [
+        "quant-m14-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-m14-seuil-alerte",
+      "name": "Alerte sur une variation",
+      "tag": "Contrôles",
+      "summary": "Signale un cours à vérifier, sans le supprimer.",
+      "latex": "\\left| \\frac{P_t}{P_{t-1}} - 1 \\right| > s",
+      "vars": [
+        {
+          "sym": "P_t",
+          "desc": "Cours à contrôler"
+        },
+        {
+          "sym": "s",
+          "desc": "Seuil choisi, par exemple 20 %"
+        }
+      ],
+      "assumptions": [
+        "Seuil fixé avant de regarder les données.",
+        "Une alerte se vérifie ; elle ne prouve pas une erreur."
+      ],
+      "example": {
+        "given": "Cours de 40 € puis 30 €, seuil de 20 %.",
+        "calcLatex": "\\left| \\frac{30}{40} - 1 \\right| = 25\\,\\%",
+        "result": "alerte, car 25 % > 20 %"
+      },
+      "pitfall": "Supprimer automatiquement les fortes variations : les vrais krachs disparaissent avec les erreurs.",
+      "qcmIds": [
+        "quant-m14-q21"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m14-fc01",
+      "question": "Grain d'une table : de quoi s'agit-il ?",
+      "expectation": "Une définition et un exemple.",
+      "clues": [
+        "Que raconte une ligne ?"
+      ],
+      "bullets": [
+        {
+          "text": "Ce que représente une ligne : un titre, un titre par jour, un ordre…",
+          "depth": 0
+        },
+        {
+          "text": "La clé primaire traduit le grain : (titre, jour) pour des cours quotidiens.",
+          "depth": 0
+        },
+        {
+          "text": "À vérifier avant toute jointure.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc02",
+      "question": "Quelles sont les trois dates d'une donnée financière ?",
+      "expectation": "Trois dates et leur rôle.",
+      "clues": [
+        "Période, publication, base."
+      ],
+      "bullets": [
+        {
+          "text": "Date observée : la période décrite.",
+          "depth": 0
+        },
+        {
+          "text": "Date de publication : quand le marché l'a su.",
+          "depth": 0
+        },
+        {
+          "text": "Date d'import : quand elle est entrée dans ta base.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc03",
+      "question": "SQL : WHERE ou HAVING ?",
+      "expectation": "Ce que chacun filtre, et quand.",
+      "clues": [
+        "Avant ou après le regroupement ?"
+      ],
+      "bullets": [
+        {
+          "text": "WHERE filtre des lignes, avant GROUP BY.",
+          "depth": 0
+        },
+        {
+          "text": "HAVING filtre des groupes, après.",
+          "depth": 0
+        },
+        {
+          "text": "COUNT(*) > 5 se place dans HAVING.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc04",
+      "question": "SQL : pourquoi « x = NULL » ne renvoie-t-il rien ?",
+      "expectation": "Le sens de NULL.",
+      "clues": [
+        "Vrai, faux, ou…"
+      ],
+      "bullets": [
+        {
+          "text": "NULL signifie inconnu : la comparaison donne « inconnu », pas « vrai ».",
+          "depth": 0
+        },
+        {
+          "text": "WHERE ne garde que ce qui est vrai.",
+          "depth": 0
+        },
+        {
+          "text": "On écrit x IS NULL ou x IS NOT NULL.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc05",
+      "question": "SQL : COUNT(*) et COUNT(x) ?",
+      "expectation": "La différence et son usage.",
+      "clues": [
+        "L'un des deux ignore quelque chose."
+      ],
+      "bullets": [
+        {
+          "text": "COUNT(*) compte les lignes.",
+          "depth": 0
+        },
+        {
+          "text": "COUNT(x) compte les x renseignés.",
+          "depth": 0
+        },
+        {
+          "text": "Leur différence donne le nombre de valeurs manquantes.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc06",
+      "question": "Un LEFT JOIN renvoie plus de lignes que la table de gauche : pourquoi ?",
+      "expectation": "Une cause, un contrôle.",
+      "clues": [
+        "Regarde la table de droite."
+      ],
+      "bullets": [
+        {
+          "text": "La clé se répète à droite.",
+          "depth": 0
+        },
+        {
+          "text": "Contrôle : compter les clés en double avant la jointure.",
+          "depth": 0
+        },
+        {
+          "text": "Avec pandas : validate=\"many_to_one\".",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc07",
+      "question": "Où placer une condition sur la table de droite d'un LEFT JOIN ?",
+      "expectation": "ON ou WHERE.",
+      "clues": [
+        "Que devient une ligne à NULL ?"
+      ],
+      "bullets": [
+        {
+          "text": "Dans ON, pour garder les lignes sans correspondance.",
+          "depth": 0
+        },
+        {
+          "text": "Dans WHERE, elle élimine les NULL.",
+          "depth": 0
+        },
+        {
+          "text": "Le LEFT JOIN devient alors un INNER JOIN.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc08",
+      "question": "Que change PARTITION BY dans une fonction de fenêtre ?",
+      "expectation": "Rôle et oubli classique.",
+      "clues": [
+        "Deux titres dans la même table."
+      ],
+      "bullets": [
+        {
+          "text": "Il sépare les groupes : le calcul repart à chaque titre.",
+          "depth": 0
+        },
+        {
+          "text": "Oublié, LAG compare le premier cours d'un titre au dernier d'un autre.",
+          "depth": 0
+        },
+        {
+          "text": "Contrairement à GROUP BY, il garde toutes les lignes.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc09",
+      "question": "pandas : que fait a + b si les index diffèrent ?",
+      "expectation": "Alignement.",
+      "clues": [
+        "Positions ou étiquettes ?"
+      ],
+      "bullets": [
+        {
+          "text": "pandas aligne les étiquettes et prend leur union.",
+          "depth": 0
+        },
+        {
+          "text": "Une étiquette absente d'un côté donne NaN.",
+          "depth": 0
+        },
+        {
+          "text": "sum() ignore ensuite ces NaN : le trou se voit mal.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc10",
+      "question": "pandas 3 : modifier p = df[\"poids\"] change-t-il df ?",
+      "expectation": "Oui ou non, et la bonne écriture.",
+      "clues": [
+        "Copy-on-write."
+      ],
+      "bullets": [
+        {
+          "text": "Non : un morceau extrait se comporte comme une copie.",
+          "depth": 0
+        },
+        {
+          "text": "Écrire df.loc[condition, \"poids\"] = valeur.",
+          "depth": 0
+        },
+        {
+          "text": "Les livres écrits pour pandas 1 ou 2 décrivent un autre comportement.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc11",
+      "question": "groupby : agg ou transform ?",
+      "expectation": "Forme du résultat.",
+      "clues": [
+        "Une ligne par quoi ?"
+      ],
+      "bullets": [
+        {
+          "text": "agg : une ligne par groupe.",
+          "depth": 0
+        },
+        {
+          "text": "transform : une ligne par ligne de départ.",
+          "depth": 0
+        },
+        {
+          "text": "Poids dans un secteur : transform(\"sum\").",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc12",
+      "question": "merge_asof : quels réglages contre l'anticipation ?",
+      "expectation": "Colonne de date, égalité, ancienneté.",
+      "clues": [
+        "Trois arguments."
+      ],
+      "bullets": [
+        {
+          "text": "Joindre sur la date de publication, pas sur la fin de période.",
+          "depth": 0
+        },
+        {
+          "text": "allow_exact_matches=False si la publication suit la clôture.",
+          "depth": 0
+        },
+        {
+          "text": "tolerance refuse une valeur trop ancienne.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc13",
+      "question": "API : quels codes méritent un nouvel essai ?",
+      "expectation": "À réessayer, à ne pas réessayer.",
+      "clues": [
+        "Passager ou définitif ?"
+      ],
+      "bullets": [
+        {
+          "text": "Oui : 429 et la plupart des 5xx, avec une attente croissante.",
+          "depth": 0
+        },
+        {
+          "text": "Non : 400, 401, 403, 404. La même demande échouera encore.",
+          "depth": 0
+        },
+        {
+          "text": "Toujours fixer un nombre maximal d'essais.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m14-fc14",
+      "question": "Cours ajustés : quel défaut pour un backtest ?",
+      "expectation": "Ce que l'ajustement change.",
+      "clues": [
+        "Le cours de 2015 vu d'aujourd'hui."
+      ],
+      "bullets": [
+        {
+          "text": "Ils changent à chaque nouvelle opération sur titre.",
+          "depth": 0
+        },
+        {
+          "text": "Le niveau affiché n'est pas celui que l'on voyait à l'époque.",
+          "depth": 0
+        },
+        {
+          "text": "Garder les cours bruts et la liste des opérations.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc15",
+      "question": "Git : qu'est-ce qu'une branche ?",
+      "expectation": "Une définition exacte.",
+      "clues": [
+        "Pas une copie."
+      ],
+      "bullets": [
+        {
+          "text": "Une étiquette mobile posée sur un commit.",
+          "depth": 0
+        },
+        {
+          "text": "La créer ne copie aucun fichier.",
+          "depth": 0
+        },
+        {
+          "text": "Elle avance à chaque commit fait dessus.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m14-fc16",
+      "question": "Git : que ne faut-il jamais versionner ?",
+      "expectation": "Quatre familles de fichiers.",
+      "clues": [
+        "Secrets, licences, taille."
+      ],
+      "bullets": [
+        {
+          "text": "Clés et mots de passe.",
+          "depth": 0
+        },
+        {
+          "text": "Données sous licence.",
+          "depth": 0
+        },
+        {
+          "text": "Gros fichiers et résultats que le code sait refaire.",
+          "depth": 0
+        },
+        {
+          "text": "Clé déjà envoyée : la révoquer, car l'historique la garde.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m14-q01",
+      "num": false,
+      "topicSub": "Données",
+      "q": "Une base écrase chaque ancien chiffre macroéconomique par sa version révisée. Quel est le problème pour un backtest ?",
+      "o": [
+        "Il utilise des valeurs que personne ne connaissait à l'époque",
+        "Les valeurs révisées sont moins exactes",
+        "La table contient trop de lignes",
+        "Les dates ne sont plus au format ISO"
+      ],
+      "a": 0,
+      "e": "La révision est arrivée après coup. Il faut garder chaque version avec sa date de publication.",
+      "oe": [
+        "",
+        "Elles sont en général plus exactes. Le problème est la date à laquelle on les a connues.",
+        "Écraser réduit au contraire le nombre de lignes.",
+        "Le format des dates n'a pas de rapport avec les révisions."
+      ]
+    },
+    {
+      "id": "quant-m14-q02",
+      "num": false,
+      "topicSub": "Données",
+      "q": "Un bénéfice du trimestre clos le 30 juin est publié le 28 juillet et importé le 30 juillet. Tu simules un investisseur qui lit les annonces le jour même. Pour sa décision à la clôture du 29 juillet, que faut-il supposer ?",
+      "o": [
+        "Il est inconnu : il n'est pas encore importé",
+        "Il est connu depuis le 30 juin",
+        "Il est connu depuis le 1er juillet",
+        "Il est connu : la publication a eu lieu la veille"
+      ],
+      "a": 3,
+      "e": "Un investisseur pouvait le lire dès le 28 juillet. La date de publication dit ce que le marché savait.",
+      "oe": [
+        "La date d'import décrit ta base. Elle compterait si l'on simulait un programme qui ne lit que cette base, pas un investisseur qui lit les annonces.",
+        "Le 30 juin est la fin de la période décrite, pas la publication.",
+        "Entre la fin du trimestre et la publication, le chiffre n'est pas public.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m14-q03",
+      "num": true,
+      "topicSub": "SQL",
+      "q": "Une colonne contient 10, NULL, 20 et NULL. Que renvoie AVG ?",
+      "o": [
+        "7,5",
+        "15",
+        "NULL",
+        "30"
+      ],
+      "a": 1,
+      "e": "AVG ignore les NULL : (10 + 20) / 2 = 15.",
+      "oe": [
+        "C'est la somme divisée par 4 lignes : les NULL seraient traités comme des zéros.",
+        "",
+        "Une opération ligne à ligne avec NULL donne NULL, mais une agrégation les ignore.",
+        "30 est la somme, pas la moyenne."
+      ]
+    },
+    {
+      "id": "quant-m14-q04",
+      "num": false,
+      "topicSub": "SQL",
+      "q": "Tu veux les secteurs qui comptent plus de 10 titres. Où placer la condition COUNT(*) > 10 ?",
+      "o": [
+        "Dans WHERE",
+        "Dans ORDER BY",
+        "Dans GROUP BY",
+        "Dans HAVING"
+      ],
+      "a": 3,
+      "e": "La condition porte sur un groupe : elle s'évalue après GROUP BY.",
+      "oe": [
+        "WHERE agit avant le regroupement : le compte n'existe pas encore.",
+        "ORDER BY range les groupes, il n'en élimine aucun.",
+        "GROUP BY définit les groupes, il ne les filtre pas.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m14-q05",
+      "num": true,
+      "topicSub": "SQL",
+      "q": "Table A : clés X, X, Y. Table B : clés X, X, X, Z. Combien de lignes renvoie A INNER JOIN B sur la clé ?",
+      "o": [
+        "6",
+        "5",
+        "7",
+        "2"
+      ],
+      "a": 0,
+      "e": "X apparaît 2 fois à gauche et 3 fois à droite : 2 × 3 = 6. Y et Z n'ont pas de correspondance.",
+      "oe": [
+        "",
+        "5 additionne les effectifs de X (2 + 3). Une jointure forme toutes les paires.",
+        "7 est le résultat d'un LEFT JOIN, qui garde aussi Y.",
+        "Chaque X de gauche s'associe à chacun des trois X de droite, pas à un seul."
+      ]
+    },
+    {
+      "id": "quant-m14-q06",
+      "num": false,
+      "topicSub": "SQL",
+      "q": "Tu écris positions LEFT JOIN cours ON (même titre) WHERE cours.jour = '2026-03-31'. Que deviennent les positions sans cours ce jour-là ?",
+      "o": [
+        "Elles restent, avec un cours à NULL",
+        "Elles restent, avec un cours à 0",
+        "Elles disparaissent",
+        "La requête échoue"
+      ],
+      "a": 2,
+      "e": "Leur jour vaut NULL ou une autre date : la condition du WHERE n'est pas vraie. Il faut la placer dans ON.",
+      "oe": [
+        "Ce serait vrai si la condition sur le jour était dans ON.",
+        "SQL ne remplace jamais une valeur absente par zéro de lui-même.",
+        "",
+        "La requête est valide, et c'est ce qui rend l'erreur silencieuse."
+      ]
+    },
+    {
+      "id": "quant-m14-q07",
+      "num": false,
+      "topicSub": "SQL",
+      "q": "La valeur totale d'un portefeuille double après l'ajout d'une jointure avec la table des titres. Quelle première vérification faire ?",
+      "o": [
+        "Ajouter SELECT DISTINCT",
+        "Remplacer LEFT JOIN par INNER JOIN",
+        "Diviser le total par 2",
+        "Chercher les titres en double dans la table des titres"
+      ],
+      "a": 3,
+      "e": "Si chaque titre y figure deux fois, chaque position est comptée deux fois.",
+      "oe": [
+        "Cela masque le symptôme et peut supprimer des lignes légitimes.",
+        "Les deux jointures multiplient les lignes de la même façon.",
+        "Le résultat redeviendrait faux dès que la table changerait.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m14-q08",
+      "num": true,
+      "topicSub": "SQL",
+      "q": "Un titre cote 100 le lundi, 104 le mardi et 101,92 le jeudi ; le mercredi manque. Que vaut cloture / LAG(cloture) − 1 le jeudi ?",
+      "o": [
+        "−2 %, sur une séance",
+        "−2 %, sur deux séances",
+        "NULL, car le mercredi manque",
+        "+1,92 %"
+      ],
+      "a": 1,
+      "e": "LAG prend la ligne précédente, celle du mardi : 101,92 / 104 − 1 = −2 %.",
+      "oe": [
+        "Le chiffre est bon, mais la séance du mercredi manque : le rendement couvre deux séances.",
+        "",
+        "LAG ne connaît pas le calendrier : il lit la ligne précédente.",
+        "C'est la variation depuis le lundi."
+      ]
+    },
+    {
+      "id": "quant-m14-q09",
+      "num": false,
+      "topicSub": "SQL",
+      "q": "Une table contient plusieurs titres. Tu calcules LAG(cloture) OVER (ORDER BY titre, jour). Quel défaut a le résultat ?",
+      "o": [
+        "Aucun : le tri par titre suffit",
+        "Les lignes sont regroupées en une seule par titre",
+        "Le premier cours de chaque titre, sauf le tout premier, est comparé à un autre titre",
+        "LAG renvoie la valeur suivante"
+      ],
+      "a": 2,
+      "e": "Il manque PARTITION BY titre : la fenêtre ne s'arrête pas au changement de titre.",
+      "oe": [
+        "Le tri rapproche les lignes d'un titre, mais ne crée pas de frontière entre deux titres.",
+        "Une fonction de fenêtre garde toutes les lignes.",
+        "",
+        "LAG lit bien la ligne précédente ; c'est LEAD qui lit la suivante."
+      ]
+    },
+    {
+      "id": "quant-m14-q10",
+      "num": true,
+      "topicSub": "SQL",
+      "q": "Les flux d'un compte sont 100, −30 et 50, un par jour. Que renvoie, à la deuxième ligne, SUM(flux) OVER (ORDER BY jour) ?",
+      "o": [
+        "70",
+        "120",
+        "−30",
+        "20"
+      ],
+      "a": 0,
+      "e": "Avec ORDER BY, la somme est cumulée jusqu'à la ligne courante : 100 − 30 = 70.",
+      "oe": [
+        "",
+        "120 est le total des trois flux : on l'obtiendrait sans ORDER BY dans la fenêtre.",
+        "C'est la valeur de la ligne, sans cumul.",
+        "20 additionne la ligne courante et la suivante."
+      ]
+    },
+    {
+      "id": "quant-m14-q11",
+      "num": false,
+      "topicSub": "pandas",
+      "q": "La colonne prix est de type float64. Que renvoie df[\"prix\"] == float(\"nan\") pour une ligne dont le prix manque ?",
+      "o": [
+        "True",
+        "NaN",
+        "False",
+        "Une erreur"
+      ],
+      "a": 2,
+      "e": "NaN n'est égal à rien, pas même à NaN. Il faut utiliser isna().",
+      "oe": [
+        "Ce serait vrai si NaN était une valeur ordinaire.",
+        "En SQL, la comparaison donnerait NULL. Ici, elle donne False.",
+        "",
+        "La comparaison est autorisée : elle échoue en silence."
+      ]
+    },
+    {
+      "id": "quant-m14-q12",
+      "num": false,
+      "topicSub": "pandas",
+      "q": "Avec pandas 3, tu exécutes p = df[\"poids\"], puis p.iloc[0] = 0. Que devient df ?",
+      "o": [
+        "Son premier poids devient 0",
+        "Il ne change pas",
+        "Toute sa première ligne devient 0",
+        "Sa colonne poids est supprimée"
+      ],
+      "a": 1,
+      "e": "Un morceau extrait se comporte comme une copie. Pour modifier df, on passe par df.loc ou df.iloc.",
+      "oe": [
+        "C'était possible avec d'anciennes versions, quand l'extraction renvoyait une vue.",
+        "",
+        "Seul p est modifié, et p ne contient qu'une colonne.",
+        "Extraire une colonne ne la retire pas du tableau."
+      ]
+    },
+    {
+      "id": "quant-m14-q13",
+      "num": true,
+      "topicSub": "pandas",
+      "q": "Un secteur contient deux titres valant 150 et 50 ; un autre secteur vaut 800. Que donne la division par groupby(\"secteur\").transform(\"sum\") pour le premier titre ?",
+      "o": [
+        "75 %",
+        "15 %",
+        "50 %",
+        "25 %"
+      ],
+      "a": 0,
+      "e": "Le total de son secteur est 200 : 150 / 200 = 75 %.",
+      "oe": [
+        "",
+        "15 % est son poids dans tout le portefeuille, qui vaut 1 000.",
+        "50 % supposerait deux titres de même valeur.",
+        "25 % est le poids de l'autre titre du secteur."
+      ]
+    },
+    {
+      "id": "quant-m14-q14",
+      "num": false,
+      "topicSub": "Séries temporelles",
+      "q": "Pour combler un cours manquant dans un backtest, pourquoi éviter bfill ?",
+      "o": [
+        "Il crée des valeurs négatives",
+        "Il supprime les lignes manquantes",
+        "Il est plus lent que ffill",
+        "Il recopie une valeur future vers le passé"
+      ],
+      "a": 3,
+      "e": "bfill remplit un trou avec la prochaine valeur connue : c'est une anticipation.",
+      "oe": [
+        "Il ne fait que recopier une valeur existante.",
+        "C'est dropna qui supprime. bfill remplit.",
+        "La vitesse est comparable. Le problème est l'information utilisée.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m14-q15",
+      "num": true,
+      "topicSub": "Séries temporelles",
+      "q": "Une société publie chaque trimestre 60 jours après sa clôture, le soir. Le trimestre dure 90 jours. Si tu joins sur la fin du trimestre, quelle part des jours utilise un chiffre pas encore publié ?",
+      "o": [
+        "Environ 33 %",
+        "Environ 67 %",
+        "Environ 17 %",
+        "0 %, car chaque chiffre est exact"
+      ],
+      "a": 1,
+      "e": "Pendant 60 jours sur 90, le dernier trimestre clos n'est pas encore publié : 60 / 90 ≈ 67 %.",
+      "oe": [
+        "33 % est la part des jours où la jointure est correcte.",
+        "",
+        "17 % correspond à 60 jours sur une année : or le défaut revient chaque trimestre.",
+        "Le chiffre est exact, mais il est utilisé trop tôt."
+      ]
+    },
+    {
+      "id": "quant-m14-q16",
+      "num": false,
+      "topicSub": "Séries temporelles",
+      "q": "Des heures enregistrées à New York, sans fuseau, doivent être affichées à l'heure de Paris. Quelle suite d'opérations convient ?",
+      "o": [
+        "tz_localize Paris",
+        "tz_convert Paris directement",
+        "Ajouter 6 heures partout",
+        "tz_localize New York, puis tz_convert Paris"
+      ],
+      "a": 3,
+      "e": "On déclare d'abord ce que représente l'heure, puis on la traduit.",
+      "oe": [
+        "On déclarerait que ces heures sont déjà parisiennes : l'instant serait faux.",
+        "pandas refuse de convertir une heure dont il ignore le fuseau.",
+        "L'écart est de 5 heures pendant quelques semaines, au printemps et à l'automne.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m14-q17",
+      "num": true,
+      "topicSub": "API",
+      "q": "Une API renvoie au plus 250 lignes par page. Combien d'appels pour 1 001 lignes ?",
+      "o": [
+        "5",
+        "4",
+        "6",
+        "251"
+      ],
+      "a": 0,
+      "e": "1 001 / 250 = 4,004 : la cinquième page contient une seule ligne.",
+      "oe": [
+        "",
+        "4 appels donnent 1 000 lignes : la dernière manquerait, sans message d'erreur.",
+        "Cinq pages suffisent, car elles couvrent 1 250 lignes.",
+        "Le nombre d'appels est le nombre de lignes divisé par la taille d'une page."
+      ]
+    },
+    {
+      "id": "quant-m14-q18",
+      "num": true,
+      "topicSub": "API",
+      "q": "Un client attend 1 s après le premier échec, puis double l'attente à chaque nouvel échec. Il réussit au sixième essai. Combien a-t-il attendu en tout ?",
+      "o": [
+        "16 s",
+        "32 s",
+        "31 s",
+        "15 s"
+      ],
+      "a": 2,
+      "e": "1 + 2 + 4 + 8 + 16 = 2⁵ − 1 = 31.",
+      "oe": [
+        "16 s est la cinquième attente seule.",
+        "32 s serait la sixième attente. La somme des cinq premières vaut 32 − 1.",
+        "",
+        "15 s oublie l'attente qui suit le cinquième échec."
+      ]
+    },
+    {
+      "id": "quant-m14-q19",
+      "num": true,
+      "topicSub": "Données de marché",
+      "q": "Une action clôture à 90 €. Le lendemain, elle est divisée en 3 et clôture à 31,50 €. Quel est le vrai rendement du jour ?",
+      "o": [
+        "−65 %",
+        "+1,67 %",
+        "0 %, car la division ne crée pas de valeur",
+        "+5 %"
+      ],
+      "a": 3,
+      "e": "Le cours ajusté de la veille est 90 / 3 = 30 € : 31,50 / 30 − 1 = +5 %.",
+      "oe": [
+        "Ce calcul compare une action ancienne à une action nouvelle.",
+        "Ce chiffre divise la hausse de 5 % par 3. Un rendement ne dépend pas du nombre d'actions.",
+        "La division seule est neutre, mais le cours a aussi monté de 30 € à 31,50 €.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m14-q20",
+      "num": true,
+      "topicSub": "Données de marché",
+      "q": "Une action passe de 50 € à 49 € le jour où elle détache un dividende de 2 €. Quel est son rendement total ?",
+      "o": [
+        "−2 %",
+        "+2 %",
+        "+4 %",
+        "−6 %"
+      ],
+      "a": 1,
+      "e": "(49 + 2) / 50 − 1 = +2 %.",
+      "oe": [
+        "C'est la variation du cours seul, sans le dividende.",
+        "",
+        "4 % est le dividende rapporté au cours. Il faut lui retirer la baisse de 2 %.",
+        "Le dividende est reçu par l'actionnaire : il s'ajoute, il ne se retranche pas."
+      ]
+    },
+    {
+      "id": "quant-m14-q21",
+      "num": false,
+      "topicSub": "Contrôles et tests",
+      "q": "Ton contrôle signale une baisse de 35 % sur un titre. Quelle est la meilleure réaction ?",
+      "o": [
+        "Supprimer la ligne",
+        "Remplacer le cours par celui de la veille",
+        "Chercher une cause : opération sur titre, erreur de saisie ou vraie nouvelle",
+        "Relever le seuil jusqu'à la disparition de l'alerte"
+      ],
+      "a": 2,
+      "e": "Une forte baisse peut être vraie. L'alerte demande une vérification, pas une suppression.",
+      "oe": [
+        "Si la baisse est réelle, tu effaces un risque que ton modèle doit voir.",
+        "Tu inventes un rendement nul, suivi d'un saut décalé d'un jour.",
+        "",
+        "Tu adaptes le contrôle à la donnée douteuse : il ne contrôle plus rien."
+      ]
+    },
+    {
+      "id": "quant-m14-q22",
+      "num": false,
+      "topicSub": "Contrôles et tests",
+      "q": "Pourquoi tester un client d'API avec un faux serveur plutôt qu'avec le vrai ?",
+      "o": [
+        "On choisit les pannes et le test donne toujours le même résultat",
+        "Le faux serveur prouve que le fournisseur répond correctement",
+        "pytest interdit les appels réseau",
+        "Cela évite d'écrire des assertions"
+      ],
+      "a": 0,
+      "e": "Une panne 503 ou une page vide ne se commandent pas au vrai serveur. Le faux serveur les reproduit à volonté.",
+      "oe": [
+        "",
+        "Il ne dit rien du vrai fournisseur : il teste ton code.",
+        "pytest les autorise, mais ils rendent les tests lents et instables.",
+        "Sans assertion, un test ne vérifie presque rien."
+      ]
+    },
+    {
+      "id": "quant-m14-q23",
+      "num": false,
+      "topicSub": "Git",
+      "q": "Deux collègues ont modifié différemment la même ligne d'un fichier, sur deux branches. Que fait git merge ?",
+      "o": [
+        "Il garde la modification la plus récente",
+        "Il garde la version de main",
+        "Il s'arrête et écrit les deux versions dans le fichier",
+        "Il garde les deux lignes à la suite, sans rien signaler"
+      ],
+      "a": 2,
+      "e": "C'est un conflit : une personne doit choisir, effacer les repères, tester, puis valider.",
+      "oe": [
+        "Git n'utilise pas l'heure pour trancher.",
+        "Il ne donne la priorité à aucune branche sans qu'on le lui demande.",
+        "",
+        "Les deux versions sont écrites entre des repères, et la fusion reste en attente."
+      ]
+    },
+    {
+      "id": "quant-m14-q24",
+      "num": false,
+      "topicSub": "Git",
+      "q": "Un commit déjà partagé avec l'équipe contient une erreur de calcul. Comment l'annuler proprement ?",
+      "o": [
+        "Réécrire l'historique, puis forcer l'envoi",
+        "git revert, qui crée un commit inverse",
+        "git restore sur le fichier",
+        "Supprimer le dossier et cloner à nouveau"
+      ],
+      "a": 1,
+      "e": "L'historique partagé reste intact, et l'annulation est visible et datée.",
+      "oe": [
+        "Les copies des collègues ne correspondraient plus au dépôt, et du travail pourrait se perdre.",
+        "",
+        "git restore, sans option, abandonne des changements non enregistrés. Le commit partagé reste.",
+        "Le clone contiendrait encore le commit fautif."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Un tableau de bord affiche une valeur de portefeuille deux fois trop élevée depuis ce matin. Comment cherches-tu la cause ?",
+      "expected": [
+        "**Circonscrire** : quels titres, quels comptes, depuis quel import ? On compare avec la veille, ligne à ligne.",
+        "**Suspect principal** : une jointure dont la clé se répète. On compte les lignes avant et après chaque jointure, puis on cherche les clés en double.",
+        "**Corriger la cause** : un import chargé deux fois, ou une clé incomplète. Pas un `DISTINCT` ajouté à la fin.",
+        "**Empêcher le retour** : une contrainte de clé primaire et un test qui bloque l'import en cas de doublon."
+      ],
+      "followups": [
+        "Et si la valeur était trop faible ?",
+        "Pourquoi `DISTINCT` est-il dangereux ici ?"
+      ]
+    },
+    {
+      "question": "Comment t'assures-tu qu'un backtest n'utilise aucune information future ?",
+      "expected": [
+        "**Dater l'information** : chaque donnée porte sa date de publication, et les révisions sont conservées.",
+        "**Joindre à la date du** : dernière valeur publiée avant la décision, avec une inégalité stricte si la publication suit la clôture.",
+        "**Se méfier des transformations** : `shift(-1)`, `bfill`, une normalisation sur tout l'échantillon, des cours ajustés utilisés en niveau.",
+        "**Tester** : couper les données à une date, relancer, et vérifier que les signaux antérieurs n'ont pas changé.",
+        "**Limite honnête** : si le fournisseur ne donne pas la date de publication, on suppose un délai prudent et on le dit."
+      ],
+      "followups": [
+        "Ton fournisseur ne donne que des chiffres révisés. Que fais-tu ?",
+        "Le Sharpe chute après ta correction. Comment l'annonces-tu ?"
+      ]
+    },
+    {
+      "question": "Quand choisis-tu SQL plutôt que pandas ?",
+      "expected": [
+        "**SQL** pour filtrer, joindre et agréger là où sont les données : on ne transfère que le résultat.",
+        "**pandas** pour ce qui suit : séries temporelles, rendements, graphiques, lien avec les modèles.",
+        "**Volume** : pandas charge en général tout en mémoire. Une table bien plus grande que la mémoire se réduit d'abord en SQL.",
+        "**Même logique** : `GROUP BY` et `groupby().agg`, fenêtre et `transform`, `JOIN` et `merge`. Mais les valeurs manquantes ne se comportent pas toujours pareil."
+      ],
+      "followups": [
+        "Écris un rendement quotidien dans les deux langages.",
+        "Donne une différence de comportement entre `NULL` et `NaN`."
+      ]
+    },
+    {
+      "question": "Décris ta façon de travailler avec Git sur un projet de recherche à plusieurs.",
+      "expected": [
+        "**Une branche par sujet**, courte, avec de petits commits dont le message dit pourquoi.",
+        "**Une pull request** relue par quelqu'un d'autre, avec les tests lancés automatiquement avant la fusion.",
+        "**Hors du dépôt** : clés, données sous licence, gros fichiers. Le dépôt contient le code qui les récupère.",
+        "**Reproduire un résultat** : on note le commit, la version des données et celles des bibliothèques."
+      ],
+      "followups": [
+        "Un collègue a envoyé une clé d'API. Que fais-tu, et dans quel ordre ?",
+        "Deux branches fusionnent sans conflit, mais les résultats changent. Comment est-ce possible ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "Wes McKinney",
+      "title": "Python for Data Analysis",
+      "edition": "2e édition, O'Reilly, 2017",
+      "chapter": "chapitres 5 à 8, 10 et 11",
+      "note": "pandas, fichiers, API, bases de données, fusions, groupes et séries temporelles. Passages consultés pour fixer le périmètre des étapes 5 à 7. Le livre précède pandas 3 : vérifie chaque usage dans la documentation actuelle."
+    },
+    {
+      "author": "Équipe pandas",
+      "title": "What's new in 3.0.0",
+      "edition": "pandas.pydata.org, 2026",
+      "chapter": "Copy-on-Write, type str",
+      "note": "Ce qui change par rapport aux livres écrits pour pandas 1 et 2."
+    },
+    {
+      "author": "SQLite",
+      "title": "Window Functions",
+      "edition": "sqlite.org",
+      "chapter": "page « Window Functions »",
+      "note": "Complète l'étape 4 : fenêtres, cadres et fonctions disponibles."
+    },
+    {
+      "author": "Équipe pytest",
+      "title": "pytest documentation",
+      "edition": "docs.pytest.org",
+      "chapter": "« Get Started » et « How to parametrize »",
+      "note": "Complète l'étape 9."
+    },
+    {
+      "author": "Scott Chacon et Ben Straub",
+      "title": "Pro Git",
+      "edition": "2e édition, Apress, 2014, en accès libre sur git-scm.com",
+      "chapter": "chapitres 2 et 3",
+      "note": "Bases de Git et branches, pour l'étape 10."
+    }
+  ]
+}

@@ -4,7 +4,7 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 
 ## Deux types de fichiers
 
-- `quant/data/programme.json` : la carte du programme. Elle contient `tracks` (trois parcours, avec un ordre conseillé `order` en numéros de modules) et `modules` (14 entrées, M0 à M13).
+- `quant/data/programme.json` : la carte du programme. Elle contient `tracks` (trois parcours, avec un ordre conseillé `order` en numéros de modules) et `modules` (15 entrées, M0 à M14).
   - **Un nouveau module s'ajoute toujours à la fin de `modules`**, quel que soit son numéro : la progression enregistrée (`qcmByMod`) dépend de sa position. `displayOrder` (`shared/js/utils.js`) place M0 en tête à l'affichage.
   - Chaque entrée a `number`, `id`, `name`, `level`, `prerequisites`, `tracks`, `summary`, `cfa` et `status` (`a-venir`, `pilote`, `publie`).
   - Seul un module publié a un champ `file`. Sans `file`, la carte s'affiche « À venir ».
@@ -32,7 +32,7 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 | `cfaLink` | `{text, href, label}` : renvoi vers le CFA niveau 1 | facultatif |
 | `steps[]` | étapes du cours, au moins 3 | voir ci-dessous |
 | `labs[]` | `{id, type, title, description, dataNote, takeaway?}` | `type` existe dans `lab-engine` ; `dataNote` contient « simul » ou « fictiv » |
-| `python[]` | exercices à trous, en Python, R, C ou C++ | voir ci-dessous |
+| `python[]` | exercices à trous, en Python, SQL, R, C ou C++ | voir ci-dessous |
 | `calculations[]` | calculs pas à pas (`calc-engine`) | id `quant-mNN-calcK` |
 | `formulas[]` | fiches (`formula-engine`) | id `quant-fm-…`, `qcmIds` existants |
 | `flashcards[]` | `{id, question, expectation, clues, bullets, hasNum}` | id `quant-mNN-fcK` |
@@ -56,11 +56,14 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 - `starter` contient au moins un trou `___` ; `solution` n'en contient aucun.
 - `tests` contient des `assert` exécutés après le code, dans le même espace de noms.
 - `npm run check` exécute `solution + tests` (doit réussir) et `starter + tests` (doit échouer) avec Python local.
-- `language` (facultatif) : `python` par défaut, `r`, `c` ou `cpp`. L'identifiant commence par `py`, `r`, `c` ou `cpp`. Dès qu'un module contient un autre langage que Python, son onglet s'appelle « Code ».
+- `language` (facultatif) : `python` par défaut, `sql`, `r`, `c` ou `cpp`. L'identifiant commence par `py`, `sql`, `r`, `c` ou `cpp`. Dès qu'un module contient un autre langage que Python, son onglet s'appelle « Code ».
 - `expected` (facultatif) : sortie attendue, affichée sous l'exercice et comparée à la sortie réelle par `npm run check`.
 - Tests en R : `stopifnot(...)`, dans le même environnement que le code. Tests en C et C++ : un programme avec son propre `main` et des `assert` ; le `main` de l'élève est renommé (`shared/js/clang-build.js`).
 - R, C et C++ sont exécutés par webR et Clang (WebAssembly), dans la page comme dans `npm run check`, aux versions fixées dans `package.json` et `shared/js/runtimes.js` : change les deux ensemble.
-- `packages` : modules chargés par Pyodide (`numpy`, `scipy`, `statsmodels`, `pandas`).
+- **SQL** : `tables` est obligatoire, `[{name, columns, key?, rows}]`, avec des colonnes `"nom TYPE"`. Les tables s'affichent au-dessus de l'éditeur, et la solution est **une seule** requête, exécutée par SQLite. Les tests sont en Python et disposent de `colonnes`, `lignes` (liste de n-uplets) et `rejouer(sql)`, qui renvoie les lignes de la requête après une modification des tables : sers-t'en pour refuser une réponse écrite en dur. SQLite vaut 3.39 dans la page et peut être plus récent en local : n'utilise aucune fonction ajoutée depuis.
+- **pytest** : `runner: "pytest"` (Python seulement) lance les fonctions `test_…` du code de l'élève et affiche le rapport ; `tests` s'exécute ensuite dans le même espace de noms.
+- Ces deux cas sont transformés en programme Python par `shared/js/py-harness.js`, commun à la page et à `npm run check`.
+- `packages` : modules chargés par Pyodide (`numpy`, `scipy`, `statsmodels`, `pandas`, `pytest`).
 
 ### QCM (`qcm[]`)
 
@@ -77,6 +80,6 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 3. KaTeX strict sur tout le LaTeX ; `$` non appariés ; LaTeX interdit dans les champs simples.
 4. Aucune trace de l'ancienne section retirée (motifs et périmètre dans `scripts/check.mjs` et `scripts/check.config.json`).
 5. Aucun PDF, EPUB ou autre livre, ni fichier de `finance-sources`, sur le disque ou dans Git.
-6. Exécution réelle des exercices Python, R, C et C++, et comparaison à la sortie attendue. Les exercices R, C et C++ sont aussi lancés dans la page.
+6. Exécution réelle des exercices Python, SQL, R, C et C++, et comparaison à la sortie attendue. Les exercices R, C et C++ sont aussi lancés dans la page.
 7. Chargement des pages dans Chromium à 1280 et 390 px.
    - Échec en cas d'erreur JavaScript, d'erreur console, de 404 local, d'onglet vide, de `.katex-error` ou de débordement horizontal.

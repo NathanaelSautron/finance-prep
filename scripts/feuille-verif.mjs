@@ -10,6 +10,7 @@
 // Le vérificateur travaille dans une conversation séparée, sans accès au dépôt ni à cle.json.
 // L'auteur compare ensuite ses réponses à cle.json.
 
+import { setupSql } from "../shared/js/py-harness.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,7 +74,7 @@ mod.formulas.forEach(f => {
 sheet.push("", "## E. Exemples du cours : recalcule chaque nombre annoncé");
 mod.steps.forEach(s => sheet.push("", `**${s.id}** :`, "", s.example));
 sheet.push("", "## F. Exercices de code : exécute la solution et compare chaque chiffre annoncé à la sortie réelle");
-mod.python.forEach(p => sheet.push("", `### ${p.id}`, "", `\`\`\`${p.language || "python"}`, p.solution, "```", "", `Chiffres annoncés : ${p.explain}`, ...(p.expected ? ["", "Sortie annoncée :", "", "```", p.expected, "```"] : []), "", "Tests :", "", "```", p.tests, "```"));
+mod.python.forEach(p => sheet.push("", `### ${p.id}`, "", p.context, "", ...(p.tables ? ["Tables :", "", "```sql", setupSql(p.tables), "```", ""] : []), `\`\`\`${p.language || "python"}`, p.solution, "```", "", `Chiffres annoncés : ${p.explain}`, ...(p.expected ? ["", "Sortie annoncée :", "", "```", p.expected, "```"] : []), "", "Tests :", "", "```", p.tests, "```"));
 
 const p2 = [`# Partie 2 : relecture de rigueur du cours ${mod.shortCode}`];
 mod.steps.forEach(s => {

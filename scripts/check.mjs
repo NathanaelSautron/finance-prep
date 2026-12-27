@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // finance-prep · npm run check
 // Vérifications : schéma JSON, identifiants uniques, liens formules ↔ QCM,
-// compilation KaTeX stricte, traces FRM, fichiers PDF/EPUB, exécution des exercices (Python, R, C, C++),
+// compilation KaTeX stricte, traces FRM, fichiers PDF/EPUB, exécution des exercices (Python, SQL, R, C, C++),
 // chargement réel des pages dans Chromium.
 // Options : --no-browser, --no-python, --file <chemin> (valide un seul module quant).
 
@@ -16,6 +16,7 @@ import { sourceHash } from "./traduction.mjs";
 import { build, withTests } from "../shared/js/clang-build.js";
 import { runWasm } from "../shared/js/wasi.js";
 import { runRExercise } from "../shared/js/r-run.js";
+import { pythonProgram } from "../shared/js/py-harness.js";
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -209,12 +210,13 @@ function findPython() {
 // Chaque lanceur exécute `code`, puis `code` suivi de `tests` s'ils sont donnés : { ok, out, error }.
 async function pythonRunner() {
   const py = findPython();
-  if (!py) { fail("python", "Python 3 introuvable : installe-le (avec numpy, scipy, statsmodels) ou lance npm run check:fast"); return null; }
+  if (!py) { fail("python", "Python 3 introuvable : installe-le (avec numpy, scipy, statsmodels, pandas, pytest) ou lance npm run check:fast"); return null; }
   const tmp = await mkdtemp(path.join(os.tmpdir(), "fp-py-"));
   return {
-    run: async (code, tests) => {
+    run: async (source, sourceTests, ex) => {
+      const { code, tests } = pythonProgram(ex, source, sourceTests);
       const f = path.join(tmp, "exercice.py");
-      await writeFile(f, tests ? `${code}\n${tests}` : code, "utf8");
+      await writeFile(f, sourceTests ? `${code}\n${tests}` : code, "utf8");
       const r = spawnSync(py[0], [...py[1], "-I", f], { encoding: "utf8", timeout: 180000, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
       return { ok: r.status === 0, out: (r.stdout || "").replace(/\r\n/g, "\n"), error: (r.stderr || "").trim().split("\n").slice(-2).join(" ") };
     },
@@ -250,14 +252,15 @@ async function clangRunner(lang) {
   };
 }
 
-const RUNNERS = { python: pythonRunner, r: rRunner, c: () => clangRunner("c"), cpp: () => clangRunner("cpp") };
+const RUNNERS = { python: pythonRunner, sql: pythonRunner, r: rRunner, c: () => clangRunner("c"), cpp: () => clangRunner("cpp") };
 
 async function checkCode(mods) {
-  section("Exécution réelle des exercices (Python, R, C, C++)");
+  section("Exécution réelle des exercices (Python, SQL, R, C, C++)");
   const started = {};
   try {
     for (const { file, data: m } of mods) for (const ex of m.python || []) {
       const lang = ex.language || "python";
+      if (lang === "sql" && !ex.tables) { fail(`${rel(file)} ${ex.id}`, "un exercice SQL demande un champ tables"); continue; }
       const w = `${rel(file)} ${ex.id}`;
       if (!(lang in started)) {
         try { started[lang] = await RUNNERS[lang](); }
@@ -265,15 +268,15 @@ async function checkCode(mods) {
       }
       const runner = started[lang];
       if (!runner) continue;
-      const ok = await runner.run(ex.solution, ex.tests);
+      const ok = await runner.run(ex.solution, ex.tests, ex);
       if (!ok.ok) {
         if (/ModuleNotFoundError/.test(ok.error)) fail(w, `paquet manquant (${ok.error}) : pip install ${ex.packages.join(" ")}`);
         else fail(w, `la solution échoue : ${ok.error}`);
         continue;
       }
-      if ((await runner.run(ex.starter, ex.tests)).ok) fail(w, "le code à trous passe les tests : les tests ne vérifient rien");
+      if ((await runner.run(ex.starter, ex.tests, ex)).ok) fail(w, "le code à trous passe les tests : les tests ne vérifient rien");
       if (ex.expected !== undefined) {
-        const { out } = await runner.run(ex.solution);
+        const { out } = await runner.run(ex.solution, "", ex);
         if (out.trim() !== ex.expected.trim()) fail(w, `la sortie attendue diffère de la sortie réelle :\n${out.trim()}`);
       }
       console.log(`  ✓ ${ex.id}`);
@@ -397,7 +400,7 @@ async function checkCfa() {
 // Clique « Exécuter » sur chaque exercice R, C et C++ après y avoir mis la solution.
 async function runInPage(page, errs) {
   for (const { data: m } of mods) {
-    const list = (m.python || []).filter(ex => ex.language && ex.language !== "python");
+    const list = (m.python || []).filter(ex => ["r", "c", "cpp"].includes(ex.language));
     if (!list.length) continue;
     await page.locator('[data-view="overview"]:visible').first().click();
     await page.locator(".qt-mod-card", { hasText: m.name }).locator(".qt-open").click();
