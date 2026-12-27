@@ -2938,7 +2938,157 @@ function labMemoryCutoff(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths, "fx-carry": labFxCarry, "futures-curve": labFuturesCurve, "next-token": labNextToken, "memory-cutoff": labMemoryCutoff };
+/* ---------- Labo : les frais d'un fonds, année après année ---------- */
+// Frais de gestion sur la valeur de début d'année ; commission sur ce qui dépasse le seuil,
+// c'est-à-dire la base (plus haut net, ou valeur de début d'année) augmentée du hurdle.
+export function fundFees(gross, { mgmt, perf, hurdle = 0, hwm = true, start = 100 }) {
+  let nav = start, peak = start, g = start;
+  const out = { gross: [start], net: [start], mgmt: [], perf: [] };
+  for (const r of gross) {
+    const m = mgmt * nav, before = nav * (1 + r) - m, p = perf * Math.max(before - (hwm ? peak : nav) * (1 + hurdle), 0);
+    nav = before - p; peak = Math.max(peak, nav); g *= 1 + r;
+    out.gross.push(g); out.net.push(nav); out.mgmt.push(m); out.perf.push(p);
+  }
+  return out;
+}
+export function yearlyReturns({ mean, vol, seed, years = 10 }) {
+  const z = normalSampler(mulberry32(seed));
+  return Array.from({ length: years }, () => Math.max(mean + vol * z(), -0.9));
+}
+
+function labFundFees(el, def) {
+  let seed = 3;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ff-m", "Frais de gestion (%)", 0, 3, 0.25, 2)}
+        ${slider("ff-p", "Commission de performance (%)", 0, 30, 1, 20)}
+        ${slider("ff-h", "Hurdle (%)", 0, 6, 0.5, 0)}
+        ${slider("ff-r", "Rendement brut moyen (%)", 0, 15, 0.5, 8)}
+        ${slider("ff-v", "Volatilité (%)", 2, 25, 1, 12)}
+        <label class="fp-xs"><input type="checkbox" id="ff-w" checked /> High-water mark</label>
+        <button type="button" class="fp-btn fp-btn-sm" id="ff-new">Nouvelle histoire</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ff-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-2)"></span> valeur brute, puis frais de gestion · <span class="qt-key" style="background:var(--chart-1)"></span> valeur nette, puis commission</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="ff-path"></div><div id="ff-bars"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",").replace("-", "−");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  function update() {
+    [["ff-m", 2], ["ff-p", 0], ["ff-h", 1], ["ff-r", 1], ["ff-v", 0]].forEach(([id, d]) => { el.querySelector(`#${id}-out`).textContent = fr(get(id), d); });
+    const terms = { mgmt: get("ff-m") / 100, perf: get("ff-p") / 100, hurdle: get("ff-h") / 100, hwm: el.querySelector("#ff-w").checked };
+    const law = { mean: get("ff-r") / 100, vol: get("ff-v") / 100 };
+    const s = fundFees(yearlyReturns({ ...law, seed }), terms), last = a => a[a.length - 1];
+    el.querySelector("#ff-path").innerHTML = curveSvg({
+      series: [{ pts: s.gross.map((v, i) => [i, v]), color: "var(--chart-2)", width: 1.8, dash: true }, { pts: s.net.map((v, i) => [i, v]), color: "var(--chart-1)" }],
+      xFmt: v => fr(v), xLabel: "années", yLabel: "valeur (départ : 100)", title: "Valeur d'un fonds simulé sur dix ans, avant et après frais"
+    });
+    const W = 640, H = 230, L = 58, R = 16, T = 14, B = 40, n = s.mgmt.length, top = Math.max(1, ...s.mgmt.map((m, i) => m + s.perf[i]));
+    const x = i => L + ((i + 0.18) * (W - L - R)) / n, bw = (0.64 * (W - L - R)) / n, h = v => (v / top) * (H - T - B);
+    el.querySelector("#ff-bars").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="Frais de gestion et commission de performance de chaque année">
+        ${[0, 0.5, 1].map(k => `<line x1="${L}" x2="${W - R}" y1="${H - B - h(k * top)}" y2="${H - B - h(k * top)}" class="qt-grid"/><text x="${L - 6}" y="${H - B - h(k * top) + 4}" text-anchor="end" class="qt-tick">${fr(k * top)}</text>`).join("")}
+        ${s.mgmt.map((m, i) => `<rect x="${x(i).toFixed(1)}" y="${(H - B - h(m)).toFixed(1)}" width="${bw.toFixed(1)}" height="${h(m).toFixed(1)}" fill="var(--chart-2)" />
+        <rect x="${x(i).toFixed(1)}" y="${(H - B - h(m + s.perf[i])).toFixed(1)}" width="${bw.toFixed(1)}" height="${h(s.perf[i]).toFixed(1)}" fill="var(--chart-1)" />
+        <text x="${(x(i) + bw / 2).toFixed(1)}" y="${H - B + 15}" text-anchor="middle" class="qt-tick">${i + 1}</text>`).join("")}
+        <text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="qt-axis">frais payés chaque année (pour 100 placés au départ)</text>
+      </svg>`;
+    let drag = 0; const sims = 500;
+    for (let k = 1; k <= sims; k++) { const q = fundFees(yearlyReturns({ ...law, seed: 1000 + k }), terms); drag += (last(q.gross) / 100) ** 0.1 - (Math.max(last(q.net), 0) / 100) ** 0.1; }
+    const gain = last(s.gross) - 100, kept = last(s.net) - 100;
+    el.querySelector("#ff-out").innerHTML = `
+      <div>Valeur finale : <strong>${fr(last(s.gross))}</strong> avant frais, <strong>${fr(last(s.net))}</strong> après.</div>
+      <div>Frais payés : gestion <strong>${fr(sum(s.mgmt))}</strong>, performance <strong>${fr(sum(s.perf))}</strong> (${s.perf.filter(p => p > 1e-9).length} année(s) sur ${n}).</div>
+      <div>${gain > 0 ? `Tu gardes <strong>${fr((100 * kept) / gain, 0)} %</strong> du gain brut.` : "Le fonds perd de l'argent avant même les frais."}</div>
+      <div>En moyenne sur ${sims} histoires, les frais coûtent <strong>${fr((100 * drag) / sims, 2)} point(s) de rendement par an</strong>.</div>`;
+  }
+  ["ff-m", "ff-p", "ff-h", "ff-r", "ff-v", "ff-w"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#ff-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : risk parity contre 60/40 quand la corrélation bascule ---------- */
+// Actions 16 % de volatilité, obligations 6 %. Poids et levier fixés avec la corrélation d'avant.
+const RPS = { ss: 0.16, sb: 0.06, ms: 0.05, mb: 0.02 };
+export function twoAssetVol(ws, wb, rho) {
+  const a = ws * RPS.ss, b = wb * RPS.sb;
+  return Math.sqrt(Math.max(a * a + b * b + 2 * rho * a * b, 0));
+}
+export function parityShift({ rho0, rho1 }) {
+  const w = RPS.sb / (RPS.ss + RPS.sb), lev = twoAssetVol(0.6, 0.4, rho0) / twoAssetVol(w, 1 - w, rho0);
+  const share = (ws, wb, rho) => { const v = twoAssetVol(ws, wb, rho); return ((ws * RPS.ss) ** 2 + rho * ws * wb * RPS.ss * RPS.sb) / (v * v); };
+  return { ws: lev * w, wb: lev * (1 - w), lev, rp: [rho0, rho1].map(r => lev * twoAssetVol(w, 1 - w, r)), mix: [rho0, rho1].map(r => twoAssetVol(0.6, 0.4, r)), shareMix: [rho0, rho1].map(r => share(0.6, 0.4, r)) };
+}
+// Tirages recentrés et décorrélés : chaque moitié a exactement la moyenne, la volatilité et la corrélation choisies.
+function exactPair(rand, n, rho) {
+  const z = normalSampler(rand), std = a => { const m = a.reduce((x, y) => x + y, 0) / n, s = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / n); return a.map(v => (v - m) / s); };
+  const a = std(Array.from({ length: n }, () => z())), e = std(Array.from({ length: n }, () => z()));
+  const c = a.reduce((s, v, i) => s + v * e[i], 0) / n, o = std(e.map((v, i) => v - c * a[i]));
+  return [a, a.map((v, i) => rho * v + Math.sqrt(1 - rho * rho) * o[i])];
+}
+export function parityPaths({ rho0, rho1, mbAfter, spread, seed = 5, half = 60 }) {
+  const p = parityShift({ rho0, rho1 }), rand = mulberry32(seed), rp = [100], mix = [100];
+  [[rho0, RPS.mb], [rho1, mbAfter]].forEach(([rho, mb]) => {
+    const [a, b] = exactPair(rand, half, rho);
+    for (let t = 0; t < half; t++) {
+      const s = RPS.ms / 12 + (RPS.ss / Math.sqrt(12)) * a[t], o = mb / 12 + (RPS.sb / Math.sqrt(12)) * b[t];
+      rp.push(rp[rp.length - 1] * (1 + p.ws * s + p.wb * o - (Math.max(p.lev - 1, 0) * spread) / 12));
+      mix.push(mix[mix.length - 1] * (1 + 0.6 * s + 0.4 * o));
+    }
+  });
+  return { rp, mix };
+}
+
+function labParityShift(el, def) {
+  let seed = 5;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ps-a", "Corrélation avant", -0.6, 0.6, 0.1, -0.3)}
+        ${slider("ps-b", "Corrélation après", -0.6, 0.8, 0.1, 0.5)}
+        ${slider("ps-o", "Prime des obligations après (% par an)", -8, 4, 0.5, -3)}
+        ${slider("ps-f", "Surcoût du financement (%)", 0, 2, 0.1, 0.5)}
+        <button type="button" class="fp-btn fp-btn-sm" id="ps-new">Nouvelle histoire</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ps-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> risk parity avec levier · <span class="qt-key" style="background:var(--chart-2)"></span> 60/40</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="ps-path"></div><div id="ps-vol"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",").replace("-", "−");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    ["ps-a", "ps-b", "ps-o", "ps-f"].forEach(id => { el.querySelector(`#${id}-out`).textContent = fr(get(id)); });
+    const par = { rho0: get("ps-a"), rho1: get("ps-b"), mbAfter: get("ps-o") / 100, spread: get("ps-f") / 100 };
+    const s = parityShift(par), h = parityPaths({ ...par, seed });
+    el.querySelector("#ps-path").innerHTML = curveSvg({
+      series: [{ pts: h.mix.map((v, i) => [i / 12, v]), color: "var(--chart-2)", width: 1.8, dash: true }, { pts: h.rp.map((v, i) => [i / 12, v]), color: "var(--chart-1)" }],
+      marker: 5, xFmt: v => fr(v), xLabel: "années (trait vertical : la corrélation bascule)", yLabel: "valeur (départ : 100)",
+      title: "Portefeuille risk parity avec levier et portefeuille 60/40, avant et après la bascule de la corrélation"
+    });
+    const W = 640, H = 190, L = 150, R = 60, top = Math.max(...s.rp, ...s.mix), w = v => (v / top) * (W - L - R);
+    const rows = [["60/40, avant", s.mix[0], 2], ["risk parity, avant", s.rp[0], 1], ["60/40, après", s.mix[1], 2], ["risk parity, après", s.rp[1], 1]];
+    el.querySelector("#ps-vol").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="Volatilité des deux portefeuilles avant et après la bascule">
+        ${rows.map(([name, v, c], i) => { const y = 8 + i * 36 + (i > 1 ? 8 : 0); return `<text x="${L - 10}" y="${y + 18}" text-anchor="end" class="qt-axis">${name}</text><rect x="${L}" y="${y}" width="${w(v).toFixed(1)}" height="26" fill="var(--chart-${c})" /><text x="${(L + w(v) + 6).toFixed(1)}" y="${y + 18}" class="qt-axis">${fr(100 * v)} %</text>`; }).join("")}
+        <text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="qt-axis">volatilité annuelle</text>
+      </svg>`;
+    const mu = (ws, wb, mb, lev) => 100 * (ws * RPS.ms + wb * mb - Math.max(lev - 1, 0) * par.spread);
+    el.querySelector("#ps-out").innerHTML = `
+      <div>Risk parity : <strong>${fr(100 * s.ws, 0)} %</strong> d'actions et <strong>${fr(100 * s.wb, 0)} %</strong> d'obligations, levier <strong>${fr(s.lev, 2)}</strong>.</div>
+      <div>Volatilité : risk parity ${s.rp[1] >= s.rp[0] ? "+" : ""}${fr(100 * (s.rp[1] / s.rp[0] - 1), 0)} %, 60/40 ${s.mix[1] >= s.mix[0] ? "+" : ""}${fr(100 * (s.mix[1] / s.mix[0] - 1), 0)} %.</div>
+      <div>Excès de rendement moyen après : risk parity <strong>${fr(mu(s.ws, s.wb, par.mbAfter, s.lev))} %</strong>, 60/40 <strong>${fr(mu(0.6, 0.4, par.mbAfter, 1))} %</strong> par an.</div>
+      <div>Pour revenir à la volatilité d'avant, la risk parity devrait ${s.rp[1] >= s.rp[0] ? "vendre" : "acheter l'équivalent de"} <strong>${fr(100 * Math.abs(1 - s.rp[0] / s.rp[1]), 0)} %</strong> de ses positions.</div>`;
+  }
+  ["ps-a", "ps-b", "ps-o", "ps-f"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#ps-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths, "fx-carry": labFxCarry, "futures-curve": labFuturesCurve, "next-token": labNextToken, "memory-cutoff": labMemoryCutoff, "fund-fees": labFundFees, "parity-shift": labParityShift };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

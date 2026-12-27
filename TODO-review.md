@@ -272,6 +272,15 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Simplifications assumées** : une réponse vaut un token dans le labo 1 ; paris indépendants et mémoire uniforme dans le labo 2 ; prix des modèles fictifs.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.33 Module M20 Gestion alternative (27/12/2026)
+- **Livres** : aucun ne traite ce sujet. De Hull (8e éd.), seule la table des matières a été parcourue.
+- **Consultés en ligne, par résumé ou extraits, avec lecture assistée** : Goetzmann, Ingersoll et Ross ; Mitchell et Pulvino (2001) ; Mitchell, Pedersen et Pulvino (NBER 12877 : écart médian de 2,7 % en mai 2005) ; Getmansky, Lo et Makarov ; Fung et Hsieh (2001 et 2004) ; Hasanhodzic et Lo ; Bruder et Roncalli ; Asness, Frazzini et Pedersen ; Karnosky et Singer ; orientations de l'ESMA sur les commissions ; note de la BCE de novembre 2022 ; résumé du rapport OIG-509 de la SEC. À confronter aux originaux.
+- **À revérifier** : l'étude de l'ESMA (levier médian de 646 %, 80 fonds) se contredit sur la date des données (fin 2023 ou fin 2024) ; le cours n'en donne pas.
+- **Formule de Carino** : lue dans un brevet qui la décrit, pas dans l'article de 1999 ; démonstration refaite et contrôlée par calcul.
+- **De mémoire** : baisse conjointe des actions et des obligations en 2022, liée à l'inflation ; méthodes brute et par engagements de la directive AIFM.
+- **Simplifications assumées** : hurdle appliqué au plus haut sans cumul ; frais de gestion annuels ; labo 2 à volatilités constantes ; graine de l'exercice R choisie pour un effet net (vérifié sur 1 000 graines par le vérificateur).
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 27 décembre 2026, module M19 NLP et LLM en finance.
+Dernière mise à jour : 27 décembre 2026, module M20 Gestion alternative.
 
 ## Où en est-on
 
@@ -224,6 +224,7 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | M17 | Crédit et produits structurés | Avancé | **publié** : 34/34 à l'aveugle ; relecture de rigueur appliquée et passages modifiés relus ; s'étudie après M9 |
 | M18 | Macro, change et matières premières | Avancé | **publié** : 34/34 à l'aveugle ; relecture de rigueur appliquée et passages modifiés relus ; exercices exécutés avec les outils du CDN |
 | M19 | NLP et LLM en finance | Avancé | **publié** : 34/34 à l'aveugle ; relecture de rigueur appliquée et passages modifiés relus ; exercices exécutés avec les outils du CDN |
+| M20 | Gestion alternative | Avancé | **publié** : 34/34 à l'aveugle ; relecture de rigueur appliquée et passages modifiés relus ; exercices exécutés avec les outils du CDN |
 
 ## Livres reçus (20/12/2026)
 
@@ -453,6 +454,13 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M20
+
+- **Contenu** : 10 étapes, 2 labos (`fund-fees`, `parity-shift`), 5 exercices (3 Python, 1 R, 1 SQL), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien. Parcours Gestion d'actifs, entre M18 et M13. Aucun contenu déplacé : M5 (risk parity à deux actifs, Brinson sur une période) et M11 (biais de survie) sont cités en renvoi.
+- **verificateur-quant**, énoncés sans réponses : 34 questions sur 34, 6 calculs et 14 formules retrouvés, aucun écart. Une remarque moyenne (q22, allocation non précisée) et une dizaine de mineures, appliquées.
+- **Relecture de rigueur** par le même vérificateur : aucune grave, 4 moyennes et 11 mineures, toutes appliquées ; démonstrations refaites. Passages modifiés et explications des options fausses relus ; trois dernières retouches reprises dans ses termes.
+- **Exercices** : les cinq ont tourné dans la page (Chromium, outils du CDN), tests réussis. 34 fautes plausibles injectées : 33 refusées. La dernière (racine négative dans la risk parity) donne les mêmes poids après normalisation : variante équivalente.
+
 ## Vérification du module M19
 
 - **Contenu** : 10 étapes, 2 labos (`next-token`, `memory-cutoff`), 5 exercices (3 Python, 1 Python avec pytest, 1 SQL), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien. Parcours Data et ML, entre M12 et M13. Aucun LLM n'est appelé : textes et réponses fictifs.
@@ -547,6 +555,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **27/12/2026, phase 3 (M20)** : module M20 Gestion alternative rédigé sur `claude/project-thread-k7ew65`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #46 à #48. C'est le dernier module du brief. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, les trois projets de synthèse.
 - **27/12/2026, phase 3 (M19)** : module M19 NLP et LLM en finance rédigé sur `claude/project-thread-0wiul4`, plan validé par l'utilisateur. Prochaine étape : fusion des PR #46, #47, puis de celle de M19 ; ensuite plan de M20.
 - **27/12/2026, phase 3 (M18)** : module M18 Macro, change et matières premières rédigé sur `claude/project-thread-qlm7d1`, plan validé par l'utilisateur. Prochaine étape : fusion de la PR #46, puis de celle de M18 ; ensuite plan de M19.
 - **27/12/2026, phase 3 (M17)** : module M17 Crédit et produits structurés rédigé sur `claude/project-thread-tipavz`, plan validé par l'utilisateur (Merton et les CDS quittent M6). Prochaine étape : fusion de sa pull request, puis plan de M18.
