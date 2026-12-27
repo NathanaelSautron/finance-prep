@@ -218,7 +218,7 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Corrections de rigueur** : appliquées après la relecture indépendante, sans second passage du vérificateur.
 
 ### 4.26 Module M0 Programmation (26/12/2026)
-- **CDN testé le 26/12/2026** : les cinq exercices ont tourné dans Chromium avec les outils chargés depuis `cdn.jsdelivr.net` (Pyodide 314.0.8, webR 0.6.1, Clang), sortie identique à la sortie attendue ; KaTeX aussi. Reste à le constater sur le site publié.
+- **CDN testé le 26/12/2026** : les cinq exercices ont tourné dans Chromium avec les outils chargés depuis `cdn.jsdelivr.net` (Pyodide 314.0.8, webR 0.6.1, Clang), sortie identique à la sortie attendue ; KaTeX aussi. Constaté aussi sur le site publié le 27/12/2026.
 - **Téléphone réel** : non testé. La mise en page a été vérifiée à 390 px ; Clang demande environ 100 Mo de mémoire.
 - **Dernières corrections** : appliquées après la seconde relecture du vérificateur, sans troisième passage ; exercices, tests et fautes injectées ont été relancés par l'auteur.
 - **McKinney (2e éd., 2017)** : chapitres 2 à 4 lus pour le périmètre des étapes 1 à 3 ; exemples du livre listés et évités. Pas de comparaison phrase par phrase du texte final avec le livre.
@@ -239,6 +239,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Hull (8e éd.)** : seule la section 2.8 a été consultée. Exemples du livre non repris ; pas de comparaison phrase par phrase.
 - **Règles susceptibles de changer** : plafond européen de 7 % (prix de référence) et suspension de trois mois, critères d'enchère d'Euronext. À revérifier de temps en temps.
 - **De mémoire** : « le recalcul en route redonne le même plan » a été vérifié par le calcul ; l'existence de plans meilleurs quand ils réagissent au cours (Lorenz et Almgren) n'est pas développée dans le module.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
+### 4.29 Module M16 Calcul stochastique (27/12/2026)
+- **Shreve II (Springer, 2004) et Hull (8e éd.)** : seules les tables des matières et les pages de droits ont été consultées. La page de droits de Shreve II interdit l'« adaptation électronique » : rien d'autre n'en a été utilisé. Pas de comparaison phrase par phrase.
+- **De mémoire** : Björk, *Arbitrage Theory in Continuous Time* (chapitres à préciser) ; Margrabe (1978), *Journal of Finance*.
+- **Notation** : le paiement s'appelle $H_T$ dans M7 et $G$ dans M16, où $H$ est une position.
+- **Exercices** : les cinq ont tourné dans la page (Chromium, Pyodide et Clang depuis `cdn.jsdelivr.net`), sorties identiques à celles annoncées.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement

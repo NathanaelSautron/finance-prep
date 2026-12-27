@@ -1,0 +1,2056 @@
+{
+  "id": "m16-calcul-stochastique",
+  "number": 16,
+  "shortCode": "M16",
+  "name": "Calcul stochastique",
+  "level": "Avancé",
+  "duration": "14 à 18 h",
+  "prerequisites": [
+    "m01-outils",
+    "m02-probas"
+  ],
+  "tracks": [
+    "derives"
+  ],
+  "status": "publie",
+  "summary": "Martingales, mouvement brownien, intégrale et lemme d'Itô, changement de mesure, Feynman-Kac et changement de numéraire.",
+  "objective": "Comprendre d'où vient la probabilité risque-neutre, dériver une fonction d'un cours aléatoire, changer de probabilité pour valoriser un dérivé, et relier un prix à sa stratégie de réplication.",
+  "sourcesNote": "Module rédigé pour ce site, à partir de connaissances établies. Les livres de Shreve et de Hull n'ont servi que par leur table des matières, pour le périmètre et les numéros de chapitres. Une partie du contenu (brownien, lemme d'Itô) vient du module M7 de ce site, d'où elle a été déplacée. Textes, exemples, code et questions sont originaux ; les données sont fictives ou simulées. L'état des références est détaillé dans TODO-review.md (4.29).",
+  "why": {
+    "question": "Pourquoi étudier le calcul stochastique avant les options ?",
+    "text": "Un cours de bourse n'a pas de dérivée : il tremble à chaque instant. Les règles de calcul apprises en prépa ne suffisent donc plus. Il en faut de nouvelles, et elles tiennent en une idée : **le carré d'un petit mouvement aléatoire n'est pas négligeable**.\n\nCe module construit l'outil en trois temps. D'abord le **vocabulaire** : information, martingales, brownien (étapes 1 à 3). Puis le **calcul** : intégrale, lemme d'Itô, équations (étapes 4 à 6). Enfin la **finance** : changer de probabilité, répliquer, passer d'une moyenne à une équation, choisir son unité de compte (étapes 7 à 10).\n\nM7 s'appuie dessus pour valoriser et couvrir les options. Ici, l'intuition passe toujours avant la formule : à la première lecture, tu peux sauter les démonstrations."
+  },
+  "cfaLink": {
+    "text": "Le CFA niveau 1 valorise les options avec un arbre à une période et une probabilité risque-neutre, sans calcul stochastique. Ce module montre d'où vient cette probabilité en temps continu ; il va au-delà du programme de l'examen.",
+    "href": "../cfa/",
+    "label": "Revoir le topic Derivatives (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-information-esperance",
+      "title": "Information et espérance conditionnelle",
+      "intuition": "Un prix d'aujourd'hui résume ce que l'on sait aujourd'hui. Demain, une nouvelle tombe et la prévision change. L'**espérance conditionnelle** est la meilleure prévision possible avec l'information disponible. Elle bouge donc avec l'information : c'est un nombre aujourd'hui, mais une variable aléatoire quand on la regarde depuis hier.",
+      "example": "Un cours fictif vaut 100 €. À chaque période, il monte de 20 % ou baisse de 10 %, avec une chance sur deux.\n\n- Après une hausse, il vaut 120 €, et la prévision pour la date 2 est $(144 + 108)/2 = 126$ €.\n- Après une baisse, il vaut 90 €, et la prévision est $(108 + 81)/2 = 94{,}5$ €.\n- Vu d'aujourd'hui, la prévision est la moyenne des prévisions : $(126 + 94{,}5)/2 = 110{,}25$ €.\n\nPrévoir directement donne le même résultat : $(144 + 108 + 108 + 81)/4 = 110{,}25$ €.",
+      "statement": "La **filtration** $(\\mathcal F_t)$ (*filtration*) représente l'information accumulée : ce qui est connu à la date $s$ l'est encore à la date $t \\ge s$. Un processus est **adapté** (*adapted*) si sa valeur en $t$ est connue en $t$.\n\n$\\mathbb E[X \\mid \\mathcal F_t]$ est la variable connue en $t$ qui a la même moyenne que $X$ sur chaque événement observable en $t$. Trois règles suffisent presque toujours :\n\n- **Sortir ce qui est connu** : si $Y$ est connue en $t$, alors $\\mathbb E[YX \\mid \\mathcal F_t] = Y\\,\\mathbb E[X \\mid \\mathcal F_t]$.\n- **Indépendance** : si $X$ est indépendante de $\\mathcal F_t$, alors $\\mathbb E[X \\mid \\mathcal F_t] = \\mathbb E[X]$.\n- **Prévisions emboîtées** (*tower property*) : pour $s \\le t$,\n\n$$\\mathbb E\\big[\\mathbb E[X \\mid \\mathcal F_t] \\mid \\mathcal F_s\\big] = \\mathbb E[X \\mid \\mathcal F_s]$$",
+      "assumptions": [
+        "$X$ et $YX$ sont intégrables : $\\mathbb E[|X|] < \\infty$ et $\\mathbb E[|YX|] < \\infty$.",
+        "Les égalités entre variables aléatoires sont vraies presque sûrement."
+      ],
+      "proof": "Pourquoi « meilleure prévision » ? Supposons $X$ de variance finie et notons $m = \\mathbb E[X \\mid \\mathcal F_t]$. Soit $Y$ une autre prévision connue en $t$, de variance finie. Alors\n$$\\mathbb E[(X - Y)^2] = \\mathbb E[(X - m)^2] + \\mathbb E[(m - Y)^2] + 2\\,\\mathbb E[(X - m)(m - Y)]$$\nLe dernier terme est nul : $m - Y$ est connue en $t$, on la sort, et il reste $\\mathbb E[X - m \\mid \\mathcal F_t] = 0$. L'erreur est donc minimale pour $Y = m$.",
+      "limits": "La « meilleure prévision » l'est au sens de l'erreur **quadratique** moyenne. Avec une autre perte, la réponse change : la médiane conditionnelle minimise l'erreur absolue. Et tout dépend de l'information retenue : deux investisseurs informés différemment ont deux prévisions différentes, toutes deux correctes.",
+      "check": {
+        "q": "En $t$, tu connais déjà $S_t$. Que vaut $\\mathbb E[S_t\\,(S_T - S_t) \\mid \\mathcal F_t]$ pour $T > t$ ?",
+        "o": [
+          "$0$ dans tous les cas",
+          "$S_t\\,\\big(\\mathbb E[S_T \\mid \\mathcal F_t] - S_t\\big)$",
+          "$\\mathbb E[S_t]\\,\\mathbb E[S_T - S_t]$",
+          "$\\mathbb E[S_T^2 \\mid \\mathcal F_t] - S_t^2$"
+        ],
+        "a": 1,
+        "e": "$S_t$ est connue en $t$ : elle sort de l'espérance. Il reste $\\mathbb E[S_T - S_t \\mid \\mathcal F_t] = \\mathbb E[S_T \\mid \\mathcal F_t] - S_t$.",
+        "oe": [
+          "Il faudrait $\\mathbb E[S_T \\mid \\mathcal F_t] = S_t$, ce qui est le cas si le cours est une martingale.",
+          "",
+          "Cette formule oublie l'information : elle remplace une valeur connue par sa moyenne.",
+          "$S_t S_T$ n'est pas $S_T^2$ : on ne remplace pas l'un par l'autre."
+        ]
+      }
+    },
+    {
+      "id": "s2-martingales",
+      "title": "Martingales : le jeu équitable",
+      "intuition": "Un jeu est équitable si, quoi qu'il se soit passé avant, ta fortune moyenne de demain est celle d'aujourd'hui. Un tel processus s'appelle une **martingale**. L'idée à retenir : **aucune façon de miser ne rend gagnant en moyenne un jeu équitable**, tant que tes mises et ta durée de jeu sont limitées.",
+      "example": "Pile ou face équitable. Tu doubles ta mise après chaque perte et tu t'arrêtes au premier gain : 1 €, puis 2, 4, 8, 16 €. Ton budget, 31 €, permet cinq mises.\n\n- Tu gagnes au moins une fois sur cinq avec la probabilité $31/32$. Ton gain net est alors de $+1$ €.\n- Tu perds cinq fois avec la probabilité $1/32$. Tu perds $1 + 2 + 4 + 8 + 16 = 31$ €.\n\nGain moyen : $\\frac{31}{32} \\times 1 - \\frac{1}{32} \\times 31 = 0$. Tu gagnes presque toujours, mais très peu ; tu perds rarement, mais beaucoup.",
+      "statement": "Un processus $M$ adapté et intégrable est une **martingale** si, pour tous $t \\le T$ :\n\n$$\\mathbb E[M_T \\mid \\mathcal F_t] = M_t$$\n\nAvec $\\ge$, c'est une **sous-martingale** (tendance à monter) ; avec $\\le$, une **surmartingale** (tendance à baisser).\n\n**Transformée de martingale.** Si $H_k$ est la position prise **avant** de connaître le mouvement $k$, le gain cumulé reste une martingale :\n\n$$G_n = \\sum_{k=1}^{n} H_k\\,(M_k - M_{k-1}), \\qquad \\mathbb E[G_n] = 0$$\n\n**Arrêt.** Si $\\tau$ est une règle d'arrêt qui n'utilise que l'information passée et présente, et si $\\tau$ est **bornée**, alors $\\mathbb E[M_\\tau] = \\mathbb E[M_0]$.",
+      "assumptions": [
+        "$M$ est intégrable et les positions $H_k$ sont bornées, connues en $k - 1$.",
+        "La règle d'arrêt $\\tau$ est inférieure à une durée fixée à l'avance."
+      ],
+      "proof": "En $n - 1$, $H_n$ et $M_{n-1}$ sont connues. On les sort de l'espérance :\n$$\\mathbb E[G_n - G_{n-1} \\mid \\mathcal F_{n-1}] = H_n\\,\\big(\\mathbb E[M_n \\mid \\mathcal F_{n-1}] - M_{n-1}\\big) = 0$$\nPour l'arrêt, on joue $H_k = 1$ tant que $\\tau \\ge k$, et $0$ ensuite. Cette position est connue en $k - 1$. Le gain cumulé vaut alors $M_\\tau - M_0$ et sa moyenne est nulle.",
+      "limits": "Sans limite de temps ni de budget, doubler la mise fait gagner 1 € presque sûrement. Le théorème d'arrêt ne s'applique plus, car $\\tau$ n'est pas bornée. Mais il faudrait un crédit illimité : la perte à financer avant le gain n'a pas de plafond, et sa moyenne est infinie.\n\nUn cours de bourse n'est en général **pas** une martingale dans le monde réel : l'investisseur attend une rémunération. L'étape 7 change les probabilités pour que le cours actualisé en devienne une.",
+      "check": {
+        "q": "Un cours suit une martingale. Tu achètes après chaque baisse et tu vends après chaque hausse, avec des positions bornées, pendant 100 jours et sans coût. Quel est ton gain moyen ?",
+        "o": [
+          "Positif : tu achètes bas et tu vends haut",
+          "Négatif : le cours continue de baisser",
+          "Nul : la position est fixée avant chaque mouvement",
+          "Impossible à dire sans la volatilité"
+        ],
+        "a": 2,
+        "e": "Ta position ne dépend que du passé. Le gain est une transformée de martingale : sa moyenne est nulle, quelle que soit la règle.",
+        "oe": [
+          "Il faudrait que le cours revienne vers sa moyenne. Une martingale n'a pas cette mémoire.",
+          "Une martingale n'a pas non plus de tendance à poursuivre.",
+          "",
+          "La volatilité change la dispersion du gain, pas sa moyenne."
+        ]
+      }
+    },
+    {
+      "id": "s3-brownien-variation",
+      "title": "Mouvement brownien et variation quadratique",
+      "intuition": "M1 a présenté la marche aléatoire. Rapproche ses pas à l'infini en réduisant leur taille : tu obtiens le **mouvement brownien**. Le bon réglage : un pas de durée $dt$ a une taille de l'ordre de $\\sqrt{dt}$. Sa trajectoire est continue, mais si agitée que sa longueur est infinie. Une seule quantité reste sage : la somme des **carrés** de ses petits pas. À la limite, elle vaut le temps écoulé.",
+      "example": "Sur une durée $T = 1$, découpe le temps en $n$ pas et avance de $\\pm 1/\\sqrt n$ à chaque pas.\n\n- Distance parcourue : $n \\times 1/\\sqrt n = \\sqrt n$. Elle vaut $10$ pour $n = 100$ et $100$ pour $n = 10\\,000$ : elle explose.\n- Somme des carrés : $n \\times 1/n = 1$, quel que soit $n$.\n\nCompare avec une ligne droite de $0$ à $1$ : la distance vaut $1$ et la somme des carrés $n \\times 1/n^2 = 1/n$, qui tend vers $0$.",
+      "statement": "Un **mouvement brownien standard** $W$ (*Brownian motion*) est adapté et vérifie : $W_0 = 0$ ; trajectoires continues ; et, pour $s < t$, l'accroissement $W_t - W_s$ est indépendant de $\\mathcal F_s$ et suit $\\mathcal N(0, t - s)$. On en déduit :\n\n- $\\operatorname{Cov}(W_s, W_t) = \\min(s, t)$ ;\n- $W_t$ et $W_t^2 - t$ sont des martingales.\n\nSa **variation quadratique** (*quadratic variation*) sur $[0, T]$ est la limite, quand le pas tend vers $0$ :\n\n$$\\langle W \\rangle_T = \\lim \\sum_i \\big(W_{t_{i+1}} - W_{t_i}\\big)^2 = T$$\n\nOn la résume par $(dW_t)^2 = dt$, avec $dW_t\\,dt = 0$ et $(dt)^2 = 0$. Ce sont des raccourcis pour des limites de sommes, pas des égalités entre nombres.",
+      "assumptions": [
+        "La limite est prise en moyenne quadratique, quand le plus grand pas de la subdivision tend vers $0$."
+      ],
+      "proof": "Avec $n$ pas de durée $T/n$, chaque carré a pour moyenne $T/n$. La somme a donc pour moyenne $T$. La variance du carré d'une variable $\\mathcal N(0, v)$ vaut $2v^2$. Les accroissements étant indépendants :\n$$\\operatorname{Var}\\Big(\\sum_i (\\Delta W_i)^2\\Big) = n \\times 2\\left(\\frac{T}{n}\\right)^2 = \\frac{2T^2}{n} \\longrightarrow 0$$\nLa somme se concentre autour de $T$ : le hasard disparaît à la limite.",
+      "limits": "C'est le principe de la **variance réalisée** : la somme des carrés des rendements d'une journée estime la variance du jour. Sa racine est la volatilité réalisée. Mais n'affine pas trop. À la seconde, le va-et-vient entre prix d'achat et de vente ajoute du bruit (M15) et gonfle la mesure. Et si le cours saute, les carrés des sauts s'ajoutent.",
+      "check": {
+        "q": "Tu mesures la somme des carrés des accroissements d'un brownien simulé sur $[0, 4]$, avec un pas de plus en plus fin. Vers quoi tend-elle ?",
+        "o": [
+          "$0$",
+          "$2$",
+          "L'infini",
+          "$4$"
+        ],
+        "a": 3,
+        "e": "La variation quadratique sur $[0, T]$ vaut $T = 4$.",
+        "oe": [
+          "C'est le cas d'une fonction dérivable, à dérivée continue, pas du brownien.",
+          "$2 = \\sqrt 4$ est l'écart-type de $W_4$.",
+          "C'est la somme des valeurs absolues qui explose, pas celle des carrés.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s4-integrale-ito",
+      "title": "Intégrale d'Itô : le gain d'une stratégie",
+      "intuition": "Tu tiens $H$ titres, puis le cours bouge : ton gain est ta position multipliée par le mouvement. Additionne ces gains sur des instants de plus en plus courts : c'est l'**intégrale d'Itô**. Le détail qui change tout : la position est choisie **avant** le mouvement. Un investisseur ne connaît pas l'avenir.",
+      "example": "Trois mouvements fictifs du brownien : $+0{,}3$, puis $-0{,}2$, puis $+0{,}5$. La trajectoire vaut donc $0$ ; $0{,}3$ ; $0{,}1$ ; $0{,}6$. La position est la valeur de $W$ elle-même.\n\n- Position prise **avant** : $0 \\times 0{,}3 + 0{,}3 \\times (-0{,}2) + 0{,}1 \\times 0{,}5 = -0{,}01$.\n- Position prise **après** (triche) : $0{,}3 \\times 0{,}3 + 0{,}1 \\times (-0{,}2) + 0{,}6 \\times 0{,}5 = 0{,}37$.\n\nL'écart, $0{,}38$, est exactement la somme des carrés : $0{,}09 + 0{,}04 + 0{,}25$. Affiner le découpage ne le fait pas disparaître, car cette somme tend vers $T$.",
+      "statement": "Pour un processus $H$ adapté, l'**intégrale d'Itô** est la limite en moyenne quadratique des gains où la position est prise au **début** de chaque intervalle :\n\n$$\\int_0^T H_t\\,dW_t = \\lim \\sum_i H_{t_i}\\,\\big(W_{t_{i+1}} - W_{t_i}\\big)$$\n\nPropriétés :\n\n- **Moyenne nulle** : l'intégrale est une martingale quand on fait varier $T$.\n- **Isométrie d'Itô** : $\\displaystyle \\mathbb E\\left[\\Big(\\int_0^T H_t\\,dW_t\\Big)^2\\right] = \\mathbb E\\left[\\int_0^T H_t^2\\,dt\\right]$.\n- **Position déterministe** : si $H_t = h(t)$ n'est pas aléatoire, l'intégrale suit $\\mathcal N\\big(0, \\int_0^T h(t)^2\\,dt\\big)$.\n\nExemple à connaître : $\\int_0^T W_t\\,dW_t = \\frac12\\,(W_T^2 - T)$.",
+      "assumptions": [
+        "$H$ est adapté et $\\mathbb E\\big[\\int_0^T H_t^2\\,dt\\big] < \\infty$.",
+        "La limite simple écrite ici vaut pour $H$ à trajectoires continues, avec $\\mathbb E[H_t^2]$ continue en $t$ ; le cas général passe par des positions constantes par morceaux."
+      ],
+      "proof": "**Isométrie, pour des positions constantes par morceaux.** On développe le carré de la somme. Pour deux intervalles $i < j$, tout est connu en $t_j$ sauf le dernier mouvement, de moyenne nulle : le terme croisé est nul. Sur un même intervalle, la position est connue et $\\mathbb E[(\\Delta W_i)^2 \\mid \\mathcal F_{t_i}] = \\Delta t_i$. Il reste $\\sum_i \\mathbb E[H_{t_i}^2]\\,\\Delta t_i$. Le cas général s'obtient par passage à la limite.\n\n**Exemple.** On utilise $W_{t_i}\\,\\Delta W_i = \\frac12\\big(W_{t_{i+1}}^2 - W_{t_i}^2 - (\\Delta W_i)^2\\big)$. En sommant, les carrés de $W$ se simplifient deux à deux : il reste $\\frac12\\big(W_T^2 - \\sum_i (\\Delta W_i)^2\\big)$, qui tend vers $\\frac12(W_T^2 - T)$.",
+      "limits": "Placer la position à la fin de l'intervalle donne un autre résultat, $\\frac12(W_T^2 + T)$, et un gain moyen positif sorti de nulle part. C'est la version continue du **biais d'anticipation** d'un backtest (M11). Le point milieu donne l'intégrale de Stratonovich, utile en physique, mais pas pour un investisseur.\n\nSi $H$ est trop grand, l'intégrale peut n'être qu'une martingale **locale** : c'est une martingale tant qu'on l'arrête avant qu'elle ne devienne trop grande, mais pas forcément au-delà. La moyenne nulle n'est plus garantie.",
+      "check": {
+        "q": "Quelle est la variance de $\\int_0^2 t\\,dW_t$ ?",
+        "o": [
+          "$2$",
+          "$8/3$",
+          "$4$",
+          "$8$"
+        ],
+        "a": 1,
+        "e": "L'isométrie donne $\\int_0^2 t^2\\,dt = 8/3$.",
+        "oe": [
+          "$2 = \\int_0^2 t\\,dt$ : il faut intégrer le **carré** de la position.",
+          "",
+          "$4 = \\big(\\int_0^2 t\\,dt\\big)^2$ : c'est le carré de l'intégrale, pas l'intégrale du carré.",
+          "$8 = 2^3$ oublie de diviser par $3$ en intégrant $t^2$."
+        ]
+      }
+    },
+    {
+      "id": "s4-brownien-ito",
+      "title": "Lemme d'Itô et mouvement brownien géométrique",
+      "intuition": "En calcul ordinaire, on néglige le carré d'un petit pas. Ici, on ne peut pas : $(dW_t)^2$ vaut $dt$, qui est du même ordre que la dérive. Une fonction **courbe** d'un processus agité gagne donc un terme en plus, proportionnel à sa dérivée seconde. C'est l'inégalité de Jensen, appliquée à chaque instant.",
+      "example": "Mouvement brownien géométrique **fictif** : $S_0 = 100$ €, $\\mu = 8\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an.\n\n- Dérive du logarithme : $\\mu - \\frac{1}{2}\\sigma^2 = 8\\,\\% - 2\\,\\% = 6{,}0\\,\\%$.\n- Espérance : $\\mathbb E[S_1] = 100\\,e^{0{,}08} = 108{,}33$ €.\n- **Médiane** : $100\\,e^{0{,}06} = 106{,}18$ €. La loi log-normale est étalée vers la droite : quelques très bons scénarios tirent la moyenne.",
+      "statement": "**Lemme d'Itô.** Si $dX_t = a_t\\,dt + b_t\\,dW_t$ et si $f(t, x)$ est de classe $C^{1,2}$, alors :\n$$df(t, X_t) = \\left(\\frac{\\partial f}{\\partial t} + a_t\\frac{\\partial f}{\\partial x} + \\frac{1}{2}b_t^2\\frac{\\partial^2 f}{\\partial x^2}\\right)dt + b_t\\frac{\\partial f}{\\partial x}\\,dW_t$$\nIci, $\\frac{\\partial f}{\\partial x}$, notée aussi $f_x$, est la dérivée de $f$ par rapport à $x$ quand $t$ est fixé. Attention : $f_t$ est une **dérivée** par rapport au temps, alors que $a_t$ et $b_t$ sont des **valeurs** à la date $t$.\n\n**Règle du produit.** Pour deux processus d'Itô, de diffusions $b_t$ et $c_t$, dirigés par deux browniens de corrélation $\\rho$ (en raccourci, $dW^1_t\\,dW^2_t = \\rho\\,dt$) :\n$$d(X_t Y_t) = X_t\\,dY_t + Y_t\\,dX_t + \\rho\\,b_t\\,c_t\\,dt$$\n\n**Mouvement brownien géométrique (MBG)** : $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$. Le lemme appliqué à $f(S) = \\ln S$ donne :\n$$d(\\ln S_t) = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t \\implies S_T = S_0\\exp\\!\\left(\\left(\\mu - \\frac{1}{2}\\sigma^2\\right)T + \\sigma W_T\\right)$$",
+      "assumptions": [
+        "Processus d'Itô continu (sans sauts) ; $f$ une fois dérivable en $t$ et deux fois en $x$, à dérivées continues.",
+        "Dans le MBG : $\\mu$ et $\\sigma$ constants, $S_0 > 0$, ce qui garantit $S_t > 0$."
+      ],
+      "proof": "Idée de la preuve. Un développement de Taylor à l'ordre 2 donne $df \\approx f_t\\,dt + f_x\\,dX_t + \\frac{1}{2}f_{xx}(dX_t)^2$. Dans $(dX_t)^2$, seul $b_t^2\\,(dW_t)^2 = b_t^2\\,dt$ survit (étape 3).\n\nPour $f(S) = \\ln S$ : $f'(S) = 1/S$ et $f''(S) = -1/S^2$, d'où\n$$d(\\ln S_t) = \\frac{1}{S_t}(\\mu S_t\\,dt + \\sigma S_t\\,dW_t) - \\frac{1}{2 S_t^2}\\sigma^2 S_t^2\\,dt = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t$$\nCe calcul suppose $S_t > 0$. On vérifie ensuite que la formule obtenue résout bien l'équation, en appliquant le lemme à l'exponentielle.\n\nLe produit s'obtient de la même façon avec $f(x, y) = xy$, dont la seule dérivée seconde non nulle est la dérivée croisée.",
+      "limits": "Le MBG suppose une volatilité constante et des rendements logarithmiques gaussiens, sans sauts. Il sous-estime fortement la probabilité des krachs et ignore le regroupement de volatilité (M4).\n\nLe lemme lui-même demande une fonction lisse. Le gain d'un call, le droit d'acheter l'action au prix fixé $K$, vaut $\\max(S - K, 0)$ à l'échéance. Il a un angle en $K$ : on applique le lemme à son **prix** avant l'échéance, qui est lisse.",
+      "check": {
+        "q": "Pour un actif suivant dS_t = μ S_t dt + σ S_t dW_t (avec σ > 0), quelle est la dérive de ln(S_t) ?",
+        "o": [
+          "μ",
+          "μ + (1/2) σ²",
+          "μ − (1/2) σ²",
+          "μ − σ²"
+        ],
+        "a": 2,
+        "e": "Par le lemme d'Itô appliqué à f(S) = ln S (où f''(S) = −1/S²), le terme de convexité vaut −(1/2) σ², donnant une dérive de μ − (1/2) σ² (phénomène de « volatility drag »).",
+        "oe": [
+          "μ serait le résultat d'un calcul différentiel classique oubliant (dW_t)² = dt.",
+          "Le signe est négatif car la fonction ln est concave (f'' < 0).",
+          "",
+          "Le facteur 1/2 vient du développement de Taylor d'ordre 2."
+        ]
+      }
+    },
+    {
+      "id": "s6-eds",
+      "title": "Équations différentielles stochastiques et retour à la moyenne",
+      "intuition": "Une **équation différentielle stochastique** (EDS) décrit la règle du mouvement : une tendance, plus un bruit, selon l'endroit où l'on se trouve. Le MBG n'est rappelé vers aucun niveau. D'autres grandeurs sont rappelées vers un niveau, comme un élastique : un taux d'intérêt, une volatilité, un écart entre deux titres proches.",
+      "example": "Un écart de prix **fictif** entre deux actions vaut $4$ € aujourd'hui. Son niveau d'équilibre est $\\theta = 1$ €, la force de rappel $\\kappa = 2$ par an et le bruit $\\sigma = 1{,}5$ € par racine d'année. Dans six mois :\n\n- Moyenne : $1 + 3\\,e^{-1} = 2{,}10$ €.\n- Écart-type : $\\sqrt{2{,}25\\,(1 - e^{-2})/4} = 0{,}70$ €.\n- Demi-vie de l'écart à l'équilibre : $\\ln 2/2 = 0{,}35$ an, soit environ quatre mois.",
+      "statement": "Une EDS s'écrit $dX_t = a(t, X_t)\\,dt + b(t, X_t)\\,dW_t$. Si $a$ et $b$ sont **lipschitziennes** en $x$ (leur écart entre $x$ et $y$ ne dépasse pas $C\\,|x - y|$, avec le même $C$ à toute date) et à croissance au plus linéaire, elle a une solution unique pour un $X_0$ donné, et cette solution est **markovienne** : pour prévoir la suite, seule la valeur actuelle compte.\n\n**Processus d'Ornstein-Uhlenbeck** (retour à la moyenne, *mean reversion*) : $dX_t = \\kappa(\\theta - X_t)\\,dt + \\sigma\\,dW_t$. Sa solution est\n\n$$X_t = \\theta + (X_0 - \\theta)e^{-\\kappa t} + \\sigma\\int_0^t e^{-\\kappa(t - s)}\\,dW_s$$\n\nPour $X_0$ fixé, $X_t$ est gaussien, avec :\n\n$$\\mathbb E[X_t] = \\theta + (X_0 - \\theta)e^{-\\kappa t}, \\qquad \\operatorname{Var}(X_t) = \\frac{\\sigma^2}{2\\kappa}\\left(1 - e^{-2\\kappa t}\\right)$$\n\nC'est l'équation du modèle de taux de Vasicek, vu dans M6.",
+      "assumptions": [
+        "$\\kappa > 0$, $\\theta$ et $\\sigma$ constants ; $X_0$ connu.",
+        "Les conditions de Lipschitz et de croissance sont suffisantes, pas nécessaires : le modèle CIR (M6) a une solution unique sans les vérifier toutes."
+      ],
+      "proof": "On retire l'effet de l'élastique en posant $Y_t = e^{\\kappa t}(X_t - \\theta)$. Le facteur $e^{\\kappa t}$ n'est pas aléatoire, donc le produit n'a pas de terme supplémentaire :\n$$dY_t = \\kappa Y_t\\,dt + e^{\\kappa t}\\big(-\\kappa(X_t - \\theta)\\,dt + \\sigma\\,dW_t\\big) = \\sigma e^{\\kappa t}\\,dW_t$$\nOn intègre, puis on multiplie par $e^{-\\kappa t}$. La position dans l'intégrale est déterministe : la loi est gaussienne et l'isométrie donne la variance, $\\sigma^2\\int_0^t e^{-2\\kappa(t-s)}\\,ds$.",
+      "limits": "La plupart des EDS n'ont pas de solution explicite. On les simule alors pas à pas : c'est l'objet de M8.\n\nDans les données, un retour à la moyenne peut n'être qu'une illusion d'échantillon : une marche aléatoire courte en donne souvent l'impression (M4). Et $\\theta$ peut changer du jour au lendemain, après une fusion par exemple.",
+      "check": {
+        "q": "Dans un processus d'Ornstein-Uhlenbeck, on double la force de rappel $\\kappa$, à $\\sigma$ inchangé. Que devient la **variance** de long terme ?",
+        "o": [
+          "Elle double",
+          "Elle ne change pas",
+          "Elle est divisée par deux",
+          "Elle est divisée par quatre"
+        ],
+        "a": 2,
+        "e": "Quand $t \\to \\infty$, la variance tend vers $\\sigma^2/(2\\kappa)$. Elle est inversement proportionnelle à $\\kappa$.",
+        "oe": [
+          "Un rappel plus fort resserre la distribution, il ne l'étale pas.",
+          "$\\kappa$ agit sur la vitesse **et** sur l'étalement ; c'est la moyenne de long terme, $\\theta$, qui ne change pas.",
+          "",
+          "Il faudrait multiplier $\\kappa$ par quatre, ou diviser $\\sigma$ par deux."
+        ]
+      }
+    },
+    {
+      "id": "s7-girsanov",
+      "title": "Changement de mesure : le théorème de Girsanov",
+      "intuition": "Prends mille scénarios de cours. Garde les mêmes trajectoires, mais change leur **poids** : un peu moins pour les hausses, un peu plus pour les baisses, quand l'action offre une prime de risque positive. La tendance moyenne change, l'agitation de chaque trajectoire reste la même. **Changer de mesure, c'est repondérer les scénarios, pas les redessiner.**\n\nEn finance, on choisit les poids pour effacer la prime de risque. Le cours actualisé devient alors un jeu équitable.",
+      "example": "Action **fictive** : $\\mu = 8\\,\\%$, $r = 3\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an. Le prix du risque vaut $\\lambda = (0{,}08 - 0{,}03)/0{,}20 = 0{,}25$.\n\n- Scénario favorable, $W_1 = +1$ : poids $e^{-0{,}25 - 0{,}03125} = 0{,}755$.\n- Scénario défavorable, $W_1 = -1$ : poids $e^{+0{,}25 - 0{,}03125} = 1{,}245$.\n\nProbabilité que l'action finisse plus haut : $\\Phi(0{,}30) = 61{,}8\\,\\%$ dans le monde réel, et $\\Phi(0{,}05) = 52{,}0\\,\\%$ sous la probabilité risque-neutre. Ici, $\\Phi$ est la fonction de répartition de la loi $\\mathcal N(0, 1)$.",
+      "statement": "Soit $W$ un brownien sous la probabilité réelle $\\mathbb P$, et $\\lambda$ une constante. On définit $\\mathbb Q$ par la densité (*Radon-Nikodym derivative*) :\n\n$$Z_T = \\frac{d\\mathbb Q}{d\\mathbb P} = \\exp\\!\\left(-\\lambda W_T - \\frac{1}{2}\\lambda^2 T\\right), \\qquad \\mathbb E^{\\mathbb Q}[X] = \\mathbb E^{\\mathbb P}[Z_T X]$$\n\n**Théorème de Girsanov.** Sous $\\mathbb Q$, le processus $W^{\\mathbb Q}_t = W_t + \\lambda t$ est un brownien standard sur $[0, T]$.\n\n**Application.** Avec $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$, on choisit le **prix du risque** (*market price of risk*) $\\lambda = (\\mu - r)/\\sigma$. Alors\n\n$$dS_t = r S_t\\,dt + \\sigma S_t\\,dW^{\\mathbb Q}_t$$\n\nLa dérive devient $r$, la volatilité ne change pas, et $e^{-rt}S_t$ est une martingale sous $\\mathbb Q$ : c'est la **probabilité risque-neutre** (*risk-neutral measure*).",
+      "assumptions": [
+        "$\\sigma > 0$, $r$ constant, action sans dividende, et $X$ connue en $T$.",
+        "Si $\\lambda_t$ dépend du temps ou du hasard, les intégrales $\\int\\lambda_t\\,dW_t$ et $\\int\\lambda_t^2\\,dt$ remplacent les produits, et $W^{\\mathbb Q}_t = W_t + \\int_0^t \\lambda_s\\,ds$. La condition de Novikov, $\\mathbb E^{\\mathbb P}\\big[e^{\\frac12\\int_0^T \\lambda_t^2 dt}\\big] < \\infty$, suffit alors."
+      ],
+      "proof": "Montrons-le pour la valeur finale. Sous $\\mathbb P$, $W_T$ a pour densité $\\frac{1}{\\sqrt{2\\pi T}}e^{-w^2/(2T)}$. On multiplie par le poids et on complète le carré :\n$$-\\frac{w^2}{2T} - \\lambda w - \\frac{\\lambda^2 T}{2} = -\\frac{(w + \\lambda T)^2}{2T}$$\nSous $\\mathbb Q$, $W_T$ suit donc $\\mathcal N(-\\lambda T, T)$, et $W_T + \\lambda T$ suit $\\mathcal N(0, T)$. Le même calcul, accroissement par accroissement, donne l'indépendance. L'application s'obtient en remplaçant $dW_t$ par $dW^{\\mathbb Q}_t - \\lambda\\,dt$ : la dérive devient $\\mu - \\sigma\\lambda = r$. Le cours actualisé s'écrit alors $S_0\\,e^{\\sigma W^{\\mathbb Q}_t - \\frac12\\sigma^2 t}$. Pour $s \\le t$, sa moyenne sachant $\\mathcal F_s$ est sa valeur en $s$ : c'est une martingale.",
+      "limits": "$\\mathbb Q$ sert à **valoriser**, pas à prévoir. Pour mesurer un risque de perte (la VaR de M9) ou choisir une allocation, on travaille sous $\\mathbb P$.\n\nLes deux probabilités doivent s'accorder sur ce qui est impossible : elles sont **équivalentes**. On ne peut donc pas changer la volatilité d'une diffusion par repondération, car la variation quadratique se lit sur chaque trajectoire. Avec des sauts, le changement de mesure peut aussi modifier leur fréquence et la loi de leur taille.",
+      "check": {
+        "q": "Tu passes de $\\mathbb P$ à $\\mathbb Q$ pour une action qui suit un MBG. Qu'est-ce qui change ?",
+        "o": [
+          "La volatilité seulement",
+          "La dérive seulement",
+          "La dérive et la volatilité",
+          "Ni l'une ni l'autre : seul le prix du dérivé change"
+        ],
+        "a": 1,
+        "e": "Girsanov déplace le brownien d'un terme en $dt$. La dérive passe de $\\mu$ à $r$, et $\\sigma$ reste le même.",
+        "oe": [
+          "La volatilité se lit sur la trajectoire, et les trajectoires sont les mêmes.",
+          "",
+          "Un changement de probabilité équivalente ne modifie pas la variation quadratique.",
+          "Les cours observés ne changent pas, mais leur loi change : c'est tout l'intérêt."
+        ]
+      }
+    },
+    {
+      "id": "s8-replication",
+      "title": "Représentation des martingales et réplication",
+      "intuition": "Si une seule source de hasard agite le marché, tout ce qui dépend de ce hasard peut s'écrire comme un pari continu sur elle. Or l'action est justement un pari sur ce hasard. En choisissant la bonne quantité d'actions à chaque instant, tu peux donc **fabriquer** n'importe quel paiement qui ne dépend que de ce hasard. Son prix juste est le coût de fabrication : sinon, acheter le moins cher des deux et vendre le plus cher donnerait un gain sans risque, un **arbitrage**.",
+      "example": "Contrat **fictif** qui paie $S_T^2/100$ euros dans un an. $S_0 = 100$ €, $r = 3\\,\\%$, $\\sigma = 20\\,\\%$.\n\n- Prix : $V_0 = \\frac{S_0^2}{100}\\,e^{(r + \\sigma^2)T} = 100\\,e^{0{,}07} = 107{,}25$ €.\n- Quantité d'actions à détenir : $\\Delta_0 = \\frac{2 S_0}{100}\\,e^{0{,}07} = 2{,}145$.\n- Coût des actions : $214{,}50$ €. Tu reçois $107{,}25$ € du client et tu empruntes $107{,}25$ €.\n\nEnsuite, tu ajustes la quantité à mesure que le cours bouge.",
+      "statement": "**Représentation des martingales.** Si l'information ne vient que du brownien $W^{\\mathbb Q}$, alors toute $\\mathbb Q$-martingale $M$ s'écrit\n\n$$M_t = M_0 + \\int_0^t H_s\\,dW^{\\mathbb Q}_s$$\n\n**Réplication.** On l'applique à la valeur actualisée $\\tilde V_t = \\mathbb E^{\\mathbb Q}[e^{-rT} G \\mid \\mathcal F_t]$ d'un paiement $G$ versé en $T$. Comme $d(e^{-rt}S_t) = \\sigma e^{-rt}S_t\\,dW^{\\mathbb Q}_t$, il suffit de détenir\n\n$$\\Delta_t = \\frac{H_t\\,e^{rt}}{\\sigma S_t}$$\n\nactions et de placer ou d'emprunter le reste. Si le prix est une fonction lisse $V(t, S)$, le lemme d'Itô donne $\\Delta_t = \\dfrac{\\partial V}{\\partial S}$.\n\nUn marché où tout paiement se réplique est dit **complet**. M7 énonce les deux théorèmes qui relient arbitrage, complétude et probabilité risque-neutre.",
+      "assumptions": [
+        "Une seule source de hasard, une action de volatilité $\\sigma > 0$, un taux $r$ constant.",
+        "Échanges en continu, sans coûts, vente à découvert et emprunt possibles.",
+        "Paiement de variance finie sous Q."
+      ],
+      "proof": "Un portefeuille de valeur $\\Pi_t$, qui détient $\\Delta_t$ actions, est **autofinancé** si on n'y ajoute ni n'en retire d'argent : $d\\Pi_t = \\Delta_t\\,dS_t + r(\\Pi_t - \\Delta_t S_t)\\,dt$. La règle du produit donne alors $d(e^{-rt}\\Pi_t) = \\Delta_t\\,d(e^{-rt}S_t) = \\Delta_t\\,\\sigma e^{-rt}S_t\\,dW^{\\mathbb Q}_t$. Avec le $\\Delta_t$ ci-dessus, c'est exactement $H_t\\,dW^{\\mathbb Q}_t = d\\tilde V_t$. En partant de $\\Pi_0 = V_0$, les deux valeurs restent égales jusqu'à l'échéance.\n\nPour l'exemple : $S_T^2 = S_t^2\\,e^{(2r - \\sigma^2)(T - t) + 2\\sigma(W^{\\mathbb Q}_T - W^{\\mathbb Q}_t)}$. Sa moyenne conditionnelle vaut $S_t^2\\,e^{(2r + \\sigma^2)(T - t)}$ ; on actualise, puis on dérive par rapport à $S_t$.",
+      "limits": "Le théorème dit que la stratégie **existe**, pas qu'elle est simple à calculer ni à exécuter. On ajuste en pratique à dates fixes : il reste une erreur de couverture, et chaque ajustement coûte.\n\nSi la volatilité a son propre hasard, il y a deux sources de risque pour une seule action. Le marché devient **incomplet** : il faut un second instrument, une option par exemple, pour tout répliquer.",
+      "check": {
+        "q": "Un modèle a deux browniens indépendants, l'un pour l'action, l'autre pour sa volatilité. On n'échange que l'action et le compte sans risque. Que peut-on dire ?",
+        "o": [
+          "Tout paiement est réplicable : il suffit d'ajuster plus souvent",
+          "Le marché est incomplet : certains paiements ne sont pas réplicables",
+          "Il y a forcément un arbitrage",
+          "La probabilité risque-neutre est unique"
+        ],
+        "a": 1,
+        "e": "Une seule action ne permet pas de se couvrir contre deux hasards. Il manque un instrument sensible à la volatilité.",
+        "oe": [
+          "Ajuster plus souvent réduit l'erreur de discrétisation, pas le risque de volatilité.",
+          "",
+          "Incomplet ne veut pas dire arbitrable : on peut seulement hésiter entre plusieurs prix.",
+          "Au contraire : le second hasard peut recevoir plusieurs prix du risque, donc plusieurs probabilités conviennent."
+        ]
+      }
+    },
+    {
+      "id": "s9-feynman-kac",
+      "title": "Feynman-Kac : une espérance ou une équation",
+      "intuition": "Deux façons de connaître la valeur d'un contrat. Tu peux simuler des milliers de scénarios et faire la moyenne. Ou tu peux partir de la valeur connue à l'échéance et remonter le temps, pas à pas, avec une équation. Le théorème de **Feynman-Kac** dit que les deux chemins mènent au même nombre.",
+      "example": "On reprend le contrat de l'étape 8, qui paie $S_T^2/100$. La moyenne actualisée donne $u(t, S) = \\frac{S^2}{100}\\,e^{(r + \\sigma^2)(T - t)}$. Vérifions l'équation, terme par terme :\n\n- temps : $\\frac{\\partial u}{\\partial t} = -(r + \\sigma^2)\\,u$ ;\n- dérive : $r S\\,\\frac{\\partial u}{\\partial S} = 2r\\,u$ ;\n- courbure : $\\frac{1}{2}\\sigma^2 S^2\\,\\frac{\\partial^2 u}{\\partial S^2} = \\sigma^2\\,u$ ;\n- actualisation : $-r\\,u$.\n\nLa somme est nulle, et $u(T, S) = S^2/100$ : la moyenne résout bien l'équation.",
+      "statement": "Soit $dX_s = a(s, X_s)\\,ds + b(s, X_s)\\,dW_s$. La fonction\n\n$$u(t, x) = \\mathbb E\\left[e^{-r(T - t)}\\,g(X_T) \\mid X_t = x\\right]$$\n\nvérifie l'**équation aux dérivées partielles** (EDP) :\n\n$$\\frac{\\partial u}{\\partial t} + a(t, x)\\frac{\\partial u}{\\partial x} + \\frac{1}{2}b(t, x)^2\\frac{\\partial^2 u}{\\partial x^2} - r\\,u = 0, \\qquad u(T, x) = g(x)$$\n\nRéciproquement, une solution assez lisse de cette équation, à croissance contrôlée, est égale à cette moyenne.\n\nAvec $X = S$, $a = rS$ et $b = \\sigma S$ sous $\\mathbb Q$, on obtient l'équation de **Black-Scholes**. M7 y arrive par un autre chemin, la couverture.",
+      "assumptions": [
+        "$r$ est constant ; $a$ et $b$ vérifient les conditions de l'étape 6 ; $u$ est de classe $C^{1,2}$ avant l'échéance.",
+        "$g$ et $u$ croissent au plus comme une puissance de $x$, pour que les intégrales d'Itô soient de vraies martingales."
+      ],
+      "proof": "On pose $M_s = e^{-r(s - t)}\\,u(s, X_s)$. Par le lemme d'Itô,\n$$dM_s = e^{-r(s - t)}\\left(u_t + a\\,u_x + \\frac{1}{2}b^2 u_{xx} - r u\\right)ds + e^{-r(s - t)}\\,b\\,u_x\\,dW_s$$\nSi $u$ résout l'équation, le terme en $ds$ disparaît et $M$ est une martingale. Donc $u(t, x) = M_t = \\mathbb E[M_T \\mid X_t = x]$, qui est la moyenne annoncée. Dans l'autre sens, les prévisions emboîtées (étape 1) font de $M$ une martingale, ce qui oblige le terme en $ds$ à être nul. On l'évalue au départ, en $s = t$ et $X_t = x$, pour chaque $x$ : c'est l'équation.",
+      "limits": "Le choix dépend du problème. Une grille d'EDP est rapide avec une ou deux variables, mais ingérable avec dix. La simulation supporte beaucoup de variables, mais converge lentement (M8).\n\nSi le détenteur peut exercer avant l'échéance, l'équation devient une inégalité : il faut chercher en même temps la frontière d'exercice.",
+      "check": {
+        "q": "Pour $dX_t = dW_t$, sans actualisation, quelle fonction $u(t, x)$ vaut $x^2$ à l'échéance $T$ et résout l'équation de Feynman-Kac ?",
+        "o": [
+          "$x^2$",
+          "$x^2 - (T - t)$",
+          "$x^2 + (T - t)$",
+          "$x^2\\,e^{T - t}$"
+        ],
+        "a": 2,
+        "e": "$u = \\mathbb E[(x + W_T - W_t)^2] = x^2 + (T - t)$. L'équation est bien vérifiée : $\\frac{\\partial u}{\\partial t} + \\frac{1}{2}\\frac{\\partial^2 u}{\\partial x^2} = -1 + 1 = 0$.",
+        "oe": [
+          "Cette fonction oublie la courbure : $\\frac{1}{2}u_{xx} = 1$ n'est compensé par rien.",
+          "Le signe est faux : le bruit **augmente** la moyenne d'un carré.",
+          "",
+          "Ce serait la forme d'un MBG de volatilité $1$ sans dérive, pas d'un brownien."
+        ]
+      }
+    },
+    {
+      "id": "s10-numeraire",
+      "title": "Changement de numéraire et option d'échange",
+      "intuition": "Un prix s'exprime toujours dans une unité : des euros, des dollars, ou des actions. Tu peux choisir l'unité qui simplifie le problème. Le prix final en euros ne change pas, mais le calcul peut devenir très court. Cette unité s'appelle le **numéraire** (*numeraire*), et à chacune correspond sa probabilité.",
+      "example": "Droit **fictif** d'échanger dans un an l'action B contre l'action A. Les deux cotent $100$ € et ne versent pas de dividende. Volatilités : $30\\,\\%$ pour A, $20\\,\\%$ pour B ; corrélation $0{,}75$.\n\nOn compte en actions B. Seul compte le rapport A/B, de volatilité $\\sqrt{0{,}09 + 0{,}04 - 2 \\times 0{,}75 \\times 0{,}30 \\times 0{,}20} = 20\\,\\%$.\n\n- $d_1 = 0{,}10$ et $d_2 = -0{,}10$.\n- Prix : $100\\,\\Phi(0{,}10) - 100\\,\\Phi(-0{,}10) = 7{,}97$ €.\n\nLe taux sans risque n'apparaît nulle part.",
+      "statement": "Soit $N$ le prix, toujours strictement positif, d'un actif échangé qui ne verse rien avant $T$. Il existe une probabilité $\\mathbb Q^N$ sous laquelle le prix $V$ de tout actif qui ne verse rien avant $T$, **exprimé en unités de $N$**, est une martingale :\n\n$$\\frac{V_t}{N_t} = \\mathbb E^{\\mathbb Q^N}\\left[\\frac{V_T}{N_T} \\,\\Big|\\, \\mathcal F_t\\right], \\qquad \\frac{d\\mathbb Q^N}{d\\mathbb Q} = \\frac{N_T/N_0}{e^{rT}}$$\n\nTrois choix utiles :\n\n- **le compte sans risque** : on retrouve $\\mathbb Q$ ;\n- **le zéro-coupon d'échéance $T$**, l'obligation qui verse 1 € en $T$ : le prix à terme (*forward*), convenu en $t$ pour un échange en $T$, devient une martingale quand $t$ avance ; très utile quand les taux sont aléatoires ;\n- **l'action elle-même** : sa dérive passe de $r$ à $r + \\sigma^2$.\n\n**Option d'échange (Margrabe).** Le droit de recevoir l'actif 1 contre l'actif 2 en $T$ vaut\n\n$$V_0 = S_1\\,\\Phi(d_1) - S_2\\,\\Phi(d_2), \\qquad d_{1} = \\frac{\\ln(S_1/S_2) + \\frac{1}{2}\\hat\\sigma^2 T}{\\hat\\sigma\\sqrt T}, \\quad d_2 = d_1 - \\hat\\sigma\\sqrt T$$\n\navec $\\hat\\sigma^2 = \\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2$.",
+      "assumptions": [
+        "La densité est écrite avec un taux $r$ constant ; sinon, $e^{rT}$ devient la valeur du compte sans risque.",
+        "Margrabe : deux MBG sans dividende, volatilités et corrélation constantes, $\\hat\\sigma > 0$."
+      ],
+      "proof": "On prend l'actif 2 comme numéraire. Le paiement, en unités de $S_2$, devient $\\max(X_T - 1, 0)$ avec $X = S_1/S_2$. Sous $\\mathbb Q^{S_2}$, $X$ est une martingale. Par le lemme d'Itô, sa volatilité vaut $\\hat\\sigma$. C'est donc un MBG sans dérive : $\\ln X_T$ suit une loi normale, de moyenne $\\ln X_0 - \\frac{1}{2}\\hat\\sigma^2 T$ et de variance $\\hat\\sigma^2 T$. Le calcul de la moyenne donne\n$$\\mathbb E[\\max(X_T - 1, 0)] = X_0\\,\\Phi(d_1) - \\Phi(d_2)$$\nOn revient en euros en multipliant par $S_2$ aujourd'hui.",
+      "limits": "Le numéraire doit être un actif **échangé** et toujours positif. Un indice de prix, un taux ou une action qui verse un dividende entre-temps ne conviennent pas directement ; on prend l'action avec dividendes réinvestis.\n\nLa formule d'échange dépend beaucoup de la corrélation, qui est instable. Avec $\\rho = 0$ au lieu de $0{,}75$, le prix de l'exemple passe de $7{,}97$ € à $14{,}31$ €.",
+      "check": {
+        "q": "Dans la formule de l'option d'échange, pourquoi le taux sans risque n'apparaît-il pas ?",
+        "o": [
+          "Parce qu'on le suppose nul",
+          "Parce que les deux actions ont la même volatilité",
+          "Parce que l'option est toujours à la monnaie",
+          "Parce que l'on échange un actif contre un autre : compté en unités de l'actif 2, aucun montant n'est à actualiser"
+        ],
+        "a": 3,
+        "e": "Avec l'actif 2 comme numéraire, le rapport des cours est une martingale et le prix d'exercice vaut $1$ en unités de cet actif. Aucun paiement fixe en euros n'intervient.",
+        "oe": [
+          "Le résultat reste vrai pour tout taux : l'exercice Python le montre.",
+          "La formule accepte des volatilités différentes, comme dans l'exemple.",
+          "Non : la formule vaut pour tous les rapports $S_1/S_2$.",
+          ""
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-quad-variation",
+      "type": "quad-variation",
+      "title": "Zoomer sur le brownien",
+      "description": "Découpe la même trajectoire de plus en plus finement. En haut, la trajectoire vue avec ce découpage. En bas, la somme des carrés de ses pas : elle se rapproche de la droite du temps. Compare avec une courbe lisse.",
+      "dataNote": "Données simulées : une trajectoire brownienne de 4 096 pas sur une durée de 1, observée à des dates de plus en plus rapprochées.",
+      "takeaway": "Sur la première trajectoire, la somme des carrés vaut 1,586 avec 8 pas et 1,008 avec 4 096. La distance, elle, passe de 3,25 à 50,82 et continuerait de monter. Avec la courbe lisse, c'est l'inverse : la distance se stabilise à 2 et la somme des carrés disparaît."
+    },
+    {
+      "id": "lab-girsanov-tilt",
+      "type": "girsanov-tilt",
+      "title": "Repondérer les scénarios",
+      "description": "Chaque trajectoire a un poids sous Q : plus le trait est épais, plus elle compte. Change le taux sans risque : les trajectoires ne bougent pas, seuls leurs poids changent. En bas, la loi du rendement final sous chaque probabilité.",
+      "dataNote": "Données simulées : 40 trajectoires d'une action fictive partant de 100 €, sur un an, sous la probabilité réelle P. Les probabilités affichées viennent de la formule, pas des 40 tirages.",
+      "takeaway": "Avec μ = 8 %, r = 3 % et σ = 20 %, λ vaut 0,25. Finir en hausse a une probabilité de 61,8 % sous P et de 52,0 % sous Q. Divise la volatilité par deux : λ double, et les poids s'écartent davantage de 1. Pour une volatilité donnée, les deux courbes ont la même largeur."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-variation-ito",
+      "language": "python",
+      "title": "Python : la somme des carrés et l'intégrale d'Itô",
+      "context": "Simule un brownien sur $[0, 1]$. Vérifie que la somme des carrés tend vers le temps écoulé alors que la distance explose. Puis calcule $\\int W\\,dW$ de deux façons : position prise avant le mouvement, ou après.",
+      "dataNote": "Trajectoire simulée, graine 16.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef variation_quadratique(w):\n    \"\"\"Somme des carrés des accroissements d'une trajectoire.\"\"\"\n    return ___\n\ndef integrale(w, position):\n    \"\"\"Somme des positions multipliées par les accroissements de w.\n\n    position = \"gauche\" : valeur connue AVANT le mouvement (Itô).\n    position = \"droite\" : valeur connue APRÈS le mouvement (triche).\n    \"\"\"\n    dw = np.diff(w)\n    h = ___ if position == \"gauche\" else ___\n    return np.sum(h * dw)\n\nrng = np.random.default_rng(16)\nn = 2 ** 16\ndw = rng.normal(0, ___, size=n)\nw = np.concatenate([[0], np.cumsum(dw)])\n\nfor pas in (4096, 256, 16, 1):            # du découpage grossier au plus fin\n    s = w[::pas]\n    print(f\"{len(s) - 1:6d} pas : variation quadratique {variation_quadratique(s):.3f}\"\n          f\" | variation totale {np.sum(np.abs(np.diff(s))):.1f}\")\n\nprint(f\"gauche {integrale(w, 'gauche'):.3f} | formule d'Itô {___:.3f}\")\nprint(f\"droite {integrale(w, 'droite'):.3f}\")\n",
+      "solution": "import numpy as np\n\ndef variation_quadratique(w):\n    \"\"\"Somme des carrés des accroissements d'une trajectoire.\"\"\"\n    return np.sum(np.diff(w) ** 2)\n\ndef integrale(w, position):\n    \"\"\"Somme des positions multipliées par les accroissements de w.\n\n    position = \"gauche\" : valeur connue AVANT le mouvement (Itô).\n    position = \"droite\" : valeur connue APRÈS le mouvement (triche).\n    \"\"\"\n    dw = np.diff(w)\n    h = w[:-1] if position == \"gauche\" else w[1:]\n    return np.sum(h * dw)\n\nrng = np.random.default_rng(16)\nn = 2 ** 16\ndw = rng.normal(0, np.sqrt(1 / n), size=n)\nw = np.concatenate([[0], np.cumsum(dw)])\n\nfor pas in (4096, 256, 16, 1):            # du découpage grossier au plus fin\n    s = w[::pas]\n    print(f\"{len(s) - 1:6d} pas : variation quadratique {variation_quadratique(s):.3f}\"\n          f\" | variation totale {np.sum(np.abs(np.diff(s))):.1f}\")\n\nprint(f\"gauche {integrale(w, 'gauche'):.3f} | formule d'Itô {(w[-1] ** 2 - 1) / 2:.3f}\")\nprint(f\"droite {integrale(w, 'droite'):.3f}\")\n",
+      "tests": "t = np.array([0.0, 0.3, 0.1, 0.6])\nassert abs(variation_quadratique(t) - 0.38) < 1e-12, \"somme des carrés des accroissements : 0,09 + 0,04 + 0,25\"\nassert abs(integrale(t, \"gauche\") + 0.01) < 1e-12, \"à gauche : la valeur de w avant chaque mouvement\"\nassert abs(integrale(t, \"droite\") - 0.37) < 1e-12, \"à droite : la valeur de w après chaque mouvement\"\nassert len(w) == 2 ** 16 + 1 and abs(variation_quadratique(w) - 1) < 0.03, \"chaque accroissement a pour variance la durée du pas, 1/n\"\nassert abs(integrale(w, \"gauche\") - (w[-1] ** 2 - 1) / 2) < 0.02, \"la somme à gauche approche (W² - T)/2\"\n",
+      "hints": [
+        "\\`np.diff(w)\\` donne les accroissements $W_{t_{i+1}} - W_{t_i}$.",
+        "La valeur connue avant chaque mouvement : tous les points sauf le dernier. Après : tous sauf le premier.",
+        "L'accroissement sur un pas de durée $1/n$ a pour **variance** $1/n$. NumPy attend l'écart-type.",
+        "Avec $T = 1$, l'intégrale vaut $(W_1^2 - 1)/2$."
+      ],
+      "explain": "La somme des carrés se rapproche de $1$ alors que la distance double chaque fois que le nombre de pas est multiplié par $4$. Le rapprochement n'est pas toujours régulier : avec 16 pas, la somme dépend beaucoup du tirage. Les deux intégrales diffèrent d'environ $1$, la variation quadratique : prendre sa position après le mouvement crée un gain imaginaire.",
+      "expected": "    16 pas : variation quadratique 0.711 | variation totale 2.9\n   256 pas : variation quadratique 0.941 | variation totale 12.5\n  4096 pas : variation quadratique 0.964 | variation totale 50.5\n 65536 pas : variation quadratique 0.987 | variation totale 203.1\ngauche -0.281 | formule d'Itô -0.287\ndroite 0.707"
+    },
+    {
+      "id": "py2-ornstein-uhlenbeck",
+      "language": "python",
+      "title": "Python : simuler un retour à la moyenne",
+      "context": "Un écart de prix fictif revient vers son équilibre : $dX_t = \\kappa(\\theta - X_t)\\,dt + \\sigma\\,dW_t$. Écris une simulation **exacte**, qui utilise la solution de l'étape 6 d'un pas au suivant, puis compare avec la théorie.",
+      "dataNote": "Paramètres fictifs, trajectoires simulées (graine 7).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef simuler_ou(x0, theta, kappa, sigma, dt, n_pas, n_traj, rng):\n    \"\"\"Trajectoires exactes de dX = kappa (theta - X) dt + sigma dW.\"\"\"\n    freinage = ___\n    ecart_type = ___\n    x = np.empty((n_pas + 1, n_traj))\n    x[0] = x0\n    for i in range(n_pas):\n        z = rng.standard_normal(n_traj)\n        x[i + 1] = ___\n    return x\n\ndef loi_ou(x0, theta, kappa, sigma, t):\n    \"\"\"Moyenne et écart-type théoriques de X_t.\"\"\"\n    moyenne = ___\n    variance = sigma ** 2 * (1 - np.exp(-2 * kappa * t)) / (2 * kappa)\n    return moyenne, np.sqrt(variance)\n\nrng = np.random.default_rng(7)\nx = simuler_ou(4.0, 1.0, 2.0, 1.5, dt=0.05, n_pas=60, n_traj=40000, rng=rng)\nfor i in (10, 60):\n    m, s = loi_ou(4.0, 1.0, 2.0, 1.5, i * 0.05)\n    print(f\"t = {i * 0.05:.1f} an : moyenne {x[i].mean():.2f} (théorie {m:.2f}),\"\n          f\" écart-type {x[i].std():.2f} (théorie {s:.2f})\")\n",
+      "solution": "import numpy as np\n\ndef simuler_ou(x0, theta, kappa, sigma, dt, n_pas, n_traj, rng):\n    \"\"\"Trajectoires exactes de dX = kappa (theta - X) dt + sigma dW.\"\"\"\n    freinage = np.exp(-kappa * dt)\n    ecart_type = sigma * np.sqrt((1 - np.exp(-2 * kappa * dt)) / (2 * kappa))\n    x = np.empty((n_pas + 1, n_traj))\n    x[0] = x0\n    for i in range(n_pas):\n        z = rng.standard_normal(n_traj)\n        x[i + 1] = theta + (x[i] - theta) * freinage + ecart_type * z\n    return x\n\ndef loi_ou(x0, theta, kappa, sigma, t):\n    \"\"\"Moyenne et écart-type théoriques de X_t.\"\"\"\n    moyenne = theta + (x0 - theta) * np.exp(-kappa * t)\n    variance = sigma ** 2 * (1 - np.exp(-2 * kappa * t)) / (2 * kappa)\n    return moyenne, np.sqrt(variance)\n\nrng = np.random.default_rng(7)\nx = simuler_ou(4.0, 1.0, 2.0, 1.5, dt=0.05, n_pas=60, n_traj=40000, rng=rng)\nfor i in (10, 60):\n    m, s = loi_ou(4.0, 1.0, 2.0, 1.5, i * 0.05)\n    print(f\"t = {i * 0.05:.1f} an : moyenne {x[i].mean():.2f} (théorie {m:.2f}),\"\n          f\" écart-type {x[i].std():.2f} (théorie {s:.2f})\")\n",
+      "tests": "m, s = loi_ou(4.0, 1.0, 2.0, 1.5, 0.5)\nassert abs(m - 2.103638) < 1e-5, \"la moyenne revient vers theta à la vitesse kappa\"\nassert abs(s - 0.697405) < 1e-5\ncalme = simuler_ou(4.0, 1.0, 2.0, 0.0, 0.25, 4, 3, np.random.default_rng(0))\nassert np.allclose(calme[4], 1 + 3 * np.exp(-2)), \"sans bruit, l'écart à theta décroît comme exp(-kappa t)\"\n# Le schéma est exact : un seul grand pas ou huit petits donnent la même loi\nfor dt, n in ((2.0, 1), (0.25, 8)):\n    y = simuler_ou(4.0, 1.0, 2.0, 1.5, dt, n, 200000, np.random.default_rng(3))[-1]\n    m, s = loi_ou(4.0, 1.0, 2.0, 1.5, 2.0)\n    assert abs(y.mean() - m) < 0.01 and abs(y.std() - s) < 0.01, \"le bruit d'un pas a pour variance sigma² (1 - exp(-2 kappa dt)) / (2 kappa)\"\n",
+      "hints": [
+        "Applique la solution de l'étape 6 entre $t$ et $t + dt$, en partant de $X_t$.",
+        "L'écart à $\\theta$ est multiplié par $e^{-\\kappa\\,dt}$.",
+        "Le bruit d'un pas a pour variance $\\sigma^2(1 - e^{-2\\kappa\\,dt})/(2\\kappa)$. Ce n'est pas $\\sigma^2\\,dt$, sauf si $dt$ est très petit."
+      ],
+      "explain": "Après six mois, l'écart moyen est passé de $4$ € à environ $2{,}10$ €. Après trois ans, il est proche de l'équilibre, et l'écart-type s'est stabilisé à $\\sigma/\\sqrt{2\\kappa} = 0{,}75$ €. Le schéma est exact : un grand pas donne la même loi que beaucoup de petits.",
+      "expected": "t = 0.5 an : moyenne 2.11 (théorie 2.10), écart-type 0.69 (théorie 0.70)\nt = 3.0 an : moyenne 1.01 (théorie 1.01), écart-type 0.75 (théorie 0.75)"
+    },
+    {
+      "id": "py3-girsanov",
+      "language": "python",
+      "title": "Python : changer de probabilité en repondérant",
+      "context": "Tire des scénarios dans le monde réel, où l'action rapporte $8\\,\\%$. Calcule leur poids, puis retrouve **sans nouveau tirage** les moyennes sous la probabilité risque-neutre.",
+      "dataNote": "Action fictive, tirages simulés (graine 2027).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\nfrom math import erfc, exp, log, sqrt\n\ndef phi(x):\n    return 0.5 * erfc(-x / sqrt(2))\n\ns0, mu, r, sigma, T = 100.0, 0.08, 0.03, 0.20, 1.0\nlam = ___                    # prix du risque\n\ndef poids(w, lam, T):\n    \"\"\"Dérivée de Radon-Nikodym dQ/dP pour une valeur finale w du brownien sous P.\"\"\"\n    return ___\n\nrng = np.random.default_rng(2027)\nw = rng.normal(0, sqrt(T), size=400_000)  # tirages sous P, le monde réel\ns = s0 * np.exp((mu - 0.5 * sigma ** 2) * T + sigma * w)\nz = poids(w, lam, T)\n\nmoyenne_z = z.mean()                      # doit être proche de 1\nprix_actualise = ___\nproba_p = np.mean(s > s0)\nproba_q = ___\n\nprint(f\"lambda = {lam:.2f}, moyenne des poids = {moyenne_z:.3f}\")\nprint(f\"cours actualisé moyen sous Q : {prix_actualise:.1f}\")\nprint(f\"P(hausse) = {proba_p:.3f} | Q(hausse) = {proba_q:.3f} (formule {phi((r - 0.5 * sigma**2) * sqrt(T) / sigma):.3f})\")\n",
+      "solution": "import numpy as np\nfrom math import erfc, exp, log, sqrt\n\ndef phi(x):\n    return 0.5 * erfc(-x / sqrt(2))\n\ns0, mu, r, sigma, T = 100.0, 0.08, 0.03, 0.20, 1.0\nlam = (mu - r) / sigma                    # prix du risque\n\ndef poids(w, lam, T):\n    \"\"\"Dérivée de Radon-Nikodym dQ/dP pour une valeur finale w du brownien sous P.\"\"\"\n    return np.exp(-lam * w - 0.5 * lam ** 2 * T)\n\nrng = np.random.default_rng(2027)\nw = rng.normal(0, sqrt(T), size=400_000)  # tirages sous P, le monde réel\ns = s0 * np.exp((mu - 0.5 * sigma ** 2) * T + sigma * w)\nz = poids(w, lam, T)\n\nmoyenne_z = z.mean()                      # doit être proche de 1\nprix_actualise = np.exp(-r * T) * np.mean(z * s)\nproba_p = np.mean(s > s0)\nproba_q = np.mean(z * (s > s0))\n\nprint(f\"lambda = {lam:.2f}, moyenne des poids = {moyenne_z:.3f}\")\nprint(f\"cours actualisé moyen sous Q : {prix_actualise:.1f}\")\nprint(f\"P(hausse) = {proba_p:.3f} | Q(hausse) = {proba_q:.3f} (formule {phi((r - 0.5 * sigma**2) * sqrt(T) / sigma):.3f})\")\n",
+      "tests": "assert abs(lam - 0.25) < 1e-12, \"prix du risque : excès de rendement par unité de volatilité\"\nassert abs(poids(1.0, 0.25, 1.0) - 0.75484) < 1e-5 and abs(poids(-1.0, 0.25, 1.0) - 1.24452) < 1e-5, \"un scénario favorable pèse moins sous Q\"\nassert abs(poids(0.0, 0.2, 4.0) - exp(-0.08)) < 1e-12, \"le terme de normalisation dépend de T\"\nassert abs(moyenne_z - 1) < 0.003, \"des poids de moyenne 1 : Q reste une probabilité\"\nassert abs(prix_actualise - s0) < 0.2, \"sous Q, le cours actualisé a pour moyenne le cours d'aujourd'hui\"\nassert abs(proba_p - phi(0.30)) < 0.004\nassert abs(proba_q - phi(0.05)) < 0.004, \"pondère chaque scénario par z, sans changer les cours\"\n",
+      "hints": [
+        "Prix du risque : $\\lambda = (\\mu - r)/\\sigma$.",
+        "Le poids est $e^{-\\lambda W_T - \\lambda^2 T/2}$.",
+        "Une moyenne sous $\\mathbb Q$ est une moyenne sous $\\mathbb P$ après multiplication par le poids : $\\mathbb E^{\\mathbb Q}[X] = \\mathbb E^{\\mathbb P}[Z_T X]$.",
+        "Une probabilité est la moyenne d'une variable qui vaut 1 si l'événement se produit, et 0 sinon."
+      ],
+      "explain": "Les poids ont pour moyenne $1$. Avec eux, le cours actualisé retrouve sa valeur d'aujourd'hui, $100$ €, et la probabilité de hausse passe d'environ $62\\,\\%$ à $52\\,\\%$. Les cours simulés, eux, n'ont pas bougé.",
+      "expected": "lambda = 0.25, moyenne des poids = 1.000\ncours actualisé moyen sous Q : 100.0\nP(hausse) = 0.617 | Q(hausse) = 0.519 (formule 0.520)"
+    },
+    {
+      "id": "py4-margrabe",
+      "language": "python",
+      "title": "Python : l'option d'échange, avec et sans taux",
+      "context": "Programme la formule de Margrabe, puis contrôle-la par simulation sous $\\mathbb Q$ avec deux taux sans risque différents. Le prix ne doit pas changer. Regarde ensuite l'effet de la corrélation.",
+      "dataNote": "Actions fictives, tirages simulés (graine 5).",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\nfrom math import erfc, exp, log, sqrt\n\ndef phi(x):\n    return 0.5 * erfc(-x / sqrt(2))\n\ndef margrabe(s1, s2, sig1, sig2, rho, T):\n    \"\"\"Droit de recevoir l'actif 1 contre l'actif 2 (sans dividende).\"\"\"\n    sig = ___\n    d1 = ___ / (sig * sqrt(T))\n    d2 = d1 - sig * sqrt(T)\n    return ___\n\ndef par_simulation(s1, s2, sig1, sig2, rho, T, r, n, rng):\n    \"\"\"Même prix sous Q, avec le compte sans risque comme unité.\"\"\"\n    z1 = rng.standard_normal(n)\n    z2 = ___ * z1 + ___ * rng.standard_normal(n)\n    a = s1 * np.exp((r - 0.5 * sig1 ** 2) * T + sig1 * sqrt(T) * z1)\n    b = s2 * np.exp((r - 0.5 * sig2 ** 2) * T + sig2 * sqrt(T) * z2)\n    x = ___\n    return x.mean(), x.std(ddof=1) / sqrt(n)\n\nprint(f\"formule : {margrabe(100, 100, 0.30, 0.20, 0.75, 1.0):.3f}\")\nfor r in (0.0, 0.05):\n    p, se = par_simulation(100, 100, 0.30, 0.20, 0.75, 1.0, r, 400_000, np.random.default_rng(5))\n    print(f\"simulation, r = {r:.0%} : {p:.2f} (erreur-type {se:.2f})\")\nfor rho in (0.0, 0.5, 0.9):\n    print(f\"corrélation {rho} : {margrabe(100, 100, 0.30, 0.20, rho, 1.0):.2f}\")\n",
+      "solution": "import numpy as np\nfrom math import erfc, exp, log, sqrt\n\ndef phi(x):\n    return 0.5 * erfc(-x / sqrt(2))\n\ndef margrabe(s1, s2, sig1, sig2, rho, T):\n    \"\"\"Droit de recevoir l'actif 1 contre l'actif 2 (sans dividende).\"\"\"\n    sig = sqrt(sig1 ** 2 + sig2 ** 2 - 2 * rho * sig1 * sig2)\n    d1 = (log(s1 / s2) + 0.5 * sig ** 2 * T) / (sig * sqrt(T))\n    d2 = d1 - sig * sqrt(T)\n    return s1 * phi(d1) - s2 * phi(d2)\n\ndef par_simulation(s1, s2, sig1, sig2, rho, T, r, n, rng):\n    \"\"\"Même prix sous Q, avec le compte sans risque comme unité.\"\"\"\n    z1 = rng.standard_normal(n)\n    z2 = rho * z1 + sqrt(1 - rho ** 2) * rng.standard_normal(n)\n    a = s1 * np.exp((r - 0.5 * sig1 ** 2) * T + sig1 * sqrt(T) * z1)\n    b = s2 * np.exp((r - 0.5 * sig2 ** 2) * T + sig2 * sqrt(T) * z2)\n    x = exp(-r * T) * np.maximum(a - b, 0)\n    return x.mean(), x.std(ddof=1) / sqrt(n)\n\nprint(f\"formule : {margrabe(100, 100, 0.30, 0.20, 0.75, 1.0):.3f}\")\nfor r in (0.0, 0.05):\n    p, se = par_simulation(100, 100, 0.30, 0.20, 0.75, 1.0, r, 400_000, np.random.default_rng(5))\n    print(f\"simulation, r = {r:.0%} : {p:.2f} (erreur-type {se:.2f})\")\nfor rho in (0.0, 0.5, 0.9):\n    print(f\"corrélation {rho} : {margrabe(100, 100, 0.30, 0.20, rho, 1.0):.2f}\")\n",
+      "tests": "assert abs(margrabe(100, 100, 0.30, 0.20, 0.75, 1.0) - 7.96557) < 1e-4, \"volatilité du rapport : sig1² + sig2² - 2 rho sig1 sig2\"\n# Si l'actif 2 ne bouge pas, on retrouve un call dont le prix d'exercice vaut 95 euros en valeur actuelle\nd1 = (log(100 / 95) + 0.5 * 0.25 ** 2 * 2) / (0.25 * sqrt(2))\nassert abs(margrabe(100, 95, 0.25, 0.0, 0.0, 2.0) - (100 * phi(d1) - 95 * phi(d1 - 0.25 * sqrt(2)))) < 1e-9\necart = margrabe(110, 90, 0.3, 0.2, 0.4, 1.5) - margrabe(90, 110, 0.2, 0.3, 0.4, 1.5)\nassert abs(ecart - 20) < 1e-9, \"échanger dans un sens moins échanger dans l'autre : la différence des cours\"\nfor r in (0.0, 0.08):\n    p, se = par_simulation(110, 90, 0.3, 0.2, -0.5, 1.5, r, 200000, np.random.default_rng(11))\n    assert abs(p - margrabe(110, 90, 0.3, 0.2, -0.5, 1.5)) < 4 * se and se < 0.25, \"z2 doit avoir pour variance 1 et pour corrélation rho avec z1 ; pense à actualiser\"\n",
+      "hints": [
+        "Variance du rapport des deux cours : $\\sigma_1^2 + \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2$.",
+        "Le numérateur de $d_1$ ne contient pas $r$ : $\\ln(S_1/S_2) + \\frac{1}{2}\\hat\\sigma^2 T$.",
+        "Pour corréler deux tirages : $z_2 = \\rho\\,z_1 + \\sqrt{1 - \\rho^2}\\,\\varepsilon$.",
+        "Dans la simulation, le compte sans risque est l'unité : actualise le gain."
+      ],
+      "explain": "La formule donne $7{,}966$ € et la simulation $7{,}97$ € environ, avec $r = 0\\,\\%$ comme avec $r = 5\\,\\%$. Avec les mêmes tirages, l'égalité est même exacte : le taux gonfle les deux cours, puis l'actualisation l'efface. Quand la corrélation monte, les deux cours bougent ensemble : le droit d'échanger perd de la valeur.",
+      "expected": "formule : 7.966\nsimulation, r = 0% : 7.97 (erreur-type 0.02)\nsimulation, r = 5% : 7.97 (erreur-type 0.02)\ncorrélation 0.0 : 14.31\ncorrélation 0.5 : 10.52\ncorrélation 0.9 : 5.91"
+    },
+    {
+      "id": "cpp1-feynman-kac",
+      "language": "cpp",
+      "title": "C++ : vérifier Feynman-Kac par simulation",
+      "context": "Écris un estimateur générique de $u(0, x_0) = \\mathbb E[e^{-rT} g(X_T)]$ : la dérive, la diffusion et le gain sont des fonctions passées en argument. Compare avec la solution de l'équation pour le contrat des étapes 8 et 9, qui paie $S_T^2/100$.",
+      "dataNote": "Paramètres de marché fictifs, tirages simulés (graine 16).",
+      "packages": [],
+      "starter": "#include <cmath>\n#include <cstdio>\n#include <random>\n\nstruct Estimation { double valeur, erreur_type; };\n\n// Estime u(0, x0) = E[ exp(-r T) g(X_T) ] pour dX = a(t, X) dt + b(t, X) dW,\n// en découpant [0, T] en n_pas pas égaux (schéma d'Euler).\ntemplate <typename Derive, typename Diffusion, typename Gain>\nEstimation feynman_kac(double x0, double T, double r, Derive a, Diffusion b, Gain g,\n                       int n_pas, int n_traj, unsigned graine) {\n    std::mt19937_64 gen(graine);\n    std::normal_distribution<double> normale(0.0, 1.0);\n    const double dt = T / n_pas;\n    const double racine = ___;\n    const double actualisation = ___;\n    double somme = 0.0, somme_carres = 0.0;\n    for (int i = 0; i < n_traj; ++i) {\n        double x = x0;\n        for (int k = 0; k < n_pas; ++k) {\n            const double t = k * dt;\n            x += ___;\n        }\n        const double y = ___;\n        somme += y;\n        somme_carres += y * y;\n    }\n    const double moyenne = somme / n_traj;\n    const double variance = (somme_carres - n_traj * moyenne * moyenne) / (n_traj - 1);\n    return {moyenne, std::sqrt(variance / n_traj)};\n}\n\nint main() {\n    const double r = 0.03, sigma = 0.20;\n    const auto derive = [=](double, double s) { return r * s; };\n    const auto diffusion = [=](double, double s) { return sigma * s; };\n    const auto carre = [](double s) { return s * s / 100.0; };\n\n    const Estimation e = feynman_kac(100.0, 1.0, r, derive, diffusion, carre, 50, 100000, 16);\n    const double exact = 100.0 * std::exp(___ * 1.0);   // solution de l'EDP\n    std::printf(\"simulation   %.2f (erreur-type %.2f)\\n\", e.valeur, e.erreur_type);\n    std::printf(\"solution EDP %.2f\\n\", exact);\n    return 0;\n}\n",
+      "solution": "#include <cmath>\n#include <cstdio>\n#include <random>\n\nstruct Estimation { double valeur, erreur_type; };\n\n// Estime u(0, x0) = E[ exp(-r T) g(X_T) ] pour dX = a(t, X) dt + b(t, X) dW,\n// en découpant [0, T] en n_pas pas égaux (schéma d'Euler).\ntemplate <typename Derive, typename Diffusion, typename Gain>\nEstimation feynman_kac(double x0, double T, double r, Derive a, Diffusion b, Gain g,\n                       int n_pas, int n_traj, unsigned graine) {\n    std::mt19937_64 gen(graine);\n    std::normal_distribution<double> normale(0.0, 1.0);\n    const double dt = T / n_pas;\n    const double racine = std::sqrt(dt);\n    const double actualisation = std::exp(-r * T);\n    double somme = 0.0, somme_carres = 0.0;\n    for (int i = 0; i < n_traj; ++i) {\n        double x = x0;\n        for (int k = 0; k < n_pas; ++k) {\n            const double t = k * dt;\n            x += a(t, x) * dt + b(t, x) * racine * normale(gen);\n        }\n        const double y = actualisation * g(x);\n        somme += y;\n        somme_carres += y * y;\n    }\n    const double moyenne = somme / n_traj;\n    const double variance = (somme_carres - n_traj * moyenne * moyenne) / (n_traj - 1);\n    return {moyenne, std::sqrt(variance / n_traj)};\n}\n\nint main() {\n    const double r = 0.03, sigma = 0.20;\n    const auto derive = [=](double, double s) { return r * s; };\n    const auto diffusion = [=](double, double s) { return sigma * s; };\n    const auto carre = [](double s) { return s * s / 100.0; };\n\n    const Estimation e = feynman_kac(100.0, 1.0, r, derive, diffusion, carre, 50, 100000, 16);\n    const double exact = 100.0 * std::exp((r + sigma * sigma) * 1.0);   // solution de l'EDP\n    std::printf(\"simulation   %.2f (erreur-type %.2f)\\n\", e.valeur, e.erreur_type);\n    std::printf(\"solution EDP %.2f\\n\", exact);\n    return 0;\n}\n",
+      "tests": "#include <cassert>\nint main() {\n    const auto zero = [](double, double) { return 0.0; };\n    const auto un = [](double, double) { return 1.0; };\n    const auto carre = [](double x) { return x * x; };\n    // Équation de la chaleur : u(0, x) = x² + T\n    const Estimation c = feynman_kac(1.0, 2.0, 0.0, zero, un, carre, 4, 200000, 1);\n    assert(std::fabs(c.valeur - 3.0) < 4 * c.erreur_type && c.erreur_type < 0.02 && \"le bruit d'un pas a pour ecart-type racine de dt\");\n    // Un paiement certain de 1 vaut le facteur d'actualisation\n    const Estimation b = feynman_kac(0.0, 2.0, 0.05, zero, un, [](double) { return 1.0; }, 2, 100, 2);\n    assert(std::fabs(b.valeur - std::exp(-0.10)) < 1e-9 && \"actualisation fausse\");\n    // Sans bruit, dX = 2t dt mène à x0 + T² : le schéma en est proche\n    const Estimation d = feynman_kac(1.0, 1.0, 0.0, [](double t, double) { return 2 * t; }, zero, [](double x) { return x; }, 1000, 10, 3);\n    assert(std::fabs(d.valeur - 2.0) < 0.002 && \"la derive se multiplie par dt\");\n    // Retour à la moyenne : 1 + 3 e^{-1}\n    const Estimation o = feynman_kac(4.0, 0.5, 0.0, [](double, double x) { return 2 * (1 - x); },\n                                     [](double, double) { return 1.5; }, [](double x) { return x; }, 200, 20000, 4);\n    assert(std::fabs(o.valeur - 2.1036) < 4 * o.erreur_type + 0.01);\n    return 0;\n}\n",
+      "hints": [
+        "Le bruit d'un pas a pour écart-type $\\sqrt{dt}$.",
+        "Schéma d'Euler : $X \\leftarrow X + a(t, X)\\,dt + b(t, X)\\,\\sqrt{dt}\\,\\varepsilon$, avec un tirage $\\varepsilon \\sim \\mathcal N(0, 1)$.",
+        "Le gain se calcule sur la valeur **finale** de la trajectoire, puis s'actualise.",
+        "La solution de l'équation est $\\frac{S^2}{100}\\,e^{(r + \\sigma^2)T}$."
+      ],
+      "explain": "Le prix simulé, $107{,}38$ €, est à moins d'une erreur-type de la solution, $107{,}25$ €. La fonction est générique : les tests la réutilisent pour l'équation de la chaleur, un paiement certain et un retour à la moyenne. Le schéma d'Euler ajoute une petite erreur de découpage, étudiée dans M8. Elle est ici bien plus faible que l'erreur de simulation. Avec un autre compilateur, les tirages peuvent différer légèrement.",
+      "expected": "simulation   107.38 (erreur-type 0.14)\nsolution EDP 107.25"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m16-calc1",
+      "category": "Martingales",
+      "title": "Rendre équitable un jeu biaisé",
+      "prompt": "Une pièce truquée donne +1 € avec la probabilité 55 % et −1 € avec la probabilité 45 %. Sₙ est le gain cumulé après n lancers indépendants, avec S₀ = 0. Trouve la constante c telle que Sₙ − c × n soit une martingale. Puis calcule le gain moyen après 20 lancers, sachant que tu as gagné 3 € après 5 lancers.",
+      "inputs": [
+        {
+          "label": "Probabilité de gain",
+          "value": "55 %"
+        },
+        {
+          "label": "Situation connue",
+          "value": "S₅ = 3 €"
+        },
+        {
+          "label": "Horizon",
+          "value": "n = 20"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Dérive par lancer",
+          "detail": "La constante à retirer est le gain moyen d'un lancer.",
+          "latex": "c = 0{,}55 \\times 1 - 0{,}45 \\times 1 = 0{,}10"
+        },
+        {
+          "title": "Utiliser la martingale",
+          "detail": "La valeur moyenne future de Sₙ − c n est sa valeur actuelle, connue après 5 lancers.",
+          "latex": "\\mathbb E[S_{20} \\mid \\mathcal F_5] - 20c = S_5 - 5c"
+        },
+        {
+          "title": "Isoler le gain",
+          "detail": "Il reste 15 lancers à venir.",
+          "latex": "\\mathbb E[S_{20} \\mid \\mathcal F_5] = 3 + 15 \\times 0{,}10 = 4{,}50"
+        }
+      ],
+      "answer": "c = 0,10 € par lancer ; gain moyen après 20 lancers : 4,50 €.",
+      "trap": "Répondre 20 × 0,10 = 2 € : ce serait la prévision au départ. Les 3 € déjà gagnés sont connus et s'ajoutent aux 15 lancers restants."
+    },
+    {
+      "id": "quant-m16-calc2",
+      "category": "Intégrale d'Itô",
+      "title": "Le risque d'une position qui se réduit",
+      "prompt": "Tu détiens 2 000 actions fictives et tu les vends à vitesse constante sur une journée : la position à l'instant t est 2 000 × (1 − t). Le cours suit dS = 0,5 dW, en euros, avec t en jours et sans dérive. Calcule l'écart-type du gain, puis compare-le à celui d'une position gardée entière.",
+      "inputs": [
+        {
+          "label": "Position",
+          "value": "h(t) = 2 000 (1 − t)"
+        },
+        {
+          "label": "Volatilité du cours",
+          "value": "0,5 € par √jour"
+        },
+        {
+          "label": "Durée",
+          "value": "1 jour"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Exposition au brownien",
+          "detail": "On multiplie la position par la volatilité du cours.",
+          "latex": "0{,}5 \\times 2\\,000\\,(1 - t) = 1\\,000\\,(1 - t)"
+        },
+        {
+          "title": "Isométrie d'Itô",
+          "detail": "La variance est l'intégrale du carré de l'exposition.",
+          "latex": "\\operatorname{Var} = \\int_0^1 1\\,000^2 (1 - t)^2\\,dt = \\frac{1\\,000\\,000}{3} = 333\\,333"
+        },
+        {
+          "title": "Écart-type et comparaison",
+          "detail": "Position entière : exposition constante de 1 000 € par racine de jour.",
+          "latex": "\\sqrt{333\\,333} = 577{,}35 \\quad \\text{contre} \\quad \\sqrt{1\\,000^2 \\times 1} = 1\\,000"
+        }
+      ],
+      "answer": "Écart-type : 577,35 €, contre 1 000 € pour une position gardée toute la journée.",
+      "trap": "Prendre la position moyenne, 1 000 titres, et trouver 500 €. Le risque dépend de la moyenne du carré de la position, pas du carré de sa moyenne."
+    },
+    {
+      "id": "quant-m07-calc3",
+      "category": "Calcul stochastique",
+      "title": "Espérance vs médiane d'un mouvement brownien géométrique",
+      "prompt": "Une action fictive suit un MBG avec S₀ = 100 €, μ = 8 %, σ = 20 % sur T = 1 an. Calcule la dérive du logarithme, l'espérance E[S₁] et la médiane de S₁.",
+      "inputs": [
+        {
+          "label": "Paramètres MBG",
+          "value": "S₀ = 100 €, μ = 8 %, σ = 20 %, T = 1 an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Dérive logarithmique (lemme d'Itô)",
+          "detail": "Retrait du terme de convexité (1/2) σ².",
+          "latex": "\\mu - \\frac{1}{2}\\sigma^2 = 0{,}08 - \\frac{1}{2}(0{,}20)^2 = 0{,}06 = 6{,}0\\,\\%"
+        },
+        {
+          "title": "Espérance et médiane de S₁",
+          "detail": "E[S₁] = S₀ e^(μT) et médiane = S₀ e^((μ − σ²/2)T).",
+          "latex": "\\mathbb E[S_1] = 100\\,e^{0{,}08} = 108{,}33\\text{ EUR},\\qquad \\text{Médiane}(S_1) = 100\\,e^{0{,}06} = 106{,}18\\text{ EUR}"
+        }
+      ],
+      "answer": "Dérive log = 6,0 % ; E[S₁] = 108,33 € ; médiane = 106,18 €.",
+      "trap": "Croire que la médiane d'une loi log-normale vaut S₀ e^(μT) : le terme −σ²/2 d'Itô la place toujours sous la moyenne."
+    },
+    {
+      "id": "quant-m16-calc3",
+      "category": "Lemme d'Itô",
+      "title": "Le taux de change vu de l'autre côté",
+      "prompt": "Un euro vaut X₀ = 1,10 dollar. Le taux fictif suit un MBG de dérive μ = 2 % et de volatilité σ = 12 % par an. Trouve la dérive relative de 1/X, le prix du dollar en euros, puis E[1/X₁] dans un an.",
+      "inputs": [
+        {
+          "label": "Taux initial",
+          "value": "X₀ = 1,10 dollar par euro"
+        },
+        {
+          "label": "Dérive et volatilité",
+          "value": "μ = 2 %, σ = 12 %"
+        },
+        {
+          "label": "Horizon",
+          "value": "1 an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Dérivées de f(x) = 1/x",
+          "detail": "f′ = −1/x² et f″ = 2/x³ : la fonction est convexe.",
+          "latex": "d\\!\\left(\\frac{1}{X_t}\\right) = -\\frac{dX_t}{X_t^2} + \\frac{1}{2}\\cdot\\frac{2}{X_t^3}\\,\\sigma^2 X_t^2\\,dt"
+        },
+        {
+          "title": "Regrouper",
+          "detail": "1/X est aussi un MBG, de volatilité σ, avec le bruit de signe opposé.",
+          "latex": "d\\!\\left(\\frac{1}{X_t}\\right) = \\frac{1}{X_t}\\left[(\\sigma^2 - \\mu)\\,dt - \\sigma\\,dW_t\\right], \\quad \\sigma^2 - \\mu = 0{,}0144 - 0{,}02 = -0{,}56\\,\\%"
+        },
+        {
+          "title": "Moyenne dans un an",
+          "detail": "On capitalise la dérive.",
+          "latex": "\\mathbb E\\!\\left[\\frac{1}{X_1}\\right] = \\frac{1}{1{,}10}\\,e^{-0{,}0056} = 0{,}9040"
+        }
+      ],
+      "answer": "Dérive de 1/X : −0,56 % par an ; E[1/X₁] = 0,9040 € par dollar.",
+      "trap": "Prendre −2 % : l'euro monte de 2 % en moyenne, mais le dollar ne baisse que de 0,56 %. Le terme σ² vient de la convexité : c'est le paradoxe de Siegel."
+    },
+    {
+      "id": "quant-m16-calc4",
+      "category": "EDS",
+      "title": "Un écart de prix sera-t-il positif dans trois mois ?",
+      "prompt": "Un écart fictif suit dX = κ(θ − X) dt + σ dW, avec X₀ = −2 €, θ = 0 €, κ = 3 par an et σ = 2 € par √an. Quelle est la probabilité qu'il soit positif dans trois mois ?",
+      "inputs": [
+        {
+          "label": "Départ et équilibre",
+          "value": "X₀ = −2 €, θ = 0 €"
+        },
+        {
+          "label": "Rappel et bruit",
+          "value": "κ = 3, σ = 2"
+        },
+        {
+          "label": "Horizon",
+          "value": "t = 0,25 an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Moyenne",
+          "detail": "L'écart à l'équilibre décroît exponentiellement.",
+          "latex": "\\mathbb E[X_t] = -2\\,e^{-0{,}75} = -0{,}9447"
+        },
+        {
+          "title": "Écart-type",
+          "detail": "Formule de la variance d'Ornstein-Uhlenbeck.",
+          "latex": "\\sqrt{\\frac{4}{6}\\left(1 - e^{-1{,}5}\\right)} = \\sqrt{0{,}5179} = 0{,}7197"
+        },
+        {
+          "title": "Probabilité",
+          "detail": "X est gaussien : on centre et on réduit.",
+          "latex": "\\mathbb P(X_t > 0) = \\Phi\\!\\left(\\frac{-0{,}9447}{0{,}7197}\\right) = \\Phi(-1{,}313) = 9{,}5\\,\\%"
+        }
+      ],
+      "answer": "Environ 9,5 % de chances que l'écart soit positif à cette date.",
+      "trap": "Utiliser σ√t = 1 € comme écart-type : on oublierait que le rappel resserre la distribution, et on trouverait 17 %. Autre confusion : « positif dans trois mois » ne veut pas dire « passé au moins une fois par 0 d'ici là », ce qui est plus probable."
+    },
+    {
+      "id": "quant-m16-calc5",
+      "category": "Changement de mesure",
+      "title": "Du monde réel au monde risque-neutre",
+      "prompt": "Une action fictive sans dividende suit un MBG de dérive μ = 10 % et de volatilité σ = 30 %. Le taux sans risque est r = 4 %. Sur T = 4 ans, calcule le prix du risque, le poids dQ/dP d'un scénario où W₄ = 1,5, puis la probabilité que l'action finisse au-dessus de son cours actuel, sous P et sous Q.",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "μ = 10 %, σ = 30 %"
+        },
+        {
+          "label": "Taux sans risque",
+          "value": "r = 4 %"
+        },
+        {
+          "label": "Horizon et scénario",
+          "value": "T = 4 ans, W₄ = 1,5"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Prix du risque",
+          "detail": "Excès de rendement par unité de volatilité.",
+          "latex": "\\lambda = \\frac{0{,}10 - 0{,}04}{0{,}30} = 0{,}20"
+        },
+        {
+          "title": "Poids du scénario",
+          "detail": "Le scénario est favorable : son poids est inférieur à 1.",
+          "latex": "Z = e^{-0{,}20 \\times 1{,}5 - \\frac{1}{2}(0{,}20)^2 \\times 4} = e^{-0{,}38} = 0{,}684"
+        },
+        {
+          "title": "Probabilité réelle",
+          "detail": "Dérive du logarithme : μ − σ²/2 = 5,5 % par an ; écart-type sur 4 ans : 60 %.",
+          "latex": "\\mathbb P(S_4 > S_0) = \\Phi\\!\\left(\\frac{0{,}055 \\times 4}{0{,}60}\\right) = \\Phi(0{,}3667) = 64{,}3\\,\\%"
+        },
+        {
+          "title": "Probabilité risque-neutre",
+          "detail": "On remplace μ par r : r − σ²/2 = −0,5 % par an.",
+          "latex": "\\mathbb Q(S_4 > S_0) = \\Phi\\!\\left(\\frac{-0{,}005 \\times 4}{0{,}60}\\right) = \\Phi(-0{,}0333) = 48{,}7\\,\\%"
+        }
+      ],
+      "answer": "λ = 0,20 ; poids = 0,684 ; 64,3 % sous P et 48,7 % sous Q.",
+      "trap": "Lire 48,7 % comme une prévision. C'est une probabilité de valorisation : la prime de risque y est cachée."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m16-prevision",
+      "name": "Prévisions emboîtées",
+      "tag": "Information",
+      "summary": "La prévision d'une prévision plus tardive est la prévision d'aujourd'hui.",
+      "latex": "\\mathbb E\\big[\\mathbb E[X \\mid \\mathcal F_t] \\mid \\mathcal F_s\\big] = \\mathbb E[X \\mid \\mathcal F_s], \\quad s \\le t",
+      "vars": [
+        {
+          "sym": "\\mathcal F_t",
+          "desc": "Information disponible à la date t"
+        },
+        {
+          "sym": "X",
+          "desc": "Variable à prévoir, connue plus tard"
+        }
+      ],
+      "assumptions": [
+        "X est intégrable et l'information ne se perd pas avec le temps."
+      ],
+      "example": {
+        "given": "Prévision demain : 126 € ou 94,50 €, avec une chance sur deux. Calcule la prévision d'aujourd'hui.",
+        "calcLatex": "\\frac{126 + 94{,}5}{2}",
+        "result": "110,25 €"
+      },
+      "pitfall": "Croire que la prévision de demain est déjà connue : vue d'aujourd'hui, c'est une variable aléatoire.",
+      "qcmIds": [
+        "quant-m16-q01",
+        "quant-m16-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-martingale",
+      "name": "Martingale",
+      "tag": "Martingales",
+      "summary": "Un processus dont la meilleure prévision est la valeur actuelle.",
+      "latex": "\\mathbb E[M_T \\mid \\mathcal F_t] = M_t, \\quad t \\le T",
+      "vars": [
+        {
+          "sym": "M_t",
+          "desc": "Valeur du processus à la date t"
+        },
+        {
+          "sym": "\\mathcal F_t",
+          "desc": "Information disponible à la date t"
+        }
+      ],
+      "assumptions": [
+        "M est adapté et intégrable."
+      ],
+      "example": {
+        "given": "W est un brownien et W₂ = 3. Calcule la moyenne de W₅² sachant l'information en 2, avec la martingale W² − t.",
+        "calcLatex": "3^2 + (5 - 2)",
+        "result": "12"
+      },
+      "pitfall": "Confondre martingale et moyenne constante : la seconde propriété est plus faible, elle ignore l'information acquise en route.",
+      "qcmIds": [
+        "quant-m16-q03",
+        "quant-m16-q04",
+        "quant-m16-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-variation",
+      "name": "Variation quadratique du brownien",
+      "tag": "Brownien",
+      "summary": "La somme des carrés des petits pas vaut le temps écoulé.",
+      "latex": "\\langle W \\rangle_T = \\lim \\sum_i (W_{t_{i+1}} - W_{t_i})^2 = T, \\qquad \\operatorname{Var}\\Big(\\sum_i (\\Delta W_i)^2\\Big) = \\frac{2T^2}{n}",
+      "vars": [
+        {
+          "sym": "n",
+          "desc": "Nombre de pas égaux"
+        },
+        {
+          "sym": "T",
+          "desc": "Durée totale"
+        }
+      ],
+      "assumptions": [
+        "Limite en moyenne quadratique quand le pas tend vers 0.",
+        "La formule de la variance suppose des pas égaux."
+      ],
+      "example": {
+        "given": "T = 1 et n = 200 pas égaux. Calcule l'écart-type de la somme des carrés.",
+        "calcLatex": "\\sqrt{\\frac{2 \\times 1^2}{200}}",
+        "result": "0,10, autour d'une moyenne de 1"
+      },
+      "pitfall": "Confondre avec la somme des valeurs absolues, qui tend vers l'infini.",
+      "qcmIds": [
+        "quant-m07-q09",
+        "quant-m16-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-isometrie",
+      "name": "Isométrie d'Itô",
+      "tag": "Intégrale d'Itô",
+      "summary": "La variance d'un gain cumulé est la moyenne du carré de la position, intégrée dans le temps.",
+      "latex": "\\mathbb E\\left[\\Big(\\int_0^T H_t\\,dW_t\\Big)^2\\right] = \\mathbb E\\left[\\int_0^T H_t^2\\,dt\\right]",
+      "vars": [
+        {
+          "sym": "H_t",
+          "desc": "Position prise à la date t, sans connaître la suite"
+        },
+        {
+          "sym": "W",
+          "desc": "Mouvement brownien"
+        }
+      ],
+      "assumptions": [
+        "H est adapté et l'intégrale de droite est finie."
+      ],
+      "example": {
+        "given": "Position constante de 3 pendant 4 unités de temps. Calcule l'écart-type du gain.",
+        "calcLatex": "\\sqrt{3^2 \\times 4}",
+        "result": "6"
+      },
+      "pitfall": "Intégrer la position au lieu de son carré.",
+      "qcmIds": [
+        "quant-m16-q07",
+        "quant-m16-q08",
+        "quant-m16-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-ito",
+      "name": "Lemme d'Itô",
+      "tag": "Calcul stochastique",
+      "summary": "Règle de dérivation d'une fonction f(t, X_t) d'un processus d'Itô.",
+      "latex": "df(t, X_t) = \\left(f_t + a_t f_x + \\frac{1}{2}b_t^2 f_{xx}\\right)dt + b_t f_x\\,dW_t",
+      "vars": [
+        {
+          "sym": "a_t, b_t",
+          "desc": "Dérive et diffusion de dX_t = a_t dt + b_t dW_t"
+        },
+        {
+          "sym": "\\frac{1}{2}b_t^2 f_{xx}",
+          "desc": "Terme de convexité issu de (dW_t)² = dt"
+        }
+      ],
+      "assumptions": [
+        "Processus d'Itô continu sans sauts, fonction f de classe C^{1,2}."
+      ],
+      "example": {
+        "given": "f(S) = ln S avec dS_t = μ S_t dt + σ S_t dW_t (μ = 8 %, σ = 20 %).",
+        "calcLatex": "d(\\ln S_t) = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t",
+        "result": "Dérive log = 6,0 % (médiane 106,18 < moyenne 108,33)"
+      },
+      "pitfall": "Oublier le terme du second ordre (1/2) b² f_xx, comme en calcul différentiel déterministe.",
+      "qcmIds": [
+        "quant-m07-q09",
+        "quant-m07-q10",
+        "quant-m16-q10"
+      ]
+    },
+    {
+      "id": "quant-fm-mbg",
+      "name": "Solution du mouvement brownien géométrique",
+      "tag": "Calcul stochastique",
+      "summary": "Distribution log-normale du prix d'un actif sous volatilité constante.",
+      "latex": "S_T = S_0\\exp\\!\\left(\\left(\\mu - \\frac{1}{2}\\sigma^2\\right)T + \\sigma W_T\\right)",
+      "vars": [
+        {
+          "sym": "\\mu, \\sigma",
+          "desc": "Dérive et volatilité constantes"
+        },
+        {
+          "sym": "W_T",
+          "desc": "Mouvement brownien à la date T, de loi N(0, T)"
+        }
+      ],
+      "assumptions": [
+        "μ et σ constants, trajectoires continues sans sauts, S_0 > 0."
+      ],
+      "example": {
+        "given": "S_0 = 100 €, μ = 8 %, σ = 20 %, T = 1 an.",
+        "calcLatex": "\\mathbb E[S_1] = 100 e^{0{,}08},\\quad \\text{Médiane} = 100 e^{0{,}06}",
+        "result": "Moyenne = 108,33 €, médiane = 106,18 €"
+      },
+      "pitfall": "Confondre l'espérance de ln(S_T/S_0) (qui vaut (μ − σ²/2)T) avec ln(E[S_T/S_0]) (qui vaut μT).",
+      "qcmIds": [
+        "quant-m07-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-produit",
+      "name": "Règle du produit d'Itô",
+      "tag": "Calcul stochastique",
+      "summary": "Dériver un produit de deux processus agités ajoute un terme de covariance.",
+      "latex": "d(X_t Y_t) = X_t\\,dY_t + Y_t\\,dX_t + \\rho\\,b_t\\,c_t\\,dt",
+      "vars": [
+        {
+          "sym": "b_t,\\ c_t",
+          "desc": "Diffusions de X et de Y : les coefficients devant leur brownien"
+        },
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation des deux browniens"
+        }
+      ],
+      "assumptions": [
+        "Processus d'Itô continus, sans sauts."
+      ],
+      "example": {
+        "given": "Deux MBG sans dérive, de volatilités 20 % et 10 %, de corrélation 0,5. Calcule la dérive relative de leur produit.",
+        "calcLatex": "0{,}5 \\times 0{,}20 \\times 0{,}10",
+        "result": "1 % par an"
+      },
+      "pitfall": "Appliquer la règle ordinaire (uv)′ = u′v + uv′ et oublier le dernier terme.",
+      "qcmIds": [
+        "quant-m16-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-ou",
+      "name": "Processus d'Ornstein-Uhlenbeck",
+      "tag": "EDS",
+      "summary": "Moyenne et variance d'une grandeur rappelée vers un niveau d'équilibre.",
+      "latex": "\\mathbb E[X_t] = \\theta + (X_0 - \\theta)e^{-\\kappa t}, \\qquad \\operatorname{Var}(X_t) = \\frac{\\sigma^2}{2\\kappa}\\left(1 - e^{-2\\kappa t}\\right)",
+      "vars": [
+        {
+          "sym": "\\theta",
+          "desc": "Niveau d'équilibre"
+        },
+        {
+          "sym": "\\kappa",
+          "desc": "Force de rappel, par an"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité, dans l'unité de X par racine d'année"
+        }
+      ],
+      "assumptions": [
+        "κ > 0, paramètres constants, X₀ connu."
+      ],
+      "example": {
+        "given": "X₀ = 4 €, θ = 1 €, κ = 2 par an. Calcule la moyenne dans six mois.",
+        "calcLatex": "1 + 3\\,e^{-1}",
+        "result": "2,10 €"
+      },
+      "pitfall": "Croire que l'écart disparaît à une date précise : sa moyenne diminue de moitié à chaque demi-vie, ln(2)/κ.",
+      "qcmIds": [
+        "quant-m16-q12",
+        "quant-m16-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-prix-risque",
+      "name": "Prix du risque",
+      "tag": "Changement de mesure",
+      "summary": "Rendement supplémentaire exigé par unité de volatilité.",
+      "latex": "\\lambda = \\frac{\\mu - r}{\\sigma}",
+      "vars": [
+        {
+          "sym": "\\mu",
+          "desc": "Rendement espéré de l'action dans le monde réel"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux sans risque"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité"
+        }
+      ],
+      "assumptions": [
+        "Action sans dividende, σ > 0, taux continus."
+      ],
+      "example": {
+        "given": "Action sans dividende : μ = 8 %, r = 3 %, σ = 20 %. Calcule le prix du risque.",
+        "calcLatex": "\\frac{0{,}08 - 0{,}03}{0{,}20}",
+        "result": "0,25"
+      },
+      "pitfall": "Croire que chaque dérivé a le sien : avec une seule source de hasard, l'action et ses options partagent le même λ.",
+      "qcmIds": [
+        "quant-m16-q14",
+        "quant-m16-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-girsanov",
+      "name": "Densité de Girsanov",
+      "tag": "Changement de mesure",
+      "summary": "Le poids qui efface la prime de risque de chaque scénario.",
+      "latex": "\\frac{d\\mathbb Q}{d\\mathbb P} = \\exp\\!\\left(-\\lambda W_T - \\frac{1}{2}\\lambda^2 T\\right), \\qquad W^{\\mathbb Q}_t = W_t + \\lambda t",
+      "vars": [
+        {
+          "sym": "\\mathbb P,\\ \\mathbb Q",
+          "desc": "Probabilité réelle et probabilité risque-neutre"
+        },
+        {
+          "sym": "W_T",
+          "desc": "Valeur finale du brownien sous P"
+        },
+        {
+          "sym": "\\lambda",
+          "desc": "Prix du risque"
+        }
+      ],
+      "assumptions": [
+        "λ constant. Sinon, des intégrales remplacent les produits, et la condition de Novikov suffit."
+      ],
+      "example": {
+        "given": "λ = 0,25, T = 1 an, scénario W₁ = −1. Calcule son poids.",
+        "calcLatex": "e^{0{,}25 - 0{,}03125}",
+        "result": "1,245"
+      },
+      "pitfall": "Oublier le terme −λ²T/2 : les poids n'auraient plus une moyenne de 1, et Q ne serait plus une probabilité.",
+      "qcmIds": [
+        "quant-m16-q14",
+        "quant-m16-q15",
+        "quant-m16-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-delta",
+      "name": "Couverture par la représentation",
+      "tag": "Réplication",
+      "summary": "La quantité d'actions qui reproduit le hasard du dérivé.",
+      "latex": "d\\tilde V_t = H_t\\,dW^{\\mathbb Q}_t \\implies \\Delta_t = \\frac{H_t\\,e^{rt}}{\\sigma S_t} = \\frac{\\partial V}{\\partial S}(t, S_t)",
+      "vars": [
+        {
+          "sym": "\\tilde V_t",
+          "desc": "Valeur actualisée du dérivé"
+        },
+        {
+          "sym": "H_t",
+          "desc": "Exposition de cette valeur au brownien"
+        },
+        {
+          "sym": "\\Delta_t",
+          "desc": "Nombre d'actions à détenir"
+        }
+      ],
+      "assumptions": [
+        "Une seule source de hasard, taux r constant, échanges continus et sans coûts.",
+        "La dernière égalité demande un prix V(t, S) lisse."
+      ],
+      "example": {
+        "given": "Contrat qui paie S²/100 dans un an, action sans dividende, S₀ = 100 €, r = 3 %, σ = 20 %. Calcule la quantité initiale d'actions.",
+        "calcLatex": "\\frac{2 \\times 100}{100}\\,e^{0{,}07}",
+        "result": "2,145 actions"
+      },
+      "pitfall": "Garder la quantité initiale jusqu'à l'échéance : la réplication demande de l'ajuster quand le cours bouge.",
+      "qcmIds": [
+        "quant-m16-q17",
+        "quant-m16-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-feynman-kac",
+      "name": "Feynman-Kac",
+      "tag": "EDP",
+      "summary": "La moyenne actualisée d'un gain résout une équation aux dérivées partielles.",
+      "latex": "u(t,x) = \\mathbb E\\big[e^{-r(T-t)}g(X_T) \\mid X_t = x\\big] \\iff u_t + a\\,u_x + \\frac{1}{2}b^2 u_{xx} - r u = 0,\\ \\ u(T, \\cdot) = g",
+      "vars": [
+        {
+          "sym": "a,\\ b",
+          "desc": "Dérive et diffusion de X"
+        },
+        {
+          "sym": "g",
+          "desc": "Gain à l'échéance"
+        }
+      ],
+      "assumptions": [
+        "dX = a dt + b dW, taux r constant.",
+        "u lisse avant l'échéance, u et g à croissance contrôlée."
+      ],
+      "example": {
+        "given": "dX = 2 dW, sans actualisation, gain x² dans 3 ans. Calcule u(0, 1).",
+        "calcLatex": "1^2 + 2^2 \\times 3",
+        "result": "13"
+      },
+      "pitfall": "Oublier le terme − r u quand le gain est actualisé.",
+      "qcmIds": [
+        "quant-m16-q19",
+        "quant-m16-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-numeraire",
+      "name": "Changement de numéraire",
+      "tag": "Numéraire",
+      "summary": "Compté en unités d'un actif échangé, tout prix est une martingale sous la probabilité de cet actif.",
+      "latex": "\\frac{V_t}{N_t} = \\mathbb E^{\\mathbb Q^N}\\left[\\frac{V_T}{N_T} \\,\\Big|\\, \\mathcal F_t\\right]",
+      "vars": [
+        {
+          "sym": "N_t",
+          "desc": "Prix du numéraire, strictement positif"
+        },
+        {
+          "sym": "\\mathbb Q^N",
+          "desc": "Probabilité associée au numéraire N"
+        }
+      ],
+      "assumptions": [
+        "N et V sont des actifs échangés qui ne versent rien avant T."
+      ],
+      "example": {
+        "given": "Numéraire : zéro-coupon d'un an, qui cote 0,96 € pour 1 €. Sous sa probabilité, le gain moyen est de 5 €. Calcule le prix.",
+        "calcLatex": "0{,}96 \\times 5",
+        "result": "4,80 €"
+      },
+      "pitfall": "Prendre la moyenne sous une probabilité et diviser par un autre numéraire.",
+      "qcmIds": [
+        "quant-m16-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-m16-margrabe",
+      "name": "Option d'échange (Margrabe)",
+      "tag": "Numéraire",
+      "summary": "Prix du droit de recevoir l'actif 1 contre l'actif 2.",
+      "latex": "V_0 = S_1\\Phi(d_1) - S_2\\Phi(d_2), \\quad d_1 = \\frac{\\ln(S_1/S_2) + \\frac{1}{2}\\hat\\sigma^2 T}{\\hat\\sigma\\sqrt T}, \\quad d_2 = d_1 - \\hat\\sigma\\sqrt T",
+      "vars": [
+        {
+          "sym": "\\hat\\sigma",
+          "desc": "Volatilité du rapport : racine de σ₁² + σ₂² − 2ρσ₁σ₂"
+        },
+        {
+          "sym": "S_1,\\ S_2",
+          "desc": "Cours actuels des deux actifs"
+        },
+        {
+          "sym": "\\Phi",
+          "desc": "Fonction de répartition de la loi normale centrée réduite"
+        }
+      ],
+      "assumptions": [
+        "Deux MBG sans dividende, volatilités et corrélation constantes, σ̂ > 0."
+      ],
+      "example": {
+        "given": "Deux actions sans dividende à 100 €, volatilités 30 % et 20 %, corrélation 0,75, un an. Calcule le prix.",
+        "calcLatex": "100\\,[\\Phi(0{,}10) - \\Phi(-0{,}10)]",
+        "result": "7,97 €"
+      },
+      "pitfall": "Actualiser au taux sans risque : il n'entre pas dans la formule.",
+      "qcmIds": [
+        "quant-m16-q21"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m16-fc01",
+      "question": "Espérance conditionnelle : les trois règles de calcul ?",
+      "expectation": "Sortir le connu, indépendance, prévisions emboîtées",
+      "clues": [
+        "Que sais-tu déjà en t ?"
+      ],
+      "bullets": [
+        {
+          "text": "Ce qui est connu en t sort de l'espérance.",
+          "depth": 0
+        },
+        {
+          "text": "Ce qui est indépendant de l'information garde sa moyenne simple.",
+          "depth": 0
+        },
+        {
+          "text": "La prévision d'aujourd'hui est la moyenne des prévisions de demain.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc02",
+      "question": "Qu'est-ce qu'une martingale, en une phrase et une formule ?",
+      "expectation": "Le jeu équitable",
+      "clues": [
+        "Meilleure prévision = valeur actuelle"
+      ],
+      "bullets": [
+        {
+          "text": "Quoi qu'il se soit passé, la valeur future moyenne est la valeur actuelle.",
+          "depth": 0
+        },
+        {
+          "text": "E[M(T) | information en t] = M(t)",
+          "depth": 0
+        },
+        {
+          "text": "Exemples : W(t), W(t)² − t, et le cours actualisé d'une action sans dividende, sous Q.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc03",
+      "question": "Pourquoi aucune règle de mise ne bat-elle un jeu équitable ?",
+      "expectation": "Transformée de martingale et ses conditions",
+      "clues": [
+        "Avant ou après le mouvement ?",
+        "Durée ?"
+      ],
+      "bullets": [
+        {
+          "text": "La mise est fixée avant le mouvement, donc elle sort de l'espérance.",
+          "depth": 0
+        },
+        {
+          "text": "Chaque gain a une moyenne nulle.",
+          "depth": 0
+        },
+        {
+          "text": "Conditions : mises bornées et durée limitée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc04",
+      "question": "Variation quadratique : brownien contre courbe lisse ?",
+      "expectation": "T contre 0",
+      "clues": [
+        "Somme des carrés des pas"
+      ],
+      "bullets": [
+        {
+          "text": "Brownien sur [0, T] : elle vaut T.",
+          "depth": 0
+        },
+        {
+          "text": "Courbe dérivable, à dérivée continue : elle vaut 0.",
+          "depth": 0
+        },
+        {
+          "text": "À l'inverse, la distance parcourue par le brownien est infinie.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc05",
+      "question": "Intégrale d'Itô : où prend-on la position, et pourquoi ?",
+      "expectation": "Au début de l'intervalle",
+      "clues": [
+        "Ne pas voir l'avenir"
+      ],
+      "bullets": [
+        {
+          "text": "Au début de chaque intervalle, avant le mouvement.",
+          "depth": 0
+        },
+        {
+          "text": "Conséquence : moyenne nulle.",
+          "depth": 0
+        },
+        {
+          "text": "À la fin de l'intervalle, on crée un gain imaginaire : le biais d'anticipation.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc06",
+      "question": "Isométrie d'Itô : à quoi sert-elle ?",
+      "expectation": "Calculer la variance d'un gain cumulé",
+      "clues": [
+        "Carré de la position"
+      ],
+      "bullets": [
+        {
+          "text": "La variance de l'intégrale est la moyenne de l'intégrale du carré de la position.",
+          "depth": 0
+        },
+        {
+          "text": "Si la position n'est pas aléatoire, l'intégrale est gaussienne.",
+          "depth": 0
+        },
+        {
+          "text": "Exemple : vendre à vitesse constante divise le risque par √3.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc07",
+      "question": "Que vaut l'intégrale de W dW entre 0 et T ?",
+      "expectation": "(W(T)² − T)/2",
+      "clues": [
+        "Le calcul ordinaire oublie un terme"
+      ],
+      "bullets": [
+        {
+          "text": "(W(T)² − T)/2",
+          "depth": 0
+        },
+        {
+          "text": "Le terme −T/2 vient de la variation quadratique.",
+          "depth": 0
+        },
+        {
+          "text": "Contrôle : la moyenne est bien nulle, car E[W(T)²] = T.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc07",
+      "question": "Règles formelles du mouvement brownien et lemme d'Itô ?",
+      "expectation": "(dW_t)² = dt et terme d'ordre 2",
+      "clues": [
+        "(1/2) b² f_xx"
+      ],
+      "bullets": [
+        {
+          "text": "(dW_t)² = dt, dW_t dt = 0, (dt)² = 0",
+          "depth": 0
+        },
+        {
+          "text": "df(t, X_t) = (f_t + a f_x + (1/2) b² f_xx) dt + b f_x dW_t",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m07-fc08",
+      "question": "Dérive de ln(S_t) pour un mouvement brownien géométrique ?",
+      "expectation": "Effet de convexité (volatility drag)",
+      "clues": [
+        "−(1/2) σ²"
+      ],
+      "bullets": [
+        {
+          "text": "d(ln S_t) = (μ − (1/2) σ²) dt + σ dW_t",
+          "depth": 0
+        },
+        {
+          "text": "La médiane S_0 exp((μ − σ²/2)T) est toujours inférieure à la moyenne S_0 exp(μT), dès que σ > 0 et T > 0",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc08",
+      "question": "Règle du produit d'Itô ?",
+      "expectation": "Un terme de covariance en plus",
+      "clues": [
+        "d(XY)"
+      ],
+      "bullets": [
+        {
+          "text": "d(XY) = X dY + Y dX + ρ b c dt, où b et c sont les diffusions.",
+          "depth": 0
+        },
+        {
+          "text": "Le dernier terme disparaît si l'un des deux n'est pas agité, ou si ρ = 0.",
+          "depth": 0
+        },
+        {
+          "text": "Usage : actif étranger converti, rapport de deux cours.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc09",
+      "question": "Ornstein-Uhlenbeck : équation, moyenne de long terme, variance de long terme ?",
+      "expectation": "Rappel vers θ",
+      "clues": [
+        "Élastique",
+        "σ² / (2κ)"
+      ],
+      "bullets": [
+        {
+          "text": "dX = κ(θ − X) dt + σ dW",
+          "depth": 0
+        },
+        {
+          "text": "La moyenne tend vers θ, avec une demi-vie de ln(2)/κ.",
+          "depth": 0
+        },
+        {
+          "text": "La variance tend vers σ²/(2κ).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc10",
+      "question": "Girsanov : qu'est-ce qui change, qu'est-ce qui ne change pas ?",
+      "expectation": "Les poids et la dérive, pas la volatilité",
+      "clues": [
+        "Mêmes trajectoires"
+      ],
+      "bullets": [
+        {
+          "text": "Change : le poids de chaque scénario, donc la dérive.",
+          "depth": 0
+        },
+        {
+          "text": "Ne change pas : les trajectoires, leur volatilité, ce qui est impossible.",
+          "depth": 0
+        },
+        {
+          "text": "Pour une action sans dividende, la dérive passe de μ à r.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc11",
+      "question": "Prix du risque λ : formule et lecture ?",
+      "expectation": "(μ − r)/σ",
+      "clues": [
+        "Par unité de volatilité"
+      ],
+      "bullets": [
+        {
+          "text": "λ = (μ − r)/σ, pour une action sans dividende.",
+          "depth": 0
+        },
+        {
+          "text": "Rendement supplémentaire exigé par unité de volatilité.",
+          "depth": 0
+        },
+        {
+          "text": "Exemple : (8 % − 3 %)/20 % = 0,25.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m16-fc12",
+      "question": "Pourquoi peut-on répliquer un dérivé dans un modèle à une seule source de hasard ?",
+      "expectation": "Représentation des martingales",
+      "clues": [
+        "Le dérivé et l'action suivent le même brownien"
+      ],
+      "bullets": [
+        {
+          "text": "Sa valeur actualisée est une martingale sous Q.",
+          "depth": 0
+        },
+        {
+          "text": "Elle s'écrit donc comme une intégrale par rapport au brownien.",
+          "depth": 0
+        },
+        {
+          "text": "L'action donne accès à ce brownien : on ajuste sa quantité, ∂V/∂S.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc13",
+      "question": "Feynman-Kac : les deux faces d'un prix ?",
+      "expectation": "Une moyenne et une équation",
+      "clues": [
+        "Simulation",
+        "Grille"
+      ],
+      "bullets": [
+        {
+          "text": "La moyenne actualisée du gain résout une EDP, avec le gain pour valeur finale.",
+          "depth": 0
+        },
+        {
+          "text": "Une ou deux variables : l'EDP est souvent plus efficace.",
+          "depth": 0
+        },
+        {
+          "text": "Beaucoup de variables : la simulation.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m16-fc14",
+      "question": "Choisir un numéraire : trois choix et leur usage ?",
+      "expectation": "L'unité qui simplifie le calcul",
+      "clues": [
+        "Compte, zéro-coupon, actif"
+      ],
+      "bullets": [
+        {
+          "text": "Compte sans risque : la probabilité risque-neutre habituelle.",
+          "depth": 0
+        },
+        {
+          "text": "Zéro-coupon d'échéance T : le prix à terme est une martingale.",
+          "depth": 0
+        },
+        {
+          "text": "Une action : options d'échange, où le taux disparaît.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m16-q01",
+      "num": false,
+      "topicSub": "Information",
+      "q": "Tu connais aujourd'hui ta meilleure prévision du cours de vendredi. Demain, une nouvelle tombera. Quelle est, aujourd'hui, la moyenne de ta prévision de demain ?",
+      "o": [
+        "On ne peut rien en dire avant la nouvelle",
+        "La prévision d'aujourd'hui",
+        "Le cours d'aujourd'hui",
+        "La prévision d'aujourd'hui, plus une prime d'incertitude"
+      ],
+      "a": 1,
+      "e": "Les prévisions s'emboîtent : la moyenne de la prévision de demain est la prévision d'aujourd'hui. Si tu attendais une révision à la hausse, tu réviserais tout de suite.",
+      "oe": [
+        "Sa valeur est inconnue, mais sa moyenne est connue.",
+        "",
+        "Ce serait vrai si le cours était une martingale, ce que rien n'indique.",
+        "La règle ne contient aucune prime : elle vaut pour toute variable intégrable."
+      ]
+    },
+    {
+      "id": "quant-m16-q02",
+      "num": true,
+      "topicSub": "Information",
+      "q": "Un cours fictif de 50 € gagne 10 % ou perd 10 % à chaque période, avec 60 % de chances de monter, indépendamment du passé. Après une première hausse, quelle est la prévision pour la date 2 ?",
+      "o": [
+        "51,00 €",
+        "55,00 €",
+        "52,02 €",
+        "56,10 €"
+      ],
+      "a": 3,
+      "e": "Après la hausse, le cours vaut 55 €. Prévision : 55 × (0,6 × 1,1 + 0,4 × 0,9) = 55 × 1,02 = 56,10 €.",
+      "oe": [
+        "C'est la prévision faite aujourd'hui pour la date 1 : 50 × 1,02.",
+        "C'est le cours après la hausse : on oublie la seconde période.",
+        "C'est la prévision sans information : 50 × 1,02².",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m16-q03",
+      "num": false,
+      "topicSub": "Martingales",
+      "q": "W est un mouvement brownien standard. Lequel de ces processus est une martingale ?",
+      "o": [
+        "W² − t",
+        "W²",
+        "W + t",
+        "|W|"
+      ],
+      "a": 0,
+      "e": "Pour s < t, la moyenne de W(t)² sachant le passé vaut W(s)² + (t − s). Retirer t compense exactement cette hausse.",
+      "oe": [
+        "",
+        "Sa moyenne vaut t : elle augmente.",
+        "Sa moyenne vaut t : c'est un brownien avec dérive.",
+        "Par l'inégalité de Jensen, la valeur absolue tend à monter : c'est une sous-martingale."
+      ]
+    },
+    {
+      "id": "quant-m16-q04",
+      "num": false,
+      "topicSub": "Martingales",
+      "q": "Pile ou face équitable. Tu doubles ta mise après chaque perte et tu t'arrêtes au premier gain ou au bout de dix parties. Quel est ton gain moyen ?",
+      "o": [
+        "Positif, car tu gagnes presque toujours",
+        "Négatif, car tu risques une grosse perte",
+        "Nul, car le jeu est équitable et la durée limitée",
+        "Infini, car la mise double"
+      ],
+      "a": 2,
+      "e": "La mise ne dépend que du passé et la durée est bornée. Le gain moyen est nul : les petits gains fréquents compensent exactement la grosse perte rare.",
+      "oe": [
+        "Gagner souvent ne suffit pas : il faut pondérer par les montants.",
+        "La grosse perte est réelle, mais sa faible probabilité la compense exactement.",
+        "",
+        "La plus grande mise est fixée à l'avance, donc le gain reste fini."
+      ]
+    },
+    {
+      "id": "quant-m16-q05",
+      "num": false,
+      "topicSub": "Martingales",
+      "q": "Un processus a une moyenne constante : E[X(t)] = X(0) à toute date. Est-ce forcément une martingale ?",
+      "o": [
+        "Oui, c'est la définition",
+        "Non : il faut que la prévision soit la valeur actuelle, quelle que soit l'information reçue",
+        "Oui, si ses trajectoires sont continues",
+        "Non : il faut en plus que sa variance soit constante"
+      ],
+      "a": 1,
+      "e": "Un processus peut avoir une moyenne constante vue d'aujourd'hui et rester prévisible en route. Exemple : un écart de prix qui part de son équilibre et y revient toujours.",
+      "oe": [
+        "La définition porte sur la moyenne sachant l'information, pas sur la moyenne simple.",
+        "",
+        "Un Ornstein-Uhlenbeck parti de son équilibre est continu, de moyenne constante, et n'est pas une martingale.",
+        "Le brownien est une martingale, et pourtant sa variance, t, augmente avec le temps."
+      ]
+    },
+    {
+      "id": "quant-m07-q09",
+      "num": false,
+      "topicSub": "Calcul stochastique",
+      "q": "Quelle est la variation quadratique d'un mouvement brownien standard W_t sur l'intervalle [0, T] ?",
+      "o": [
+        "0",
+        "√T",
+        "T",
+        "T²"
+      ],
+      "a": 2,
+      "e": "La somme des carrés des accroissements Σ (ΔW_i)² converge en probabilité vers T (règle formelle (dW_t)² = dt), ce qui est à l'origine du terme d'ordre 2 dans le lemme d'Itô.",
+      "oe": [
+        "Une fonction dérivable, à dérivée continue, a une variation quadratique nulle, mais le brownien est trop irrégulier.",
+        "√T est l'écart-type de W_T, pas la variation quadratique.",
+        "",
+        "La variance de W_T vaut T, pas T²."
+      ]
+    },
+    {
+      "id": "quant-m16-q06",
+      "num": true,
+      "topicSub": "Brownien",
+      "q": "On observe un brownien standard sur une durée T = 1, en n pas égaux. Par combien faut-il multiplier n pour diviser par 2 l'écart-type de la somme des carrés des accroissements ?",
+      "o": [
+        "2",
+        "√2",
+        "4",
+        "16"
+      ],
+      "a": 2,
+      "e": "La variance de la somme vaut 2T²/n. L'écart-type est donc proportionnel à 1/√n : il faut quatre fois plus de pas.",
+      "oe": [
+        "Multiplier n par 2 divise la variance par 2, pas l'écart-type.",
+        "Cela ne diviserait l'écart-type que par 2 puissance 1/4, soit 1,19.",
+        "",
+        "Cela diviserait l'écart-type par 4."
+      ]
+    },
+    {
+      "id": "quant-m16-q07",
+      "num": true,
+      "topicSub": "Intégrale d'Itô",
+      "q": "Quel est l'écart-type de l'intégrale d'Itô de la fonction h(t) = 3t entre 0 et 1 ?",
+      "o": [
+        "1,50",
+        "3,00",
+        "2,25",
+        "1,73"
+      ],
+      "a": 3,
+      "e": "Isométrie : la variance est l'intégrale de 9t² entre 0 et 1, soit 3. L'écart-type vaut √3 ≈ 1,73.",
+      "oe": [
+        "C'est l'intégrale de 3t : on a oublié le carré.",
+        "C'est la variance, pas l'écart-type.",
+        "C'est le carré de l'intégrale de 3t.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m16-q08",
+      "num": false,
+      "topicSub": "Intégrale d'Itô",
+      "q": "Pourquoi l'intégrale d'Itô utilise-t-elle la position au début de chaque intervalle ?",
+      "o": [
+        "Parce qu'un investisseur choisit sa position avant de connaître le mouvement",
+        "Parce que le calcul est plus rapide",
+        "Parce que tout point de l'intervalle donne la même limite",
+        "Parce que la position doit être constante sur toute la période"
+      ],
+      "a": 0,
+      "e": "La position ne doit pas utiliser l'avenir. C'est ce choix qui donne à l'intégrale une moyenne nulle.",
+      "oe": [
+        "",
+        "La vitesse de calcul est la même avec un autre point.",
+        "C'est vrai pour une fonction lisse. Pour le brownien, la limite dépend du point choisi.",
+        "Elle peut changer à chaque instant, à condition de ne pas anticiper."
+      ]
+    },
+    {
+      "id": "quant-m16-q09",
+      "num": false,
+      "topicSub": "Intégrale d'Itô",
+      "q": "Une stratégie simulée utilise le signe du mouvement du jour pour choisir la position du même jour. Le cours est un brownien sans dérive. Que montrera la simulation ?",
+      "o": [
+        "Un gain moyen nul, comme pour toute stratégie",
+        "Un gain moyen négatif, à cause de la volatilité",
+        "Un gain moyen positif, mais imaginaire",
+        "Un gain nul chaque jour"
+      ],
+      "a": 2,
+      "e": "La position connaît déjà le mouvement : le gain du jour est la valeur absolue du mouvement. C'est un biais d'anticipation, pas une intégrale d'Itô.",
+      "oe": [
+        "C'est vrai seulement si la position est prise avant le mouvement.",
+        "La volatilité augmente au contraire ce faux gain.",
+        "",
+        "Le gain de chaque jour est positif, égal à la taille du mouvement."
+      ]
+    },
+    {
+      "id": "quant-m07-q10",
+      "num": false,
+      "topicSub": "Calcul stochastique",
+      "q": "En appliquant le lemme d'Itô à f(W_t) = W_t², que vaut d(W_t²) ?",
+      "o": [
+        "2 W_t dW_t",
+        "2 W_t dW_t + dt",
+        "2 W_t dW_t − dt",
+        "W_t dW_t + (1/2) dt"
+      ],
+      "a": 1,
+      "e": "Avec f'(x) = 2x et f''(x) = 2, le lemme d'Itô donne d(W_t²) = 2 W_t dW_t + (1/2)(2) dt = 2 W_t dW_t + dt (d'où W_t² − t est une martingale).",
+      "oe": [
+        "Oublie le terme (1/2) f''(W_t) dt = dt.",
+        "",
+        "Le signe est positif car f''(x) = +2 > 0.",
+        "Divise à tort l'ensemble par 2."
+      ]
+    },
+    {
+      "id": "quant-m07-q11",
+      "num": true,
+      "topicSub": "Calcul stochastique",
+      "q": "Une action suit un MBG avec S₀ = 100 €, μ = 8 % et σ = 20 %. Quelle est la médiane de S₁ à T = 1 an ?",
+      "o": [
+        "108,33 €",
+        "106,18 €",
+        "104,08 €",
+        "100,00 €"
+      ],
+      "a": 1,
+      "e": "La médiane de S₁ vaut S₀ exp((μ − σ²/2)T) = 100 × exp(0,08 − 0,02) = 100 × exp(0,06) ≈ 106,18 €.",
+      "oe": [
+        "108,33 € = 100 exp(0,08) est la moyenne E[S₁], pas la médiane.",
+        "",
+        "104,08 € retranche σ² entier (0,04) au lieu de (1/2) σ² (0,02).",
+        "100,00 € suppose une dérive logarithmique nulle."
+      ]
+    },
+    {
+      "id": "quant-m16-q10",
+      "num": true,
+      "topicSub": "Lemme d'Itô",
+      "q": "X suit un MBG de dérive 5 % et de volatilité 30 %. Quelle est la dérive relative de X² ?",
+      "o": [
+        "10 %",
+        "19 %",
+        "14,5 %",
+        "28 %"
+      ],
+      "a": 1,
+      "e": "Avec f(x) = x², la dérive de X² vaut (2μ + σ²) X². Soit 2 × 5 % + 9 % = 19 %.",
+      "oe": [
+        "C'est 2μ : on oublie la convexité.",
+        "",
+        "C'est 2μ + σ²/2 : le facteur 1/2 se simplifie avec la dérivée seconde, qui vaut 2.",
+        "C'est 2μ + 2σ² : la dérivée seconde est comptée deux fois."
+      ]
+    },
+    {
+      "id": "quant-m16-q11",
+      "num": false,
+      "topicSub": "Lemme d'Itô",
+      "q": "Une action étrangère et le taux de change sont deux MBG de corrélation positive. Dans la dérive du cours converti en monnaie locale (le produit des deux), que trouve-t-on ?",
+      "o": [
+        "La somme des deux dérives, seulement",
+        "Le produit des deux dérives",
+        "La somme des deux dérives, moins un terme de covariance",
+        "La somme des deux dérives, plus un terme de covariance"
+      ],
+      "a": 3,
+      "e": "La règle du produit ajoute ρ σ₁ σ₂. Ici la corrélation est positive, donc le terme aussi.",
+      "oe": [
+        "C'est la règle ordinaire du produit : elle oublie que les deux bruits bougent ensemble.",
+        "Un produit de deux termes en dt est négligeable.",
+        "Le signe est celui de la corrélation : positif ici.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m16-q12",
+      "num": true,
+      "topicSub": "EDS",
+      "q": "Un écart de prix suit un processus d'Ornstein-Uhlenbeck avec κ = 1,4 par an. En combien de temps son écart moyen à l'équilibre est-il divisé par deux ?",
+      "o": [
+        "Environ 0,36 an",
+        "Environ 0,71 an",
+        "Environ 0,50 an",
+        "Environ 1,43 an"
+      ],
+      "a": 2,
+      "e": "Demi-vie = ln(2)/κ = 0,693/1,4 ≈ 0,50 an.",
+      "oe": [
+        "C'est 0,5/κ : la décroissance est exponentielle, pas linéaire.",
+        "C'est 1/κ : l'écart y est divisé par e ≈ 2,72, pas par 2.",
+        "",
+        "C'est 2/κ."
+      ]
+    },
+    {
+      "id": "quant-m16-q13",
+      "num": false,
+      "topicSub": "EDS",
+      "q": "Quel modèle convient le mieux pour un taux d'intérêt court qui oscille autour d'un niveau ?",
+      "o": [
+        "Un mouvement brownien géométrique",
+        "Un mouvement brownien standard",
+        "Un brownien avec dérive positive",
+        "Un processus d'Ornstein-Uhlenbeck"
+      ],
+      "a": 3,
+      "e": "Le terme de rappel ramène le taux vers son équilibre et sa variance reste bornée. C'est le choix du modèle de Vasicek.",
+      "oe": [
+        "Le MBG n'a pas de niveau d'équilibre : son logarithme s'étale sans limite.",
+        "Sa variance grandit sans limite avec le temps.",
+        "Il s'éloigne indéfiniment, avec une tendance en plus.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m16-q14",
+      "num": true,
+      "topicSub": "Changement de mesure",
+      "q": "Une action sans dividende suit un MBG de dérive 9 % et de volatilité 25 %, et le taux sans risque est de 4 %. Sous P, W est un brownien. Quel processus est un brownien sous la probabilité risque-neutre ?",
+      "o": [
+        "W(t) + 0,20 t",
+        "W(t) − 0,20 t",
+        "W(t) + 0,36 t",
+        "0,20 W(t)"
+      ],
+      "a": 0,
+      "e": "Le prix du risque vaut (9 % − 4 %)/25 % = 0,20, et le brownien sous Q est W(t) + λt.",
+      "oe": [
+        "",
+        "Le signe est inversé : la dérive passerait à 14 % au lieu de 4 %.",
+        "0,36 = 9 %/25 % : on a oublié de retirer le taux sans risque.",
+        "Girsanov ajoute une dérive ; il ne multiplie pas le brownien."
+      ]
+    },
+    {
+      "id": "quant-m16-q15",
+      "num": false,
+      "topicSub": "Changement de mesure",
+      "q": "Le prix du risque d'une action est positif. Comment les scénarios de forte hausse sont-ils pondérés quand on passe de P à Q ?",
+      "o": [
+        "Ils pèsent plus lourd",
+        "Ils pèsent moins lourd",
+        "Ils sont supprimés",
+        "Leur poids ne change pas"
+      ],
+      "a": 1,
+      "e": "Le poids décroît avec W. Alléger les hausses et alourdir les baisses ramène le rendement moyen au taux sans risque.",
+      "oe": [
+        "Ce serait le cas avec un prix du risque négatif.",
+        "",
+        "Q et P s'accordent sur ce qui est possible : aucun scénario ne disparaît.",
+        "Seul le cas λ = 0 laisse tous les poids à 1."
+      ]
+    },
+    {
+      "id": "quant-m16-q16",
+      "num": false,
+      "topicSub": "Changement de mesure",
+      "q": "Un collègue veut utiliser Girsanov pour faire passer la volatilité d'une action de 20 % à 30 %, avec les mêmes scénarios possibles. Que lui réponds-tu ?",
+      "o": [
+        "C'est possible avec λ = 0,10",
+        "C'est possible si la condition de Novikov est vérifiée",
+        "C'est impossible : la volatilité se lit sur chaque trajectoire, et le changement de poids ne modifie pas les trajectoires",
+        "C'est impossible, sauf si le taux sans risque est nul"
+      ],
+      "a": 2,
+      "e": "La variation quadratique du logarithme du cours donne σ² sur chaque trajectoire. Aucune repondération équivalente ne peut la changer.",
+      "oe": [
+        "λ déplace la dérive, jamais la diffusion.",
+        "Novikov garantit que les poids ont pour moyenne 1, rien de plus.",
+        "",
+        "Le taux n'intervient pas dans cette limite."
+      ]
+    },
+    {
+      "id": "quant-m16-q17",
+      "num": true,
+      "topicSub": "Réplication",
+      "q": "Un dérivé vaut 12 € et sa sensibilité au cours, ∂V/∂S, est de 0,4. L'action cote 80 €. Quel portefeuille le réplique à cet instant ?",
+      "o": [
+        "0,4 action et 20 € empruntés",
+        "0,4 action et 20 € placés",
+        "0,4 action et 12 € empruntés",
+        "0,15 action, sans emprunt"
+      ],
+      "a": 0,
+      "e": "0,4 action coûte 32 €. Le portefeuille doit valoir 12 € : on emprunte 20 €.",
+      "oe": [
+        "",
+        "Le portefeuille vaudrait 52 €.",
+        "Il vaudrait 20 € : on a emprunté la valeur du dérivé au lieu de la différence.",
+        "Il coûte bien 12 €, mais ne varie pas comme le dérivé."
+      ]
+    },
+    {
+      "id": "quant-m16-q18",
+      "num": false,
+      "topicSub": "Réplication",
+      "q": "Que dit le théorème de représentation des martingales, quand toute l'information vient d'un seul brownien ?",
+      "o": [
+        "Toute martingale est un brownien",
+        "Toute martingale est constante",
+        "Toute stratégie de réplication se calcule par une formule fermée",
+        "Toute martingale est une constante plus une intégrale d'Itô par rapport à ce brownien"
+      ],
+      "a": 3,
+      "e": "C'est ce qui garantit l'existence d'une stratégie de réplication : il suffit de convertir l'intégrale en quantité d'actions.",
+      "oe": [
+        "Le brownien n'en est qu'un exemple ; W² − t en est un autre.",
+        "Seule sa moyenne est constante.",
+        "Le théorème donne l'existence, pas le calcul.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m16-q19",
+      "num": false,
+      "topicSub": "Feynman-Kac",
+      "q": "Tu valorises un panier de 15 actions, avec un gain versé seulement à l'échéance. Entre la grille d'EDP et la simulation, que choisis-tu, et pourquoi ?",
+      "o": [
+        "La grille : elle est toujours plus précise",
+        "La simulation : la taille de la grille explose avec le nombre de variables",
+        "La grille : Feynman-Kac ne vaut qu'avec une seule variable",
+        "La simulation : l'équation n'existe pas pour un panier"
+      ],
+      "a": 1,
+      "e": "Avec 50 points par variable, la grille aurait 50 puissance 15 nœuds. L'erreur d'une simulation décroît en 1/√N, quel que soit le nombre de variables.",
+      "oe": [
+        "Elle l'est souvent avec une ou deux variables, mais elle devient impossible à calculer ici.",
+        "",
+        "Le théorème s'étend à plusieurs variables.",
+        "L'équation existe ; elle est seulement trop lourde à résoudre sur une grille."
+      ]
+    },
+    {
+      "id": "quant-m16-q20",
+      "num": true,
+      "topicSub": "Feynman-Kac",
+      "q": "X est un brownien de volatilité 3 : dX = 3 dW. Le gain dans 2 ans est X², sans actualisation, et X vaut 4 aujourd'hui. Quelle est la valeur ?",
+      "o": [
+        "16",
+        "22",
+        "34",
+        "52"
+      ],
+      "a": 2,
+      "e": "La moyenne de X² vaut 4² + 3² × 2 = 34. La fonction x² + 9(T − t) résout bien l'équation.",
+      "oe": [
+        "C'est le gain si X ne bougeait pas.",
+        "On a ajouté 3 × 2 : c'est la variance, 3² × 2, qu'il faut ajouter.",
+        "",
+        "On a ajouté (3 × 2)² = 36."
+      ]
+    },
+    {
+      "id": "quant-m16-q21",
+      "num": false,
+      "topicSub": "Numéraire",
+      "q": "Une option donne le droit d'échanger l'action B contre l'action A, deux actions sans dividende de volatilités positives et fixes. La corrélation entre les deux monte de 0,2 à 0,8, tout le reste étant égal. Que devient son prix ?",
+      "o": [
+        "Il baisse : le rapport des deux cours devient moins volatil",
+        "Il monte : les deux actions progressent ensemble",
+        "Il ne change pas : seules les volatilités comptent",
+        "Il baisse : le taux sans risque pèse davantage"
+      ],
+      "a": 0,
+      "e": "La variance du rapport contient −2ρσ₁σ₂. Quand ρ monte, elle baisse, et l'option perd de la valeur.",
+      "oe": [
+        "",
+        "Si les deux montent ensemble, l'échange rapporte moins, pas plus.",
+        "La corrélation entre directement dans la volatilité du rapport.",
+        "Le taux n'intervient pas dans cette option."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Explique le lemme d'Itô à quelqu'un qui connaît la dérivation, mais pas les probabilités.",
+      "expected": [
+        "**L'idée** : en calcul ordinaire, le carré d'un petit pas est négligeable. Pour un brownien, le pas est de l'ordre de $\\sqrt{dt}$, donc son carré est de l'ordre de $dt$ : on doit le garder.",
+        "**La conséquence** : un terme $\\frac{1}{2}b^2 f''\\,dt$ s'ajoute à la règle habituelle. Il est positif si $f$ est convexe.",
+        "**Un exemple chiffré** : pour une action de dérive $8\\,\\%$ et de volatilité $20\\,\\%$, le logarithme n'a qu'une dérive de $6\\,\\%$. Les 2 points manquants sont $\\sigma^2/2$.",
+        "**La limite** : la formule suppose une trajectoire sans sauts et une fonction lisse."
+      ],
+      "followups": [
+        "Quelle est la dérive de $1/X$ si $X$ est un taux de change qui suit un MBG ?",
+        "Que faudrait-il ajouter si le cours peut sauter ?"
+      ]
+    },
+    {
+      "question": "Pourquoi peut-on valoriser une option sans connaître le rendement espéré de l'action ?",
+      "expected": [
+        "**La réplication** : l'option et l'action dépendent du même hasard. Un portefeuille d'actions et d'emprunt reproduit l'option ; son coût ne demande aucune prévision.",
+        "**La traduction en probabilités** : on repondère les scénarios pour que l'action rapporte $r$. Le poids contient $\\lambda = (\\mu - r)/\\sigma$, et $\\mu$ disparaît du prix.",
+        "**La nuance** : $\\mu$ compte pour la probabilité **réelle** de gagner, et pour décider d'acheter l'option ou non. Il est aussi déjà présent, indirectement, dans le cours de l'action.",
+        "**Les conditions** : couverture en continu, une seule source de hasard, pas de coûts."
+      ],
+      "followups": [
+        "Que se passe-t-il si la volatilité est elle-même aléatoire ?",
+        "Sous quelle probabilité calcules-tu une VaR ?"
+      ]
+    },
+    {
+      "question": "Un modèle risque-neutre donne 40 % de chances qu'une action dépasse 120 € dans un an. Un gérant veut utiliser ce chiffre comme prévision. Que lui dis-tu ?",
+      "expected": [
+        "**Non, pas directement** : c'est une probabilité de valorisation. Elle mélange la fréquence réelle et l'aversion au risque.",
+        "**Le sens de l'écart** : dans le modèle de Black-Scholes, si la prime de risque est positive, la probabilité réelle de dépasser 120 € est plus élevée que $40\\,\\%$.",
+        "**Comment corriger** : dans un modèle de Black-Scholes, on remplace $r$ par $\\mu$, ce qui ajoute $\\lambda\\sqrt T$ dans la fonction $\\Phi$. Mais $\\mu$ s'estime très mal.",
+        "**L'usage légitime** : comparer dans le temps, ou entre actifs, ce que le marché paie pour se protéger."
+      ],
+      "followups": [
+        "Avec $\\lambda = 0{,}25$ et $T = 1$ an, que devient la probabilité de $40\\,\\%$ ?",
+        "Pourquoi est-il si difficile d'estimer le rendement espéré ?"
+      ]
+    },
+    {
+      "question": "Quel est l'intérêt de changer de numéraire ? Donne un exemple.",
+      "expected": [
+        "**Le principe** : un prix peut se compter dans n'importe quel actif positif et échangé. Le prix final en euros est le même ; seul le calcul change.",
+        "**L'exemple** : le droit d'échanger une action contre une autre. En euros, il y a deux cours aléatoires et un taux. En unités de la seconde action, il ne reste qu'un rapport, sans dérive.",
+        "**Un autre usage** : avec un zéro-coupon pour unité, on sort l'actualisation de la moyenne, même si les taux sont aléatoires. C'est la base des modèles de dérivés de taux.",
+        "**Le piège** : la probabilité change avec l'unité. On ne mélange pas une moyenne sous l'une et une actualisation sous l'autre."
+      ],
+      "followups": [
+        "Quel effet a la corrélation sur l'option d'échange ?",
+        "Peut-on prendre comme numéraire une action qui verse des dividendes ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "Steven E. Shreve",
+      "title": "Stochastic Calculus for Finance II: Continuous-Time Models",
+      "edition": "Springer, 2004",
+      "chapter": "chapitres 2 à 6 et 9",
+      "note": "La référence rigoureuse : information, brownien, Itô, mesure risque-neutre, équations, numéraire. Seule la table des matières a servi ici."
+    },
+    {
+      "author": "John C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "8e édition",
+      "chapter": "chapitres 13 et 27",
+      "note": "Le lemme d'Itô, puis les martingales et les mesures, avec peu de formalisme. Seule la table des matières a servi ici."
+    },
+    {
+      "author": "Tomas Björk",
+      "title": "Arbitrage Theory in Continuous Time",
+      "edition": "Oxford University Press",
+      "chapter": "chapitres sur l'intégrale stochastique, les EDS et le changement de numéraire",
+      "note": "Très clair sur le lien entre martingales et réplication. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "William Margrabe",
+      "title": "The Value of an Option to Exchange One Asset for Another",
+      "edition": "Journal of Finance, 1978",
+      "chapter": "article",
+      "note": "L'option d'échange de l'étape 10. Référence citée de mémoire, non relue."
+    }
+  ]
+}

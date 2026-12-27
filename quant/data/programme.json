@@ -26,6 +26,7 @@
         2,
         14,
         6,
+        16,
         7,
         8,
         9
@@ -159,12 +160,13 @@
       "level": "Avancé",
       "prerequisites": [
         "m02-probas",
-        "m06-taux"
+        "m06-taux",
+        "m16-calcul-stochastique"
       ],
       "tracks": [
         "derives"
       ],
-      "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, mouvement brownien, Itô, Black-Scholes, grecques, volatilité implicite.",
+      "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, Black-Scholes, grecques, volatilité implicite, options exotiques.",
       "cfa": "T8 Derivatives",
       "status": "publie",
       "file": "m07-derives.json"
@@ -323,6 +325,23 @@
       "cfa": null,
       "status": "publie",
       "file": "m15-microstructure.json"
+    },
+    {
+      "number": 16,
+      "id": "m16-calcul-stochastique",
+      "name": "Calcul stochastique",
+      "level": "Avancé",
+      "prerequisites": [
+        "m01-outils",
+        "m02-probas"
+      ],
+      "tracks": [
+        "derives"
+      ],
+      "summary": "Martingales, mouvement brownien, intégrale et lemme d'Itô, changement de mesure, Feynman-Kac et changement de numéraire.",
+      "cfa": null,
+      "status": "publie",
+      "file": "m16-calcul-stochastique.json"
     }
   ]
 }

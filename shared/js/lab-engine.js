@@ -2405,7 +2405,131 @@ function labExecFrontier(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier };
+/* ---------- Labo : zoomer sur le brownien ---------- */
+// Trajectoire de 2^12 pas sur [0, 1] ; on l'observe un point sur 2^(12 - k).
+export function brownianPath(seed, K = 12) {
+  const n = 2 ** K, z = normalSampler(mulberry32(seed)), w = [0];
+  for (let i = 1; i <= n; i++) w.push(w[i - 1] + z() / Math.sqrt(n));
+  return w;
+}
+export function observedVariation(path, k) {
+  const n = 2 ** k, stride = (path.length - 1) / n;
+  const pts = [[0, path[0]]], cum = [[0, 0]];
+  let quad = 0, total = 0;
+  for (let i = 1; i <= n; i++) {
+    const d = path[i * stride] - path[(i - 1) * stride];
+    quad += d * d; total += Math.abs(d);
+    pts.push([i / n, path[i * stride]]); cum.push([i / n, quad]);
+  }
+  return { pts, cum, quad, total };
+}
+
+function labQuadVariation(el, def) {
+  let seed = 2026;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("qv-k", "Nombre de pas observés", 1, 12, 1, 5)}
+        <label class="qt-slider fp-xs"><span>Trajectoire</span>
+          <select id="qv-c" class="fp-select"><option value="w">Mouvement brownien</option><option value="s">Courbe lisse</option></select></label>
+        <button type="button" class="fp-btn fp-btn-sm" id="qv-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="qv-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> trajectoire observée · <span class="qt-key" style="background:var(--chart-2)"></span> somme des carrés · <span class="qt-key" style="background:var(--muted)"></span> temps écoulé</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="qv-path"></div><div id="qv-quad"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 2) => v.toFixed(d).replace(".", ",");
+  const smooth = Array.from({ length: 4097 }, (_, i) => Math.sin((2 * Math.PI * i) / 4096) / 2);
+  function update() {
+    const k = Number(el.querySelector("#qv-k").value), lisse = el.querySelector("#qv-c").value === "s";
+    const n = 2 ** k, s = observedVariation(lisse ? smooth : brownianPath(seed), k);
+    el.querySelector("#qv-k-out").textContent = n.toLocaleString("fr-FR");
+    el.querySelector("#qv-new").disabled = lisse;
+    el.querySelector("#qv-path").innerHTML = curveSvg({
+      series: [{ pts: s.pts, color: "var(--chart-1)", width: 1.6 }],
+      xLabel: "temps", yLabel: "valeur", title: `Trajectoire observée en ${n} pas`
+    });
+    el.querySelector("#qv-quad").innerHTML = curveSvg({
+      series: [{ pts: [[0, 0], [1, 1]], color: "var(--muted)", dash: true }, { pts: s.cum, color: "var(--chart-2)" }],
+      yRange: [0, Math.max(1.2, 1.05 * s.quad)],
+      xLabel: "temps", yLabel: "carrés cumulés", title: `Somme des carrés : ${fr(s.quad)} à la date 1`
+    });
+    el.querySelector("#qv-out").innerHTML = `
+      <div>Somme des carrés : <strong>${fr(s.quad, 3)}</strong> (limite : ${lisse ? "0" : "1"})</div>
+      <div>Distance parcourue : <strong>${fr(s.total)}</strong> (limite : ${lisse ? "2" : "infinie"})</div>
+      <div class="fp-muted">${lisse ? "Une courbe lisse finit par ressembler à des segments droits : les carrés s'effacent." : `Écart-type attendu de la somme des carrés : ${fr(Math.sqrt(2 / n), 3)}.`}</div>`;
+  }
+  ["qv-k", "qv-c"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#qv-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : repondérer les scénarios (Girsanov) ---------- */
+const normCdf = x => (x < 0 ? upperTail(normPdf, -x) : 1 - upperTail(normPdf, x));
+export function girsanovStats({ mu, r, sigma, T = 1 }) {
+  const lam = (mu - r) / sigma, sd = sigma * Math.sqrt(T);
+  const mP = (mu - sigma * sigma / 2) * T, mQ = (r - sigma * sigma / 2) * T;
+  return { lam, sd, mP, mQ, upP: normCdf(mP / sd), upQ: normCdf(mQ / sd), weight: w => Math.exp(-lam * w - (lam * lam * T) / 2) };
+}
+
+function labGirsanovTilt(el, def) {
+  let seed = 7;
+  const N = 40, STEPS = 60;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("gt-mu", "Rendement espéré réel μ (%)", -6, 20, 1, 8)}
+        ${slider("gt-r", "Taux sans risque r (%)", 0, 8, 0.5, 3)}
+        ${slider("gt-s", "Volatilité σ (%)", 10, 40, 1, 20)}
+        <button type="button" class="fp-btn fp-btn-sm" id="gt-new">Nouveau tirage</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="gt-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> monde réel P · <span class="qt-key" style="background:var(--chart-2)"></span> risque-neutre Q</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="gt-paths"></div><div id="gt-dens"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 2) => v.toFixed(d).replace(".", ",").replace("-", "−");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    const mu = get("gt-mu") / 100, r = get("gt-r") / 100, sigma = get("gt-s") / 100;
+    [["gt-mu", 0], ["gt-r", 1], ["gt-s", 0]].forEach(([id, d]) => { el.querySelector(`#${id}-out`).textContent = fr(get(id), d); });
+    const g = girsanovStats({ mu, r, sigma });
+    const z = normalSampler(mulberry32(seed)), series = [];
+    for (let j = 0; j < N; j++) {
+      let w = 0; const pts = [[0, 100]];
+      for (let i = 1; i <= STEPS; i++) {
+        const t = i / STEPS;
+        w += z() / Math.sqrt(STEPS);
+        pts.push([t, 100 * Math.exp((mu - (sigma * sigma) / 2) * t + sigma * w)]);
+      }
+      const p = g.weight(w);
+      series.push({ pts, color: "var(--chart-2)", width: Math.min(6, 1.6 * p ** 1.5), opacity: Math.min(0.9, 0.4 * p) });
+    }
+    el.querySelector("#gt-paths").innerHTML = curveSvg({
+      series, xLabel: "temps (années)", yLabel: "cours (€)",
+      title: `${N} trajectoires simulées, épaisseur selon leur poids sous Q`
+    });
+    const lo = Math.min(g.mP, g.mQ) - 3.5 * g.sd, hi = Math.max(g.mP, g.mQ) + 3.5 * g.sd;
+    const dens = m => Array.from({ length: 141 }, (_, i) => { const x = lo + (i * (hi - lo)) / 140; return [100 * x, normPdf((x - m) / g.sd) / g.sd]; });
+    el.querySelector("#gt-dens").innerHTML = curveSvg({
+      series: [{ pts: dens(g.mP), color: "var(--chart-1)" }, { pts: dens(g.mQ), color: "var(--chart-2)", dash: true }],
+      yRange: [0, 1.08 * normPdf(0) / g.sd],
+      xFmt: v => Math.round(v).toString().replace("-", "−"),
+      xLabel: "rendement logarithmique sur un an (%)", yLabel: "densité (% par point)", title: "Loi du rendement final sous P et sous Q"
+    });
+    el.querySelector("#gt-out").innerHTML = `
+      <div>Prix du risque λ : <strong>${fr(g.lam)}</strong></div>
+      <div>Probabilité de finir en hausse : <strong>${pct(g.upP)}</strong> sous P, <strong>${pct(g.upQ)}</strong> sous Q</div>
+      <div>Poids d'un scénario W = +1 : <strong>${fr(g.weight(1))}</strong> ; W = −1 : <strong>${fr(g.weight(-1))}</strong></div>
+      <div class="fp-muted">${Math.abs(g.lam) < 1e-9 ? "Sans prime de risque, P et Q coïncident : tous les poids valent 1." : "Les deux courbes ont la même largeur : la volatilité ne change pas."}</div>`;
+  }
+  ["gt-mu", "gt-r", "gt-s"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#gt-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

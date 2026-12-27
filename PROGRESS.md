@@ -1,12 +1,12 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 27 décembre 2026, module M15 Microstructure et exécution.
+Dernière mise à jour : 27 décembre 2026, module M16 Calcul stochastique.
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives fusionné (PR #16). M12 Machine learning en finance rédigé et vérifié sur la branche `claude/project-thread-438stf` (PR #39). M13 Méthode de recherche rédigé et vérifié sur `claude/project-thread-lfj7w1`, qui part de la branche de M12 : à fusionner après la PR #39. Les 13 modules du programme sont écrits et fusionnés (PR #39 et #40) ; M3 reste en statut `pilote`. **M0 Programmation** (Python, R, C, C++) rédigé et vérifié sur `claude/project-thread-ia9uuh` (PR #41). **M14 Données et outils du quant** (SQL, pandas, API, tests, Git) rédigé et vérifié sur `claude/project-thread-40k83l`, qui part de la branche de M0 : à fusionner après la PR #41 (PR #42). **M15 Microstructure et exécution** rédigé et vérifié sur `claude/project-thread-dcku3m`, qui part de la branche de M14 : à fusionner après la PR #42. Ensuite, à la demande de l'utilisateur (27/12/2026) : retour au CFA, T2 d'abord (flashcards, calculs, cartes mentales). Modules Quant restants, un à la fois, plan à valider avant chaque module : M16 Calcul stochastique (déplacer une partie de M7 en gardant les identifiants d'étapes), M17 Crédit et structurés, M18 Macro et change, M19 NLP et LLM, M20 Gestion alternative, puis un projet de synthèse par parcours.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives fusionné (PR #16). M12 Machine learning en finance rédigé et vérifié sur la branche `claude/project-thread-438stf` (PR #39). M13 Méthode de recherche rédigé et vérifié sur `claude/project-thread-lfj7w1`, qui part de la branche de M12 : à fusionner après la PR #39. Les 13 modules du programme sont écrits et fusionnés (PR #39 et #40) ; M3 reste en statut `pilote`. **M0 Programmation** (Python, R, C, C++) rédigé et vérifié sur `claude/project-thread-ia9uuh` (PR #41). **M14 Données et outils du quant** (SQL, pandas, API, tests, Git) rédigé et vérifié sur `claude/project-thread-40k83l`, qui part de la branche de M0 : à fusionner après la PR #41 (PR #42). **M15 Microstructure et exécution** rédigé et vérifié sur `claude/project-thread-dcku3m`, qui part de la branche de M14 : à fusionner après la PR #42. Ensuite, à la demande de l'utilisateur (27/12/2026) : retour au CFA, T2 d'abord (flashcards, calculs, cartes mentales). PR #41 à #44 fusionnées le 27/12/2026. **Le même jour, l'utilisateur redonne la priorité à la finance quantitative** : **M16 Calcul stochastique** rédigé et vérifié sur `claude/project-thread-qqhbwf`. Modules Quant restants, un à la fois, plan à valider avant chaque module : M17 Crédit et structurés, M18 Macro et change, M19 NLP et LLM, M20 Gestion alternative, puis un projet de synthèse par parcours.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
 - **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant a repris le 26/12/2026 à la demande de l'utilisateur, pour M12 puis M13, un module par pull request.
 
@@ -220,6 +220,7 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | M13 | Méthode de recherche | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M14 | Données et outils du quant | Socle | **publié** : 33/34 à l'aveugle, écart tranché ; relecture de rigueur appliquée ; exercices exécutés avec les outils du CDN |
 | M15 | Microstructure et exécution | Avancé | **publié** : 34/34 à l'aveugle ; relecture de rigueur appliquée et passages modifiés relus ; exercices exécutés avec les outils du CDN |
+| M16 | Calcul stochastique | Avancé | **publié** : 34/34 à l'aveugle ; relecture de rigueur appliquée et passages modifiés relus ; s'étudie avant M7 |
 
 ## Livres reçus (20/12/2026)
 
@@ -449,6 +450,13 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M16
+
+- **Contenu** : 10 étapes, 2 labos (`quad-variation`, `girsanov-tilt`), 5 exercices (4 Python, 1 C++), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien.
+- **Déplacé depuis M7, identifiants conservés** : étape `s4-brownien-ito` (réécrite, question de contrôle inchangée), `quant-m07-calc3`, `quant-fm-ito`, `quant-fm-mbg`, `quant-m07-q09` à `q11`, `quant-m07-fc07` et `fc08`. Le changement de numéraire quitte l'étape 3 de M7. M7 garde 7 étapes, 5 calculs, 13 formules, 21 QCM, 14 flashcards et a M16 pour prérequis. Le score QCM déjà enregistré reste compté dans M7 (`qcmByMod`).
+- **verificateur-quant**, énoncés sans réponses : 34 questions sur 34, 6 calculs et 14 formules retrouvés. Une option défendable (q05) et un titre trompeur (calc4) corrigés, hypothèses précisées.
+- **Relecture de rigueur** par le même vérificateur : aucune grave, 9 moyennes, dont 4 dans M7 (EDP de Black-Scholes, premier théorème fondamental, formule de valorisation, introduction), toutes corrigées ; mineures appliquées, sauf la notation du flux ($H_T$ dans M7, $G$ dans M16). Passages modifiés relus, puis dernières retouches reprises de ses propositions.
+
 ## Vérification du module M15
 
 - **Contenu** : 10 étapes, 2 labos, 5 exercices exécutables (3 Python, 1 SQL, 1 R), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien.
@@ -513,6 +521,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **27/12/2026, phase 3 (M16)** : module M16 Calcul stochastique rédigé sur `claude/project-thread-qqhbwf`, plan validé par l'utilisateur (M16 étudié avant M7). Prochaine étape : fusion de sa pull request, puis plan de M17.
 - **27/12/2026, phase 3 (M15)** : module M15 Microstructure et exécution rédigé sur `claude/project-thread-dcku3m`, plan validé par l'utilisateur. Prochaine étape : fusion des PR #41, #42, puis de celle de M15 ; ensuite CFA T2.
 - **27/12/2026, phase 3 (M14)** : module M14 Données et outils du quant rédigé sur `claude/project-thread-40k83l`, plan validé par l'utilisateur ; éditeur SQL et pytest dans la page. Prochaine étape : fusion de la PR #41, puis de celle de M14 ; ensuite plan de M15.
 - **26/12/2026, phase 3 (M0)** : module M0 Programmation rédigé sur `claude/project-thread-ia9uuh`, plan validé par l'utilisateur ; exécution de R, C et C++ dans la page. Prochaine étape : relecture par l'utilisateur, puis M14.

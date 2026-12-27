@@ -8,7 +8,7 @@ Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `
 
 Créer une plateforme d'apprentissage de la finance claire, exacte et originale, autour du **CFA niveau 1** et de la **finance quantitative**. Deux objectifs de même rang : la qualité du **contenu** et celle de la **forme** (lecture, navigation, entraînement, mobile).
 
-**Priorité actuelle : la partie CFA.** Ne commence aucun nouveau module Quant et n'étends pas AMF sans demande explicite. Un correctif reste possible.
+**Priorité actuelle (27/12/2026) : la finance quantitative**, puis la suite du CFA. Un module ou un topic à la fois, plan à valider avant de rédiger. N'étends pas AMF sans demande explicite. Un correctif reste possible.
 
 - Un topic à la fois, selon le skill `topic-cfa`. T2 Quantitative Methods sert de modèle.
 - L'utilisateur choisit le topic suivant. À défaut, propose : Fixed Income, Ethics, Equities, FSA, Portfolio, Derivatives, Economics, Corporate Finance, Alternatives (poids à l'examen, puis retard du contenu).
@@ -26,7 +26,7 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
   - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »), `py-harness` (exercices SQL et pytest).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
 - Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`. **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
-- Section quant : `quant/data/programme.json` (16 modules, M0 à M15, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
+- Section quant : `quant/data/programme.json` (17 modules, M0 à M16, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
 
 ## Commandes
 
