@@ -4,7 +4,8 @@
    simples scripts : une requête SQL (SQLite, fourni avec Python) et
    un fichier de tests lancé par pytest. Ce module fabrique le
    programme Python qui les fait tourner, dans la page
-   (runtimes.js) comme dans scripts/check.mjs.
+   (runtimes.js) comme dans scripts/check.mjs. Il installe aussi les
+   fichiers d'un projet de synthèse, pour qu'un exercice les importe.
    ============================================================ */
 
 const py = value => JSON.stringify(JSON.stringify(value)); // littéral Python contenant du JSON
@@ -77,8 +78,22 @@ print(_re.sub(r" +\\[ *[0-9]+%\\]", "", _texte).strip())
 exec(compile(_SOURCE, "exercice.py", "exec"), globals())
 `;
 
-/** Programme Python à lancer pour cet exercice : { code, tests }. Un exercice Python ordinaire est rendu tel quel. */
+/** Écrit les fichiers { nom: texte } dans un dossier temporaire et les rend importables. */
+const filesProgram = sources => `
+import importlib as _il, json as _json, os as _os, sys as _sys, tempfile as _tmp
+_sys.dont_write_bytecode = True
+_projet = _tmp.TemporaryDirectory()
+for _nom, _texte in _json.loads(${py(sources)}).items():
+    with open(_os.path.join(_projet.name, _nom), "w", encoding="utf-8") as _f:
+        _f.write(_texte)
+_sys.path.insert(0, _projet.name)
+_il.invalidate_caches()
+`;
+
+/** Programme Python à lancer pour cet exercice : { setup, code, tests }. Un exercice Python ordinaire est rendu tel quel.
+    `ex.sources` : fichiers d'un projet, installés par `setup` avant le code. */
 export function pythonProgram(ex, code, tests = "") {
+  if (ex.sources) return { setup: filesProgram(ex.sources), code, tests };
   if (ex.language === "sql") return { code: sqlProgram(code, ex.tables), tests };
   if (ex.runner === "pytest") return { code: pytestProgram(code), tests: `assert _code_pytest == 0, "au moins un test pytest échoue : lis le rapport ci-dessus"\n${tests}` };
   return { code, tests };

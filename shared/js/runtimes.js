@@ -46,7 +46,7 @@ function loadPyodideOnce(onStatus) {
 }
 
 async function runPython(source, sourceTests, packages, onStatus, ex = {}) {
-  const { code, tests } = pythonProgram(ex, source, sourceTests);
+  const { setup, code, tests } = pythonProgram(ex, source, sourceTests);
   const sql = ex.language === "sql";
   const py = await loadPyodideOnce(onStatus);
   if (packages && packages.length) {
@@ -61,6 +61,7 @@ async function runPython(source, sourceTests, packages, onStatus, ex = {}) {
   const ns = py.globals.get("dict")();
   let table;
   try {
+    if (setup) await py.runPythonAsync(setup, { globals: ns });
     await py.runPythonAsync(code, { globals: ns });
     if (sql) table = JSON.parse(ns.get("_table_json"));
   } catch (err) {

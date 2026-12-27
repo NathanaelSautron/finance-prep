@@ -1,0 +1,455 @@
+{
+  "id": "p1-backtest-factoriel",
+  "number": 1,
+  "shortCode": "P1",
+  "name": "Backtest factoriel avec coûts",
+  "track": "gestion-actifs",
+  "level": "Avancé",
+  "duration": "6 à 8 h",
+  "modules": [
+    "m05-portefeuille",
+    "m11-strategies",
+    "m13-recherche",
+    "m14-donnees",
+    "m15-microstructure"
+  ],
+  "status": "publie",
+  "summary": "Tester une stratégie qui combine value, momentum et qualité, puis mesurer ce qu'il en reste après les coûts.",
+  "objective": "Construire un backtest honnête de bout en bout, des données au rapport, et savoir le défendre en entretien.",
+  "sourcesNote": "Texte, code, données et graphiques originaux. Le marché est entièrement simulé. Trois articles ont été lus par leur résumé seulement, et le quatrième est cité de mémoire.",
+  "why": {
+    "question": "Que reste-t-il d'une bonne idée une fois la facture payée ?",
+    "text": "Avant coûts, notre stratégie affiche un Sharpe de 0,70. Après coûts, il tombe à 0,25. Avec 1 Md€ à gérer au lieu de 100 M€, elle perd de l'argent. Entre ces trois phrases, les signaux n'ont pas changé : tout est dans la mise en œuvre.\n\nTu vas écrire les fonctions clés du projet, une par étape. Le marché est **simulé** : on a fixé nous-mêmes les primes, donc on peut vérifier si le backtest les retrouve. Ces chiffres ne disent rien d'un vrai marché."
+  },
+  "folder": "projets/backtest-factoriel",
+  "files": [
+    "README.md",
+    "requirements.txt",
+    "donnees.py",
+    "signaux.py",
+    "portefeuille.py",
+    "couts.py",
+    "performance.py",
+    "robustesse.py",
+    "strategie.py",
+    "rapport.py",
+    "test_projet.py",
+    "resultats.json",
+    "rapport.md"
+  ],
+  "steps": [
+    {
+      "id": "s1-p1-donnees",
+      "title": "Les données : garder les morts, dater les nouvelles",
+      "modules": [
+        "m14-donnees",
+        "m11-strategies"
+      ],
+      "intuition": "Un backtest rejoue le passé. Il ne vaut que si tu rejoues aussi ce qu'on ignorait à l'époque.\n\nDeux oublis rendent le passé trop facile. Le premier : ne garder que les sociétés cotées aujourd'hui. Celles qui ont fait faillite disparaissent de la base, comme si personne ne les avait achetées. C'est le **biais du survivant** (*survivorship bias*). Le second : dater un résultat de la fin du trimestre, alors que le marché ne l'a lu que des semaines plus tard. C'est le **biais d'anticipation** (*look-ahead bias*).\n\nIci, le marché est simulé. On connaît donc la vérité, et on peut mesurer chaque erreur.",
+      "example": "Notre base compte 596 sociétés sur 22 ans, dont 300 cotées à chaque date. En route, 177 ont fait faillite et 119 ont été rachetées.\n\nPrends tous les titres, à poids égaux, sur les 20 ans du backtest. Ils rapportent 0,4 % par an en moyenne. Garde seulement les survivants : 1,6 % par an. L'écart de 1,2 point est imaginaire.",
+      "statement": "Chaque ligne de comptes porte **deux dates** : la fin du trimestre, et la publication. Une donnée publiée à la date $d$ ne sert qu'aux décisions prises à partir de $d$.\n\nL'univers de la date $t$ contient les titres cotés à la date $t$, y compris ceux qui disparaîtront ensuite. Leur dernier rendement compte aussi, même s'il est très mauvais.\n\nAvant tout calcul, des contrôles automatiques cherchent les anomalies : dates en double, comptes publiés avant la clôture, absence totale de sociétés disparues.",
+      "assumptions": [
+        "Données mensuelles, sur 264 mois : 24 mois de mise en route, puis 240 mois de backtest.",
+        "Les rendements sont en excès du taux sans risque.",
+        "Les comptes paraissent 1 à 3 mois après la fin du trimestre, selon la société.",
+        "Quand une société fait faillite, son titre perd en plus entre 30 % et 90 % ce mois-là."
+      ],
+      "limits": "Le sens du biais dépend de la stratégie. La nôtre vend à découvert des sociétés fragiles : leurs faillites lui rapportent. Sans elles, son rendement brut passe de 10,7 % à 9,0 % par an (plafond de 8 % par titre dans les deux cas, car il reste trop peu de titres au début). Oublier les morts peut donc fausser le résultat dans les deux sens.",
+      "check": {
+        "q": "Une base ne contient que les sociétés cotées aujourd'hui. Tu testes l'achat, à poids égaux, de tous les titres. Quel effet attends-tu ?",
+        "o": [
+          "Le rendement est surestimé, car les faillites manquent.",
+          "Le rendement est sous-estimé, car les rachats avec prime manquent.",
+          "Aucun effet, car les poids sont égaux.",
+          "Seule la volatilité est faussée."
+        ],
+        "a": 0,
+        "e": "Les sociétés en faillite, avec leurs très mauvais rendements, sont absentes. Dans notre marché, l'erreur vaut 1,2 point par an.",
+        "oe": [
+          "",
+          "Les rachats manquent aussi, et cela joue bien dans ce sens. Mais dans notre marché, les pertes des faillites pèsent plus lourd.",
+          "Des poids égaux ne font pas revenir les titres absents.",
+          "La volatilité est touchée, mais la moyenne l'est aussi : les pertes extrêmes ont disparu."
+        ]
+      },
+      "exercise": {
+        "id": "py1-controler",
+        "title": "Refuser une base douteuse",
+        "module": "donnees.py",
+        "context": "La fonction `controler` reçoit un marché et renvoie la liste des anomalies. Complète les quatre contrôles. Les tests lui donnent une base saine, puis des bases abîmées.",
+        "dataNote": "Marché simulé par donnees.py, graine 2027 : sociétés, dates et cours fictifs.",
+        "packages": [
+          "numpy",
+          "pandas"
+        ],
+        "starter": "from donnees import simuler_marche\n\n\ndef controler(marche):\n    \"\"\"Liste les anomalies ; une liste vide veut dire que les données passent les contrôles.\"\"\"\n    anomalies = []\n    r, capi, comptes = marche.rendements, marche.capitalisation, marche.comptes\n    if not (r.index.is_monotonic_increasing and r.index.is_unique):\n        anomalies.append(\"dates en désordre ou en double\")\n    if (r < ___).any().any():\n        anomalies.append(\"rendement inférieur à -100 %\")\n    if (capi <= 0).any().any():\n        anomalies.append(\"capitalisation négative ou nulle\")\n    if comptes.duplicated([\"titre\", \"___\"]).any():\n        anomalies.append(\"deux publications du même titre à la même date\")\n    if (comptes[\"publication\"] ___ comptes[\"trimestre\"]).any():\n        anomalies.append(\"comptes publiés avant la clôture du trimestre\")\n    if len(marche.sorties) == ___:\n        anomalies.append(\"aucune société disparue : biais du survivant probable\")\n    return anomalies\n\n\nmarche = simuler_marche()\nprint(\"Anomalies :\", controler(marche))\nprint(\"Sociétés disparues :\", len(marche.sorties))\nprint(marche.comptes.query(\"titre == 'S000'\").head(3).to_string(index=False))\n",
+        "solution": "from donnees import simuler_marche\n\n\ndef controler(marche):\n    \"\"\"Liste les anomalies ; une liste vide veut dire que les données passent les contrôles.\"\"\"\n    anomalies = []\n    r, capi, comptes = marche.rendements, marche.capitalisation, marche.comptes\n    if not (r.index.is_monotonic_increasing and r.index.is_unique):\n        anomalies.append(\"dates en désordre ou en double\")\n    if (r < -1).any().any():\n        anomalies.append(\"rendement inférieur à -100 %\")\n    if (capi <= 0).any().any():\n        anomalies.append(\"capitalisation négative ou nulle\")\n    if comptes.duplicated([\"titre\", \"publication\"]).any():\n        anomalies.append(\"deux publications du même titre à la même date\")\n    if (comptes[\"publication\"] < comptes[\"trimestre\"]).any():\n        anomalies.append(\"comptes publiés avant la clôture du trimestre\")\n    if len(marche.sorties) == 0:\n        anomalies.append(\"aucune société disparue : biais du survivant probable\")\n    return anomalies\n\n\nmarche = simuler_marche()\nprint(\"Anomalies :\", controler(marche))\nprint(\"Sociétés disparues :\", len(marche.sorties))\nprint(marche.comptes.query(\"titre == 'S000'\").head(3).to_string(index=False))\n",
+        "tests": "from dataclasses import replace as _remplacer\nimport pandas as _pd\n_c = marche.comptes\nassert controler(marche) == [], \"les données d'origine sont saines : la liste doit être vide\"\n_double = _remplacer(marche, comptes=_pd.concat([_c, _c.iloc[[0]]]))\nassert controler(_double) == [\"deux publications du même titre à la même date\"], \"une ligne de comptes en double doit être signalée\"\n_tot = _c.copy()\n_tot.loc[5, \"publication\"] = _tot.loc[5, \"trimestre\"] - _pd.offsets.MonthEnd(1)\nassert \"comptes publiés avant la clôture du trimestre\" in controler(_remplacer(marche, comptes=_tot)), \"des comptes publiés trop tôt doivent être signalés\"\n_r = marche.rendements.copy()\n_r.iloc[3, 0] = -0.99\nassert controler(_remplacer(marche, rendements=_r)) == [], \"perdre 99 % est possible : ce n'est pas une anomalie\"\n_r.iloc[3, 0] = -1.2\nassert controler(_remplacer(marche, rendements=_r)) == [\"rendement inférieur à -100 %\"], \"on ne peut pas perdre plus que sa mise\"\nassert controler(_remplacer(marche, sorties=marche.sorties.iloc[:0])) == [\"aucune société disparue : biais du survivant probable\"], \"une base sans société disparue est suspecte\"",
+        "hints": [
+          "Un acheteur ne perd jamais plus que sa mise : quel est le pire rendement possible ?",
+          "Deux lignes sont en conflit si le même titre publie deux fois à la même date de publication.",
+          "Une publication est suspecte si elle arrive **avant** la fin du trimestre. Une base est suspecte si le nombre de sorties est nul."
+        ],
+        "explain": "Un contrôle ne corrige rien : il arrête le programme avant qu'un faux résultat ait l'air vrai. Dans le projet complet, `rapport.py` refuse de tourner si cette liste n'est pas vide.",
+        "expected": "Anomalies : []\nSociétés disparues : 296\ntitre  trimestre publication  fonds_propres  rentabilite\n S000 2004-01-31  2004-01-31    1198.255618     0.128246\n S000 2004-03-31  2004-05-31    1274.230352     0.184423\n S000 2004-06-30  2004-08-31    1415.091659     0.181824"
+      }
+    },
+    {
+      "id": "s2-p1-signaux",
+      "title": "Les signaux : noter chaque titre sans tricher",
+      "modules": [
+        "m05-portefeuille",
+        "m11-strategies"
+      ],
+      "intuition": "Un signal est une note donnée à chaque titre. On en combine trois, pour des raisons différentes.\n\n- **Value** : la société est peu chère par rapport à ses fonds propres.\n- **Momentum** : son cours a bien monté sur l'année écoulée.\n- **Qualité** (*quality*) : son activité est rentable.\n\nUne seule question compte pour chaque chiffre : le connaissait-on ce jour-là ?",
+      "example": "Une société clôt son trimestre fin mars et publie fin mai. Fin avril, tu utilises donc encore les comptes de décembre.\n\nQue gagne-t-on à tricher ? Utilise les comptes dès la fin du trimestre : le ratio de Sharpe avant coûts passe de 0,70 à 1,22. Le code tourne, le graphique est superbe, et le résultat est faux.",
+      "statement": "Pour le titre $i$ à la date $t$ :\n\n$$\\text{value} = \\ln\\frac{\\text{fonds propres publiés}}{\\text{capitalisation}}, \\qquad \\text{momentum} = \\prod_{s=t-11}^{t-1}(1 + R_{i,s}) - 1$$\n\nLa qualité est la dernière rentabilité publiée. Le momentum saute le mois $t$ : sur de vraies données, les cours ont tendance à se retourner à court terme.\n\nLes trois signaux n'ont pas la même unité. À chaque date, on écrête les valeurs extrêmes, puis on **centre et réduit** (*z-score*) dans l'univers :\n\n$$z_{i,t} = \\frac{x_{i,t} - \\bar x_t}{s_t}, \\qquad \\text{score}_{i,t} = \\frac{z^{\\text{value}}_{i,t} + z^{\\text{momentum}}_{i,t} + z^{\\text{qualité}}_{i,t}}{3}$$",
+      "assumptions": [
+        "Écrêtage aux centiles 2,5 et 97,5 de chaque date.",
+        "Un signal manquant vaut 0, la note d'un titre moyen. C'est le cas du momentum pour une société cotée depuis moins d'un an.",
+        "Les trois signaux pèsent autant : ce choix est fait avant de voir les résultats."
+      ],
+      "limits": "Centrer et réduire avec la moyenne de **toute** la période serait déjà tricher : cette moyenne contient le futur. On calcule donc tout date par date.\n\nLe test le plus sûr est mécanique : change toutes les données après la date $t$, et vérifie que les signaux jusqu'à $t$ ne bougent pas. Le projet contient ce test.",
+      "check": {
+        "q": "Une société clôt son trimestre le 31 mars et publie ses comptes le 31 mai. Quels comptes utilises-tu pour décider le 30 avril ?",
+        "o": [
+          "Ceux du trimestre clos en décembre, s'ils sont publiés.",
+          "Ceux de mars, car le trimestre est terminé.",
+          "Ceux de mars, décalés d'un mois.",
+          "Aucun : il faut écarter ce titre."
+        ],
+        "a": 0,
+        "e": "Le 30 avril, les comptes de mars existent dans la société, mais personne ne les connaît au dehors. On garde les derniers publiés.",
+        "oe": [
+          "",
+          "Le trimestre est terminé, mais ses chiffres ne sont pas publics avant le 31 mai.",
+          "Un décalage fixe d'un mois utiliserait encore un chiffre inconnu : la publication a lieu deux mois après la clôture.",
+          "Des comptes plus anciens restent utilisables : on perd un peu de fraîcheur, pas le titre."
+        ]
+      },
+      "exercise": {
+        "id": "py2-signaux",
+        "title": "Comptes publiés et momentum",
+        "module": "signaux.py",
+        "context": "Complète deux fonctions. `derniere_publication` donne, pour chaque date, la dernière valeur **publiée**. `momentum` cumule les rendements des mois $t-11$ à $t-1$.",
+        "dataNote": "Marché simulé par donnees.py, graine 2027 : sociétés, dates et cours fictifs.",
+        "packages": [
+          "numpy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\nimport pandas as pd\n\nfrom donnees import simuler_marche\n\n\ndef derniere_publication(comptes, dates, colonne):\n    \"\"\"Dernière valeur publiée de `colonne`, pour chaque date et chaque titre.\"\"\"\n    tableau = comptes.pivot(index=\"___\", columns=\"titre\", values=colonne)\n    return tableau.___().reindex(dates, method=\"ffill\")\n\n\ndef momentum(rendements):\n    \"\"\"Rendement cumulé sur 11 mois, du mois t - 11 au mois t - 1 : le mois t est exclu.\"\"\"\n    cumul = np.log1p(rendements).rolling(___).sum().shift(___)\n    return np.expm1(cumul)\n\n\nmarche = simuler_marche()\ndates = marche.rendements.index\nrenta = derniere_publication(marche.comptes, dates, \"rentabilite\")\nprint(renta[\"S000\"].iloc[:8].round(3).to_string())\nprint(\"Momentum de S000 au mois 12 :\", round(momentum(marche.rendements)[\"S000\"].iloc[12], 3))\n",
+        "solution": "import numpy as np\nimport pandas as pd\n\nfrom donnees import simuler_marche\n\n\ndef derniere_publication(comptes, dates, colonne):\n    \"\"\"Dernière valeur publiée de `colonne`, pour chaque date et chaque titre.\"\"\"\n    tableau = comptes.pivot(index=\"publication\", columns=\"titre\", values=colonne)\n    return tableau.ffill().reindex(dates, method=\"ffill\")\n\n\ndef momentum(rendements):\n    \"\"\"Rendement cumulé sur 11 mois, du mois t - 11 au mois t - 1 : le mois t est exclu.\"\"\"\n    cumul = np.log1p(rendements).rolling(11).sum().shift(1)\n    return np.expm1(cumul)\n\n\nmarche = simuler_marche()\ndates = marche.rendements.index\nrenta = derniere_publication(marche.comptes, dates, \"rentabilite\")\nprint(renta[\"S000\"].iloc[:8].round(3).to_string())\nprint(\"Momentum de S000 au mois 12 :\", round(momentum(marche.rendements)[\"S000\"].iloc[12], 3))\n",
+        "tests": "_d = pd.date_range(\"2020-01-31\", periods=6, freq=\"ME\")\n_c = pd.DataFrame({\"titre\": [\"A\", \"B\", \"A\"], \"trimestre\": _d[[0, 1, 2]], \"publication\": _d[[1, 3, 4]], \"rentabilite\": [0.1, 0.5, 0.9]})\n_v = derniere_publication(_c, _d, \"rentabilite\")[\"A\"]\nassert np.isnan(_v.iloc[0]), \"avant la première publication, on ne sait rien\"\nassert _v.iloc[1:].tolist() == [0.1, 0.1, 0.1, 0.9, 0.9], \"garde la dernière valeur publiée jusqu'à la publication suivante\"\nassert np.isnan(derniere_publication(_c, _d, \"rentabilite\")[\"B\"].iloc[2]), \"un chiffre publié plus tard est encore inconnu\"\n_m = momentum(pd.DataFrame({\"A\": [0.01] * 11 + [0.5]}))[\"A\"]\nassert not np.isnan(_m.iloc[11]) and abs(_m.iloc[11] - (1.01 ** 11 - 1)) < 1e-12, \"momentum : 11 mois, sans le mois en cours\"\nassert np.isnan(_m.iloc[10]), \"il faut 11 mois de rendements avant le mois en cours\"",
+        "hints": [
+          "Le tableau doit être rangé par la date à laquelle le marché apprend le chiffre.",
+          "Entre deux publications, on reporte la dernière valeur connue vers l'avant (*forward fill*).",
+          "De $t-11$ à $t-1$, il y a 11 mois. À chaque date, `shift(1)` donne la valeur du mois précédent."
+        ],
+        "explain": "`ffill` reporte la dernière valeur connue. `bfill` ferait l'inverse : il ramènerait dans le passé un chiffre futur, sans aucun message d'erreur.",
+        "expected": "2004-01-31    0.128\n2004-02-29    0.128\n2004-03-31    0.128\n2004-04-30    0.128\n2004-05-31    0.184\n2004-06-30    0.184\n2004-07-31    0.184\n2004-08-31    0.182\nFreq: ME\nMomentum de S000 au mois 12 : 0.639"
+      }
+    },
+    {
+      "id": "s3-p1-portefeuille",
+      "title": "Le portefeuille : transformer des notes en poids",
+      "modules": [
+        "m05-portefeuille",
+        "m20-gestion-alternative"
+      ],
+      "intuition": "On achète les titres les mieux notés et on vend à découvert les moins bien notés, pour le même montant. C'est un portefeuille **long-short**. Si toute la Bourse monte, les deux côtés se compensent à peu près : on parie sur l'écart entre les bons et les mauvais.\n\nPondérer par la capitalisation évite d'acheter trop de petites sociétés, chères à négocier. Mais une très grosse société prendrait alors toute la place : il faut un **plafond**.",
+      "example": "Quatre titres valent 50, 30, 10 et 10. Le plafond est de 40 %.\n\n- Poids de départ : 50 %, 30 %, 10 %, 10 %.\n- Le premier est ramené à 40 %. Il reste 60 % à répartir sur 30, 10 et 10, au prorata.\n- Résultat : 40 %, 36 %, 12 %, 12 %. La somme fait bien 100 %.",
+      "statement": "À la fin de chaque mois, sur 300 titres cotés :\n\n1. acheter les 60 meilleurs scores (20 %) et vendre les 60 pires ;\n2. pondérer par la capitalisation, de chaque côté ;\n3. plafonner chaque poids à 4 % et répartir l'excédent sur les autres.\n\n$$\\sum_{\\text{achats}} w_i = 1, \\qquad \\sum_{\\text{ventes}} w_i = -1, \\qquad |w_i| \\le 4\\ \\%$$\n\nAprès une répartition, un autre titre peut dépasser à son tour. On recommence donc jusqu'à ce que tous les poids respectent le plafond.",
+      "assumptions": [
+        "Les signaux sont calculés et les ordres passés à la clôture du mois $t$. Le gain est mesuré sur le mois $t+1$.",
+        "Tous les titres peuvent être vendus à découvert, contre un coût d'emprunt."
+      ],
+      "limits": "Une somme de poids nulle ne garantit pas un bêta nul. Mesuré après coup, celui de notre stratégie vaut −0,09 : elle est presque neutre au marché, pas exactement.\n\nDécider et exécuter à la même clôture est un peu optimiste. En pratique, on calcule les signaux un peu avant, ou on exécute le lendemain.",
+      "check": {
+        "q": "Quatre titres valent 70, 20, 5 et 5. Le plafond est de 30 %. Quels sont les poids finaux ?",
+        "o": [
+          "30 %, 30 %, 20 %, 20 %",
+          "30 %, 46,7 %, 11,7 %, 11,7 %",
+          "30 %, 20 %, 5 %, 5 %",
+          "30 %, 30 %, 5 %, 5 %"
+        ],
+        "a": 0,
+        "e": "Premier tour : 30 %, puis 70 % répartis selon 20, 5 et 5, soit 46,7 %, 11,7 % et 11,7 %. Le deuxième titre dépasse : on le bloque à 30 %. Il reste 40 % pour les deux derniers.",
+        "oe": [
+          "",
+          "C'est le résultat du premier tour : le deuxième titre dépasse encore le plafond.",
+          "L'excédent n'a pas été réparti : la somme ne fait que 60 %.",
+          "Les deux plafonds sont bons, mais il manque 30 % : les deux derniers titres doivent se partager 40 %."
+        ]
+      },
+      "exercise": {
+        "id": "py3-plafonner",
+        "title": "Plafonner sans perdre un pour cent",
+        "module": "portefeuille.py",
+        "context": "Complète la boucle. `bloque` retient les titres déjà ramenés au plafond ; les autres se partagent ce qui reste, au prorata.",
+        "dataNote": "Valeurs inventées pour l'exercice, et tirage simulé dans les tests.",
+        "packages": [
+          "numpy"
+        ],
+        "starter": "import numpy as np\n\n\ndef plafonner(poids, plafond):\n    \"\"\"Ramène chaque poids sous le plafond et répartit l'excédent sur les autres, au prorata.\"\"\"\n    w = np.asarray(poids, dtype=float) / np.sum(poids)\n    if plafond * len(w) < 1:\n        raise ValueError(\"plafond trop bas : les poids ne peuvent pas atteindre 100 %\")\n    bloque = np.zeros(len(w), dtype=bool)\n    for _ in range(len(w)):  # chaque tour bloque au moins un titre : la boucle finit toujours\n        if (w <= plafond + 1e-12).all():\n            break\n        bloque |= ___\n        w[bloque] = ___\n        libre = 1 - plafond * ___\n        if (~bloque).any():\n            w[~bloque] *= libre / w[~bloque].sum()\n    return w\n\n\nprint(plafonner([50, 30, 10, 10], 0.40).round(3))\nprint(plafonner([70, 20, 5, 5], 0.30).round(3))\n",
+        "solution": "import numpy as np\n\n\ndef plafonner(poids, plafond):\n    \"\"\"Ramène chaque poids sous le plafond et répartit l'excédent sur les autres, au prorata.\"\"\"\n    w = np.asarray(poids, dtype=float) / np.sum(poids)\n    if plafond * len(w) < 1:\n        raise ValueError(\"plafond trop bas : les poids ne peuvent pas atteindre 100 %\")\n    bloque = np.zeros(len(w), dtype=bool)\n    for _ in range(len(w)):  # chaque tour bloque au moins un titre : la boucle finit toujours\n        if (w <= plafond + 1e-12).all():\n            break\n        bloque |= w > plafond\n        w[bloque] = plafond\n        libre = 1 - plafond * bloque.sum()\n        if (~bloque).any():\n            w[~bloque] *= libre / w[~bloque].sum()\n    return w\n\n\nprint(plafonner([50, 30, 10, 10], 0.40).round(3))\nprint(plafonner([70, 20, 5, 5], 0.30).round(3))\n",
+        "tests": "_w = plafonner([50, 30, 10, 10], 0.40)\nassert np.allclose(_w, [0.40, 0.36, 0.12, 0.12]), \"premier exemple : attendu 40 %, 36 %, 12 %, 12 %\"\nassert np.allclose(plafonner([70, 20, 5, 5], 0.30), [0.30, 0.30, 0.20, 0.20]), \"un titre peut dépasser après la première répartition\"\n_x = np.random.default_rng(1).lognormal(0, 1.5, 60)\n_p = plafonner(_x, 0.04)\nassert abs(_p.sum() - 1) < 1e-9 and _p.max() <= 0.04 + 1e-9, \"la somme doit faire 100 %, sans dépasser le plafond\"\n_l = _p < 0.04 - 1e-9\nassert np.allclose(_p[_l] / _p[_l].sum(), _x[_l] / _x[_l].sum()), \"les titres libres gardent leurs proportions\"",
+        "hints": [
+          "Un titre se bloque quand son poids `w` dépasse le plafond.",
+          "Un titre bloqué reçoit exactement le plafond.",
+          "Le poids déjà pris est le plafond multiplié par le nombre de titres bloqués : la somme d'un tableau de booléens compte les `True`."
+        ],
+        "explain": "`|=` ajoute les nouveaux titres bloqués sans oublier les anciens. Sans cette mémoire, un titre bloqué au premier tour recevrait de nouveau une part de l'excédent.",
+        "expected": "[0.4  0.36 0.12 0.12]\n[0.3 0.3 0.2 0.2]"
+      }
+    },
+    {
+      "id": "s4-p1-couts",
+      "title": "Les coûts : la facture qui change la conclusion",
+      "modules": [
+        "m15-microstructure",
+        "m11-strategies"
+      ],
+      "intuition": "Chaque mois, les notes changent et il faut rééquilibrer. Chaque ordre paie trois choses.\n\n- La **fourchette** (*bid-ask spread*) : tu achètes un peu au-dessus du milieu, tu vends un peu en dessous.\n- L'**impact de marché** (*market impact*) : un gros ordre pousse le cours contre toi.\n- L'**emprunt** (*borrow fee*) des titres vendus à découvert.\n\nLa fourchette ne dépend pas de ta taille. L'impact, si : c'est lui qui limite l'argent qu'une stratégie peut gérer.",
+      "example": "Tu gères 25 M€ avec deux titres : +100 % sur A et −100 % sur B. Chacun s'échange pour 100 M€ par jour, avec une volatilité de 2 % par jour et une demi-fourchette de 0,08 %.\n\n- Fourchette : 2 ordres × 0,08 % = 0,16 % du capital.\n- Impact moyen d'un ordre : 2/3 × 2 % × √(25/100) = 0,67 %. Pour deux ordres : 1,33 %.\n- Total : 1,49 % du capital, pour un seul rééquilibrage.",
+      "statement": "Les cours bougent pendant le mois, donc les poids dérivent. Pour un portefeuille de rendement $R_p = \\sum_i w_i R_i$ :\n\n$$w_i^{\\text{dérivé}} = \\frac{w_i (1 + R_i)}{1 + R_p}, \\qquad \\Delta w_i = w_i^{\\text{cible}} - w_i^{\\text{dérivé}}$$\n\nLe coût des ordres, en fraction du capital $K$, vaut :\n\n$$\\sum_i |\\Delta w_i| \\left( h_i + \\frac23\\, Y\\, \\sigma_i \\sqrt{\\frac{|\\Delta w_i|\\, K}{V_i}} \\right)$$\n\navec $h_i$ la demi-fourchette, $\\sigma_i$ la volatilité quotidienne et $V_i$ le volume quotidien. Le facteur 2/3 passe de l'impact final à l'impact moyen payé pendant l'ordre.",
+      "assumptions": [
+        "$K$ = 100 M€, constant. $Y = 1$.",
+        "Demi-fourchette de 0,08 % pour une société de 1 Md€, plus faible pour les grandes, plus forte pour les petites.",
+        "Emprunt : 0,4 % par an, et 4 % pour les 10 % de titres les plus petits.",
+        "La rotation est la moitié de $\\sum_i |\\Delta w_i|$, pour un portefeuille qui engage deux fois le capital : une fois à l'achat, une fois à la vente.",
+        "$R_p$ est le rendement avant coûts.",
+        "Un titre retiré de la cote est soldé en espèces, sans ordre à passer."
+      ],
+      "limits": "Dans notre marché, les coûts prennent 5,8 points sur 9,0 % de rendement annuel. L'impact en représente 85 %. Ce sont des hypothèses, pas des mesures. Refais donc le calcul avec des coûts doublés : la stratégie devient perdante.\n\nUn remède simple est la **zone tampon** (*buy/hold spread*) : garder un titre tant qu'il reste dans les 30 % les mieux notés, même s'il sort des 20 %. Le portefeuille compte alors un peu plus de titres. Ici, la rotation passe de 6,0 à 3,8 fois le capital par an, et le Sharpe net de 0,25 à 0,54. La baisse de rotation est mécanique. Le gain de Sharpe, lui, est mesuré après coup : il faudrait le confirmer sur d'autres données.\n\nRien ne limite ici la taille d'un ordre. Pour 100 M€, le plus gros atteint 75 % du volume d'une journée. Pour 1 Md€, il dépasse 7 jours : le calcul n'est plus qu'une extrapolation.",
+      "check": {
+        "q": "L'encours passe de 100 à 400 M€, avec les mêmes poids et la même loi en racine carrée. Que devient le coût d'impact, **en pourcentage du capital** ?",
+        "o": [
+          "Il double.",
+          "Il quadruple.",
+          "Il ne change pas.",
+          "Il est multiplié par 8."
+        ],
+        "a": 0,
+        "e": "Chaque ordre est 4 fois plus gros et l'impact croît comme la racine carrée : √4 = 2. En euros, la facture est multipliée par 4 × 2 = 8.",
+        "oe": [
+          "",
+          "Ce serait vrai si l'impact était proportionnel à la taille. Il croît comme sa racine carrée.",
+          "C'est vrai pour la fourchette, pas pour l'impact.",
+          "C'est la facture en euros : le capital a aussi été multiplié par 4."
+        ]
+      },
+      "exercise": {
+        "id": "py4-couts",
+        "title": "La dérive et la facture",
+        "module": "couts.py",
+        "context": "Complète deux fonctions du backtest. La première fait dériver les poids quand les cours bougent. La seconde calcule la facture des ordres. L'exemple est celui du cours.",
+        "dataNote": "Deux titres fictifs, chiffres inventés.",
+        "packages": [
+          "numpy"
+        ],
+        "starter": "import numpy as np\n\n\ndef poids_derives(poids, rendements):\n    \"\"\"Poids en fin de mois, avant tout ordre, quand les cours ont bougé.\"\"\"\n    return poids * (1 + rendements) / (1 + ___)\n\n\ndef cout_ordres(ordres, encours, demi_spread, vol_jour, volume_jour, y=1.0):\n    \"\"\"Coût en fraction du capital : (fourchette, impact). `ordres` : variations de poids.\"\"\"\n    taille = np.abs(ordres)\n    fourchette = np.sum(taille * demi_spread)\n    participation = taille * ___ / volume_jour\n    impact_moyen = 2 / 3 * y * vol_jour * ___\n    return fourchette, np.sum(taille * impact_moyen)\n\n\nw = np.array([1.0, -1.0])\nr = np.array([0.10, -0.05])\nderive = poids_derives(w, r)\nprint(\"Poids dérivés :\", derive.round(4))\nspread, impact = cout_ordres(w, 25, np.array([0.0008, 0.0008]), np.array([0.02, 0.02]), np.array([100, 100]))\nprint(f\"Fourchette : {spread:.2%}   Impact : {impact:.2%}\")\n",
+        "solution": "import numpy as np\n\n\ndef poids_derives(poids, rendements):\n    \"\"\"Poids en fin de mois, avant tout ordre, quand les cours ont bougé.\"\"\"\n    return poids * (1 + rendements) / (1 + np.sum(poids * rendements))\n\n\ndef cout_ordres(ordres, encours, demi_spread, vol_jour, volume_jour, y=1.0):\n    \"\"\"Coût en fraction du capital : (fourchette, impact). `ordres` : variations de poids.\"\"\"\n    taille = np.abs(ordres)\n    fourchette = np.sum(taille * demi_spread)\n    participation = taille * encours / volume_jour\n    impact_moyen = 2 / 3 * y * vol_jour * np.sqrt(participation)\n    return fourchette, np.sum(taille * impact_moyen)\n\n\nw = np.array([1.0, -1.0])\nr = np.array([0.10, -0.05])\nderive = poids_derives(w, r)\nprint(\"Poids dérivés :\", derive.round(4))\nspread, impact = cout_ordres(w, 25, np.array([0.0008, 0.0008]), np.array([0.02, 0.02]), np.array([100, 100]))\nprint(f\"Fourchette : {spread:.2%}   Impact : {impact:.2%}\")\n",
+        "tests": "assert np.allclose(derive, [1.10 / 1.15, -0.95 / 1.15]), \"divise par 1 + rendement du portefeuille\"\nassert np.isclose(spread, 0.0016), \"fourchette : deux ordres à 0,08 %\"\nassert np.isclose(impact, 2 * 2 / 3 * 0.02 * 0.5), \"impact : 2/3 x volatilité x racine de la participation\"\n_o = np.array([0.03, -0.01, 0.02])\n_a = cout_ordres(_o, 100, np.full(3, 0.001), np.full(3, 0.02), np.array([10.0, 20, 30]))\n_b = cout_ordres(_o, 400, np.full(3, 0.001), np.full(3, 0.02), np.array([10.0, 20, 30]))\nassert np.isclose(_b[0], _a[0]) and np.isclose(_b[1], 2 * _a[1]), \"encours x 4 : fourchette inchangée, impact doublé\"",
+        "hints": [
+          "Le rendement du portefeuille est la somme des poids multipliés par les rendements.",
+          "La participation compare l'ordre **en millions d'euros** au volume quotidien : il faut l'encours.",
+          "La loi d'impact est en racine carrée : `np.sqrt`."
+        ],
+        "explain": "Oublier la dérive ferait croire que rien n'est à rééquilibrer quand les poids cibles ne changent pas. Ici, après un seul mois, les poids sont passés de 100 % à 96 % et de −100 % à −83 % : il faut déjà passer des ordres.",
+        "expected": "Poids dérivés : [ 0.9565 -0.8261]\nFourchette : 0.16%   Impact : 1.33%"
+      }
+    },
+    {
+      "id": "s5-p1-performance",
+      "title": "La performance : un chiffre, et son incertitude",
+      "modules": [
+        "m05-portefeuille",
+        "m03-econometrie",
+        "m09-risques"
+      ],
+      "intuition": "Un ratio de Sharpe est une estimation, comme un sondage. Sur 20 ans, la chance pèse encore beaucoup. L'annoncer sans marge d'erreur, c'est cacher la moitié du résultat.\n\nIl faut aussi savoir d'où vient le gain. Si la stratégie monte avec le marché, un fonds indiciel ferait pareil pour presque rien. L'**alpha** mesure ce qui reste une fois ces expositions retirées.",
+      "example": "Notre stratégie, après coûts : 3,1 % par an, pour une volatilité de 12,7 %. Son Sharpe vaut 0,25.\n\nSon erreur-type vaut 0,22. L'intervalle à 95 % est donc 0,25 ± 1,96 × 0,22, soit environ de −0,19 à 0,68. Zéro est dedans : 20 ans ne suffisent pas pour conclure.\n\nAvant coûts, on mesure 9,0 % par an. Comme le marché est simulé, on connaît aussi la vraie espérance : 9,0 %. Une telle égalité doit beaucoup au hasard. Le vrai test se fait sur 100 autres marchés : l'écart moyen n'est que de 0,2 point, alors que chaque écart se compte en points (écart-type de 2,8).",
+      "statement": "Pour des rendements mensuels en excès du taux sans risque, de moyenne $\\bar R$ et d'écart-type $s$ sur $T$ mois :\n\n$$\\widehat{SR} = \\sqrt{12}\\,\\frac{\\bar R}{s}, \\qquad \\text{erreur-type} \\approx \\sqrt{12}\\,\\sqrt{\\frac{1 + \\frac12 (\\bar R / s)^2}{T}}$$\n\nLa **perte maximale** (*maximum drawdown*) est la pire baisse depuis un sommet de la valeur $V_t$, capital de départ compris :\n\n$$\\min_t \\left( \\frac{V_t}{\\max_{s \\le t} V_s} - 1 \\right)$$\n\nL'alpha est la constante de la régression $R_{p,t} = \\alpha + \\beta R_{m,t} + u_t$, avec des erreurs-types de Newey-West à 6 retards.",
+      "assumptions": [
+        "La formule de l'erreur-type est asymptotique. Elle suppose des rendements normaux et indépendants d'un mois à l'autre."
+      ],
+      "limits": "Face au marché seul, l'alpha net vaut 3,3 % par an, mais son t n'est que de 1,2.\n\nFace aux facteurs simulés eux-mêmes, il devient négatif : −5,5 % par an (t = −3,0). C'est logique. Ces facteurs sont des chocs simulés, sans aucun coût, alors que la stratégie en paie 5,8 %. Elle n'a donc rien inventé : elle s'expose à des facteurs connus, et paie pour cela.",
+      "check": {
+        "q": "Une stratégie a un vrai Sharpe annuel de 0,4. Combien d'années faut-il environ pour que son t attendu atteigne 2 ?",
+        "o": [
+          "25 ans",
+          "5 ans",
+          "10 ans",
+          "50 ans"
+        ],
+        "a": 0,
+        "e": "Le t vaut environ le Sharpe annuel multiplié par la racine du nombre d'années : 0,4 × √N = 2, donc N = 5² = 25.",
+        "oe": [
+          "",
+          "5 est la racine du nombre d'années : il faut encore l'élever au carré.",
+          "Avec 10 ans, le t attendu n'est que de 0,4 × √10 ≈ 1,3.",
+          "Avec 50 ans, le t attendu atteint déjà 0,4 × √50 ≈ 2,8."
+        ]
+      },
+      "exercise": {
+        "id": "py5-performance",
+        "title": "Mesurer la stratégie complète",
+        "module": "performance.py",
+        "context": "Complète les trois mesures. Elles s'appliquent ensuite à la stratégie entière : le code importe les étapes 1 à 4, comme dans le projet à télécharger.",
+        "dataNote": "Marché simulé par donnees.py, graine 2027 : sociétés, dates et cours fictifs.",
+        "packages": [
+          "numpy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\n\nfrom couts import backtest\nfrom donnees import simuler_marche\nfrom strategie import poids_strategie\n\n\ndef sharpe(r):\n    \"\"\"Ratio de Sharpe annualisé de rendements mensuels en excès du taux sans risque.\"\"\"\n    return float(np.mean(r) / np.std(r, ddof=1) * ___)\n\n\ndef erreur_type_sharpe(r):\n    \"\"\"Erreur-type annualisée, pour des rendements normaux et indépendants.\"\"\"\n    s = np.mean(r) / np.std(r, ddof=1)\n    return float(np.sqrt((1 + s**2 / 2) / ___) * np.sqrt(12))\n\n\ndef perte_maximale(r):\n    \"\"\"Pire baisse depuis un sommet (nombre négatif), en comptant le capital de départ.\"\"\"\n    valeur = np.concatenate([[1.0], np.cumprod(1 + np.asarray(r))])\n    return float(np.min(valeur / np.maximum.accumulate(___) - 1))\n\n\nmarche = simuler_marche()\nresultat = backtest(poids_strategie(marche), marche)\nfor nom in (\"brut\", \"net\"):\n    r = resultat[nom]\n    s, e = sharpe(r), erreur_type_sharpe(r)\n    print(f\"{nom:5s} Sharpe {s:.2f}, de {s - 1.96 * e:.2f} à {s + 1.96 * e:.2f}, perte maximale {perte_maximale(r):.1%}\")\n",
+        "solution": "import numpy as np\n\nfrom couts import backtest\nfrom donnees import simuler_marche\nfrom strategie import poids_strategie\n\n\ndef sharpe(r):\n    \"\"\"Ratio de Sharpe annualisé de rendements mensuels en excès du taux sans risque.\"\"\"\n    return float(np.mean(r) / np.std(r, ddof=1) * np.sqrt(12))\n\n\ndef erreur_type_sharpe(r):\n    \"\"\"Erreur-type annualisée, pour des rendements normaux et indépendants.\"\"\"\n    s = np.mean(r) / np.std(r, ddof=1)\n    return float(np.sqrt((1 + s**2 / 2) / len(r)) * np.sqrt(12))\n\n\ndef perte_maximale(r):\n    \"\"\"Pire baisse depuis un sommet (nombre négatif), en comptant le capital de départ.\"\"\"\n    valeur = np.concatenate([[1.0], np.cumprod(1 + np.asarray(r))])\n    return float(np.min(valeur / np.maximum.accumulate(valeur) - 1))\n\n\nmarche = simuler_marche()\nresultat = backtest(poids_strategie(marche), marche)\nfor nom in (\"brut\", \"net\"):\n    r = resultat[nom]\n    s, e = sharpe(r), erreur_type_sharpe(r)\n    print(f\"{nom:5s} Sharpe {s:.2f}, de {s - 1.96 * e:.2f} à {s + 1.96 * e:.2f}, perte maximale {perte_maximale(r):.1%}\")\n",
+        "tests": "_r = np.array([0.02, -0.01, 0.03, 0.00])\nassert np.isclose(sharpe(_r), np.mean(_r) / np.std(_r, ddof=1) * np.sqrt(12)), \"annualise avec la racine de 12\"\n_s = np.mean(_r) / np.std(_r, ddof=1)\nassert np.isclose(erreur_type_sharpe(_r), np.sqrt(12 * (1 + _s ** 2 / 2) / 4)), \"divise par le nombre de mois\"\nassert np.isclose(perte_maximale([0.10, -0.20, 0.05]), -0.20), \"compare la valeur à son plus haut passé\"\nassert np.isclose(perte_maximale([-0.10, 0.50]), -0.10), \"une perte dès le premier mois compte aussi\"",
+        "hints": [
+          "La moyenne se multiplie par 12, l'écart-type par √12 : leur rapport se multiplie par √12.",
+          "Plus il y a de mois, plus l'estimation est précise : on divise par le nombre d'observations.",
+          "`np.maximum.accumulate` renvoie, à chaque date, le plus haut atteint jusque-là par la valeur."
+        ],
+        "explain": "Le capital de départ, 1, est ajouté devant la série. Sans lui, une perte subie dès le premier mois passerait inaperçue.",
+        "expected": "brut  Sharpe 0.70, de 0.26 à 1.15, perte maximale -23.2%\nnet   Sharpe 0.25, de -0.19 à 0.68, perte maximale -30.8%"
+      }
+    },
+    {
+      "id": "s6-p1-robustesse",
+      "title": "La robustesse : essayer de casser son résultat",
+      "modules": [
+        "m11-strategies",
+        "m13-recherche"
+      ],
+      "intuition": "Essaie 42 réglages et garde le meilleur : il aura forcément l'air bon. Tu as choisi en partie la chance, et la chance ne se répète pas.\n\nDeux protections. **Garder une période de test** qu'on ne regarde qu'une fois, à la fin. Et **compter ses essais**, pour savoir quel score le hasard seul aurait atteint.",
+      "example": "On teste 42 variantes : 7 combinaisons de signaux, 3 largeurs de portefeuille, avec ou sans zone tampon. La meilleure jusqu'à fin 2017 utilise la qualité seule. Son Sharpe net vaut 0,66.\n\nSur les 8 années suivantes, qui n'ont pas servi à ce choix, il tombe à 0,22. Un puriste protesterait : les étapes précédentes t'ont déjà montré des résultats sur les 20 ans. Dans un vrai projet, cache cette période dès le premier jour.\n\nMême avec un vrai Sharpe nul pour tous, le meilleur de 42 essais aussi dispersés atteindrait environ 0,75 en moyenne. Notre champion à 0,66 n'a donc rien d'exceptionnel.",
+      "statement": "Pour $N$ essais **indépendants** et sans valeur, dont les Sharpe estimés sur la première période ont un écart-type $\\sigma_{SR}$, le meilleur vaut en moyenne environ :\n\n$$SR^* \\approx \\sigma_{SR} \\left[ (1 - \\gamma)\\, \\Phi^{-1}\\!\\left(1 - \\frac1N\\right) + \\gamma\\, \\Phi^{-1}\\!\\left(1 - \\frac{1}{N e}\\right) \\right]$$\n\navec $\\gamma \\approx 0{,}577$. Le **Sharpe corrigé du nombre d'essais** (*deflated Sharpe ratio*, DSR) est le degré de confiance que le vrai Sharpe dépasse $SR^*$, et non plus zéro. Ici, il vaut 39 %, contre 99 % si on oublie les 41 autres essais.\n\nLa démarche tient en trois temps : choisir sur la première période, figer, puis mesurer une seule fois sur la seconde.",
+      "assumptions": [
+        "Coupure fixée d'avance : 144 mois pour choisir, 96 mois pour tester.",
+        "Les 42 essais sont comptés comme indépendants. Ils se ressemblent, donc la correction est ici plutôt sévère.",
+        "Leur dispersion est attribuée au hasard. Elle contient aussi de vraies différences entre variantes, ce qui relève encore le seuil."
+      ],
+      "limits": "Une période de test ne sert qu'une fois. Si tu changes la stratégie après l'avoir regardée, elle devient une période de choix comme l'autre.\n\nUn seul historique reste une seule histoire. Nous pouvons en tirer 100 autres avec les mêmes primes : le Sharpe net moyen vaut 0,37, avec un écart-type de 0,25. Il est même négatif dans 6 cas sur 100, alors que les signaux marchent par construction. Dans la réalité, tu n'as qu'un tirage.",
+      "check": {
+        "q": "La variante choisie déçoit sur la période de test. Que fais-tu ?",
+        "o": [
+          "Tu publies les deux chiffres et tu ne choisis plus avec cette période.",
+          "Tu essaies d'autres variantes jusqu'à ce qu'une réussisse le test.",
+          "Tu déplaces la coupure pour raccourcir la période de test.",
+          "Tu gardes seulement le Sharpe de la première période."
+        ],
+        "a": 0,
+        "e": "Le résultat décevant est le plus honnête des deux. Une nouvelle idée devra être jugée sur des données nouvelles.",
+        "oe": [
+          "",
+          "La période de test sert alors à choisir : à force d'essais, l'une d'elles réussira par hasard.",
+          "Choisir la coupure après avoir vu les résultats est un essai de plus, et il est caché.",
+          "C'est cacher le seul chiffre qui n'a pas servi à choisir."
+        ]
+      },
+      "exercise": {
+        "id": "py6-robustesse",
+        "title": "Le champion de 42 stratégies sans valeur",
+        "module": "robustesse.py",
+        "context": "Voici 42 stratégies tirées au hasard, sans aucune valeur. Complète la fonction qui choisit la meilleure avant la coupure, puis la mesure après.",
+        "dataNote": "Rendements tirés au hasard, de moyenne nulle.",
+        "packages": [
+          "numpy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\nimport pandas as pd\n\nfrom performance import sharpe\nfrom robustesse import psr, sharpe_du_hasard\n\n\ndef choisir_puis_tester(variantes, coupure):\n    \"\"\"Choisit la meilleure variante avant la coupure, puis regarde ce qu'elle fait après.\"\"\"\n    avant, apres = variantes[variantes.index ___ coupure], variantes[variantes.index > coupure]\n    s_avant = avant.apply(sharpe)\n    gagnante = s_avant.___()\n    mensuels = s_avant / np.sqrt(12)\n    seuil = sharpe_du_hasard(mensuels.std(), len(mensuels))\n    return {\"gagnante\": gagnante, \"sharpe_avant\": float(s_avant[gagnante]),\n            \"sharpe_apres\": sharpe(apres[___]), \"seuil_du_hasard\": float(seuil * np.sqrt(12)),\n            \"psr\": psr(avant[gagnante]), \"dsr\": psr(avant[gagnante], seuil)}\n\n\ndates = pd.date_range(\"2006-01-31\", periods=240, freq=\"ME\")\nhasard = np.random.default_rng(2027).normal(0, 0.03, (240, 42))\nvariantes = pd.DataFrame(hasard, index=dates, columns=[f\"essai {i}\" for i in range(42)])\nbilan = choisir_puis_tester(variantes, \"2017-12-31\")\nfor nom, valeur in bilan.items():\n    print(f\"{nom:16s} {valeur if isinstance(valeur, str) else round(valeur, 2)}\")\n",
+        "solution": "import numpy as np\nimport pandas as pd\n\nfrom performance import sharpe\nfrom robustesse import psr, sharpe_du_hasard\n\n\ndef choisir_puis_tester(variantes, coupure):\n    \"\"\"Choisit la meilleure variante avant la coupure, puis regarde ce qu'elle fait après.\"\"\"\n    avant, apres = variantes[variantes.index <= coupure], variantes[variantes.index > coupure]\n    s_avant = avant.apply(sharpe)\n    gagnante = s_avant.idxmax()\n    mensuels = s_avant / np.sqrt(12)\n    seuil = sharpe_du_hasard(mensuels.std(), len(mensuels))\n    return {\"gagnante\": gagnante, \"sharpe_avant\": float(s_avant[gagnante]),\n            \"sharpe_apres\": sharpe(apres[gagnante]), \"seuil_du_hasard\": float(seuil * np.sqrt(12)),\n            \"psr\": psr(avant[gagnante]), \"dsr\": psr(avant[gagnante], seuil)}\n\n\ndates = pd.date_range(\"2006-01-31\", periods=240, freq=\"ME\")\nhasard = np.random.default_rng(2027).normal(0, 0.03, (240, 42))\nvariantes = pd.DataFrame(hasard, index=dates, columns=[f\"essai {i}\" for i in range(42)])\nbilan = choisir_puis_tester(variantes, \"2017-12-31\")\nfor nom, valeur in bilan.items():\n    print(f\"{nom:16s} {valeur if isinstance(valeur, str) else round(valeur, 2)}\")\n",
+        "tests": "assert bilan[\"sharpe_avant\"] == max(sharpe(variantes.loc[:\"2017-12-31\", c]) for c in variantes), \"choisis la meilleure variante de la première période, coupure comprise\"\n_d = pd.date_range(\"2020-01-31\", periods=48, freq=\"ME\")\n_x = pd.DataFrame(np.random.default_rng(3).normal(0, 0.02, (48, 3)), index=_d, columns=list(\"abc\"))\n_x.loc[:\"2021-12-31\", \"a\"] += 0.02\n_x.loc[\"2022-01-01\":, \"b\"] += 0.10\n_b = choisir_puis_tester(_x, \"2021-12-31\")\nassert _b[\"gagnante\"] == \"a\", \"le choix ne doit pas regarder la seconde période\"\nassert np.isclose(_b[\"sharpe_apres\"], sharpe(_x.loc[\"2022-01-01\":, \"a\"])), \"mesure la variante choisie, sur la seconde période\"",
+        "hints": [
+          "La première période va jusqu'à la coupure **comprise**.",
+          "On veut le **nom** de la variante au plus grand Sharpe : pandas a une méthode pour cela, `idxmax`.",
+          "Après la coupure, on ne choisit plus : on mesure la variante déjà choisie."
+        ],
+        "explain": "Le champion affiche un beau Sharpe sur la première période, alors que son vrai Sharpe est nul. Il reste sous le seuil du hasard, 0,59. Son Sharpe de 0,37 après la coupure est encore du bruit : sur 8 ans, l'erreur-type d'un Sharpe est d'environ 0,35.",
+        "expected": "gagnante         essai 8\nsharpe_avant     0.55\nsharpe_apres     0.37\nseuil_du_hasard  0.59\npsr              0.97\ndsr              0.45"
+      }
+    }
+  ],
+  "interview": [
+    {
+      "question": "Présente ton projet de backtest en deux minutes.",
+      "expected": [
+        "La question d'abord : une stratégie factorielle connue survit-elle à ses coûts ?",
+        "La méthode en une phrase : 300 titres simulés, trois signaux, un portefeuille long-short rééquilibré chaque mois sur 20 ans.",
+        "Le résultat avec son incertitude : Sharpe de 0,70 avant coûts, 0,25 après, avec une erreur-type de 0,22.",
+        "La limite, dite avant qu'on te la demande : le marché est simulé, donc le projet valide une méthode, pas une stratégie."
+      ],
+      "followups": [
+        "Pourquoi ne pas avoir pris de vraies données ? (Droits de diffusion, et surtout : seule une simulation donne la vraie réponse à comparer.)",
+        "Qu'aurais-tu changé avec un mois de plus ?"
+      ]
+    },
+    {
+      "question": "Ton backtest perd près de 6 points de rendement en coûts. Comment les réduis-tu ?",
+      "expected": [
+        "Regarder d'abord quel poste domine : ici l'impact, donc la taille des ordres face aux volumes.",
+        "Moins tourner : une zone tampon garde les titres encore bien notés. Ici, la rotation passe de 6,0 à 3,8 et le Sharpe net de 0,25 à 0,54.",
+        "Étaler les ordres, limiter la part du volume quotidien, écarter les titres les moins liquides.",
+        "Accepter un encours maximal : au-delà, la stratégie ne gagne plus."
+      ],
+      "followups": [
+        "La zone tampon a-t-elle été choisie avant ou après avoir vu les résultats ?",
+        "Le momentum et la value ont-ils la même rotation ? (Non : ici, 6,4 fois le capital par an pour le momentum seul, contre 3,3 pour la value seule.)"
+      ]
+    },
+    {
+      "question": "Comment prouves-tu que ton backtest n'utilise pas le futur ?",
+      "expected": [
+        "Par construction : chaque donnée porte sa date de publication, et les poids de fin de mois gagnent le rendement du mois suivant.",
+        "Par un test : modifier toutes les données après une date, et vérifier que les signaux d'avant ne bougent pas.",
+        "Par l'ordre de grandeur : tricher sur les comptes ferait passer le Sharpe brut de 0,70 à 1,22. Un Sharpe trop beau est un symptôme."
+      ],
+      "followups": [
+        "Et si le fournisseur a corrigé les comptes après coup ? (Il faut une base qui garde les versions d'origine.)",
+        "Centrer un signal sur toute la période, est-ce tricher ?"
+      ]
+    },
+    {
+      "question": "Tu as essayé 42 variantes. Pourquoi devrais-je croire la meilleure ?",
+      "expected": [
+        "Pas sur la foi de son Sharpe de sélection, 0,66 : le hasard seul donnerait environ 0,75 au meilleur de 42 essais aussi dispersés.",
+        "Le chiffre honnête est celui de la période de test : 0,22.",
+        "Annoncer le nombre d'essais, y compris ceux qu'on a abandonnés.",
+        "Nuancer : les 42 variantes se ressemblent, donc le nombre d'essais vraiment indépendants est plus petit, et la correction est sévère."
+      ],
+      "followups": [
+        "Que ferais-tu si la période de test était excellente, elle aussi ?",
+        "Combien d'années de données réelles faudrait-il pour trancher ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "R. Novy-Marx et M. Velikov",
+      "title": "A Taxonomy of Anomalies and Their Trading Costs",
+      "edition": "Review of Financial Studies, 29(1), 2016",
+      "chapter": "p. 104-147",
+      "note": "Des dizaines de stratégies mesurées après coûts, et l'intérêt de la zone tampon. Résumé lu, article non lu en entier."
+    },
+    {
+      "author": "A. Frazzini, R. Israel et T. J. Moskowitz",
+      "title": "Trading Costs of Asset Pricing Anomalies",
+      "edition": "document de travail, AQR, 2012",
+      "chapter": "article complet",
+      "note": "Des coûts mesurés sur les ordres réels d'un grand gérant, bien plus faibles que dans les études précédentes. Résumé lu, article non lu en entier."
+    },
+    {
+      "author": "T. Shumway",
+      "title": "The Delisting Bias in CRSP Data",
+      "edition": "Journal of Finance, 52(1), 1997",
+      "chapter": "p. 327-340",
+      "note": "Pourquoi le dernier rendement d'une société retirée de la cote compte. Résumé lu, article non lu en entier."
+    },
+    {
+      "author": "D. H. Bailey et M. López de Prado",
+      "title": "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality",
+      "edition": "Journal of Portfolio Management, 40(5), 2014",
+      "chapter": "article complet",
+      "note": "Le Sharpe corrigé du nombre d'essais. Référence citée de mémoire, non relue."
+    }
+  ]
+}

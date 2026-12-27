@@ -74,6 +74,25 @@ function renderCheck(step, state) {
     </div>`;
 }
 
+/** Une étape du cours : intuition, exemple, énoncé, preuve, limites, question. */
+function stepArticle(s, i, n, state) {
+  return `
+    <article class="fp-card fp-stack-sm qt-step" id="step-${esc(s.id)}">
+      <div class="fp-row fp-wrap" style="gap:8px">
+        <span class="fp-badge fp-badge-primary">Étape ${i + 1}/${n}</span>
+      </div>
+      <h2 class="fp-h3">${esc(s.title)}</h2>
+      <section class="qt-block"><h3 class="qt-block-title">Intuition</h3><div class="fp-sm qt-rich">${richText(s.intuition)}</div></section>
+      ${s.example ? `<section class="qt-block qt-block-example"><h3 class="qt-block-title">Exemple chiffré</h3><div class="fp-sm qt-rich">${richText(s.example)}</div></section>` : ""}
+      <section class="qt-block qt-block-statement"><h3 class="qt-block-title">Énoncé</h3><div class="fp-sm qt-rich">${richText(s.statement)}</div>
+        ${s.assumptions && s.assumptions.length ? `<div class="fp-xs" style="font-weight:700;margin-top:8px">Hypothèses</div><ul class="fp-sm qt-rich">${s.assumptions.map(h => `<li>${richText(h).replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ul>` : ""}
+      </section>
+      ${s.proof ? `<details class="qt-proof"><summary>Démonstration</summary><div class="fp-sm qt-rich">${richText(s.proof)}</div></details>` : ""}
+      ${s.limits ? `<section class="qt-block qt-block-limits"><h3 class="qt-block-title">Limites</h3><div class="fp-sm qt-rich">${richText(s.limits)}</div></section>` : ""}
+      ${renderCheck(s, state)}
+    </article>`;
+}
+
 export function createCourseEngine({ store, onProgressChange }) {
   function renderCourse(containerEl, mod) {
     const state = store.get();
@@ -89,23 +108,19 @@ export function createCourseEngine({ store, onProgressChange }) {
         <nav class="fp-card fp-card-sm" aria-label="Étapes du cours">
           <ol class="qt-toc fp-xs">${steps.map((s, i) => `<li><a href="#step-${esc(s.id)}">${i + 1}. ${esc(s.title)}</a>${state.stepChecks && state.stepChecks[s.id] ? " ✓" : ""}</li>`).join("")}</ol>
         </nav>
-        ${steps.map((s, i) => `
-          <article class="fp-card fp-stack-sm qt-step" id="step-${esc(s.id)}">
-            <div class="fp-row fp-wrap" style="gap:8px">
-              <span class="fp-badge fp-badge-primary">Étape ${i + 1}/${steps.length}</span>
-            </div>
-            <h2 class="fp-h3">${esc(s.title)}</h2>
-            <section class="qt-block"><h3 class="qt-block-title">Intuition</h3><div class="fp-sm qt-rich">${richText(s.intuition)}</div></section>
-            ${s.example ? `<section class="qt-block qt-block-example"><h3 class="qt-block-title">Exemple chiffré</h3><div class="fp-sm qt-rich">${richText(s.example)}</div></section>` : ""}
-            <section class="qt-block qt-block-statement"><h3 class="qt-block-title">Énoncé</h3><div class="fp-sm qt-rich">${richText(s.statement)}</div>
-              ${s.assumptions && s.assumptions.length ? `<div class="fp-xs" style="font-weight:700;margin-top:8px">Hypothèses</div><ul class="fp-sm qt-rich">${s.assumptions.map(h => `<li>${richText(h).replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ul>` : ""}
-            </section>
-            ${s.proof ? `<details class="qt-proof"><summary>Démonstration</summary><div class="fp-sm qt-rich">${richText(s.proof)}</div></details>` : ""}
-            ${s.limits ? `<section class="qt-block qt-block-limits"><h3 class="qt-block-title">Limites</h3><div class="fp-sm qt-rich">${richText(s.limits)}</div></section>` : ""}
-            ${renderCheck(s, state)}
-          </article>`).join("")}
+        ${steps.map((s, i) => stepArticle(s, i, steps.length, state)).join("")}
       </div>`;
 
+    bindChecks(containerEl, steps);
+  }
+
+  /** Une seule étape, pour les pages qui les montrent une par une (projets). */
+  function renderStep(containerEl, steps, i) {
+    containerEl.innerHTML = stepArticle(steps[i], i, steps.length, store.get());
+    bindChecks(containerEl, steps);
+  }
+
+  function bindChecks(containerEl, steps) {
     $$(".qt-check", containerEl).forEach(box => {
       const step = steps.find(s => s.id === box.dataset.step);
       const c = step.check;
@@ -153,5 +168,5 @@ export function createCourseEngine({ store, onProgressChange }) {
       </div>`;
   }
 
-  return { renderCourse, renderInterview, renderReading };
+  return { renderCourse, renderStep, renderInterview, renderReading };
 }

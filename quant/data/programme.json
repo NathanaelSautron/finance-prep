@@ -418,5 +418,32 @@
       "status": "publie",
       "file": "m20-gestion-alternative.json"
     }
+  ],
+  "projects": [
+    {
+      "id": "p1-backtest-factoriel",
+      "number": 1,
+      "name": "Backtest factoriel avec coûts",
+      "track": "gestion-actifs",
+      "summary": "Tester une stratégie qui combine value, momentum et qualité, puis mesurer ce qu'il en reste après les coûts.",
+      "status": "publie",
+      "file": "projets/p1-backtest-factoriel.json"
+    },
+    {
+      "id": "p2-moteur-pricing",
+      "number": 2,
+      "name": "Moteur de pricing",
+      "track": "derives",
+      "summary": "Évaluer des options, calculer leurs grecques et tester le tout.",
+      "status": "a-venir"
+    },
+    {
+      "id": "p3-signal-nlp",
+      "number": 3,
+      "name": "Signal NLP à validation temporelle",
+      "track": "data-ml",
+      "summary": "Tirer un signal d'un texte et le valider sans regarder le futur.",
+      "status": "a-venir"
+    }
   ]
 }

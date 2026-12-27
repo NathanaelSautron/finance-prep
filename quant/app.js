@@ -15,7 +15,8 @@ import { createCalcEngine } from "../shared/js/calc-engine.js";
 import { createCourseEngine } from "../shared/js/course-engine.js";
 import { renderLabs } from "../shared/js/lab-engine.js";
 import { createPythonEngine } from "../shared/js/python-engine.js";
-import { $, $$, esc, shuffle, buildSearchIndexFromModules, displayOrder, loadModuleJsonFiles } from "../shared/js/utils.js";
+import { createProjectEngine } from "../shared/js/project-engine.js";
+import { $, $$, esc, norm, shuffle, buildSearchIndexFromModules, displayOrder, loadModuleJsonFiles } from "../shared/js/utils.js";
 
 initTheme("quant");
 
@@ -42,6 +43,7 @@ async function bootstrap() {
 
   let programme;
   let modules = [];
+  let projects = [];
   try {
     programme = await fetch(`${QUANT_CONFIG.dataBasePath}/${QUANT_CONFIG.programmeFile}`).then(r => {
       if (!r.ok) throw new Error(`programme.json (HTTP ${r.status})`);
@@ -49,6 +51,7 @@ async function bootstrap() {
     });
     const available = programme.modules.filter(m => m.file);
     modules = await loadModuleJsonFiles(QUANT_CONFIG.dataBasePath, available.map(m => m.file));
+    projects = await loadModuleJsonFiles(QUANT_CONFIG.dataBasePath, programme.projects.filter(p => p.file).map(p => p.file));
   } catch (err) {
     rootEl.innerHTML = `
       <div style="max-width:560px;margin:48px auto;padding:24px" class="fp-card fp-stack-sm">
@@ -99,6 +102,7 @@ async function bootstrap() {
     shell.updateProgress(pct, `${pct} %`, `${modules.length}/${programme.modules.length} modules publiés · ${qSeen}/${allQcm.length} QCM`);
     const set = (id, v) => { const el = $(`#${id}`); if (el) el.textContent = v; };
     set("badge-mod", `${programme.modules.length}`);
+    set("badge-pj", `${projects.length}`);
     set("badge-fm", `${totalFormulas}`);
     set("badge-fc", `${allFlashcards.length}`);
     set("badge-qz", `${allQcm.length}`);
@@ -228,6 +232,10 @@ async function bootstrap() {
 
   const courseEngine = createCourseEngine({ store, onProgressChange: updateChrome });
   const pythonEngine = createPythonEngine({ store, onProgressChange: updateChrome });
+  const projectEngine = createProjectEngine({
+    entries: programme.projects, projects, store, courseEngine, pythonEngine, trackName, moduleName: nameOf,
+    onOpenModule: id => shell.setView("modules", { m: modules.findIndex(m => m.id === id), tab: "course" })
+  });
   const calcEngine = createCalcEngine({ store, onProgressChange: updateChrome });
   const formulaEngine = createFormulaEngine({
     modules,
@@ -293,11 +301,12 @@ async function bootstrap() {
     navItems: [
       { id: "overview", label: "Programme", shortLabel: "Programme", badgeId: "badge-mod" },
       { id: "modules", label: "Module en cours", shortLabel: "Module" },
+      { id: "projects", label: "Projets", shortLabel: "Projets", badgeId: "badge-pj" },
       { id: "formulas", label: "Formules", shortLabel: "Formules", badgeId: "badge-fm" },
       { id: "flashcards", label: "Flashcards", shortLabel: "Flashcards", badgeId: "badge-fc" },
       { id: "quiz", label: "QCM", shortLabel: "QCM", badgeId: "badge-qz" }
     ],
-    views: ["overview", "modules", "formulas", "flashcards", "quiz"],
+    views: ["overview", "modules", "projects", "formulas", "flashcards", "quiz"],
     shareConfig: {
       title: "Finance quantitative · finance-prep",
       text: "Guide gratuit de finance quantitative : cours par étapes, labos interactifs, Python dans le navigateur, formules et QCM corrigés.",
@@ -308,12 +317,14 @@ async function bootstrap() {
     onViewChange: (viewId, opts) => {
       if (viewId === "overview") renderOverview($("#view-overview"));
       else if (viewId === "modules") renderModule($("#view-modules"), opts);
+      else if (viewId === "projects") projectEngine.render($("#view-projects"), opts);
       else if (viewId === "formulas") formulaEngine.renderGlobalSheet($("#view-formulas"), opts);
       else if (viewId === "flashcards") flashcardEngine.render($("#view-flashcards"), opts);
       else if (viewId === "quiz") quizEngine.render($("#view-quiz"), opts);
     },
     onSearchSelect: hit => {
       if (hit.kind === "formula") shell.setView("formulas", { formulaId: hit.formulaId });
+      else if (hit.kind === "project") shell.setView("projects", { id: hit.id, step: hit.step });
       else if (hit.kind === "calc") shell.setView("modules", { m: hit.m, tab: "calc" });
       else shell.setView("modules", { m: hit.m, tab: "course" });
     },
@@ -325,7 +336,11 @@ async function bootstrap() {
     }
   });
 
-  shell.setSearchIndex(buildSearchIndexFromModules(modules));
+  const projectHits = projects.flatMap(p => p.steps.map((s, i) => ({
+    kind: "project", id: p.id, step: i, modName: `${p.shortCode} · ${p.name}`, mapTitle: s.title, text: s.title,
+    normText: norm(`${s.title} ${s.exercise.title} ${p.name} projet`), path: ["Projets", `Étape ${i + 1}`], badge: "Projet"
+  })));
+  shell.setSearchIndex([...buildSearchIndexFromModules(modules), ...projectHits]);
   updateChrome();
   shell.setView("overview");
 }

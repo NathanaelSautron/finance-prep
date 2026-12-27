@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 27 décembre 2026, module M20 Gestion alternative.
+Dernière mise à jour : 27 décembre 2026, projet de synthèse P1 Backtest factoriel avec coûts.
 
 ## Où en est-on
 
@@ -455,6 +455,14 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du projet P1 Backtest factoriel avec coûts
+
+- **Contenu** : onglet « Projets » ; 6 étapes, 6 exercices Python, 5 graphiques, 4 questions d'entretien, dossier `quant/projets/backtest-factoriel/` (8 fichiers Python, 32 tests). Marché simulé : la page de Kenneth French interdit de redistribuer ses données.
+- **verificateur-quant**, à partir d'une description sans code ni résultats : 6 questions sur 6 ; backtest réécrit de son côté. 620 valeurs comparées, aucun écart supérieur à 0,00001, après trois conventions précisées (arrondi du nombre de titres, tampon, dérive avant coûts). Des 100 autres marchés, il n'en a recalculé que trois.
+- **Corrections tirées de sa relecture** : volatilité quotidienne totale dans l'impact, publication en cours de mois, rendement manquant refusé, réserves ajoutées dans le texte. Passages modifiés relus ; ses deux dernières remarques (accord, test de l'exercice 2) et la boucle bornée de `plafonner` ont été appliquées ensuite, sans nouvelle relecture.
+- **Fautes injectées** : 31 sur 31 refusées par les tests du projet.
+- **Exercices** : les six ont tourné dans la page (Chromium, Pyodide du CDN), sorties identiques à celles attendues.
+
 ## Vérification du module M20
 
 - **Contenu** : 10 étapes, 2 labos (`fund-fees`, `parity-shift`), 5 exercices (3 Python, 1 R, 1 SQL), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien. Parcours Gestion d'actifs, entre M18 et M13. Aucun contenu déplacé : M5 (risk parity à deux actifs, Brinson sur une période) et M11 (biais de survie) sont cités en renvoi.
@@ -556,6 +564,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **27/12/2026, projets de synthèse (P1)** : projet Backtest factoriel avec coûts construit sur `claude/project-thread-hcdgq6`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #49 et #50. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, plan de P2 Moteur de pricing.
 - **27/12/2026, phase 3 (M20)** : module M20 Gestion alternative rédigé sur `claude/project-thread-k7ew65`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #46 à #48. C'est le dernier module du brief. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, les trois projets de synthèse.
 - **27/12/2026, phase 3 (M19)** : module M19 NLP et LLM en finance rédigé sur `claude/project-thread-0wiul4`, plan validé par l'utilisateur. Prochaine étape : fusion des PR #46, #47, puis de celle de M19 ; ensuite plan de M20.
 - **27/12/2026, phase 3 (M18)** : module M18 Macro, change et matières premières rédigé sur `claude/project-thread-qlm7d1`, plan validé par l'utilisateur. Prochaine étape : fusion de la PR #46, puis de celle de M18 ; ensuite plan de M19.

@@ -281,6 +281,14 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Simplifications assumées** : hurdle appliqué au plus haut sans cumul ; frais de gestion annuels ; labo 2 à volatilités constantes ; graine de l'exercice R choisie pour un effet net (vérifié sur 1 000 graines par le vérificateur).
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.34 Projet P1 Backtest factoriel avec coûts (27/12/2026)
+- **Références** : Novy-Marx et Velikov (2016), Frazzini, Israel et Moskowitz (2012) et Shumway (1997) lus par leur résumé seulement, avec lecture assistée ; Bailey et López de Prado (2014) cité de mémoire.
+- **Hypothèses non étalonnées** : primes, volatilités, taux de faillite, demi-fourchette, Y = 1, coûts d'emprunt. Elles sont plausibles, mais ne viennent d'aucune mesure.
+- **Simplifications assumées** : ordres passés à la clôture qui sert au signal, taille des ordres non limitée, volatilité quotidienne connue, ni dividendes ni émissions d'actions.
+- **Chiffres cités dans le texte** : recopiés de `resultats.json`, sans contrôle automatique. À relire après tout changement du code.
+- **Windows** : le projet téléchargé n'a été lancé que sous Linux.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
