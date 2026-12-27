@@ -248,6 +248,14 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Exercices** : les cinq ont tourné dans la page (Chromium, Pyodide et Clang depuis `cdn.jsdelivr.net`), sorties identiques à celles annoncées.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.30 Module M17 Crédit et produits structurés (27/12/2026)
+- **Hull (8e éd.)** : table des matières et débuts des chapitres 8 et 24 consultés. Découpages et chiffres du livre évités ; pas de comparaison phrase par phrase.
+- **Consultés en ligne, par extraits** : rapport du Pôle commun AMF-ACPR de juin 2026 (frais d'entrée de 5,83 %, 60 produits, données déclaratives) ; exemples de contrats normalisés de cdsmodel.com ; note du Conseil de l'UE du 16 décembre 2026 sur la titrisation.
+- **À revérifier** : le règlement (UE) 2017/2402 est en cours de révision ; le texte de compromis lève la rétention de 5 % dans certains cas de garantie publique. Mettre l'étape 7 à jour après publication au Journal officiel.
+- **De mémoire** : la rétention de 5 % (article 6) et l'interdiction des CDS souverains non couverts (règlement (UE) 236/2012, article 14, dont seul l'intitulé a été vu) ; faits de 2008 (bases négatives, Lehman, retitrisation) ; Merton (1974), Vasicek (2002), Li (2000).
+- **Simplifications assumées** : CDS à primes annuelles sans prime courue ; risque de l'émetteur traité comme une marge d'actualisation ; volatilité unique pour l'autocall.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

@@ -12,15 +12,15 @@
     "derives"
   ],
   "status": "publie",
-  "summary": "Courbe des taux, duration, convexité, modèles de taux, risque de crédit.",
-  "objective": "À la fin du module, tu sais valoriser une obligation et convertir les conventions de taux, extraire une courbe zéro-coupon par bootstrapping et ses taux forward, mesurer et immuniser le risque de taux (duration, DV01, convexité, Key Rate Durations), valoriser un swap de taux (IRS) et un FRA, et modéliser les taux courts (Vasicek, CIR) ainsi que le risque de crédit (intensité, Merton, CDS).",
+  "summary": "Courbe des taux, duration, convexité, swaps, modèles de taux, spread et intensité de défaut.",
+  "objective": "À la fin du module, tu sais valoriser une obligation et convertir les conventions de taux, extraire une courbe zéro-coupon par bootstrapping et ses taux forward, mesurer et immuniser le risque de taux (duration, DV01, convexité, Key Rate Durations), valoriser un swap de taux (IRS) et un FRA, et modéliser les taux courts (Vasicek, CIR) et lire un spread de crédit à l'aide d'une intensité de défaut.",
   "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en finance obligataire et modélisation de taux ; toutes les données chiffrées sont fictives ou simulées, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
   "why": {
     "question": "Pourquoi le taux actuariel et la duration ne suffisent-ils pas à gérer un portefeuille de taux ?",
-    "text": "Une obligation à taux fixe semble simple : des flux connus actualisés à un taux unique, le taux actuariel (YTM). Pourtant, ce taux unique masque la forme de la courbe des taux, suppose le réinvestissement des coupons au même taux et ne dit rien des déformations non parallèles (pentification, aplatissement, courbure).\n\nEn pratique, les desks de taux et de crédit travaillent sur les facteurs d'actualisation zéro-coupon, les taux forward implicites, les *Key Rate Durations*, les swaps et les courbes de survie.\n\nCe module construit toute la boîte à outils des marchés de taux : de l'actualisation d'une obligation aux modèles stochastiques de taux court (Vasicek, CIR) et à la valorisation du risque de crédit (Merton, CDS)."
+    "text": "Une obligation à taux fixe semble simple : des flux connus actualisés à un taux unique, le taux actuariel (YTM). Pourtant, ce taux unique masque la forme de la courbe des taux, suppose le réinvestissement des coupons au même taux et ne dit rien des déformations non parallèles (pentification, aplatissement, courbure).\n\nEn pratique, les desks de taux et de crédit travaillent sur les facteurs d'actualisation zéro-coupon, les taux forward implicites, les *Key Rate Durations*, les swaps et les courbes de survie.\n\nCe module construit toute la boîte à outils des marchés de taux : de l'actualisation d'une obligation aux modèles stochastiques de taux court (Vasicek, CIR) et à une première lecture du spread de crédit. Le modèle de Merton et les CDS sont étudiés dans M17."
   },
   "cfaLink": {
-    "text": "Le CFA Level I (Fixed Income) introduit les caractéristiques des obligations, le taux actuariel, les taux spot et forward, la duration, la convexité et les bases du risque de crédit. Ce module formalise le bootstrapping, l'immunisation de Redington, les Key Rate Durations, la valorisation des swaps et FRA, les modèles affines de taux court (Vasicek, CIR) ainsi que le modèle de Merton et les CDS.",
+    "text": "Le CFA Level I (Fixed Income) introduit les caractéristiques des obligations, le taux actuariel, les taux spot et forward, la duration, la convexité et les bases du risque de crédit. Ce module formalise le bootstrapping, l'immunisation de Redington, les Key Rate Durations, la valorisation des swaps et FRA, les modèles affines de taux court (Vasicek, CIR) et l'intensité de défaut.",
     "href": "../cfa/",
     "label": "Revoir le topic Fixed Income (CFA)"
   },
@@ -209,63 +209,32 @@
       ]
     },
     {
-      "id": "s7-risque-credit",
-      "title": "Risque de crédit : spread, intensité et modèle de Merton",
-      "intuition": "Une obligation d'entreprise offre un rendement supérieur à celui d'un État sans risque : cet écart (le spread de crédit) rémunère à la fois la perte attendue en cas de défaut et la prime de risque de crédit. Deux approches coexistent : modéliser le défaut comme un événement soudain (intensité) ou comme le passage des actifs de l'entreprise sous sa dette (Merton).",
-      "statement": "- **Approche à intensité (forme réduite)** : le défaut arrive au premier saut d'un processus d'intensité (taux de hasard) $\\lambda$. À intensité constante, la probabilité de survie jusqu'à $T$ vaut $Q(T) = e^{-\\lambda T}$ et le spread de crédit vérifie en première approximation :\n$$s \\approx \\lambda\\,(1 - R) = \\lambda \\times \\text{LGD}$$\n  où $R$ est le taux de recouvrement et $\\text{LGD} = 1 - R$ la perte en cas de défaut.\n- **Z-spread vs OAS** : le *Z-spread* est l'écart constant ajouté à la courbe zéro-coupon sans risque pour retrouver le prix de marché ; l'*OAS* (*Option-Adjusted Spread*) retire la valeur des options intégrées (*callable* / *putable*).\n- **Modèle structurel de Merton (1974)** : une entreprise d'actif $V_t$ (mouvement brownien géométrique de volatilité $\\sigma_V$) et de dette zéro-coupon de nominal $D$ à l'échéance $T$ fait défaut si $V_T < D$. À l'échéance :\n$$E_T = \\max(V_T - D, 0), \\qquad B_T = \\min(V_T, D) = D - \\max(D - V_T, 0)$$\n  Les capitaux propres sont un **call** européen sur $V$ de strike $D$ ; la dette risquée vaut une dette sans risque **moins un put** sur $V$. La probabilité risque-neutre de défaut est $PD_{\\mathbb Q} = \\Phi(-d_2)$, avec $d_1 = \\frac{\\ln(V_0/D) + (r + \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}$ et $d_2 = d_1 - \\sigma_V\\sqrt{T}$.",
+      "id": "s7-spread-intensite",
+      "title": "Risque de crédit : spread et intensité de défaut",
+      "intuition": "Une obligation d'entreprise offre un rendement supérieur à celui d'un État sans risque : cet écart, le **spread de crédit**, rémunère à la fois la perte attendue en cas de défaut et une prime de risque. Pour passer du spread au risque, on modélise le défaut comme un événement soudain, qui arrive avec un certain rythme : l'**intensité**.",
+      "statement": "- **Approche à intensité (forme réduite)** : le défaut arrive au premier saut d'un processus d'intensité (taux de hasard) $\\lambda$. À intensité constante, la probabilité de survie jusqu'à $T$ vaut $Q(T) = e^{-\\lambda T}$ et le spread de crédit vérifie en première approximation :\n$$s \\approx \\lambda\\,(1 - R) = \\lambda \\times \\text{LGD}$$\n  où $R$ est le taux de recouvrement et $\\text{LGD} = 1 - R$ la perte en cas de défaut.\n- **Z-spread vs OAS** : le *Z-spread* est l'écart constant ajouté à la courbe zéro-coupon sans risque pour retrouver le prix de marché ; l'*OAS* (*Option-Adjusted Spread*) retire la valeur des options intégrées (*callable* / *putable*).",
       "proof": "Sous la probabilité risque-neutre $\\mathbb Q$, une obligation zéro-coupon risquée avec recouvrement nul (pour simplifier) paie $1$ avec probabilité de survie $e^{-\\lambda T}$ et $0$ sinon, d'où $P_{\\text{risqué}}(0, T) = e^{-rT}e^{-\\lambda T} = e^{-(r+\\lambda)T}$ : le spread continu vaut exactement $\\lambda$. Avec un recouvrement $R$ versé proportionnellement à la valeur avant défaut (*Recovery of Market Value*), le taux d'actualisation effectif devient $r + \\lambda(1 - R)$, d'où $s = \\lambda(1 - R)$.",
-      "example": "- **Intensité** : avec $\\lambda = 2{,}0\\,\\%$/an et $R = 40\\,\\%$ ($\\text{LGD} = 60\\,\\%$), le spread approché vaut $s \\approx 0{,}02 \\times 0{,}60 = 1{,}20\\,\\%$ ($120$ pb). La probabilité de survie à $5$ ans est $e^{-0{,}10} = 90{,}48\\,\\%$ (probabilité cumulée de défaut $9{,}52\\,\\%$).\n- **Merton** (**fictif** : $V_0 = 100$, $D = 80$, $T = 1$ an, $r = 3\\,\\%$, $\\sigma_V = 25\\,\\%$) : $d_1 = 1{,}1376$, $d_2 = 0{,}8876$, capitaux propres $E_0 = 24{,}15$, dette risquée $B_0 = 75{,}85$ (rendement continu $5{,}32\\,\\%$, spread $232$ pb), et $PD_{\\mathbb Q} = \\Phi(-0{,}8876) = 18{,}74\\,\\%$.",
-      "limits": "Le modèle de Merton suppose une dette unique zéro-coupon, un défaut possible uniquement à l'échéance $T$ (pas de barrière avant $T$) et une diffusion continue sans sauts : il tend à **sous-estimer les spreads à court terme** (car une diffusion continue ne peut pas chuter brutalement en quelques jours). L'approche par intensité reproduit bien les spreads courts mais ne relie pas directement le défaut au bilan de l'entreprise.",
+      "example": "Avec $\\lambda = 2{,}0\\,\\%$/an et $R = 40\\,\\%$ ($\\text{LGD} = 60\\,\\%$), le spread approché vaut $s \\approx 0{,}02 \\times 0{,}60 = 1{,}20\\,\\%$ ($120$ pb). La probabilité de survie à $5$ ans est $e^{-0{,}10} = 90{,}48\\,\\%$ (probabilité cumulée de défaut $9{,}52\\,\\%$).",
+      "limits": "L'intensité reproduit bien les spreads courts, mais elle ne relie pas le défaut au bilan de l'entreprise. Une intensité constante est aussi une simplification : le marché cote des spreads différents selon la maturité.\n\nM17 prend la suite : intensité variable, modèle de Merton, CDS, défauts corrélés et titrisation. Il se lit après les options (M7).",
       "check": {
-        "q": "Dans le modèle structurel de Merton (1974), comment s'interprète la dette risquée d'une entreprise par rapport à une dette sans risque de même nominal D et maturité T ?",
+        "q": "Deux obligations ont le même spread de 120 pb. La première a un recouvrement attendu de 40 %, la seconde de 70 %. Que dit l'approximation du spread ?",
         "o": [
-          "Dette sans risque plus un call sur les actifs de l'entreprise",
-          "Dette sans risque moins un put sur les actifs de l'entreprise de strike D",
-          "Uniquement un put sur les capitaux propres",
-          "Dette sans risque multipliée par le taux de recouvrement"
+          "Elles ont la même intensité de défaut",
+          "La seconde a une intensité de défaut plus élevée",
+          "La première a une intensité de défaut plus élevée",
+          "Le recouvrement n'a pas d'effet sur le spread"
         ],
         "a": 1,
-        "e": "À l'échéance, les créanciers reçoivent min(V_T, D) = D − max(D − V_T, 0) : ils détiennent donc une dette sans risque et ont vendu aux actionnaires un put sur les actifs de l'entreprise (option de faire défaut).",
+        "e": "$\\lambda \\approx s/(1 - R)$ : $2\\,\\%$ par an pour la première, $4\\,\\%$ pour la seconde. On perd moins à chaque défaut, donc il en faut plus pour justifier le même spread.",
         "oe": [
-          "Les créanciers ne détiennent pas un call sur les actifs : ce sont les actionnaires qui détiennent le call.",
+          "Ce serait vrai avec le même recouvrement.",
           "",
-          "Un put seul sur les capitaux propres ne décrit pas le flux min(V_T, D) de la dette.",
-          "La dette vaut min(V_T, D) à l'échéance, pas une fraction fixe R de la dette sans risque."
+          "C'est l'inverse : diviser par une perte plus grande donne une intensité plus faible.",
+          "Le spread vaut environ $\\lambda(1 - R)$ : le recouvrement compte directement."
         ]
       },
       "assumptions": [
-        "Forme réduite : défaut modélisé par un processus d'intensité λ indépendant des taux sans risque, recouvrement R connu.",
-        "Modèle de Merton : actif V_t log-normal sans sauts, dette unique zéro-coupon de nominal D, défaut possible uniquement à T."
-      ]
-    },
-    {
-      "id": "s8-cds-titrisation",
-      "title": "CDS, valorisation par survie et prime de risque de crédit",
-      "intuition": "Un *Credit Default Swap* (CDS) est une assurance contre le défaut d'un émetteur : l'acheteur de protection paie une prime périodique (le spread CDS) tant que l'émetteur survit, et reçoit la perte $(1 - R)$ en cas de défaut. Son prix isole le risque de crédit pur, mais reflète les probabilités risque-neutres du marché — nettement plus élevées que les fréquences historiques de défaut.",
-      "statement": "Pour un CDS de maturité $T_n$, paiements périodiques $\\delta_i$ aux dates $T_i$, taux de recouvrement $R$, courbe sans risque $P(0, T_i)$ et courbe de survie risque-neutre $Q(T_i)$ :\n\n- **Annuité risquée** (jambe de prime par unité de nominal et de spread $s$, hors coupon couru au défaut) : $A_{\\text{risq}} = \\sum_{i=1}^n \\delta_i\\,P(0, T_i)\\,Q(T_i)$ (en pratique de marché, $\\text{RPV01} = 10^{-4} A_{\\text{risq}}$ mesure la sensibilité pour $1$ pb)\n- **Jambe de protection** (en approchant le défaut sur chaque intervalle $[T_{i-1}, T_i]$ en $T_i$) : $V_{\\text{prot}} = (1 - R)\\sum_{i=1}^n P(0, T_i)\\big(Q(T_{i-1}) - Q(T_i)\\big)$\n- **Spread juste du CDS** (annulant la valeur initiale) :\n$$s_{\\text{CDS}} = \\frac{V_{\\text{prot}}}{A_{\\text{risq}}} \\approx \\lambda\\,(1 - R)$$\n- **Mesure risque-neutre $\\mathbb Q$ vs historique $\\mathbb P$** : les spreads de marché incorporent la prime de risque systématique et l'illiquidité, de sorte que $PD_{\\mathbb Q} > PD_{\\mathbb P}$ (souvent d'un facteur $2$ à $5$ sur les émetteurs *investment grade*).",
-      "proof": "À l'initiation, la valeur espérée actualisée sous $\\mathbb Q$ des primes versées $s_{\\text{CDS}} \\cdot A_{\\text{risq}}$ doit égaler la valeur espérée actualisée de la protection $V_{\\text{prot}}$. En temps continu (paiement continu de la prime et indemnisation à l'instant exact $\\tau$ du défaut), $A_{\\text{risq}} = \\int_0^T P(0, t) Q(t)\\,dt$ et $V_{\\text{prot}} = (1 - R)\\int_0^T P(0, t)(-Q'(t))\\,dt$. Lorsque l'intensité $\\lambda = -Q'(t)/Q(t)$ est constante, les deux intégrales se simplifient exactement et donnent $s_{\\text{CDS}} = \\lambda(1 - R)$.",
-      "example": "CDS **fictif** $5$ ans à paiements annuels en fin d'année, taux sans risque continu plat $r = 3\\,\\%$, intensité constante $\\lambda = 2\\,\\%$, recouvrement $R = 40\\,\\%$ :\n- Annuité risquée $A_{\\text{risq}} = \\sum_{t=1}^5 e^{-0{,}03 t} e^{-0{,}02 t} = 4{,}3143$.\n- Jambe de protection $= 0{,}60 \\sum_{t=1}^5 e^{-0{,}03 t}(e^{-0{,}02(t-1)} - e^{-0{,}02 t}) = 0{,}05229$.\n- Spread exact (paiements discrets sans coupon couru au défaut) : $s_{\\text{CDS}} = 0{,}05229 / 4{,}3143 = 121{,}2$ pb, très proche du triangle de crédit $\\lambda(1 - R) = 120{,}0$ pb.",
-      "limits": "En pratique, les CDS cotent avec un coupon standardisé ($100$ ou $500$ pb) et un paiement initial (*upfront*), incluent le coupon couru jusqu'à la date du défaut, et supposent un recouvrement conventionnel (souvent $40\\,\\%$ pour la dette senior). Le **risque de mauvaise direction (*wrong-way risk*)** survient lorsque la probabilité de défaut du vendeur de protection augmente en même temps que celle de l'émetteur de référence.",
-      "check": {
-        "q": "Pourquoi la probabilité de défaut implicite tirée du spread d'un CDS (PD_Q) est-elle systématiquement supérieure à la fréquence historique de défaut observée pour la même note de crédit (PD_P) ?",
-        "o": [
-          "Parce que les CDS utilisent toujours un taux de recouvrement égal à zéro",
-          "Parce que le spread de marché inclut, outre la perte attendue, une prime de risque systématique (aversion au risque en crise) et une prime de liquidité",
-          "Parce que la formule du triangle de crédit surestime toujours le spread d'un facteur 3",
-          "Parce que les taux sans risque sont négatifs"
-        ],
-        "a": 1,
-        "e": "Les défauts tendent à se concentrer en période de récession, quand la richesse marginale est la plus précieuse : les investisseurs exigent donc une prime de risque (et de liquidité) qui gonfle le spread, et donc la probabilité risque-neutre PD_Q au-dessus de PD_P.",
-        "oe": [
-          "Les CDS utilisent un taux de recouvrement non nul (souvent 40 % par convention pour la dette senior).",
-          "",
-          "Le triangle de crédit λ(1 − R) est une très bonne approximation du spread exact.",
-          "Le signe du taux sans risque n'explique pas l'écart entre PD_Q et PD_P."
-        ]
-      },
-      "assumptions": [
-        "Indépendance entre taux sans risque et défaut de l'émetteur ; taux de recouvrement R constant.",
-        "Absence de risque de contrepartie du vendeur de protection (pas de wrong-way risk dans la formule de base)."
+        "Forme réduite : intensité λ constante, indépendante des taux sans risque ; recouvrement R connu."
       ]
     }
   ],
@@ -324,20 +293,20 @@
     },
     {
       "id": "py3-vasicek-credit",
-      "title": "Courbe de Vasicek et spread exact d'un CDS",
-      "context": "Implémente la formule fermée de Vasicek (r0 = 2 %, θ = 4,5 %, κ = 0,35, σ = 1,2 %) pour calculer la courbe zéro-coupon R(0, T) aux maturités 1, 2, 5, 10 et 20 ans ainsi que l'asymptote R∞, puis calcule le spread exact d'un CDS 5 ans à paiements annuels en fin d'année (r = 3 %, λ = 1,5 %, R = 40 %).",
+      "title": "Courbe de Vasicek et obligation risquée",
+      "context": "Implémente la formule fermée de Vasicek (r0 = 2 %, θ = 4,5 %, κ = 0,35, σ = 1,2 %) pour calculer la courbe zéro-coupon R(0, T) aux maturités 1, 2, 5, 10 et 20 ans ainsi que l'asymptote R∞. Calcule ensuite le spread de crédit, la survie à 5 ans et le prix d'un zéro-coupon risqué de même maturité (r = 3 %, λ = 1,5 %, R = 40 %).",
       "dataNote": "Paramètres Vasicek et crédit entièrement fictifs.",
       "packages": [
         "numpy"
       ],
-      "starter": "import numpy as np\n\n# 1) Courbe zéro-coupon de Vasicek (paramètres fictifs)\nr0, theta, kappa, sigma = 0.02, 0.045, 0.35, 0.012\nTs = np.array([1.0, 2.0, 5.0, 10.0, 20.0])\n\nr_inf = ___           # TODO : theta - sigma**2 / (2 * kappa**2)\nB = ___ # TODO : (1 - exp(-kappa * T)) / kappa\nlnA = np.zeros_like(Ts)\nR_vas = ___  # TODO : -(lnA - B * r0) / Ts\n\n# 2) Spread exact d'un CDS 5 ans (paiements annuels en fin d'année, sans coupon couru au défaut)\nr_c, lam, rec = 0.03, 0.015, 0.40\nts_cds = np.arange(1, 6, dtype=float)\ndf = np.exp(-r_c * ts_cds)\nq = np.exp(-lam * ts_cds)\nq_prev = np.exp(-lam * (ts_cds - 1.0))\n\nannuity = ___     # TODO : sum(df * q)\nprotection = ___  # TODO : (1 - rec) * sum(df * (q_prev - q))\ns_cds = protection / annuity if annuity else 0.0\ns_triangle = lam * (1.0 - rec)\n\nprint(f'Vasicek R_inf = {r_inf*100:.3f} %, R(T) % =', np.round(R_vas * 100, 3))\nprint(f'CDS 5A : spread exact = {s_cds*10000:.2f} pb, triangle = {s_triangle*10000:.1f} pb')\n",
-      "solution": "import numpy as np\n\n# 1) Courbe zéro-coupon de Vasicek (paramètres fictifs)\nr0, theta, kappa, sigma = 0.02, 0.045, 0.35, 0.012\nTs = np.array([1.0, 2.0, 5.0, 10.0, 20.0])\n\nr_inf = theta - sigma ** 2 / (2.0 * kappa ** 2)\nB = (1.0 - np.exp(-kappa * Ts)) / kappa\nlnA = (B - Ts) * r_inf - (sigma ** 2 * B ** 2) / (4.0 * kappa)\nR_vas = -(lnA - B * r0) / Ts\n\n# 2) Spread exact d'un CDS 5 ans (paiements annuels en fin d'année, sans coupon couru au défaut)\nr_c, lam, rec = 0.03, 0.015, 0.40\nts_cds = np.arange(1, 6, dtype=float)\ndf = np.exp(-r_c * ts_cds)\nq = np.exp(-lam * ts_cds)\nq_prev = np.exp(-lam * (ts_cds - 1.0))\n\nannuity = float(np.sum(df * q))\nprotection = float((1.0 - rec) * np.sum(df * (q_prev - q)))\ns_cds = protection / annuity\ns_triangle = lam * (1.0 - rec)\n\nprint(f'Vasicek R_inf = {r_inf*100:.3f} %, R(T) % =', np.round(R_vas * 100, 3))\nprint(f'CDS 5A : spread exact = {s_cds*10000:.2f} pb, triangle = {s_triangle*10000:.1f} pb')\n",
-      "tests": "assert abs(r_inf - 0.044412) < 1e-5\nassert np.allclose(R_vas * 100, [2.389, 2.696, 3.300, 3.773, 4.097], atol=0.01)\nassert abs(s_cds * 10000 - 90.68) < 0.1\nassert abs(s_triangle * 10000 - 90.0) < 1e-6\n",
+      "starter": "import numpy as np\n\n# 1) Courbe zéro-coupon de Vasicek (paramètres fictifs)\nr0, theta, kappa, sigma = 0.02, 0.045, 0.35, 0.012\nTs = np.array([1.0, 2.0, 5.0, 10.0, 20.0])\n\nr_inf = ___           # TODO : theta - sigma**2 / (2 * kappa**2)\nB = ___ # TODO : (1 - exp(-kappa * T)) / kappa\nlnA = np.zeros_like(Ts)\nR_vas = ___  # TODO : -(lnA - B * r0) / Ts\n\n# 2) Zéro-coupon risqué à 5 ans (recouvrement en part de la valeur avant défaut)\nr_c, lam, rec, T = 0.03, 0.015, 0.40, 5.0\nspread = ___  # TODO : intensité x perte en cas de défaut\nsurvie = ___  # TODO : exp(-lam * T)\nprix = ___    # TODO : 100 actualisé au taux r_c + spread\n\nprint(f'Vasicek R_inf = {r_inf*100:.3f} %, R(T) % =', np.round(R_vas * 100, 3))\nprint(f'Crédit : spread = {spread*10000:.1f} pb, survie à 5 ans = {survie*100:.2f} %, prix = {prix:.2f}')\n",
+      "solution": "import numpy as np\n\n# 1) Courbe zéro-coupon de Vasicek (paramètres fictifs)\nr0, theta, kappa, sigma = 0.02, 0.045, 0.35, 0.012\nTs = np.array([1.0, 2.0, 5.0, 10.0, 20.0])\n\nr_inf = theta - sigma ** 2 / (2.0 * kappa ** 2)\nB = (1.0 - np.exp(-kappa * Ts)) / kappa\nlnA = (B - Ts) * r_inf - (sigma ** 2 * B ** 2) / (4.0 * kappa)\nR_vas = -(lnA - B * r0) / Ts\n\n# 2) Zéro-coupon risqué à 5 ans (recouvrement en part de la valeur avant défaut)\nr_c, lam, rec, T = 0.03, 0.015, 0.40, 5.0\nspread = lam * (1.0 - rec)\nsurvie = np.exp(-lam * T)\nprix = 100.0 * np.exp(-(r_c + spread) * T)\n\nprint(f'Vasicek R_inf = {r_inf*100:.3f} %, R(T) % =', np.round(R_vas * 100, 3))\nprint(f'Crédit : spread = {spread*10000:.1f} pb, survie à 5 ans = {survie*100:.2f} %, prix = {prix:.2f}')\n",
+      "tests": "assert abs(r_inf - 0.044412) < 1e-5\nassert np.allclose(R_vas * 100, [2.389, 2.696, 3.300, 3.773, 4.097], atol=0.01)\nassert abs(spread * 10000 - 90.0) < 1e-6\nassert abs(survie - 0.927743) < 1e-5\nassert abs(prix - 82.2835) < 1e-3\n",
       "hints": [
         "lnA = (B - Ts) * r_inf - (sigma**2 * B**2) / (4 * kappa), puis R_vas = -(lnA - B * r0) / Ts.",
-        "Pour le CDS, la jambe de prime vaut sum(df * q) et la protection (1 - rec) * sum(df * (q_prev - q))."
+        "Le spread vaut lam * (1 - rec). Le prix du zéro-coupon risqué vaut 100 * exp(-(r_c + spread) * T)."
       ],
-      "explain": "Dans Vasicek, la courbe zéro-coupon croît régulièrement de $2{,}39\\,\\%$ (1 an) à $4{,}10\\,\\%$ (20 ans) et converge vers $R_\\infty = 4{,}44\\,\\%$ (soit $6$ pb sous $\\theta = 4{,}50\\,\\%$). Pour le CDS 5 ans à paiements annuels, le spread exact vaut $90{,}68$ pb, très proche du triangle de crédit $\\lambda(1 - R) = 90{,}0$ pb (le léger écart provient de la discrétisation annuelle sans coupon couru au défaut)."
+      "explain": "Dans Vasicek, la courbe zéro-coupon croît régulièrement de $2{,}39\\,\\%$ (1 an) à $4{,}10\\,\\%$ (20 ans) et converge vers $R_\\infty = 4{,}44\\,\\%$ (soit $6$ pb sous $\\theta = 4{,}50\\,\\%$). Côté crédit, une intensité de $1{,}5\\,\\%$ par an donne un spread de $90$ pb, une survie à 5 ans de $92{,}77\\,\\%$ et un prix de $82{,}28$, contre $86{,}07$ sans risque."
     }
   ],
   "calculations": [
@@ -519,8 +488,8 @@
     {
       "id": "quant-m06-calc6",
       "category": "Modèles de taux et crédit",
-      "title": "Vasicek, intensité de défaut et modèle de Merton",
-      "prompt": "Calcule la demi-vie et R∞ dans Vasicek (r₀ = 2 %, θ = 4,5 %, κ = 0,40, σ = 1,5 %), le spread approché et Q(5 ans) pour λ = 2 %, R = 40 %, puis E₀, B₀ et PD_Q dans Merton (V₀ = 100, D = 80, T = 1 an, r = 3 %, σ_V = 25 %).",
+      "title": "Vasicek et intensité de défaut",
+      "prompt": "Calcule la demi-vie et R∞ dans Vasicek (r₀ = 2 %, θ = 4,5 %, κ = 0,40, σ = 1,5 %), puis le spread approché et Q(5 ans) pour λ = 2 % et R = 40 %.",
       "inputs": [
         {
           "label": "Vasicek",
@@ -529,10 +498,6 @@
         {
           "label": "Intensité",
           "value": "λ = 2 %, R = 40 %"
-        },
-        {
-          "label": "Merton",
-          "value": "V₀ = 100, D = 80, T = 1, r = 3 %, σ_V = 25 % (Φ(1,1376) = 0,8724, Φ(0,8876) = 0,8126)"
         }
       ],
       "steps": [
@@ -545,15 +510,10 @@
           "title": "Forme réduite : spread et survie à 5 ans",
           "detail": "Triangle de crédit λ(1 − R) et survie exp(−5λ).",
           "latex": "s \\approx 0{,}02 \\times 0{,}60 = 120\\text{ pb},\\quad Q(5) = e^{-0{,}10} = 90{,}48\\,\\%"
-        },
-        {
-          "title": "Modèle de Merton",
-          "detail": "Call sur V pour les capitaux propres, solde pour la dette, Φ(−d₂) pour PD_Q.",
-          "latex": "E_0 = 100(0{,}8724) - 80 e^{-0{,}03}(0{,}8126) = 24{,}15,\\quad B_0 = 75{,}85,\\quad PD_{\\mathbb Q} = 18{,}74\\,\\%"
         }
       ],
-      "answer": "Demi-vie = 1,73 ans, R∞ = 4,43 % ; s ≈ 120 pb, Q(5) = 90,48 % ; E₀ = 24,15, B₀ = 75,85, PD_Q = 18,74 %.",
-      "trap": "Oublier d'actualiser D par exp(−rT) dans Merton ou confondre Φ(d₂) (survie) et Φ(−d₂) (défaut)."
+      "answer": "Demi-vie = 1,73 an, R∞ = 4,43 % ; s ≈ 120 pb, Q(5) = 90,48 %.",
+      "trap": "Multiplier λ par le recouvrement R au lieu de la perte 1 − R, ou prendre 1 − 5λ = 90 % pour la survie : c'est une approximation, pas la valeur exacte."
     }
   ],
   "formulas": [
@@ -950,63 +910,37 @@
       ]
     },
     {
-      "id": "quant-fm-merton",
-      "name": "Modèle structurel de Merton (1974)",
+      "id": "quant-fm-m06-intensite",
+      "name": "Intensité de défaut et spread",
       "tag": "Risque de crédit",
-      "summary": "Valorisation optionnelle des capitaux propres et de la dette risquée.",
-      "latex": "E_0 = V_0\\Phi(d_1) - De^{-rT}\\Phi(d_2), \\quad d_{1,2} = \\frac{\\ln(V_0/D) + (r \\pm \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}, \\quad PD_{\\mathbb Q} = \\Phi(-d_2)",
-      "vars": [
-        {
-          "sym": "V_0, \\sigma_V",
-          "desc": "Valeur et volatilité de l'actif économique de l'entreprise"
-        },
-        {
-          "sym": "D",
-          "desc": "Nominal de la dette zéro-coupon d'échéance T"
-        }
-      ],
-      "assumptions": [
-        "Actif log-normal sans sauts, dette unique zéro-coupon, défaut uniquement à T."
-      ],
-      "example": {
-        "given": "V_0 = 100, D = 80, T = 1 an, r = 3 %, σ_V = 25 %.",
-        "calcLatex": "d_1 = 1{,}1376,\\quad d_2 = 0{,}8876,\\quad E_0 = 24{,}15",
-        "result": "E_0 = 24,15, B_0 = 75,85, PD_Q = 18,74 %"
-      },
-      "pitfall": "Sous-estime les spreads courts faute de sauts et suppose V_0 et σ_V observables (en pratique inversés à partir de E_0 et σ_E).",
-      "qcmIds": [
-        "quant-m06-q22"
-      ]
-    },
-    {
-      "id": "quant-fm-cds-triangle",
-      "name": "Spread CDS et triangle de crédit",
-      "tag": "Risque de crédit",
-      "summary": "Égalité entre jambe de protection et jambe de prime, approximation λ(1 − R).",
-      "latex": "s_{\\text{CDS}} = \\frac{(1 - R)\\sum P(0, T_i)(Q(T_{i-1}) - Q(T_i))}{\\sum \\delta_i P(0, T_i) Q(T_i)} \\approx \\lambda\\,(1 - R)",
+      "summary": "Survie à rythme de défaut constant, et spread qui en découle.",
+      "latex": "Q(T) = e^{-\\lambda T}, \\qquad s \\approx \\lambda\\,(1 - R)",
       "vars": [
         {
           "sym": "\\lambda",
-          "desc": "Intensité (taux de hasard) risque-neutre de défaut"
+          "desc": "Intensité de défaut, par an"
         },
         {
           "sym": "R",
-          "desc": "Taux de recouvrement en cas de défaut (LGD = 1 − R)"
+          "desc": "Taux de recouvrement"
+        },
+        {
+          "sym": "s",
+          "desc": "Spread de crédit"
         }
       ],
       "assumptions": [
-        "Intensité constante en temps continu pour l'égalité exacte s = λ(1 − R) ; indépendance taux-crédit."
+        "Intensité constante, indépendante des taux ; recouvrement connu."
       ],
       "example": {
-        "given": "r = 3 %, λ = 2 %, R = 40 %, maturité 5 ans.",
-        "calcLatex": "s_{\\text{CDS}} = \\frac{0{,}05229}{4{,}3143} = 121{,}2\\text{ pb}",
-        "result": "s_CDS = 121,2 pb (triangle : 120,0 pb)"
+        "given": "λ = 2 % par an, R = 40 %. Calcule la survie à 5 ans et le spread approché.",
+        "calcLatex": "Q(5) = e^{-0{,}10} = 90{,}48\\,\\%, \\quad s \\approx 0{,}02 \\times 0{,}60",
+        "result": "90,48 % ; 120 pb"
       },
-      "pitfall": "Ne pas confondre l'intensité risque-neutre λ tirée du marché avec la fréquence historique de défaut.",
+      "pitfall": "Utiliser R à la place de 1 − R dans le spread.",
       "qcmIds": [
         "quant-m06-q21",
-        "quant-m06-q23",
-        "quant-m06-q24"
+        "quant-m06-q23"
       ]
     }
   ],
@@ -1432,26 +1366,6 @@
       ]
     },
     {
-      "id": "quant-m06-q22",
-      "num": false,
-      "topicSub": "Risque de crédit",
-      "q": "Dans le modèle de Merton (1974), quel est l'effet d'une hausse de la volatilité des actifs σ_V sur la valeur des capitaux propres E₀ et sur le spread de la dette ?",
-      "o": [
-        "E₀ baisse et le spread baisse",
-        "E₀ augmente et le spread augmente",
-        "E₀ augmente et le spread baisse",
-        "Ni E₀ ni le spread ne changent"
-      ],
-      "a": 1,
-      "e": "Les capitaux propres étant un call sur V (véga positif), une hausse de σ_V augmente E₀ et réduit donc B₀ = V₀ − E₀ : le prix de la dette baisse et son spread de crédit s'élargit (transfert de risque au détriment des créanciers).",
-      "oe": [
-        "La valeur d'une option (call) augmente avec la volatilité du sous-jacent.",
-        "",
-        "Puisque B₀ = V₀ − E₀, si E₀ monte à V₀ fixé, B₀ baisse et le spread monte.",
-        "La volatilité σ_V est un paramètre central du call et du put."
-      ]
-    },
-    {
       "id": "quant-m06-q23",
       "num": true,
       "topicSub": "Risque de crédit",
@@ -1469,26 +1383,6 @@
         "",
         "10,00 % = 5 × 2 % néglige la survie décroissante (approximation linéaire λT).",
         "90,48 % est la probabilité de survie Q(5), pas la probabilité de défaut."
-      ]
-    },
-    {
-      "id": "quant-m06-q24",
-      "num": false,
-      "topicSub": "Risque de crédit",
-      "q": "Qu'appelle-t-on le risque de mauvaise direction (wrong-way risk) sur un CDS ?",
-      "o": [
-        "Le risque que les taux sans risque montent pendant la vie du contrat",
-        "Le risque que la probabilité de défaut du vendeur de protection augmente en même temps que celle de l'émetteur de référence",
-        "Le risque de confondre le pied de coupon et le prix plein",
-        "Le risque que le taux de recouvrement dépasse 100 %"
-      ],
-      "a": 1,
-      "e": "Le wrong-way risk désigne la corrélation défavorable entre l'exposition (qui grimpe quand l'émetteur de référence se dégrade) et la qualité de crédit de la contrepartie qui vend la protection.",
-      "oe": [
-        "C'est un risque de taux, pas du wrong-way risk de crédit.",
-        "",
-        "C'est une erreur opérationnelle de cotation obligataire.",
-        "Un taux de recouvrement supérieur à 100 % n'a pas de sens économique standard."
       ]
     }
   ],
@@ -1766,48 +1660,6 @@
         }
       ],
       "hasNum": false
-    },
-    {
-      "id": "quant-m06-fc15",
-      "question": "Interprétation optionnelle du modèle de Merton (1974) ?",
-      "expectation": "Call, put et PD_Q",
-      "clues": [
-        "V_T et D"
-      ],
-      "bullets": [
-        {
-          "text": "Capitaux propres = call sur les actifs V de strike D",
-          "depth": 0
-        },
-        {
-          "text": "Dette risquée = dette sans risque − put sur V de strike D",
-          "depth": 0
-        },
-        {
-          "text": "Probabilité risque-neutre de défaut : PD_Q = Φ(−d₂)",
-          "depth": 0
-        }
-      ],
-      "hasNum": false
-    },
-    {
-      "id": "quant-m06-fc16",
-      "question": "Triangle de crédit d'un CDS et différence entre PD_Q et PD_P ?",
-      "expectation": "Spread approché et prime de risque",
-      "clues": [
-        "λ(1 − R)"
-      ],
-      "bullets": [
-        {
-          "text": "s_CDS ≈ λ(1 − R)",
-          "depth": 0
-        },
-        {
-          "text": "PD_Q > PD_P car le spread rémunère aussi la prime de risque systématique et l'illiquidité",
-          "depth": 0
-        }
-      ],
-      "hasNum": false
     }
   ],
   "interview": [
@@ -1837,15 +1689,16 @@
       ]
     },
     {
-      "question": "Pourquoi le modèle de Merton sous-estime-t-il souvent les spreads de crédit à court terme, et comment l'approche par intensité contourne-t-elle ce problème ?",
+      "question": "Une obligation d'entreprise à 5 ans rapporte 150 pb de plus que la courbe sans risque. Que contient cet écart ?",
       "expected": [
-        "Dans Merton, l'actif $V_t$ suit une diffusion continue (mouvement brownien géométrique) : si $V_0$ est nettement au-dessus de $D$, la probabilité de tomber sous $D$ en quelques mois est quasiment nulle, ce qui écrase les spreads courts près de zéro.",
-        "L'approche à forme réduite modélise le défaut comme un saut soudain d'intensité $\\lambda_t > 0$, ce qui permet de calibrer des spreads courts non nuls et de valoriser directement les CDS.",
-        "On peut aussi enrichir les modèles structurels avec des sauts ou une barrière de défaut continue (Black-Cox)."
+        "**La perte attendue** : l'intensité de défaut multipliée par la perte en cas de défaut, $\\lambda(1 - R)$.",
+        "**Des primes** : une prime de risque, car les défauts se regroupent en récession, et une prime de liquidité.",
+        "**Des options éventuelles** : si l'obligation est remboursable par anticipation, on compare l'OAS plutôt que le Z-spread.",
+        "**Un ordre de grandeur** : avec $R = 40\\,\\%$, lire les 150 pb comme du pur crédit donne une intensité de $2{,}5\\,\\%$ par an. C'est un majorant de la fréquence réelle probable, pas une prévision."
       ],
       "followups": [
-        "Comment estime-t-on $V_0$ et $\\sigma_V$ alors qu'ils ne sont pas directement observables sur le marché ?",
-        "Pourquoi $PD_{\\mathbb Q}$ tirée des CDS est-elle très supérieure à $PD_{\\mathbb P}$ ?"
+        "Pourquoi la probabilité tirée du spread dépasse-t-elle souvent la fréquence historique ?",
+        "Quel instrument isole mieux le risque de crédit ? (M17)"
       ]
     }
   ],
@@ -1861,8 +1714,8 @@
       "author": "J. C. Hull",
       "title": "Options, Futures, and Other Derivatives",
       "edition": "Pearson, 10e ou 11e édition, 2018 / 2022",
-      "chapter": "ch. 4 (taux d'intérêt), ch. 7 (swaps), ch. 24–25 (risque de crédit et CDS), ch. 31 (modèles de taux)",
-      "note": "Présentation claire des swaps, FRA, Vasicek/CIR, Merton et CDS. Référence citée de mémoire, non relue."
+      "chapter": "ch. 4 (taux d'intérêt), ch. 7 (swaps), ch. 31 (modèles de taux)",
+      "note": "Présentation claire des swaps, FRA et modèles Vasicek/CIR. Référence citée de mémoire, non relue."
     },
     {
       "author": "D. Brigo et F. Mercurio",
@@ -1877,13 +1730,6 @@
       "edition": "Journal of Financial Economics, vol. 5, no 2, 1977",
       "chapter": "article entier (et Cox, Ingersoll et Ross, Econometrica, 1985)",
       "note": "Articles fondateurs des modèles de taux court affines. Références citées de mémoire, non relues."
-    },
-    {
-      "author": "R. C. Merton",
-      "title": "On the Pricing of Corporate Debt: The Risk Structure of Interest Rates",
-      "edition": "Journal of Finance, vol. 29, no 2, 1974",
-      "chapter": "article entier",
-      "note": "Article fondateur de l'approche structurelle du risque de crédit. Référence citée de mémoire, non relue."
     },
     {
       "author": "F. J. Fabozzi",

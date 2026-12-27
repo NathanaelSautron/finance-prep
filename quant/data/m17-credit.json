@@ -1,0 +1,2233 @@
+{
+  "id": "m17-credit",
+  "number": 17,
+  "shortCode": "M17",
+  "name": "Crédit et produits structurés",
+  "level": "Avancé",
+  "duration": "14 à 18 h",
+  "prerequisites": [
+    "m07-derives",
+    "m08-numerique",
+    "m09-risques"
+  ],
+  "tracks": [
+    "derives"
+  ],
+  "status": "publie",
+  "summary": "Perte attendue, intensité de défaut, modèle de Merton, CDS, défauts corrélés, titrisation, produits structurés et autocalls.",
+  "objective": "Mesurer un risque de défaut, valoriser un CDS, comprendre comment une titrisation répartit les pertes, et décomposer un produit structuré en obligation et options pour juger son prix.",
+  "sourcesNote": "Module rédigé pour ce site, à partir de connaissances établies. Le livre de Hull a servi au périmètre et à une relecture partielle (chapitres 8 et 24). Les conventions de marché et l'étude sur les produits structurés ont été consultées en ligne. Le modèle de Merton et les CDS viennent en partie du module M6 de ce site, d'où ils ont été déplacés. Textes, exemples, code et questions sont originaux ; les données sont fictives ou simulées. L'état des références est détaillé dans TODO-review.md (4.30).",
+  "why": {
+    "question": "Pourquoi réunir le crédit et les produits structurés ?",
+    "text": "Parce que tout produit structuré est d'abord **une dette de la banque qui l'émet**. Pour savoir ce que vaut un autocall, il faut savoir ce que vaut une promesse de remboursement, puis ce que valent les options qu'on y a glissées.\n\nLe module avance en trois temps. D'abord **un seul emprunteur** : perte attendue, intensité, Merton, CDS, prime de risque (étapes 1 à 5). Puis **un portefeuille** : défauts corrélés, tranches, leçons de 2008 (étapes 6 à 8). Enfin **les produits** vendus aux investisseurs : capital protégé, reverse convertible, autocall (étapes 9 et 10).\n\nUne question sert de fil rouge : **qui porte le risque, et combien est-il payé pour cela ?**"
+  },
+  "cfaLink": {
+    "text": "Le CFA niveau 1 présente la perte attendue, les spreads, les CDS et les tranches d'ABS sans les valoriser. Ce module ajoute les modèles, les calculs et le code ; il va au-delà du programme de l'examen.",
+    "href": "../cfa/",
+    "label": "Revoir le topic Fixed Income (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-perte-attendue",
+      "title": "Perte attendue : PD, LGD et exposition",
+      "intuition": "Une banque sait que certains prêts ne seront pas remboursés. Elle ne sait pas lesquels, mais elle peut estimer une **moyenne**. Cette moyenne n'est pas un risque : c'est un coût, que la marge du prêt doit couvrir. Le vrai risque, c'est l'écart à la moyenne.\n\nTrois questions suffisent pour commencer : l'emprunteur va-t-il faire défaut ? Combien me devra-t-il ce jour-là ? Quelle part vais-je perdre ?",
+      "example": "Prêt **fictif** de $2$ M€ : probabilité de défaut $1{,}5\\,\\%$ sur un an, perte en cas de défaut $45\\,\\%$.\n\n- Perte attendue : $2\\,000\\,000 \\times 1{,}5\\,\\% \\times 45\\,\\% = 13\\,500$ €, soit $0{,}675\\,\\%$ du prêt.\n- Perte si le défaut arrive : $900\\,000$ €.\n- Écart-type : $900\\,000 \\times \\sqrt{0{,}015 \\times 0{,}985} \\approx 109\\,400$ €, huit fois la moyenne.\n\nLa marge du prêt doit au moins couvrir les $13\\,500$ €. L'écart-type, lui, se couvre par des fonds propres et par la diversification.",
+      "statement": "Trois grandeurs décrivent un crédit sur un horizon donné :\n\n- la **probabilité de défaut** (PD, *probability of default*) ;\n- la **perte en cas de défaut** (LGD, *loss given default*), en part de l'exposition. Le **taux de recouvrement** (*recovery rate*) est son complément : $R = 1 - \\text{LGD}$ ;\n- l'**exposition au défaut** (EAD, *exposure at default*), le montant dû ce jour-là.\n\nLa **perte attendue** (EL, *expected loss*) vaut\n$$\\text{EL} = \\text{PD} \\times \\text{LGD} \\times \\text{EAD}$$\n\nSi LGD et EAD sont connues, l'écart-type de la perte, souvent appelé **perte inattendue** (UL, *unexpected loss*), vaut\n$$\\text{UL} = \\text{EAD} \\times \\text{LGD} \\times \\sqrt{\\text{PD}\\,(1 - \\text{PD})}$$\n\n**Sur plusieurs années**, distingue deux probabilités : la PD **conditionnelle**, sachant que l'emprunteur a survécu jusque-là, et la PD **cumulée** depuis aujourd'hui. Avec des PD conditionnelles de $1\\,\\%$, $1{,}5\\,\\%$ puis $2\\,\\%$, la survie à trois ans vaut $0{,}99 \\times 0{,}985 \\times 0{,}98 = 95{,}56\\,\\%$, donc la PD cumulée vaut $4{,}44\\,\\%$.",
+      "assumptions": [
+        "Pour la perte attendue : LGD et EAD sont connues, ou bien ce sont des moyennes sachant le défaut et elles ne sont pas corrélées entre elles.",
+        "Pour l'écart-type : LGD et EAD sont fixes, seul le défaut est aléatoire.",
+        "PD, LGD et marge se rapportent au même horizon, ici un an."
+      ],
+      "proof": "La perte vaut $\\text{EAD} \\times \\text{LGD} \\times \\mathbf 1_{\\text{défaut}}$. L'indicatrice suit une loi de Bernoulli : sa moyenne est PD et sa variance $\\text{PD}(1 - \\text{PD})$. On multiplie la moyenne par la constante $\\text{EAD} \\times \\text{LGD}$, et l'écart-type par la même constante.",
+      "limits": "LGD et PD montent souvent **ensemble** : en récession, les défauts sont plus nombreux et les garanties se vendent mal. Prendre une LGD moyenne calculée sur toutes les années, sans donner plus de poids à celles où les défauts sont nombreux, sous-estime alors la perte attendue.\n\nL'exposition bouge aussi : une entreprise en difficulté tire sur ses lignes de crédit avant de faire défaut. Enfin, les pertes attendues s'additionnent, mais les écarts-types ne s'additionnent pas : tout dépend de la corrélation (étape 6).\n\nLes banques utilisent aussi le mot « perte inattendue » pour un quantile de perte diminué de la moyenne. Vérifie toujours la définition employée.",
+      "check": {
+        "q": "Deux prêts ont la même perte attendue de 10 000 €. Le premier a une PD de 10 % et le second une PD de 0,1 %, avec la même LGD. Que peux-tu dire ?",
+        "o": [
+          "Ils ont le même risque, puisque la moyenne est la même",
+          "Le premier est plus risqué, car il fait défaut plus souvent",
+          "Le second a une perte bien plus dispersée : elle est rare, mais cent fois plus grosse",
+          "On ne peut rien dire sans connaître le taux d'intérêt"
+        ],
+        "a": 2,
+        "e": "À moyenne égale, une PD cent fois plus faible veut dire une perte cent fois plus grosse quand elle arrive. L'écart-type est environ dix fois plus élevé.",
+        "oe": [
+          "La moyenne ne dit rien de la dispersion.",
+          "Il fait défaut plus souvent, mais chaque défaut coûte cent fois moins.",
+          "",
+          "Le taux sert à fixer la marge, pas à mesurer la dispersion de la perte."
+        ]
+      }
+    },
+    {
+      "id": "s2-survie-intensite",
+      "title": "Survie et intensité de défaut",
+      "intuition": "Pense à une ampoule : on ne sait pas quand elle grillera, mais on peut dire qu'elle a, chaque mois, tant de chances de lâcher **si elle marche encore**. Pour un emprunteur, ce rythme s'appelle l'**intensité de défaut**.\n\nM6 l'a prise constante. Ici, elle change avec le temps : une entreprise peut être solide aujourd'hui et avoir un gros emprunt à refinancer dans trois ans.",
+      "example": "Émetteur **fictif** : intensité de $1\\,\\%$ par an pendant deux ans, puis $3\\,\\%$ pendant trois ans.\n\n- Survie à 2 ans : $e^{-0{,}02} = 98{,}02\\,\\%$.\n- Survie à 5 ans : $e^{-(0{,}02 + 0{,}09)} = e^{-0{,}11} = 89{,}58\\,\\%$.\n- Probabilité, vue d'aujourd'hui, d'un défaut entre 2 et 5 ans : $98{,}02 - 89{,}58 = 8{,}44\\,\\%$.\n- La même probabilité, **sachant** que l'émetteur a survécu 2 ans : $1 - e^{-0{,}09} = 8{,}61\\,\\%$.",
+      "statement": "Soit $\\tau$ la date de défaut. L'**intensité** (*hazard rate*) $\\lambda(t)$ est le rythme de défaut en $t$, sachant la survie jusque-là :\n$$\\mathbb P(\\tau \\le t + dt \\mid \\tau > t) \\approx \\lambda(t)\\,dt$$\n\nLa **probabilité de survie** en découle :\n$$Q(t) = \\mathbb P(\\tau > t) = \\exp\\!\\left(-\\int_0^t \\lambda(s)\\,ds\\right)$$\n\nEntre deux dates $t_1 < t_2$ :\n\n- probabilité de défaut vue d'aujourd'hui : $Q(t_1) - Q(t_2)$ ;\n- probabilité sachant la survie en $t_1$ : $1 - Q(t_2)/Q(t_1)$.\n\n**En pratique**, on prend une intensité constante par morceaux. On la déduit des prix de marché, de la maturité la plus courte à la plus longue, comme la courbe des taux de M6 : c'est le premier exercice de code.",
+      "assumptions": [
+        "L'intensité est une fonction connue du temps, positive.",
+        "Le même calcul vaut sous la probabilité réelle ou sous la probabilité risque-neutre, mais avec des intensités différentes (étape 5)."
+      ],
+      "proof": "Entre $t$ et $t + dt$, la survie diminue des défauts de l'intervalle : $Q(t + dt) = Q(t)\\,(1 - \\lambda(t)\\,dt)$. Donc $Q'(t) = -\\lambda(t)\\,Q(t)$, avec $Q(0) = 1$. C'est l'équation différentielle de l'exponentielle, et sa solution est l'expression de l'énoncé.",
+      "limits": "L'intensité décrit **quand** le défaut peut tomber, pas **pourquoi**. Elle ne dit rien du bilan : c'est l'objet du modèle de Merton, à l'étape suivante.\n\nEn réalité, l'intensité est elle-même aléatoire : elle bondit après une mauvaise nouvelle. On remplace alors la survie par $\\mathbb E\\big[e^{-\\int_0^t \\lambda_s ds}\\big]$, et l'on retrouve les outils des taux courts de M6. Entre deux cotations, le choix d'une intensité constante par morceaux est une convention, pas une information du marché.",
+      "check": {
+        "q": "L'intensité vaut 2 % la première année et 4 % la deuxième. Quelle est la probabilité de survivre deux ans ?",
+        "o": [
+          "$e^{-0{,}06} \\approx 94{,}2\\,\\%$",
+          "$e^{-0{,}08} \\approx 92{,}3\\,\\%$",
+          "$e^{-0{,}04} \\approx 96{,}1\\,\\%$",
+          "$1 - 0{,}02 \\times 0{,}04 = 99{,}9\\,\\%$"
+        ],
+        "a": 0,
+        "e": "On additionne les intensités sur chaque année : $0{,}02 + 0{,}04 = 0{,}06$.",
+        "oe": [
+          "",
+          "C'est la survie avec $4\\,\\%$ dès la première année.",
+          "C'est la survie de la deuxième année seulement.",
+          "Multiplier les deux intensités n'a pas de sens : on multiplie des probabilités de **survie**."
+        ]
+      }
+    },
+    {
+      "id": "s7-risque-credit",
+      "title": "Merton : l'action comme option sur l'entreprise",
+      "intuition": "Une entreprise vaut $100$ et doit rembourser $80$ dans un an. Si elle vaut plus de $80$ ce jour-là, les actionnaires paient la dette et gardent le reste. Si elle vaut moins, ils laissent les clés aux créanciers et ne perdent rien de plus.\n\nGagner au-dessus d'un seuil et ne rien devoir en dessous : c'est un **call**. L'action est une option sur l'entreprise, et la dette en est le seuil.",
+      "example": "Entreprise **fictive** : actifs $V_0 = 100$, dette $D = 80$ à un an, $r = 3\\,\\%$, volatilité des actifs $\\sigma_V = 25\\,\\%$.\n\n- $d_1 = 1{,}1376$ et $d_2 = 0{,}8876$.\n- Capitaux propres : $E_0 = 24{,}15$. Dette : $B_0 = 100 - 24{,}15 = 75{,}85$.\n- Rendement de la dette : $\\ln(80/75{,}85) = 5{,}32\\,\\%$, soit un spread de $232$ pb.\n- Probabilité risque-neutre de défaut : $\\Phi(-0{,}8876) = 18{,}74\\,\\%$.\n\nSi $\\sigma_V$ passe à $30\\,\\%$, les capitaux propres montent à $25{,}28$ et la dette baisse à $74{,}72$ (spread de $383$ pb). L'entreprise vaut toujours $100$ : la valeur passe des créanciers aux actionnaires.",
+      "statement": "L'actif $V$ de l'entreprise suit un mouvement brownien géométrique de volatilité $\\sigma_V$. La dette est un seul zéro-coupon de nominal $D$ et d'échéance $T$. Il y a défaut si $V_T < D$. À l'échéance :\n$$E_T = \\max(V_T - D, 0), \\qquad B_T = \\min(V_T, D) = D - \\max(D - V_T, 0)$$\n\nLes capitaux propres sont un **call** de prix d'exercice $D$ ; la dette risquée est une dette sans risque **moins un put**. Avec la formule de Black-Scholes (M7) :\n$$E_0 = V_0\\,\\Phi(d_1) - D e^{-rT}\\,\\Phi(d_2), \\qquad d_{1} = \\frac{\\ln(V_0/D) + (r + \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}, \\quad d_2 = d_1 - \\sigma_V\\sqrt{T}$$\n\nLa probabilité risque-neutre de défaut est $\\text{PD}_{\\mathbb Q} = \\Phi(-d_2)$, et le spread de la dette vaut $s = -\\frac{1}{T}\\ln(B_0/D) - r$.\n\n**Calibrage.** On n'observe ni $V_0$ ni $\\sigma_V$, mais la capitalisation $E_0$ et la volatilité $\\sigma_E$ de l'action. Le lemme d'Itô (M16) donne la seconde équation :\n$$\\sigma_E\\,E_0 = \\Phi(d_1)\\,\\sigma_V\\,V_0$$\n\n**Distance au défaut** (*distance to default*). C'est le nombre d'écarts-types qui sépare l'entreprise du seuil. Dans le monde réel, avec un rendement espéré des actifs $\\mu$ :\n$$DD = \\frac{\\ln(V_0/D) + (\\mu - \\sigma_V^2/2)\\,T}{\\sigma_V\\sqrt T}, \\qquad \\text{PD}_{\\mathbb P} = \\Phi(-DD)$$\nAvec $\\mu = 8\\,\\%$ dans l'exemple, $DD = 1{,}09$ et $\\text{PD}_{\\mathbb P} = 13{,}8\\,\\%$.",
+      "assumptions": [
+        "Actif sans sauts ni dividende, de volatilité constante, et qui se traite comme un titre échangé.",
+        "Une seule dette, sans coupon ; le défaut n'est possible qu'à l'échéance $T$.",
+        "Taux sans risque constant ; aucun coût de faillite."
+      ],
+      "proof": "Le call donne $E_0$ par la formule de M7. La dette vaut le reste, $B_0 = V_0 - E_0$. Sous $\\mathbb Q$, $\\ln V_T$ suit une loi normale de moyenne $\\ln V_0 + (r - \\sigma_V^2/2)T$ et d'écart-type $\\sigma_V\\sqrt T$, donc $\\mathbb Q(V_T < D) = \\Phi(-d_2)$.\n\nPour la volatilité : par Itô, la partie aléatoire de $dE$ vaut $\\frac{\\partial E}{\\partial V}\\,\\sigma_V V\\,dW = \\Phi(d_1)\\,\\sigma_V V\\,dW$. Elle vaut aussi $\\sigma_E E\\,dW$. On identifie les deux.",
+      "limits": "Sans sauts, une entreprise saine ne peut presque pas faire défaut demain : le modèle donne des **spreads trop faibles à court terme**. Dans l'exemple, avec une dette à un mois et quelques jours ($T = 0{,}1$ an), le spread tombe à $5$ pb.\n\nLa loi normale produit aussi des PD trop faibles quand $DD$ est grande. Les praticiens gardent donc la distance au défaut pour **classer** les entreprises et la relient aux défauts observés. Des variantes autorisent le défaut avant l'échéance (barrière) ou ajoutent des sauts. Seuls les sauts, ou une information imparfaite sur l'entreprise, relèvent vraiment les spreads très courts.\n\n$\\sigma_E$ n'est pas constante dans ce modèle : quand l'action chute, le levier monte, et sa volatilité aussi. Le calibrage n'est valable qu'à une date donnée.",
+      "check": {
+        "q": "Dans le modèle structurel de Merton (1974), comment s'interprète la dette risquée d'une entreprise par rapport à une dette sans risque de même nominal D et maturité T ?",
+        "o": [
+          "Dette sans risque plus un call sur les actifs de l'entreprise",
+          "Dette sans risque moins un put sur les actifs de l'entreprise de strike D",
+          "Uniquement un put sur les capitaux propres",
+          "Dette sans risque multipliée par le taux de recouvrement"
+        ],
+        "a": 1,
+        "e": "À l'échéance, les créanciers reçoivent min(V_T, D) = D − max(D − V_T, 0) : ils détiennent donc une dette sans risque et ont vendu aux actionnaires un put sur les actifs de l'entreprise (option de faire défaut).",
+        "oe": [
+          "Les créanciers ne détiennent pas un call sur les actifs : ce sont les actionnaires qui détiennent le call.",
+          "",
+          "Un put seul sur les capitaux propres ne décrit pas le flux min(V_T, D) de la dette.",
+          "La dette vaut min(V_T, D) à l'échéance, pas une fraction fixe R de la dette sans risque."
+        ]
+      }
+    },
+    {
+      "id": "s4-cds",
+      "title": "CDS : une assurance cotée contre le défaut",
+      "intuition": "Tu détiens une obligation et tu crains le défaut de l'émetteur. Tu peux la vendre, ou acheter une protection : tu paies une prime régulière, et si le défaut arrive, on te rembourse la perte. C'est un **CDS** (*credit default swap*).\n\nLa différence avec une assurance est de taille : sur une entreprise, tu peux acheter la protection **sans détenir l'obligation**. Le CDS sert donc aussi à spéculer. Sur la dette d'un État, l'Union européenne l'interdit en principe, sauf pour couvrir une exposition (règlement (UE) 236/2012).",
+      "example": "CDS **fictif** à 5 ans, prime annuelle en fin d'année, $r = 3\\,\\%$, intensité de $2\\,\\%$, recouvrement de $40\\,\\%$ :\n\n- annuité risquée : $A = \\sum_{t=1}^5 e^{-0{,}03t}\\,e^{-0{,}02t} = 4{,}3143$ ;\n- jambe de protection : $0{,}60 \\sum_{t=1}^5 e^{-0{,}03t}\\big(e^{-0{,}02(t-1)} - e^{-0{,}02t}\\big) = 5{,}229\\,\\%$ du nominal ;\n- spread juste : $5{,}229\\,\\% / 4{,}3143 = 121{,}2$ pb, proche des $120$ pb de l'approximation $\\lambda(1 - R)$ vue dans M6.\n\n**Avec un coupon normalisé de $100$ pb**, la prime est trop faible de $21{,}2$ pb. L'acheteur compense par un paiement initial de $0{,}00212 \\times 4{,}3143 = 0{,}915\\,\\%$ du nominal, soit $91\\,500$ € pour $10$ M€.",
+      "statement": "Pour des dates de paiement $T_1, \\dots, T_n$, avec $T_0 = 0$, des durées $\\delta_i$, un facteur d'actualisation $P(0, T_i)$, une survie $Q(T_i)$ et un recouvrement $R$ :\n\n- **annuité risquée** (*risky annuity*), la valeur d'une prime de $1$ par an, versée tant que l'émetteur survit : $A = \\sum_{i=1}^n \\delta_i\\,P(0, T_i)\\,Q(T_i)$ ;\n- **jambe de protection**, avec un défaut réglé en fin de période : $(1 - R)\\sum_{i=1}^n P(0, T_i)\\big(Q(T_{i-1}) - Q(T_i)\\big)$.\n\nLe **spread juste** égalise les deux jambes :\n$$s = \\frac{(1 - R)\\sum_{i} P(0, T_i)\\big(Q(T_{i-1}) - Q(T_i)\\big)}{\\sum_i \\delta_i\\,P(0, T_i)\\,Q(T_i)} \\approx \\lambda\\,(1 - R)$$\n\n**Paiement initial** (*upfront*). Les contrats portent un coupon normalisé $c$, en général $100$ ou $500$ pb. L'acheteur de protection verse alors, en part du nominal :\n$$U = (s - c)\\,A$$\nSi $U < 0$, c'est lui qui le reçoit. La même formule donne le gain d'une position : si le spread monte de $\\Delta s$, l'acheteur gagne environ $\\Delta s \\times A \\times$ nominal.\n\n**Au défaut**, une enchère fixe en général le prix de la dette de l'émetteur. L'acheteur reçoit $1 - R$ du nominal, et cesse de payer la prime.",
+      "assumptions": [
+        "Survie et taux sans risque indépendants ; $R$ connu.",
+        "Défaut réglé en fin de période, sans la prime courue depuis le dernier paiement.",
+        "Le vendeur de protection ne fait pas défaut."
+      ],
+      "proof": "À la signature, sans paiement initial, le contrat vaut zéro : $s\\,A$ égale la jambe de protection. Avec un coupon $c$ à la place, l'acheteur paie $c\\,A$ et reçoit une protection qui vaut $s\\,A$. Il doit donc verser la différence, $(s - c)\\,A$.\n\nEn temps continu, avec une intensité constante, la prime vaut $s\\int_0^T P(0,t)\\,Q(t)\\,dt$ et la protection $(1 - R)\\int_0^T P(0,t)\\,\\lambda\\,Q(t)\\,dt$. L'intégrale est la même : $s = \\lambda(1 - R)$ exactement.",
+      "limits": "Les vrais contrats paient la prime chaque trimestre (vers le 20 mars, juin, septembre et décembre), en base exact/360, et ajoutent la prime courue au défaut. Le marché convertit spread et paiement initial avec un modèle normalisé à intensité constante et un recouvrement de convention, souvent $40\\,\\%$ pour la dette senior.\n\nLe contrat définit précisément les **événements de crédit** : faillite, défaut de paiement et, selon les contrats, restructuration. Un émetteur en difficulté ne déclenche pas forcément le CDS.\n\nEnfin, une assurance vaut ce que vaut l'assureur. Si le vendeur risque de faire défaut en même temps que l'émetteur, c'est le **risque de mauvaise direction** (*wrong-way risk*). La compensation centrale et les dépôts de garantie le réduisent.",
+      "check": {
+        "q": "Tu as acheté une protection à 5 ans sur 10 M€, au coupon de 100 pb. Le lendemain, le spread de l'émetteur passe de 120 à 170 pb. L'annuité risquée vaut 4,3. Quel est ton gain approximatif ?",
+        "o": [
+          "21 500 €",
+          "50 000 €",
+          "731 000 €",
+          "215 000 €"
+        ],
+        "a": 3,
+        "e": "Gain $\\approx \\Delta s \\times A \\times N = 0{,}0050 \\times 4{,}3 \\times 10\\,000\\,000 = 215\\,000$ €. En toute rigueur, l'annuité baisse un peu quand le spread monte.",
+        "oe": [
+          "C'est dix fois trop petit : $50$ pb valent $0{,}50\\,\\%$, pas $0{,}05\\,\\%$.",
+          "C'est l'écart de spread sur une seule année. Il court sur cinq ans : on multiplie par l'annuité.",
+          "C'est la valeur de toute la protection à $170$ pb. Le gain vient de la **variation**, soit $50$ pb.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s8-cds-titrisation",
+      "title": "Probabilités de marché et probabilités historiques",
+      "intuition": "Une assurance habitation coûte plus cher que la perte moyenne : l'assureur se fait payer pour porter le risque. Le crédit marche pareil. Si tu lis une probabilité de défaut dans un spread, tu lis une perte moyenne **plus une prime**.\n\nLa question à se poser est donc : à quoi va servir ma probabilité ? À calculer un prix, ou à prévoir des pertes ?",
+      "example": "Émetteur **fictif**. CDS à 5 ans : $90$ pb, recouvrement de $40\\,\\%$. Parmi les entreprises de même note, $1{,}5\\,\\%$ ont fait défaut en 5 ans.\n\n- Intensité de marché : $0{,}0090/0{,}60 = 1{,}5\\,\\%$ par an, soit une PD de $1 - e^{-0{,}075} = 7{,}23\\,\\%$ sur 5 ans.\n- Intensité historique : $-\\ln(0{,}985)/5 = 0{,}30\\,\\%$ par an.\n\nLe marché facture ici un risque cinq fois plus élevé que l'historique. Sur les $90$ pb, environ $18$ pb couvrent la perte moyenne ($0{,}30\\,\\% \\times 0{,}60$) ; le reste rémunère le risque et la liquidité.",
+      "statement": "- $\\text{PD}_{\\mathbb Q}$ : la probabilité **risque-neutre** (M16), tirée des prix. Elle sert à **valoriser** et à couvrir.\n- $\\text{PD}_{\\mathbb P}$ : la probabilité **réelle**, estimée sur des défauts passés ou avec un modèle. Elle sert à **prévoir** des pertes, à fixer des provisions ou des limites.\n\nEn général, $\\text{PD}_{\\mathbb Q} > \\text{PD}_{\\mathbb P}$, pour trois raisons :\n\n- les défauts se regroupent en récession, quand les pertes font le plus mal ;\n- un portefeuille de crédits se diversifie mal : une perte rare et lourde reste possible ;\n- le spread contient aussi une prime de liquidité.\n\n**Base CDS-obligation** (*CDS-bond basis*). Une obligation et un CDS du même émetteur et de même maturité portent à peu près le même risque :\n$$\\text{base} = \\text{spread du CDS} - \\text{spread de l'obligation}$$\n\nLe spread de l'obligation se mesure par rapport à une courbe de référence, souvent celle des swaps. **Base négative** : l'obligation rapporte plus que ne coûte la protection. Avec un spread de $150$ pb et un CDS à $120$ pb, la base vaut $-30$ pb. Acheter les deux laisse environ $30$ pb par an si l'on se finance au taux de référence. Tout surcoût de financement réduit ce gain.",
+      "assumptions": [
+        "Triangle $s \\approx \\lambda(1 - R)$ : intensité constante, recouvrement de $40\\,\\%$ sous les deux probabilités.",
+        "Le spread est lu comme un pur risque de crédit pour calculer $\\text{PD}_{\\mathbb Q}$ ; la prime de liquidité y est donc comprise."
+      ],
+      "limits": "Le partage entre prime de risque et prime de liquidité n'est pas observable : il dépend du modèle. Les fréquences historiques sont, elles, estimées sur peu de défauts, et changent beaucoup d'une décennie à l'autre.\n\nUne base négative n'est pas un arbitrage gratuit. Il faut financer l'obligation, déposer des marges, et tenir jusqu'à l'échéance. En 2008, des bases déjà négatives se sont encore creusées, et ceux qui les portaient avec de la dette ont dû vendre à perte.",
+      "check": {
+        "q": "Pourquoi la probabilité de défaut tirée du spread d'un CDS (PD_Q) est-elle en général supérieure à la fréquence historique de défaut de la même note de crédit (PD_P) ?",
+        "o": [
+          "Parce que les CDS utilisent toujours un taux de recouvrement égal à zéro",
+          "Parce que le spread de marché inclut, outre la perte attendue, une prime de risque systématique (aversion au risque en crise) et une prime de liquidité",
+          "Parce que la formule du triangle de crédit surestime toujours le spread d'un facteur 3",
+          "Parce que les taux sans risque sont négatifs"
+        ],
+        "a": 1,
+        "e": "Les défauts tendent à se concentrer en période de récession, quand la richesse marginale est la plus précieuse : les investisseurs exigent donc une prime de risque (et de liquidité) qui gonfle le spread, et donc la probabilité risque-neutre PD_Q au-dessus de PD_P.",
+        "oe": [
+          "Les CDS utilisent un taux de recouvrement non nul (souvent 40 % par convention pour la dette senior).",
+          "",
+          "Le triangle de crédit λ(1 − R) est une très bonne approximation du spread exact.",
+          "Le signe du taux sans risque n'explique pas l'écart entre PD_Q et PD_P."
+        ]
+      }
+    },
+    {
+      "id": "s6-facteur-commun",
+      "title": "Défauts corrélés : le modèle à un facteur",
+      "intuition": "Cent prêts à $2\\,\\%$ de défaut. Si les défauts sont indépendants, tu en verras presque toujours entre zéro et six. Mais les entreprises vivent dans la même économie. Les bonnes années, presque personne ne tombe. Les mauvaises, tout le monde tousse en même temps.\n\nLa moyenne reste de deux défauts. Ce qui change, c'est la **forme** de la loi : beaucoup d'années calmes, et quelques années terribles.",
+      "example": "Portefeuille **fictif** très diversifié : $p = 2\\,\\%$, corrélation $\\rho = 20\\,\\%$, LGD de $60\\,\\%$.\n\n- Année moyenne ($M = 0$) : taux de défaut de $1{,}08\\,\\%$, moins que $2\\,\\%$.\n- Année pire que 99 sur 100 ($M = -2{,}326$) : $12{,}86\\,\\%$.\n- Année pire que 999 sur 1 000 ($M = -3{,}090$) : $22{,}63\\,\\%$, soit une perte de $0{,}60 \\times 22{,}63 = 13{,}6\\,\\%$ du portefeuille.\n\nLa perte moyenne n'est que de $1{,}2\\,\\%$. Avec $\\rho = 0$, elle serait la même **chaque année**.",
+      "statement": "À chaque emprunteur $i$, on associe une variable de « santé » :\n$$X_i = \\sqrt\\rho\\,M + \\sqrt{1 - \\rho}\\,Z_i, \\qquad M, Z_1, Z_2, \\dots \\text{ indépendants, de loi } \\mathcal N(0, 1)$$\n\n$M$ est l'état de l'économie, commun à tous ; $Z_i$ est propre à l'emprunteur. Il y a défaut si $X_i < \\Phi^{-1}(p)$, ce qui arrive bien avec la probabilité $p$. La corrélation entre deux « santés » vaut $\\rho$.\n\n**Une fois $M$ connu, les défauts sont indépendants**, de probabilité\n$$p(M) = \\Phi\\!\\left(\\frac{\\Phi^{-1}(p) - \\sqrt\\rho\\,M}{\\sqrt{1 - \\rho}}\\right)$$\n\n**Grand portefeuille.** Avec beaucoup de petits prêts identiques, le taux de défaut de l'année est presque exactement $p(M)$. Le quantile de perte de niveau $\\alpha$ est alors\n$$q_\\alpha = \\text{LGD} \\times \\Phi\\!\\left(\\frac{\\Phi^{-1}(p) + \\sqrt\\rho\\;\\Phi^{-1}(\\alpha)}{\\sqrt{1 - \\rho}}\\right)$$\n\nC'est la formule de Vasicek. Elle inspire le calcul des fonds propres des banques dans l'approche par notations internes de Bâle, au niveau $\\alpha = 99{,}9\\,\\%$.",
+      "assumptions": [
+        "Même $p$, même $\\rho$ et même LGD pour tous les emprunteurs, avec $0 \\le \\rho < 1$.",
+        "Quantile : nombre très grand de prêts, dont aucun ne domine, et $0 < \\rho < 1$."
+      ],
+      "proof": "Le défaut de $i$ s'écrit $\\sqrt{1 - \\rho}\\,Z_i < \\Phi^{-1}(p) - \\sqrt\\rho\\,M$. À $M$ connu, seul $Z_i$ est aléatoire, d'où $p(M)$. Les $Z_i$ étant indépendants, la loi des grands nombres donne un taux de défaut proche de $p(M)$.\n\nLa fonction $p(M)$ décroît quand $M$ monte. La perte dépassée avec la probabilité $1 - \\alpha$ correspond donc au quantile bas de $M$, soit $M = \\Phi^{-1}(1 - \\alpha) = -\\Phi^{-1}(\\alpha)$. On remplace, puis on multiplie par LGD.",
+      "limits": "$\\rho$ relie les **santés**, pas les défauts. Dans l'exemple, la corrélation entre deux indicatrices de défaut n'est que de $3{,}6\\,\\%$ pour $\\rho = 20\\,\\%$.\n\nCe modèle est une **copule gaussienne** (M9) : sa dépendance de queue est nulle, donc il peut sous-estimer les défauts groupés extrêmes. Il ignore aussi la contagion directe, quand la chute d'un client entraîne celle de son fournisseur. Et $\\rho$ s'estime mal, car les grandes crises sont rares.",
+      "check": {
+        "q": "Dans ce modèle, la corrélation $\\rho$ passe de 10 % à 30 %, sans changer $p$ ni la LGD. Que devient la perte moyenne du portefeuille ?",
+        "o": [
+          "Elle triple",
+          "Elle ne change pas : seule la dispersion augmente",
+          "Elle baisse, car les années calmes sont plus nombreuses",
+          "Elle augmente d'environ 20 %"
+        ],
+        "a": 1,
+        "e": "La moyenne vaut $p \\times \\text{LGD}$, quelle que soit la corrélation. $\\rho$ déplace la probabilité vers les années très bonnes et très mauvaises.",
+        "oe": [
+          "La corrélation n'intervient pas dans une moyenne.",
+          "",
+          "Il y a plus d'années calmes, mais les mauvaises sont pires : les deux effets se compensent exactement.",
+          "Une moyenne de somme est la somme des moyennes, avec ou sans corrélation."
+        ]
+      }
+    },
+    {
+      "id": "s7-titrisation",
+      "title": "Titrisation : cascade de paiements et tranches",
+      "intuition": "Prends mille prêts et mets-les dans une boîte. La boîte émet trois obligations. La première est payée en premier, la dernière prend les premières pertes. À partir des **mêmes** prêts, tu obtiens un titre presque sûr et un titre très risqué.\n\nLe risque n'a pas disparu : il a été **trié**.",
+      "example": "Portefeuille **fictif** de $200$ M€, découpé en trois tranches :\n\n- **equity**, de $0$ à $4\\,\\%$ des pertes : $8$ M€ ;\n- **mezzanine**, de $4$ à $12\\,\\%$ : $16$ M€ ;\n- **senior**, de $12$ à $100\\,\\%$ : $176$ M€.\n\nLe portefeuille perd $7\\,\\%$, soit $14$ M€. L'equity absorbe $8$ M€ et disparaît. La mezzanine absorbe les $6$ M€ restants : elle perd $6/16 = 37{,}5\\,\\%$ de son nominal. La senior ne perd rien.",
+      "statement": "**Titrisation** (*securitisation*) : un établissement cède des créances à un véhicule dédié (SPV, *special purpose vehicle*), qui les finance en émettant des tranches. Le résultat s'appelle un ABS (*asset-backed security*), ou un CDO (*collateralised debt obligation*) quand les créances sont des obligations, des prêts aux entreprises ou d'autres tranches.\n\n**Cascade de paiements** (*waterfall*). L'argent reçu paie d'abord la tranche senior, puis la mezzanine, puis l'equity. Les pertes suivent le chemin inverse.\n\nUne tranche a un **point d'attachement** $A$ (*attachment point*), où ses pertes commencent, et un **point de détachement** $D$, où elle a tout perdu. Si le portefeuille a perdu une part $L$, la tranche a perdu, en part de son nominal :\n$$\\ell_{[A, D]}(L) = \\frac{\\min\\big(\\max(L - A, 0),\\; D - A\\big)}{D - A}$$\n\n**Protections de la tranche senior :**\n\n- la **subordination** : l'épaisseur des tranches situées en dessous, égale à $A$ ;\n- le **surnantissement** : plus de créances que de titres émis ;\n- la **marge excédentaire** : les intérêts des prêts dépassent ceux des tranches, et l'excès absorbe les premières pertes.\n\n**Retenir une part du risque.** Dans l'Union européenne, l'initiateur, le sponsor ou le prêteur initial doit garder au moins $5\\,\\%$ d'intérêt économique dans l'opération (règlement (UE) 2017/2402, article 6). Il a ainsi une raison de bien choisir les prêts.",
+      "assumptions": [
+        "Pertes en part du nominal initial, sans marge excédentaire ni remboursement anticipé.",
+        "$0 \\le A < D \\le 1$ ; dans l'exemple, la somme des tranches égale le portefeuille."
+      ],
+      "proof": "Vérifions que rien ne se perd. Si les tranches couvrent $[0, 1]$ sans trou, la perte de chacune, en part du portefeuille, est $(D - A)\\,\\ell_{[A,D]}(L)$ : c'est la longueur du morceau de $[0, L]$ qui tombe dans $[A, D]$. La somme de ces longueurs vaut $L$. Le découpage répartit la perte sans la réduire.",
+      "limits": "Les vraies cascades sont plus complexes : comptes de réserve, tests qui coupent les paiements des tranches basses quand le portefeuille se dégrade, remboursements accélérés. Il faut lire la documentation de l'opération.\n\nLes prêts immobiliers ajoutent un risque de **remboursement anticipé** : quand les taux baissent, les emprunteurs renégocient, et l'investisseur récupère son argent au mauvais moment.\n\nLes règles européennes sont **en cours de révision** : à la mi-décembre 2026, un texte de compromis existait, mais il n'était pas encore adopté. Vérifie le texte en vigueur avant de t'en servir.",
+      "check": {
+        "q": "Le portefeuille perd 9 %. Que perd une tranche mezzanine 4 %-12 %, en part de son nominal ?",
+        "o": [
+          "9 %",
+          "5 %",
+          "62,5 %",
+          "75 %"
+        ],
+        "a": 2,
+        "e": "Elle absorbe $9 - 4 = 5$ points sur les $8$ de son épaisseur : $5/8 = 62{,}5\\,\\%$.",
+        "oe": [
+          "C'est la perte du portefeuille, pas celle de la tranche.",
+          "Ce sont 5 % du **portefeuille**. Il faut rapporter ce montant à l'épaisseur de la tranche, 8 %.",
+          "",
+          "C'est $9/12$ : on oublie de retirer les 4 points absorbés par l'equity."
+        ]
+      }
+    },
+    {
+      "id": "s8-tranche-correlation",
+      "title": "Valeur d'une tranche, corrélation et leçons de 2008",
+      "intuition": "Imagine cent parapluies prêtés à cent personnes. S'il pleut sur une seule à la fois, tu perds un parapluie de temps en temps : la tranche du bas souffre toujours un peu, celle du haut jamais. Si la pluie tombe sur tout le monde en même temps, le bas est épargné la plupart du temps, mais le haut est touché les jours d'orage.\n\nUne tranche est donc un pari sur la **corrélation**, pas seulement sur la qualité des prêts.",
+      "example": "Grand portefeuille **fictif** : PD cumulée de $8\\,\\%$ sur 5 ans, LGD de $60\\,\\%$, donc une perte moyenne de $4{,}8\\,\\%$. Perte moyenne de chaque tranche, en part de son nominal :\n\n- equity $0$-$4\\,\\%$ : $82{,}3\\,\\%$ avec $\\rho = 10\\,\\%$, puis $62{,}6\\,\\%$ avec $\\rho = 30\\,\\%$ ;\n- mezzanine $4$-$12\\,\\%$ : $18{,}0\\,\\%$, puis $21{,}0\\,\\%$ ;\n- senior $12$-$100\\,\\%$ : $0{,}07\\,\\%$, puis $0{,}70\\,\\%$.\n\nLa corrélation triple et la perte moyenne de la senior est multipliée par presque dix. Celle de l'equity, elle, **diminue**.",
+      "statement": "La perte moyenne d'une tranche s'obtient en faisant la moyenne sur l'état de l'économie. Dans le modèle de l'étape 6, pour un grand portefeuille :\n$$\\mathbb E\\big[\\ell_{[A,D]}\\big] = \\int_{-\\infty}^{+\\infty} \\ell_{[A,D]}\\big(\\text{LGD} \\times p(m)\\big)\\,\\phi(m)\\,dm$$\noù $\\phi$ est la densité de la loi $\\mathcal N(0, 1)$. Avec les probabilités de marché, on en tire le spread de la tranche : comme pour un CDS, la jambe de prime doit égaler la jambe de protection.\n\n**Sens de la corrélation**, pour un investisseur qui porte la tranche :\n\n- **equity** : gagnante quand $\\rho$ monte, car ses pertes sont plafonnées et les années calmes sont plus nombreuses ;\n- **senior** : perdante quand $\\rho$ monte, car seules les catastrophes l'atteignent ;\n- **mezzanine** : entre les deux ; l'effet peut changer de sens.\n\n**Corrélation implicite.** Le marché cotait les tranches d'indices par la corrélation qui redonne leur prix, comme la volatilité implicite pour une option. Elle différait d'une tranche à l'autre. La **corrélation de base** (*base correlation*), calculée sur des tranches partant toutes de $0$, est plus régulière et se définit mieux.",
+      "assumptions": [
+        "Copule gaussienne à un facteur, mêmes $p$, $\\rho$ et LGD pour tous, portefeuille très grand.",
+        "Pertes cumulées à l'échéance, sans actualisation."
+      ],
+      "proof": "Pour l'equity, $\\ell_{[0,D]}(L) = \\min(L, D)/D$ est une fonction **concave** de $L$. Dans ce modèle, quand $\\rho$ monte, la loi de $L$ s'étale à moyenne constante (on parle d'ordre convexe). La moyenne d'une fonction concave baisse alors : c'est l'idée de l'inégalité de Jensen, étendue à la comparaison de deux lois. Pour la senior, $\\max(L - A, 0)$ est **convexe** : sa moyenne monte. La mezzanine est concave d'un côté et convexe de l'autre, d'où son sens ambigu.",
+      "limits": "**Ce que 2008 a montré.** Beaucoup de prêts immobiliers risqués avaient été titrisés, puis les tranches mezzanine **titrisées à nouveau**. Prends une tranche mezzanine $4$-$12\\,\\%$ et loge-la, avec cent autres semblables, dans une nouvelle boîte dont la senior commence à $40\\,\\%$. Si toutes ont la même perte sous-jacente $L$, cette « senior » est touchée dès $L = 4 + 0{,}40 \\times 8 = 7{,}2\\,\\%$, et détruite à $12\\,\\%$. Moins de cinq points séparent la sécurité apparente de la perte totale.\n\nTrois erreurs se sont ajoutées : une corrélation estimée sur des années calmes, une même PD supposée stable malgré des prêts de moins en moins bons, et une confiance excessive dans des notes qui résument une probabilité de défaut ou une perte moyenne, pas une sensibilité au cycle.\n\nLe modèle à un facteur reste utile pour **comprendre**. Il ne suffit pas pour couvrir : un seul $\\rho$ ne reproduit pas tous les prix.",
+      "check": {
+        "q": "Tu portes la tranche senior d'un portefeuille. La PD moyenne ne change pas, mais les défauts deviennent plus corrélés. Que se passe-t-il ?",
+        "o": [
+          "Ta perte moyenne augmente",
+          "Ta perte moyenne diminue",
+          "Rien, puisque la perte moyenne du portefeuille est la même",
+          "Ta perte moyenne devient égale à celle du portefeuille"
+        ],
+        "a": 0,
+        "e": "La senior n'est touchée que dans les très mauvais scénarios. Plus de corrélation les rend plus probables. L'equity, elle, y gagne : ce sont la senior et, dans l'exemple, la mezzanine qui perdent ce qu'elle gagne.",
+        "oe": [
+          "",
+          "C'est vrai de l'equity, dont les pertes sont plafonnées.",
+          "La perte totale est la même, mais son partage entre tranches change.",
+          "Il faudrait que tous les prêts tombent ensemble ou pas du tout : c'est la limite d'une corrélation de 100 %."
+        ]
+      }
+    },
+    {
+      "id": "s9-produits-structures",
+      "title": "Produits structurés : capital protégé et reverse convertible",
+      "intuition": "Un produit structuré ressemble à une recette compliquée. Ouvre le placard : tu n'y trouves que deux ingrédients, **une obligation de la banque émettrice** et **des options**.\n\nSi tu achètes des options, tu gagnes une hausse et tu renonces à des intérêts. Si tu en vends, tu gagnes un gros coupon et tu prends un risque de baisse. Un coupon élevé n'est jamais un cadeau : c'est la prime d'une assurance que **tu** as vendue.",
+      "example": "**Capital protégé, 5 ans, fictif.** La banque se finance à $3{,}5\\,\\%$.\n\n- Zéro-coupon qui rend $100$ : $100\\,e^{-0{,}175} = 83{,}95$.\n- Frais : $2$. Il reste $100 - 83{,}946 - 2 = 14{,}054$ pour des options.\n- Un call à la monnaie à 5 ans coûte $14{,}356$ ($r = 2{,}5\\,\\%$, dividende $3\\,\\%$, volatilité $20\\,\\%$).\n- Participation à la hausse : $14{,}054/14{,}356 = 97{,}9\\,\\%$.\n\n**Reverse convertible, 1 an, fictif.** L'investisseur touche un coupon et vend un put à la monnaie, valant $9{,}92$ ($\\sigma = 25\\,\\%$, mêmes taux et dividende).\n\n- Zéro-coupon : $96{,}56$. Frais : $1{,}5$.\n- Coupon : $(100 - 96{,}56 - 1{,}5 + 9{,}92)/0{,}9656 = 12{,}28\\,\\%$.\n- Si l'action finit à $70$, il reçoit $70 + 12{,}28 = 82{,}28$ : il perd $17{,}72$.",
+      "statement": "Pour $100$ investis, avec $y$ le taux auquel l'émetteur se finance (continu) et $F$ les frais compris dans le prix :\n\n**Capital protégé** (*capital-protected note*) = zéro-coupon $+$ $\\kappa$ calls. À l'échéance, avec $S_0$ le cours initial :\n$$100 + 100\\,\\kappa\\,\\max\\!\\left(\\frac{S_T}{S_0} - 1,\\, 0\\right), \\qquad \\kappa = \\frac{100 - 100\\,e^{-yT} - F}{C}$$\noù $C$ est le prix du call à la monnaie pour un nominal de $100$, et $\\kappa$ la **participation**.\n\n**Reverse convertible** = zéro-coupon $+$ coupon $-$ put. À l'échéance, pour un put à la monnaie :\n$$100 + c - 100\\,\\max\\!\\left(1 - \\frac{S_T}{S_0},\\, 0\\right), \\qquad c = \\frac{100 - 100\\,e^{-yT} - F + P}{e^{-yT}}$$\noù $P$ est le prix du put pour un nominal de $100$, et $c$ le coupon versé à l'échéance, en euros pour $100$ investis. Souvent, le put n'est actif que si le cours franchit une **barrière** (put *down-and-in*, M7) : il vaut moins, donc le coupon baisse.\n\n**Ce qui rend un produit attrayant à l'affiche :**\n\n- des taux élevés : le zéro-coupon coûte moins, il reste plus pour les options ;\n- une volatilité **élevée** pour un vendeur d'options, **faible** pour un acheteur ;\n- des dividendes élevés : le call coûte moins, le put rapporte plus ;\n- un émetteur plus risqué : il paie plus cher son financement.",
+      "assumptions": [
+        "Options valorisées avec Black-Scholes, taux sans risque de $2{,}5\\,\\%$ ; l'obligation est actualisée au taux de financement de l'émetteur, $3{,}5\\,\\%$.",
+        "Le flux d'options est supposé garanti séparément : on ne lui applique pas le risque de l'émetteur, ce qui simplifie. En réalité, si la banque fait défaut, l'investisseur peut perdre aussi le gain des options.",
+        "Remboursement en espèces à l'échéance, sans sortie anticipée."
+      ],
+      "proof": "La banque reçoit $100$ et doit tout acheter avec : le zéro-coupon, les options et ses frais. Pour le capital protégé, $100 = 100\\,e^{-yT} + \\kappa\\,C + F$, d'où $\\kappa$. Pour le reverse convertible, l'investisseur lui vend un put qui vaut $P$ : $100 + P = (100 + c)\\,e^{-yT} + F$, d'où $c$.",
+      "limits": "**« Capital protégé » ne veut pas dire « sans risque ».** La protection vaut à l'échéance seulement, elle ignore l'inflation, et elle dépend de l'émetteur. Les porteurs de produits émis ou garantis par Lehman Brothers l'ont appris en 2008.\n\nUne revente avant l'échéance se fait au prix de la banque, souvent avec une fourchette large. Les frais sont dans le prix : calcule la valeur des ingrédients et compare-la à $100$. L'investisseur renonce aussi aux dividendes de l'indice.",
+      "check": {
+        "q": "Un reverse convertible à un an offre un coupon de 12 % alors que le taux sans risque est de 2,5 %. D'où vient l'essentiel de l'écart ?",
+        "o": [
+          "D'un cadeau commercial de la banque",
+          "De la prime du put que l'investisseur vend",
+          "Des dividendes de l'action, reversés à l'investisseur",
+          "De l'effet de levier de l'obligation"
+        ],
+        "a": 1,
+        "e": "L'investisseur vend une assurance contre la baisse de l'action. Le coupon rémunère ce risque. L'écart de financement de l'émetteur en explique une petite part.",
+        "oe": [
+          "La banque prend au contraire des frais, qui réduisent le coupon.",
+          "",
+          "L'investisseur ne reçoit pas les dividendes. Leur niveau joue seulement sur le prix du put.",
+          "L'obligation n'a pas de levier : on investit 100 et on reçoit au plus 100 plus le coupon."
+        ]
+      }
+    },
+    {
+      "id": "s10-autocalls",
+      "title": "Autocalls : rappel, barrière, coupons et risques",
+      "intuition": "« $10\\,\\%$ par an si l'indice ne baisse pas, et ton capital protégé jusqu'à $-40\\,\\%$. » Le produit s'arrête dès que tout va bien : tu touches ton coupon et tu dois replacer ton argent. Si tout va mal, tu restes jusqu'au bout, et sous la barrière tu prends **toute** la baisse.\n\nTu gagnes souvent un peu, et rarement tu perds beaucoup. C'est le profil d'un vendeur d'assurance.",
+      "example": "Autocall **fictif** sur un indice, cinq ans, une observation par an :\n\n- **rappel** si l'indice est au moins à son niveau initial : remboursement de $100$ plus $10$ par année écoulée ;\n- sinon, à 5 ans : $100$ si l'indice est à $60\\,\\%$ ou plus de son niveau initial ; en dessous, $100 \\times S_5/S_0$.\n\nAvec $r = 2{,}5\\,\\%$, un dividende de $3\\,\\%$, une volatilité de $20\\,\\%$ et une marge de crédit de l'émetteur de $1\\,\\%$, sous la probabilité risque-neutre :\n\n- rappel dès la première année : $45{,}0\\,\\%$ ; rappel à une date quelconque : $68{,}0\\,\\%$ ;\n- capital rendu sans coupon : $17{,}4\\,\\%$ ;\n- perte : $14{,}6\\,\\%$, avec en moyenne $46{,}8$ rendus sur $100$ ;\n- durée de vie moyenne : $2{,}7$ ans.\n\n**Valeur : $94{,}85$ pour $100$ investis.** Le risque de l'émetteur est déjà compté dans cette valeur, par l'actualisation à $3{,}5\\,\\%$. Les $5{,}15$ d'écart sont donc les frais et la marge commerciale. Le coupon de $10\\,\\%$ ne les montre pas.",
+      "statement": "Soit $t_1 < \\dots < t_n$ les dates d'observation, $c$ le coupon annuel, $H$ le seuil de rappel et $B$ la barrière de protection, en part de $S_0$. La **date de rappel** est la première date $t_i$ où $S_{t_i} \\ge H S_0$. Pour $100$ investis :\n$$\\text{flux} = \\begin{cases} 100\\,(1 + c\\,t_i) & \\text{en } t_i, \\text{ au rappel} \\\\ 100 & \\text{en } t_n, \\text{ sans rappel, si } S_{t_n} \\ge B S_0 \\\\ 100\\,S_{t_n}/S_0 & \\text{en } t_n, \\text{ sans rappel, si } S_{t_n} < B S_0 \\end{cases}$$\n\nLa valeur est la moyenne des flux sous $\\mathbb Q$, actualisés au taux $r + s$, où $s$ est la marge de crédit de l'émetteur. Comme la date dépend de la trajectoire, on simule (M8) : c'est l'exercice en C++.\n\n**Ce que l'investisseur a vendu et acheté :** il détient une obligation de la banque et des options digitales, qui paient les coupons. Il a vendu un put à barrière, qui s'éteint au rappel.\n\n**Sensibilités**, dans l'exemple :\n\n- volatilité : $98{,}31$ à $15\\,\\%$, $91{,}47$ à $25\\,\\%$. L'investisseur est vendeur de volatilité ;\n- dividende : $96{,}70$ à $2\\,\\%$, $92{,}83$ à $4\\,\\%$. L'indice baisse des dividendes versés, et l'investisseur ne les touche pas ;\n- marge de l'émetteur : $97{,}16$ sans risque, $92{,}61$ à $2\\,\\%$.",
+      "assumptions": [
+        "Indice en mouvement brownien géométrique, volatilité et dividende constants ; barrière observée à l'échéance seulement.",
+        "Risque de l'émetteur représenté par une marge $s$ ajoutée au taux d'actualisation, indépendante de l'indice.",
+        "Les probabilités sont risque-neutres : elles servent à valoriser, pas à prévoir."
+      ],
+      "limits": "**Pente de volatilité** (*skew*, M7). La volatilité des puts bas est plus élevée que celle à la monnaie. Si $20\\,\\%$ est la volatilité à la monnaie, l'utiliser partout sous-estime le put vendu, et surestime en général la valeur du produit. La pente change aussi la valeur des coupons. Les banques utilisent des modèles à volatilité locale ou stochastique.\n\n**Panier « au moins bon »** (*worst-of*). Le coupon dépend de la pire de plusieurs actions. Plus elles sont nombreuses et peu corrélées, plus l'une d'elles risque de chuter : le coupon monte, et le risque aussi.\n\n**Indice à décrément.** Certains indices réinvestissent les dividendes, puis retranchent un montant forfaitaire. Si ce montant dépasse les vrais dividendes, l'indice prend du retard sur l'indice classique, hors dividendes. Un montant fixé en points pèse plus lourd quand l'indice baisse.\n\n**À l'échéance**, le remboursement saute de $100$ à $60$ au passage de la barrière. À l'approche de cette date, la couverture devient donc très instable.\n\n**En France**, une étude publique de juin 2026 du Pôle commun AMF-ACPR relève des frais d'entrée de $5{,}83\\,\\%$ en moyenne, sur un échantillon de $60$ produits déclarés par les établissements. Compare toujours la valeur des composantes au prix payé.",
+      "check": {
+        "q": "Pourquoi un autocall est-il souvent remboursé tôt quand le marché monte, et gardé jusqu'au bout quand il baisse ?",
+        "o": [
+          "Parce que la banque choisit la date qui l'arrange",
+          "Parce que la durée est fixée au départ par le prospectus",
+          "Parce que l'investisseur demande son remboursement quand il gagne",
+          "Parce que le rappel est automatique dès que l'indice est au-dessus du seuil à une date d'observation"
+        ],
+        "a": 3,
+        "e": "Le rappel suit une règle écrite au départ. L'investisseur doit donc replacer son argent après une hausse, et reste exposé après une baisse.",
+        "oe": [
+          "Certains produits sont rappelables au gré de l'émetteur, mais un autocall suit une règle automatique.",
+          "Seule la durée maximale est fixée ; la durée réelle dépend de l'indice.",
+          "L'investisseur n'a pas ce choix. Il peut seulement revendre au prix du marché.",
+          ""
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-tranche-loss",
+      "type": "tranche-loss",
+      "title": "La corrélation déplace les pertes",
+      "description": "Un même portefeuille, découpé en trois tranches. En haut, la probabilité que la perte dépasse chaque niveau. En bas, la perte moyenne de chaque tranche selon la corrélation. Change la corrélation : la perte moyenne du portefeuille ne bouge pas, son partage si.",
+      "dataNote": "Données fictives : portefeuille très diversifié, LGD de 60 %, modèle à un facteur de l'étape 6. Courbes calculées par la formule, sans tirage.",
+      "takeaway": "Avec une PD de 8 %, passer de ρ = 10 % à 30 % fait baisser la perte moyenne de l'equity de 82,3 % à 62,6 % et monter celle de la senior de 0,07 % à 0,70 %. La mezzanine monte, puis redescend quand la corrélation devient très forte."
+    },
+    {
+      "id": "lab-autocall-paths",
+      "type": "autocall-paths",
+      "title": "Vivre un autocall, trajectoire par trajectoire",
+      "description": "Chaque trait est un scénario d'indice sur cinq ans. Il s'arrête au rappel. En bas, la probabilité de chaque issue. Compare le coupon affiché à la valeur du produit.",
+      "dataNote": "Données simulées : 40 trajectoires affichées, 40 000 pour les probabilités et la valeur, sous la probabilité risque-neutre. Produit et indice fictifs : r = 2,5 %, marge de l'émetteur de 1 %, observation annuelle.",
+      "takeaway": "Avec les réglages de départ, le produit vaut environ 95 pour 100 investis malgré un coupon de 10 %. Monte la volatilité à 30 % : la valeur tombe sous 90. Monte la barrière à 70 % : la protection s'arrête plus tôt, et la perte devient plus fréquente."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-courbe-survie",
+      "title": "Python : la courbe de survie tirée des CDS",
+      "context": "Un émetteur cote à $60$, $90$ et $120$ pb pour 1, 3 et 5 ans. Trouve l'intensité de défaut de chaque tranche de maturités, de la plus courte à la plus longue, comme un bootstrapping de courbe des taux. Chaque nouvelle intensité doit redonner la cotation, sans toucher aux précédentes.",
+      "dataNote": "Cotations fictives. Primes annuelles en fin d'année, défaut réglé en fin d'année, sans prime courue.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "tests": "assert np.allclose(survies([0.01, 0.03], [2, 5], 5)[[2, 5]], np.exp([-0.02, -0.11])), \"la survie se multiplie d'une année à l'autre\"\nassert abs(1e4 * spread_cds([0.02], [5], 5) - 121.208) < 0.01, \"annuité ou jambe de protection fausse\"\nassert np.allclose([spread_cds(lambdas[:k + 1], maturites[:k + 1], n) for k, n in enumerate(maturites)], cotations, atol=1e-9), \"chaque CDS doit retrouver sa cotation\"\nassert np.allclose(lambdas, [0.009950, 0.017530, 0.028180], atol=1e-5)\nassert q[0] == 1 and np.all(np.diff(q) < 0)\n",
+      "hints": [
+        "La survie en fin d'année est la survie en début d'année, multipliée par $e^{-\\lambda}$.",
+        "La prime est payée si l'émetteur est vivant en fin d'année : utilise `q[1:]`. Un défaut dans l'année a la probabilité `q[:-1] - q[1:]`.",
+        "L'inconnue `x` s'ajoute à la liste des intensités déjà trouvées. On cherche le zéro de l'écart entre spread calculé et spread coté."
+      ],
+      "explain": "Les intensités montent plus vite que les spreads : $1{,}00\\,\\%$, puis $1{,}75\\,\\%$, puis $2{,}82\\,\\%$. Un spread à 5 ans est une sorte de moyenne sur toute la période. Pour passer de $90$ à $120$ pb de moyenne, il faut donc un risque bien plus fort à la fin. C'est le même effet qu'entre taux zéro-coupon et taux forward (M6).",
+      "starter": "import numpy as np\nfrom scipy.optimize import brentq\n\nr, R = 0.03, 0.40                              # taux continu, recouvrement\nmaturites = [1, 3, 5]                          # années\ncotations = [0.0060, 0.0090, 0.0120]           # spreads par an (fictifs)\n\ndef survies(lambdas, bornes, n):\n    \"\"\"Q(0), Q(1), ..., Q(n) : l'intensité lambdas[j] vaut jusqu'à bornes[j] inclus.\"\"\"\n    q = [1.0]\n    for annee in range(1, n + 1):\n        j = next(j for j, b in enumerate(bornes) if annee <= b)\n        q.append(___)  # q[-1] * survie de l'année\n    return np.array(q)\n\ndef spread_cds(lambdas, bornes, n):\n    \"\"\"Spread juste d'un CDS de n années, prime annuelle, défaut réglé en fin d'année.\"\"\"\n    q = survies(lambdas, bornes, n)\n    df = np.exp(-r * np.arange(1, n + 1))\n    annuite = ___               # prime payée si l'émetteur a survécu\n    protection = ___  # perte payée l'année du défaut\n    return protection / annuite\n\nlambdas = []\nfor k, (n, s) in enumerate(zip(maturites, cotations)):\n    # On garde les intensités déjà trouvées et on cherche la suivante.\n    ecart = lambda x: ___\n    lambdas.append(brentq(ecart, 1e-8, 1.0))\n\nq = survies(lambdas, maturites, 5)\nprint(\"intensités (%) :\", \" \".join(f\"{100 * x:.3f}\" for x in lambdas))\nprint(\"survie à 1, 3 et 5 ans (%) :\", \" \".join(f\"{100 * q[n]:.2f}\" for n in maturites))\nprint(f\"défaut entre 3 et 5 ans, si survie à 3 ans : {100 * (1 - q[5] / q[3]):.2f} %\")\n",
+      "solution": "import numpy as np\nfrom scipy.optimize import brentq\n\nr, R = 0.03, 0.40                              # taux continu, recouvrement\nmaturites = [1, 3, 5]                          # années\ncotations = [0.0060, 0.0090, 0.0120]           # spreads par an (fictifs)\n\ndef survies(lambdas, bornes, n):\n    \"\"\"Q(0), Q(1), ..., Q(n) : l'intensité lambdas[j] vaut jusqu'à bornes[j] inclus.\"\"\"\n    q = [1.0]\n    for annee in range(1, n + 1):\n        j = next(j for j, b in enumerate(bornes) if annee <= b)\n        q.append(q[-1] * np.exp(-lambdas[j]))  # q[-1] * survie de l'année\n    return np.array(q)\n\ndef spread_cds(lambdas, bornes, n):\n    \"\"\"Spread juste d'un CDS de n années, prime annuelle, défaut réglé en fin d'année.\"\"\"\n    q = survies(lambdas, bornes, n)\n    df = np.exp(-r * np.arange(1, n + 1))\n    annuite = np.sum(df * q[1:])               # prime payée si l'émetteur a survécu\n    protection = (1 - R) * np.sum(df * (q[:-1] - q[1:]))  # perte payée l'année du défaut\n    return protection / annuite\n\nlambdas = []\nfor k, (n, s) in enumerate(zip(maturites, cotations)):\n    # On garde les intensités déjà trouvées et on cherche la suivante.\n    ecart = lambda x: spread_cds(lambdas + [x], maturites[:k + 1], n) - s\n    lambdas.append(brentq(ecart, 1e-8, 1.0))\n\nq = survies(lambdas, maturites, 5)\nprint(\"intensités (%) :\", \" \".join(f\"{100 * x:.3f}\" for x in lambdas))\nprint(\"survie à 1, 3 et 5 ans (%) :\", \" \".join(f\"{100 * q[n]:.2f}\" for n in maturites))\nprint(f\"défaut entre 3 et 5 ans, si survie à 3 ans : {100 * (1 - q[5] / q[3]):.2f} %\")\n"
+    },
+    {
+      "id": "py2-merton-calibrage",
+      "title": "Python : lire le risque de crédit dans le cours de l'action",
+      "context": "La valeur $V$ des actifs et leur volatilité $\\sigma_V$ ne s'observent pas. Retrouve-les à partir de la capitalisation et de la volatilité de l'action, avant et après une chute du cours. Déduis-en la probabilité risque-neutre de défaut et le spread de la dette.",
+      "dataNote": "Entreprise fictive : dette zéro-coupon de 60 M€ à un an, taux sans risque de 3 %.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "tests": "E0, s0, d2_0 = merton(100.0, 0.25, 80.0, 1.0, 0.03)\nassert abs(E0 - 24.1472) < 1e-3, \"les capitaux propres sont un call sur les actifs\"\nassert abs(s0 - 0.90316) < 1e-4, \"volatilité de l'action : delta x sigma_V x V / E\"\nV1, sig1 = calibrer(E0, s0, 80.0, 1.0, 0.03)\nassert abs(V1 - 100) < 1e-4 and abs(sig1 - 0.25) < 1e-6, \"le calibrage doit retrouver l'entreprise de départ\"\nassert abs(risque(E0, s0, 80.0, 1.0, 0.03)[2] - 0.187385) < 1e-5, \"le défaut correspond à d2, avec le signe moins\"\nassert abs(risque(E0, s0, 80.0, 1.0, 0.03)[3] - 0.0232319) < 1e-6, \"spread = rendement de la dette moins r\"\nV2, sig2, pd2, sp2 = risque(30.0, 0.45, 70.0, 2.0, 0.03)\nassert abs(V2 - 95.7017) < 1e-3 and abs(pd2 - 0.0432104) < 1e-5 and abs(sp2 - 0.00168541) < 1e-7, \"n'oublie pas la durée T\"\n",
+      "hints": [
+        "Les capitaux propres sont un call de prix d'exercice $D$ sur $V$.",
+        "Deuxième équation : $\\sigma_E E = \\Phi(d_1)\\,\\sigma_V V$.",
+        "Écris les deux écarts en relatif, pour que l'algorithme les traite à la même échelle.",
+        "La dette vaut $V - E$. Son rendement est $-\\ln\\big((V - E)/D\\big)/T$."
+      ],
+      "explain": "L'action perd $70\\,\\%$ (de $40$ à $12$ M€), mais les actifs seulement $30\\,\\%$ (de $98{,}11$ à $69{,}11$ M€) : c'est l'effet du levier. La PD passe de $2{,}38\\,\\%$ à $20{,}16\\,\\%$ et le spread de $20$ à $193$ pb. La volatilité des actifs, elle, a baissé : la hausse de $\\sigma_E$ vient du levier. En pratique, on préfère estimer $\\sigma_V$ sur un historique plutôt que sur une seule date.",
+      "starter": "import numpy as np\nfrom scipy.optimize import fsolve\nfrom scipy.stats import norm\n\ndef merton(V, sigma_V, D, T, r):\n    \"\"\"Capitaux propres, volatilité de l'action et d2.\"\"\"\n    d1 = (np.log(V / D) + (r + sigma_V**2 / 2) * T) / (sigma_V * np.sqrt(T))\n    d2 = d1 - sigma_V * np.sqrt(T)\n    E = ___\n    sigma_E = ___\n    return E, sigma_E, d2\n\ndef calibrer(E, sigma_E, D, T, r):\n    \"\"\"Trouve (V, sigma_V) à partir de la capitalisation et de la volatilité de l'action.\"\"\"\n    V0 = E + D * np.exp(-r * T)                # point de départ : dette sans risque\n    def ecarts(x):\n        E_mod, sigma_mod, _ = merton(x[0] * V0, x[1], D, T, r)\n        return [___, ___]\n    x = fsolve(ecarts, [1.0, sigma_E * E / V0])\n    return x[0] * V0, x[1]\n\ndef risque(E, sigma_E, D, T, r):\n    V, sigma_V = calibrer(E, sigma_E, D, T, r)\n    d2 = merton(V, sigma_V, D, T, r)[2]\n    pd = ___\n    spread = ___\n    return V, sigma_V, pd, spread\n\n# Dette de 60 M€ à un an ; capitalisation et volatilité de l'action fictives\nfor nom, E, sigma_E in [(\"avant la chute\", 40.0, 0.60), (\"après la chute\", 12.0, 0.90)]:\n    V, sigma_V, pd, spread = risque(E, sigma_E, 60.0, 1.0, 0.03)\n    print(f\"{nom} : actif {V:.2f} M€, volatilité {100 * sigma_V:.2f} %, \"\n          f\"PD {100 * pd:.2f} %, spread {1e4 * spread:.0f} pb\")\n",
+      "solution": "import numpy as np\nfrom scipy.optimize import fsolve\nfrom scipy.stats import norm\n\ndef merton(V, sigma_V, D, T, r):\n    \"\"\"Capitaux propres, volatilité de l'action et d2.\"\"\"\n    d1 = (np.log(V / D) + (r + sigma_V**2 / 2) * T) / (sigma_V * np.sqrt(T))\n    d2 = d1 - sigma_V * np.sqrt(T)\n    E = V * norm.cdf(d1) - D * np.exp(-r * T) * norm.cdf(d2)\n    sigma_E = norm.cdf(d1) * sigma_V * V / E\n    return E, sigma_E, d2\n\ndef calibrer(E, sigma_E, D, T, r):\n    \"\"\"Trouve (V, sigma_V) à partir de la capitalisation et de la volatilité de l'action.\"\"\"\n    V0 = E + D * np.exp(-r * T)                # point de départ : dette sans risque\n    def ecarts(x):\n        E_mod, sigma_mod, _ = merton(x[0] * V0, x[1], D, T, r)\n        return [E_mod / E - 1, sigma_mod / sigma_E - 1]\n    x = fsolve(ecarts, [1.0, sigma_E * E / V0])\n    return x[0] * V0, x[1]\n\ndef risque(E, sigma_E, D, T, r):\n    V, sigma_V = calibrer(E, sigma_E, D, T, r)\n    d2 = merton(V, sigma_V, D, T, r)[2]\n    pd = norm.cdf(-d2)\n    spread = -np.log((V - E) / D) / T - r\n    return V, sigma_V, pd, spread\n\n# Dette de 60 M€ à un an ; capitalisation et volatilité de l'action fictives\nfor nom, E, sigma_E in [(\"avant la chute\", 40.0, 0.60), (\"après la chute\", 12.0, 0.90)]:\n    V, sigma_V, pd, spread = risque(E, sigma_E, 60.0, 1.0, 0.03)\n    print(f\"{nom} : actif {V:.2f} M€, volatilité {100 * sigma_V:.2f} %, \"\n          f\"PD {100 * pd:.2f} %, spread {1e4 * spread:.0f} pb\")\n"
+    },
+    {
+      "id": "py3-tranches",
+      "title": "Python : la corrélation déplace les pertes entre tranches",
+      "context": "Simule un portefeuille de 100 crédits de même taille : PD de $8\\,\\%$, LGD de $60\\,\\%$. Répartis la perte entre equity ($0$-$4\\,\\%$), mezzanine ($4$-$12\\,\\%$) et senior ($12$-$100\\,\\%$), pour deux corrélations. Astuce : une fois $M$ connu, le nombre de défauts suit une loi binomiale.",
+      "dataNote": "Portefeuille fictif, 200 000 scénarios simulés (graine 17).",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "tests": "assert np.allclose(perte_tranche(np.array([0.02, 0.07, 0.30]), 0.04, 0.12), [0, 0.375, 1]), \"rapporte la perte à l'épaisseur de la tranche\"\nsans = pertes_portefeuille(0.02, 0.0, 0.50, 200, 100_000, 1)\nassert abs(sans.mean() - 0.01) < 1e-4 and abs(sans.std() - 0.5 * np.sqrt(0.02 * 0.98 / 200)) < 1e-4, \"sans corrélation : loi binomiale\"\ngrand = pertes_portefeuille(0.02, 0.20, 0.60, 20_000, 200_000, 2)\nassert abs(grand.mean() - 0.012) < 3e-4, \"la corrélation ne change pas la moyenne\"\nassert abs(np.quantile(grand, 0.99) - 0.07717) < 0.003, \"vérifie la probabilité conditionnelle\"\nL30 = pertes_portefeuille(0.08, 0.30, 0.60, 100, 200_000, 3)\ntotal = sum((d - a) * perte_tranche(L30, a, d) for a, d in BORNES)\nassert np.allclose(total, L30), \"les tranches se partagent toute la perte\"\n",
+      "hints": [
+        "Applique la formule de $p(M)$ : seuil $\\Phi^{-1}(p)$, moins $\\sqrt\\rho\\,M$, divisé par $\\sqrt{1 - \\rho}$.",
+        "Le taux de perte est la part de prêts en défaut, multipliée par la LGD.",
+        "`np.clip(x, bas, haut)` borne une valeur. La perte de la tranche commence en A et s'arrête en D ; on la rapporte à son épaisseur."
+      ],
+      "explain": "La perte moyenne du portefeuille reste de $4{,}79\\,\\%$. Mais l'equity passe de $78{,}21\\,\\%$ à $60{,}39\\,\\%$ de pertes et la senior de $0{,}11\\,\\%$ à $0{,}75\\,\\%$. Les chiffres diffèrent un peu de l'étape 8, qui suppose un nombre infini de prêts : avec 100 noms, il reste du hasard propre à chacun, qui agit comme un peu de dispersion en plus.",
+      "starter": "import numpy as np\nfrom scipy.stats import norm\n\nBORNES = [(0.00, 0.04), (0.04, 0.12), (0.12, 1.00)]   # equity, mezzanine, senior\nNOMS = [\"equity\", \"mezzanine\", \"senior\"]\n\ndef pertes_portefeuille(pd, rho, lgd, n_noms, n_sim, graine):\n    \"\"\"Taux de perte simulé d'un portefeuille de n_noms crédits de même taille.\"\"\"\n    rng = np.random.default_rng(graine)\n    M = rng.standard_normal(n_sim)             # facteur commun, un par scénario\n    # Probabilité de défaut quand on connaît M\n    p_M = norm.cdf(___)\n    defauts = rng.binomial(n_noms, p_M)        # à M connu, défauts indépendants\n    return ___\n\ndef perte_tranche(L, A, D):\n    \"\"\"Part du nominal de la tranche [A, D] perdue quand le portefeuille perd L.\"\"\"\n    return ___\n\nfor rho in (0.10, 0.30):\n    L = pertes_portefeuille(0.08, rho, 0.60, 100, 200_000, 17)\n    moyennes = [100 * perte_tranche(L, a, d).mean() for a, d in BORNES]\n    print(f\"corrélation {rho:.2f} | portefeuille {100 * L.mean():.2f} % | \"\n          + \" | \".join(f\"{nom} {m:.2f} %\" for nom, m in zip(NOMS, moyennes)))\n",
+      "solution": "import numpy as np\nfrom scipy.stats import norm\n\nBORNES = [(0.00, 0.04), (0.04, 0.12), (0.12, 1.00)]   # equity, mezzanine, senior\nNOMS = [\"equity\", \"mezzanine\", \"senior\"]\n\ndef pertes_portefeuille(pd, rho, lgd, n_noms, n_sim, graine):\n    \"\"\"Taux de perte simulé d'un portefeuille de n_noms crédits de même taille.\"\"\"\n    rng = np.random.default_rng(graine)\n    M = rng.standard_normal(n_sim)             # facteur commun, un par scénario\n    # Probabilité de défaut quand on connaît M\n    p_M = norm.cdf((norm.ppf(pd) - np.sqrt(rho) * M) / np.sqrt(1 - rho))\n    defauts = rng.binomial(n_noms, p_M)        # à M connu, défauts indépendants\n    return lgd * defauts / n_noms\n\ndef perte_tranche(L, A, D):\n    \"\"\"Part du nominal de la tranche [A, D] perdue quand le portefeuille perd L.\"\"\"\n    return np.clip(L - A, 0, D - A) / (D - A)\n\nfor rho in (0.10, 0.30):\n    L = pertes_portefeuille(0.08, rho, 0.60, 100, 200_000, 17)\n    moyennes = [100 * perte_tranche(L, a, d).mean() for a, d in BORNES]\n    print(f\"corrélation {rho:.2f} | portefeuille {100 * L.mean():.2f} % | \"\n          + \" | \".join(f\"{nom} {m:.2f} %\" for nom, m in zip(NOMS, moyennes)))\n"
+    },
+    {
+      "id": "sql1-taux-defaut",
+      "language": "sql",
+      "title": "SQL : taux de défaut par note",
+      "context": "Calcule, pour chaque note, le nombre d'**émetteurs-années** observés, le nombre de défauts survenus **dans l'année où la note s'applique**, et le taux de défaut en pourcentage, arrondi à une décimale. Une note est celle du 1er janvier. Range les notes de la moins risquée à la plus risquée, selon le taux observé.",
+      "dataNote": "Émetteurs, notes et défauts fictifs. L'échantillon est minuscule : il sert à vérifier la requête, pas à estimer un risque.",
+      "packages": [],
+      "tables": [
+        {
+          "name": "notes",
+          "columns": [
+            "emetteur TEXT",
+            "annee INTEGER",
+            "note TEXT"
+          ],
+          "key": "emetteur, annee",
+          "rows": [
+            [
+              "ALTA",
+              2023,
+              "A"
+            ],
+            [
+              "ALTA",
+              2024,
+              "A"
+            ],
+            [
+              "ALTA",
+              2025,
+              "A"
+            ],
+            [
+              "BRUME",
+              2023,
+              "A"
+            ],
+            [
+              "BRUME",
+              2024,
+              "BBB"
+            ],
+            [
+              "BRUME",
+              2025,
+              "BB"
+            ],
+            [
+              "CEDRE",
+              2023,
+              "BBB"
+            ],
+            [
+              "CEDRE",
+              2024,
+              "BBB"
+            ],
+            [
+              "CEDRE",
+              2025,
+              "BBB"
+            ],
+            [
+              "DELTA",
+              2023,
+              "BB"
+            ],
+            [
+              "DELTA",
+              2024,
+              "BB"
+            ],
+            [
+              "ERABLE",
+              2023,
+              "BB"
+            ],
+            [
+              "ERABLE",
+              2024,
+              "BB"
+            ],
+            [
+              "ERABLE",
+              2025,
+              "BBB"
+            ],
+            [
+              "FJORD",
+              2024,
+              "BBB"
+            ],
+            [
+              "FJORD",
+              2025,
+              "BBB"
+            ]
+          ]
+        },
+        {
+          "name": "defauts",
+          "columns": [
+            "emetteur TEXT",
+            "jour TEXT"
+          ],
+          "key": "emetteur",
+          "rows": [
+            [
+              "BRUME",
+              "2025-09-12"
+            ],
+            [
+              "DELTA",
+              "2024-05-03"
+            ],
+            [
+              "CEDRE",
+              "2025-11-20"
+            ],
+            [
+              "GIVRE",
+              "2024-02-14"
+            ]
+          ]
+        }
+      ],
+      "starter": "SELECT n.note,\n       COUNT(*) AS emetteurs_annees,\n       ___ AS defauts,\n       ROUND(100.0 * ___ / COUNT(*), 1) AS taux\nFROM notes n\nLEFT JOIN defauts d\n       ON d.emetteur = n.emetteur\n      AND ___                                  -- défaut dans l'année de la note\nGROUP BY ___\nORDER BY taux;\n",
+      "solution": "SELECT n.note,\n       COUNT(*) AS emetteurs_annees,\n       COUNT(d.jour) AS defauts,\n       ROUND(100.0 * COUNT(d.jour) / COUNT(*), 1) AS taux\nFROM notes n\nLEFT JOIN defauts d\n       ON d.emetteur = n.emetteur\n      AND CAST(strftime('%Y', d.jour) AS INTEGER) = n.annee   -- défaut dans l'année de la note\nGROUP BY n.note\nORDER BY taux;\n",
+      "tests": "assert colonnes == [\"note\", \"emetteurs_annees\", \"defauts\", \"taux\"], \"garde les quatre colonnes demandées\"\nassert len(lignes) == 3, \"il faut une ligne par note\"\nassert sum(l[1] for l in lignes) == 16, \"chaque émetteur compte une fois par année notée, même sans défaut\"\nassert sum(l[2] for l in lignes) == 3, \"un défaut compte une seule fois, l'année où il survient ; GIVRE n'est pas noté\"\nassert lignes == [(\"A\", 4, 0, 0.0), (\"BBB\", 7, 1, 14.3), (\"BB\", 5, 2, 40.0)], \"vérifie l'année du défaut et le regroupement\"\nautre = {l[0]: l[1:] for l in rejouer(\"UPDATE defauts SET jour = '2024-01-02' WHERE emetteur = 'BRUME'\")}\nassert autre[\"BBB\"] == (7, 2, 28.6) and autre[\"BB\"] == (5, 1, 20.0), \"le défaut va à la note de son année\"\nhors = {l[0]: l[1:] for l in rejouer(\"UPDATE defauts SET jour = '2026-03-01'\")}\nassert all(v[1] == 0 for v in hors.values()), \"un défaut hors de la période observée ne compte pas\"\n",
+      "hints": [
+        "`COUNT(*)` compte toutes les lignes ; `COUNT(colonne)` ignore les valeurs `NULL`.",
+        "`strftime('%Y', jour)` renvoie l'année sous forme de texte. Convertis-la avec `CAST(... AS INTEGER)`.",
+        "La condition sur l'année se place dans `ON`. Dans `WHERE`, elle supprimerait les émetteurs sans défaut, et le taux serait de 100 %."
+      ],
+      "explain": "BRUME a été notée A, puis BBB, puis BB, et fait défaut en 2025 : son défaut compte en BB, pas en A. Le dénominateur est aussi important que le numérateur : il compte tous les émetteurs exposés chaque année. Avec cinq observations, un taux de $40\\,\\%$ ne veut presque rien dire ; les vraies études portent sur des milliers d'émetteurs-années.",
+      "expected": "note | emetteurs_annees | defauts | taux\nA    | 4                | 0       | 0.0\nBBB  | 7                | 1       | 14.3\nBB   | 5                | 2       | 40.0"
+    },
+    {
+      "id": "cpp1-autocall",
+      "language": "cpp",
+      "title": "C++ : valoriser un autocall par simulation",
+      "context": "Valorise l'autocall de l'étape 10 : coupon de $10\\,\\%$ par année écoulée, rappel au niveau initial, protection à $60\\,\\%$, cinq ans. Simule l'indice d'une date d'observation à la suivante, sans découpage plus fin : le schéma est exact, car seules ces dates comptent. Regarde ensuite l'effet de la volatilité.",
+      "dataNote": "Paramètres de marché fictifs, trajectoires simulées (graine 17).",
+      "packages": [],
+      "tests": "#include <cassert>\nint main() {\n    // Aucun risque : l'indice croit de 2 % par an, rappel certain a un an\n    const Resultat sur = valoriser({0.05, 1.00, 0.60, 5}, {0.03, 0.01, 1e-9, 0.01}, 100, 1);\n    assert(std::fabs(sur.prix - 105.0 * std::exp(-0.04)) < 1e-6 && \"rappel : 100 plus un coupon par annee, actualise au taux r + marge\");\n    // Rappel impossible, indice stable : 100 rendus a l'echeance\n    const Resultat plat = valoriser({0.05, 9.00, 0.60, 3}, {0.02, 0.02, 1e-9, 0.0}, 100, 1);\n    assert(std::fabs(plat.prix - 100.0 * std::exp(-0.06)) < 1e-6 && \"sans rappel, au-dessus de la protection : 100 sans coupon\");\n    // Rappel et protection hors d'atteinte : on detient l'indice, sans ses dividendes\n    const Resultat indice = valoriser({0.0, 1e9, 1e8, 4}, {0.03, 0.02, 0.20, 0.0}, 400000, 2);\n    assert(std::fabs(indice.prix - 100.0 * std::exp(-0.08)) < 4 * indice.erreur_type && \"derive du logarithme : r - q - sigma^2 / 2\");\n    assert(indice.proba_perte == 1.0);\n    // Produit du cours, valeur calculee par integration numerique\n    const Resultat x = valoriser({0.10, 1.00, 0.60, 5}, {0.025, 0.03, 0.20, 0.01}, 400000, 3);\n    assert(std::fabs(x.prix - 94.848) < 4 * x.erreur_type);\n    // Deuxieme annee : deux coupons\n    const Resultat deux = valoriser({0.10, 1.03, 0.60, 5}, {0.02, 0.0, 1e-9, 0.0}, 100, 1);\n    assert(std::fabs(deux.prix - 120.0 * std::exp(-0.04)) < 1e-6 && \"le coupon s'accumule avec les annees\");\n    return 0;\n}\n",
+      "hints": [
+        "Sous la probabilité risque-neutre, le logarithme de l'indice dérive de $r - q - \\sigma^2/2$ par an.",
+        "Au rappel en année `t`, on reçoit 100 plus `t` coupons.",
+        "À l'échéance, écris une condition : `s >= a.protection ? ... : ...`. Sous la barrière, on reçoit la valeur de l'indice, pas la barrière.",
+        "Le flux tombe à la date `date`. On l'actualise au taux sans risque plus la marge de l'émetteur."
+      ],
+      "explain": "À $20\\,\\%$ de volatilité, la simulation donne $94{,}86$, à moins d'une erreur-type de la valeur du cours ($94{,}85$), calculée par intégration numérique. Regarde la colonne « rappel » : elle bouge à peine quand la volatilité monte. C'est la perte qui change, et le prix baisse de près de 7 points entre $15$ et $25\\,\\%$. L'investisseur est donc vendeur de volatilité. Avec un autre compilateur, les tirages peuvent différer légèrement.",
+      "expected": "volatilite 15 % : prix 98.32 (erreur-type 0.03), rappel 69.0 %, perte 8.1 %\nvolatilite 20 % : prix 94.86 (erreur-type 0.04), rappel 68.0 %, perte 14.6 %\nvolatilite 25 % : prix 91.47 (erreur-type 0.05), rappel 66.8 %, perte 19.9 %",
+      "starter": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <random>\n\nstruct Autocall {\n    double coupon;      // coupon par année écoulée (0.10 = 10 %)\n    double rappel;      // seuil de rappel, en part du cours initial\n    double protection;  // seuil de protection à l'échéance\n    int annees;         // une observation par an\n};\nstruct Marche { double r, q, sigma, marge_emetteur; };\nstruct Resultat { double prix, erreur_type, proba_rappel, proba_perte; };\n\n// Prix pour 100 investis. Cours initial ramené à 1.\nResultat valoriser(const Autocall& a, const Marche& m, int n_sim, unsigned graine) {\n    std::mt19937_64 gen(graine);\n    std::normal_distribution<double> normale(0.0, 1.0);\n    const double derive = ___;      // dérive du logarithme sur un an\n    double somme = 0.0, carres = 0.0;\n    int rappels = 0, pertes = 0;\n    for (int i = 0; i < n_sim; ++i) {\n        double x = 0.0;      // logarithme du cours\n        double flux = 0.0;\n        int date = a.annees;\n        for (int t = 1; t <= a.annees; ++t) {\n            x += derive + m.sigma * normale(gen);\n            const double s = std::exp(x);\n            if (s >= a.rappel) {                                    // remboursé, coupons compris\n                flux = ___;\n                date = t;\n                ++rappels;\n                break;\n            }\n            if (t == a.annees) {                                    // échéance sans rappel\n                flux = ___;\n                if (s < a.protection) ++pertes;\n            }\n        }\n        const double v = ___;\n        somme += v;\n        carres += v * v;\n    }\n    const double moyenne = somme / n_sim;\n    const double variance = (carres - n_sim * moyenne * moyenne) / (n_sim - 1);\n    return {moyenne, std::sqrt(variance / n_sim), double(rappels) / n_sim, double(pertes) / n_sim};\n}\n\nint main() {\n    const Autocall produit{0.10, 1.00, 0.60, 5};\n    for (double sigma : {0.15, 0.20, 0.25}) {\n        const Resultat x = valoriser(produit, {0.025, 0.03, sigma, 0.01}, 400000, 17);\n        std::printf(\"volatilite %.0f %% : prix %.2f (erreur-type %.2f), rappel %.1f %%, perte %.1f %%\\n\",\n                    100 * sigma, x.prix, x.erreur_type, 100 * x.proba_rappel, 100 * x.proba_perte);\n    }\n    return 0;\n}\n",
+      "solution": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <random>\n\nstruct Autocall {\n    double coupon;      // coupon par année écoulée (0.10 = 10 %)\n    double rappel;      // seuil de rappel, en part du cours initial\n    double protection;  // seuil de protection à l'échéance\n    int annees;         // une observation par an\n};\nstruct Marche { double r, q, sigma, marge_emetteur; };\nstruct Resultat { double prix, erreur_type, proba_rappel, proba_perte; };\n\n// Prix pour 100 investis. Cours initial ramené à 1.\nResultat valoriser(const Autocall& a, const Marche& m, int n_sim, unsigned graine) {\n    std::mt19937_64 gen(graine);\n    std::normal_distribution<double> normale(0.0, 1.0);\n    const double derive = m.r - m.q - 0.5 * m.sigma * m.sigma;      // dérive du logarithme sur un an\n    double somme = 0.0, carres = 0.0;\n    int rappels = 0, pertes = 0;\n    for (int i = 0; i < n_sim; ++i) {\n        double x = 0.0;      // logarithme du cours\n        double flux = 0.0;\n        int date = a.annees;\n        for (int t = 1; t <= a.annees; ++t) {\n            x += derive + m.sigma * normale(gen);\n            const double s = std::exp(x);\n            if (s >= a.rappel) {                                    // remboursé, coupons compris\n                flux = 100.0 * (1.0 + a.coupon * t);\n                date = t;\n                ++rappels;\n                break;\n            }\n            if (t == a.annees) {                                    // échéance sans rappel\n                flux = s >= a.protection ? 100.0 : 100.0 * s;\n                if (s < a.protection) ++pertes;\n            }\n        }\n        const double v = flux * std::exp(-(m.r + m.marge_emetteur) * date);\n        somme += v;\n        carres += v * v;\n    }\n    const double moyenne = somme / n_sim;\n    const double variance = (carres - n_sim * moyenne * moyenne) / (n_sim - 1);\n    return {moyenne, std::sqrt(variance / n_sim), double(rappels) / n_sim, double(pertes) / n_sim};\n}\n\nint main() {\n    const Autocall produit{0.10, 1.00, 0.60, 5};\n    for (double sigma : {0.15, 0.20, 0.25}) {\n        const Resultat x = valoriser(produit, {0.025, 0.03, sigma, 0.01}, 400000, 17);\n        std::printf(\"volatilite %.0f %% : prix %.2f (erreur-type %.2f), rappel %.1f %%, perte %.1f %%\\n\",\n                    100 * sigma, x.prix, x.erreur_type, 100 * x.proba_rappel, 100 * x.proba_perte);\n    }\n    return 0;\n}\n"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m17-calc1",
+      "category": "Perte attendue",
+      "title": "Deux prêts, une moyenne et un écart-type",
+      "prompt": "Une banque porte deux prêts dont les défauts sont indépendants. Prêt A : 3 M€, PD 1 %, LGD 40 %. Prêt B : 1 M€, PD 4 %, LGD 60 %. Calcule la perte attendue du portefeuille, puis l'écart-type de la perte.",
+      "inputs": [
+        {
+          "label": "Prêt A",
+          "value": "3 M€, PD 1 %, LGD 40 %"
+        },
+        {
+          "label": "Prêt B",
+          "value": "1 M€, PD 4 %, LGD 60 %"
+        },
+        {
+          "label": "Défauts",
+          "value": "indépendants"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Pertes attendues",
+          "detail": "PD × LGD × EAD pour chaque prêt, puis on additionne.",
+          "latex": "3\\,000\\,000 \\times 0{,}01 \\times 0{,}40 + 1\\,000\\,000 \\times 0{,}04 \\times 0{,}60 = 12\\,000 + 24\\,000 = 36\\,000"
+        },
+        {
+          "title": "Écart-type de chaque prêt",
+          "detail": "Perte en cas de défaut × √(PD(1 − PD)).",
+          "latex": "1\\,200\\,000\\sqrt{0{,}0099} = 119\\,398, \\qquad 600\\,000\\sqrt{0{,}0384} = 117\\,576"
+        },
+        {
+          "title": "Écart-type du portefeuille",
+          "detail": "Les défauts sont indépendants : on additionne les variances.",
+          "latex": "\\sqrt{119\\,398^2 + 117\\,576^2} \\approx 167\\,571"
+        }
+      ],
+      "answer": "Perte attendue : 36 000 € (0,9 % de l'encours). Écart-type : environ 167 600 €.",
+      "trap": "Additionner les écarts-types et trouver 236 974 € : ce serait vrai si les deux pertes étaient parfaitement corrélées."
+    },
+    {
+      "id": "quant-m17-calc2",
+      "category": "Intensité de défaut",
+      "title": "Survie avec une intensité qui monte",
+      "prompt": "L'intensité de défaut d'un émetteur vaut 1,2 % par an pendant trois ans, puis 2,5 % par an pendant deux ans. Le recouvrement est de 40 %. Calcule la survie à 5 ans, la probabilité de défaut dans les années 4 et 5 sachant la survie à 3 ans, et le spread approché à 5 ans à partir de l'intensité moyenne.",
+      "inputs": [
+        {
+          "label": "Années 1 à 3",
+          "value": "1,2 % par an"
+        },
+        {
+          "label": "Années 4 et 5",
+          "value": "2,5 % par an"
+        },
+        {
+          "label": "Recouvrement",
+          "value": "40 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Survie à 5 ans",
+          "detail": "On cumule les intensités.",
+          "latex": "Q(5) = e^{-(3 \\times 0{,}012 + 2 \\times 0{,}025)} = e^{-0{,}086} = 91{,}76\\,\\%"
+        },
+        {
+          "title": "Défaut sachant la survie à 3 ans",
+          "detail": "Seules les deux dernières années comptent.",
+          "latex": "1 - \\frac{Q(5)}{Q(3)} = 1 - e^{-0{,}05} = 4{,}88\\,\\%"
+        },
+        {
+          "title": "Spread approché",
+          "detail": "Intensité moyenne × (1 − R).",
+          "latex": "\\frac{0{,}086}{5} \\times 0{,}60 = 1{,}72\\,\\% \\times 0{,}60 = 103{,}2\\text{ pb}"
+        }
+      ],
+      "answer": "Q(5) = 91,76 % ; probabilité conditionnelle : 4,88 % ; spread à 5 ans d'environ 103 pb.",
+      "trap": "Répondre 4,70 % pour la deuxième question : c'est Q(3) − Q(5), la probabilité vue d'aujourd'hui. Sachant la survie à 3 ans, il faut diviser par Q(3) = 96,46 %."
+    },
+    {
+      "id": "quant-m17-calc3",
+      "category": "Modèle de Merton",
+      "title": "Capitaux propres, dette et spread",
+      "prompt": "Une entreprise a des actifs de 120 M€, de volatilité 30 %, et une dette zéro-coupon de 90 M€ à 2 ans. Le taux sans risque continu est de 3 %. Calcule la valeur des capitaux propres, le spread de la dette et la probabilité risque-neutre de défaut.",
+      "inputs": [
+        {
+          "label": "Actifs",
+          "value": "V₀ = 120 M€, σ_V = 30 %"
+        },
+        {
+          "label": "Dette",
+          "value": "D = 90 M€, T = 2 ans"
+        },
+        {
+          "label": "Taux",
+          "value": "r = 3 %"
+        },
+        {
+          "label": "Loi normale",
+          "value": "Φ(1,0316) = 0,84888 ; Φ(0,6074) = 0,72820"
+        }
+      ],
+      "steps": [
+        {
+          "title": "d₁ et d₂",
+          "detail": "L'échéance est de deux ans : σ√T = 0,4243.",
+          "latex": "d_1 = \\frac{\\ln(120/90) + (0{,}03 + 0{,}045) \\times 2}{0{,}4243} = 1{,}0316, \\quad d_2 = 0{,}6074"
+        },
+        {
+          "title": "Capitaux propres et dette",
+          "detail": "Un call sur les actifs, puis le solde.",
+          "latex": "E_0 = 120 \\times 0{,}84888 - 90\\,e^{-0{,}06} \\times 0{,}72820 = 40{,}14, \\quad B_0 = 79{,}86"
+        },
+        {
+          "title": "Spread et PD",
+          "detail": "Rendement continu de la dette, moins le taux sans risque.",
+          "latex": "s = \\frac{1}{2}\\ln\\frac{90}{79{,}86} - 0{,}03 = 2{,}98\\,\\%, \\quad \\text{PD}_{\\mathbb Q} = 1 - 0{,}7282 = 27{,}18\\,\\%"
+        }
+      ],
+      "answer": "Capitaux propres : 40,14 M€. Dette : 79,86 M€, spread d'environ 298 pb. PD risque-neutre : 27,2 % sur deux ans.",
+      "trap": "Oublier de diviser par T = 2 dans le spread, ou lire 27,2 % comme une probabilité annuelle."
+    },
+    {
+      "id": "quant-m17-calc4",
+      "category": "CDS",
+      "title": "Paiement initial d'un émetteur à 320 pb",
+      "prompt": "Tu achètes 10 M€ de protection à 5 ans sur un émetteur. Le contrat porte un coupon normalisé de 500 pb, mais le spread juste est de 320 pb. L'annuité risquée vaut 4,10. Calcule le paiement initial et dis qui le verse. Puis calcule ton gain approximatif si le spread monte de 40 pb, à annuité inchangée. Néglige la prime courue.",
+      "inputs": [
+        {
+          "label": "Nominal",
+          "value": "10 M€"
+        },
+        {
+          "label": "Coupon et spread",
+          "value": "500 pb et 320 pb"
+        },
+        {
+          "label": "Annuité risquée",
+          "value": "4,10"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Paiement initial",
+          "detail": "(spread − coupon) × annuité, en part du nominal.",
+          "latex": "U = (0{,}0320 - 0{,}0500) \\times 4{,}10 = -7{,}38\\,\\%"
+        },
+        {
+          "title": "En euros",
+          "detail": "Le signe est négatif : l'acheteur reçoit ce montant.",
+          "latex": "-7{,}38\\,\\% \\times 10\\,000\\,000 = -738\\,000"
+        },
+        {
+          "title": "Hausse de 40 pb",
+          "detail": "Variation du spread × annuité × nominal.",
+          "latex": "0{,}0040 \\times 4{,}10 \\times 10\\,000\\,000 = 164\\,000"
+        }
+      ],
+      "answer": "L'acheteur reçoit 738 000 € au départ, car il paiera un coupon trop élevé. Si le spread monte de 40 pb, il gagne environ 164 000 €.",
+      "trap": "Croire que l'acheteur de protection paie toujours au départ. Il paie si le spread dépasse le coupon, il reçoit dans le cas contraire."
+    },
+    {
+      "id": "quant-m17-calc5",
+      "category": "Titrisation",
+      "title": "Du nombre de défauts à la perte d'une tranche",
+      "prompt": "Un portefeuille de 500 M€ contient 400 prêts de même taille. Quarante font défaut, avec un recouvrement de 35 %. La tranche mezzanine absorbe les pertes entre 5 % et 11 %. Calcule la perte du portefeuille, puis celle de la tranche, en pourcentage et en euros.",
+      "inputs": [
+        {
+          "label": "Portefeuille",
+          "value": "500 M€, 400 prêts égaux"
+        },
+        {
+          "label": "Défauts",
+          "value": "40 prêts, recouvrement 35 %"
+        },
+        {
+          "label": "Tranche",
+          "value": "5 % à 11 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Perte du portefeuille",
+          "detail": "Part de prêts en défaut × LGD.",
+          "latex": "L = \\frac{40}{400} \\times 0{,}65 = 6{,}5\\,\\% \\quad (32{,}5 \\text{ millions})"
+        },
+        {
+          "title": "Perte de la tranche",
+          "detail": "Points absorbés, rapportés à l'épaisseur.",
+          "latex": "\\ell = \\frac{6{,}5 - 5}{11 - 5} = 25\\,\\%"
+        },
+        {
+          "title": "En millions d'euros",
+          "detail": "Nominal de la tranche : 6 % de 500 M€.",
+          "latex": "0{,}25 \\times 30 = 7{,}5"
+        }
+      ],
+      "answer": "Le portefeuille perd 6,5 %. La mezzanine perd 25 % de son nominal, soit 7,5 M€. L'equity perd tout (25 M€).",
+      "trap": "Oublier le recouvrement et prendre 10 % de pertes : la mezzanine semblerait perdre 83 %."
+    },
+    {
+      "id": "quant-m17-calc6",
+      "category": "Produits structurés",
+      "title": "Valeur d'un autocall sur deux dates",
+      "prompt": "Un autocall de 2 ans verse 100 plus 8 par année écoulée si l'indice est au moins à son niveau initial, à 1 an puis à 2 ans. Sinon, à 2 ans, il rend 100 si l'indice est au-dessus de la barrière, et la valeur de l'indice en dessous. Probabilités risque-neutres vues d'aujourd'hui : rappel à 1 an 46 %, à 2 ans 12 %, capital rendu 37 %, barrière franchie 5 % avec 52 rendus en moyenne. Taux d'actualisation continu, marge de l'émetteur comprise : 3 %. Calcule la valeur et la durée de vie moyenne.",
+      "inputs": [
+        {
+          "label": "Paiements",
+          "value": "108 à 1 an ; 116, 100 ou 52 en moyenne à 2 ans"
+        },
+        {
+          "label": "Probabilités",
+          "value": "46 %, 12 %, 37 %, 5 %"
+        },
+        {
+          "label": "Actualisation",
+          "value": "3 % continu"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rappel à un an",
+          "detail": "Flux × probabilité, actualisé un an.",
+          "latex": "0{,}46 \\times 108 \\times e^{-0{,}03} = 48{,}21"
+        },
+        {
+          "title": "Flux à deux ans",
+          "detail": "Les trois issues restantes.",
+          "latex": "(0{,}12 \\times 116 + 0{,}37 \\times 100 + 0{,}05 \\times 52)\\,e^{-0{,}06} = 53{,}52 \\times 0{,}9418 = 50{,}40"
+        },
+        {
+          "title": "Valeur et durée",
+          "detail": "On additionne ; la durée est une moyenne pondérée.",
+          "latex": "48{,}21 + 50{,}40 = 98{,}61, \\qquad 0{,}46 \\times 1 + 0{,}54 \\times 2 = 1{,}54\\text{ an}"
+        }
+      ],
+      "answer": "Valeur : 98,61 pour 100 investis (frais et marge commerciale : 1,39). Durée de vie moyenne : 1,54 an.",
+      "trap": "Multiplier 8 % par la probabilité de rappel et oublier que les 5 % de scénarios perdants coûtent 48 points chacun."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m17-perte-attendue",
+      "name": "Perte attendue",
+      "tag": "Perte de crédit",
+      "summary": "Coût moyen du risque de crédit sur un horizon donné.",
+      "latex": "\\text{EL} = \\text{PD} \\times \\text{LGD} \\times \\text{EAD}",
+      "vars": [
+        {
+          "sym": "\\text{PD}",
+          "desc": "Probabilité de défaut sur l'horizon"
+        },
+        {
+          "sym": "\\text{LGD}",
+          "desc": "Perte en cas de défaut, égale à 1 − R"
+        },
+        {
+          "sym": "\\text{EAD}",
+          "desc": "Exposition au moment du défaut"
+        }
+      ],
+      "assumptions": [
+        "LGD et EAD connues, ou moyennes sachant le défaut et non corrélées entre elles."
+      ],
+      "example": {
+        "given": "Prêt de 2 M€, PD 1,5 %, LGD 45 %. Calcule la perte attendue.",
+        "calcLatex": "0{,}015 \\times 0{,}45 \\times 2\\,000\\,000",
+        "result": "13 500 €"
+      },
+      "pitfall": "Utiliser le taux de recouvrement à la place de la LGD.",
+      "qcmIds": [
+        "quant-m17-q01",
+        "quant-m17-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-perte-inattendue",
+      "name": "Écart-type de la perte d'un prêt",
+      "tag": "Perte de crédit",
+      "summary": "Dispersion de la perte autour de sa moyenne, pour un seul prêt.",
+      "latex": "\\text{UL} = \\text{EAD} \\times \\text{LGD} \\times \\sqrt{\\text{PD}\\,(1 - \\text{PD})}",
+      "vars": [
+        {
+          "sym": "\\text{UL}",
+          "desc": "Perte inattendue, au sens d'un écart-type"
+        },
+        {
+          "sym": "\\text{EAD}, \\text{LGD}",
+          "desc": "Exposition et perte en cas de défaut"
+        }
+      ],
+      "assumptions": [
+        "LGD et EAD fixes ; seul le défaut est aléatoire."
+      ],
+      "example": {
+        "given": "Prêt de 2 M€, PD 1,5 %, LGD 45 %. Calcule l'écart-type de la perte.",
+        "calcLatex": "900\\,000 \\times \\sqrt{0{,}015 \\times 0{,}985}",
+        "result": "environ 109 400 €"
+      },
+      "pitfall": "Additionner les écarts-types de plusieurs prêts comme s'ils tombaient toujours ensemble.",
+      "qcmIds": [
+        "quant-m17-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-survie",
+      "name": "Survie et intensité de défaut",
+      "tag": "Intensité",
+      "summary": "Probabilité de survivre quand le rythme de défaut varie.",
+      "latex": "Q(t) = \\exp\\!\\left(-\\int_0^t \\lambda(s)\\,ds\\right)",
+      "vars": [
+        {
+          "sym": "Q(t)",
+          "desc": "Probabilité de survie jusqu'en t"
+        },
+        {
+          "sym": "\\lambda(s)",
+          "desc": "Intensité de défaut en s, par an"
+        }
+      ],
+      "assumptions": [
+        "Intensité connue et positive."
+      ],
+      "example": {
+        "given": "Intensité de 1 % par an pendant 2 ans, puis 3 % pendant 3 ans. Calcule la survie à 5 ans.",
+        "calcLatex": "e^{-(2 \\times 0{,}01 + 3 \\times 0{,}03)} = e^{-0{,}11}",
+        "result": "89,58 %"
+      },
+      "pitfall": "Confondre la probabilité de défaut vue d'aujourd'hui, Q(t₁) − Q(t₂), et celle sachant la survie en t₁.",
+      "qcmIds": [
+        "quant-m17-q03",
+        "quant-m17-q04"
+      ]
+    },
+    {
+      "id": "quant-fm-merton",
+      "name": "Modèle structurel de Merton (1974)",
+      "tag": "Modèle de Merton",
+      "summary": "Valorisation optionnelle des capitaux propres et de la dette risquée.",
+      "latex": "E_0 = V_0\\Phi(d_1) - De^{-rT}\\Phi(d_2), \\quad d_{1,2} = \\frac{\\ln(V_0/D) + (r \\pm \\sigma_V^2/2)T}{\\sigma_V\\sqrt{T}}, \\quad PD_{\\mathbb Q} = \\Phi(-d_2)",
+      "vars": [
+        {
+          "sym": "V_0, \\sigma_V",
+          "desc": "Valeur et volatilité de l'actif économique de l'entreprise"
+        },
+        {
+          "sym": "D",
+          "desc": "Nominal de la dette zéro-coupon d'échéance T"
+        }
+      ],
+      "assumptions": [
+        "Actif log-normal sans sauts, dette unique zéro-coupon, défaut uniquement à T."
+      ],
+      "example": {
+        "given": "Actifs V₀ = 100, dette D = 80, T = 1 an, r = 3 %, σ_V = 25 %. Calcule E₀, B₀ et la PD risque-neutre.",
+        "calcLatex": "d_1 = 1{,}1376,\\quad d_2 = 0{,}8876,\\quad E_0 = 24{,}15",
+        "result": "E₀ = 24,15, B₀ = 75,85, PD risque-neutre = 18,74 %"
+      },
+      "pitfall": "Confondre Φ(d₂), la survie, et Φ(−d₂), le défaut. Autre piège : V₀ et σ_V ne s'observent pas, on les calibre sur l'action.",
+      "qcmIds": [
+        "quant-m06-q22",
+        "quant-m17-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-distance-defaut",
+      "name": "Distance au défaut",
+      "tag": "Modèle de Merton",
+      "summary": "Nombre d'écarts-types entre l'entreprise et son seuil de défaut.",
+      "latex": "DD = \\frac{\\ln(V_0/D) + (\\mu - \\sigma_V^2/2)\\,T}{\\sigma_V\\sqrt T}, \\qquad \\text{PD}_{\\mathbb P} = \\Phi(-DD)",
+      "vars": [
+        {
+          "sym": "\\mu",
+          "desc": "Rendement espéré des actifs, dans le monde réel"
+        },
+        {
+          "sym": "V_0, \\sigma_V",
+          "desc": "Valeur et volatilité des actifs"
+        },
+        {
+          "sym": "D, T",
+          "desc": "Nominal et échéance de la dette"
+        }
+      ],
+      "assumptions": [
+        "Cadre de Merton : actifs sans sauts, défaut possible en T seulement."
+      ],
+      "example": {
+        "given": "V₀ = 100, D = 80, T = 1 an, μ = 8 %, σ_V = 25 %. Calcule DD et la PD réelle.",
+        "calcLatex": "\\frac{\\ln(1{,}25) + 0{,}08 - 0{,}03125}{0{,}25} = 1{,}09",
+        "result": "DD = 1,09 ; PD = 13,8 %"
+      },
+      "pitfall": "Remplacer μ par r : on obtient d₂ et la probabilité risque-neutre, pas la probabilité réelle.",
+      "qcmIds": [
+        "quant-m17-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-cds-triangle",
+      "name": "Spread CDS et triangle de crédit",
+      "tag": "CDS",
+      "summary": "Égalité entre jambe de protection et jambe de prime, approximation λ(1 − R).",
+      "latex": "s_{\\text{CDS}} = \\frac{(1 - R)\\sum P(0, T_i)(Q(T_{i-1}) - Q(T_i))}{\\sum \\delta_i P(0, T_i) Q(T_i)} \\approx \\lambda\\,(1 - R)",
+      "vars": [
+        {
+          "sym": "\\lambda",
+          "desc": "Intensité (taux de hasard) risque-neutre de défaut"
+        },
+        {
+          "sym": "R",
+          "desc": "Taux de recouvrement en cas de défaut (LGD = 1 − R)"
+        }
+      ],
+      "assumptions": [
+        "Intensité constante en temps continu pour l'égalité exacte s = λ(1 − R) ; indépendance taux-crédit."
+      ],
+      "example": {
+        "given": "CDS à 5 ans, primes annuelles en fin d'année, r = 3 %, λ = 2 %, R = 40 %. Calcule le spread juste.",
+        "calcLatex": "s_{\\text{CDS}} = \\frac{0{,}05229}{4{,}3143} = 121{,}2\\text{ pb}",
+        "result": "s_CDS = 121,2 pb (triangle : 120,0 pb)"
+      },
+      "pitfall": "Ne pas confondre l'intensité risque-neutre λ tirée du marché avec la fréquence historique de défaut.",
+      "qcmIds": [
+        "quant-m06-q24",
+        "quant-m17-q08",
+        "quant-m17-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-upfront",
+      "name": "Paiement initial d'un CDS",
+      "tag": "CDS",
+      "summary": "Compense l'écart entre le spread juste et le coupon normalisé.",
+      "latex": "U = (s - c)\\,A",
+      "vars": [
+        {
+          "sym": "s",
+          "desc": "Spread juste, par an"
+        },
+        {
+          "sym": "c",
+          "desc": "Coupon normalisé du contrat"
+        },
+        {
+          "sym": "A",
+          "desc": "Annuité risquée"
+        },
+        {
+          "sym": "U",
+          "desc": "Montant versé par l'acheteur, en part du nominal"
+        }
+      ],
+      "assumptions": [
+        "Prime courue négligée ; annuité calculée avec les probabilités du marché."
+      ],
+      "example": {
+        "given": "Spread juste 121,2 pb, coupon 100 pb, annuité 4,3143, nominal 10 M€. Calcule le paiement initial.",
+        "calcLatex": "0{,}00212 \\times 4{,}3143 = 0{,}915\\,\\%",
+        "result": "91 500 € versés par l'acheteur"
+      },
+      "pitfall": "Oublier le signe : si le coupon dépasse le spread, c'est l'acheteur qui reçoit.",
+      "qcmIds": [
+        "quant-m17-q07",
+        "quant-m17-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-base",
+      "name": "Base CDS-obligation",
+      "tag": "Prime de risque",
+      "summary": "Écart entre le coût de la protection et la rémunération de l'obligation.",
+      "latex": "\\text{base} = s_{\\text{CDS}} - s_{\\text{obligation}}",
+      "vars": [
+        {
+          "sym": "s_{\\text{CDS}}",
+          "desc": "Spread du CDS"
+        },
+        {
+          "sym": "s_{\\text{obligation}}",
+          "desc": "Spread de l'obligation contre la même courbe de référence"
+        }
+      ],
+      "assumptions": [
+        "Même émetteur, même rang de dette, même maturité."
+      ],
+      "example": {
+        "given": "Le CDS cote 120 pb et l'obligation offre 150 pb au-dessus de la courbe. Calcule la base.",
+        "calcLatex": "120 - 150 = -30\\text{ pb}",
+        "result": "−30 pb"
+      },
+      "pitfall": "Prendre une base négative pour un gain certain : il faut financer l'obligation jusqu'au bout.",
+      "qcmIds": [
+        "quant-m17-q10",
+        "quant-m17-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-pd-conditionnelle",
+      "name": "Probabilité de défaut selon l'économie",
+      "tag": "Corrélation",
+      "summary": "Taux de défaut d'une année donnée, dans le modèle à un facteur.",
+      "latex": "p(M) = \\Phi\\!\\left(\\frac{\\Phi^{-1}(p) - \\sqrt\\rho\\,M}{\\sqrt{1 - \\rho}}\\right)",
+      "vars": [
+        {
+          "sym": "p",
+          "desc": "Probabilité de défaut moyenne"
+        },
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation entre les santés de deux emprunteurs"
+        },
+        {
+          "sym": "M",
+          "desc": "État de l'économie, de loi normale centrée réduite ; négatif quand elle va mal"
+        }
+      ],
+      "assumptions": [
+        "Copule gaussienne à un facteur, 0 ≤ ρ < 1."
+      ],
+      "example": {
+        "given": "p = 2 %, ρ = 20 %, M = −2,326. On donne Φ⁻¹(0,02) = −2,0537. Calcule p(M).",
+        "calcLatex": "\\Phi\\!\\left(\\frac{-2{,}0537 + 0{,}4472 \\times 2{,}326}{0{,}8944}\\right) = \\Phi(-1{,}133)",
+        "result": "12,86 %"
+      },
+      "pitfall": "Oublier de diviser par √(1 − ρ), ou se tromper de signe : une mauvaise année a un M négatif.",
+      "qcmIds": [
+        "quant-m17-q12",
+        "quant-m17-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-quantile-perte",
+      "name": "Quantile de perte d'un grand portefeuille",
+      "tag": "Corrélation",
+      "summary": "Perte dépassée avec la probabilité 1 − α (formule de Vasicek).",
+      "latex": "q_\\alpha = \\text{LGD} \\times \\Phi\\!\\left(\\frac{\\Phi^{-1}(p) + \\sqrt\\rho\\;\\Phi^{-1}(\\alpha)}{\\sqrt{1 - \\rho}}\\right)",
+      "vars": [
+        {
+          "sym": "\\alpha",
+          "desc": "Niveau de confiance, par exemple 99,9 %"
+        },
+        {
+          "sym": "p",
+          "desc": "Probabilité de défaut"
+        },
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation du modèle à un facteur"
+        }
+      ],
+      "assumptions": [
+        "Très grand nombre de petits prêts identiques ; copule gaussienne à un facteur, 0 < ρ < 1."
+      ],
+      "example": {
+        "given": "p = 2 %, ρ = 20 %, LGD 60 %, α = 99,9 %. On donne Φ⁻¹(0,02) = −2,0537 et Φ⁻¹(0,999) = 3,0902. Calcule le quantile de perte.",
+        "calcLatex": "0{,}60 \\times \\Phi\\!\\left(\\frac{-2{,}0537 + 0{,}4472 \\times 3{,}0902}{0{,}8944}\\right) = 0{,}60 \\times 22{,}63\\,\\%",
+        "result": "13,6 %"
+      },
+      "pitfall": "L'appliquer à un portefeuille de quelques gros prêts : le risque propre à chaque nom ne disparaît plus.",
+      "qcmIds": [
+        "quant-m17-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-tranche",
+      "name": "Perte d'une tranche",
+      "tag": "Titrisation",
+      "summary": "Part du nominal perdue par une tranche, selon la perte du portefeuille.",
+      "latex": "\\ell_{[A, D]}(L) = \\frac{\\min\\big(\\max(L - A, 0),\\; D - A\\big)}{D - A}",
+      "vars": [
+        {
+          "sym": "L",
+          "desc": "Perte du portefeuille, en part du nominal"
+        },
+        {
+          "sym": "A",
+          "desc": "Point d'attachement"
+        },
+        {
+          "sym": "D",
+          "desc": "Point de détachement"
+        }
+      ],
+      "assumptions": [
+        "Pertes cumulées, sans marge excédentaire."
+      ],
+      "example": {
+        "given": "Tranche de 4 % à 12 %, perte du portefeuille de 7 %. Calcule la perte de la tranche.",
+        "calcLatex": "\\frac{0{,}07 - 0{,}04}{0{,}12 - 0{,}04}",
+        "result": "37,5 % de son nominal"
+      },
+      "pitfall": "Rapporter la perte au portefeuille entier au lieu de l'épaisseur de la tranche.",
+      "qcmIds": [
+        "quant-m17-q14",
+        "quant-m17-q15",
+        "quant-m17-q16",
+        "quant-m17-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-participation",
+      "name": "Participation d'un capital protégé",
+      "tag": "Produits structurés",
+      "summary": "Part de la hausse que l'on peut offrir une fois le capital garanti.",
+      "latex": "\\kappa = \\frac{100 - 100\\,e^{-yT} - F}{C}",
+      "vars": [
+        {
+          "sym": "\\kappa",
+          "desc": "Participation à la hausse"
+        },
+        {
+          "sym": "y",
+          "desc": "Taux de financement de l'émetteur, continu"
+        },
+        {
+          "sym": "F",
+          "desc": "Frais compris dans le prix, pour 100 investis"
+        },
+        {
+          "sym": "C",
+          "desc": "Prix du call à la monnaie pour un nominal de 100"
+        }
+      ],
+      "assumptions": [
+        "Capital garanti à 100 % à l'échéance ; hausse non plafonnée."
+      ],
+      "example": {
+        "given": "T = 5 ans, y = 3,5 %, frais 2, call 14,356. Calcule la participation.",
+        "calcLatex": "\\frac{100 - 83{,}946 - 2}{14{,}356}",
+        "result": "97,9 %"
+      },
+      "pitfall": "Oublier les frais, ou croire que des taux bas aident : le zéro-coupon prend alors tout le budget.",
+      "qcmIds": [
+        "quant-m17-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-reverse",
+      "name": "Coupon d'un reverse convertible",
+      "tag": "Produits structurés",
+      "summary": "Le coupon rend à l'investisseur les intérêts et la prime du put qu'il vend.",
+      "latex": "c = \\frac{100 - 100\\,e^{-yT} - F + P}{e^{-yT}}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix du put vendu, pour un nominal de 100"
+        },
+        {
+          "sym": "y",
+          "desc": "Taux de financement de l'émetteur, continu"
+        },
+        {
+          "sym": "F",
+          "desc": "Frais, pour 100 investis"
+        },
+        {
+          "sym": "c",
+          "desc": "Coupon versé à l'échéance, pour 100 investis"
+        }
+      ],
+      "assumptions": [
+        "Coupon unique à l'échéance, versé dans tous les cas."
+      ],
+      "example": {
+        "given": "T = 1 an, y = 3,5 %, frais 1,5, put 9,92. Calcule le coupon.",
+        "calcLatex": "\\frac{100 - 96{,}56 - 1{,}5 + 9{,}92}{0{,}9656}",
+        "result": "12,28 %"
+      },
+      "pitfall": "Lire le coupon comme un rendement attendu : il est toujours versé, mais le capital remboursé diminue si l'action baisse.",
+      "qcmIds": [
+        "quant-m17-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-m17-autocall",
+      "name": "Flux d'un autocall",
+      "tag": "Produits structurés",
+      "summary": "Paiement à la première date où l'indice atteint le seuil, sinon à l'échéance.",
+      "latex": "\\text{flux} = \\begin{cases} 100\\,(1 + c\\,t_i) & \\text{au premier } t_i \\text{ où } S_{t_i} \\ge H S_0 \\\\ 100 & \\text{à l'échéance si } S_{t_n} \\ge B S_0 \\\\ 100\\,S_{t_n}/S_0 & \\text{à l'échéance sinon} \\end{cases}",
+      "vars": [
+        {
+          "sym": "c",
+          "desc": "Coupon par année écoulée"
+        },
+        {
+          "sym": "H",
+          "desc": "Seuil de rappel, en part du cours initial"
+        },
+        {
+          "sym": "B",
+          "desc": "Barrière de protection, en part du cours initial"
+        }
+      ],
+      "assumptions": [
+        "Coupons simples (non composés), accumulés et versés au rappel seulement ; barrière observée à l'échéance."
+      ],
+      "example": {
+        "given": "Coupon 10 %, rappel à 100 %, barrière à 60 %. L'indice vaut 92, 88, puis 104 % du niveau initial à 1, 2 et 3 ans. Calcule le flux.",
+        "calcLatex": "100 \\times (1 + 0{,}10 \\times 3)",
+        "result": "130, versés à 3 ans"
+      },
+      "pitfall": "Sous la barrière, croire que l'on ne perd que la partie en dessous de 60 : on perd toute la baisse depuis 100.",
+      "qcmIds": [
+        "quant-m17-q20",
+        "quant-m17-q21",
+        "quant-m17-q22"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m17-fc01",
+      "question": "Perte attendue : formule et sens ?",
+      "expectation": "PD × LGD × EAD, un coût moyen",
+      "clues": [
+        "Trois lettres, trois fois"
+      ],
+      "bullets": [
+        {
+          "text": "EL = PD × LGD × EAD.",
+          "depth": 0
+        },
+        {
+          "text": "C'est un coût moyen, à couvrir par la marge.",
+          "depth": 0
+        },
+        {
+          "text": "Le risque, c'est l'écart à cette moyenne.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc02",
+      "question": "PD conditionnelle et PD cumulée : quelle différence ?",
+      "expectation": "Sachant la survie, ou depuis aujourd'hui",
+      "clues": [
+        "À partir de quelle date regardes-tu ?"
+      ],
+      "bullets": [
+        {
+          "text": "Conditionnelle : sachant que l'emprunteur a survécu jusque-là.",
+          "depth": 0
+        },
+        {
+          "text": "Cumulée : depuis aujourd'hui, jusqu'à l'horizon.",
+          "depth": 0
+        },
+        {
+          "text": "On multiplie les probabilités de survie, pas les PD.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc03",
+      "question": "Qu'est-ce que l'intensité de défaut ?",
+      "expectation": "Le rythme de défaut, sachant la survie",
+      "clues": [
+        "L'ampoule qui marche encore"
+      ],
+      "bullets": [
+        {
+          "text": "λ(t) dt : probabilité de défaut dans un instant, sachant la survie en t.",
+          "depth": 0
+        },
+        {
+          "text": "Survie : Q(t) = exp(−∫λ).",
+          "depth": 0
+        },
+        {
+          "text": "On l'extrait des CDS, de la maturité courte à la longue.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc15",
+      "question": "Interprétation optionnelle du modèle de Merton (1974) ?",
+      "expectation": "Call, put et PD_Q",
+      "clues": [
+        "V_T et D"
+      ],
+      "bullets": [
+        {
+          "text": "Capitaux propres = call sur les actifs V de strike D",
+          "depth": 0
+        },
+        {
+          "text": "Dette risquée = dette sans risque − put sur V de strike D",
+          "depth": 0
+        },
+        {
+          "text": "Probabilité risque-neutre de défaut : PD_Q = Φ(−d₂)",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc04",
+      "question": "Comment calibrer Merton quand V et σ_V ne s'observent pas ?",
+      "expectation": "Deux équations, deux inconnues",
+      "clues": [
+        "Que vois-tu en bourse ?"
+      ],
+      "bullets": [
+        {
+          "text": "La capitalisation est un call sur les actifs.",
+          "depth": 0
+        },
+        {
+          "text": "σ_E × E = Φ(d₁) × σ_V × V.",
+          "depth": 0
+        },
+        {
+          "text": "On résout les deux équations ensemble.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc05",
+      "question": "À quoi sert la distance au défaut ?",
+      "expectation": "Classer les entreprises par risque",
+      "clues": [
+        "Combien d'écarts-types avant le seuil ?"
+      ],
+      "bullets": [
+        {
+          "text": "DD : nombre d'écarts-types entre l'entreprise et sa dette.",
+          "depth": 0
+        },
+        {
+          "text": "Le modèle normal donne des PD trop faibles quand DD est grande.",
+          "depth": 0
+        },
+        {
+          "text": "On relie donc DD aux défauts observés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc06",
+      "question": "Quand l'acheteur d'un CDS reçoit-il un paiement au départ ?",
+      "expectation": "Quand le coupon dépasse le spread",
+      "clues": [
+        "Compare 500 et 320"
+      ],
+      "bullets": [
+        {
+          "text": "Paiement initial : U = (s − c) × A.",
+          "depth": 0
+        },
+        {
+          "text": "s > c : l'acheteur verse.",
+          "depth": 0
+        },
+        {
+          "text": "s < c : l'acheteur reçoit, car il paiera un coupon trop élevé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m06-fc16",
+      "question": "Triangle de crédit d'un CDS et différence entre PD_Q et PD_P ?",
+      "expectation": "Spread approché et prime de risque",
+      "clues": [
+        "λ(1 − R)"
+      ],
+      "bullets": [
+        {
+          "text": "s_CDS ≈ λ(1 − R)",
+          "depth": 0
+        },
+        {
+          "text": "PD_Q > PD_P car le spread rémunère aussi la prime de risque systématique et l'illiquidité",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc07",
+      "question": "PD risque-neutre ou PD réelle : laquelle utiliser ?",
+      "expectation": "Valoriser ou prévoir",
+      "clues": [
+        "Prix ou prévision ?"
+      ],
+      "bullets": [
+        {
+          "text": "Risque-neutre, tirée des spreads : pour valoriser et couvrir.",
+          "depth": 0
+        },
+        {
+          "text": "Réelle, tirée des défauts observés : pour prévoir des pertes.",
+          "depth": 0
+        },
+        {
+          "text": "La première est en général plus élevée : elle contient une prime de risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc08",
+      "question": "Modèle à un facteur : que devient le portefeuille quand M est connu ?",
+      "expectation": "Des défauts indépendants",
+      "clues": [
+        "L'année est fixée"
+      ],
+      "bullets": [
+        {
+          "text": "Chaque prêt fait défaut avec la probabilité p(M).",
+          "depth": 0
+        },
+        {
+          "text": "Les défauts sont alors indépendants.",
+          "depth": 0
+        },
+        {
+          "text": "Grand portefeuille : le taux de défaut est presque p(M).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc09",
+      "question": "La corrélation change-t-elle la perte moyenne ?",
+      "expectation": "Non, seulement la dispersion",
+      "clues": [
+        "Moyenne d'une somme"
+      ],
+      "bullets": [
+        {
+          "text": "La perte moyenne reste PD × LGD.",
+          "depth": 0
+        },
+        {
+          "text": "Plus de corrélation : plus d'années calmes et plus d'années terribles.",
+          "depth": 0
+        },
+        {
+          "text": "Le quantile extrême monte.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc10",
+      "question": "Points d'attachement et de détachement ?",
+      "expectation": "Début et fin des pertes d'une tranche",
+      "clues": [
+        "Une tranche 4 %-12 %"
+      ],
+      "bullets": [
+        {
+          "text": "Attachement A : la tranche commence à perdre.",
+          "depth": 0
+        },
+        {
+          "text": "Détachement D : elle a tout perdu.",
+          "depth": 0
+        },
+        {
+          "text": "A mesure la subordination : l'épaisseur qui protège.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc11",
+      "question": "Qui gagne quand la corrélation monte : equity ou senior ?",
+      "expectation": "L'equity",
+      "clues": [
+        "Pertes plafonnées ou catastrophe ?"
+      ],
+      "bullets": [
+        {
+          "text": "Equity : ses pertes sont plafonnées, et les années calmes sont plus nombreuses.",
+          "depth": 0
+        },
+        {
+          "text": "Senior : seules les catastrophes la touchent, et elles deviennent plus probables.",
+          "depth": 0
+        },
+        {
+          "text": "Mezzanine : le sens dépend du cas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc12",
+      "question": "Pourquoi retitriser des tranches mezzanine était-il dangereux ?",
+      "expectation": "Des tranches fines, touchées ensemble",
+      "clues": [
+        "De 7,2 % à 12 %"
+      ],
+      "bullets": [
+        {
+          "text": "Les tranches mezzanine sont fines : elles passent vite de zéro à la perte totale.",
+          "depth": 0
+        },
+        {
+          "text": "Elles dépendent du même cycle, donc elles tombent ensemble.",
+          "depth": 0
+        },
+        {
+          "text": "La « senior » de la seconde boîte passe elle aussi vite de sûre à détruite.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc13",
+      "question": "De quoi est fait un reverse convertible ?",
+      "expectation": "Une obligation et un put vendu",
+      "clues": [
+        "D'où vient le coupon ?"
+      ],
+      "bullets": [
+        {
+          "text": "Zéro-coupon de l'émetteur + coupon − put.",
+          "depth": 0
+        },
+        {
+          "text": "Le coupon élevé est la prime du put.",
+          "depth": 0
+        },
+        {
+          "text": "Volatilité plus élevée : coupon plus élevé, et risque plus élevé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m17-fc14",
+      "question": "Autocall : quels risques porte l'investisseur ?",
+      "expectation": "Baisse, volatilité, émetteur, durée",
+      "clues": [
+        "Vendeur d'assurance"
+      ],
+      "bullets": [
+        {
+          "text": "Sous la barrière à l'échéance, toute la baisse est pour lui.",
+          "depth": 0
+        },
+        {
+          "text": "Il est vendeur de volatilité et du put bas.",
+          "depth": 0
+        },
+        {
+          "text": "Il dépend de l'émetteur.",
+          "depth": 0
+        },
+        {
+          "text": "Il est remboursé tôt quand tout va bien, tard quand tout va mal.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m17-q01",
+      "num": true,
+      "topicSub": "Perte de crédit",
+      "q": "Un prêt de 500 000 € a une PD de 3 % sur un an et un taux de recouvrement de 60 %. Quelle est la perte attendue ?",
+      "o": [
+        "9 000 €",
+        "6 000 €",
+        "15 000 €",
+        "200 000 €"
+      ],
+      "a": 1,
+      "e": "LGD = 1 − 60 % = 40 %. Perte attendue : 500 000 × 3 % × 40 % = 6 000 €.",
+      "oe": [
+        "C'est le résultat avec le recouvrement, 60 %, à la place de la LGD.",
+        "",
+        "On a oublié la LGD : c'est la perte sans aucun recouvrement.",
+        "C'est la perte si le défaut arrive, pas la moyenne."
+      ]
+    },
+    {
+      "id": "quant-m17-q02",
+      "num": false,
+      "topicSub": "Perte de crédit",
+      "q": "Pourquoi la perte attendue ne mesure-t-elle pas, à elle seule, le risque d'un prêt ?",
+      "o": [
+        "Parce qu'elle dépend du taux d'intérêt",
+        "Parce qu'elle est toujours plus grande que la perte réelle",
+        "Parce que c'est un coût moyen, sans information sur la dispersion des pertes",
+        "Parce qu'elle ignore le recouvrement"
+      ],
+      "a": 2,
+      "e": "Deux prêts de même perte attendue peuvent avoir des pertes très dispersées ou très régulières. La marge couvre la moyenne, les fonds propres couvrent l'écart.",
+      "oe": [
+        "La formule ne contient pas le taux d'intérêt.",
+        "Souvent la perte réelle est nulle, et parfois bien plus grande : la moyenne est entre les deux.",
+        "",
+        "Le recouvrement est compris dans la LGD."
+      ]
+    },
+    {
+      "id": "quant-m17-q03",
+      "num": true,
+      "topicSub": "Intensité",
+      "q": "Une entreprise a une PD de 2 % la première année et de 3 % la deuxième, sachant qu'elle a survécu à la première. Quelle est sa PD cumulée sur deux ans ?",
+      "o": [
+        "4,94 %",
+        "5,00 %",
+        "0,06 %",
+        "2,94 %"
+      ],
+      "a": 0,
+      "e": "Survie : 0,98 × 0,97 = 95,06 %. PD cumulée : 4,94 %.",
+      "oe": [
+        "",
+        "Additionner compte deux fois les entreprises déjà tombées la première année. C'est une approximation, pas la valeur exacte.",
+        "C'est la probabilité de deux défauts successifs, ce qui n'a pas de sens ici.",
+        "C'est la probabilité d'un défaut en deuxième année, vue d'aujourd'hui : 0,98 × 3 %."
+      ]
+    },
+    {
+      "id": "quant-m17-q04",
+      "num": false,
+      "topicSub": "Intensité",
+      "q": "Les CDS d'un émetteur cotent 60 pb à 1 an et 120 pb à 5 ans, avec le même recouvrement. Que disent-ils de l'intensité de défaut des années 2 à 5 ?",
+      "o": [
+        "Elle est égale à celle de la première année",
+        "Elle est plus faible que celle de la première année",
+        "On ne peut rien en dire sans la note de l'émetteur",
+        "Elle est, en moyenne, au-dessus du niveau que suggère un spread de 120 pb"
+      ],
+      "a": 3,
+      "e": "Un spread à 5 ans est une sorte de moyenne. Pour passer de 60 à 120 pb malgré une première année calme, les années suivantes doivent dépasser la moyenne.",
+      "oe": [
+        "Avec une intensité constante, les deux spreads seraient presque égaux.",
+        "Elle ferait alors baisser le spread à 5 ans.",
+        "Les cotations suffisent, avec une hypothèse de recouvrement.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m17-q05",
+      "num": false,
+      "topicSub": "Modèle de Merton",
+      "q": "Dans le modèle de Merton, à quoi ressemble la position des actionnaires ?",
+      "o": [
+        "À un put acheté sur les actifs de l'entreprise",
+        "À une obligation sans risque",
+        "À un call vendu sur les actifs de l'entreprise",
+        "À un call acheté sur les actifs de l'entreprise"
+      ],
+      "a": 3,
+      "e": "Ils reçoivent max(V − D, 0) à l'échéance : tout ce qui dépasse la dette, et zéro sinon.",
+      "oe": [
+        "Un put gagne quand les actifs baissent, ce qui n'est pas le cas des actionnaires.",
+        "Leur gain dépend de la valeur des actifs.",
+        "Vendre un call, c'est perdre quand les actifs montent.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m06-q22",
+      "num": false,
+      "topicSub": "Risque de crédit",
+      "q": "Dans le modèle de Merton (1974), quel est l'effet d'une hausse de la volatilité des actifs σ_V sur la valeur des capitaux propres E₀ et sur le spread de la dette ?",
+      "o": [
+        "E₀ baisse et le spread baisse",
+        "E₀ augmente et le spread augmente",
+        "E₀ augmente et le spread baisse",
+        "Ni E₀ ni le spread ne changent"
+      ],
+      "a": 1,
+      "e": "Les capitaux propres étant un call sur V (véga positif), une hausse de σ_V augmente E₀ et réduit donc B₀ = V₀ − E₀ : le prix de la dette baisse et son spread de crédit s'élargit (transfert de risque au détriment des créanciers).",
+      "oe": [
+        "La valeur d'une option (call) augmente avec la volatilité du sous-jacent.",
+        "",
+        "Puisque B₀ = V₀ − E₀, si E₀ monte à V₀ fixé, B₀ baisse et le spread monte.",
+        "La volatilité σ_V est un paramètre central du call et du put."
+      ]
+    },
+    {
+      "id": "quant-m17-q06",
+      "num": false,
+      "topicSub": "Modèle de Merton",
+      "q": "Pour une entreprise donnée, le rendement espéré des actifs dépasse le taux sans risque. Que peut-on dire de sa PD risque-neutre, comparée à sa PD réelle ?",
+      "o": [
+        "Elle est plus faible",
+        "Elle est plus élevée",
+        "Elle est égale",
+        "Elle est nulle"
+      ],
+      "a": 1,
+      "e": "Pour passer du monde réel au monde risque-neutre, on remplace μ par r. La dérive baisse, donc les actifs finissent plus souvent sous la dette.",
+      "oe": [
+        "Ce serait le cas si le rendement espéré était inférieur au taux sans risque.",
+        "",
+        "Il faudrait que μ soit égal à r.",
+        "Tant que la volatilité est positive, passer sous la dette reste possible."
+      ]
+    },
+    {
+      "id": "quant-m17-q07",
+      "num": true,
+      "topicSub": "CDS",
+      "q": "Un CDS porte un coupon normalisé de 100 pb. Le spread juste est de 180 pb et l'annuité risquée de 4,5. Combien verse l'acheteur de protection au départ, en part du nominal ?",
+      "o": [
+        "0,80 %",
+        "8,10 %",
+        "3,60 %",
+        "4,50 %"
+      ],
+      "a": 2,
+      "e": "(1,80 % − 1,00 %) × 4,5 = 3,60 %.",
+      "oe": [
+        "C'est l'écart sur une seule année : il faut le multiplier par l'annuité.",
+        "C'est toute la valeur de la protection : 1,80 % × 4,5. Le coupon en paie déjà une partie.",
+        "",
+        "C'est la valeur des coupons à payer : 1,00 % × 4,5."
+      ]
+    },
+    {
+      "id": "quant-m17-q08",
+      "num": false,
+      "topicSub": "CDS",
+      "q": "Tu as acheté une protection. L'émetteur ne fait pas défaut, mais sa situation se dégrade et son spread double. Que vaut ta position ?",
+      "o": [
+        "Elle a pris de la valeur",
+        "Elle ne vaut rien tant qu'il n'y a pas de défaut",
+        "Elle a perdu de la valeur, car la prime augmente",
+        "Sa valeur n'a pas changé, car ta prime est fixée"
+      ],
+      "a": 0,
+      "e": "Tu paies une prime inférieure à celle du marché. Tu peux revendre la protection, ou en vendre une nouvelle, et garder l'écart.",
+      "oe": [
+        "",
+        "Un CDS se valorise chaque jour, comme un swap.",
+        "Ta prime est fixée à la signature. Celle des nouveaux acheteurs augmente.",
+        "C'est justement parce que ta prime est fixée que la hausse du marché t'avantage."
+      ]
+    },
+    {
+      "id": "quant-m17-q09",
+      "num": true,
+      "topicSub": "CDS",
+      "q": "L'intensité de défaut est constante, à 3 % par an, et le recouvrement est de 20 %. Quel est l'ordre de grandeur du spread d'un CDS ?",
+      "o": [
+        "60 pb",
+        "300 pb",
+        "375 pb",
+        "240 pb"
+      ],
+      "a": 3,
+      "e": "s ≈ λ(1 − R) = 3 % × 0,80 = 2,40 %.",
+      "oe": [
+        "C'est λ × R : on a pris le recouvrement au lieu de la perte.",
+        "C'est λ : ce serait vrai avec un recouvrement nul.",
+        "C'est λ divisé par la LGD, au lieu d'être multiplié.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m06-q24",
+      "num": false,
+      "topicSub": "Risque de crédit",
+      "q": "Qu'appelle-t-on le risque de mauvaise direction (wrong-way risk) sur un CDS ?",
+      "o": [
+        "Le risque que les taux sans risque montent pendant la vie du contrat",
+        "Le risque que la probabilité de défaut du vendeur de protection augmente en même temps que celle de l'émetteur de référence",
+        "Le risque de confondre le pied de coupon et le prix plein",
+        "Le risque que le taux de recouvrement dépasse 100 %"
+      ],
+      "a": 1,
+      "e": "Le wrong-way risk désigne la corrélation défavorable entre l'exposition (qui grimpe quand l'émetteur de référence se dégrade) et la qualité de crédit de la contrepartie qui vend la protection.",
+      "oe": [
+        "C'est un risque de taux, pas du wrong-way risk de crédit.",
+        "",
+        "C'est une erreur opérationnelle de cotation obligataire.",
+        "Un taux de recouvrement supérieur à 100 % n'a pas de sens économique standard."
+      ]
+    },
+    {
+      "id": "quant-m17-q10",
+      "num": false,
+      "topicSub": "Prime de risque",
+      "q": "Une banque veut provisionner les pertes probables de ses prêts sur un an. Quelle probabilité de défaut utiliser ?",
+      "o": [
+        "Celle tirée des spreads de CDS, sans correction",
+        "Une estimation de la probabilité réelle, à partir de défauts observés ou d'un modèle",
+        "La moyenne des spreads du secteur",
+        "Aucune : la provision ne dépend pas de la PD"
+      ],
+      "a": 1,
+      "e": "Il s'agit de prévoir une perte, pas de calculer un prix. La PD tirée des spreads contient une prime de risque et surestimerait la moyenne.",
+      "oe": [
+        "Elle contient une prime de risque et de liquidité.",
+        "",
+        "Un spread n'est pas une probabilité, et il contient aussi des primes.",
+        "La perte attendue est proportionnelle à la PD."
+      ]
+    },
+    {
+      "id": "quant-m17-q11",
+      "num": false,
+      "topicSub": "Prime de risque",
+      "q": "La base CDS-obligation d'un émetteur est de −40 pb. Quelle opération cherche à en profiter ?",
+      "o": [
+        "Vendre l'obligation à découvert et vendre la protection",
+        "Acheter l'obligation et vendre la protection",
+        "Acheter l'obligation et acheter la protection",
+        "Vendre l'obligation à découvert et acheter la protection"
+      ],
+      "a": 2,
+      "e": "Base négative : l'obligation rapporte 40 pb de plus que ne coûte la protection. On détient les deux. Le risque est dans le financement et les appels de marge.",
+      "oe": [
+        "C'est l'opération inverse, adaptée à une base positive.",
+        "Les deux positions portent le risque de l'émetteur : on double le pari.",
+        "",
+        "Les deux positions gagnent en cas de défaut : c'est un pari, pas une couverture."
+      ]
+    },
+    {
+      "id": "quant-m17-q12",
+      "num": false,
+      "topicSub": "Corrélation",
+      "q": "Dans le modèle à un facteur, avec une corrélation ρ positive, que signifie une valeur de M égale à −2 ?",
+      "o": [
+        "Une mauvaise année pour toute l'économie : la probabilité de défaut de chacun monte",
+        "Une corrélation négative entre les emprunteurs",
+        "Un défaut certain de tous les emprunteurs",
+        "Une perte de deux écarts-types pour chaque prêt"
+      ],
+      "a": 0,
+      "e": "M est l'état commun de l'économie. Quand il est très bas, la « santé » de tous baisse, et p(M) augmente.",
+      "oe": [
+        "",
+        "La corrélation est ρ, qui ne dépend pas de M.",
+        "p(M) monte, mais reste inférieure à 1 tant que ρ < 1.",
+        "M est un facteur commun, pas la perte d'un prêt : chacun garde une part de hasard propre."
+      ]
+    },
+    {
+      "id": "quant-m17-q13",
+      "num": false,
+      "topicSub": "Corrélation",
+      "q": "Une banque passe de 100 à 10 000 petits prêts identiques, avec la même corrélation ρ = 20 %. Que devient son risque de perte extrême ?",
+      "o": [
+        "Il disparaît, grâce à la diversification",
+        "Il est divisé par dix",
+        "Il augmente, car il y a plus de prêts",
+        "En part du portefeuille, il baisse un peu, puis atteint un plancher"
+      ],
+      "a": 3,
+      "e": "Le hasard propre à chaque prêt s'efface. Le facteur commun, lui, reste : le quantile tend vers celui de la formule de Vasicek.",
+      "oe": [
+        "Le facteur commun touche tous les prêts : il ne se diversifie pas.",
+        "L'écart-type baisserait ainsi, en 1/√n, si les défauts étaient indépendants.",
+        "En euros peut-être, mais en part du portefeuille, le hasard propre diminue.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m17-q14",
+      "num": true,
+      "topicSub": "Titrisation",
+      "q": "Un portefeuille perd 10 %. Que perd une tranche 6 %-14 %, en part de son nominal ?",
+      "o": [
+        "50 %",
+        "4 %",
+        "71,4 %",
+        "100 %"
+      ],
+      "a": 0,
+      "e": "(10 − 6) / (14 − 6) = 4/8 = 50 %.",
+      "oe": [
+        "",
+        "Ce sont 4 % du portefeuille : il faut les rapporter à l'épaisseur de 8 %.",
+        "C'est 10/14 : on a oublié de retirer l'attachement.",
+        "Il faudrait une perte de 14 % ou plus."
+      ]
+    },
+    {
+      "id": "quant-m17-q15",
+      "num": false,
+      "topicSub": "Titrisation",
+      "q": "Un portefeuille est découpé en tranches equity, mezzanine et senior, sans surnantissement. Que devient la perte totale moyenne ?",
+      "o": [
+        "Elle diminue, car la senior est bien notée",
+        "Elle augmente, à cause des frais de découpage",
+        "Elle est la même : le découpage la répartit entre les tranches",
+        "Elle est supprimée pour l'equity"
+      ],
+      "a": 2,
+      "e": "Les tranches se partagent exactement la perte du portefeuille. Une tranche plus sûre a pour contrepartie une tranche plus risquée.",
+      "oe": [
+        "La note de la senior vient des tranches qui la protègent, pas d'une baisse du risque.",
+        "Les frais réduisent les revenus, pas les pertes de défaut des prêts.",
+        "",
+        "C'est l'inverse : l'equity prend les premières pertes."
+      ]
+    },
+    {
+      "id": "quant-m17-q16",
+      "num": false,
+      "topicSub": "Corrélation des tranches",
+      "q": "À PD et LGD fixées, la corrélation entre les défauts augmente. Qui y gagne ?",
+      "o": [
+        "Le porteur de la tranche senior",
+        "Le porteur de la tranche equity",
+        "Les deux",
+        "Aucun des deux"
+      ],
+      "a": 1,
+      "e": "Les pertes de l'equity sont plafonnées. Elle profite des années calmes plus nombreuses et ne souffre pas davantage dans les années terribles.",
+      "oe": [
+        "La senior n'est touchée que dans les scénarios extrêmes, devenus plus probables.",
+        "",
+        "La perte totale moyenne est fixe : ce que l'un gagne, d'autres le perdent.",
+        "La perte totale moyenne est fixe : si la senior perd plus, une autre tranche perd moins."
+      ]
+    },
+    {
+      "id": "quant-m17-q17",
+      "num": false,
+      "topicSub": "Corrélation des tranches",
+      "q": "Pourquoi la tranche « senior » d'une titrisation de tranches mezzanine était-elle plus fragile qu'elle n'en avait l'air ?",
+      "o": [
+        "Parce qu'elle était remboursée en dernier",
+        "Parce que les tranches mezzanine n'avaient aucune note",
+        "Parce que les tranches mezzanine sont fines et tombent ensemble quand le cycle se retourne",
+        "Parce que les prêts sous-jacents étaient trop diversifiés"
+      ],
+      "a": 2,
+      "e": "Chaque mezzanine passe vite de zéro à la perte totale. Comme elles dépendent du même marché, elles passent le seuil presque en même temps.",
+      "oe": [
+        "Dans sa boîte, la senior est payée en premier.",
+        "Elles étaient souvent notées en catégorie moyenne ; c'est la dépendance qui était mal mesurée.",
+        "",
+        "C'est l'inverse : les prêts dépendaient tous du marché immobilier."
+      ]
+    },
+    {
+      "id": "quant-m17-q18",
+      "num": false,
+      "topicSub": "Produits structurés",
+      "q": "Une banque veut offrir un capital garanti à 100 % sur 5 ans. À dividende et frais égaux, dans quelles conditions la participation à la hausse sera-t-elle la plus élevée ?",
+      "o": [
+        "Taux élevés et volatilité élevée",
+        "Taux bas et volatilité faible",
+        "Taux bas et volatilité élevée",
+        "Taux élevés et volatilité faible"
+      ],
+      "a": 3,
+      "e": "Avec des taux élevés, le zéro-coupon coûte moins : il reste plus de budget, même si le call coûte un peu plus cher. Avec une volatilité faible, chaque call coûte moins cher.",
+      "oe": [
+        "La volatilité élevée renchérit les calls.",
+        "Avec des taux bas, le zéro-coupon prend presque tout le budget.",
+        "Les deux effets jouent contre l'investisseur.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m17-q19",
+      "num": true,
+      "topicSub": "Produits structurés",
+      "q": "Un reverse convertible à un an verse 9 % de coupon, avec un put à la monnaie sans barrière. L'action finit à 80 % de son cours initial. Que reçoit l'investisseur pour 100 investis ?",
+      "o": [
+        "109",
+        "89",
+        "80",
+        "100"
+      ],
+      "a": 1,
+      "e": "Remboursement de 80, plus un coupon de 9 : 89.",
+      "oe": [
+        "C'est le cas où l'action ne baisse pas.",
+        "",
+        "Le coupon est versé dans tous les cas.",
+        "Il faudrait que le coupon compense exactement la baisse, soit une action à 91."
+      ]
+    },
+    {
+      "id": "quant-m17-q20",
+      "num": true,
+      "topicSub": "Autocalls",
+      "q": "Un autocall à barrière de 60 %, observée à l'échéance, n'a jamais été rappelé. L'indice finit à 55 % de son niveau initial. Que reçoit l'investisseur pour 100 investis ?",
+      "o": [
+        "55",
+        "60",
+        "95",
+        "100"
+      ],
+      "a": 0,
+      "e": "Sous la barrière, la protection disparaît : l'investisseur subit toute la baisse, soit 45.",
+      "oe": [
+        "",
+        "La barrière n'est pas un plancher : une fois franchie, on suit l'indice.",
+        "On ne perd pas seulement les 5 points sous la barrière.",
+        "Il aurait fallu finir à 60 % ou plus."
+      ]
+    },
+    {
+      "id": "quant-m17-q21",
+      "num": false,
+      "topicSub": "Autocalls",
+      "q": "Tu détiens un autocall. La volatilité implicite de l'indice monte, toutes choses égales par ailleurs. Que fait la valeur de ton produit, dans l'exemple du cours ?",
+      "o": [
+        "Elle monte, car le coupon devient plus probable",
+        "Elle ne bouge pas, car le coupon est fixé",
+        "Elle baisse, car tu as vendu un put",
+        "Elle monte, car une option vaut toujours plus avec la volatilité"
+      ],
+      "a": 2,
+      "e": "Tu as vendu une assurance contre une forte baisse. Quand la volatilité monte, cette assurance vaut plus cher, et ta position vaut moins.",
+      "oe": [
+        "La probabilité de rappel bouge peu, et baisse même légèrement dans l'exemple.",
+        "Le coupon est fixé, mais la probabilité de perdre change.",
+        "",
+        "C'est vrai d'une option classique que l'on détient. Ici, l'investisseur l'a vendue."
+      ]
+    },
+    {
+      "id": "quant-m17-q22",
+      "num": false,
+      "topicSub": "Autocalls",
+      "q": "Deux banques proposent le même autocall, mêmes dates, même indice, même barrière. La banque la plus risquée offre 1 point de coupon de plus. Quelle est la meilleure lecture ?",
+      "o": [
+        "Sa salle des marchés est plus efficace",
+        "Une partie de l'écart rémunère le risque que la banque elle-même fasse défaut",
+        "L'indice a plus de chances de monter avec elle",
+        "C'est forcément la meilleure offre"
+      ],
+      "a": 1,
+      "e": "Un produit structuré est une dette de l'émetteur. Une banque plus risquée paie son financement plus cher, et le coupon en porte la trace.",
+      "oe": [
+        "C'est possible, mais rien ne l'indique. Le risque de l'émetteur est la première chose à vérifier.",
+        "",
+        "L'indice est le même : ses probabilités ne dépendent pas de la banque.",
+        "Il faut comparer le supplément de coupon au supplément de risque de crédit."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Pourquoi le modèle de Merton sous-estime-t-il souvent les spreads de crédit à court terme, et comment l'approche par intensité contourne-t-elle ce problème ?",
+      "expected": [
+        "Dans Merton, l'actif $V_t$ suit une diffusion continue (mouvement brownien géométrique) : si $V_0$ est nettement au-dessus de $D$, la probabilité de tomber sous $D$ en quelques mois est quasiment nulle, ce qui écrase les spreads courts près de zéro.",
+        "L'approche à forme réduite modélise le défaut comme un saut soudain d'intensité $\\lambda_t > 0$, ce qui permet de calibrer des spreads courts non nuls et de valoriser directement les CDS.",
+        "Côté structurel, il faut ajouter des sauts, ou supposer que le marché connaît mal l'actif ou le seuil. Une barrière seule (Black-Cox) permet un défaut avant l'échéance, mais les spreads très courts restent proches de zéro."
+      ],
+      "followups": [
+        "Comment estime-t-on $V_0$ et $\\sigma_V$ alors qu'ils ne sont pas directement observables sur le marché ?",
+        "Pourquoi $PD_{\\mathbb Q}$ tirée des CDS est-elle très supérieure à $PD_{\\mathbb P}$ ?"
+      ]
+    },
+    {
+      "question": "Un client voit un autocall à 10 % par an et te dit : « C'est mieux qu'une obligation. » Que lui réponds-tu ?",
+      "expected": [
+        "**Ce qu'il achète** : une obligation de la banque, plus des paris sur l'indice. Il vend une assurance contre une forte baisse, et le coupon en est la prime.",
+        "**Le profil** : souvent un gain modéré, rarement une grosse perte. Dans l'exemple du cours, la probabilité risque-neutre de perte est de $14{,}6\\,\\%$, avec $46{,}8$ rendus en moyenne sur $100$.",
+        "**Le prix** : la valeur des composantes est inférieure à 100. L'écart, ce sont les frais et la marge commerciale ; le risque de l'émetteur est déjà compté dans la valeur.",
+        "**Les points à vérifier** : solidité de l'émetteur, niveau et type de barrière, indice à décrément ou non, liquidité à la revente, besoin du client en cas de durée maximale."
+      ],
+      "followups": [
+        "Que se passe-t-il si la volatilité monte juste après l'achat ?",
+        "Pourquoi un panier « au moins bon » offre-t-il un coupon plus élevé ?"
+      ]
+    },
+    {
+      "question": "Pourquoi la corrélation compte-t-elle autant pour une tranche de titrisation, alors qu'elle ne change pas la perte moyenne du portefeuille ?",
+      "expected": [
+        "**Le constat** : la perte moyenne vaut PD × LGD. La corrélation ne change que la forme de la loi : plus d'années calmes, plus d'années terribles.",
+        "**Une tranche est une option** sur la perte du portefeuille. L'equity a une perte plafonnée : elle préfère la dispersion. La senior ne perd que dans les extrêmes : elle la redoute.",
+        "**Un ordre de grandeur** : dans l'exemple du cours, quand $\\rho$ passe de $10$ à $30\\,\\%$, la perte moyenne de la senior passe de $0{,}07$ à $0{,}70\\,\\%$ et celle de l'equity de $82$ à $63\\,\\%$.",
+        "**La leçon de 2008** : une corrélation estimée sur des années calmes rend la senior bien plus sûre en apparence qu'en réalité."
+      ],
+      "followups": [
+        "Dans quel sens varie la mezzanine ?",
+        "Pourquoi la copule gaussienne sous-estime-t-elle les défauts groupés ?"
+      ]
+    },
+    {
+      "question": "Le CDS d'une entreprise est à 90 pb. Donne-moi sa probabilité de défaut, et dis-moi ce qu'elle vaut.",
+      "expected": [
+        "**Le calcul** : avec un recouvrement de $40\\,\\%$, l'intensité vaut $0{,}90\\,\\%/0{,}60 = 1{,}5\\,\\%$ par an, soit environ $7{,}2\\,\\%$ sur 5 ans.",
+        "**Les hypothèses** : intensité constante, recouvrement de convention, pas de prime de liquidité ni de risque sur le vendeur.",
+        "**Le sens** : c'est une probabilité risque-neutre. Elle sert à valoriser. La fréquence réelle de défaut est en général plus faible, parfois de plusieurs fois.",
+        "**L'usage** : pour prévoir une perte, je partirais des défauts historiques de la même note, puis je les ajusterais au cycle."
+      ],
+      "followups": [
+        "Comment changerait ta réponse avec un recouvrement de 20 % ?",
+        "Et si le CDS à 1 an cotait 200 pb ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "John C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "8e édition",
+      "chapter": "chapitres 8, 11, 23, 24 et 25",
+      "note": "Titrisation et crise de 2007, notes à capital protégé, risque de crédit, dérivés de crédit, options exotiques. Les débuts des chapitres 8 et 24 ont été consultés pour ce module ; les autres, par la table des matières."
+    },
+    {
+      "author": "Pôle commun AMF-ACPR",
+      "title": "Distribution, frais et performance des produits structurés",
+      "edition": "juin 2026",
+      "chapter": "rapport final",
+      "note": "Source des frais d'entrée cités à l'étape 10. Consulté en ligne, par extraits."
+    },
+    {
+      "author": "CDS Model (ISDA)",
+      "title": "Standard CDS Examples",
+      "edition": "cdsmodel.com",
+      "chapter": "document technique",
+      "note": "Coupons normalisés, dates et paiement initial des CDS nord-américains. Consulté en ligne, par extraits."
+    },
+    {
+      "author": "Union européenne",
+      "title": "Règlement (UE) 2017/2402 sur la titrisation",
+      "edition": "en cours de révision fin 2026",
+      "chapter": "article 6",
+      "note": "La règle de rétention de 5 %. Vérifie la version en vigueur sur EUR-Lex. Article cité de mémoire et d'après des pages de recherche."
+    },
+    {
+      "author": "R. C. Merton",
+      "title": "On the Pricing of Corporate Debt: The Risk Structure of Interest Rates",
+      "edition": "Journal of Finance, vol. 29, no 2, 1974",
+      "chapter": "article entier",
+      "note": "Article fondateur de l'approche structurelle du risque de crédit. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "Oldrich Vasicek",
+      "title": "The Distribution of Loan Portfolio Value",
+      "edition": "Risk, 2002",
+      "chapter": "article",
+      "note": "La formule du grand portefeuille de l'étape 6. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "David X. Li",
+      "title": "On Default Correlation: A Copula Function Approach",
+      "edition": "Journal of Fixed Income, 2000",
+      "chapter": "article",
+      "note": "La copule gaussienne appliquée aux défauts. Référence citée de mémoire, non relue."
+    }
+  ]
+}
