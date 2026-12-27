@@ -2529,7 +2529,167 @@ function labGirsanovTilt(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt };
+/* ---------- Labo : tranches et corrélation (modèle à un facteur, grand portefeuille) ---------- */
+// Fonction de répartition normale rapide (Abramowitz et Stegun 7.1.26, erreur < 2e-7).
+const fastCdf = x => {
+  const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + 0.3275911 * z);
+  const e = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z);
+  return x < 0 ? e / 2 : 1 - e / 2;
+};
+// Quantile par dichotomie.
+export function normInv(p) {
+  let lo = -9, hi = 9;
+  for (let i = 0; i < 45; i++) { const mid = (lo + hi) / 2; if (fastCdf(mid) < p) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+export function trancheLoss(L, A, D) { return Math.min(Math.max(L - A, 0), D - A) / (D - A); }
+// Perte moyenne de chaque tranche, par intégration sur l'état de l'économie.
+export function expectedTrancheLosses({ pd, rho, lgd = 0.6, tranches }) {
+  const k = normInv(pd), a = Math.sqrt(rho), b = Math.sqrt(1 - rho), h = 0.02, out = tranches.map(() => 0);
+  for (let m = -8; m <= 8 + 1e-9; m += h) {
+    const w = normPdf(m) * h, L = lgd * fastCdf((k - a * m) / b);
+    tranches.forEach(([A, D], j) => { out[j] += w * trancheLoss(L, A, D); });
+  }
+  return out;
+}
+// Probabilité que la perte du portefeuille dépasse x.
+export function lossExceedance({ pd, rho, lgd = 0.6 }, x) {
+  if (x <= 0) return 1;
+  if (x >= lgd) return 0;
+  return 1 - fastCdf((Math.sqrt(1 - rho) * normInv(x / lgd) - normInv(pd)) / Math.sqrt(rho));
+}
+
+function labTrancheLoss(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("tl-r", "Corrélation ρ (%)", 2, 90, 1, 10)}
+        ${slider("tl-p", "Probabilité de défaut (%)", 1, 25, 1, 8)}
+        ${slider("tl-a", "Fin de l'equity (%)", 1, 10, 1, 4)}
+        ${slider("tl-d", "Fin de la mezzanine (%)", 11, 30, 1, 12)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="tl-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> equity · <span class="qt-key" style="background:var(--chart-3)"></span> mezzanine · <span class="qt-key" style="background:var(--chart-2)"></span> senior</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="tl-tail"></div><div id="tl-mean"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d) => v.toFixed(d).replace(".", ",");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const RHOS = Array.from({ length: 45 }, (_, i) => 2 + 2 * i);
+  function update() {
+    ["tl-r", "tl-p", "tl-a", "tl-d"].forEach(id => { el.querySelector(`#${id}-out`).textContent = get(id); });
+    const rho = get("tl-r") / 100, pd = get("tl-p") / 100, A = get("tl-a") / 100, D = get("tl-d") / 100;
+    const tranches = [[0, A], [A, D], [D, 1]], colors = ["var(--chart-1)", "var(--chart-3)", "var(--chart-2)"];
+    const el3 = expectedTrancheLosses({ pd, rho, tranches });
+    const xMax = 0.4, seg = ([a, b]) => {
+      const hi = Math.min(b, xMax);
+      return Array.from({ length: 41 }, (_, i) => { const x = a + (i * (hi - a)) / 40; return [100 * x, 100 * lossExceedance({ pd, rho }, x)]; });
+    };
+    el.querySelector("#tl-tail").innerHTML = curveSvg({
+      series: tranches.map((t, i) => ({ pts: seg(t), color: colors[i] })), yRange: [0, 100],
+      xFmt: v => Math.round(v).toString(), xLabel: "perte du portefeuille (%)", yLabel: "probabilité (%)",
+      title: "Probabilité que la perte du portefeuille dépasse chaque niveau"
+    });
+    const curves = RHOS.map(r => expectedTrancheLosses({ pd, rho: r / 100, tranches }));
+    el.querySelector("#tl-mean").innerHTML = curveSvg({
+      series: tranches.map((_, j) => ({ pts: RHOS.map((r, i) => [r, 100 * curves[i][j]]), color: colors[j] })), yRange: [0, 100],
+      marker: 100 * rho, xFmt: v => Math.round(v).toString(), xLabel: "corrélation ρ (%)", yLabel: "perte moyenne (% du nominal)",
+      title: "Perte moyenne de chaque tranche selon la corrélation"
+    });
+    el.querySelector("#tl-out").innerHTML = `
+      <div>Perte moyenne du portefeuille : <strong>${fr(60 * pd, 2)} %</strong></div>
+      <div>Equity : <strong>${fr(100 * el3[0], 1)} %</strong> · mezzanine : <strong>${fr(100 * el3[1], 1)} %</strong> · senior : <strong>${fr(100 * el3[2], 2)} %</strong></div>
+      <div>La senior est touchée avec une probabilité de <strong>${fr(100 * lossExceedance({ pd, rho }, D), 2)} %</strong>.</div>
+      <div class="fp-muted">Pertes moyennes en part du nominal de chaque tranche.</div>`;
+  }
+  ["tl-r", "tl-p", "tl-a", "tl-d"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : autocall, trajectoire par trajectoire ---------- */
+// z : n × 5 tirages normaux. Observation annuelle, barrière observée à l'échéance.
+export function autocallStats(z, { sigma, q, coupon, barrier, r = 0.025, spread = 0.01 }) {
+  const Y = 5, n = z.length / Y, drift = r - q - (sigma * sigma) / 2;
+  const called = [0, 0, 0, 0, 0]; let kept = 0, lost = 0, back = 0, value = 0, life = 0;
+  for (let i = 0; i < n; i++) {
+    let x = 0, done = false;
+    for (let t = 1; t <= Y && !done; t++) {
+      x += drift + sigma * z[i * Y + t - 1];
+      if (x >= 0) { called[t - 1]++; value += 100 * (1 + coupon * t) * Math.exp(-(r + spread) * t); life += t; done = true; }
+    }
+    if (done) continue;
+    const s = Math.exp(x); let flux = 100;
+    if (s < barrier) { flux = 100 * s; lost++; back += flux; } else kept++;
+    value += flux * Math.exp(-(r + spread) * Y); life += Y;
+  }
+  return { called: called.map(c => c / n), kept: kept / n, lost: lost / n, back: lost ? back / lost : null, value: value / n, life: life / n };
+}
+
+function labAutocallPaths(el, def) {
+  let seed = 17;
+  const N = 40, STEPS = 24, Y = 5;
+  const draw = normalSampler(mulberry32(1717)), z = Float64Array.from({ length: 40000 * Y }, () => draw());
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ac-c", "Coupon par an (%)", 2, 16, 1, 10)}
+        ${slider("ac-b", "Barrière de protection (%)", 40, 80, 5, 60)}
+        ${slider("ac-s", "Volatilité (%)", 10, 40, 1, 20)}
+        ${slider("ac-q", "Dividende (%)", 0, 6, 0.5, 3)}
+        <button type="button" class="fp-btn fp-btn-sm" id="ac-new">Nouvelles trajectoires</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ac-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> rappelé · <span class="qt-key" style="background:var(--muted)"></span> capital rendu · <span class="qt-key" style="background:var(--error)"></span> perte</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="ac-paths"></div><div id="ac-bars"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function bars(rows) {
+    const W = 640, row = 34, L = 150, R = 70, H = rows.length * row + 12, max = Math.max(...rows.map(r => r.v), 0.01);
+    return `<svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="Probabilité de chaque issue">
+      ${rows.map((r, i) => `<text x="${L - 10}" y="${i * row + 25}" text-anchor="end" class="qt-axis">${esc(r.label)}</text>
+        <rect x="${L}" y="${i * row + 8}" width="${Math.max(1, (r.v / max) * (W - L - R)).toFixed(1)}" height="${row - 10}" rx="3" fill="${r.color}" />
+        <text x="${(L + (r.v / max) * (W - L - R) + 8).toFixed(1)}" y="${i * row + 25}" class="qt-axis">${pct(r.v)}</text>`).join("")}
+    </svg>`;
+  }
+  function update() {
+    [["ac-c", 0], ["ac-b", 0], ["ac-s", 0], ["ac-q", 1]].forEach(([id, d]) => { el.querySelector(`#${id}-out`).textContent = fr(get(id), d); });
+    const sigma = get("ac-s") / 100, q = get("ac-q") / 100, barrier = get("ac-b") / 100, coupon = get("ac-c") / 100;
+    const g = normalSampler(mulberry32(seed)), dt = 1 / STEPS, series = [];
+    for (let j = 0; j < N; j++) {
+      const w = Array.from({ length: Y * STEPS }, () => g());
+      let x = 0, color = null; const pts = [[0, 100]];
+      for (let i = 1; i <= Y * STEPS && !color; i++) {
+        x += (0.025 - q - (sigma * sigma) / 2) * dt + sigma * Math.sqrt(dt) * w[i - 1];
+        pts.push([i * dt, 100 * Math.exp(x)]);
+        if (i % STEPS === 0 && x >= 0) color = "var(--chart-1)";
+      }
+      series.push({ pts, color: color || (Math.exp(x) < barrier ? "var(--error)" : "var(--muted)"), width: 1.6, opacity: 0.6 });
+    }
+    series.push({ pts: [[0, 100], [Y, 100]], color: "var(--fg)", width: 1.4, dash: true });
+    series.push({ pts: [[0, 100 * barrier], [Y, 100 * barrier]], color: "var(--error)", width: 1.8, dash: true });
+    el.querySelector("#ac-paths").innerHTML = curveSvg({
+      series, xFmt: v => fr(v, 2).replace(",00", ""), xLabel: "années", yLabel: "indice (départ : 100)",
+      title: `${N} trajectoires simulées de l'indice, arrêtées au rappel ; pointillés : seuil de rappel et barrière`
+    });
+    const s = autocallStats(z, { sigma, q, coupon, barrier });
+    el.querySelector("#ac-bars").innerHTML = bars([
+      ...s.called.map((v, i) => ({ label: `rappel à ${i + 1} an${i ? "s" : ""}`, v, color: "var(--chart-1)" })),
+      { label: "capital rendu", v: s.kept, color: "var(--muted)" }, { label: "perte", v: s.lost, color: "var(--error)" }
+    ]);
+    el.querySelector("#ac-out").innerHTML = `
+      <div>Valeur pour 100 investis : <strong>${fr(s.value)}</strong></div>
+      <div>Durée de vie moyenne : <strong>${fr(s.life)} ans</strong></div>
+      <div>Perte : <strong>${pct(s.lost)}</strong>${s.back === null ? "" : `, avec <strong>${fr(s.back)}</strong> rendus en moyenne`}</div>
+      <div class="fp-muted">${s.value < 100 ? `Écart avec le prix payé : ${fr(100 - s.value)}, frais et marge commerciale.` : "Au-dessus de 100, une banque ne vendrait pas ce produit à ce prix."}</div>`;
+  }
+  ["ac-c", "ac-b", "ac-s", "ac-q"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#ac-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

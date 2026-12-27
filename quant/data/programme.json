@@ -29,7 +29,8 @@
         16,
         7,
         8,
-        9
+        9,
+        17
       ]
     },
     {
@@ -148,7 +149,7 @@
       "tracks": [
         "derives"
       ],
-      "summary": "Courbe des taux, duration, convexité, modèles de taux, risque de crédit.",
+      "summary": "Courbe des taux, duration, convexité, swaps, modèles de taux, spread et intensité de défaut.",
       "cfa": "T7 Fixed Income",
       "status": "publie",
       "file": "m06-taux.json"
@@ -342,6 +343,24 @@
       "cfa": null,
       "status": "publie",
       "file": "m16-calcul-stochastique.json"
+    },
+    {
+      "number": 17,
+      "id": "m17-credit",
+      "name": "Crédit et produits structurés",
+      "level": "Avancé",
+      "prerequisites": [
+        "m07-derives",
+        "m08-numerique",
+        "m09-risques"
+      ],
+      "tracks": [
+        "derives"
+      ],
+      "summary": "Perte attendue, intensité de défaut, modèle de Merton, CDS, défauts corrélés, titrisation, produits structurés et autocalls.",
+      "cfa": "T7 Fixed Income · T8 Derivatives",
+      "status": "publie",
+      "file": "m17-credit.json"
     }
   ]
 }
