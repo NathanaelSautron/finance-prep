@@ -23,15 +23,15 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
 - Une section par dossier : `index.html`, `config.js`, `app.js`, `data/*.json`.
 - Moteurs communs dans `shared/js/` :
   - existants : `app-shell`, `quiz-engine` (champ optionnel `oe` : une explication par proposition), `flashcard-engine`, `formula-engine` (champs optionnels `assumptions`, `pitfall`), `calc-engine`, `mindmap-engine`, `simulator-engine`, `storage`, `theme`, `fx`, `utils` ;
-  - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (Pyodide chargé au premier clic sur « Exécuter »).
+  - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
 - Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`. **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
-- Section quant : `quant/data/programme.json` (13 modules, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
+- Section quant : `quant/data/programme.json` (14 modules, M0 à M13, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
 
 ## Commandes
 
 ```bash
-npm install          # une fois : ajv, katex, playwright (développement uniquement)
+npm install          # une fois : ajv, katex, playwright, webr, clang (développement uniquement)
 npx playwright install chromium   # une fois, si le navigateur manque
 npm run serve        # http://localhost:8000/
 npm run check        # tout : schéma, identifiants, liens, KaTeX strict, traces FRM, PDF/EPUB, Python, pages

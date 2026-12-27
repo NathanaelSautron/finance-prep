@@ -4,6 +4,7 @@
       "id": "gestion-actifs",
       "name": "Gestion d'actifs",
       "order": [
+        0,
         1,
         2,
         3,
@@ -18,6 +19,7 @@
       "id": "derives",
       "name": "Dérivés et structuration",
       "order": [
+        0,
         1,
         2,
         6,
@@ -30,6 +32,7 @@
       "id": "data-ml",
       "name": "Data et ML",
       "order": [
+        0,
         1,
         2,
         3,
@@ -262,6 +265,22 @@
       "cfa": null,
       "status": "publie",
       "file": "m13-recherche.json"
+    },
+    {
+      "number": 0,
+      "id": "m00-programmation",
+      "name": "Programmation : Python, R, C et C++",
+      "level": "Socle",
+      "prerequisites": [],
+      "tracks": [
+        "gestion-actifs",
+        "derives",
+        "data-ml"
+      ],
+      "summary": "Python et NumPy, objets et tests, données et régressions en R, mémoire et pointeurs en C, pricing Monte-Carlo en C++.",
+      "cfa": null,
+      "status": "publie",
+      "file": "m00-programmation.json"
     }
   ]
 }

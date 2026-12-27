@@ -4,7 +4,9 @@
    dépliable, limites, question de vérification), question
    d'entretien et « Pour aller plus loin ».
    Texte riche : $…$ (maths en ligne), $$…$$ (maths centrées),
-   **gras**, paragraphes séparés par une ligne vide.
+   **gras**, `code`, bloc de code entre deux lignes ```, paragraphes
+   séparés par une ligne vide ; un paragraphe de lignes « - » est
+   une liste.
    ============================================================ */
 
 import { $$, esc, shuffle } from "./utils.js";
@@ -16,13 +18,24 @@ function inlineMarkup(escapedText) {
     .replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?=[^\w*]|$)/g, "$1<em>$2</em>");
 }
 
-/** Convertit un texte riche (avec $…$ et $$…$$) en HTML sûr. */
+/** Convertit un texte riche (avec $…$, $$…$$ et du code) en HTML sûr. */
 export function richText(src) {
-  const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
-  const textPart = t => inlineMarkup(esc(t)).replace(/\n/g, "<br>");
+  // Les blocs de code sont isolés d'abord : ils peuvent contenir des lignes vides, des $ et des *.
   return String(src ?? "")
+    .split(/^```[a-z+]*\n([\s\S]*?)\n```$/m)
+    .map((part, i) => (i % 2 ? `<pre class="qt-snippet"><code>${esc(part)}</code></pre>` : part.trim() ? richProse(part.trim()) : ""))
+    .join("");
+}
+
+function richProse(src) {
+  const re = /`([^`\n]+)`|\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+  const textPart = t => inlineMarkup(esc(t)).replace(/\n/g, "<br>");
+  return src
     .split(/\n{2,}/)
     .map(para => {
+      // Un paragraphe dont chaque ligne commence par « - » est une liste.
+      const lines = para.split("\n");
+      if (lines.every(l => l.startsWith("- "))) return `<ul>${lines.map(l => `<li>${richProse(l.slice(2)).replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ul>`;
       const out = [];
       let last = 0;
       let onlyBlock = true;
@@ -32,8 +45,9 @@ export function richText(src) {
         const before = para.slice(last, m.index);
         if (before.trim()) onlyBlock = false;
         out.push(textPart(before));
-        if (m[1] !== undefined) out.push(`<div class="qt-math-block">${renderLatexToHtml(m[1], true)}</div>`);
-        else { onlyBlock = false; out.push(renderLatexToHtml(m[2], false)); }
+        if (m[1] !== undefined) { onlyBlock = false; out.push(`<code class="qt-inline">${esc(m[1])}</code>`); }
+        else if (m[2] !== undefined) out.push(`<div class="qt-math-block">${renderLatexToHtml(m[2], true)}</div>`);
+        else { onlyBlock = false; out.push(renderLatexToHtml(m[3], false)); }
         last = re.lastIndex;
       }
       const tail = para.slice(last);

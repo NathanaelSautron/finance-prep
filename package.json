@@ -9,9 +9,13 @@
     "serve": "node scripts/serve.mjs"
   },
   "devDependencies": {
+    "@yowasp/clang": "22.0.0-git20695-13",
     "ajv": "8.20.0",
     "katex": "0.16.11",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "webr": "0.6.1"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

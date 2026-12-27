@@ -72,8 +72,8 @@ mod.formulas.forEach(f => {
 });
 sheet.push("", "## E. Exemples du cours : recalcule chaque nombre annoncé");
 mod.steps.forEach(s => sheet.push("", `**${s.id}** :`, "", s.example));
-sheet.push("", "## F. Exercices Python : exécute la solution et compare chaque chiffre annoncé à la sortie réelle");
-mod.python.forEach(p => sheet.push("", `### ${p.id}`, "", "```python", p.solution, "```", "", `Chiffres annoncés : ${p.explain}`));
+sheet.push("", "## F. Exercices de code : exécute la solution et compare chaque chiffre annoncé à la sortie réelle");
+mod.python.forEach(p => sheet.push("", `### ${p.id}`, "", `\`\`\`${p.language || "python"}`, p.solution, "```", "", `Chiffres annoncés : ${p.explain}`, ...(p.expected ? ["", "Sortie annoncée :", "", "```", p.expected, "```"] : []), "", "Tests :", "", "```", p.tests, "```"));
 
 const p2 = [`# Partie 2 : relecture de rigueur du cours ${mod.shortCode}`];
 mod.steps.forEach(s => {
@@ -83,7 +83,7 @@ mod.steps.forEach(s => {
 });
 p2.push("", "## Formules : hypothèses et pièges", ...mod.formulas.map(f => `- **${f.name}** $${f.latex}$ ; hypothèses : ${(f.assumptions || []).join(" ")} ; piège : ${f.pitfall || ""}`));
 p2.push("", "## Labos", ...mod.labs.map(l => `- ${l.title} : ${l.description} À retenir : ${l.takeaway || ""}`));
-p2.push("", "## Indices des exercices Python", ...mod.python.map(p => `- ${p.title} : ${p.hints.join(" | ")}`));
+p2.push("", "## Indices des exercices de code", ...mod.python.map(p => `- ${p.title} : ${p.hints.join(" | ")}`));
 p2.push("", "## Flashcards", ...mod.flashcards.map(f => `- ${f.question} → ${f.bullets.map(b => b.text).join(" ; ")}`));
 p2.push("", "## Entretien : éléments attendus", ...mod.interview.map(i => `- ${i.question}\n${i.expected.map(e => `  - ${e}`).join("\n")}`));
 

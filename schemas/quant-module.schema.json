@@ -23,7 +23,7 @@
   },
   "properties": {
     "id": { "type": "string", "pattern": "^m[0-9]{2}-[a-z0-9-]+$" },
-    "number": { "type": "integer", "minimum": 1, "maximum": 13 },
+    "number": { "type": "integer", "minimum": 0, "maximum": 20 },
     "shortCode": { "type": "string", "pattern": "^M[0-9]{1,2}$" },
     "name": { "$ref": "#/definitions/nonEmpty" },
     "level": { "enum": ["Socle", "Intermédiaire", "Avancé"] },
@@ -77,13 +77,15 @@
         "type": "object", "additionalProperties": false,
         "required": ["id", "title", "context", "dataNote", "packages", "starter", "solution", "tests", "hints"],
         "properties": {
-          "id": { "type": "string", "pattern": "^py[0-9]+-[a-z0-9-]+$" },
+          "id": { "type": "string", "pattern": "^(py|r|c|cpp)[0-9]+-[a-z0-9-]+$" },
+          "language": { "enum": ["python", "r", "c", "cpp"] },
+          "expected": { "$ref": "#/definitions/nonEmpty" },
           "title": { "type": "string" }, "context": { "type": "string" },
           "dataNote": { "type": "string", "minLength": 1 },
           "packages": { "type": "array", "items": { "enum": ["numpy", "scipy", "pandas", "statsmodels", "scikit-learn", "sympy", "matplotlib"] } },
           "starter": { "type": "string", "pattern": "___" },
           "solution": { "type": "string", "not": { "pattern": "___" } },
-          "tests": { "type": "string", "pattern": "assert" },
+          "tests": { "type": "string", "pattern": "assert|stopifnot" },
           "hints": { "type": "array", "minItems": 1, "items": { "type": "string" } },
           "explain": { "type": "string" }
         }

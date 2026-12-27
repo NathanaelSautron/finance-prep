@@ -8,7 +8,7 @@
    - Navigation clavier complète (1–4, ↑/↓, X écarter, Entrée suivant)
    ============================================================ */
 
-import { $, $$, esc, shuffle, fmtClock, highlightFigures, showToast } from "./utils.js";
+import { $, $$, esc, displayOrder, shuffle, fmtClock, highlightFigures, showToast } from "./utils.js";
 
 const CONFIRM_PREF_KEY = "finance_prep_quiz_confirm";
 
@@ -437,7 +437,7 @@ export function createQuizEngine({
               <span class="fp-badge fp-badge-muted">Ciblé par module</span>
               <h3 class="fp-h3">Quiz par module</h3>
               <select id="qz-mod-sel" class="fp-select fp-select-full">
-                ${modules.map((m, idx) => {
+                ${displayOrder(modules).map(({ m, idx }) => {
                   const cnt = qcmBank.filter(x => x.m === idx).length;
                   return `<option value="${idx}" ${idx === ui.modIdx ? "selected" : ""}>${esc(m.shortCode || `M${m.number}`)} — ${esc(m.name)} (${cnt} QCM)</option>`;
                 }).join("")}
