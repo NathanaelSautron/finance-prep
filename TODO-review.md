@@ -241,6 +241,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **De mémoire** : « le recalcul en route redonne le même plan » a été vérifié par le calcul ; l'existence de plans meilleurs quand ils réagissent au cours (Lorenz et Almgren) n'est pas développée dans le module.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.29 Module M16 Calcul stochastique (27/12/2026)
+- **Shreve II (Springer, 2004) et Hull (8e éd.)** : seules les tables des matières et les pages de droits ont été consultées. La page de droits de Shreve II interdit l'« adaptation électronique » : rien d'autre n'en a été utilisé. Pas de comparaison phrase par phrase.
+- **De mémoire** : Björk, *Arbitrage Theory in Continuous Time* (chapitres à préciser) ; Margrabe (1978), *Journal of Finance*.
+- **Notation** : le paiement s'appelle $H_T$ dans M7 et $G$ dans M16, où $H$ est une position.
+- **Python** : exécuté avec CPython, pas dans Pyodide. Le C++ a été exécuté dans la page (Chromium).
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

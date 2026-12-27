@@ -4,24 +4,25 @@
   "shortCode": "M7",
   "name": "Dérivés",
   "level": "Avancé",
-  "duration": "10 à 12 h",
+  "duration": "9 à 11 h",
   "prerequisites": [
     "m02-probas",
-    "m06-taux"
+    "m06-taux",
+    "m16-calcul-stochastique"
   ],
   "tracks": [
     "derives"
   ],
   "status": "publie",
-  "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, mouvement brownien, Itô, Black-Scholes, grecques, volatilité implicite.",
-  "objective": "À la fin du module, tu sais valoriser un contrat forward et appliquer la parité call-put, répliquer une option dans un arbre binomial (européenne et américaine), formuler la valorisation sous probabilité risque-neutre, appliquer le lemme d'Itô au mouvement brownien géométrique, utiliser l'EDP et la formule de Black-Scholes, piloter les grecques (Delta, Gamma, Vega, Thêta) et interpréter une surface de volatilité implicite ainsi que les principales options exotiques.",
+  "summary": "Non-arbitrage, arbre binomial, probabilité risque-neutre, Black-Scholes, grecques, volatilité implicite, options exotiques.",
+  "objective": "À la fin du module, tu sais valoriser un contrat forward et appliquer la parité call-put, répliquer une option dans un arbre binomial (européenne et américaine), formuler la valorisation sous probabilité risque-neutre, utiliser l'EDP et la formule de Black-Scholes, piloter les grecques (Delta, Gamma, Vega, Thêta) et interpréter une surface de volatilité implicite ainsi que les principales options exotiques.",
   "sourcesNote": "Les ouvrages de ../finance-sources/ n'étaient pas accessibles dans l'environnement lors de la rédaction. Ce module repose sur des connaissances établies en finance des dérivés et calcul stochastique ; toutes les données chiffrées sont fictives ou simulées, et les références bibliographiques de « Pour aller plus loin » sont citées de mémoire (listées dans TODO-review.md).",
   "why": {
     "question": "Pourquoi le prix d'une option ne dépend-il pas du rendement espéré de l'action ?",
-    "text": "Intuitivement, un call sur une action qui devrait grimper de $+15\\,\\%$ par an devrait valoir beaucoup plus cher qu'un call sur une action qui ne croît que de $+3\\,\\%$. Pourtant, dans un arbre binomial comme dans le modèle de Black-Scholes, le rendement espéré historique $\\mu$ disparaît totalement de la formule de prix.\n\nLa raison est au cœur de toute la finance des dérivés : le prix d'un produit dérivé n'est pas une espérance subjective, mais le **coût de sa réplication dynamique** sans arbitrage. Et ce coût ne dépend que du taux sans risque et de la volatilité.\n\nCe module déroule toute cette logique : du non-arbitrage élémentaire et de l'arbre binomial jusqu'au lemme d'Itô, Black-Scholes, les grecques, le smile de volatilité et les options exotiques."
+    "text": "Intuitivement, un call sur une action qui devrait grimper de $+15\\,\\%$ par an devrait valoir beaucoup plus cher qu'un call sur une action qui ne croît que de $+3\\,\\%$. Pourtant, dans un arbre binomial comme dans le modèle de Black-Scholes, le rendement espéré réel $\\mu$ disparaît totalement de la formule de prix.\n\nLa raison est au cœur de toute la finance des dérivés : le prix d'un produit dérivé n'est pas une espérance subjective, mais le **coût de sa réplication dynamique** sans arbitrage. Ce coût dépend du cours actuel, du contrat, du taux sans risque et de la volatilité, mais pas de $\\mu$.\n\nCe module déroule toute cette logique : du non-arbitrage élémentaire et de l'arbre binomial jusqu'à Black-Scholes, les grecques, le smile de volatilité et les options exotiques.\n\nLe mouvement brownien, le lemme d'Itô et le changement de mesure sont expliqués dans **M16**, à lire avant."
   },
   "cfaLink": {
-    "text": "Le CFA Level I (Derivatives) présente les contrats forwards/futures, la parité call-put et un arbre binomial à une période. Ce module approfondit la mesure risque-neutre, le mouvement brownien, le lemme d'Itô, l'EDP et les formules de Black-Scholes-Merton, l'arbitrage gamma-thêta, la volatilité implicite (smile/skew) et les options exotiques.",
+    "text": "Le CFA Level I (Derivatives) présente les contrats forwards/futures, la parité call-put et un arbre binomial à une période. Ce module approfondit la mesure risque-neutre, l'EDP et les formules de Black-Scholes-Merton, l'arbitrage gamma-thêta, la volatilité implicite (smile/skew) et les options exotiques.",
     "href": "../cfa/",
     "label": "Revoir le topic Derivatives (CFA)"
   },
@@ -91,7 +92,7 @@
       "id": "s3-risque-neutre-martingale",
       "title": "Probabilité risque-neutre et théorèmes fondamentaux",
       "intuition": "La probabilité risque-neutre $\\mathbb Q$ n'est pas une hypothèse psychologique selon laquelle les investisseurs seraient indifférents au risque : c'est un outil mathématique qui intègre la prime de risque dans les probabilités afin que tout actif actualisé au taux sans risque se comporte comme un jeu équitable (une martingale).",
-      "statement": "- **Premier théorème fondamental de l'évaluation d'actifs** : un marché est sans opportunité d'arbitrage (au sens strict NFLVR en temps continu) si et seulement s'il existe au moins une **mesure martingale locale équivalente** $\\mathbb Q \\sim \\mathbb P$ (vraie martingale dans le cadre Black-Scholes) telle que le prix actualisé $\\tilde S_t = e^{-rt} S_t$ (avec dividendes réinvestis) soit une $\\mathbb Q$-martingale :\n$$\\mathbb E^{\\mathbb Q}[\\tilde S_T \\mid \\mathcal F_t] = \\tilde S_t \\iff \\mathbb E^{\\mathbb Q}[S_T \\mid \\mathcal F_t] = S_t e^{r(T - t)}$$\n- **Second théorème fondamental** : un marché sans arbitrage est **complet** (tout flux contingent est réplicable) si et seulement si la mesure martingale équivalente $\\mathbb Q$ est **unique**.\n- **Formule générale de valorisation** d'un flux contingent $H_T$ : $V_t = e^{-r(T - t)}\\mathbb E^{\\mathbb Q}[H_T \\mid \\mathcal F_t]$.\n- **Changement de numéraire** : avec un autre actif strictement positif $N_t$ comme numéraire (ex. zéro-coupon $P(t, T)$ pour la mesure $T$-forward $\\mathbb Q^T$), $V_t / N_t = \\mathbb E^{\\mathbb Q^N}[H_T / N_T \\mid \\mathcal F_t]$.",
+      "statement": "- **Premier théorème fondamental de l'évaluation d'actifs** : un marché est sans opportunité d'arbitrage (au sens strict NFLVR en temps continu) si et seulement s'il existe au moins une probabilité $\\mathbb Q$ équivalente à $\\mathbb P$ sous laquelle le cours actualisé (dividendes réinvestis) est une **martingale locale**. Dans le cadre Black-Scholes, c'est une vraie martingale. Sans dividende et avec $r$ constant, en notant $\\tilde S_t = e^{-rt}S_t$ :\n$$\\mathbb E^{\\mathbb Q}[\\tilde S_T \\mid \\mathcal F_t] = \\tilde S_t \\iff \\mathbb E^{\\mathbb Q}[S_T \\mid \\mathcal F_t] = S_t e^{r(T - t)}$$\n- **Second théorème fondamental** : un marché sans arbitrage est **complet** (tout flux contingent est réplicable) si et seulement si la mesure martingale équivalente $\\mathbb Q$ est **unique**.\n- **Formule de valorisation** d'un flux contingent réplicable $H_T$, avec $r$ constant (en marché incomplet, chaque $\\mathbb Q$ possible donne un prix sans arbitrage, donc pas un prix unique) : $V_t = e^{-r(T - t)}\\mathbb E^{\\mathbb Q}[H_T \\mid \\mathcal F_t]$.\n\nM16 montre comment on passe de $\\mathbb P$ à $\\mathbb Q$ (théorème de Girsanov) et comment choisir une autre unité de compte que le compte sans risque (changement de numéraire).",
       "assumptions": [
         "Absence d'arbitrage (NFLVR) et taux sans risque constant r (ou compte monétaire B_t en général).",
         "Unicité de Q uniquement en marché complet (sinon l'intervalle des prix sans arbitrage est non réduit à un point)."
@@ -118,36 +119,6 @@
       }
     },
     {
-      "id": "s4-brownien-ito",
-      "title": "Mouvement brownien et lemme d'Itô",
-      "intuition": "Le mouvement brownien est la limite continue d'une marche aléatoire : sa trajectoire est continue partout mais si agitée qu'elle n'est dérivable nulle part. À cause de cette agitation, les carrés des petits pas $(dW_t)^2$ ne sont pas négligeables — ils valent $dt$ — ce qui ajoute un terme de dérivée seconde dans la règle de dérivation (le lemme d'Itô).",
-      "statement": "- **Mouvement brownien standard** $(W_t)_{t \\ge 0}$ : $W_0 = 0$, accroissements indépendants et stationnaires $W_{t+\\Delta t} - W_t \\sim \\mathcal N(0, \\Delta t)$, trajectoires continues presque sûrement. Règles formelles : $(dW_t)^2 = dt$, $dW_t\\,dt = 0$, $(dt)^2 = 0$.\n- **Lemme d'Itô** : si $dX_t = a_t\\,dt + b_t\\,dW_t$ et $f(t, x)$ est $C^{1,2}$, alors :\n$$df(t, X_t) = \\left(\\frac{\\partial f}{\\partial t} + a_t\\frac{\\partial f}{\\partial x} + \\frac{1}{2}b_t^2\\frac{\\partial^2 f}{\\partial x^2}\\right)dt + b_t\\frac{\\partial f}{\\partial x}\\,dW_t$$\n- **Mouvement brownien géométrique (MBG)** : $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$. Par le lemme d'Itô appliqué à $f(S) = \\ln S$ :\n$$d(\\ln S_t) = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t \\implies S_T = S_0\\exp\\!\\left(\\left(\\mu - \\frac{1}{2}\\sigma^2\\right)T + \\sigma W_T\\right)$$",
-      "assumptions": [
-        "Processus d'Itô continu (sans sauts) et fonction f de classe C^{1,2}.",
-        "Dans le MBG : μ et σ constants, S_0 > 0 (garantissant S_t > 0 presque sûrement)."
-      ],
-      "proof": "Un développement de Taylor d'ordre 2 donne $df \\approx f_t\\,dt + f_x\\,dX_t + \\frac{1}{2}f_{xx}(dX_t)^2$. Comme $(dX_t)^2 = b_t^2(dW_t)^2 + o(dt) = b_t^2\\,dt$ (la variation quadratique de $W$ sur $[0, T]$ vaut $T$ en moyenne quadratique), le terme $\\frac{1}{2}b_t^2 f_{xx}\\,dt$ survit au premier ordre en $dt$. Pour $f(S) = \\ln S$, $f'(S) = 1/S$ et $f''(S) = -1/S^2$, d'où $d(\\ln S_t) = \\frac{1}{S_t}(\\mu S_t\\,dt + \\sigma S_t\\,dW_t) - \\frac{1}{2 S_t^2}\\sigma^2 S_t^2\\,dt = (\\mu - \\frac{1}{2}\\sigma^2)\\,dt + \\sigma\\,dW_t$.",
-      "example": "MBG **fictif** : $S_0 = 100$ €, $\\mu = 8\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an :\n- Dérive du logarithme : $\\mu - \\frac{1}{2}\\sigma^2 = 8\\,\\% - 2\\,\\% = 6{,}0\\,\\%$.\n- Espérance : $\\mathbb E[S_1] = 100\\,e^{0{,}08} = 108{,}33$ €, alors que la **médiane** vaut $100\\,e^{0{,}06} = 106{,}18$ € (asymétrie à droite de la loi log-normale).",
-      "limits": "Le MBG suppose une volatilité constante et des rendements logarithmiques gaussiens sans sauts : il sous-estime fortement la probabilité des krachs brutaux (queues épaisses) et ignore le regroupement de volatilité.",
-      "check": {
-        "q": "Pour un actif suivant dS_t = μ S_t dt + σ S_t dW_t (avec σ > 0), quelle est la dérive de ln(S_t) ?",
-        "o": [
-          "μ",
-          "μ + (1/2) σ²",
-          "μ − (1/2) σ²",
-          "μ − σ²"
-        ],
-        "a": 2,
-        "e": "Par le lemme d'Itô appliqué à f(S) = ln S (où f''(S) = −1/S²), le terme de convexité vaut −(1/2) σ², donnant une dérive de μ − (1/2) σ² (phénomène de « volatility drag »).",
-        "oe": [
-          "μ serait le résultat d'un calcul différentiel classique oubliant (dW_t)² = dt.",
-          "Le signe est négatif car la fonction ln est concave (f'' < 0).",
-          "",
-          "Le facteur 1/2 vient du développement de Taylor d'ordre 2."
-        ]
-      }
-    },
-    {
       "id": "s5-black-scholes",
       "title": "EDP et formule de Black-Scholes-Merton",
       "intuition": "En temps continu, on peut rééquilibrer à chaque instant un portefeuille combinant une option et $-\\Delta$ actions de manière à annuler totalement l'aléa $dW_t$. Un portefeuille sans risque doit rapporter exactement le taux sans risque $r$ : cette condition fournit l'équation aux dérivées partielles (EDP) de Black-Scholes, dont la solution donne les célèbres formules fermées.",
@@ -157,7 +128,7 @@
         "Couverture en temps continu sans coûts de transaction, sans sauts, sans contrainte de vente à découvert.",
         "Option européenne (exercice uniquement à l'échéance T)."
       ],
-      "proof": "Formons un portefeuille autofinancé $\\Pi_t = V(t, S_t) - \\Delta_t S_t$ (avec $q=0$ et $\\Delta_t$ figé sur $[t, t+dt]$). Par Itô, $d\\Pi_t = (V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS})\\,dt + (V_S - \\Delta_t)\\,dS_t$. Le choix $\\Delta_t = V_S$ élimine le terme aléatoire $dW_t$ ; par absence d'arbitrage, $d\\Pi_t = r\\Pi_t\\,dt = r(V - S V_S)\\,dt$, d'où l'EDP $V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS} + r S V_S - r V = 0$ (indépendante de $\\mu$). L'évaluation directe de $e^{-rT}\\mathbb E^{\\mathbb Q}[\\max(S_T - K, 0)]$ avec $\\ln S_T$ gaussien fournit la formule fermée.",
+      "proof": "Prenons $q = 0$. Sur $[t, t + dt]$, on détient l'option et on vend $\\Delta_t$ actions, avec $\\Delta_t$ fixé au début de l'intervalle. Par le lemme d'Itô (M16, étape 5), le gain de cette position vaut $dV - \\Delta_t\\,dS_t = (V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS})\\,dt + (V_S - \\Delta_t)\\,dS_t$. Le choix $\\Delta_t = V_S$ élimine l'aléa. Le gain est alors sans risque : par absence d'arbitrage, il vaut $r(V - S V_S)\\,dt$. On obtient l'EDP $V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS} + r S V_S - r V = 0$, indépendante de $\\mu$. Un compte de trésorerie finance les réajustements de $\\Delta_t$. L'évaluation directe de $e^{-rT}\\mathbb E^{\\mathbb Q}[\\max(S_T - K, 0)]$ avec $\\ln S_T$ gaussien fournit la formule fermée.",
       "example": "Call et put européens **fictifs** : $S = 100$ €, $K = 100$ €, $r = 5\\,\\%$, $q = 0$, $\\sigma = 20\\,\\%$, $T = 1$ an :\n- $d_1 = (0 + 0{,}05 + 0{,}02)/0{,}20 = 0{,}3500$, $d_2 = 0{,}1500$.\n- $\\Phi(d_1) = 0{,}6368$, $\\Phi(d_2) = 0{,}5596$.\n- Call : $C = 100(0{,}6368) - 100 e^{-0{,}05}(0{,}5596) = 10{,}45$ € ; Put : $P = 5{,}57$ € (vérifie $C - P = 4{,}88 = 100 - 100 e^{-0{,}05}$).",
       "limits": "En pratique, les marchés présentent des sauts, des coûts de transaction (empêchant la réplication continue) et une volatilité non constante (smile/skew). La formule reste néanmoins le langage universel de cotation des options via la volatilité implicite.",
       "check": {
@@ -188,7 +159,7 @@
         "Portefeuille autofinancé rebalancé fréquemment en delta-neutre (financement au taux r inclus dans la formule de P&L ; termes d'ordre supérieur négligés)."
       ],
       "proof": "L'égalité $\\Gamma_C = \\Gamma_P$ et $\\mathcal V_C = \\mathcal V_P$ découle immédiatement de la parité call-put $C - P = S - K e^{-rT}$ : en dérivant une fois par rapport à $S$, $\\Delta_C - \\Delta_P = 1$ ; en dérivant deux fois par rapport à $S$ (ou une fois par rapport à $\\sigma$), les termes $S - K e^{-rT}$ s'annulent. Pour le P&L de couverture, le développement de Taylor donne $d\\Pi \\approx \\Theta_\\Pi\\,dt + \\frac{1}{2}\\Gamma(\\Delta S)^2$. En substituant $\\Theta_\\Pi = r\\Pi - \\frac{1}{2}\\sigma_{\\text{imp}}^2 S^2 \\Gamma$, le P&L excédentaire (portefeuille autofinancé) vaut directement $d\\Pi - r\\Pi\\,dt \\approx \\frac{1}{2}\\Gamma S^2\\big((\\Delta S/S)^2 - \\sigma_{\\text{imp}}^2\\Delta t\\big)$.",
-      "example": "Sur le call ATM **fictif** de l'étape 5 ($S = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $\\phi(d_1) = 0{,}3752$) :\n- $\\Delta_C = 0{,}6368$, $\\Delta_P = -0{,}3632$, $\\Gamma = 0{,}01876$, $\\mathcal V = 37{,}52$ ($+0{,}38$ € par point de volatilité), $\\Theta_C = -6{,}41$ €/an ($-0{,}0255$ € pour $\\Delta t = 1/252$), $\\rho_C = 53{,}23$.\n- Seuil de mouvement journalier ($S\\sigma\\sqrt{1/252}$) : $1{,}26$ €. Si l'action bouge de $\\Delta S = +2{,}00$ € en un jour, le gain de convexité $+\\frac{1}{2}\\Gamma(\\Delta S)^2 = +0{,}0375$ € dépasse le coût de thêta $-0{,}0255$ € (solde $+0{,}0121$ € hors intérêts sur le cash de couverture, soit $+0{,}0226$ € en incluant les $+0{,}0106$ € d'intérêts journaliers du portefeuille autofinancé).",
+      "example": "Sur le call ATM **fictif** de l'étape 4 ($S = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $\\phi(d_1) = 0{,}3752$) :\n- $\\Delta_C = 0{,}6368$, $\\Delta_P = -0{,}3632$, $\\Gamma = 0{,}01876$, $\\mathcal V = 37{,}52$ ($+0{,}38$ € par point de volatilité), $\\Theta_C = -6{,}41$ €/an ($-0{,}0255$ € pour $\\Delta t = 1/252$), $\\rho_C = 53{,}23$.\n- Seuil de mouvement journalier ($S\\sigma\\sqrt{1/252}$) : $1{,}26$ €. Si l'action bouge de $\\Delta S = +2{,}00$ € en un jour, le gain de convexité $+\\frac{1}{2}\\Gamma(\\Delta S)^2 = +0{,}0375$ € dépasse le coût de thêta $-0{,}0255$ € (solde $+0{,}0121$ € hors intérêts sur le cash de couverture, soit $+0{,}0226$ € en incluant les $+0{,}0106$ € d'intérêts journaliers du portefeuille autofinancé).",
       "limits": "Proche de l'échéance ($T \\to 0$) et à la monnaie ($S \\approx K$), le Gamma explose en $1/\\sqrt{T}$ et le Delta saute brutalement entre $0$ et $1$ : c'est le **risque d'épingle (*pin risk*)**, qui rend la couverture delta très coûteuse et instable.",
       "check": {
         "q": "Vous achetez un call couvert en delta (position longue Gamma, courte Thêta) à une volatilité implicite de 20 %. Dans quel cas votre stratégie de couverture dynamique génère-t-elle un gain net ?",
@@ -248,7 +219,7 @@
         "Formule digitale sous cadre Black-Scholes ; en présence de skew, le prix d'une digitale dépend de la pente ∂σ_imp/∂K."
       ],
       "proof": "Pour la parité des barrières, sur chaque trajectoire possible de $(S_t)_{t \\in [0, T]}$, deux cas s'excluent mutuellement : soit la barrière $H$ est touchée (alors le *knock-out* paie $0$ et le *knock-in* paie le payoff vanille), soit elle n'est jamais touchée (alors le *knock-out* paie le payoff vanille et le *knock-in* paie $0$). Dans tous les états du monde, la somme des deux payoffs égale exactement le payoff vanille : par absence d'arbitrage, $V_{\\text{KI}} + V_{\\text{KO}} = V_{\\text{Vanille}}$.",
-      "example": "Sur le sous-jacent **fictif** de l'étape 5 ($S = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $\\Phi(d_2) = 0{,}5596$) :\n- Un call digital payant $100$ € si $S_T > 100$ vaut $100 e^{-0{,}05}(0{,}5596) = 53{,}23$ €.\n- Une option asiatique géométrique continue subit une volatilité effective de $\\sigma/\\sqrt{3} = 20\\,\\%/\\sqrt{3} = 11{,}55\\,\\%$ au lieu de $20\\,\\%$, ce qui abaisse fortement sa prime.",
+      "example": "Sur le sous-jacent **fictif** de l'étape 4 ($S = K = 100$, $r = 5\\,\\%$, $\\sigma = 20\\,\\%$, $T = 1$ an, $\\Phi(d_2) = 0{,}5596$) :\n- Un call digital payant $100$ € si $S_T > 100$ vaut $100 e^{-0{,}05}(0{,}5596) = 53{,}23$ €.\n- Une option asiatique géométrique continue subit une volatilité effective de $\\sigma/\\sqrt{3} = 20\\,\\%/\\sqrt{3} = 11{,}55\\,\\%$ au lieu de $20\\,\\%$, ce qui abaisse fortement sa prime.",
       "limits": "Les options digitales et *knock-out* près de la barrière présentent une discontinuité du payoff : leur Gamma et leur Delta deviennent gigantesques et changent de signe brutalement près de la barrière ou du strike à maturité (on les couvre en pratique par un *overhedge* de type call spread). De plus, le prix d'une digitale est très sensible au **skew** ($-M\\,\\mathcal V \\frac{\\partial \\sigma_{\\text{imp}}}{\\partial K}$).",
       "check": {
         "q": "À même strike K, même maturité T et même sous-jacent (sans dividende), pourquoi un call asiatique est-il généralement moins cher qu'un call européen vanille ?",
@@ -407,32 +378,6 @@
       ],
       "answer": "Δ = 0,5714 ; p* = 0,5751 ; C₀ = 10,94 €.",
       "trap": "Utiliser 1 + r au lieu de e^r quand le taux est donné en continu, ou oublier d'actualiser l'espérance risque-neutre."
-    },
-    {
-      "id": "quant-m07-calc3",
-      "category": "Calcul stochastique",
-      "title": "Espérance vs médiane d'un mouvement brownien géométrique",
-      "prompt": "Une action fictive suit un MBG avec S₀ = 100 €, μ = 8 %, σ = 20 % sur T = 1 an. Calcule la dérive du logarithme, l'espérance E[S₁] et la médiane de S₁.",
-      "inputs": [
-        {
-          "label": "Paramètres MBG",
-          "value": "S₀ = 100 €, μ = 8 %, σ = 20 %, T = 1 an"
-        }
-      ],
-      "steps": [
-        {
-          "title": "Dérive logarithmique (lemme d'Itô)",
-          "detail": "Retrait du terme de convexité (1/2) σ².",
-          "latex": "\\mu - \\frac{1}{2}\\sigma^2 = 0{,}08 - \\frac{1}{2}(0{,}20)^2 = 0{,}06 = 6{,}0\\,\\%"
-        },
-        {
-          "title": "Espérance et médiane de S₁",
-          "detail": "E[S₁] = S₀ e^(μT) et médiane = S₀ e^((μ − σ²/2)T).",
-          "latex": "\\mathbb E[S_1] = 100\\,e^{0{,}08} = 108{,}33\\text{ EUR},\\qquad \\text{Médiane}(S_1) = 100\\,e^{0{,}06} = 106{,}18\\text{ EUR}"
-        }
-      ],
-      "answer": "Dérive log = 6,0 % ; E[S₁] = 108,33 € ; médiane = 106,18 €.",
-      "trap": "Croire que la médiane d'une loi log-normale vaut S₀ e^(μT) : le terme −σ²/2 d'Itô la place toujours sous la moyenne."
     },
     {
       "id": "quant-m07-calc4",
@@ -673,65 +618,6 @@
       "qcmIds": [
         "quant-m07-q07",
         "quant-m07-q08"
-      ]
-    },
-    {
-      "id": "quant-fm-ito",
-      "name": "Lemme d'Itô",
-      "tag": "Calcul stochastique",
-      "summary": "Règle de dérivation d'une fonction f(t, X_t) d'un processus d'Itô.",
-      "latex": "df(t, X_t) = \\left(f_t + a_t f_x + \\frac{1}{2}b_t^2 f_{xx}\\right)dt + b_t f_x\\,dW_t",
-      "vars": [
-        {
-          "sym": "a_t, b_t",
-          "desc": "Dérive et diffusion de dX_t = a_t dt + b_t dW_t"
-        },
-        {
-          "sym": "\\frac{1}{2}b_t^2 f_{xx}",
-          "desc": "Terme de convexité issu de (dW_t)² = dt"
-        }
-      ],
-      "assumptions": [
-        "Processus d'Itô continu sans sauts, fonction f de classe C^{1,2}."
-      ],
-      "example": {
-        "given": "f(S) = ln S avec dS_t = μ S_t dt + σ S_t dW_t (μ = 8 %, σ = 20 %).",
-        "calcLatex": "d(\\ln S_t) = \\left(\\mu - \\frac{1}{2}\\sigma^2\\right)dt + \\sigma\\,dW_t",
-        "result": "Dérive log = 6,0 % (médiane 106,18 < moyenne 108,33)"
-      },
-      "pitfall": "Oublier le terme du second ordre (1/2) b² f_xx, comme en calcul différentiel déterministe.",
-      "qcmIds": [
-        "quant-m07-q09",
-        "quant-m07-q10"
-      ]
-    },
-    {
-      "id": "quant-fm-mbg",
-      "name": "Solution du mouvement brownien géométrique",
-      "tag": "Calcul stochastique",
-      "summary": "Distribution log-normale du prix d'un actif sous volatilité constante.",
-      "latex": "S_T = S_0\\exp\\!\\left(\\left(\\mu - \\frac{1}{2}\\sigma^2\\right)T + \\sigma W_T\\right)",
-      "vars": [
-        {
-          "sym": "\\mu, \\sigma",
-          "desc": "Dérive et volatilité constantes"
-        },
-        {
-          "sym": "W_T",
-          "desc": "Mouvement brownien à la date T, de loi N(0, T)"
-        }
-      ],
-      "assumptions": [
-        "μ et σ constants, trajectoires continues sans sauts, S_0 > 0."
-      ],
-      "example": {
-        "given": "S_0 = 100 €, μ = 8 %, σ = 20 %, T = 1 an.",
-        "calcLatex": "\\mathbb E[S_1] = 100 e^{0{,}08},\\quad \\text{Médiane} = 100 e^{0{,}06}",
-        "result": "Moyenne = 108,33 €, médiane = 106,18 €"
-      },
-      "pitfall": "Confondre l'espérance de ln(S_T/S_0) (qui vaut (μ − σ²/2)T) avec ln(E[S_T/S_0]) (qui vaut μT).",
-      "qcmIds": [
-        "quant-m07-q11"
       ]
     },
     {
@@ -1134,66 +1020,6 @@
       ]
     },
     {
-      "id": "quant-m07-q09",
-      "num": false,
-      "topicSub": "Calcul stochastique",
-      "q": "Quelle est la variation quadratique d'un mouvement brownien standard W_t sur l'intervalle [0, T] ?",
-      "o": [
-        "0",
-        "√T",
-        "T",
-        "T²"
-      ],
-      "a": 2,
-      "e": "La somme des carrés des accroissements Σ (ΔW_i)² converge en probabilité vers T (règle formelle (dW_t)² = dt), ce qui est à l'origine du terme d'ordre 2 dans le lemme d'Itô.",
-      "oe": [
-        "Une fonction dérivable a une variation quadratique nulle, mais le brownien est trop irrégulier.",
-        "√T est l'écart-type de W_T, pas la variation quadratique.",
-        "",
-        "La variance de W_T vaut T, pas T²."
-      ]
-    },
-    {
-      "id": "quant-m07-q10",
-      "num": false,
-      "topicSub": "Calcul stochastique",
-      "q": "En appliquant le lemme d'Itô à f(W_t) = W_t², que vaut d(W_t²) ?",
-      "o": [
-        "2 W_t dW_t",
-        "2 W_t dW_t + dt",
-        "2 W_t dW_t − dt",
-        "W_t dW_t + (1/2) dt"
-      ],
-      "a": 1,
-      "e": "Avec f'(x) = 2x et f''(x) = 2, le lemme d'Itô donne d(W_t²) = 2 W_t dW_t + (1/2)(2) dt = 2 W_t dW_t + dt (d'où W_t² − t est une martingale).",
-      "oe": [
-        "Oublie le terme (1/2) f''(W_t) dt = dt.",
-        "",
-        "Le signe est positif car f''(x) = +2 > 0.",
-        "Divise à tort l'ensemble par 2."
-      ]
-    },
-    {
-      "id": "quant-m07-q11",
-      "num": true,
-      "topicSub": "Calcul stochastique",
-      "q": "Une action suit un MBG avec S₀ = 100 €, μ = 8 % et σ = 20 %. Quelle est la médiane de S₁ à T = 1 an ?",
-      "o": [
-        "108,33 €",
-        "106,18 €",
-        "104,08 €",
-        "100,00 €"
-      ],
-      "a": 1,
-      "e": "La médiane de S₁ vaut S₀ exp((μ − σ²/2)T) = 100 × exp(0,08 − 0,02) = 100 × exp(0,06) ≈ 106,18 €.",
-      "oe": [
-        "108,33 € = 100 exp(0,08) est la moyenne E[S₁], pas la médiane.",
-        "",
-        "104,08 € retranche σ² entier (0,04) au lieu de (1/2) σ² (0,02).",
-        "100,00 € suppose une dérive logarithmique nulle."
-      ]
-    },
-    {
       "id": "quant-m07-q12",
       "num": false,
       "topicSub": "Black-Scholes",
@@ -1564,44 +1390,6 @@
         },
         {
           "text": "2e théorème : marché complet ⇔ unicité de Q",
-          "depth": 0
-        }
-      ],
-      "hasNum": false
-    },
-    {
-      "id": "quant-m07-fc07",
-      "question": "Règles formelles du mouvement brownien et lemme d'Itô ?",
-      "expectation": "(dW_t)² = dt et terme d'ordre 2",
-      "clues": [
-        "(1/2) b² f_xx"
-      ],
-      "bullets": [
-        {
-          "text": "(dW_t)² = dt, dW_t dt = 0, (dt)² = 0",
-          "depth": 0
-        },
-        {
-          "text": "df(t, X_t) = (f_t + a f_x + (1/2) b² f_xx) dt + b f_x dW_t",
-          "depth": 0
-        }
-      ],
-      "hasNum": false
-    },
-    {
-      "id": "quant-m07-fc08",
-      "question": "Dérive de ln(S_t) pour un mouvement brownien géométrique ?",
-      "expectation": "Effet de convexité (volatility drag)",
-      "clues": [
-        "−(1/2) σ²"
-      ],
-      "bullets": [
-        {
-          "text": "d(ln S_t) = (μ − (1/2) σ²) dt + σ dW_t",
-          "depth": 0
-        },
-        {
-          "text": "La médiane S_0 exp((μ − σ²/2)T) est toujours inférieure à la moyenne S_0 exp(μT)",
           "depth": 0
         }
       ],

@@ -4,7 +4,7 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 
 ## Deux types de fichiers
 
-- `quant/data/programme.json` : la carte du programme. Elle contient `tracks` (trois parcours, avec un ordre conseillé `order` en numéros de modules) et `modules` (16 entrées, M0 à M15).
+- `quant/data/programme.json` : la carte du programme. Elle contient `tracks` (trois parcours, avec un ordre conseillé `order` en numéros de modules) et `modules` (17 entrées, M0 à M16).
   - **Un nouveau module s'ajoute toujours à la fin de `modules`**, quel que soit son numéro : la progression enregistrée (`qcmByMod`) dépend de sa position. `displayOrder` (`shared/js/utils.js`) place M0 en tête à l'affichage.
   - Chaque entrée a `number`, `id`, `name`, `level`, `prerequisites`, `tracks`, `summary`, `cfa` et `status` (`a-venir`, `pilote`, `publie`).
   - Seul un module publié a un champ `file`. Sans `file`, la carte s'affiche « À venir ».
