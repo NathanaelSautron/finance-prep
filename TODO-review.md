@@ -263,6 +263,15 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Simplifications assumées** : labo de portage sans tendance du change hors krach ; pente de la courbe à terme constante ; coûts du backtest limités aux changements de poids.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.32 Module M19 NLP et LLM en finance (27/12/2026)
+- **Livres** : aucun des livres fournis ne couvre ce sujet.
+- **Consultés en ligne, par extraits ou résumés, avec lecture assistée** : Loughran et McDonald (2011) et la page de leur dictionnaire (licence) ; Cohen, Malloy et Nguyen (NBER 25084) ; Lopez-Lira, Tang et Zhu ; Gao, Jiang et Yan ; Finance Agent Benchmark ; déclaration de l'ESMA du 30 mai 2024 ; annexe III du règlement sur l'IA ; rapport de l'AMF de février 2026 (90 %, « dans les 12 mois ») ; fiche OWASP LLM06.
+- **À revérifier au Journal officiel** : le règlement (UE) 2026/1744, qui reporte au 2 décembre 2027 les obligations des systèmes à haut risque de l'annexe III, connu ici par une note de cabinet d'avocats (White & Case). Le vérificateur n'a pas pu le confirmer.
+- **De mémoire ou non lus** : Vaswani et al. (2017) ; Araci (2019) et Lewis et al. (2020), dont seule la référence a été vérifiée ; date initiale du 2 août 2026 pour ces obligations ; biais des LLM utilisés comme juges ; mots « passif », « impôt », « charge » donnés comme exemples français.
+- **Contenu à péremption rapide** : résultats des modèles, cadre européen, réglages proposés par les services. À relire au moins une fois par an.
+- **Simplifications assumées** : une réponse vaut un token dans le labo 1 ; paris indépendants et mémoire uniforme dans le labo 2 ; prix des modèles fictifs.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

@@ -2819,7 +2819,126 @@ function labFuturesCurve(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths, "fx-carry": labFxCarry, "futures-curve": labFuturesCurve };
+/* ---------- Labo : choisir le mot suivant (température et top-p) ---------- */
+// Scores fictifs. Chaque réponse est traitée comme un seul token.
+const TOKEN_OPTIONS = [["10 %", 2, 2], ["12 %", 1.7, 1.7], ["8 %", 1.4, 1.4], ["15 %", 0.6, 0.6], ["je ne sais pas", 0.2, 0.2], ["7,4 %", -0.5, 4]];
+const TOKEN_TRUTH = 5;
+export function nextTokenProbs(scores, temp, topP = 1) {
+  const top = Math.max(...scores), e = scores.map(s => Math.exp((s - top) / temp)), sum = e.reduce((a, b) => a + b, 0);
+  const raw = e.map(v => v / sum), order = raw.map((_, i) => i).sort((a, b) => raw[b] - raw[a]);
+  const kept = new Set(); let cum = 0;
+  for (const i of order) { if (cum >= topP - 1e-12) break; kept.add(i); cum += raw[i]; }
+  return { raw, kept, probs: raw.map((v, i) => (kept.has(i) ? v / cum : 0)) };
+}
+
+function labNextToken(el, def) {
+  let seed = 1;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        <label class="fp-xs"><input type="checkbox" id="nt-doc" /> Donner le rapport au modèle (il contient « 7,4 % »)</label>
+        ${slider("nt-t", "Température", 0.1, 2, 0.1, 1)}
+        ${slider("nt-p", "Top-p", 0.5, 1, 0.05, 1)}
+        <button type="button" class="fp-btn fp-btn-sm" id="nt-new">Poser encore 20 fois la question</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="nt-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> réponse exacte · <span class="qt-key" style="background:var(--chart-2)"></span> autres réponses · le trait marque la probabilité avant top-p</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="nt-bars"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    el.querySelector("#nt-t-out").textContent = fr(get("nt-t")); el.querySelector("#nt-p-out").textContent = fr(get("nt-p"), 2);
+    const doc = el.querySelector("#nt-doc").checked, { raw, probs } = nextTokenProbs(TOKEN_OPTIONS.map(o => o[doc ? 2 : 1]), get("nt-t"), get("nt-p"));
+    const u = mulberry32(seed), draws = TOKEN_OPTIONS.map(() => 0);
+    for (let k = 0; k < 20; k++) { let x = u(), i = 0; while (i < probs.length - 1 && x >= probs[i]) { x -= probs[i]; i++; } if (probs[i] === 0) i = probs.indexOf(Math.max(...probs)); draws[i]++; }
+    const W = 640, L = 122, R = 150, row = 50, H = 6 * row + 40, w = v => v * (W - L - R);
+    el.querySelector("#nt-bars").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="Probabilité de chaque réponse possible et résultat de 20 tirages">
+        ${TOKEN_OPTIONS.map(([name], i) => { const y = 14 + i * row; return `
+        <text x="${L - 10}" y="${y + 19}" text-anchor="end" class="qt-axis">${esc(name)}</text>
+        <rect x="${L}" y="${y}" width="${w(1)}" height="28" fill="var(--muted)" fill-opacity="0.08" />
+        <rect x="${L}" y="${y}" width="${w(probs[i]).toFixed(1)}" height="28" fill="var(--chart-${i === TOKEN_TRUTH ? 1 : 2})" />
+        <line x1="${(L + w(raw[i])).toFixed(1)}" x2="${(L + w(raw[i])).toFixed(1)}" y1="${y - 3}" y2="${y + 31}" stroke="var(--fg)" stroke-width="1.5" />
+        <text x="${W - R + 8}" y="${y + 19}" class="qt-axis">${fr(100 * probs[i])} % · ${draws[i]}/20</text>`; }).join("")}
+        <text x="${L + w(0.5)}" y="${H - 8}" text-anchor="middle" class="qt-axis">probabilité de la réponse</text>
+      </svg>`;
+    const h = -probs.reduce((s, p) => s + (p > 0 ? p * Math.log(p) : 0), 0), ok = probs[TOKEN_TRUTH], best = probs.indexOf(Math.max(...probs));
+    el.querySelector("#nt-out").innerHTML = `
+      <div>Réponse la plus probable : <strong>${esc(TOKEN_OPTIONS[best][0])}</strong> (${fr(100 * probs[best])} %), ${best === TOKEN_TRUTH ? "exacte" : "<strong>fausse</strong>"}</div>
+      <div>Probabilité de répondre juste : <strong>${fr(100 * ok)} %</strong></div>
+      <div>Hésitation du modèle (perplexité) : <strong>${fr(Math.exp(h))}</strong> réponse${Math.exp(h) >= 2 ? "s" : ""} équivalente${Math.exp(h) >= 2 ? "s" : ""}</div>
+      <div>Sur 20 essais : ${draws[TOKEN_TRUTH]} juste${draws[TOKEN_TRUTH] > 1 ? "s" : ""}.</div>`;
+  }
+  ["nt-t", "nt-p"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#nt-doc").addEventListener("change", update);
+  el.querySelector("#nt-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : un modèle qui connaît la suite ---------- */
+// Dix ans, 20 paris indépendants par mois, ±8 % chacun, à parts égales. Avant la date de fin
+// d'entraînement, le modèle se souvient d'une part `mem` des issues ; ailleurs il a raison avec probabilité `skill`.
+export const apparentAccuracy = (skill, mem) => mem + (1 - mem) * skill;
+export function cutoffStats(p, move = 0.08, bets = 20) {
+  const mean = 12 * (2 * p - 1) * move, vol = Math.sqrt((12 * 4 * p * (1 - p)) / bets) * move;
+  return { mean, vol, sharpe: vol > 0 ? mean / vol : null };
+}
+export function cutoffPath({ skill, mem, cutoff, seed = 2, months = 120, bets = 20, move = 0.08 }) {
+  const u = mulberry32(seed), real = [100], honest = [100], hits = { before: 0, after: 0 };
+  for (let t = 1; t <= months; t++) {
+    let a = 0, b = 0;
+    for (let k = 0; k < bets; k++) {
+      const x = u(), known = u() < mem && t <= cutoff, ok = x < skill;
+      if (ok || known) { a++; hits[t <= cutoff ? "before" : "after"]++; }
+      if (ok) b++;
+    }
+    real.push(real[t - 1] * (1 + ((2 * a) / bets - 1) * move)); honest.push(honest[t - 1] * (1 + ((2 * b) / bets - 1) * move));
+  }
+  return { real, honest, before: cutoff ? hits.before / (cutoff * bets) : null, after: cutoff < months ? hits.after / ((months - cutoff) * bets) : null };
+}
+
+function labMemoryCutoff(el, def) {
+  let seed = 2;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("mc-s", "Vraie part de prévisions justes (%)", 48, 56, 0.5, 51)}
+        ${slider("mc-m", "Part des issues mémorisées (%)", 0, 40, 1, 15)}
+        ${slider("mc-c", "Fin d'entraînement (mois)", 12, 114, 6, 96)}
+        <button type="button" class="fp-btn fp-btn-sm" id="mc-new">Nouvelle histoire</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="mc-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> backtest affiché · <span class="qt-key" style="background:var(--chart-2)"></span> même modèle sans mémoire</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="mc-path"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",").replace("-", "−");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    [["mc-s", 1], ["mc-m", 0], ["mc-c", 0]].forEach(([id, d]) => { el.querySelector(`#${id}-out`).textContent = fr(get(id), d); });
+    const skill = get("mc-s") / 100, mem = get("mc-m") / 100, cutoff = get("mc-c");
+    const s = cutoffPath({ skill, mem, cutoff, seed }), app = apparentAccuracy(skill, mem);
+    const n = 20 * (120 - cutoff), half = 1.96 * Math.sqrt((s.after * (1 - s.after)) / n);
+    const pts = a => a.map((v, i) => [i / 12, Math.log10(v)]);
+    el.querySelector("#mc-path").innerHTML = curveSvg({
+      series: [{ pts: pts(s.honest), color: "var(--chart-2)", width: 1.8, dash: true }, { pts: pts(s.real), color: "var(--chart-1)" }], marker: cutoff / 12,
+      xFmt: v => fr(v), xLabel: "années (trait vertical : fin d'entraînement)", yLabel: "log10 de la valeur (2 = 100, 3 = 1 000)",
+      title: "Valeur d'un portefeuille simulé suivant les prévisions du modèle, avant et après sa date de fin d'entraînement"
+    });
+    el.querySelector("#mc-out").innerHTML = `
+      <div>Avant la date, justes en théorie : <strong>${fr(100 * app)} %</strong> · Sharpe <strong>${fr(cutoffStats(app).sharpe, 2)}</strong></div>
+      <div>Après la date : <strong>${fr(100 * skill)} %</strong> · Sharpe <strong>${fr(cutoffStats(skill).sharpe, 2)}</strong></div>
+      <div>Dans cette histoire : ${fr(100 * s.before)} % avant, ${fr(100 * s.after)} % après.</div>
+      <div>Intervalle à 95 % après la date, sur ${n} prévisions : <strong>${fr(100 * (s.after - half))} % à ${fr(100 * (s.after + half))} %</strong>. ${s.after - half > 0.5 ? "Le modèle fait mieux que le hasard." : "Impossible d'affirmer qu'il bat le hasard."}</div>`;
+  }
+  ["mc-s", "mc-m", "mc-c"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#mc-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths, "fx-carry": labFxCarry, "futures-curve": labFuturesCurve, "next-token": labNextToken, "memory-cutoff": labMemoryCutoff };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
