@@ -1,0 +1,2304 @@
+{
+  "id": "m20-gestion-alternative",
+  "number": 20,
+  "shortCode": "M20",
+  "name": "Gestion alternative",
+  "level": "Avancé",
+  "duration": "14 à 18 h",
+  "prerequisites": [
+    "m05-portefeuille",
+    "m11-strategies"
+  ],
+  "tracks": [
+    "gestion-actifs"
+  ],
+  "status": "publie",
+  "summary": "Hedge funds, frais et high-water mark, arbitrages, rendements lissés, réplication, risk parity avec levier, attribution sur plusieurs périodes et contrôle d'un fonds.",
+  "objective": "Savoir d'où vient la performance d'un fonds alternatif, ce qu'elle coûte et quel risque elle cache ; construire une risk parity et connaître ses faiblesses ; attribuer un résultat sans résidu et choisir un fonds avec méthode.",
+  "sourcesNote": "Module rédigé pour ce site, à partir de connaissances établies, d'articles de recherche et de publications officielles consultés en ligne, souvent par leur résumé. Les livres fournis ne traitent pas ce sujet ; celui de Hull n'a servi que de repère sur les convertibles et les options. Textes, exemples, code et questions sont originaux ; les fonds et les données sont fictifs ou simulés. L'état des références est détaillé dans TODO-review.md (4.33).",
+  "why": {
+    "question": "Pourquoi étudier les fonds alternatifs ?",
+    "text": "Parce qu'ils posent, en plus dur, la question de tout le métier : **ce rendement vient-il du talent, d'un risque connu ou d'une illusion ?** Un hedge fund a du levier, des frais complexes et parfois des prix estimés. Chacun de ces éléments peut embellir une performance sans l'améliorer.\n\nLe module avance en quatre temps. D'abord **le contrat** : ce que le fonds détient et ce que tu paies (étapes 1 et 2). Puis **les stratégies** : arbitrage de fusion et valeur relative, avec leurs risques cachés (étapes 3 et 4). Ensuite **la mesure** : enlever le lissage, séparer alpha et bêta (étapes 5 et 6). Enfin **le portefeuille** : *risk parity*, attribution, choix d'un fonds (étapes 7 à 10).\n\nM5 a déjà présenté la *risk parity* à deux actifs et l'attribution de Brinson sur une période ; M11, le biais de survie et le ciblage de volatilité. On part de là."
+  },
+  "cfaLink": {
+    "text": "Le CFA niveau 1 présente les familles de hedge funds, leurs frais et les biais d'indices (topic Alternative Investments, R80 à R86), ainsi que la construction de portefeuille (topic Portfolio). Ce module y ajoute les calculs complets, la correction du lissage, la réplication, la risk parity et l'attribution sur plusieurs périodes ; il va au-delà du programme de l'examen.",
+    "href": "../cfa/",
+    "label": "Revoir Alternatives et Portfolio (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-exposition",
+      "title": "Hedge funds : levier, exposition brute, nette et ajustée du bêta",
+      "intuition": "Un **fonds spéculatif** (*hedge fund*) peut acheter, vendre à découvert et emprunter. Son capital ne dit donc plus combien il a en jeu. Un fonds de $100$ M€ peut détenir $130$ M€ d'actions et en avoir vendu $70$ M€ à découvert (*short*).\n\nTrois questions, trois mesures. **Combien de positions en tout ?** L'exposition brute. **Quel pari sur la direction ?** L'exposition nette. **Que se passe-t-il si le marché perd $10\\,\\%$ ?** L'exposition ajustée du bêta. La troisième est souvent la seule qui réponde à la question du client.",
+      "example": "Fonds **fictif** de $100$ M€ : $130$ M€ d'achats de bêta moyen $1{,}1$ et $70$ M€ de ventes à découvert de bêta moyen $0{,}8$.\n\n- Exposition brute : $(130 + 70)/100 = 200\\,\\%$.\n- Exposition nette : $(130 - 70)/100 = 60\\,\\%$.\n- Exposition ajustée du bêta : $(130 \\times 1{,}1 - 70 \\times 0{,}8)/100 = (143 - 56)/100 = 87\\,\\%$.\n\nSi le marché perd $10\\,\\%$, il faut s'attendre à environ $-8{,}7\\,\\%$, et non à $-6\\,\\%$. Le gérant achète des titres agressifs et vend des titres calmes : il porte plus de marché que son exposition nette ne le dit.",
+      "statement": "$w_i$ est le poids de la position $i$ en part du capital, négatif pour une vente à découvert, et $\\beta_i$ son bêta :\n$$\\text{Brute} = \\sum_i |w_i|, \\qquad \\text{Nette} = \\sum_i w_i, \\qquad \\beta_{\\text{fonds}} = \\sum_i w_i\\,\\beta_i$$\n\nLe capital non investi est placé au taux sans risque, et tout emprunt est payé à ce taux. Le rendement du fonds, avant frais, se découpe alors ainsi :\n$$R = r_f + \\underbrace{\\beta_{\\text{fonds}}\\,(R_m - r_f)}_{\\text{marché}} + \\underbrace{\\sum_i w_i\\,\\varepsilon_i}_{\\text{choix de titres}}$$\noù $\\varepsilon_i$ est la part du rendement du titre $i$ que le marché n'explique pas, moyenne comprise.\n\nUn fonds **neutre en montant** (*dollar-neutral*) a une exposition nette nulle. Un fonds **neutre au marché** (*beta-neutral*) a un bêta nul. Ce n'est pas la même chose.",
+      "assumptions": [
+        "Les bêtas sont mesurés par rapport au même indice et restent stables.",
+        "Emprunt, prêt de titres et liquidités sont rémunérés au taux sans risque ; en réalité, chaque ligne coûte un écart.",
+        "Un produit dérivé compte pour l'exposition qu'il crée, pas pour son prix."
+      ],
+      "proof": "Le capital vaut $1$. Les positions absorbent $\\sum_i w_i$, le reste est placé à $r_f$ :\n$$R = \\sum_i w_i R_i + \\Big(1 - \\sum_i w_i\\Big) r_f = r_f + \\sum_i w_i (R_i - r_f)$$\nOn remplace $R_i - r_f = \\beta_i (R_m - r_f) + \\varepsilon_i$, et les bêtas se regroupent.",
+      "limits": "**Le brut n'est pas un risque.** Une exposition de $400\\,\\%$ sur des bons du Trésor à trois mois peut être plus calme qu'une exposition de $100\\,\\%$ sur deux actions. Il mesure plutôt la dépendance au **financement** : plus il est élevé, plus le fonds a besoin de ses prêteurs (étape 4).\n\n**Le bêta bouge.** Dans une chute, les titres achetés en commun par beaucoup de fonds baissent ensemble, et les titres vendus à découvert remontent quand tous rachètent. Le fonds « neutre » cesse de l'être au pire moment.\n\nEn Europe, les gérants déclarent leur levier selon deux méthodes, brute et par les engagements (*commitment*), qui tient compte des couvertures. Selon l'étude de risque 2025 de l'ESMA, le levier médian des hedge funds *fortement* endettés de son échantillon ($80$ fonds) était de $646\\,\\%$ par la seconde méthode. C'est la médiane d'un groupe choisi pour son levier, pas celle de tous les hedge funds.\n\nLes familles de stratégies, les clauses de sortie et l'accès au fonds sont dans la synthèse R85 du CFA.",
+      "check": {
+        "q": "Un fonds détient 100 % d'achats de bêta 1,3 et 100 % de ventes à découvert de bêta 0,9. Le marché perd 5 %, sans effet propre aux titres. Quel est l'effet du marché sur le fonds ?",
+        "o": [
+          "Aucun : l'exposition nette est nulle",
+          "Environ −2 %",
+          "Environ −11 %",
+          "Environ +2 %"
+        ],
+        "a": 1,
+        "e": "Bêta du fonds : $1{,}3 - 0{,}9 = 0{,}4$. Effet : $0{,}4 \\times (-5\\,\\%) = -2\\,\\%$.",
+        "oe": [
+          "Neutre en montant ne veut pas dire neutre au marché : les titres achetés réagissent plus.",
+          "",
+          "On a additionné les deux jambes ; la vente à découvert gagne quand le marché baisse.",
+          "Le signe est inversé : le bêta net est positif."
+        ]
+      }
+    },
+    {
+      "id": "s2-frais",
+      "title": "Frais, hurdle et high-water mark : ce que tu paies et ce que cela provoque",
+      "intuition": "Le gérant touche deux revenus. Des **frais de gestion** (*management fee*), dus chaque année, même mauvaise. Et une **commission de performance** (*performance fee*), une part des gains.\n\nSans précaution, tu paierais deux fois le même gain : le fonds monte, tu paies ; il baisse ; il remonte au même niveau, tu paies encore. Le **high-water mark** l'interdit : la commission n'est due qu'au-dessus du plus haut déjà atteint. Le **hurdle** ajoute un rendement minimal à dépasser d'abord.",
+      "example": "Fonds **fictif**, frais de $2\\,\\%$ sur la valeur de début d'année et commission de $20\\,\\%$, sans hurdle. Tu places $100$.\n\n- **Année 1, brut $+20\\,\\%$** : $120 - 2 = 118$. Commission $0{,}20 \\times 18 = 3{,}60$. Il te reste $114{,}40$, nouveau plus haut.\n- **Année 2, brut $-10\\,\\%$** : $102{,}96 - 2{,}29 = 100{,}67$. Pas de commission.\n- **Année 3, brut $+15\\,\\%$** : $115{,}77 - 2{,}01 = 113{,}76$. C'est moins que $114{,}40$ : **pas de commission**, malgré une belle année.\n\nSans high-water mark, l'année 3 aurait coûté $0{,}20 \\times (113{,}76 - 100{,}67) = 2{,}62$ de plus. Avant frais, tu aurais $124{,}20$.",
+      "statement": "$V_{t-1}$ est la valeur nette de début d'année, $R_t$ le rendement brut, $m$ le taux de gestion, $\\pi$ le taux de commission, $h$ le hurdle et $H_{t-1}$ le plus haut net déjà atteint :\n$$V_t^{-} = V_{t-1}(1 + R_t - m), \\qquad C_t = \\pi\\,\\max\\big(V_t^{-} - H_{t-1}(1 + h),\\ 0\\big)$$\n$$V_t = V_t^{-} - C_t, \\qquad H_t = \\max(H_{t-1}, V_t)$$\n\n**La commission est une option.** Son profil est celui d'une part $\\pi$ d'une option d'achat (*call*) sur le fonds, dont le prix d'exercice est le seuil. Si le gain au-dessus du seuil suit une loi $\\mathcal N(\\mu, s^2)$, la commission espérée est exactement :\n$$\\mathbb E[C] = \\pi\\left[\\mu\\,\\Phi\\!\\left(\\tfrac{\\mu}{s}\\right) + s\\,\\varphi\\!\\left(\\tfrac{\\mu}{s}\\right)\\right]$$\navec $\\Phi$ la fonction de répartition et $\\varphi$ la densité de la loi normale centrée réduite.\n\nAvec $\\mu = 6$, $s = 10$ et $\\pi = 20\\,\\%$ : $\\mathbb E[C] = 1{,}54$, et non $0{,}20 \\times 6 = 1{,}20$. Le gérant partage tes gains, pas tes pertes.",
+      "assumptions": [
+        "Convention de ce module : frais de gestion calculés sur la valeur de début d'année et payés en fin d'année.",
+        "Commission calculée après frais de gestion, prélevée une fois par an (*crystallisation*).",
+        "Hurdle dit « dur » (*hard*) : la commission ne porte que sur ce qui dépasse le seuil. Ici, il s'applique au plus haut, sans se cumuler d'une année à l'autre.",
+        "Un seul investisseur, présent depuis le départ."
+      ],
+      "proof": "Soit $X = \\mu + sZ$ avec $Z \\sim \\mathcal N(0,1)$ et $d = \\mu/s$. Alors $X > 0$ équivaut à $Z > -d$, et :\n$$\\mathbb E[\\max(X, 0)] = \\mu\\,\\mathbb P(Z > -d) + s\\int_{-d}^{+\\infty} z\\,\\varphi(z)\\,dz = \\mu\\,\\Phi(d) + s\\,\\varphi(d)$$\ncar $z\\varphi(z)$ est l'opposé de la dérivée de $\\varphi$, et $\\varphi(-d) = \\varphi(d)$.",
+      "limits": "**Sous l'eau, le gérant change.** S'il est $15$ sous son seuil et que le gain moyen reste de $6$, alors $\\mu = -9$ : la commission espérée tombe à $0{,}20$. En doublant la volatilité, de $10$ à $20$, elle remonte à $0{,}85$, soit quatre fois plus. Le contrat peut donc pousser à prendre plus de risque, ou à fermer le fonds pour en ouvrir un autre, dont le compteur repart à zéro. Investir une grande part de sa fortune dans le fonds réduit ce conflit.\n\n**Plusieurs investisseurs.** Celui qui entre après une baisse n'a pas le même plus haut que les anciens. Le fonds suit alors un plus haut par investisseur, par des **séries de parts** ou une méthode d'**égalisation**. Un plus haut unique ferait payer les uns pour les autres.\n\n**Fonds grand public européens.** Les orientations de l'ESMA fixent, sauf exceptions, un prélèvement au plus annuel et une période de référence d'au moins cinq ans. Elles visent les OPCVM et certains fonds alternatifs ouverts aux particuliers, pas les hedge funds réservés aux professionnels.",
+      "check": {
+        "q": "Valeur nette de 90 en début d'année, plus haut de 100, frais de gestion de 1 % de la valeur de début d'année et commission de 20 %, sans hurdle. Le fonds gagne 21 % brut. Quelle commission de performance est due ?",
+        "o": [
+          "3,60",
+          "1,60",
+          "0",
+          "1,78"
+        ],
+        "a": 1,
+        "e": "Avant commission : $90 \\times (1 + 0{,}21 - 0{,}01) = 108$. Commission : $0{,}20 \\times (108 - 100) = 1{,}60$.",
+        "oe": [
+          "On a pris le gain de l'année ($108 - 90$) au lieu du dépassement du plus haut.",
+          "",
+          "Le plus haut est bien dépassé : 108 contre 100.",
+          "On a oublié de retirer les frais de gestion avant de comparer au plus haut."
+        ]
+      }
+    },
+    {
+      "id": "s3-fusion",
+      "title": "Arbitrage de fusion : lire une probabilité dans un prix",
+      "intuition": "Une société offre $50$ € par action pour en racheter une autre. Le lendemain, le titre cote $48$ €, pas $50$. Pourquoi laisser $2$ € sur la table ? Parce que l'offre peut échouer, et que le titre retomberait alors vers $38$ €.\n\nL'**arbitrage de fusion** (*merger arbitrage*) achète la cible et attend. On gagne souvent, mais peu ; on perd rarement, mais beaucoup. Ce n'est pas un arbitrage au sens strict : c'est une **assurance** vendue contre l'échec des fusions.",
+      "example": "Offre **fictive** en numéraire à $50$ €, cible à $48$ €, issue dans six mois, taux sans risque de $3\\,\\%$ par an. En cas d'échec, on estime le titre à $38$ €.\n\n- Gain si l'offre aboutit : $2/48 = 4{,}17\\,\\%$ en six mois.\n- Perte si elle échoue : $-10/48 = -20{,}8\\,\\%$.\n- Probabilité de succès contenue dans le prix : $\\dfrac{48 \\times 1{,}015 - 38}{50 - 38} = \\dfrac{10{,}72}{12} = 89{,}3\\,\\%$.\n\nTu n'achètes que si **ton** estimation de la probabilité dépasse nettement $89{,}3\\,\\%$. Le bon raisonnement n'est pas « le rendement est-il attirant ? », mais « l'écart avec mon estimation est-il une erreur du marché, ou le paiement normal du risque d'échec ? ».",
+      "statement": "$P$ est le prix de la cible, $O$ la valeur de l'offre, $D$ le prix attendu en cas d'échec, et $1 + r\\tau$ la capitalisation jusqu'au dénouement. La **probabilité implicite** de succès vérifie $P(1 + r\\tau) = pO + (1 - p)D$ :\n$$p = \\frac{P(1 + r\\tau) - D}{O - D}$$\n\n**Offre en actions.** L'acquéreur propose $x$ de ses actions par action de la cible. On achète la cible et on vend à découvert $x$ actions de l'acquéreur, pour fixer l'écart :\n$$\\text{gain si succès} = x A_0 - P$$\noù $A_0$ est le cours de l'acquéreur au départ. Ce gain ne dépend plus du cours final de l'acquéreur.\n\n**Seuil de rentabilité.** Sans tenir compte du temps, avec un gain $G$ en cas de succès et une perte $L$ en cas d'échec, il faut $p > L/(G + L)$.",
+      "assumptions": [
+        "Deux issues seulement, à une date connue ; ni surenchère, ni report.",
+        "$D$ est une **estimation** : souvent le cours d'avant l'annonce, corrigé du mouvement du marché.",
+        "La probabilité obtenue est corrigée du risque (risque-neutre, M7) : si l'échec survient dans les mauvais marchés, elle est en général inférieure à la vraie."
+      ],
+      "proof": "Pour l'offre en actions, note $A_T$ le cours final de l'acquéreur. Si la fusion aboutit, chaque action de la cible est échangée contre $x$ actions de l'acquéreur, qui servent à rendre les titres empruntés. Résultat :\n$$\\underbrace{x A_T - P}_{\\text{cible}} + \\underbrace{x (A_0 - A_T)}_{\\text{vente à découvert}} = x A_0 - P$$",
+      "limits": "**En cas d'échec, les deux jambes perdent souvent.** La cible retombe et l'acquéreur, soulagé, peut remonter.\n\n**Un bêta caché.** Mitchell et Pulvino (2001) étudient 4 750 opérations entre 1963 et 1998. Les rendements de cette stratégie sont peu liés au marché quand il est stable ou en hausse, mais le suivent quand il chute fortement. Elle ressemble à une vente d'options de vente (*puts*) sur indice. En corrigeant de cet effet et des coûts, ils estiment un excès de rendement d'environ $4\\,\\%$ par an sur leur période. Rien ne garantit qu'il dure.\n\n**La probabilité dépend de $D$.** Avec $D = 42$ au lieu de $38$, le même prix donne $84\\,\\%$ au lieu de $89\\,\\%$. Présente toujours un intervalle.",
+      "check": {
+        "q": "Une cible cote 27 €, l'offre en numéraire est de 30 € et le titre vaudrait 20 € en cas d'échec. On néglige le temps. Quelle probabilité de succès, corrigée du risque, le prix contient-il ?",
+        "o": [
+          "90 %",
+          "30 %",
+          "70 %",
+          "50 %"
+        ],
+        "a": 2,
+        "e": "$p = (27 - 20)/(30 - 20) = 70\\,\\%$.",
+        "oe": [
+          "C'est $27/30$ : ce rapport ignore la valeur du titre en cas d'échec.",
+          "C'est la probabilité d'échec, $1 - p$.",
+          "",
+          "Le prix serait alors à mi-chemin entre 20 et 30, soit 25."
+        ]
+      }
+    },
+    {
+      "id": "s4-valeur-relative",
+      "title": "Valeur relative : convertibles, financement et ventes forcées",
+      "intuition": "Une **obligation convertible** (*convertible bond*) est une obligation que son porteur peut échanger contre des actions. Si elle cote moins que la somme de ses morceaux, un fonds l'achète et vend à découvert des actions pour effacer le risque de marché. Il reste l'écart de prix.\n\nCet écart est petit. Pour qu'il compte, il faut du **levier**. Et le levier change la nature du pari : tu peux avoir raison sur le prix et être quand même forcé de vendre, parce que ton prêteur a peur avant que l'écart ne se referme.",
+      "example": "**La couverture (données fictives).** Une convertible donne droit à $20$ actions, qui cotent $45$ €. Son delta est de $0{,}6$ : on vend à découvert $0{,}6 \\times 20 = 12$ actions. Si l'action bouge de $\\Delta S = \\pm 5$ € et que le delta de l'obligation, en nombre d'actions, varie de $\\Gamma = 0{,}4$ par euro, le gain est d'environ $\\tfrac12 \\times 0{,}4 \\times 5^2 = 5$ € **dans les deux sens**, avant coûts de portage et perte de valeur-temps.\n\n**La spirale.** Le fonds a $20$ M€ de capital et $100$ M€ de convertibles : levier de $5$. Les prix baissent de $2\\,\\%$, soit $-2$ M€.\n\n- Capital restant : $18$ M€. Positions : $98$ M€. Levier : $5{,}44$.\n- Pour revenir à un levier de $5$, il ne peut garder que $18 \\times 5 = 90$ M€ : il doit vendre **$8$ M€**, quatre fois sa perte.\n- Si le prêteur, inquiet, n'accepte plus qu'un levier de $4$, il faut vendre $98 - 72 = 26$ M€, dans un marché qui baisse déjà.",
+      "statement": "**Position couverte.** Pour une convertible de delta $\\Delta$ (en nombre d'actions) et de gamma $\\Gamma$, couverte par $\\Delta$ actions vendues, l'effet d'un petit mouvement $\\Delta S$ est, au second ordre :\n$$\\text{gain} \\approx \\tfrac12\\,\\Gamma\\,(\\Delta S)^2$$\nS'y ajoutent le coupon et l'intérêt sur le produit de la vente à découvert, moins le financement, les dividendes dus et la perte de valeur-temps de l'option.\n\n**Ventes forcées.** Un fonds a des positions $A$ et un levier $L$, donc un capital $E = A/L$. Les prix baissent d'une fraction $d$. Pour revenir au levier $L$ sans argent frais, il doit vendre :\n$$\\text{Vente} = A\\,d\\,(L - 1)$$\nLa **décote** (*haircut*) exigée par le prêteur fixe le levier maximal : avec une décote de $20\\,\\%$, il est de $1/0{,}20 = 5$.",
+      "assumptions": [
+        "Le capital reste positif : $Ld < 1$.",
+        "Les ventes se font au nouveau prix, sans le faire baisser davantage. En réalité, elles le font, ce qui relance le mécanisme.",
+        "Pour la couverture : mouvement petit, volatilité implicite et écart de crédit inchangés."
+      ],
+      "proof": "Après la baisse, les positions valent $A(1 - d)$ et le capital $E - Ad$. Le levier $L$ autorise des positions de $L(E - Ad) = A - LAd$. La différence est la vente :\n$$A(1 - d) - (A - LAd) = Ad(L - 1)$$",
+      "limits": "**Ce n'est pas théorique.** Mitchell, Pedersen et Pulvino (2007) décrivent l'année 2005 : après de gros retraits des investisseurs, les fonds de convertibles ont dû vendre, et les prix sont passés sous leur valeur théorique, sans que les auteurs y voient une cause propre à la valeur des entreprises. L'écart médian a atteint $2{,}7\\,\\%$ en mai et a mis des mois à se refermer. En 1998, la liquidation du portefeuille de LTCM avait produit le même effet.\n\n**La leçon** : la durée de ton financement doit dépasser la durée de ton pari. Un écart de prix qui peut mettre un an à se fermer ne se finance pas avec un prêt révocable du jour au lendemain.\n\n**Risques non couverts** : le défaut de l'émetteur (M17), la hausse du coût d'emprunt des actions, et le rappel des titres prêtés. Quand beaucoup de fonds tiennent la même position, leur sortie commune devient le premier risque.",
+      "check": {
+        "q": "Un fonds a 60 M€ de positions et un levier de 3. Les prix baissent de 5 %. Combien doit-il vendre pour retrouver un levier de 3, sans argent frais ?",
+        "o": [
+          "3 M€",
+          "9 M€",
+          "6 M€",
+          "20 M€"
+        ],
+        "a": 2,
+        "e": "$60 \\times 0{,}05 \\times (3 - 1) = 6$ M€. Contrôle : positions $57$, capital $17$, et $17 \\times 3 = 51 = 57 - 6$.",
+        "oe": [
+          "C'est la perte. La vente nécessaire est $L - 1$ fois plus grande.",
+          "On a multiplié par $L$ au lieu de $L - 1$.",
+          "",
+          "C'est le capital de départ."
+        ]
+      }
+    },
+    {
+      "id": "s5-lissage",
+      "title": "Des rendements trop lisses : corriger volatilité, bêta et Sharpe",
+      "intuition": "Un immeuble ne change pas de prix chaque mois. Son expert, si. Et il regarde le dernier prix avant d'en donner un nouveau : l'estimation bouge moins, et plus tard, que la vraie valeur.\n\nUn fonds de dette privée ou d'immobilier hérite de ce **lissage** (*return smoothing*). Sa courbe est belle, sa volatilité faible, sa corrélation avec les actions réduite. Une partie de cette beauté vient du thermomètre, pas du malade.",
+      "example": "Un expert **fictif** retient la moitié du vrai rendement du mois et la moitié du rendement publié le mois d'avant. Partons d'un rendement publié nul.\n\n- Vrais rendements : $+4\\,\\%$, $-6\\,\\%$, $+5\\,\\%$.\n- Publiés : $0{,}5 \\times 4 = +2\\,\\%$ ; $0{,}5 \\times (-6) + 0{,}5 \\times 2 = -2\\,\\%$ ; $0{,}5 \\times 5 + 0{,}5 \\times (-2) = +1{,}5\\,\\%$.\n\nLa chute de $6\\,\\%$ est devenue une baisse de $2\\,\\%$. On peut remonter le calcul : pour le deuxième mois, $\\dfrac{-2 - 0{,}5 \\times 2}{1 - 0{,}5} = -6\\,\\%$.",
+      "statement": "$R_t$ est le vrai rendement, $R_t^o$ le rendement publié et $\\phi \\in [0, 1)$ le degré de lissage :\n$$R_t^o = (1 - \\phi) R_t + \\phi R_{t-1}^o \\qquad\\Longleftrightarrow\\qquad R_t = \\frac{R_t^o - \\phi R_{t-1}^o}{1 - \\phi}$$\n\nSi les vrais rendements ne sont pas autocorrélés, $\\phi$ est l'**autocorrélation d'ordre 1** des rendements publiés, et :\n$$\\sigma_o = \\sigma \\sqrt{\\frac{1 - \\phi}{1 + \\phi}}, \\qquad SR_o = SR \\sqrt{\\frac{1 + \\phi}{1 - \\phi}}, \\qquad \\beta_o = (1 - \\phi)\\,\\beta$$\nLa moyenne, elle, ne change pas. Avec $\\phi = 0{,}5$, le ratio de Sharpe publié est multiplié par $\\sqrt 3 \\approx 1{,}73$ et le bêta mesuré est divisé par deux. La corrélation avec le marché du même mois baisse moins : $\\rho_o = \\rho\\sqrt{1 - \\phi^2}$, soit $-13\\,\\%$. Une corrélation presque nulle ne s'explique donc pas par ce seul lissage, sauf s'il est très fort.\n\n**Modèle plus général.** Getmansky, Lo et Makarov (2004) écrivent $R_t^o = \\theta_0 R_t + \\theta_1 R_{t-1} + \\dots + \\theta_q R_{t-q}$, avec des poids positifs de somme $1$. Alors $\\sigma_o = \\sigma\\sqrt{\\sum_j \\theta_j^2}$. Notre règle en est un cas limite, avec $\\theta_j = (1 - \\phi)\\phi^j$.\n\n**Retrouver le bêta.** On régresse le rendement publié sur le marché du mois **et des mois précédents**, puis on additionne les pentes : le lissage retarde l'effet du marché, il ne le supprime pas. Avec $q$ mois précédents, on retrouve $\\beta(1 - \\phi^{q+1})$ : deux mois donnent $87{,}5\\,\\%$ du vrai bêta si $\\phi = 0{,}5$, mais moins de la moitié si $\\phi = 0{,}8$.",
+      "assumptions": [
+        "Vrais rendements de variance constante et sans autocorrélation.",
+        "Marché sans autocorrélation et non corrélé aux rendements passés du fonds, pour la formule du bêta.",
+        "Degré de lissage constant dans le temps.",
+        "Volatilités et ratios comparés à la même fréquence, mensuelle ici."
+      ],
+      "proof": "En régime stationnaire, on prend la variance de la règle de lissage. $R_t$ n'est pas corrélé à $R_{t-1}^o$, qui ne contient que le passé :\n$$\\sigma_o^2 = (1 - \\phi)^2 \\sigma^2 + \\phi^2 \\sigma_o^2 \\quad\\Longrightarrow\\quad \\sigma_o^2 = \\frac{(1 - \\phi)^2}{1 - \\phi^2}\\,\\sigma^2 = \\frac{1 - \\phi}{1 + \\phi}\\,\\sigma^2$$\nL'espérance vérifie $\\mu_o = (1 - \\phi)\\mu + \\phi\\mu_o$, donc $\\mu_o = \\mu$. Enfin $\\operatorname{Cov}(R_t^o, R_{m,t}) = (1 - \\phi)\\operatorname{Cov}(R_t, R_{m,t})$, car $R_{t-1}^o$ n'est pas corrélé au marché de la date $t$.",
+      "limits": "**L'autocorrélation n'accuse pas à elle seule.** Elle peut venir d'actifs réellement peu échangés, sans intention de tromper, ou d'une tendance réelle. Getmansky, Lo et Makarov voient dans l'illiquidité l'explication la plus probable et utilisent le lissage comme **indicateur d'illiquidité**.\n\n**Estimation fragile.** Sur cinq ans de mois, l'erreur-type d'une autocorrélation proche de zéro est d'environ $1/\\sqrt{60} = 0{,}13$. Donne un intervalle, pas un chiffre à trois décimales.\n\n**Le lissage retarde, il n'efface pas.** Sur plusieurs années, le rendement cumulé publié rejoint le vrai. La perte arrive, étalée. Un investisseur qui sort au prix publié, avant qu'il baisse, transfère sa perte à ceux qui restent.\n\nM11 traite le même problème par l'annualisation du Sharpe (Lo, 2002). Ici, on reconstruit la série elle-même.",
+      "check": {
+        "q": "Un fonds publie une volatilité de 4 % et une autocorrélation d'ordre 1 de 0,6. Sous le modèle de l'étape, quelle est sa vraie volatilité ?",
+        "o": [
+          "8 %",
+          "2 %",
+          "10 %",
+          "6,4 %"
+        ],
+        "a": 0,
+        "e": "$\\sigma = 4\\,\\% \\times \\sqrt{(1 + 0{,}6)/(1 - 0{,}6)} = 4\\,\\% \\times \\sqrt 4 = 8\\,\\%$.",
+        "oe": [
+          "",
+          "Le rapport est inversé : le lissage diminue la volatilité, il faut donc la remonter.",
+          "On a divisé par $1 - \\phi$ : c'est la correction du bêta, pas celle de la volatilité.",
+          "On a multiplié par $1 + \\phi$."
+        ]
+      }
+    },
+    {
+      "id": "s6-alpha-beta-alternatif",
+      "title": "Alpha ou bêta alternatif : décomposer et répliquer un fonds",
+      "intuition": "Un fonds gagne $6\\,\\%$ de plus que le monétaire. Talent ? Peut-être. Mais s'il achète des actions, porte du crédit et vend de l'assurance contre les krachs, une bonne part de ce gain est le prix de risques **connus**, qu'on peut acheter bien moins cher.\n\nOn appelle **bêta alternatif** la rémunération de ces risques peu habituels, et **alpha** ce qui reste. La question du client devient : « est-ce que je paie $2\\,\\%$ et $20\\,\\%$ pour de l'alpha, ou pour du bêta ? »",
+      "example": "Fonds **fictif**, excès de rendement moyen de $6{,}0\\,\\%$ par an. Une régression donne :\n\n- Marché : bêta $0{,}3$, prime de $5{,}0\\,\\%$, soit $1{,}5\\,\\%$.\n- Crédit : bêta $0{,}4$, prime de $2{,}5\\,\\%$, soit $1{,}0\\,\\%$.\n- Suivi de tendance : bêta $0{,}2$, prime de $4{,}0\\,\\%$, soit $0{,}8\\,\\%$.\n- Alpha : $6{,}0 - 3{,}3 = 2{,}7\\,\\%$.\n\nPlus de la moitié du gain est du bêta. Et l'alpha est-il sûr ? Avec une volatilité résiduelle de $4\\,\\%$ et cinq ans d'historique, son erreur-type est d'environ $4/\\sqrt 5 = 1{,}8\\,\\%$. La statistique $t$ vaut $1{,}5$ : on ne peut pas exclure la chance.",
+      "statement": "On régresse l'excès de rendement du fonds sur $K$ facteurs **investissables**, eux-mêmes écrits en excès de rendement :\n$$R_t - r_f = \\alpha + \\sum_{k=1}^{K} \\beta_k F_{k,t} + u_t$$\n\n**Clone.** Le portefeuille qui détient $\\beta_k$ de chaque facteur, et du monétaire pour le reste, rapporte en excès $\\sum_k \\beta_k F_{k,t}$. L'alpha est l'écart moyen entre le fonds et son clone.\n\n**Combien d'années pour y croire ?** Avec une volatilité résiduelle annuelle $\\sigma_u$, l'erreur-type de l'alpha est proche de $\\sigma_u/\\sqrt T$ après $T$ années. Pour atteindre une statistique $t^*$, il faut environ :\n$$T \\approx \\left(\\frac{t^*\\,\\sigma_u}{\\alpha}\\right)^2$$\nDans l'exemple, avec $t^* = 2$ : $(2 \\times 4/2{,}7)^2 = 8{,}8$ ans. Et ce n'est qu'une moyenne : à cette date, il reste environ une chance sur deux d'être sous le seuil.",
+      "assumptions": [
+        "Bêtas stables sur la période ; erreurs sans autocorrélation, sinon écarts-types robustes (M3).",
+        "Facteurs investissables, au coût près. Si un facteur n'est pas un excès de rendement, la constante n'est pas un alpha.",
+        "La règle des $T$ années est une approximation : elle néglige l'incertitude sur les bêtas et sur les primes des facteurs."
+      ],
+      "proof": "Les moindres carrés donnent des résidus de moyenne nulle, donc $\\hat\\alpha = \\overline{R - r_f} - \\sum_k \\hat\\beta_k \\bar F_k$ : c'est bien le rendement moyen du fonds moins celui du clone.\n\nPour la durée, si les facteurs ont une moyenne petite devant leur volatilité, l'erreur-type de la constante est proche de $\\sigma_u/\\sqrt T$. On pose $\\alpha/(\\sigma_u/\\sqrt T) = t^*$ et on résout en $T$.",
+      "limits": "**Les facteurs doivent ressembler aux risques.** Beaucoup de stratégies ont un profil d'option : l'arbitrage de fusion ressemble à une vente de puts (étape 3), et Fung et Hsieh (2001) rapprochent le suivi de tendance d'un achat d'options particulières, les *lookback straddles*. Une régression sur le marché seul, linéaire, prend alors une prime d'assurance pour du talent. L'exercice en R le montre. Leur modèle de 2004 retient sept facteurs, dont trois de tendance.\n\n**Un clone n'est pas gratuit ni parfait.** Hasanhodzic et Lo (2007) construisent des clones linéaires de 1 610 fonds. Ils sont souvent moins rentables que les fonds, mais transparents, liquides et moins chers.\n\n**Les bases de données flattent les fonds.** Aux fonds disparus (biais de survie, M11) s'ajoute le **biais de remplissage** (*backfill bias*) : un fonds rejoint la base après de bons débuts, et son passé flatteur entre avec lui.",
+      "check": {
+        "q": "Un fonds a un excès de rendement de 5 % par an, un bêta de 0,5 au marché et de 0,5 au crédit. Les primes sont de 6 % et 2 %. Que vaut son alpha ?",
+        "o": [
+          "1 %",
+          "5 %",
+          "−3 %",
+          "4 %"
+        ],
+        "a": 0,
+        "e": "$5 - (0{,}5 \\times 6 + 0{,}5 \\times 2) = 5 - 4 = 1\\,\\%$.",
+        "oe": [
+          "",
+          "C'est l'excès de rendement total, avant de retirer les risques connus.",
+          "On a retiré les primes entières, sans les multiplier par les bêtas.",
+          "C'est la part expliquée par les facteurs, pas ce qui reste."
+        ]
+      }
+    },
+    {
+      "id": "s7-risk-parity",
+      "title": "Risk parity à plusieurs actifs corrélés",
+      "intuition": "M5 a montré la **risk parity** à deux actifs : des poids inverses aux volatilités. Avec davantage d'actifs, cette recette a un défaut. Elle ignore les **doublons**. Deux fonds d'actions presque identiques reçoivent chacun une part entière, et ton portefeuille parie deux fois sur la même chose.\n\nLa vraie risk parity regarde ce que chaque ligne ajoute au risque **du portefeuille**, corrélations comprises. Les deux jumeaux se partagent alors une place plus petite.",
+      "example": "Trois actifs **fictifs**, tous de volatilité $10\\,\\%$. A et B ont une corrélation de $0{,}8$ ; C n'est corrélé à aucun.\n\n**Inverse de la volatilité** : un tiers chacun. Les parts de risque sont proportionnelles à $1 + 0{,}8 = 1{,}8$ pour A, $1{,}8$ pour B et $1$ pour C, soit $39\\,\\%$, $39\\,\\%$ et $22\\,\\%$.\n\n**Risk parity** : par symétrie, A et B ont le même poids $a$, et C un poids $c$. Contributions égales : $1{,}8\\,a^2 = c^2$, donc $c = 1{,}342\\,a$. Avec $2a + c = 1$ :\n$$w_A = w_B = 29{,}9\\,\\%, \\qquad w_C = 40{,}1\\,\\%$$\nC, qui diversifie, reçoit plus.",
+      "statement": "On se donne des **budgets de risque** $b_i > 0$ de somme $1$. On cherche $w > 0$, $\\sum_i w_i = 1$, tel que :\n$$\\frac{w_i\\,(\\Sigma w)_i}{w^\\top \\Sigma w} = b_i \\quad \\text{pour tout } i$$\nLa risk parity au sens strict (*equal risk contribution*, ERC) prend $b_i = 1/N$.\n\n**Calcul.** On résout un problème convexe, sans contrainte de somme :\n$$\\min_{y > 0}\\ \\tfrac12\\,y^\\top \\Sigma y - \\sum_{i=1}^N b_i \\ln y_i, \\qquad w = \\frac{y}{\\sum_i y_i}$$\nUne méthode simple met à jour une coordonnée à la fois. Avec $c_i = \\sum_{j \\ne i} \\Sigma_{ij}\\,y_j$ :\n$$y_i \\leftarrow \\frac{-c_i + \\sqrt{c_i^2 + 4\\,\\Sigma_{ii}\\,b_i}}{2\\,\\Sigma_{ii}}$$\nOn répète jusqu'à ce que rien ne bouge.\n\n**Propriétés.** La solution est unique si $\\Sigma$ est définie positive. Pour l'ERC seulement (budgets égaux), la volatilité se situe entre celle du portefeuille de variance minimale (positions longues) et celle du portefeuille équipondéré. L'ERC coïncide avec le portefeuille tangent quand tous les actifs ont le même ratio de Sharpe **et** la même corrélation deux à deux.",
+      "assumptions": [
+        "$\\Sigma$ définie positive et budgets strictement positifs.",
+        "Positions longues seulement.",
+        "Risque mesuré par la volatilité : asymétrie et queues épaisses sont ignorées."
+      ],
+      "proof": "Au minimum, la dérivée par rapport à $y_i$ est nulle : $(\\Sigma y)_i = b_i/y_i$, donc $y_i(\\Sigma y)_i = b_i$. En sommant, $y^\\top \\Sigma y = 1$ : les parts de risque valent bien $b_i$. Diviser $y$ par sa somme ne change pas ces parts, car numérateur et dénominateur sont tous deux multipliés par le carré du même nombre.\n\nLa mise à jour vient de la même condition, vue comme une équation du second degré en $y_i$ : $\\Sigma_{ii}\\,y_i^2 + c_i\\,y_i - b_i = 0$. Son unique racine positive est la formule donnée. La fonction tend vers $+\\infty$ quand un $y_i$ tend vers $0$ ou vers l'infini : un minimum existe. Elle est strictement convexe : il est unique.",
+      "limits": "**La liste des actifs décide de tout.** Coupe les actions en dix secteurs et laisse les obligations en un bloc : les budgets égaux donneront beaucoup plus de risque aux actions. On répare en fixant les budgets par **groupe** (classe d'actifs, puis lignes).\n\n**Pas de rendement espéré ne veut pas dire pas d'hypothèse.** Tenir l'ERC pour optimal, c'est supposer que chaque ligne rapporte autant par unité de risque **apportée au portefeuille**.\n\n**Les corrélations sont estimées.** Le portefeuille est moins sensible aux erreurs que celui de Markowitz, puisqu'il n'utilise pas les rendements espérés. Mais une corrélation qui change le trouble directement : c'est l'étape 8.",
+      "check": {
+        "q": "Quatre actifs ont la même volatilité et la même corrélation deux à deux, positive. Quels sont les poids de la risk parity ?",
+        "o": [
+          "Plus de poids à l'actif au meilleur rendement espéré",
+          "Tout sur un seul actif, puisqu'ils se valent",
+          "Impossible à dire sans connaître la corrélation",
+          "25 % chacun"
+        ],
+        "a": 3,
+        "e": "Les quatre actifs jouent des rôles identiques : la solution, unique, est symétrique. Avec des corrélations toutes égales, on retrouve l'inverse de la volatilité, ici $1/4$ chacun.",
+        "oe": [
+          "La risk parity n'utilise pas les rendements espérés.",
+          "Un seul actif porterait 100 % du risque : l'opposé du but.",
+          "La valeur commune ne change rien : par symétrie, les poids sont égaux.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s8-levier-correlation",
+      "title": "Risk parity en pratique : levier, financement et corrélation qui bascule",
+      "intuition": "Une risk parity détient beaucoup d'obligations, donc elle est calme, et rapporte peu. Pour viser le rendement d'un portefeuille classique, on ajoute du **levier**. On échange un risque de concentration en actions contre trois autres : le coût du financement, la hausse des taux, et la corrélation entre actions et obligations.\n\nLe troisième est le plus sournois. Le levier est calculé avec la corrélation d'hier. Si elle passe de négative à positive, le portefeuille devient plus risqué **sans que tu aies rien acheté**.",
+      "example": "Données **fictives**. Actions : volatilité $16\\,\\%$, prime de $5\\,\\%$. Obligations : $6\\,\\%$ et $2\\,\\%$. Corrélation $-0{,}3$. Emprunter coûte $0{,}5\\,\\%$ de plus que le taux sans risque.\n\n- **60/40** : volatilité $9{,}17\\,\\%$, prime $3{,}80\\,\\%$, Sharpe $0{,}41$. Les actions portent tout le risque.\n- **Risk parity** : $27{,}3\\,\\%$ d'actions, $72{,}7\\,\\%$ d'obligations, volatilité $5{,}16\\,\\%$, prime $2{,}82\\,\\%$.\n- Levier pour égaler la volatilité du 60/40 : $9{,}17/5{,}16 \\approx 1{,}78$ ($1{,}776$ sans arrondir).\n- Prime après levier : $1{,}776 \\times 2{,}82 - 0{,}776 \\times 0{,}5 = 4{,}62\\,\\%$, Sharpe $0{,}50$.\n\n**La corrélation passe à $+0{,}5$.** Le 60/40 monte à $11{,}0\\,\\%$ de volatilité ($+20\\,\\%$). La risk parity monte à $13{,}4\\,\\%$ ($+46\\,\\%$).",
+      "statement": "$w$ est le portefeuille sans levier, $\\mu_w$ sa prime (excès de rendement espéré), $\\sigma_w$ sa volatilité, et $s$ l'écart entre le coût d'emprunt et le taux sans risque. Pour viser une volatilité $\\sigma^*$ :\n$$L = \\frac{\\sigma^*}{\\sigma_w}, \\qquad \\text{prime} = L\\,\\mu_w - \\max(L - 1, 0)\\,s$$\n\n**Coût maximal supportable.** Face à un portefeuille de même volatilité et de prime $\\mu_0$, le levier (avec $L > 1$) n'est utile que si :\n$$s < \\frac{L\\,\\mu_w - \\mu_0}{L - 1}$$\nDans l'exemple : $(5{,}005 - 3{,}80)/0{,}776 = 1{,}55\\,\\%$.\n\n**Effet de la corrélation, deux actifs.** En risk parity, chaque actif apporte le même $x = w_i\\sigma_i$, donc $\\sigma_w = x\\sqrt{2(1 + \\rho)}$. Si $\\rho$ passe de $\\rho_0$ à $\\rho_1$, à positions inchangées :\n$$\\frac{\\sigma_1}{\\sigma_0} = \\sqrt{\\frac{1 + \\rho_1}{1 + \\rho_0}}$$",
+      "assumptions": [
+        "Levier constant, réajusté sans coût.",
+        "Volatilités et primes inchangées quand la corrélation bascule ; en pratique, tout bouge ensemble.",
+        "Le même écart $s$ quel que soit le levier. Avec des contrats à terme, il est implicite dans le prix."
+      ],
+      "proof": "La variance d'un portefeuille à deux actifs est $x_1^2 + x_2^2 + 2\\rho x_1 x_2$ avec $x_i = w_i\\sigma_i$. En risk parity, $x_1 = x_2 = x$, d'où $\\sigma_w^2 = 2x^2(1 + \\rho)$. Le levier multiplie les deux volatilités par le même nombre : il disparaît du rapport.",
+      "limits": "**Tout le monde vend en même temps.** Un gérant qui cible $9{,}17\\,\\%$ de volatilité doit ramener son levier de $1{,}776$ à $1{,}213$, soit vendre $32\\,\\%$ de ses positions, souvent après une baisse. S'ils sont nombreux à suivre la même règle, ils amplifient le mouvement.\n\n**La bascule est arrivée.** En 2022, l'inflation et la hausse des taux ont fait baisser ensemble actions et obligations. Dans une note de novembre 2022, la Banque centrale européenne souligne que cette corrélation plus forte peut conduire à sous-estimer le risque, puis à des ajustements brutaux.\n\n**Pourquoi la prime existerait-elle ?** Asness, Frazzini et Pedersen (2012) l'expliquent par l'**aversion au levier** : ceux qui ne peuvent ou ne veulent pas emprunter achètent des actifs risqués, ce qui laisse les actifs sûrs mieux payés par unité de risque. Les auteurs travaillent pour une société qui vend ce type de fonds : lis leurs chiffres avec cette information. Et une longue baisse des taux a flatté tous les historiques d'obligations à levier.",
+      "check": {
+        "q": "Une risk parity à deux actifs, avec levier, est réglée pour une corrélation de −0,2. Celle-ci passe à +0,25, positions et volatilités inchangées. Que devient la volatilité ?",
+        "o": [
+          "Elle ne change pas : les contributions restent égales",
+          "Elle augmente de 25 %",
+          "Elle augmente de 45 %",
+          "Elle augmente de 56 %"
+        ],
+        "a": 1,
+        "e": "$\\sqrt{1{,}25/0{,}80} = \\sqrt{1{,}5625} = 1{,}25$, soit $+25\\,\\%$.",
+        "oe": [
+          "Les parts restent égales, mais le risque total augmente.",
+          "",
+          "C'est l'écart entre les deux corrélations, $0{,}25 - (-0{,}2)$, pas son effet sur la volatilité.",
+          "C'est la hausse de la variance : il manque la racine carrée."
+        ]
+      }
+    },
+    {
+      "id": "s9-attribution-periodes",
+      "title": "Attribution sur plusieurs périodes et en devises",
+      "intuition": "L'attribution de Brinson (M5) explique un mois. Ton client lit un rapport **annuel**. Or les effets mensuels ne s'additionnent pas : les rendements se composent, et la somme des écarts mensuels n'est pas l'écart annuel. Il reste un résidu, que personne ne sait expliquer en réunion.\n\nSeconde difficulté : un fonds européen achète des obligations américaines. A-t-il gagné grâce aux obligations, ou grâce au dollar ? Mal découpée, la question donne une mauvaise réponse.",
+      "example": "**Deux trimestres fictifs.** Fonds : $+10\\,\\%$ puis $-4\\,\\%$. Indice : $+6\\,\\%$ puis $-5\\,\\%$.\n\n- Somme des écarts : $4 + 1 = 5{,}00\\,\\%$.\n- Écart composé : $(1{,}10 \\times 0{,}96) - (1{,}06 \\times 0{,}95) = 1{,}0560 - 1{,}0070 = 4{,}90\\,\\%$.\n- Coefficients de chaînage (formule ci-dessous) : $0{,}955$ et $1{,}080$. Contrôle : $0{,}955 \\times 4 + 1{,}080 \\times 1 = 4{,}90\\,\\%$.\n\nSi l'allocation avait apporté $1{,}5\\,\\%$ puis $0{,}4\\,\\%$, sa part sur la période est $0{,}955 \\times 1{,}5 + 1{,}080 \\times 0{,}4 = 1{,}86\\,\\%$. La sélection, $2{,}5\\,\\%$ puis $0{,}6\\,\\%$, donne $3{,}04\\,\\%$. Total : $4{,}90\\,\\%$, sans résidu.",
+      "statement": "**Chaînage de Carino.** $R_t$ et $B_t$ sont les rendements du fonds et de l'indice à la période $t$ ; $R$ et $B$, les rendements composés. On définit :\n$$k_t = \\frac{\\ln(1 + R_t) - \\ln(1 + B_t)}{R_t - B_t}, \\qquad k = \\frac{\\ln(1 + R) - \\ln(1 + B)}{R - B}$$\nChaque effet de la période $t$ est multiplié par $k_t/k$. Les effets s'additionnent alors exactement :\n$$R - B = \\sum_t \\frac{k_t}{k}\\,(R_t - B_t)$$\n\n**Devises.** Un actif étranger rapporte $R^{\\text{loc}}$ en monnaie locale, où le monétaire rapporte $r^*$. La devise varie de $e$. En approchant les produits :\n$$R \\approx \\underbrace{(R^{\\text{loc}} - r^*)}_{\\text{actif}} + \\underbrace{(r^* + e)}_{\\text{devise}}$$\nLe choix de l'actif se juge à son **excès sur le monétaire local**. L'intérêt étranger appartient au choix de la devise : couvrir le change le remplace par l'intérêt national, à la base près (M18). Ce découpage suit la logique de Karnosky et Singer (1994).",
+      "assumptions": [
+        "Rendements supérieurs à $-100\\,\\%$ à chaque période.",
+        "Si $R_t = B_t$, on prend la limite $k_t = 1/(1 + R_t)$ ; même règle pour $k$.",
+        "Effets de chaque période calculés sans résidu, avec les poids de début de période.",
+        "Découpage des devises exact en rendements logarithmiques, approché ici."
+      ],
+      "proof": "Le logarithme transforme les produits en sommes :\n$$\\ln\\frac{1 + R}{1 + B} = \\sum_t \\ln\\frac{1 + R_t}{1 + B_t}$$\nÀ gauche, on a $k(R - B)$ par définition de $k$. À droite, $\\sum_t k_t (R_t - B_t)$. On divise par $k$.",
+      "limits": "**Un chaînage est une convention.** D'autres méthodes existent et donnent des chiffres un peu différents. Aucune n'est « vraie ». Choisis-en une, écris-la dans le rapport, et n'en change pas quand le résultat déplaît.\n\n**Un ordre de grandeur en devises.** Obligations américaines : $+5\\,\\%$ en dollars, monétaire américain à $4\\,\\%$, dollar à $-1{,}5\\,\\%$. Le rendement exact en euros est $1{,}05 \\times 0{,}985 - 1 = 3{,}43\\,\\%$. Le choix des obligations n'a apporté que $1\\,\\%$. Dire « les obligations américaines ont rapporté $5\\,\\%$ » attribue au gérant obligataire l'intérêt du dollar. Ce $1\\,\\%$ rémunère le fait de détenir des obligations plutôt que du monétaire. Pour juger le gérant, compare-le encore au même excès pour son indice obligataire.\n\n**Les poids de début de période** ignorent les achats et ventes faits en cours de mois. L'écart avec le rendement réel, dit **effet de transaction**, se surveille : s'il grossit, l'attribution n'explique plus le fonds.",
+      "check": {
+        "q": "Un fonds européen détient des actions japonaises : +7 % en yens. Le monétaire japonais rapporte 1 % et le yen perd 4 %. Avec le découpage approché de l'étape, quels sont l'effet de l'actif et l'effet de la devise ?",
+        "o": [
+          "+7 % et −4 %",
+          "+6 % et −4 %",
+          "+6 % et −3 %",
+          "+3 % et 0 %"
+        ],
+        "a": 2,
+        "e": "Actif : $7 - 1 = 6\\,\\%$. Devise : $1 - 4 = -3\\,\\%$. Total : environ $+3\\,\\%$.",
+        "oe": [
+          "L'intérêt du monétaire japonais fait partie du choix de détenir du yen, pas du choix des actions.",
+          "Le total ferait 2 % : l'intérêt de 1 % a disparu.",
+          "",
+          "Le total est bon, mais il ne sépare pas les deux décisions."
+        ]
+      }
+    },
+    {
+      "id": "s10-attribution-facteurs-selection",
+      "title": "Attribution par facteurs, puis choix et contrôle d'un fonds",
+      "intuition": "Un gérant bat son indice de $3\\,\\%$ et parle de « sélection de titres ». Brinson le confirme : l'effet de sélection est de $3\\,\\%$. Mais si ses titres sont surtout des actions décotées et en hausse récente, il a peut-être seulement chargé deux **facteurs** connus (M11).\n\nL'attribution par facteurs repose la question de l'étape 6, à l'intérieur du portefeuille. Et avant de confier de l'argent, reste une question que nulle formule ne règle : **les chiffres sont-ils vrais ?**",
+      "example": "Fonds **fictif**, $+3{,}0\\,\\%$ face à l'indice. Expositions **actives**, c'est-à-dire en écart à l'indice :\n\n- Marché : $+0{,}10$, facteur à $+8\\,\\%$, soit $+0{,}8\\,\\%$.\n- Décote (*value*) : $+0{,}50$, facteur à $+2\\,\\%$, soit $+1{,}0\\,\\%$.\n- Tendance (*momentum*) : $+0{,}25$, facteur à $+4\\,\\%$, soit $+1{,}0\\,\\%$.\n- Part propre aux titres : $3{,}0 - 2{,}8 = +0{,}2\\,\\%$.\n\nLa « sélection » de $3\\,\\%$ est presque entièrement un choix de facteurs. Ce n'est pas un défaut en soi. C'en est un si le client paie pour autre chose.",
+      "statement": "**Rendement.** Avec des expositions actives $x_k$, des rendements de facteurs $F_k$ et une part propre $u$ :\n$$R_A = R - B = \\sum_k x_k F_k + u$$\n\n**Risque.** L'écart de suivi (*tracking error*, $TE = \\sigma(R_A)$) se répartit de la même façon :\n$$TE = \\sum_k \\frac{x_k \\operatorname{Cov}(F_k, R_A)}{TE} + \\frac{\\operatorname{Cov}(u, R_A)}{TE}$$\n\n**Faut-il ajouter ce fonds ?** Une petite position dans un fonds $f$, financée au taux sans risque, augmente le ratio de Sharpe du portefeuille $p$ si et seulement si :\n$$SR_f > \\rho_{f,p}\\,SR_p$$\nUn fonds moyen mais peu corrélé peut donc être utile ; un bon fonds très corrélé peut ne servir à rien.",
+      "assumptions": [
+        "Expositions connues au début de la période et constantes pendant celle-ci.",
+        "Règle du Sharpe : petite position, vraies valeurs connues. Avec des rendements lissés, $SR_f$ est trop haut **et**, dans une moindre mesure, $\\rho_{f,p}$ trop bas : les deux erreurs poussent à acheter.",
+        "Rendement du fonds pris **après** frais."
+      ],
+      "proof": "On ajoute une fraction $\\varepsilon$ du fonds. L'excès de rendement devient $\\mu_p + \\varepsilon\\mu_f$ et la variance $\\sigma_p^2 + 2\\varepsilon\\rho\\sigma_p\\sigma_f + \\varepsilon^2\\sigma_f^2$. La dérivée du ratio de Sharpe en $\\varepsilon = 0$ est :\n$$\\frac{\\mu_f}{\\sigma_p} - \\frac{\\mu_p\\,\\rho\\,\\sigma_f}{\\sigma_p^2} = \\frac{\\sigma_f}{\\sigma_p}\\left(SR_f - \\rho\\,SR_p\\right)$$\nElle a le signe de la parenthèse.",
+      "limits": "**Contrôler avant d'investir** (*due diligence*). Deux volets : l'investissement (d'où vient le gain, quelle capacité, que se passe-t-il en crise ?) et l'**opérationnel** (qui garde les titres, qui calcule la valeur, qui audite ?).\n\nL'affaire Madoff montre pourquoi le second compte. Le rapport de l'inspecteur général de la SEC (2009) relève des signalements reçus avant la chute de 2008 : trois mois de baisse seulement, contre 26 pour le S&P 500 sur la période étudiée par un plaignant ; un volume d'options que les courtiers ne voyaient pas ; un auditeur présenté comme lié à la société. Trois examens et deux enquêtes ont eu lieu, mais les transactions n'ont jamais été vérifiées auprès d'un **tiers indépendant**.\n\n**Minimum à exiger** : un dépositaire et un administrateur indépendants, un auditeur reconnu, une preuve des positions obtenue **directement** auprès du tiers, une politique d'évaluation écrite, des frais expliqués ligne à ligne. Un rendement trop régulier est une question, jamais une réponse.\n\n**Limite du modèle** : la part « propre aux titres » dépend des facteurs choisis. En ajouter un peut l'augmenter ou la réduire. Dans une régression, en revanche, un facteur de plus ne fait jamais monter la somme des carrés des résidus de l'échantillon, même s'il ne sert à rien.",
+      "check": {
+        "q": "Ton portefeuille a un ratio de Sharpe de 0,6. Un fonds a un Sharpe net de 0,4 et une corrélation de 0,8 avec lui. Une petite position améliore-t-elle le Sharpe du portefeuille ?",
+        "o": [
+          "Oui, car son Sharpe est positif",
+          "Oui, car sa corrélation est inférieure à 1",
+          "Non, car son Sharpe est inférieur à 0,6",
+          "Non, car 0,4 est inférieur à 0,8 × 0,6 = 0,48"
+        ],
+        "a": 3,
+        "e": "Le seuil est $\\rho\\,SR_p = 0{,}48$. Avec $0{,}40$, le fonds dilue plus qu'il ne diversifie.",
+        "oe": [
+          "Un Sharpe positif suffit seulement si la corrélation est nulle ou négative.",
+          "Il faut comparer le Sharpe du fonds au seuil, pas la corrélation à 1.",
+          "La conclusion est bonne, mais pas la raison : avec une corrélation de 0,5, le même fonds serait utile.",
+          ""
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-fund-fees",
+      "type": "fund-fees",
+      "title": "Qui garde les gains ?",
+      "description": "En haut, la valeur d'un fonds avant et après frais. En bas, ce que tu paies chaque année. Règle le contrat, puis retire le high-water mark et relance l'histoire : regarde les années qui suivent une baisse.",
+      "dataNote": "Données simulées : dix rendements annuels de loi normale, fréquence annuelle, frais de gestion pris sur la valeur de début d'année. La moyenne porte sur 500 histoires simulées avec les mêmes réglages.",
+      "takeaway": "Avec les réglages de départ, 100 deviennent 247 avant frais et 174,5 après : tu gardes la moitié du gain. Divise les deux taux par deux, et tu en gardes 72 %. En moyenne, retirer le high-water mark coûte environ 0,35 point de rendement par an de plus."
+    },
+    {
+      "id": "lab-parity-shift",
+      "type": "parity-shift",
+      "title": "La corrélation bascule",
+      "description": "Une risk parity avec levier, réglée pour avoir la même volatilité qu'un 60/40. Au bout de cinq ans, la corrélation entre actions et obligations change, et les obligations perdent de l'argent. Le gérant ne touche à rien. Lequel des deux portefeuilles souffre le plus ?",
+      "dataNote": "Données simulées, en excès du taux sans risque : actions à 16 % de volatilité et 5 % de prime, obligations à 6 % et 2 % avant la bascule. Les tirages sont ajustés pour que chaque période de cinq ans ait exactement les moyennes, volatilités et corrélations choisies. Poids rétablis chaque mois, sans coût de transaction.",
+      "takeaway": "Le levier est réglé pour une corrélation de −0,3. Quand elle passe à +0,5, la volatilité monte de 46 % pour la risk parity, contre 20 % pour le 60/40, sans aucun achat. Et comme elle porte 129 % de son capital en obligations, leur baisse lui coûte trois fois plus."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-frais-hwm",
+      "title": "Python : frais et high-water mark",
+      "context": "Écris la règle de frais de l'étape 2. Chaque année, les **frais de gestion** sont pris sur la valeur de début d'année. La **commission de performance** porte sur ce qui dépasse le seuil : le plus haut déjà atteint après frais, augmenté du *hurdle*. Compare ensuite un contrat avec *high-water mark* et un contrat qui repart de la valeur de début d'année.",
+      "dataNote": "Rendements bruts annuels fictifs.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\ndef frais_fonds(bruts, gestion=0.02, perf=0.20, hurdle=0.0, hwm=True, depart=100.0):\n    \"\"\"Renvoie la valeur nette de fin d'année, les frais de gestion et de performance.\"\"\"\n    nav, plus_haut = depart, depart\n    valeurs, f_gestion, f_perf = [], [], []\n    for r in bruts:\n        g = ___                              # frais pris sur la valeur de début d'année\n        avant_perf = nav * (1 + r) - g\n        base = ___               # avec ou sans high-water mark\n        seuil = base * (1 + hurdle)\n        p = ___        # jamais négative\n        nav = avant_perf - p\n        plus_haut = ___                # plus haut atteint après tous les frais\n        valeurs.append(nav); f_gestion.append(g); f_perf.append(p)\n    return np.array(valeurs), np.array(f_gestion), np.array(f_perf)\n\nbruts = np.array([0.20, -0.10, 0.15, 0.12, -0.20, 0.22])\nfor nom, option in [(\"avec high-water mark\", True), (\"sans high-water mark\", False)]:\n    v, g, p = frais_fonds(bruts, hwm=option)\n    print(f\"{nom} : valeur finale {v[-1]:6.2f} | gestion {g.sum():5.2f} | performance {p.sum():5.2f}\")\nprint(f\"sans aucun frais     : valeur finale {100 * np.prod(1 + bruts):6.2f}\")\n",
+      "solution": "import numpy as np\n\ndef frais_fonds(bruts, gestion=0.02, perf=0.20, hurdle=0.0, hwm=True, depart=100.0):\n    \"\"\"Renvoie la valeur nette de fin d'année, les frais de gestion et de performance.\"\"\"\n    nav, plus_haut = depart, depart\n    valeurs, f_gestion, f_perf = [], [], []\n    for r in bruts:\n        g = gestion * nav                              # frais pris sur la valeur de début d'année\n        avant_perf = nav * (1 + r) - g\n        base = plus_haut if hwm else nav               # avec ou sans high-water mark\n        seuil = base * (1 + hurdle)\n        p = perf * max(avant_perf - seuil, 0.0)        # jamais négative\n        nav = avant_perf - p\n        plus_haut = max(plus_haut, nav)                # plus haut atteint après tous les frais\n        valeurs.append(nav); f_gestion.append(g); f_perf.append(p)\n    return np.array(valeurs), np.array(f_gestion), np.array(f_perf)\n\nbruts = np.array([0.20, -0.10, 0.15, 0.12, -0.20, 0.22])\nfor nom, option in [(\"avec high-water mark\", True), (\"sans high-water mark\", False)]:\n    v, g, p = frais_fonds(bruts, hwm=option)\n    print(f\"{nom} : valeur finale {v[-1]:6.2f} | gestion {g.sum():5.2f} | performance {p.sum():5.2f}\")\nprint(f\"sans aucun frais     : valeur finale {100 * np.prod(1 + bruts):6.2f}\")\n",
+      "tests": "_v, _g, _p = frais_fonds([0.20, -0.10, 0.15])\nassert np.allclose(_g, [2.0, 2.288, 2.01344]), \"les frais de gestion portent sur la valeur de début d'année\"\nassert np.allclose(_v, [114.4, 100.672, 113.75936]), \"vérifie la commission et la valeur nette, année par année\"\nassert np.allclose(_p, [3.6, 0.0, 0.0]), \"aucune commission tant que le plus haut n'est pas dépassé\"\n_v2, _g2, _p2 = frais_fonds([0.20, -0.10, 0.15], hwm=False)\nassert np.isclose(_p2[2], 0.2 * (100.672 * 1.13 - 100.672)), \"sans high-water mark, la base est la valeur de début d'année\"\n_v3, _g3, _p3 = frais_fonds([0.10, -0.30, 0.05, 0.60], gestion=0.01, perf=0.10, hurdle=0.03)\nassert np.isclose(_p3[0], 0.1 * (109 - 103)), \"le hurdle relève le seuil\"\n_h = _v3[0]\nassert np.isclose(_p3[3], 0.1 * (_v3[2] * 1.59 - _h * 1.03)), \"le plus haut reste celui de l'année 1, même après deux années sous l'eau\"\n_v4, _, _p4 = frais_fonds([0.0, 0.0, 0.03])\nassert np.allclose(_p4, 0) and np.isclose(_v4[2], 100 * 0.98**2 * 1.01), \"le plus haut ne baisse jamais, même après des frais de gestion\"\n",
+      "hints": [
+        "Les frais de gestion sont dus même les mauvaises années.",
+        "Le plus haut se compare à la valeur **après** commission : c'est ce que l'investisseur possède.",
+        "La commission est un pourcentage du dépassement, ou zéro : `max(..., 0.0)`."
+      ],
+      "explain": "Avant frais, le fonds finit à $135{,}77$. Avec *high-water mark*, il te reste $115{,}12$ ; sans lui, $108{,}61$. La différence vient surtout des années 3 et 6, qui remontent une perte : sans protection, tu paies une commission pour revenir au même niveau. Les frais de gestion, eux, tombent chaque année : ils pèsent ici plus de deux fois plus que la commission du premier contrat.",
+      "expected": "avec high-water mark : valeur finale 115.12 | gestion 12.96 | performance  5.75\nsans high-water mark : valeur finale 108.61 | gestion 12.80 | performance 12.19\nsans aucun frais     : valeur finale 135.77"
+    },
+    {
+      "id": "py2-poids-risk-parity",
+      "title": "Python : les poids d'une risk parity",
+      "context": "Quatre classes d'actifs corrélées. Calcule les poids où chacune apporte la même part de risque, avec la mise à jour de l'étape 7, une coordonnée à la fois. Compare à l'inverse de la volatilité, puis règle le levier pour viser $10\\,\\%$ de volatilité.",
+      "dataNote": "Volatilités et corrélations fictives.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nnoms = [\"Actions\", \"Obligations\", \"Crédit\", \"Mat. prem.\"]\nvol = np.array([0.16, 0.06, 0.07, 0.15])\ncorr = np.array([[ 1.0, -0.2,  0.5,  0.3],\n                 [-0.2,  1.0,  0.4, -0.1],\n                 [ 0.5,  0.4,  1.0,  0.2],\n                 [ 0.3, -0.1,  0.2,  1.0]])\nsigma = np.outer(vol, vol) * corr\n\ndef parts_de_risque(w, sigma):\n    \"\"\"Part de la variance due à chaque actif ; la somme vaut 1.\"\"\"\n    return ___\n\ndef risk_parity(sigma, budgets=None, tours=500):\n    n = len(sigma)\n    b = np.full(n, 1 / n) if budgets is None else np.asarray(budgets, dtype=float)\n    y = 1 / np.sqrt(np.diag(sigma))                    # départ : inverse de la volatilité\n    for _ in range(tours):\n        for i in range(n):\n            c = ___      # covariance avec les AUTRES positions\n            y[i] = ___\n    return y / y.sum()                                 # la somme des poids vaut 1\n\nw_inv = (1 / vol) / (1 / vol).sum()\nw_rp = risk_parity(sigma)\nlevier = ___           # pour viser 10 % de volatilité\n\nfor nom, w in [(\"inverse vol.\", w_inv), (\"risk parity \", w_rp)]:\n    print(nom, \"| poids\", np.round(100 * w, 1), \"| risque\", np.round(100 * parts_de_risque(w, sigma), 1))\nprint(f\"volatilité sans levier : {100 * np.sqrt(w_rp @ sigma @ w_rp):.2f} % | levier : {levier:.2f}\")\n",
+      "solution": "import numpy as np\n\nnoms = [\"Actions\", \"Obligations\", \"Crédit\", \"Mat. prem.\"]\nvol = np.array([0.16, 0.06, 0.07, 0.15])\ncorr = np.array([[ 1.0, -0.2,  0.5,  0.3],\n                 [-0.2,  1.0,  0.4, -0.1],\n                 [ 0.5,  0.4,  1.0,  0.2],\n                 [ 0.3, -0.1,  0.2,  1.0]])\nsigma = np.outer(vol, vol) * corr\n\ndef parts_de_risque(w, sigma):\n    \"\"\"Part de la variance due à chaque actif ; la somme vaut 1.\"\"\"\n    return w * (sigma @ w) / (w @ sigma @ w)\n\ndef risk_parity(sigma, budgets=None, tours=500):\n    n = len(sigma)\n    b = np.full(n, 1 / n) if budgets is None else np.asarray(budgets, dtype=float)\n    y = 1 / np.sqrt(np.diag(sigma))                    # départ : inverse de la volatilité\n    for _ in range(tours):\n        for i in range(n):\n            c = sigma[i] @ y - sigma[i, i] * y[i]      # covariance avec les AUTRES positions\n            y[i] = (-c + np.sqrt(c**2 + 4 * sigma[i, i] * b[i])) / (2 * sigma[i, i])\n    return y / y.sum()                                 # la somme des poids vaut 1\n\nw_inv = (1 / vol) / (1 / vol).sum()\nw_rp = risk_parity(sigma)\nlevier = 0.10 / np.sqrt(w_rp @ sigma @ w_rp)           # pour viser 10 % de volatilité\n\nfor nom, w in [(\"inverse vol.\", w_inv), (\"risk parity \", w_rp)]:\n    print(nom, \"| poids\", np.round(100 * w, 1), \"| risque\", np.round(100 * parts_de_risque(w, sigma), 1))\nprint(f\"volatilité sans levier : {100 * np.sqrt(w_rp @ sigma @ w_rp):.2f} % | levier : {levier:.2f}\")\n",
+      "tests": "assert np.isclose(w_rp.sum(), 1) and (w_rp > 0).all(), \"des poids positifs, de somme 1\"\nassert np.allclose(w_rp * (sigma @ w_rp) / (w_rp @ sigma @ w_rp), 0.25, atol=1e-8), \"chaque actif doit apporter 25 % du risque\"\nassert np.allclose(parts_de_risque(np.array([1.0, 0, 0, 0]), sigma), [1, 0, 0, 0]), \"un seul actif : 100 % du risque\"\nassert np.isclose(parts_de_risque(w_inv, sigma).sum(), 1), \"les parts de risque s'additionnent à 1\"\n_s = 0.01 * np.array([[1, .8, 0], [.8, 1, 0], [0, 0, 1]])\n_w = risk_parity(_s)\nassert np.allclose(_w, np.array([1, 1, np.sqrt(1.8)]) / (2 + np.sqrt(1.8))), \"retrouve l'exemple de l'étape 7\"\n_b = np.array([0.5, 0.2, 0.2, 0.1])\n_wb = risk_parity(sigma, _b)\nassert np.allclose(_wb * (sigma @ _wb) / (_wb @ sigma @ _wb), _b, atol=1e-8), \"la fonction doit respecter des budgets inégaux\"\nassert np.isclose(levier**2 * (w_rp @ sigma @ w_rp), 0.01), \"avec le levier, la volatilité doit valoir 10 %\"\n",
+      "hints": [
+        "La part de risque de l'actif $i$ est $w_i(\\Sigma w)_i / (w^\\top\\Sigma w)$.",
+        "`sigma[i] @ y` contient aussi l'actif `i` lui-même : retire son terme.",
+        "On garde la racine positive de $\\Sigma_{ii}\\,y_i^2 + c\\,y_i - b_i = 0$.",
+        "Doubler le levier double la volatilité."
+      ],
+      "explain": "L'inverse de la volatilité donne $34\\,\\%$ du risque au crédit et $18\\,\\%$ aux obligations. Pourquoi ? Le crédit est corrélé à tout le reste, alors que les obligations diversifient. La risk parity réduit le premier et augmente les secondes. Il faut ensuite un levier de $1{,}83$ pour atteindre $10\\,\\%$ de volatilité : les obligations représentent alors $84\\,\\%$ du capital à elles seules.",
+      "expected": "inverse vol. | poids [14.2 38.  32.6 15.2] | risque [25.8 17.7 33.9 22.6]\nrisk parity  | poids [14.2 45.7 24.2 15.9] | risque [25. 25. 25. 25.]\nvolatilité sans levier : 5.47 % | levier : 1.83"
+    },
+    {
+      "id": "py3-delisser",
+      "title": "Python : enlever le lissage",
+      "context": "Un fonds de dette privée publie des valeurs estimées. Son vrai rendement suit le marché avec un bêta de $0{,}5$, mais le rendement publié mélange le mois courant et les précédents. Estime le lissage, reconstruis des rendements plus réalistes et compare volatilité, ratio de Sharpe et bêta.",
+      "dataNote": "Excès de rendement mensuels simulés (graine 21), lissage fixé à 0,6.",
+      "packages": [
+        "numpy"
+      ],
+      "starter": "import numpy as np\n\nrng = np.random.default_rng(21)\nn = 240                                                # 20 ans de mois\nmarche = rng.normal(0.005, 0.045, n)\nvrai = 0.003 + 0.5 * marche + rng.normal(0, 0.012, n)  # ce que tu ne vois jamais\npublie = np.empty(n)\npublie[0] = vrai[0]\nfor t in range(1, n):\n    publie[t] = 0.4 * vrai[t] + 0.6 * publie[t - 1]    # lissage : phi = 0,6\n\ndef autocorr1(x):\n    \"\"\"Corrélation entre un mois et le mois précédent.\"\"\"\n    return ___\n\ndef delisser(x, phi):\n    \"\"\"Renvoie n - 1 rendements : le premier mois est perdu.\"\"\"\n    return ___\n\ndef resume(x, m):\n    vol = np.sqrt(12) * x.std(ddof=1)\n    sharpe = ___\n    beta = ___\n    return 100 * vol, sharpe, beta\n\nphi = autocorr1(publie)\ncorrige = delisser(publie, phi)\nprint(f\"lissage estimé : {phi:.2f}\")\nfor nom, x in [(\"publié \", publie[1:]), (\"corrigé\", corrige), (\"vrai   \", vrai[1:])]:\n    v, s, b = resume(x, marche[1:])\n    print(f\"{nom} : volatilité {v:5.2f} % | Sharpe {s:.2f} | bêta {b:.2f} | autocorrélation {autocorr1(x):5.2f}\")\n",
+      "solution": "import numpy as np\n\nrng = np.random.default_rng(21)\nn = 240                                                # 20 ans de mois\nmarche = rng.normal(0.005, 0.045, n)\nvrai = 0.003 + 0.5 * marche + rng.normal(0, 0.012, n)  # ce que tu ne vois jamais\npublie = np.empty(n)\npublie[0] = vrai[0]\nfor t in range(1, n):\n    publie[t] = 0.4 * vrai[t] + 0.6 * publie[t - 1]    # lissage : phi = 0,6\n\ndef autocorr1(x):\n    \"\"\"Corrélation entre un mois et le mois précédent.\"\"\"\n    return np.corrcoef(x[1:], x[:-1])[0, 1]\n\ndef delisser(x, phi):\n    \"\"\"Renvoie n - 1 rendements : le premier mois est perdu.\"\"\"\n    return (x[1:] - phi * x[:-1]) / (1 - phi)\n\ndef resume(x, m):\n    vol = np.sqrt(12) * x.std(ddof=1)\n    sharpe = 12 * x.mean() / vol\n    beta = np.cov(x, m)[0, 1] / m.var(ddof=1)\n    return 100 * vol, sharpe, beta\n\nphi = autocorr1(publie)\ncorrige = delisser(publie, phi)\nprint(f\"lissage estimé : {phi:.2f}\")\nfor nom, x in [(\"publié \", publie[1:]), (\"corrigé\", corrige), (\"vrai   \", vrai[1:])]:\n    v, s, b = resume(x, marche[1:])\n    print(f\"{nom} : volatilité {v:5.2f} % | Sharpe {s:.2f} | bêta {b:.2f} | autocorrélation {autocorr1(x):5.2f}\")\n",
+      "tests": "_x = np.array([0.02, -0.02, 0.015, 0.0125])\nassert np.allclose(delisser(_x, 0.5), [-0.06, 0.05, 0.01]), \"retrouve l'exemple de l'étape 5\"\nassert np.isclose(autocorr1(publie), np.corrcoef(publie[1:], publie[:-1])[0, 1]), \"compare chaque mois au précédent\"\nassert np.allclose(delisser(publie, 0.6), vrai[1:]), \"avec le vrai lissage, on retrouve exactement les vrais rendements\"\nassert np.isclose(phi, autocorr1(publie)) and len(corrige) == n - 1\n_v, _s, _b = resume(marche, marche)\nassert np.isclose(_b, 1), \"le bêta du marché sur lui-même vaut 1\"\nassert np.isclose(_s, np.sqrt(12) * marche.mean() / marche.std(ddof=1)), \"Sharpe annuel : moyenne annuelle sur volatilité annuelle\"\n_v, _s, _b = resume(0.5 * marche, marche)\nassert np.isclose(_b, 0.5), \"divise par la variance du marché, pas par celle du fonds\"\n",
+      "hints": [
+        "`x[1:]` et `x[:-1]` décalent la série d'un mois.",
+        "On inverse la règle de lissage : $R_t = (R^o_t - \\phi R^o_{t-1})/(1 - \\phi)$.",
+        "Les données sont déjà des excès de rendement : rien à retrancher pour le Sharpe."
+      ],
+      "explain": "Le fonds publié a l'air excellent : volatilité de $4{,}3\\,\\%$ et Sharpe de $1{,}24$. Une fois corrigé, son Sharpe tombe à $0{,}58$ et son bêta passe de $0{,}20$ à $0{,}57$. La correction n'est pas parfaite. Ici, $\\phi$ est estimé à $0{,}65$ au lieu de $0{,}60$, en partie parce que les vrais rendements ont, par hasard, une autocorrélation de $0{,}10$ : elle va un peu trop loin. Sur d'autres tirages, elle peut ne pas aller assez loin. Présente un intervalle, et essaie plusieurs valeurs de $\\phi$.",
+      "expected": "lissage estimé : 0.65\npublié  : volatilité  4.30 % | Sharpe 1.24 | bêta 0.20 | autocorrélation  0.65\ncorrigé : volatilité  9.26 % | Sharpe 0.58 | bêta 0.57 | autocorrélation  0.05\nvrai    : volatilité  8.22 % | Sharpe 0.65 | bêta 0.50 | autocorrélation  0.10"
+    },
+    {
+      "id": "r1-repliquer-fonds",
+      "title": "R : alpha, ou vente d'options déguisée ?",
+      "context": "Un fonds d'arbitrage affiche un bel alpha. Explique ses rendements par le marché seul, puis ajoute un second facteur : une stratégie qui **vend chaque mois une assurance contre les baisses de plus de $4\\,\\%$**. Construis ensuite un clone sur les 96 premiers mois et juge-le sur les 48 suivants.",
+      "dataNote": "Excès de rendement mensuels simulés, en % (graine 102, choisie pour un effet net). L'option vendue rapporte 0,75 % par mois et paie toute baisse au-delà de 4 %.",
+      "packages": [],
+      "starter": "set.seed(102)\nn <- 144\nmarche <- rnorm(n, mean = 0.6, sd = 4.5)                  # en % par mois\nassurance <- 0.75 - pmax(-4 - marche, 0)                  # prime encaissée moins sinistre\nfonds <- 0.05 + 0.10 * marche + 0.80 * assurance + rnorm(n, sd = 0.8)\nd <- data.frame(fonds, marche, assurance)\ndebut <- d[1:96, ]\nfin <- d[97:144, ]\n\n# 1. Un seul facteur, puis deux, sur les 96 premiers mois\nm1 <- lm(fonds ~ marche, data = debut)\nm2 <- lm(___, data = debut)\n\n# 2. Alpha annualisé (12 mois) et sa statistique t\nalpha <- function(m) ___\nt_alpha <- function(m) ___\n\n# 3. Clone : les bêtas estimés, sans l'alpha, sur les 48 derniers mois\nb <- coef(m2)\nclone <- ___\n\ncat(sprintf(\"un facteur    : alpha %5.2f %% par an (t = %.2f), R2 %.2f\\n\", alpha(m1), t_alpha(m1), summary(m1)$r.squared))\ncat(sprintf(\"deux facteurs : alpha %5.2f %% par an (t = %.2f), R2 %.2f\\n\", alpha(m2), t_alpha(m2), summary(m2)$r.squared))\ncat(sprintf(\"clone, 48 mois suivants : correlation %.2f, moyenne %.2f contre %.2f %% par an\\n\",\n            cor(clone, fin$fonds), 12 * mean(clone), 12 * mean(fin$fonds)))\n\nplot(debut$marche, debut$fonds, pch = 19, col = \"grey60\",\n     xlab = \"Marché (% par mois)\", ylab = \"Fonds (% par mois)\")\nabline(m1, col = \"steelblue\", lwd = 2, lty = 2)           # droite : un seul facteur\no <- order(debut$marche)\nlines(debut$marche[o], fitted(m2)[o], col = \"firebrick\", lwd = 2)  # ligne brisée : deux facteurs\n",
+      "solution": "set.seed(102)\nn <- 144\nmarche <- rnorm(n, mean = 0.6, sd = 4.5)                  # en % par mois\nassurance <- 0.75 - pmax(-4 - marche, 0)                  # prime encaissée moins sinistre\nfonds <- 0.05 + 0.10 * marche + 0.80 * assurance + rnorm(n, sd = 0.8)\nd <- data.frame(fonds, marche, assurance)\ndebut <- d[1:96, ]\nfin <- d[97:144, ]\n\n# 1. Un seul facteur, puis deux, sur les 96 premiers mois\nm1 <- lm(fonds ~ marche, data = debut)\nm2 <- lm(fonds ~ marche + assurance, data = debut)\n\n# 2. Alpha annualisé (12 mois) et sa statistique t\nalpha <- function(m) 12 * coef(m)[[\"(Intercept)\"]]\nt_alpha <- function(m) summary(m)$coefficients[\"(Intercept)\", \"t value\"]\n\n# 3. Clone : les bêtas estimés, sans l'alpha, sur les 48 derniers mois\nb <- coef(m2)\nclone <- b[[\"marche\"]] * fin$marche + b[[\"assurance\"]] * fin$assurance\n\ncat(sprintf(\"un facteur    : alpha %5.2f %% par an (t = %.2f), R2 %.2f\\n\", alpha(m1), t_alpha(m1), summary(m1)$r.squared))\ncat(sprintf(\"deux facteurs : alpha %5.2f %% par an (t = %.2f), R2 %.2f\\n\", alpha(m2), t_alpha(m2), summary(m2)$r.squared))\ncat(sprintf(\"clone, 48 mois suivants : correlation %.2f, moyenne %.2f contre %.2f %% par an\\n\",\n            cor(clone, fin$fonds), 12 * mean(clone), 12 * mean(fin$fonds)))\n\nplot(debut$marche, debut$fonds, pch = 19, col = \"grey60\",\n     xlab = \"Marché (% par mois)\", ylab = \"Fonds (% par mois)\")\nabline(m1, col = \"steelblue\", lwd = 2, lty = 2)           # droite : un seul facteur\no <- order(debut$marche)\nlines(debut$marche[o], fitted(m2)[o], col = \"firebrick\", lwd = 2)  # ligne brisée : deux facteurs\n",
+      "tests": "X <- cbind(1, debut$marche, debut$assurance)\nbb <- solve(t(X) %*% X, t(X) %*% debut$fonds)\nstopifnot(isTRUE(all.equal(unname(coef(m2)), as.numeric(bb))))\nstopifnot(isTRUE(all.equal(alpha(m2), 12 * bb[1])))\nu <- debut$fonds - X %*% bb\net <- sqrt(sum(u^2) / (96 - 3) * solve(t(X) %*% X)[1, 1])\nstopifnot(isTRUE(all.equal(t_alpha(m2), bb[1] / et)))\nstopifnot(length(clone) == 48, isTRUE(all.equal(clone, bb[2] * fin$marche + bb[3] * fin$assurance)))\n",
+      "hints": [
+        "Une régression à deux facteurs s'écrit `y ~ x1 + x2`.",
+        "L'alpha est la constante du modèle, ligne `\"(Intercept)\"`. Elle est mensuelle.",
+        "Le clone n'utilise que les bêtas estimés sur le début, appliqués aux facteurs de la fin."
+      ],
+      "explain": "Avec le marché seul, l'alpha est de $3{,}85\\,\\%$ par an, avec un $t$ de $3{,}16$ : un gérant brillant, en apparence. Ajoute l'assurance vendue, et l'alpha tombe à $0{,}27\\,\\%$, impossible à distinguer de zéro. Le fonds touche une prime de risque. Le clone suit ensuite le fonds avec une corrélation de $0{,}90$. Sa moyenne est plus haute que celle du fonds, mais 48 mois ne suffisent pas pour comparer des moyennes. Ici le facteur ajouté est le bon, parce que les données sont simulées. En vrai, tu ne connais pas la liste des facteurs, et en essayer beaucoup crée d'autres illusions (M13).",
+      "language": "r",
+      "expected": "un facteur    : alpha  3.85 % par an (t = 3.16), R2 0.50\ndeux facteurs : alpha  0.27 % par an (t = 0.22), R2 0.64\nclone, 48 mois suivants : correlation 0.90, moyenne 2.91 contre 1.43 % par an"
+    },
+    {
+      "id": "sql1-attribution-secteurs",
+      "title": "SQL : l'attribution, et le secteur oublié",
+      "context": "Des lignes de portefeuille aux effets par secteur. Pour chaque secteur de l'indice, calcule l'effet d'**allocation** (version Brinson-Fachler) et l'effet de **sélection**, interaction comprise, en **points de base** arrondis à une décimale. Le fonds ne détient aucune valeur d'énergie : ce choix doit apparaître dans le résultat.",
+      "dataNote": "Titres, poids et rendements fictifs, sur un mois. Les poids de chaque table somment à 1.",
+      "packages": [],
+      "starter": "WITH fonds AS (\n  SELECT secteur,\n         SUM(poids) AS wp,\n         ___ AS rp\n  FROM lignes\n  GROUP BY secteur\n),\ntotal AS (\n  SELECT ___ AS rb_total FROM indice\n)\nSELECT i.secteur,\n       ROUND(10000 * ___, 1) AS allocation_pb,\n       ROUND(10000 * COALESCE(f.wp * (f.rp - i.rendement), 0), 1) AS selection_pb\nFROM indice i\n___ fonds f ON f.secteur = i.secteur\nCROSS JOIN total t\nORDER BY i.secteur;\n",
+      "solution": "WITH fonds AS (\n  SELECT secteur,\n         SUM(poids) AS wp,\n         SUM(poids * rendement) / SUM(poids) AS rp\n  FROM lignes\n  GROUP BY secteur\n),\ntotal AS (\n  SELECT SUM(poids * rendement) AS rb_total FROM indice\n)\nSELECT i.secteur,\n       ROUND(10000 * (COALESCE(f.wp, 0) - i.poids) * (i.rendement - t.rb_total), 1) AS allocation_pb,\n       ROUND(10000 * COALESCE(f.wp * (f.rp - i.rendement), 0), 1) AS selection_pb\nFROM indice i\nLEFT JOIN fonds f ON f.secteur = i.secteur\nCROSS JOIN total t\nORDER BY i.secteur;\n",
+      "tests": "assert colonnes == [\"secteur\", \"allocation_pb\", \"selection_pb\"], \"garde les trois colonnes demandées\"\n_d = {l[0]: l[1:] for l in lignes}\nassert len(lignes) == 4 and \"Energie\" in _d, \"le secteur absent du fonds doit rester dans le résultat\"\n_ind = {\"Banques\": (.25, .012), \"Energie\": (.15, -.04), \"Sante\": (.20, .005), \"Techno\": (.40, .03)}\n_f = {\"Banques\": (.30, (.20*.02 + .10*-.01)/.30), \"Energie\": (0, None), \"Sante\": (.25, .004), \"Techno\": (.45, (.25*.05 + .20*.02)/.45)}\n_rb = sum(w * r for w, r in _ind.values())\nfor _s, (_w, _r) in _ind.items():\n    _wp, _rp = _f[_s]\n    assert abs(_d[_s][0] - 1e4 * (_wp - _w) * (_r - _rb)) < 0.051, f\"allocation à revoir : {_s}\"\n    assert abs(_d[_s][1] - (0 if _rp is None else 1e4 * _wp * (_rp - _r))) < 0.051, f\"sélection à revoir : {_s}\"\n_b = {l[0]: l[1:] for l in rejouer(\"UPDATE indice SET rendement = 0.06 WHERE secteur = 'Energie'\")}\n_rb2 = _rb + .15 * .10\nassert abs(_b[\"Energie\"][0] - 1e4 * (-.15) * (.06 - _rb2)) < 0.051, \"l'effet doit suivre les données\"\n_c = {l[0]: l[1:] for l in rejouer(\"DELETE FROM lignes WHERE secteur = 'Sante'\")}\nassert abs(_c[\"Sante\"][0] - 1e4 * (-.20) * (.005 - _rb)) < 0.051 and _c[\"Sante\"][1] == 0, \"tout secteur absent du fonds compte comme un poids nul\"\n",
+      "hints": [
+        "Le rendement d'un secteur est une moyenne **pondérée** par les poids des lignes.",
+        "Un `JOIN` simple supprime les secteurs que le fonds ne détient pas.",
+        "`COALESCE(x, 0)` remplace une valeur absente par zéro.",
+        "Brinson-Fachler compare le secteur à l'indice **entier**."
+      ],
+      "explain": "Ne pas détenir d'énergie est la meilleure décision du mois : $+75$ points de base. Avec un `JOIN` simple, cette ligne disparaît, et le total de l'attribution ne correspond plus à l'écart avec l'indice. Contrôle à faire à chaque fois : la somme des deux colonnes, $105$ points de base, doit être égale au rendement du fonds ($2{,}05\\,\\%$) moins celui de l'indice ($1{,}00\\,\\%$).",
+      "language": "sql",
+      "tables": [
+        {
+          "name": "lignes",
+          "columns": [
+            "titre TEXT",
+            "secteur TEXT",
+            "poids REAL",
+            "rendement REAL"
+          ],
+          "key": "titre",
+          "rows": [
+            [
+              "Alba",
+              "Banques",
+              0.2,
+              0.02
+            ],
+            [
+              "Borel",
+              "Banques",
+              0.1,
+              -0.01
+            ],
+            [
+              "Cassis",
+              "Sante",
+              0.25,
+              0.004
+            ],
+            [
+              "Delta",
+              "Techno",
+              0.25,
+              0.05
+            ],
+            [
+              "Etoile",
+              "Techno",
+              0.2,
+              0.02
+            ]
+          ]
+        },
+        {
+          "name": "indice",
+          "columns": [
+            "secteur TEXT",
+            "poids REAL",
+            "rendement REAL"
+          ],
+          "key": "secteur",
+          "rows": [
+            [
+              "Banques",
+              0.25,
+              0.012
+            ],
+            [
+              "Energie",
+              0.15,
+              -0.04
+            ],
+            [
+              "Sante",
+              0.2,
+              0.005
+            ],
+            [
+              "Techno",
+              0.4,
+              0.03
+            ]
+          ]
+        }
+      ],
+      "expected": "secteur | allocation_pb | selection_pb\nBanques | 1.0           | -6.0\nEnergie | 75.0          | 0.0\nSante   | -2.5          | -2.5\nTechno  | 10.0          | 30.0"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m20-calc1",
+      "category": "Exposition",
+      "title": "Un fonds long-short face à un marché qui baisse",
+      "prompt": "Un fonds de 80 M€ détient 104 M€ d'actions de bêta moyen 1,2 et vend à découvert 64 M€ d'actions de bêta moyen 0,9. Calcule ses expositions brute, nette et ajustée du bêta. Le marché perd 8 % : quelle perte attends-tu, sans effet propre aux titres ni intérêts ? Quel montant de contrats sur indice, de bêta 1, faut-il vendre pour rendre le fonds neutre au marché ?",
+      "inputs": [
+        {
+          "label": "Capital",
+          "value": "80 M€"
+        },
+        {
+          "label": "Achats / bêta",
+          "value": "104 M€ / 1,2"
+        },
+        {
+          "label": "Ventes à découvert / bêta",
+          "value": "64 M€ / 0,9"
+        },
+        {
+          "label": "Marché",
+          "value": "−8 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Brute et nette",
+          "detail": "On rapporte la somme, puis la différence, au capital.",
+          "latex": "\\frac{104 + 64}{80} = 210\\,\\%, \\qquad \\frac{104 - 64}{80} = 50\\,\\%"
+        },
+        {
+          "title": "Ajustée du bêta",
+          "detail": "Chaque jambe est multipliée par son bêta.",
+          "latex": "\\frac{104 \\times 1{,}2 - 64 \\times 0{,}9}{80} = \\frac{124{,}8 - 57{,}6}{80} = 84\\,\\%"
+        },
+        {
+          "title": "Effet du marché",
+          "detail": "On applique le bêta du fonds.",
+          "latex": "0{,}84 \\times (-8\\,\\%) = -6{,}72\\,\\%, \\quad \\text{soit } -5{,}38 \\text{ millions}"
+        },
+        {
+          "title": "Couverture",
+          "detail": "On vend l'exposition ajustée du bêta, en montant.",
+          "latex": "124{,}8 - 57{,}6 = 67{,}2 \\text{ millions}"
+        }
+      ],
+      "answer": "Brute 210 %, nette 50 %, ajustée du bêta 84 %. Perte attendue : 6,72 %, soit 5,38 M€. Couverture : vendre 67,2 M€ de contrats sur indice.",
+      "trap": "Vendre 40 M€, l'exposition nette : le fonds garderait 27,2 M€ d'exposition au marché."
+    },
+    {
+      "id": "quant-m20-calc2",
+      "category": "Frais",
+      "title": "Trois ans de frais avec hurdle et high-water mark",
+      "prompt": "Un fonds de 200 M€ prend 1,5 % de frais de gestion sur la valeur de début d'année et 15 % de commission sur ce qui dépasse le plus haut net, augmenté d'un hurdle de 3 %. Le hurdle ne se cumule pas d'une année à l'autre. Rendements bruts : +14 %, −6 %, +16 %. Le plus haut de départ est 200 M€. Calcule la valeur nette à la fin de chaque année.",
+      "inputs": [
+        {
+          "label": "Départ",
+          "value": "200 M€"
+        },
+        {
+          "label": "Gestion",
+          "value": "1,5 %"
+        },
+        {
+          "label": "Commission / hurdle",
+          "value": "15 % / 3 %"
+        },
+        {
+          "label": "Rendements bruts",
+          "value": "+14 %, −6 %, +16 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Année 1",
+          "detail": "Valeur avant commission, seuil de 206, puis commission.",
+          "latex": "228 - 3 = 225, \\quad 0{,}15 \\times (225 - 206) = 2{,}85, \\quad V_1 = 222{,}15"
+        },
+        {
+          "title": "Année 2",
+          "detail": "Le fonds est sous son plus haut : aucune commission.",
+          "latex": "222{,}15 \\times 0{,}94 - 3{,}332 = 205{,}489"
+        },
+        {
+          "title": "Année 3, avant commission",
+          "detail": "Frais de gestion calculés sur 205,489.",
+          "latex": "205{,}489 \\times 1{,}16 - 3{,}082 = 235{,}285"
+        },
+        {
+          "title": "Année 3, seuil et commission",
+          "detail": "Le plus haut reste celui de l'année 1.",
+          "latex": "222{,}15 \\times 1{,}03 = 228{,}815, \\quad 0{,}15 \\times 6{,}470 = 0{,}971, \\quad V_3 = 234{,}314"
+        }
+      ],
+      "answer": "222,15 M€, puis 205,49 M€, puis 234,31 M€. Soit +17,2 % net en trois ans, contre +24,3 % brut.",
+      "trap": "Prendre 205,49 comme base la troisième année : ce serait faire payer deux fois la remontée."
+    },
+    {
+      "id": "quant-m20-calc3",
+      "category": "Arbitrage de fusion",
+      "title": "Une fusion payée en actions",
+      "prompt": "L'acquéreur offre 0,6 de ses actions par action de la cible. Il cote 80 € et la cible 45,60 €. Tu achètes une cible et tu vends à découvert 0,6 action de l'acquéreur. Il n'y a ni dividende ni frais. Calcule le gain si la fusion aboutit alors que l'acquéreur est tombé à 70 €. Puis la perte si elle échoue, la cible tombant à 37 € et l'acquéreur montant à 84 €. Quelle probabilité de succès faut-il au minimum pour un gain moyen nul ?",
+      "inputs": [
+        {
+          "label": "Parité",
+          "value": "0,6 action"
+        },
+        {
+          "label": "Acquéreur / cible",
+          "value": "80 € / 45,60 €"
+        },
+        {
+          "label": "Succès",
+          "value": "acquéreur à 70 €"
+        },
+        {
+          "label": "Échec",
+          "value": "cible à 37 €, acquéreur à 84 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Gain si succès",
+          "detail": "La cible devient 0,6 action à 70 € ; la vente à découvert gagne.",
+          "latex": "(42 - 45{,}60) + 0{,}6 \\times (80 - 70) = -3{,}60 + 6{,}00 = 2{,}40"
+        },
+        {
+          "title": "Perte si échec",
+          "detail": "Les deux jambes perdent.",
+          "latex": "(37 - 45{,}60) + 0{,}6 \\times (80 - 84) = -8{,}60 - 2{,}40 = -11{,}00"
+        },
+        {
+          "title": "Probabilité minimale",
+          "detail": "La perte rapportée à la somme du gain et de la perte.",
+          "latex": "p = \\frac{11{,}00}{11{,}00 + 2{,}40} = 82{,}1\\,\\%"
+        }
+      ],
+      "answer": "Gain de 2,40 € en cas de succès, perte de 11,00 € en cas d'échec. Il faut au moins 82,1 % de chances de succès.",
+      "trap": "Croire que la baisse de l'acquéreur réduit le gain : la vente à découvert la compense exactement."
+    },
+    {
+      "id": "quant-m20-calc4",
+      "category": "Lissage",
+      "title": "Le vrai risque d'un fonds trop calme",
+      "prompt": "Un fonds de dette privée affiche une volatilité annualisée de 5 %, un excès de rendement moyen de 4 % par an, un bêta de 0,15 au marché du même mois et une autocorrélation mensuelle de 0,5. Suppose la règle de lissage du cours, des vrais rendements non autocorrélés et un marché non autocorrélé ; les volatilités sont annualisées en multipliant par √12. Calcule la vraie volatilité, le vrai ratio de Sharpe et le vrai bêta. Le fonds a publié +0,6 % le mois dernier et −1,0 % ce mois-ci : quel est le vrai rendement de ce mois ?",
+      "inputs": [
+        {
+          "label": "Volatilité publiée",
+          "value": "5 %"
+        },
+        {
+          "label": "Excès de rendement",
+          "value": "4 %"
+        },
+        {
+          "label": "Bêta publié",
+          "value": "0,15"
+        },
+        {
+          "label": "Autocorrélation",
+          "value": "0,5"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Volatilité",
+          "detail": "On divise par la racine de (1 − 0,5)/(1 + 0,5).",
+          "latex": "5\\,\\% \\times \\sqrt{\\frac{1{,}5}{0{,}5}} = 8{,}66\\,\\%"
+        },
+        {
+          "title": "Ratio de Sharpe",
+          "detail": "La moyenne ne change pas.",
+          "latex": "\\frac{4}{8{,}66} = 0{,}46 \\quad \\text{au lieu de} \\quad \\frac{4}{5} = 0{,}80"
+        },
+        {
+          "title": "Bêta",
+          "detail": "On divise par 1 − 0,5.",
+          "latex": "\\frac{0{,}15}{0{,}5} = 0{,}30"
+        },
+        {
+          "title": "Dernier mois",
+          "detail": "On inverse la règle de lissage.",
+          "latex": "\\frac{-1{,}0 - 0{,}5 \\times 0{,}6}{0{,}5} = -2{,}6\\,\\%"
+        }
+      ],
+      "answer": "Volatilité 8,66 %, ratio de Sharpe 0,46, bêta 0,30. Le vrai rendement du mois est de −2,6 %.",
+      "trap": "Corriger aussi le rendement moyen : le lissage déplace les gains dans le temps, il ne les crée pas."
+    },
+    {
+      "id": "quant-m20-calc5",
+      "category": "Risk parity",
+      "title": "Une risk parity à levier quand la corrélation change",
+      "prompt": "Actions : volatilité 15 %, prime 4,5 %. Obligations : volatilité 5 %, prime 1,5 %. Corrélation nulle. Construis la risk parity, puis le levier pour viser 10 % de volatilité. L'emprunt coûte 0,6 % de plus que le taux sans risque. Calcule la prime après financement. La corrélation passe ensuite à +0,4, positions inchangées : quelle est la nouvelle volatilité, et quelle part des positions faut-il vendre, dans la même proportion pour les deux actifs, pour revenir à 10 % ?",
+      "inputs": [
+        {
+          "label": "Actions",
+          "value": "15 % / prime 4,5 %"
+        },
+        {
+          "label": "Obligations",
+          "value": "5 % / prime 1,5 %"
+        },
+        {
+          "label": "Volatilité visée",
+          "value": "10 %"
+        },
+        {
+          "label": "Surcoût d'emprunt",
+          "value": "0,6 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Poids",
+          "detail": "Inverse de la volatilité : 5/(15 + 5) pour les actions.",
+          "latex": "w = (25\\,\\%,\\ 75\\,\\%), \\quad \\sigma_w = 3{,}75\\,\\% \\times \\sqrt 2 = 5{,}30\\,\\%"
+        },
+        {
+          "title": "Levier",
+          "detail": "On divise la cible par la volatilité.",
+          "latex": "L = \\frac{10}{5{,}303} = 1{,}886"
+        },
+        {
+          "title": "Prime",
+          "detail": "Prime sans levier de 2,25 %, moins le surcoût de la part empruntée.",
+          "latex": "1{,}886 \\times 2{,}25 - 0{,}886 \\times 0{,}6 = 3{,}71\\,\\%"
+        },
+        {
+          "title": "Nouvelle volatilité",
+          "detail": "La volatilité varie comme la racine de 1 + ρ.",
+          "latex": "10\\,\\% \\times \\sqrt{1{,}4} = 11{,}83\\,\\%"
+        },
+        {
+          "title": "Part à vendre",
+          "detail": "Pour revenir à 10 %.",
+          "latex": "1 - \\frac{10}{11{,}83} = 15{,}5\\,\\%"
+        }
+      ],
+      "answer": "Poids de 25 % et 75 %, levier de 1,886, prime de 3,71 %. La volatilité monte à 11,83 % ; il faut vendre 15,5 % des positions.",
+      "trap": "Faire payer le surcoût sur tout le levier (1,886) au lieu de la part empruntée (0,886)."
+    },
+    {
+      "id": "quant-m20-calc6",
+      "category": "Attribution",
+      "title": "Chaîner deux trimestres sans résidu",
+      "prompt": "Un fonds gagne 8 % puis perd 5 %. Son indice gagne 5 % puis perd 3 %. L'attribution donne : allocation +1,0 % puis −0,5 % ; sélection (interaction comprise) +2,0 % puis −1,5 %. Calcule l'écart composé sur les deux trimestres, puis la part de l'allocation et de la sélection avec le chaînage de Carino.",
+      "inputs": [
+        {
+          "label": "Fonds",
+          "value": "+8 %, −5 %"
+        },
+        {
+          "label": "Indice",
+          "value": "+5 %, −3 %"
+        },
+        {
+          "label": "Allocation",
+          "value": "+1,0 %, −0,5 %"
+        },
+        {
+          "label": "Sélection",
+          "value": "+2,0 %, −1,5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Écart composé",
+          "detail": "On compose chaque série.",
+          "latex": "(1{,}08 \\times 0{,}95) - (1{,}05 \\times 0{,}97) = 1{,}0260 - 1{,}0185 = 0{,}75\\,\\%"
+        },
+        {
+          "title": "Coefficients",
+          "detail": "Coefficient de chaque trimestre divisé par celui de la période.",
+          "latex": "\\frac{k_1}{k} = \\frac{0{,}93903}{0{,}97824} = 0{,}9599, \\qquad \\frac{k_2}{k} = \\frac{1{,}04170}{0{,}97824} = 1{,}0649"
+        },
+        {
+          "title": "Allocation",
+          "detail": "On pondère les deux effets.",
+          "latex": "0{,}9599 \\times 1{,}0 - 1{,}0649 \\times 0{,}5 = 0{,}43\\,\\%"
+        },
+        {
+          "title": "Sélection",
+          "detail": "Même pondération.",
+          "latex": "0{,}9599 \\times 2{,}0 - 1{,}0649 \\times 1{,}5 = 0{,}32\\,\\%"
+        }
+      ],
+      "answer": "Écart de 0,75 %, dont 0,43 % d'allocation et 0,32 % de sélection.",
+      "trap": "Additionner les effets trimestriels : on obtient 1,00 %, qui n'est pas l'écart réellement constaté."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m20-exposition",
+      "name": "Exposition brute, nette et ajustée du bêta",
+      "tag": "Hedge funds",
+      "summary": "Taille des positions, pari directionnel et sensibilité au marché, en part du capital.",
+      "latex": "\\text{Brute} = \\sum_i |w_i|, \\quad \\text{Nette} = \\sum_i w_i, \\quad \\beta = \\sum_i w_i \\beta_i",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Poids de la position i, négatif pour une vente à découvert"
+        },
+        {
+          "sym": "\\beta_i",
+          "desc": "Bêta du titre i"
+        }
+      ],
+      "assumptions": [
+        "Bêtas mesurés par rapport au même indice."
+      ],
+      "example": {
+        "given": "Achats de 120 % de bêta 1,0 ; ventes à découvert de 50 % de bêta 1,2.",
+        "calcLatex": "120 + 50, \\quad 120 - 50, \\quad 120 \\times 1{,}0 - 50 \\times 1{,}2",
+        "result": "170 %, 70 % et 60 %"
+      },
+      "pitfall": "Lire l'exposition nette comme la sensibilité au marché.",
+      "qcmIds": [
+        "quant-m20-q01",
+        "quant-m20-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-commission",
+      "name": "Commission de performance avec high-water mark",
+      "tag": "Frais",
+      "summary": "La commission ne porte que sur ce qui dépasse le plus haut net, augmenté du hurdle.",
+      "latex": "C_t = \\pi \\max\\big(V_{t-1}(1 + R_t - m) - H_{t-1}(1 + h),\\ 0\\big)",
+      "vars": [
+        {
+          "sym": "\\pi",
+          "desc": "Taux de la commission"
+        },
+        {
+          "sym": "V_{t-1}",
+          "desc": "Valeur nette de début d'année"
+        },
+        {
+          "sym": "R_t",
+          "desc": "Rendement brut de l'année"
+        },
+        {
+          "sym": "m",
+          "desc": "Taux des frais de gestion"
+        },
+        {
+          "sym": "H_{t-1}",
+          "desc": "Plus haut net déjà atteint"
+        },
+        {
+          "sym": "h",
+          "desc": "Hurdle, en rendement annuel"
+        }
+      ],
+      "assumptions": [
+        "Frais de gestion pris sur la valeur de début d'année.",
+        "Hurdle dur, appliqué au plus haut sans cumul."
+      ],
+      "example": {
+        "given": "Valeur 100, plus haut 105, rendement brut de 12 %, gestion de 1 %, hurdle de 2 %, commission de 20 %.",
+        "calcLatex": "0{,}20 \\times (111 - 107{,}1)",
+        "result": "0,78"
+      },
+      "pitfall": "Calculer la commission sur le gain de l'année plutôt que sur le dépassement du plus haut.",
+      "qcmIds": [
+        "quant-m20-q03",
+        "quant-m20-q04"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-commission-attendue",
+      "name": "Commission espérée (loi normale)",
+      "tag": "Frais",
+      "summary": "La commission est une option : sa valeur moyenne augmente avec la volatilité.",
+      "latex": "\\mathbb E[C] = \\pi\\left[\\mu\\,\\Phi\\!\\left(\\frac{\\mu}{s}\\right) + s\\,\\varphi\\!\\left(\\frac{\\mu}{s}\\right)\\right]",
+      "vars": [
+        {
+          "sym": "\\pi",
+          "desc": "Taux de la commission"
+        },
+        {
+          "sym": "\\mu",
+          "desc": "Moyenne de l'écart entre la valeur avant commission et le seuil"
+        },
+        {
+          "sym": "s",
+          "desc": "Écart-type de cet écart"
+        },
+        {
+          "sym": "\\Phi, \\varphi",
+          "desc": "Fonction de répartition et densité de la loi normale centrée réduite"
+        }
+      ],
+      "assumptions": [
+        "Écart au seuil de loi normale."
+      ],
+      "example": {
+        "given": "Écart moyen de 4, écart-type de 8, commission de 20 %.",
+        "calcLatex": "0{,}20 \\times \\left[4\\,\\Phi(0{,}5) + 8\\,\\varphi(0{,}5)\\right]",
+        "result": "1,12, contre 0,80 si l'on applique 20 % au gain moyen"
+      },
+      "pitfall": "Multiplier le taux par le gain moyen : les pertes ne sont pas partagées.",
+      "qcmIds": [
+        "quant-m20-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-probabilite-fusion",
+      "name": "Probabilité de succès contenue dans le prix",
+      "tag": "Arbitrage",
+      "summary": "Probabilité pour laquelle le prix actuel est juste, entre succès et échec de l'offre.",
+      "latex": "p = \\frac{P(1 + r\\tau) - D}{O - D}",
+      "vars": [
+        {
+          "sym": "P",
+          "desc": "Prix de la cible"
+        },
+        {
+          "sym": "O",
+          "desc": "Valeur de l'offre au dénouement"
+        },
+        {
+          "sym": "D",
+          "desc": "Prix estimé en cas d'échec"
+        },
+        {
+          "sym": "r\\tau",
+          "desc": "Intérêt jusqu'au dénouement"
+        }
+      ],
+      "assumptions": [
+        "Deux issues, date connue.",
+        "Probabilité corrigée du risque, pas fréquence réelle."
+      ],
+      "example": {
+        "given": "Cible à 72 €, offre à 75 €, prix d'échec de 60 €, durée négligée.",
+        "calcLatex": "\\frac{72 - 60}{75 - 60}",
+        "result": "80 %"
+      },
+      "pitfall": "Diviser le prix par l'offre, sans tenir compte du prix en cas d'échec.",
+      "qcmIds": [
+        "quant-m20-q06",
+        "quant-m20-q07"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-ventes-forcees",
+      "name": "Vente nécessaire pour retrouver son levier",
+      "tag": "Financement",
+      "summary": "Montant à vendre après une baisse des prix, sans argent frais.",
+      "latex": "\\text{Vente} = A\\,d\\,(L - 1)",
+      "vars": [
+        {
+          "sym": "A",
+          "desc": "Positions avant la baisse"
+        },
+        {
+          "sym": "d",
+          "desc": "Baisse des prix, en fraction"
+        },
+        {
+          "sym": "L",
+          "desc": "Levier : positions divisées par le capital"
+        }
+      ],
+      "assumptions": [
+        "Capital encore positif après la baisse.",
+        "Ventes sans effet sur les prix."
+      ],
+      "example": {
+        "given": "Positions de 60 M€, levier de 6, baisse de 3 %.",
+        "calcLatex": "60 \\times 0{,}03 \\times (6 - 1)",
+        "result": "9 M€, pour une perte de 1,8 M€"
+      },
+      "pitfall": "Croire qu'il suffit de vendre le montant de la perte.",
+      "qcmIds": [
+        "quant-m20-q08",
+        "quant-m20-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-delissage",
+      "name": "Vrai rendement d'une série lissée",
+      "tag": "Lissage",
+      "summary": "Inverse la règle de l'expert qui mélange le mois courant et le précédent.",
+      "latex": "R_t = \\frac{R_t^o - \\phi R_{t-1}^o}{1 - \\phi}",
+      "vars": [
+        {
+          "sym": "R_t^o",
+          "desc": "Rendement publié"
+        },
+        {
+          "sym": "\\phi",
+          "desc": "Degré de lissage, estimé par l'autocorrélation d'ordre 1"
+        }
+      ],
+      "assumptions": [
+        "Vrais rendements sans autocorrélation.",
+        "Lissage constant."
+      ],
+      "example": {
+        "given": "Publié : +1,0 % puis −0,5 % ; lissage de 0,6.",
+        "calcLatex": "\\frac{-0{,}5 - 0{,}6 \\times 1{,}0}{0{,}4}",
+        "result": "−2,75 %"
+      },
+      "pitfall": "Oublier de diviser par 1 − φ : on obtient seulement la nouveauté pondérée.",
+      "qcmIds": [
+        "quant-m20-q10"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-sharpe-lisse",
+      "name": "Effet du lissage sur la volatilité et le Sharpe",
+      "tag": "Lissage",
+      "summary": "Le lissage réduit la volatilité, donc gonfle le ratio de Sharpe.",
+      "latex": "\\sigma_o = \\sigma\\sqrt{\\frac{1 - \\phi}{1 + \\phi}}, \\qquad SR_o = SR\\sqrt{\\frac{1 + \\phi}{1 - \\phi}}",
+      "vars": [
+        {
+          "sym": "\\sigma, SR",
+          "desc": "Vraie volatilité et vrai ratio de Sharpe"
+        },
+        {
+          "sym": "\\sigma_o, SR_o",
+          "desc": "Valeurs calculées sur les rendements publiés"
+        },
+        {
+          "sym": "\\phi",
+          "desc": "Degré de lissage"
+        }
+      ],
+      "assumptions": [
+        "Vrais rendements sans autocorrélation.",
+        "Mêmes fréquence et règle d'annualisation des deux côtés."
+      ],
+      "example": {
+        "given": "Sharpe publié de 1,2 et lissage de 0,6.",
+        "calcLatex": "1{,}2 \\times \\sqrt{\\frac{0{,}4}{1{,}6}}",
+        "result": "Vrai ratio de Sharpe : 0,60"
+      },
+      "pitfall": "Corriger la moyenne : le lissage ne la modifie pas.",
+      "qcmIds": [
+        "quant-m20-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-alpha-clone",
+      "name": "Alpha face à un clone",
+      "tag": "Réplication",
+      "summary": "Ce qui reste du rendement après avoir retiré les risques qu'on peut acheter ailleurs.",
+      "latex": "\\alpha = \\overline{R - r_f} - \\sum_{k=1}^{K} \\beta_k \\bar F_k",
+      "vars": [
+        {
+          "sym": "\\beta_k",
+          "desc": "Sensibilité du fonds au facteur k"
+        },
+        {
+          "sym": "\\bar F_k",
+          "desc": "Rendement moyen du facteur k, en excès du taux sans risque"
+        }
+      ],
+      "assumptions": [
+        "Facteurs investissables.",
+        "Bêtas stables."
+      ],
+      "example": {
+        "given": "Excès de 7 % ; bêta de 0,4 au marché (prime 5 %) et de 0,5 à la tendance (prime 3 %).",
+        "calcLatex": "7 - 0{,}4 \\times 5 - 0{,}5 \\times 3",
+        "result": "3,5 % par an"
+      },
+      "pitfall": "Appeler alpha la constante d'une régression dont un facteur n'est pas un excès de rendement.",
+      "qcmIds": [
+        "quant-m20-q12",
+        "quant-m20-q13",
+        "quant-m20-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-duree-alpha",
+      "name": "Années nécessaires pour juger un alpha",
+      "tag": "Réplication",
+      "summary": "Durée d'historique pour qu'un alpha se distingue de la chance.",
+      "latex": "T \\approx \\left(\\frac{t^* \\sigma_u}{\\alpha}\\right)^2",
+      "vars": [
+        {
+          "sym": "t^*",
+          "desc": "Statistique visée, souvent 2"
+        },
+        {
+          "sym": "\\sigma_u",
+          "desc": "Volatilité résiduelle annuelle"
+        },
+        {
+          "sym": "\\alpha",
+          "desc": "Alpha annuel"
+        }
+      ],
+      "assumptions": [
+        "Règle approchée : primes de facteurs et bêtas supposés bien connus.",
+        "Le seuil est atteint en moyenne : à cette date, il reste environ une chance sur deux d'être en dessous."
+      ],
+      "example": {
+        "given": "Alpha de 3 %, volatilité résiduelle de 6 %, seuil de 2.",
+        "calcLatex": "\\left(\\frac{2 \\times 6}{3}\\right)^2",
+        "result": "16 ans"
+      },
+      "pitfall": "Utiliser la volatilité totale du fonds au lieu de la volatilité résiduelle.",
+      "qcmIds": [
+        "quant-m20-q14"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-budget-risque",
+      "name": "Budgets de risque et risk parity",
+      "tag": "Risk parity",
+      "summary": "Chaque actif apporte la part de risque qu'on lui a fixée ; parts égales pour la risk parity.",
+      "latex": "\\frac{w_i (\\Sigma w)_i}{w^\\top \\Sigma w} = b_i, \\qquad \\sum_i b_i = 1",
+      "vars": [
+        {
+          "sym": "w_i",
+          "desc": "Poids de l'actif i"
+        },
+        {
+          "sym": "\\Sigma",
+          "desc": "Matrice de covariance"
+        },
+        {
+          "sym": "b_i",
+          "desc": "Part de risque voulue ; 1/N pour la risk parity"
+        }
+      ],
+      "assumptions": [
+        "Positions longues, covariance définie positive.",
+        "Risque mesuré par la volatilité."
+      ],
+      "example": {
+        "given": "Volatilités de 10 % et 30 %, corrélation strictement supérieure à −1, budgets égaux.",
+        "calcLatex": "w = \\left(\\frac{30}{40},\\ \\frac{10}{40}\\right)",
+        "result": "75 % et 25 %"
+      },
+      "pitfall": "Prendre l'inverse de la volatilité avec plus de deux actifs inégalement corrélés.",
+      "qcmIds": [
+        "quant-m20-q15",
+        "quant-m20-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-levier-parite",
+      "name": "Prime d'un portefeuille avec levier",
+      "tag": "Risk parity",
+      "summary": "Le levier multiplie la prime, moins le surcoût de la part empruntée.",
+      "latex": "L = \\frac{\\sigma^*}{\\sigma_w}, \\qquad \\text{prime} = L \\mu_w - (L - 1) s",
+      "vars": [
+        {
+          "sym": "\\sigma^*",
+          "desc": "Volatilité visée"
+        },
+        {
+          "sym": "\\mu_w, \\sigma_w",
+          "desc": "Prime et volatilité sans levier"
+        },
+        {
+          "sym": "s",
+          "desc": "Surcoût de l'emprunt par rapport au taux sans risque"
+        }
+      ],
+      "assumptions": [
+        "Levier supérieur ou égal à 1, réajusté sans coût."
+      ],
+      "example": {
+        "given": "Prime de 3 %, volatilité de 5 %, cible de 10 %, surcoût de 0,8 %.",
+        "calcLatex": "2 \\times 3 - 1 \\times 0{,}8",
+        "result": "5,2 %"
+      },
+      "pitfall": "Oublier que μ est déjà un excès de rendement, et retirer aussi le taux sans risque.",
+      "qcmIds": [
+        "quant-m20-q17",
+        "quant-m20-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-carino",
+      "name": "Chaînage de Carino",
+      "tag": "Attribution",
+      "summary": "Coefficients qui rendent les effets additifs sur plusieurs périodes.",
+      "latex": "\\frac{k_t}{k}, \\qquad k_t = \\frac{\\ln(1 + R_t) - \\ln(1 + B_t)}{R_t - B_t}",
+      "vars": [
+        {
+          "sym": "R_t, B_t",
+          "desc": "Rendements du fonds et de l'indice à la période t"
+        },
+        {
+          "sym": "k",
+          "desc": "Même formule avec les rendements composés"
+        }
+      ],
+      "assumptions": [
+        "Rendements supérieurs à −100 %.",
+        "Limite 1/(1 + R) quand les deux rendements sont égaux."
+      ],
+      "example": {
+        "given": "Fonds : +12 % puis +3 %. Indice : +9 % puis +4 %. Écart composé : 2,00 %.",
+        "calcLatex": "1{,}0350 \\times 3 + 1{,}1049 \\times (-1)",
+        "result": "2,00 % : la somme des effets retrouve l'écart"
+      },
+      "pitfall": "Additionner les effets mensuels et cacher le résidu.",
+      "qcmIds": [
+        "quant-m20-q19",
+        "quant-m20-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-devise",
+      "name": "Actif et devise dans un rendement étranger",
+      "tag": "Attribution",
+      "summary": "Sépare le choix de l'actif du choix de la monnaie.",
+      "latex": "R \\approx (R^{\\text{loc}} - r^*) + (r^* + e)",
+      "vars": [
+        {
+          "sym": "R^{\\text{loc}}",
+          "desc": "Rendement en monnaie locale"
+        },
+        {
+          "sym": "r^*",
+          "desc": "Monétaire local"
+        },
+        {
+          "sym": "e",
+          "desc": "Variation de la devise face à la monnaie du fonds"
+        }
+      ],
+      "assumptions": [
+        "Exact en rendements logarithmiques, approché en rendements simples."
+      ],
+      "example": {
+        "given": "Actif à +6 % en livres, monétaire britannique à 4 %, livre à +1 %.",
+        "calcLatex": "(6 - 4) + (4 + 1)",
+        "result": "2 % pour l'actif, 5 % pour la devise"
+      },
+      "pitfall": "Attribuer l'intérêt étranger au choix de l'actif.",
+      "qcmIds": [
+        "quant-m20-q21"
+      ]
+    },
+    {
+      "id": "quant-fm-m20-seuil-sharpe",
+      "name": "Faut-il ajouter ce fonds ?",
+      "tag": "Sélection",
+      "summary": "Une petite position augmente le Sharpe du portefeuille si le fonds dépasse ce seuil.",
+      "latex": "SR_f > \\rho_{f,p}\\, SR_p",
+      "vars": [
+        {
+          "sym": "SR_f",
+          "desc": "Ratio de Sharpe du fonds, après frais"
+        },
+        {
+          "sym": "\\rho_{f,p}",
+          "desc": "Corrélation entre le fonds et le portefeuille"
+        },
+        {
+          "sym": "SR_p",
+          "desc": "Ratio de Sharpe actuel du portefeuille"
+        }
+      ],
+      "assumptions": [
+        "Petite position financée au taux sans risque."
+      ],
+      "example": {
+        "given": "Portefeuille à 0,5 ; fonds à 0,3 ; corrélation de 0,4.",
+        "calcLatex": "0{,}4 \\times 0{,}5 = 0{,}20 < 0{,}30",
+        "result": "Le fonds améliore le portefeuille"
+      },
+      "pitfall": "Utiliser le Sharpe et la corrélation d'une série lissée.",
+      "qcmIds": [
+        "quant-m20-q23",
+        "quant-m20-q24"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m20-fc01",
+      "question": "Exposition brute, nette, ajustée du bêta : à quoi sert chacune ?",
+      "expectation": "Financement, direction, sensibilité",
+      "clues": [
+        "Trois questions différentes"
+      ],
+      "bullets": [
+        {
+          "text": "Brute : total des positions, donc dépendance aux prêteurs.",
+          "depth": 0
+        },
+        {
+          "text": "Nette : achats moins ventes à découvert.",
+          "depth": 0
+        },
+        {
+          "text": "Ajustée du bêta : effet attendu d'un mouvement du marché.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc02",
+      "question": "Neutre en montant et neutre au marché : quelle différence ?",
+      "expectation": "Exposition nette nulle, ou bêta nul",
+      "clues": [
+        "Pense aux bêtas des deux jambes"
+      ],
+      "bullets": [
+        {
+          "text": "Neutre en montant : autant d'achats que de ventes.",
+          "depth": 0
+        },
+        {
+          "text": "Neutre au marché : somme des poids × bêtas nulle.",
+          "depth": 0
+        },
+        {
+          "text": "Acheter du bêta 1,3 et vendre du 0,9 laisse un bêta de 0,4.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m20-fc03",
+      "question": "À quoi sert le high-water mark ?",
+      "expectation": "Ne pas payer deux fois le même gain",
+      "clues": [
+        "Le fonds baisse, puis remonte"
+      ],
+      "bullets": [
+        {
+          "text": "La commission ne porte que sur ce qui dépasse le plus haut net.",
+          "depth": 0
+        },
+        {
+          "text": "Après une perte, la remontée ne coûte pas de commission de performance ; les frais de gestion restent dus.",
+          "depth": 0
+        },
+        {
+          "text": "Il doit être suivi investisseur par investisseur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc04",
+      "question": "Pourquoi dit-on que la commission de performance est une option ?",
+      "expectation": "Part des gains, rien sur les pertes",
+      "clues": [
+        "Son profil de gain"
+      ],
+      "bullets": [
+        {
+          "text": "Elle ressemble à un call sur le fonds, d'exercice égal au seuil.",
+          "depth": 0
+        },
+        {
+          "text": "Sa valeur moyenne augmente avec la volatilité.",
+          "depth": 0
+        },
+        {
+          "text": "Loin sous le plus haut, le gérant peut être tenté par le risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc05",
+      "question": "Arbitrage de fusion : quelle probabilité le prix contient-il ?",
+      "expectation": "(prix − échec) / (offre − échec)",
+      "clues": [
+        "Deux issues"
+      ],
+      "bullets": [
+        {
+          "text": "p = (P capitalisé − D)/(O − D).",
+          "depth": 0
+        },
+        {
+          "text": "D, le prix en cas d'échec, est une estimation.",
+          "depth": 0
+        },
+        {
+          "text": "Probabilité corrigée du risque, pas une fréquence.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m20-fc06",
+      "question": "Quel est le risque caché de l'arbitrage de fusion ?",
+      "expectation": "Il ressemble à une vente de puts",
+      "clues": [
+        "Quand les fusions échouent-elles ?"
+      ],
+      "bullets": [
+        {
+          "text": "Petits gains fréquents, grosses pertes rares.",
+          "depth": 0
+        },
+        {
+          "text": "Peu lié au marché quand il monte.",
+          "depth": 0
+        },
+        {
+          "text": "Suit le marché quand il chute fortement.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc07",
+      "question": "Fusion payée en actions : comment fixe-t-on l'écart ?",
+      "expectation": "Acheter la cible, vendre x acquéreurs",
+      "clues": [
+        "x est la parité d'échange"
+      ],
+      "bullets": [
+        {
+          "text": "On vend à découvert x actions de l'acquéreur par cible.",
+          "depth": 0
+        },
+        {
+          "text": "Gain si succès : x × cours initial − prix de la cible.",
+          "depth": 0
+        },
+        {
+          "text": "En cas d'échec, les deux jambes peuvent perdre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc08",
+      "question": "Pourquoi une baisse de 2 % force-t-elle un fonds à levier 5 à vendre 8 % ?",
+      "expectation": "Vente = A × d × (L − 1)",
+      "clues": [
+        "Le capital baisse plus vite que les positions"
+      ],
+      "bullets": [
+        {
+          "text": "La perte réduit le capital de 10 %.",
+          "depth": 0
+        },
+        {
+          "text": "Le levier autorisé s'applique au capital restant.",
+          "depth": 0
+        },
+        {
+          "text": "2 % × (5 − 1) = 8 % des positions de départ.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m20-fc09",
+      "question": "Comment reconnaître des rendements lissés ?",
+      "expectation": "Autocorrélation positive",
+      "clues": [
+        "Compare un mois au précédent"
+      ],
+      "bullets": [
+        {
+          "text": "Autocorrélation d'ordre 1 nettement positive.",
+          "depth": 0
+        },
+        {
+          "text": "Volatilité et bêta étonnamment faibles.",
+          "depth": 0
+        },
+        {
+          "text": "Le bêta remonte si l'on ajoute les mois précédents du marché.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc10",
+      "question": "Que change le lissage, et que ne change-t-il pas ?",
+      "expectation": "Volatilité et bêta oui, moyenne non",
+      "clues": [
+        "Pense à l'expert immobilier"
+      ],
+      "bullets": [
+        {
+          "text": "Volatilité et bêta du mois sont sous-estimés.",
+          "depth": 0
+        },
+        {
+          "text": "Ratio de Sharpe surestimé.",
+          "depth": 0
+        },
+        {
+          "text": "Rendement moyen inchangé ; la perte arrive plus tard.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc11",
+      "question": "Bêta alternatif ou alpha ?",
+      "expectation": "Risque connu et rémunéré, ou reste",
+      "clues": [
+        "Peut-on l'acheter moins cher ?"
+      ],
+      "bullets": [
+        {
+          "text": "Bêta alternatif : prime d'un facteur investissable.",
+          "depth": 0
+        },
+        {
+          "text": "Alpha : rendement moyen moins celui du clone.",
+          "depth": 0
+        },
+        {
+          "text": "Une prime d'assurance mal modélisée passe pour de l'alpha.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc12",
+      "question": "Combien d'années pour croire à un alpha ?",
+      "expectation": "T ≈ (2 × volatilité résiduelle / alpha)²",
+      "clues": [
+        "Statistique t de 2"
+      ],
+      "bullets": [
+        {
+          "text": "Erreur-type de l'alpha : volatilité résiduelle / √T.",
+          "depth": 0
+        },
+        {
+          "text": "Alpha de 3 %, volatilité de 6 % : 16 ans.",
+          "depth": 0
+        },
+        {
+          "text": "C'est une règle approchée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m20-fc13",
+      "question": "Pourquoi l'inverse de la volatilité ne suffit-il pas toujours ?",
+      "expectation": "Il ignore les corrélations",
+      "clues": [
+        "Deux fonds jumeaux"
+      ],
+      "bullets": [
+        {
+          "text": "Deux actifs très corrélés reçoivent chacun une part entière.",
+          "depth": 0
+        },
+        {
+          "text": "La risk parity égalise wᵢ(Σw)ᵢ.",
+          "depth": 0
+        },
+        {
+          "text": "Les deux coïncident à deux actifs, ou si toutes les corrélations sont égales.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc14",
+      "question": "Risk parity avec levier : quels trois risques ?",
+      "expectation": "Financement, taux, corrélation",
+      "clues": [
+        "Ce que le levier ajoute"
+      ],
+      "bullets": [
+        {
+          "text": "Surcoût de l'emprunt sur la part empruntée.",
+          "depth": 0
+        },
+        {
+          "text": "Beaucoup d'obligations : sensibilité à la hausse des taux.",
+          "depth": 0
+        },
+        {
+          "text": "Une corrélation qui monte augmente la volatilité sans aucun achat.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc15",
+      "question": "Pourquoi chaîner une attribution ?",
+      "expectation": "Les effets ne s'additionnent pas dans le temps",
+      "clues": [
+        "Les rendements se composent"
+      ],
+      "bullets": [
+        {
+          "text": "La somme des écarts mensuels n'est pas l'écart annuel.",
+          "depth": 0
+        },
+        {
+          "text": "Carino : chaque effet est multiplié par kₜ/k.",
+          "depth": 0
+        },
+        {
+          "text": "Plus de résidu, mais c'est une convention : l'écrire et la garder.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m20-fc16",
+      "question": "Que vérifier avant d'investir dans un fonds ?",
+      "expectation": "Le gain, puis l'opérationnel",
+      "clues": [
+        "L'affaire Madoff"
+      ],
+      "bullets": [
+        {
+          "text": "D'où vient le rendement : facteurs, levier, liquidité, capacité.",
+          "depth": 0
+        },
+        {
+          "text": "Dépositaire, administrateur et auditeur indépendants.",
+          "depth": 0
+        },
+        {
+          "text": "Positions confirmées directement par le tiers, jamais par le gérant.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m20-q01",
+      "num": true,
+      "topicSub": "Hedge funds et frais",
+      "q": "Un fonds de 50 M€ détient 60 M€ d'achats de bêta 1,1 et 40 M€ de ventes à découvert de bêta 1,2. Quel est son bêta ?",
+      "o": [
+        "0,40",
+        "2,28",
+        "0,36",
+        "−0,10"
+      ],
+      "a": 2,
+      "e": "(60 × 1,1 − 40 × 1,2)/50 = (66 − 48)/50 = 0,36.",
+      "oe": [
+        "C'est l'exposition nette, sans tenir compte des bêtas.",
+        "Les deux jambes ont été additionnées : une vente à découvert réduit le bêta.",
+        "",
+        "On a soustrait les deux bêtas moyens, sans les montants."
+      ]
+    },
+    {
+      "id": "quant-m20-q02",
+      "num": false,
+      "topicSub": "Hedge funds et frais",
+      "q": "Deux fonds ont une exposition nette de 20 %. Le premier a une exposition brute de 120 %, le second de 600 %. Quelle conclusion est justifiée ?",
+      "o": [
+        "Le second dépend beaucoup plus de ses prêteurs, mais son risque de marché reste à calculer",
+        "Le second est cinq fois plus volatil que le premier",
+        "Les deux fonds ont le même risque, puisque leur exposition nette est identique",
+        "Le premier a forcément un bêta plus faible que le second"
+      ],
+      "a": 0,
+      "e": "L'exposition brute mesure le volume des positions à financer. La volatilité dépend de ce qui est détenu et des corrélations.",
+      "oe": [
+        "",
+        "Le brut ne se traduit pas en volatilité : 600 % de titres d'État courts peuvent être calmes.",
+        "L'exposition nette ignore les bêtas, les titres et le levier.",
+        "Rien ne le dit : le bêta dépend des titres achetés et vendus."
+      ]
+    },
+    {
+      "id": "quant-m20-q03",
+      "num": true,
+      "topicSub": "Hedge funds et frais",
+      "q": "Valeur nette de 80 en début d'année, plus haut de 100. Le fonds gagne 30 % brut, frais de gestion de 2 % de la valeur de début d'année, commission de 20 % avec high-water mark et sans hurdle. Quelle commission de performance est due ?",
+      "o": [
+        "4,48",
+        "0,48",
+        "4,80",
+        "0"
+      ],
+      "a": 1,
+      "e": "Avant commission : 80 × 1,28 = 102,4. Commission : 20 % × (102,4 − 100) = 0,48.",
+      "oe": [
+        "C'est 20 % du gain de l'année (22,4) : le high-water mark est oublié.",
+        "",
+        "C'est 20 % du gain brut de 24, sans high-water mark ni frais de gestion.",
+        "Le plus haut de 100 est dépassé, de 2,4."
+      ]
+    },
+    {
+      "id": "quant-m20-q04",
+      "num": false,
+      "topicSub": "Hedge funds et frais",
+      "q": "Un investisseur entre dans un fonds dont la valeur est 20 % sous son plus haut. Le fonds applique un seul high-water mark, commun à tous. Que se passe-t-il si le fonds remonte à son ancien plus haut ?",
+      "o": [
+        "Il paie la commission deux fois, une par high-water mark",
+        "Il paie une commission sur toute la remontée, comme les autres",
+        "Le gérant doit rembourser les commissions déjà prises aux anciens",
+        "Le nouvel investisseur gagne 25 %, net de frais de gestion, sans payer de commission de performance"
+      ],
+      "a": 3,
+      "e": "De 80 à 100, le gain est de 25 %. Le plus haut commun n'est pas dépassé : personne ne paie. C'est pourquoi les fonds suivent un plus haut par investisseur, par séries de parts ou par égalisation.",
+      "oe": [
+        "Il n'y a qu'un seul high-water mark dans l'énoncé.",
+        "Au-dessous du plus haut commun, aucune commission n'est due.",
+        "Un high-water mark empêche de nouvelles commissions, il ne rembourse pas les anciennes.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m20-q05",
+      "num": false,
+      "topicSub": "Hedge funds et frais",
+      "q": "Un fonds est très en dessous de son high-water mark. Pourquoi son gérant peut-il être tenté d'augmenter la volatilité ?",
+      "o": [
+        "Une volatilité plus élevée fait baisser le high-water mark",
+        "Sa commission ressemble à une option : la volatilité augmente sa valeur, et les pertes supplémentaires ne lui coûtent pas de commission",
+        "Les frais de gestion augmentent avec la volatilité",
+        "Le hurdle devient plus facile à dépasser en moyenne, car la volatilité augmente le rendement espéré"
+      ],
+      "a": 1,
+      "e": "Loin sous le seuil, la commission espérée est presque nulle. Seul un gain exceptionnel la rend positive, et la volatilité le rend plus probable.",
+      "oe": [
+        "Le plus haut ne baisse jamais, quelle que soit la volatilité.",
+        "",
+        "Ils dépendent de la valeur du fonds, pas de sa volatilité.",
+        "À rendement moyen inchangé, seule la dispersion augmente ; le rendement espéré ne monte pas."
+      ]
+    },
+    {
+      "id": "quant-m20-q06",
+      "num": true,
+      "topicSub": "Arbitrages et financement",
+      "q": "Une offre en numéraire est de 64 €. La cible cote 61 € et vaudrait 49 € en cas d'échec. On néglige le temps. Quelle probabilité de succès, corrigée du risque, le prix contient-il ?",
+      "o": [
+        "20 %",
+        "95 %",
+        "80 %",
+        "75 %"
+      ],
+      "a": 2,
+      "e": "(61 − 49)/(64 − 49) = 12/15 = 80 %.",
+      "oe": [
+        "C'est la probabilité d'échec : 3/15.",
+        "C'est 61/64 : ce rapport ignore le prix en cas d'échec.",
+        "",
+        "C'est 1 − 3/12 : l'écart est rapporté à la perte au lieu de la distance entre les deux issues."
+      ]
+    },
+    {
+      "id": "quant-m20-q07",
+      "num": false,
+      "topicSub": "Arbitrages et financement",
+      "q": "Un analyste a estimé que la cible vaudrait 40 € en cas d'échec. Il abaisse ce prix à 34 €. Le cours et l'offre ne changent pas. Que devient la probabilité de succès contenue dans le prix ?",
+      "o": [
+        "Elle augmente",
+        "Elle diminue, car l'échec devient plus grave",
+        "Elle ne change pas, car le cours n'a pas bougé",
+        "On ne peut pas le savoir sans la volatilité de la cible"
+      ],
+      "a": 0,
+      "e": "Si l'échec coûte plus cher et que le cours reste le même, c'est que le marché juge l'échec moins probable. Par exemple, avec un cours de 48 et une offre de 50 : de 80 % à 87,5 %.",
+      "oe": [
+        "",
+        "La perte est plus grande, mais à cours donné cela implique une probabilité d'échec plus faible.",
+        "Le cours est le même, mais son interprétation dépend du prix en cas d'échec.",
+        "La formule ne fait intervenir que les trois prix, le taux et la durée."
+      ]
+    },
+    {
+      "id": "quant-m20-q08",
+      "num": true,
+      "topicSub": "Arbitrages et financement",
+      "q": "Un fonds a 200 M€ de positions et un levier de 4. Les prix baissent de 3 %. Combien doit-il vendre, au nouveau prix, pour revenir à un levier de 4 sans argent frais ?",
+      "o": [
+        "6 M€",
+        "24 M€",
+        "50 M€",
+        "18 M€"
+      ],
+      "a": 3,
+      "e": "200 × 0,03 × (4 − 1) = 18 M€. Contrôle : positions 194, capital 44, et 44 × 4 = 176 = 194 − 18.",
+      "oe": [
+        "C'est la perte sur les positions.",
+        "On a multiplié la perte par le levier au lieu du levier moins un.",
+        "C'est le capital de départ.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m20-q09",
+      "num": false,
+      "topicSub": "Arbitrages et financement",
+      "q": "Un fonds détient des convertibles vraiment sous-évaluées, financées par un prêt révocable à tout moment. Quel est son principal risque ?",
+      "o": [
+        "Devoir vendre avant que l'écart ne se referme, au moment où il s'élargit",
+        "Que l'écart se referme trop vite",
+        "Avoir une exposition nette proche de zéro",
+        "Que la valeur théorique soit supérieure au prix de marché"
+      ],
+      "a": 0,
+      "e": "Quand les prix baissent, le prêteur réclame du capital ou réduit le levier. Le fonds vend au pire moment, même si son analyse est bonne.",
+      "oe": [
+        "",
+        "Ce serait une bonne nouvelle : le gain arriverait plus tôt.",
+        "C'est l'effet voulu de la couverture, pas un risque.",
+        "C'est justement la raison d'acheter."
+      ]
+    },
+    {
+      "id": "quant-m20-q10",
+      "num": true,
+      "topicSub": "Lissage et réplication",
+      "q": "Un fonds publie +2 % puis −1 %. Le lissage est de 0,5, selon la règle du cours. Quel est le vrai rendement du second mois ?",
+      "o": [
+        "−2 %",
+        "−4 %",
+        "0 %",
+        "−3 %"
+      ],
+      "a": 1,
+      "e": "(−1 − 0,5 × 2)/(1 − 0,5) = −2/0,5 = −4 %.",
+      "oe": [
+        "On a oublié de diviser par 1 − 0,5.",
+        "",
+        "On a ajouté 0,5 × 2 au lieu de le retrancher.",
+        "On a retranché le rendement publié entier : −1 − 2 ; il faut le pondérer par 0,5, puis diviser par 0,5."
+      ]
+    },
+    {
+      "id": "quant-m20-q11",
+      "num": false,
+      "topicSub": "Lissage et réplication",
+      "q": "Un fonds de dette privée affiche une autocorrélation mensuelle de 0,5 et un ratio de Sharpe de 1,5. Un analyste corrige le lissage avec le modèle du cours. Que trouve-t-il ?",
+      "o": [
+        "Un rendement moyen plus faible et la même volatilité",
+        "Un Sharpe d'environ 2,6, car le risque était surestimé",
+        "Une volatilité plus élevée et un Sharpe d'environ 0,87, avec le même rendement moyen",
+        "Un Sharpe de 0,75, car on multiplie par 1 − 0,5"
+      ],
+      "a": 2,
+      "e": "Le vrai Sharpe est 1,5 × √(0,5/1,5) = 0,87. Le lissage ne touche pas la moyenne.",
+      "oe": [
+        "C'est l'inverse : la moyenne est juste, la volatilité ne l'est pas.",
+        "Le facteur est appliqué à l'envers : le lissage sous-estime le risque.",
+        "",
+        "Ce facteur relie le vrai bêta au bêta publié du même mois (pour corriger, on divise par 1 − φ). Il ne s'applique pas au ratio de Sharpe."
+      ]
+    },
+    {
+      "id": "quant-m20-q12",
+      "num": true,
+      "topicSub": "Lissage et réplication",
+      "q": "Un fonds rapporte 8 % de plus que le taux sans risque. Ses bêtas sont de 0,6 au marché (prime 5 %) et de 0,5 au crédit (prime 2 %). Quel est son alpha ?",
+      "o": [
+        "1 %",
+        "5 %",
+        "8 %",
+        "4 %"
+      ],
+      "a": 3,
+      "e": "8 − (0,6 × 5 + 0,5 × 2) = 8 − 4 = 4 %.",
+      "oe": [
+        "On a retiré les primes entières (5 + 2), sans les multiplier par les bêtas.",
+        "On a oublié le crédit : 8 − 3.",
+        "C'est l'excès de rendement, avant de retirer les facteurs.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m20-q13",
+      "num": false,
+      "topicSub": "Lissage et réplication",
+      "q": "Un fonds vend chaque mois des assurances contre les krachs. On régresse son excès de rendement sur le seul marché, sur cinq ans sans krach. Quel résultat est le plus probable ?",
+      "o": [
+        "Un alpha positif, qui est surtout la prime d'un risque absent de l'échantillon",
+        "Un alpha nul, car le marché explique toutes les stratégies",
+        "Un alpha négatif, car vendre une assurance coûte de l'argent",
+        "Un bêta supérieur à 1, à cause du levier de l'option"
+      ],
+      "a": 0,
+      "e": "Le fonds encaisse la prime et n'a encore rien payé. Une droite ne peut pas représenter une perte qui n'arrive que dans les fortes baisses.",
+      "oe": [
+        "",
+        "Le profil est non linéaire : le marché seul ne l'explique pas.",
+        "Le vendeur encaisse la prime ; c'est l'acheteur qui paie.",
+        "Sans forte baisse, l'option réagit peu au marché : le bêta estimé est faible."
+      ]
+    },
+    {
+      "id": "quant-m20-q14",
+      "num": true,
+      "topicSub": "Lissage et réplication",
+      "q": "Un fonds affiche un alpha de 2 % par an avec une volatilité résiduelle de 5 %. Combien d'années faut-il, environ, pour que la statistique t attendue atteigne 2 ?",
+      "o": [
+        "5 ans",
+        "25 ans",
+        "10 ans",
+        "6 ans"
+      ],
+      "a": 1,
+      "e": "(2 × 5/2)² = 25 ans.",
+      "oe": [
+        "On a oublié le carré : 2 × 5/2 = 5.",
+        "",
+        "Le carré manque et l'alpha aussi : 2 × 5 = 10.",
+        "C'est (5/2)² : la statistique visée de 2 a été oubliée."
+      ]
+    },
+    {
+      "id": "quant-m20-q15",
+      "num": false,
+      "topicSub": "Risk parity",
+      "q": "Trois actifs ont la même volatilité. Les deux premiers sont corrélés à 0,9, le troisième n'est corrélé à aucun. Comment la risk parity se compare-t-elle à l'inverse de la volatilité ?",
+      "o": [
+        "Elle donne un tiers à chacun, comme l'inverse de la volatilité",
+        "Elle donne plus aux deux premiers, car ils confirment le même signal",
+        "Elle donne moins aux deux premiers et plus au troisième",
+        "Elle met tout sur le troisième"
+      ],
+      "a": 2,
+      "e": "L'inverse de la volatilité donne un tiers à chacun et ignore les doublons. À parts égales, les deux jumeaux apporteraient trop de risque.",
+      "oe": [
+        "Ce serait vrai si toutes les corrélations étaient égales.",
+        "La risk parity ne juge pas des signaux ; une corrélation forte augmente leur contribution au risque.",
+        "",
+        "Le troisième porterait alors 100 % du risque."
+      ]
+    },
+    {
+      "id": "quant-m20-q16",
+      "num": false,
+      "topicSub": "Risk parity",
+      "q": "Une risk parity a deux lignes : actions et obligations. Tu remplaces la première par dix secteurs d'actions. Chaque ligne garde un budget de risque égal. Que se passe-t-il ?",
+      "o": [
+        "Rien : la risk parity ne dépend pas du découpage",
+        "Les obligations portent plus de risque, car elles sont moins nombreuses",
+        "Le portefeuille devient équipondéré",
+        "Les actions portent désormais bien plus que la moitié du risque"
+      ],
+      "a": 3,
+      "e": "Avec onze lignes au lieu de deux, les dix secteurs reçoivent dix budgets sur onze. Il faut fixer les budgets par classe d'actifs, puis par ligne.",
+      "oe": [
+        "Le découpage détermine le nombre de budgets, donc le résultat.",
+        "C'est l'inverse : leur budget passe de la moitié à un onzième.",
+        "Les poids restent liés aux volatilités et aux corrélations.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m20-q17",
+      "num": true,
+      "topicSub": "Risk parity",
+      "q": "Un portefeuille a une prime de 2,5 % et une volatilité de 4 %. On vise 10 % de volatilité. L'emprunt coûte 0,8 % de plus que le taux sans risque. Quelle est la prime après levier ?",
+      "o": [
+        "5,05 %",
+        "6,25 %",
+        "4,25 %",
+        "1,70 %"
+      ],
+      "a": 0,
+      "e": "Levier : 10/4 = 2,5. Prime : 2,5 × 2,5 − 1,5 × 0,8 = 6,25 − 1,20 = 5,05 %.",
+      "oe": [
+        "",
+        "Le surcoût de l'emprunt a été oublié.",
+        "Le surcoût a été appliqué à tout le levier (2,5) au lieu de la part empruntée (1,5).",
+        "On a retiré 0,8 % à la prime sans levier, sans appliquer le levier."
+      ]
+    },
+    {
+      "id": "quant-m20-q18",
+      "num": true,
+      "topicSub": "Risk parity",
+      "q": "Une risk parity à deux actifs a une corrélation de 0. Elle passe à +0,44, positions et volatilités inchangées. De combien augmente la volatilité ?",
+      "o": [
+        "44 %",
+        "0 %",
+        "20 %",
+        "22 %"
+      ],
+      "a": 2,
+      "e": "√(1,44/1,00) = 1,20, soit +20 %.",
+      "oe": [
+        "C'est la hausse de la variance ; il faut la racine carrée.",
+        "Les parts de risque restent égales, mais le risque total augmente.",
+        "",
+        "On a divisé 44 % par deux : c'est l'approximation de la racine, valable pour de petites variations."
+      ]
+    },
+    {
+      "id": "quant-m20-q19",
+      "num": false,
+      "topicSub": "Attribution",
+      "q": "Un gérant additionne les effets mensuels de son attribution et trouve +5,3 %. L'écart composé de l'année est de +4,9 %. Que faut-il faire ?",
+      "o": [
+        "Annoncer 5,3 %, car la somme des effets est plus précise",
+        "Chaîner les effets avec une méthode annoncée d'avance, pour que leur somme donne 4,9 %",
+        "Ajouter 0,4 % à l'effet de sélection",
+        "Retirer le mois le plus favorable"
+      ],
+      "a": 1,
+      "e": "Les rendements se composent, les effets simples non. Un chaînage, comme celui de Carino, répartit la différence selon une règle fixe.",
+      "oe": [
+        "Le client a gagné 4,9 % de plus que l'indice, pas 5,3 %.",
+        "",
+        "Le sens est faux, et l'affectation à un seul effet serait arbitraire.",
+        "Cela fausserait l'attribution sans régler le problème."
+      ]
+    },
+    {
+      "id": "quant-m20-q20",
+      "num": true,
+      "topicSub": "Attribution",
+      "q": "Sur un mois, un fonds gagne 10 % et son indice 6 %. Que vaut le coefficient k de Carino pour ce mois, avant division par celui de la période ?",
+      "o": [
+        "1,080",
+        "1,000",
+        "0,037",
+        "0,926"
+      ],
+      "a": 3,
+      "e": "(ln 1,10 − ln 1,06)/(0,10 − 0,06) = 0,03704/0,04 = 0,926. C'est proche de 1/1,08.",
+      "oe": [
+        "C'est l'inverse, 0,04/0,03704.",
+        "Ce serait la valeur pour des rendements proches de zéro.",
+        "C'est l'écart des logarithmes, pas encore divisé par l'écart des rendements.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m20-q21",
+      "num": true,
+      "topicSub": "Attribution",
+      "q": "Un fonds européen détient des obligations australiennes : +5 % en dollars australiens. Le monétaire australien rapporte 4 % et le dollar australien perd 3 %. Avec le découpage approché, quelle est la contribution du choix des obligations ?",
+      "o": [
+        "+1 %",
+        "+5 %",
+        "+2 %",
+        "−3 %"
+      ],
+      "a": 0,
+      "e": "5 − 4 = 1 %. Le reste, 4 − 3 = +1 %, vient de la devise.",
+      "oe": [
+        "",
+        "L'intérêt du monétaire local vient du choix de la devise, pas des obligations.",
+        "C'est le rendement total approché : 5 − 3.",
+        "C'est la seule variation de la devise."
+      ]
+    },
+    {
+      "id": "quant-m20-q22",
+      "num": false,
+      "topicSub": "Attribution",
+      "q": "Un fonds bat son indice de 3 %. Une attribution de Brinson donne 0 % d'allocation et +3 % de sélection. Une attribution par facteurs donne +2,8 % venant de la décote et de la tendance. Comment lire les deux résultats ?",
+      "o": [
+        "L'une des deux attributions est forcément fausse",
+        "Le gérant a un alpha de 5,8 %",
+        "Le gérant a choisi des titres chargés en facteurs connus ; la part propre aux titres est faible",
+        "La sélection de titres a été négative"
+      ],
+      "a": 2,
+      "e": "Les deux méthodes découpent le même écart autrement. Brinson compare des secteurs, l'autre des expositions à des risques rémunérés.",
+      "oe": [
+        "Elles répondent à deux questions différentes sur le même écart.",
+        "Les deux chiffres ne s'additionnent pas : ils décrivent le même gain.",
+        "",
+        "Il reste une part propre positive, de 0,2 %."
+      ]
+    },
+    {
+      "id": "quant-m20-q23",
+      "num": true,
+      "topicSub": "Sélection d'un fonds",
+      "q": "Ton portefeuille a un ratio de Sharpe de 0,7. Un fonds a un Sharpe net de 0,3 et une corrélation de 0,2 avec lui. Une petite position améliore-t-elle le Sharpe du portefeuille ?",
+      "o": [
+        "Non, car 0,3 est inférieur à 0,7",
+        "Non, car 0,3 est inférieur à 0,7 − 0,2 = 0,5",
+        "Oui, car toute corrélation inférieure à 1 suffit",
+        "Oui, car 0,3 dépasse 0,2 × 0,7 = 0,14"
+      ],
+      "a": 3,
+      "e": "Le seuil est la corrélation multipliée par le Sharpe du portefeuille, soit 0,14.",
+      "oe": [
+        "Un fonds moins bon que le portefeuille peut l'améliorer s'il est peu corrélé.",
+        "Le seuil est un produit, pas une différence.",
+        "La conclusion est bonne, mais un fonds très corrélé au Sharpe faible dégraderait le portefeuille.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m20-q24",
+      "num": false,
+      "topicSub": "Sélection d'un fonds",
+      "q": "Un fonds publie dix ans de gains presque sans mois négatif, avec une stratégie sur options. Quel contrôle est le plus utile ?",
+      "o": [
+        "Demander au gérant des relevés plus détaillés",
+        "Demander au dépositaire et aux contreparties de confirmer directement les positions",
+        "Calculer le ratio de Sharpe sur dix ans au lieu de cinq",
+        "Comparer ses frais à la moyenne du secteur"
+      ],
+      "a": 1,
+      "e": "Un document fourni par le gérant ne prouve rien sur le gérant. Il faut une confirmation venue directement d'un tiers indépendant.",
+      "oe": [
+        "Des relevés peuvent être fabriqués ; c'était le cas dans l'affaire Madoff.",
+        "",
+        "Un ratio calculé sur des chiffres faux reste faux.",
+        "C'est un indice intéressant, mais pas une preuve que les positions existent."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Un fonds long-short affiche une exposition nette de 10 %. Es-tu protégé d'une baisse du marché ?",
+      "expected": [
+        "Non : l'exposition nette ignore les bêtas. Donner la formule $\\sum_i w_i\\beta_i$ et un exemple où le net est faible et le bêta élevé.",
+        "Regarder aussi le brut, le levier et le coût du financement.",
+        "Rappeler que les bêtas bougent en crise : positions communes, rachats des ventes à découvert.",
+        "Proposer un contrôle : bêta estimé sur les jours de forte baisse, et scénario de choc."
+      ],
+      "followups": [
+        "Comment rendrais-tu ce fonds neutre au marché ?",
+        "Pourquoi un fonds neutre peut-il perdre des deux côtés ?"
+      ]
+    },
+    {
+      "question": "Explique la risk parity à un client, puis donne-lui la meilleure raison de ne pas en acheter.",
+      "expected": [
+        "Chaque actif apporte la même part de risque ; dans un 60/40, les actions en portent presque tout.",
+        "Il faut du levier pour atteindre un rendement comparable, donc un coût de financement.",
+        "Meilleure objection : forte dépendance aux obligations et à une corrélation négative avec les actions. Si elle devient positive, la volatilité monte de $\\sqrt{(1+\\rho_1)/(1+\\rho_0)}$ à deux actifs.",
+        "Nuancer les historiques : longue baisse des taux, et études parfois écrites par des vendeurs."
+      ],
+      "followups": [
+        "Que se passe-t-il si tous les fonds réduisent leur levier en même temps ?",
+        "Pourquoi l'inverse de la volatilité n'est-il pas toujours une risk parity ?",
+        "Comment choisirais-tu les budgets de risque ?"
+      ]
+    },
+    {
+      "question": "Un fonds de crédit privé a un ratio de Sharpe de 2 et une corrélation de 0,1 avec les actions. Combien en mets-tu dans le portefeuille ?",
+      "expected": [
+        "Commencer par douter des entrées : valeurs estimées, autocorrélation, lissage.",
+        "Corriger la volatilité par $\\sqrt{(1+\\phi)/(1-\\phi)}$ et mesurer le bêta avec les mois précédents du marché.",
+        "Chercher la prime d'illiquidité et de crédit : c'est du bêta alternatif avant d'être de l'alpha.",
+        "Décider sous contrainte de liquidité : délais de sortie, appels de fonds, scénario de crise. Un optimiseur sans ces contraintes donnerait un poids absurde."
+      ],
+      "followups": [
+        "Comment estimes-tu $\\phi$, et avec quelle incertitude ?",
+        "Que se passe-t-il pour ceux qui restent quand les premiers sortent au prix publié ?"
+      ]
+    },
+    {
+      "question": "Ton fonds a battu son indice de 3 % cette année. Prouve-moi que c'est du talent.",
+      "expected": [
+        "Découper : Brinson pour l'allocation et la sélection, puis facteurs pour isoler la part propre aux titres.",
+        "Chaîner les périodes avec une méthode fixée d'avance, sans résidu caché.",
+        "Tester : une année ne suffit pas. Durée approchée $T \\approx (t^*\\sigma_u/\\alpha)^2$.",
+        "Conclure honnêtement : ce qui est établi, ce qui ne l'est pas, et ce que l'on suivra."
+      ],
+      "followups": [
+        "Et si tout vient du facteur tendance ?",
+        "Comment traites-tu les gains de change ?",
+        "Quel résultat te ferait changer d'avis ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "William Goetzmann, Jonathan Ingersoll et Stephen Ross",
+      "title": "High-Water Marks and Hedge Fund Management Contracts",
+      "edition": "Journal of Finance, 2003, vol. 58",
+      "chapter": "Article (résumé consulté)",
+      "note": "La valeur d'un contrat de frais avec high-water mark."
+    },
+    {
+      "author": "Mark Mitchell et Todd Pulvino",
+      "title": "Characteristics of Risk and Return in Risk Arbitrage",
+      "edition": "Journal of Finance, 2001, vol. 56",
+      "chapter": "Article (résumé consulté)",
+      "note": "L'arbitrage de fusion vu comme une vente de puts."
+    },
+    {
+      "author": "Mark Mitchell, Lasse Pedersen et Todd Pulvino",
+      "title": "Slow Moving Capital",
+      "edition": "NBER, document de travail 12877, 2007",
+      "chapter": "Article (lecture partielle)",
+      "note": "Ventes forcées de convertibles en 1998 et en 2005."
+    },
+    {
+      "author": "Mila Getmansky, Andrew Lo et Igor Makarov",
+      "title": "An Econometric Model of Serial Correlation and Illiquidity in Hedge Fund Returns",
+      "edition": "Journal of Financial Economics, 2004, vol. 74",
+      "chapter": "Article (résumé consulté)",
+      "note": "Lissage des rendements et ratio de Sharpe corrigé."
+    },
+    {
+      "author": "William Fung et David Hsieh",
+      "title": "Hedge Fund Benchmarks: A Risk-Based Approach",
+      "edition": "Financial Analysts Journal, 2004, vol. 60",
+      "chapter": "Article (résumé consulté)",
+      "note": "Sept facteurs, dont trois de suivi de tendance."
+    },
+    {
+      "author": "Jasmina Hasanhodzic et Andrew Lo",
+      "title": "Can Hedge-Fund Returns Be Replicated? The Linear Case",
+      "edition": "Journal of Investment Management, 2007",
+      "chapter": "Article (résumé consulté)",
+      "note": "Clones linéaires et leurs limites."
+    },
+    {
+      "author": "Benjamin Bruder et Thierry Roncalli",
+      "title": "Managing Risk Exposures Using the Risk Budgeting Approach",
+      "edition": "Document de travail, 2012",
+      "chapter": "Article (lecture partielle)",
+      "note": "Existence, unicité et calcul des budgets de risque."
+    },
+    {
+      "author": "Clifford Asness, Andrea Frazzini et Lasse Pedersen",
+      "title": "Leverage Aversion and Risk Parity",
+      "edition": "Financial Analysts Journal, 2012, vol. 68",
+      "chapter": "Article (résumé consulté)",
+      "note": "Une explication de la prime. Auteurs liés à un vendeur de ces fonds."
+    },
+    {
+      "author": "Denis Karnosky et Brian Singer",
+      "title": "Global Asset Management and Performance Attribution",
+      "edition": "CFA Institute Research Foundation, 1994",
+      "chapter": "Monographie (lecture partielle)",
+      "note": "Attribution avec devises."
+    },
+    {
+      "author": "Autorité européenne des marchés financiers (ESMA)",
+      "title": "Annual Risk Assessment of Leveraged AIFs in the EU",
+      "edition": "Édition 2025",
+      "chapter": "Partie sur les hedge funds (lecture partielle)",
+      "note": "Mesures et niveaux de levier."
+    },
+    {
+      "author": "Inspecteur général de la SEC",
+      "title": "Investigation of Failure of the SEC to Uncover Bernard Madoff's Ponzi Scheme",
+      "edition": "Rapport OIG-509, 2009",
+      "chapter": "Résumé",
+      "note": "Les vérifications qui n'ont pas été faites."
+    },
+    {
+      "author": "John C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "8e édition",
+      "chapter": "Table des matières seulement",
+      "note": "Repère pour les obligations convertibles et les options lookback."
+    }
+  ]
+}

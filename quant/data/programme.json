@@ -1,5 +1,5 @@
 {
-  "order": [0, 1, 2, 14, 10, 6, 3, 13, 5, 4, 11, 15, 18, 12, 19, 16, 7, 8, 9, 17],
+  "order": [0, 1, 2, 14, 10, 6, 3, 13, 5, 4, 11, 15, 18, 20, 12, 19, 16, 7, 8, 9, 17],
   "tracks": [
     {
       "id": "gestion-actifs",
@@ -17,6 +17,7 @@
         15,
         9,
         18,
+        20,
         13
       ]
     },
@@ -399,6 +400,23 @@
       "cfa": "T2 Quantitative Methods",
       "status": "publie",
       "file": "m19-nlp-llm.json"
+    },
+    {
+      "number": 20,
+      "id": "m20-gestion-alternative",
+      "name": "Gestion alternative",
+      "level": "Avancé",
+      "prerequisites": [
+        "m05-portefeuille",
+        "m11-strategies"
+      ],
+      "tracks": [
+        "gestion-actifs"
+      ],
+      "summary": "Hedge funds, frais et high-water mark, arbitrages, rendements lissés, réplication, risk parity avec levier, attribution sur plusieurs périodes et contrôle d'un fonds.",
+      "cfa": "T9 Alternative Investments · T10 Portfolio Management",
+      "status": "publie",
+      "file": "m20-gestion-alternative.json"
     }
   ]
 }
