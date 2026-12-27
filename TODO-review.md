@@ -25,6 +25,12 @@ Ce fichier recense tout point de programme, de convention de calcul ou d'interpr
 - **Originalité** : comparer aux parties anglaises des fiches si l'on veut un contrôle complet.
 - **Autres topics** : les anciennes synthèses de T1 et T3 à T10 gardent des traces d'extraction de PDF. À refaire topic par topic.
 
+## 3 ter. CFA T2, entraînement : doutes (27/12/2026)
+- **Touches BA II Plus** : contrôlées de mémoire par un relecteur, jamais essayées sur une vraie calculatrice. À essayer sur dix calculs (cfa-t02-calc1, 2, 5, 7, 8, 10, 16, 22, 25 et 26).
+- **Niveau** : la loi logistique (r06-fc13), le jackknife (r07-fc17), le critère de Roy et le tirage corrélé de Monte-Carlo (calc37) viennent des synthèses ; leur place exacte dans le programme 2027 n'est pas confirmée.
+- **Sources** : écrit à partir des synthèses et des formules du site, sans rouvrir les fiches de l'utilisateur. Seuls les chiffres des énoncés ont été comparés aux fiches, par script ; aucun énoncé commun trouvé.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 4. Finance quantitative (section `quant/`, pilote)
 
 ### 4.1 Références du module M3 Économétrie (relues le 20/12/2026)

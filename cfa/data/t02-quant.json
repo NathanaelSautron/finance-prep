@@ -66,6 +66,10 @@
        [
         "Géométrique ≤ arithmétique",
         []
+       ],
+       [
+        "Harmonique : même somme à chaque achat",
+        []
        ]
       ]
      ],
@@ -331,6 +335,10 @@
        [
         "Annuité et perpétuité",
         []
+       ],
+       [
+        "Prêt : la part d'intérêts baisse",
+        []
        ]
       ]
      ],
@@ -394,6 +402,10 @@
        ],
        [
         "Option binomiale",
+        []
+       ],
+       [
+        "Loi du prix unique : mêmes flux, même prix",
         []
        ]
       ]
@@ -579,6 +591,10 @@
        [
         "Conditionnelle",
         []
+       ],
+       [
+        "Espérance totale : pondérer les scénarios",
+        []
        ]
       ]
      ],
@@ -604,6 +620,23 @@
    "r": [
     "Estimation et tests",
     [
+     [
+      "Échantillonner",
+      [
+       [
+        "Probabiliste : simple, systématique, stratifié, grappes",
+        []
+       ],
+       [
+        "Non probabiliste : commodité, jugement",
+        []
+       ],
+       [
+        "Rééchantillonner : bootstrap, jackknife",
+        []
+       ]
+      ]
+     ],
      [
       "Estimer",
       [
@@ -771,6 +804,14 @@
        [
         "w* = prime/(Aσ²)",
         []
+       ],
+       [
+        "Critère de Roy : (E(R) − plancher)/σ",
+        []
+       ],
+       [
+        "Dérive des poids : rééquilibrer",
+        []
        ]
       ]
      ],
@@ -813,6 +854,19 @@
        ],
        [
         "Passé supposé représentatif",
+        []
+       ]
+      ]
+     ],
+     [
+      "Bootstrap",
+      [
+       [
+        "Tirage avec remise",
+        []
+       ],
+       [
+        "Par blocs : garde l'essentiel de l'autocorrélation",
         []
        ]
       ]
@@ -1115,6 +1169,195 @@
    "trap": "Retirer l'inflation avant l'impôt donne un autre résultat : l'impôt porte sur le gain nominal."
   },
   {
+   "id": "cfa-t02-calc17",
+   "group": "r01",
+   "category": "Rendements",
+   "title": "Arithmétique, géométrique, harmonique : trois moyennes",
+   "prompt": "Un fonds rapporte +6 %, −4 %, +3 % puis +5 % sur quatre trimestres. Sa part vaut 25,00 € au départ. Au début de chaque trimestre, tu y places 1 500 €. Calcule la moyenne arithmétique et la moyenne géométrique par trimestre, le rendement de l'année, puis ton prix moyen d'achat.",
+   "inputs": [
+    {
+     "label": "Rendements",
+     "value": "+6 % · −4 % · +3 % · +5 %"
+    },
+    {
+     "label": "Part au départ",
+     "value": "25,00 €"
+    },
+    {
+     "label": "Versement",
+     "value": "1 500 € au début de chaque trimestre"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Moyenne arithmétique (arithmetic mean)",
+     "detail": "On additionne et on divise par quatre.",
+     "latex": "\\frac{6 - 4 + 3 + 5}{4} = 2{,}50\\%"
+    },
+    {
+     "title": "Moyenne géométrique (geometric mean)",
+     "detail": "On compose, puis on prend la racine quatrième.",
+     "latex": "1{,}06 \\times 0{,}96 \\times 1{,}03 \\times 1{,}05 = 1{,}10053 \\qquad 1{,}10053^{1/4} - 1 = 2{,}42\\%"
+    },
+    {
+     "title": "Rendement de l'année",
+     "detail": "Quatre trimestres font une année : le produit donne directement la réponse, sans racine.",
+     "latex": "1{,}10053 - 1 = 10{,}05\\%"
+    },
+    {
+     "title": "Prix d'achat successifs",
+     "detail": "Chaque versement se fait au prix du début du trimestre.",
+     "latex": "25{,}00 \\qquad 26{,}50 \\qquad 25{,}44 \\qquad 26{,}2032"
+    },
+    {
+     "title": "Moyenne harmonique (harmonic mean)",
+     "detail": "La même somme à chaque fois : 1 500 € achètent 60, puis 56,60, 58,96 et 57,24 parts, soit 232,81 au total.",
+     "latex": "\\frac{4}{\\sum 1/P_i} = \\frac{4 \\times 1\\,500}{232{,}81} = 25{,}77"
+    }
+   ],
+   "answer": "Arithmétique 2,50 % · géométrique 2,42 % par trimestre · 10,05 % sur l'année · prix moyen 25,77 €",
+   "trap": "Annualiser avec la moyenne arithmétique : 1,025⁴ − 1 = 10,38 %, plus que ce que le fonds a rapporté."
+  },
+  {
+   "id": "cfa-t02-calc18",
+   "group": "r01",
+   "category": "Rendements",
+   "title": "Le levier dans les deux sens",
+   "prompt": "Tu investis 80 000 € de fonds propres et tu empruntes 40 000 € à 3,5 % sur un an. Les 120 000 € sont investis. Quel est le rendement de tes fonds propres si le portefeuille gagne 6 % ? Et s'il perd 2 % ?",
+   "inputs": [
+    {
+     "label": "Fonds propres",
+     "value": "80 000 €"
+    },
+    {
+     "label": "Dette",
+     "value": "40 000 € à 3,5 %"
+    },
+    {
+     "label": "Portefeuille",
+     "value": "+6 % ou −2 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Poids de la dette",
+     "detail": "On rapporte la dette aux fonds propres, pas au total.",
+     "latex": "\\frac{V_D}{V_E} = \\frac{40\\,000}{80\\,000} = 0{,}5"
+    },
+    {
+     "title": "Si le portefeuille gagne 6 %",
+     "detail": "L'actif rapporte plus que le coût de la dette : le levier (leverage) aide.",
+     "latex": "6 + 0{,}5 \\times (6 - 3{,}5) = 7{,}25\\%"
+    },
+    {
+     "title": "S'il perd 2 %",
+     "detail": "L'écart avec le coût de la dette devient négatif et s'ajoute à la perte.",
+     "latex": "-2 + 0{,}5 \\times (-2 - 3{,}5) = -4{,}75\\%"
+    },
+    {
+     "title": "Vérifier en euros",
+     "detail": "Gain ou perte sur 120 000 €, moins 1 400 € d'intérêts.",
+     "latex": "\\frac{7\\,200 - 1\\,400}{80\\,000} = 7{,}25\\% \\qquad \\frac{-2\\,400 - 1\\,400}{80\\,000} = -4{,}75\\%"
+    }
+   ],
+   "answer": "+7,25 % dans le premier cas, −4,75 % dans le second",
+   "trap": "Diviser la dette par l'actif total (un tiers) au lieu des fonds propres (0,5)."
+  },
+  {
+   "id": "cfa-t02-calc19",
+   "group": "r02",
+   "category": "Change",
+   "title": "Une action étrangère et une cotation à l'envers",
+   "prompt": "Une investisseuse en euros achète une action japonaise 2 400 JPY. Un an plus tard, elle vaut 2 520 JPY et a versé 36 JPY de dividende en fin d'année. Le cours EUR/JPY, en yens pour un euro, passe de 160 à 168. Quel est son rendement en euros ?",
+   "inputs": [
+    {
+     "label": "Action",
+     "value": "2 400 → 2 520 JPY"
+    },
+    {
+     "label": "Dividende",
+     "value": "36 JPY"
+    },
+    {
+     "label": "Change",
+     "value": "160 → 168 yens pour 1 €"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Rendement local",
+     "detail": "Prix et dividende, en yens.",
+     "latex": "\\frac{2\\,520 + 36}{2\\,400} - 1 = 6{,}50\\%"
+    },
+    {
+     "title": "Remettre le change à l'endroit",
+     "detail": "Il faut le prix du yen en euros, donc l'inverse de chaque cours.",
+     "latex": "\\frac{1/168}{1/160} - 1 = \\frac{160}{168} - 1 = -4{,}76\\%"
+    },
+    {
+     "title": "Combiner",
+     "detail": "On multiplie les deux facteurs.",
+     "latex": "1{,}065 \\times 0{,}95238 - 1 = 1{,}43\\%"
+    },
+    {
+     "title": "Vérifier en euros",
+     "detail": "Mise de départ et valeur finale converties au cours du jour.",
+     "latex": "\\frac{2\\,400}{160} = 15{,}00 \\qquad \\frac{2\\,556}{168} = 15{,}21 \\qquad \\frac{15{,}2143}{15} - 1 = 1{,}43\\%"
+    }
+   ],
+   "answer": "1,43 % en euros : la baisse du yen efface plus des trois quarts du gain local.",
+   "trap": "Prendre +5 % (168/160 − 1) : c'est l'euro qui a monté, pas le yen."
+  },
+  {
+   "id": "cfa-t02-calc20",
+   "group": "r02",
+   "category": "Taux d'intérêt",
+   "title": "Un T-bill acheté puis revendu",
+   "prompt": "Un T-bill de 10 000 € de nominal échoit dans 91 jours et coûte 9 925 €. Calcule son rendement sur la période, puis par an. Tu le revends 30 jours plus tard, quand le marché exige 3,4 % par an : à quel prix, et avec quel rendement sur 30 jours, puis par an ? Tous les taux annuels sont effectifs, sur 365 jours.",
+   "inputs": [
+    {
+     "label": "Nominal",
+     "value": "10 000 €"
+    },
+    {
+     "label": "Prix d'achat",
+     "value": "9 925 €"
+    },
+    {
+     "label": "Échéance",
+     "value": "91 jours"
+    },
+    {
+     "label": "Revente",
+     "value": "après 30 jours, taux de 3,4 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Rendement jusqu'à l'échéance",
+     "detail": "Pas de coupon : le gain vient de la décote (discount).",
+     "latex": "\\frac{10\\,000}{9\\,925} - 1 = 0{,}756\\%"
+    },
+    {
+     "title": "Par an",
+     "detail": "On compose sur 365/91 périodes.",
+     "latex": "1{,}0075567^{365/91} - 1 = 3{,}07\\%"
+    },
+    {
+     "title": "Prix de revente",
+     "detail": "Il reste 91 − 30 = 61 jours.",
+     "latex": "\\frac{10\\,000}{1{,}034^{61/365}} = 9\\,944{,}28"
+    },
+    {
+     "title": "Rendement de détention",
+     "detail": "Sur 30 jours, puis annualisé.",
+     "latex": "\\frac{9\\,944{,}28}{9\\,925} - 1 = 0{,}194\\% \\qquad 1{,}0019424^{365/30} - 1 = 2{,}39\\%"
+    }
+   ],
+   "answer": "0,756 % sur 91 jours, soit 3,07 % par an · revente à 9 944,28 €, soit 2,39 % par an",
+   "trap": "Actualiser le prix de revente sur 91 jours : seuls comptent les jours qui restent."
+  },
+  {
    "id": "cfa-t02-calc5",
    "group": "r03",
    "category": "Performance",
@@ -1151,8 +1394,12 @@
     },
     {
      "title": "MWR",
-     "detail": "On cherche le TRI des flux −100, −60 et +171 (fonction IRR).",
+     "detail": "On cherche le TRI des flux −100, −60 et +171, en milliers d'euros (fonction IRR).",
      "latex": "-100 - \\frac{60}{1+r} + \\frac{171}{(1+r)^2} = 0 \\Rightarrow r = 4{,}16\\%"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "CF, 2ND CLR WORK : 100000 +/− ENTER ↓, 60000 +/− ENTER ↓ ↓, 171000 ENTER. Puis IRR, CPT donne 4,16."
     }
    ],
    "answer": "TWR = 6,47 % · MWR = 4,16 %. Le TWR juge le gérant : le client a choisi la date du versement.",
@@ -1199,10 +1446,64 @@
    "trap": "B pèse 61 % de la capitalisation mais seulement 12,5 % de l'indice de prix."
   },
   {
+   "id": "cfa-t02-calc21",
+   "group": "r03",
+   "category": "Indices",
+   "title": "Diviseur, division d'actions et rééquilibrage",
+   "prompt": "Un indice pondéré par les prix contient A (30 €), B (90 €) et C (60 €), avec un diviseur de 3. B divise son action par trois. Le lendemain, les cours sont 33, 29 et 63 €. Trouve le nouveau diviseur et la variation de l'indice. Un fonds équipondéré avait 1 000 € dans chaque titre après la division : quels ordres, en euros, passe-t-il le lendemain pour revenir à l'équipondération ?",
+   "inputs": [
+    {
+     "label": "Cours avant la division",
+     "value": "30 · 90 · 60 €"
+    },
+    {
+     "label": "Diviseur",
+     "value": "3"
+    },
+    {
+     "label": "Division de B",
+     "value": "3 actions pour 1"
+    },
+    {
+     "label": "Lendemain",
+     "value": "33 · 29 · 63 €"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Indice avant la division",
+     "detail": "Somme des cours divisée par le diviseur (divisor).",
+     "latex": "\\frac{30 + 90 + 60}{3} = 60"
+    },
+    {
+     "title": "Nouveau diviseur",
+     "detail": "B passe à 30 € et l'indice doit rester à 60.",
+     "latex": "\\frac{30 + 30 + 60}{d} = 60 \\Rightarrow d = 2"
+    },
+    {
+     "title": "Indice du lendemain",
+     "detail": "On garde le diviseur corrigé.",
+     "latex": "\\frac{33 + 29 + 63}{2} = 62{,}5 \\qquad \\frac{62{,}5}{60} - 1 = 4{,}17\\%"
+    },
+    {
+     "title": "Valeur des trois lignes",
+     "detail": "Variations de +10 %, −3,33 % et +5 %.",
+     "latex": "1\\,100 + 966{,}67 + 1\\,050 = 3\\,116{,}67"
+    },
+    {
+     "title": "Rééquilibrer (rebalancing)",
+     "detail": "La cible est le tiers du total.",
+     "latex": "\\frac{3\\,116{,}67}{3} = 1\\,038{,}89 \\Rightarrow A : -61{,}11 \\quad B : +72{,}22 \\quad C : -11{,}11"
+    }
+   ],
+   "answer": "Diviseur 2 · indice à 62,5, soit +4,17 % · vendre 61,11 € de A et 11,11 € de C, acheter 72,22 € de B",
+   "trap": "Garder le diviseur de 3 : l'indice semblerait perdre un tiers de sa valeur le jour de la division."
+  },
+  {
    "id": "cfa-t02-calc1",
    "category": "Taux & TVM",
    "title": "Taux annuel effectif (EAR) : trimestriel vs continu",
-   "prompt": "Un placement affiche un taux nominal annuel (stated annual rate) de 8 %. Calculez l'EAR avec capitalisation trimestrielle, puis avec capitalisation continue.",
+   "prompt": "Un placement affiche un taux nominal annuel (stated annual rate) de 8 %. Calcule l'EAR avec capitalisation trimestrielle, puis avec capitalisation continue.",
    "inputs": [
     {
      "label": "Taux nominal r",
@@ -1228,16 +1529,20 @@
      "title": "EAR en capitalisation continue",
      "detail": "On utilise l'exponentielle e^r − 1.",
      "latex": "\\text{EAR}_{\\text{cont}} = e^{0{,}08} - 1 = 1{,}083287 - 1 = 8{,}329\\%"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "Pour voir 5 décimales : 2ND FORMAT, 5 ENTER, 2ND QUIT. Ensuite 2ND ICONV : 8 ENTER ↓ ↓ 4 ENTER ↑, puis CPT sur EFF donne 8,24322. En continu : 0.08 2ND eˣ − 1 = donne 0,08329."
     }
    ],
    "answer": "EAR trimestriel = 8,24 % · EAR continu = 8,33 %",
-   "trap": "Plus la fréquence m augmente, plus l'EAR croît, mais de manière bornée vers e^r − 1.",
+   "trap": "Comparer deux placements sur leur taux affiché. À 8 % affiché, l'EAR va de 8 % (une capitalisation par an) à 8,33 % (en continu).",
    "group": "r04"
   },
   {
    "id": "cfa-t02-calc2",
    "category": "Budget d'investissement",
-   "title": "Calcul de la Valeur Actuelle Nette (NPV)",
+   "title": "Calcul de la valeur actuelle nette (NPV)",
    "prompt": "Un projet requiert un décaissement initial de 1 000 € en t=0 et génère 400 € en t=1, 450 € en t=2 et 500 € en t=3. Le coût du capital est de 10 %. Quelle est la NPV ?",
    "inputs": [
     {
@@ -1256,17 +1561,21 @@
    "steps": [
     {
      "title": "Actualisation de chaque flux",
-     "detail": "PV(CF1) = 400 / 1,10 = 363,64 € · PV(CF2) = 450 / 1,21 = 371,90 € · PV(CF3) = 500 / 1,331 = 375,66 €.",
+     "detail": "PV(CF1) = 400 / 1,10 = 363,64 € · PV(CF2) = 450 / 1,21 = 371,90 € · PV(CF3) = 500 / 1,331 = 375,66 €. Somme sans arrondir les étapes.",
      "latex": "\\text{PV} = \\frac{400}{1{,}1} + \\frac{450}{1{,}1^2} + \\frac{500}{1{,}1^3} = 1\\,111{,}19"
     },
     {
      "title": "Soustraction de l'investissement initial",
      "detail": "NPV = 1 111,19 − 1 000 = +111,19 €.",
      "latex": "\\text{NPV} = 1\\,111{,}19 - 1\\,000 = +111{,}19\\text{ €}"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "CF, 2ND CLR WORK : 1000 +/− ENTER ↓, 400 ENTER ↓ ↓, 450 ENTER ↓ ↓, 500 ENTER. Puis NPV, 10 ENTER, ↓, CPT donne 111,19."
     }
    ],
    "answer": "NPV = +111,19 € (projet créateur de valeur : à accepter car NPV > 0)",
-   "trap": "En cas de conflit entre NPV et IRR sur des projets mutuellement exclusifs, toujours privilégier la NPV.",
+   "trap": "Oublier de retrancher les 1 000 € : 1 111,19 € est la valeur des flux, pas la NPV.",
    "group": "r04"
   },
   {
@@ -1308,6 +1617,10 @@
      "title": "Même calcul à 5,2 %",
      "detail": "Le taux dépasse le coupon : le prix passe sous le pair.",
      "latex": "P' = 215{,}28 + 776{,}11 = 991{,}39"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "Avec P/Y = 1 : 5 N, 4.2 I/Y, 50 PMT, 1000 FV, CPT PV donne −1 035,42. Change seulement 5.2 I/Y, puis CPT PV donne −991,39."
     }
    ],
    "answer": "1 035,42 €, puis 991,39 € : une baisse de 4,25 %",
@@ -1352,6 +1665,10 @@
      "title": "Actualiser",
      "detail": "Trois dividendes, puis la valeur terminale sur trois ans.",
      "latex": "V_0 = \\frac{1{,}1880}{1{,}075} + \\frac{1{,}2830}{1{,}075^2} + \\frac{1{,}3857 + 28{,}41}{1{,}075^3} = 26{,}20"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "CF, 2ND CLR WORK : 0 ENTER ↓, 1.1880 ENTER ↓ ↓, 1.2830 ENTER ↓ ↓, puis 1.3857 + 28.41 = ENTER. NPV, 7.5 ENTER, ↓, CPT donne 26,20."
     }
    ],
    "answer": "26,20 €",
@@ -1407,6 +1724,148 @@
    "trap": "Aucune probabilité n'est donnée, et c'est normal : elle ne sert pas."
   },
   {
+   "id": "cfa-t02-calc22",
+   "group": "r04",
+   "category": "Emprunts",
+   "title": "Un prêt amortissable, mois par mois",
+   "prompt": "Tu empruntes 18 000 € sur 48 mois à un taux affiché de 5,4 % par an, capitalisé chaque mois. Calcule la mensualité, la part d'intérêts du premier mois, puis le capital restant dû après 12 mensualités.",
+   "inputs": [
+    {
+     "label": "Montant",
+     "value": "18 000 €"
+    },
+    {
+     "label": "Taux affiché",
+     "value": "5,4 % par an, soit 0,45 % par mois"
+    },
+    {
+     "label": "Durée",
+     "value": "48 mensualités de fin de mois"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Mensualité",
+     "detail": "Taux et durée doivent être en mois.",
+     "latex": "A = \\frac{18\\,000 \\times 0{,}0045}{1 - 1{,}0045^{-48}} = 417{,}80"
+    },
+    {
+     "title": "Premier mois",
+     "detail": "Les intérêts portent sur tout le capital ; le reste rembourse.",
+     "latex": "18\\,000 \\times 0{,}0045 = 81{,}00 \\qquad 417{,}80 - 81{,}00 = 336{,}80"
+    },
+    {
+     "title": "Capital restant dû",
+     "detail": "C'est la valeur actuelle des 36 mensualités qui restent, avec la mensualité non arrondie (417,7967).",
+     "latex": "417{,}7967 \\times \\frac{1 - 1{,}0045^{-36}}{0{,}0045} = 13\\,856{,}89"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "Avec P/Y = 1 : 48 N, 0.45 I/Y, 18000 PV, 0 FV, CPT PMT donne −417,80. Ensuite 2ND AMORT, 1 ENTER ↓ 12 ENTER ↓ : BAL affiche 13 856,89."
+    }
+   ],
+   "answer": "Mensualité 417,80 € · 81,00 € d'intérêts le premier mois · 13 856,89 € restant dus",
+   "trap": "Croire qu'un quart de la durée rembourse un quart du capital : ici 4 143 € sur 18 000, soit 23 %. Au début, la part d'intérêts est la plus forte."
+  },
+  {
+   "id": "cfa-t02-calc23",
+   "group": "r04",
+   "category": "Absence d'arbitrage",
+   "title": "Trois taux à terme tirés d'une même courbe",
+   "prompt": "Les taux au comptant à un, deux et trois ans sont de 2,6 %, 3,1 % et 3,4 % (taux annuels effectifs). Calcule les taux à terme 1y1y, 2y1y et 1y2y.",
+   "inputs": [
+    {
+     "label": "Un an",
+     "value": "2,6 %"
+    },
+    {
+     "label": "Deux ans",
+     "value": "3,1 %"
+    },
+    {
+     "label": "Trois ans",
+     "value": "3,4 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "1y1y",
+     "detail": "Un an de prêt qui commence dans un an.",
+     "latex": "\\frac{1{,}031^2}{1{,}026} - 1 = 3{,}60\\%"
+    },
+    {
+     "title": "2y1y",
+     "detail": "Un an de prêt qui commence dans deux ans.",
+     "latex": "\\frac{1{,}034^3}{1{,}031^2} - 1 = 4{,}00\\%"
+    },
+    {
+     "title": "1y2y",
+     "detail": "Deux ans de prêt qui commencent dans un an : on termine par une racine carrée.",
+     "latex": "\\left(\\frac{1{,}034^3}{1{,}026}\\right)^{1/2} - 1 = 3{,}80\\%"
+    },
+    {
+     "title": "Vérifier",
+     "detail": "Le 1y2y est la moyenne géométrique des deux autres.",
+     "latex": "\\sqrt{1{,}0360 \\times 1{,}0400} - 1 = 3{,}80\\%"
+    }
+   ],
+   "answer": "1y1y = 3,60 % · 2y1y = 4,00 % · 1y2y = 3,80 %",
+   "trap": "Lire 1y2y comme « un an, dans deux ans ». Le premier chiffre est le départ, le second la durée."
+  },
+  {
+   "id": "cfa-t02-calc24",
+   "group": "r04",
+   "category": "Absence d'arbitrage",
+   "title": "Un change à terme mal coté",
+   "prompt": "Le comptant est de 1,2500 USD pour 1 GBP. Les taux annuels effectifs à un an sont de 4,5 % en dollars et de 3 % en livres. Une banque propose un cours à terme d'un an de 1,2800. Quel devrait être ce cours ? Tu achètes 1 000 000 GBP à crédit, tu les places et tu vends à terme le capital et les intérêts : quel est ton gain certain, en dollars, dans un an ?",
+   "inputs": [
+    {
+     "label": "Comptant (spot)",
+     "value": "1,2500 USD/GBP"
+    },
+    {
+     "label": "Taux dollar",
+     "value": "4,5 %"
+    },
+    {
+     "label": "Taux livre",
+     "value": "3 %"
+    },
+    {
+     "label": "Terme proposé (forward)",
+     "value": "1,2800 USD/GBP"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Cours sans arbitrage",
+     "detail": "Le taux de la devise de cotation, ici le dollar, va au numérateur.",
+     "latex": "F = 1{,}2500 \\times \\frac{1{,}045}{1{,}03} = 1{,}2682"
+    },
+    {
+     "title": "Repérer l'erreur",
+     "detail": "À 1,2800, la livre est trop chère à terme : on la vend à terme et on l'achète au comptant."
+    },
+    {
+     "title": "Dette en dollars",
+     "detail": "On emprunte 1 250 000 USD pour acheter les livres.",
+     "latex": "1\\,250\\,000 \\times 1{,}045 = 1\\,306\\,250"
+    },
+    {
+     "title": "Placement en livres",
+     "detail": "On place un an, puis on convertit au cours à terme signé d'avance.",
+     "latex": "1\\,000\\,000 \\times 1{,}03 \\times 1{,}2800 = 1\\,318\\,400"
+    },
+    {
+     "title": "Gain certain",
+     "detail": "Aucune mise de départ, aucun risque de change.",
+     "latex": "1\\,318\\,400 - 1\\,306\\,250 = 12\\,150"
+    }
+   ],
+   "answer": "Cours juste 1,2682 USD/GBP · gain de 12 150 USD dans un an",
+   "trap": "Inverser les deux taux : on trouverait 1,2321, donc une livre en décote à terme alors que son taux est le plus bas."
+  },
+  {
    "id": "cfa-t02-calc10",
    "group": "r05",
    "category": "Statistiques",
@@ -1442,10 +1901,68 @@
      "title": "Coefficient de variation",
      "detail": "Risque par unité de rendement.",
      "latex": "\\text{CV} = \\frac{6{,}08}{5{,}22} = 1{,}16"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "2ND DATA, 2ND CLR WORK : 12 ENTER ↓ ↓ 4 +/− ENTER ↓ ↓, et ainsi de suite. 2ND STAT, puis 2ND SET jusqu'à 1-V : la moyenne vaut 5,22 et Sx 6,08. σx, avec n au dénominateur, ne convient pas."
     }
    ],
    "answer": "60e centile 6 % · 35e centile 2,5 % · s = 6,08 % · CV = 1,16",
    "trap": "Oublier de trier : la 6e valeur de la liste d'origine est 9, pas 6."
+  },
+  {
+   "id": "cfa-t02-calc25",
+   "group": "r05",
+   "category": "Statistiques",
+   "title": "Risque de baisse et lien entre deux fonds",
+   "prompt": "Six rendements mensuels fictifs, en %. Fonds A : 5 ; −2 ; 3 ; −4 ; 6 ; 1. Fonds B : 2 ; 0 ; 3 ; −1 ; 1 ; 1. Calcule la semi-déviation de A pour une cible de 2 %, puis la covariance et la corrélation entre A et B. Ce sont des statistiques d'échantillon : le diviseur est n − 1 partout.",
+   "inputs": [
+    {
+     "label": "Fonds A",
+     "value": "5 ; −2 ; 3 ; −4 ; 6 ; 1"
+    },
+    {
+     "label": "Fonds B",
+     "value": "2 ; 0 ; 3 ; −1 ; 1 ; 1"
+    },
+    {
+     "label": "Cible",
+     "value": "2 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Semi-déviation cible (target downside deviation)",
+     "detail": "Trois mois sont sous 2 % : −2, −4 et 1. On divise par n − 1 = 5, avec le n de toute la série.",
+     "latex": "\\sqrt{\\frac{(-4)^2 + (-6)^2 + (-1)^2}{5}} = \\sqrt{\\frac{53}{5}} = 3{,}26\\%"
+    },
+    {
+     "title": "Moyennes",
+     "detail": "Elles servent à calculer les écarts.",
+     "latex": "\\bar A = 1{,}5 \\qquad \\bar B = 1"
+    },
+    {
+     "title": "Covariance",
+     "detail": "Somme des produits d'écarts, divisée par n − 1.",
+     "latex": "\\frac{3{,}5 + 3{,}5 + 3 + 11 + 0 + 0}{5} = \\frac{21}{5} = 4{,}20"
+    },
+    {
+     "title": "Écarts-types",
+     "detail": "Sommes des carrés : 77,5 pour A et 10 pour B.",
+     "latex": "s_A = \\sqrt{\\frac{77{,}5}{5}} = 3{,}94 \\qquad s_B = \\sqrt{\\frac{10}{5}} = 1{,}41"
+    },
+    {
+     "title": "Corrélation",
+     "detail": "Elle n'a pas d'unité.",
+     "latex": "\\frac{4{,}20}{\\sqrt{15{,}5 \\times 2}} = 0{,}75"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "2ND DATA, 2ND CLR WORK : A dans les X, B dans les Y, soit 5 ENTER ↓ 2 ENTER ↓ 2 +/− ENTER ↓ 0 ENTER ↓, et ainsi de suite. 2ND STAT, puis 2ND SET jusqu'à LIN : ↓ jusqu'à r = 0,75. Au passage, Sx = 3,94 et Sy = 1,41."
+    }
+   ],
+   "answer": "Semi-déviation 3,26 % · covariance 4,20 (en %²) · corrélation 0,75",
+   "trap": "Diviser la somme des carrés par 3 − 1 = 2, parce que trois mois seulement sont sous la cible : on trouverait 5,15 %. On garde n − 1 = 5."
   },
   {
    "id": "cfa-t02-calc3",
@@ -1526,6 +2043,141 @@
    ],
    "answer": "ρ = −0,85",
    "trap": "Prendre une moyenne simple des scénarios au lieu de les pondérer."
+  },
+  {
+   "id": "cfa-t02-calc26",
+   "group": "r06",
+   "category": "Probabilités",
+   "title": "Binomiale ou Poisson ?",
+   "prompt": "Un portefeuille contient 10 obligations. Chacune fait défaut dans l'année avec une probabilité de 4 %, de façon indépendante. Quelle est la probabilité d'au moins deux défauts ? Par ailleurs, une plateforme de négociation subit en moyenne 2,5 pannes par mois, selon une loi de Poisson. Quelle est la probabilité d'au plus deux pannes dans le mois ?",
+   "inputs": [
+    {
+     "label": "Obligations",
+     "value": "n = 10 · p = 0,04"
+    },
+    {
+     "label": "Pannes",
+     "value": "λ = 2,5 par mois"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Choisir la loi",
+     "detail": "Un nombre fixe d'essais appelle la binomiale. Un nombre d'événements sur une durée, sans maximum, appelle Poisson."
+    },
+    {
+     "title": "Zéro ou un défaut",
+     "detail": "On passe par le complément : deux termes au lieu de neuf.",
+     "latex": "0{,}96^{10} = 66{,}48\\% \\qquad 10 \\times 0{,}04 \\times 0{,}96^{9} = 27{,}70\\%"
+    },
+    {
+     "title": "Au moins deux défauts",
+     "detail": "On retire ces deux cas de 1.",
+     "latex": "1 - 0{,}6648 - 0{,}2770 = 5{,}82\\%"
+    },
+    {
+     "title": "Au plus deux pannes",
+     "detail": "Somme des probabilités de 0, 1 et 2 pannes.",
+     "latex": "e^{-2{,}5}\\left(1 + 2{,}5 + \\frac{2{,}5^2}{2}\\right) = 0{,}0821 \\times 6{,}625 = 54{,}4\\%"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "Combinaisons : 10 2ND nCr 1 = donne 10. Exponentielle : 2.5 +/− puis 2ND eˣ donne 0,0821 (2ND FORMAT, 4 ENTER pour voir quatre décimales)."
+    }
+   ],
+   "answer": "Au moins deux défauts : 5,82 % · au plus deux pannes : 54,4 %",
+   "trap": "Répondre à « au moins deux » avec la probabilité d'exactement deux défauts, 5,19 %."
+  },
+  {
+   "id": "cfa-t02-calc27",
+   "group": "r06",
+   "category": "Probabilités",
+   "title": "Du rendement normal au prix lognormal",
+   "prompt": "Un fonds a un rendement annuel normal, de moyenne 6,5 % et d'écart-type 13 %. Quelle est la probabilité d'une perte ? D'un rendement entre 0 % et 26 % ? Une action vaut 50 €. Son rendement continu sur un an est normal, de moyenne 4 % et d'écart-type 20 %. Quelle est la probabilité qu'elle dépasse 60 € ? Table : N(0,50) = 0,6915 ; N(0,71) = 0,7611 ; N(1,50) = 0,9332.",
+   "inputs": [
+    {
+     "label": "Fonds",
+     "value": "μ = 6,5 % · σ = 13 %"
+    },
+    {
+     "label": "Action",
+     "value": "50 € · seuil 60 €"
+    },
+    {
+     "label": "Rendement continu",
+     "value": "μ = 4 % · σ = 20 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Probabilité d'une perte",
+     "detail": "On standardise, puis on utilise la symétrie de la loi normale.",
+     "latex": "z = \\frac{0 - 6{,}5}{13} = -0{,}50 \\qquad N(-0{,}50) = 1 - 0{,}6915 = 30{,}85\\%"
+    },
+    {
+     "title": "Entre 0 % et 26 %",
+     "detail": "Différence de deux probabilités cumulées.",
+     "latex": "z = \\frac{26 - 6{,}5}{13} = 1{,}50 \\qquad 0{,}9332 - 0{,}3085 = 62{,}47\\%"
+    },
+    {
+     "title": "Traduire le prix en rendement continu",
+     "detail": "Le prix est lognormal ; son logarithme, lui, est normal.",
+     "latex": "\\ln\\frac{60}{50} = 18{,}23\\%"
+    },
+    {
+     "title": "Dépasser 60 €",
+     "detail": "On standardise ce rendement et on prend la queue droite.",
+     "latex": "z = \\frac{18{,}23 - 4}{20} = 0{,}71 \\qquad 1 - 0{,}7611 = 23{,}89\\%"
+    }
+   ],
+   "answer": "Perte : 30,85 % · entre 0 et 26 % : 62,47 % · au-dessus de 60 € : 23,89 %",
+   "trap": "Utiliser le rendement simple de 20 % (60/50 − 1) avec les paramètres du rendement continu."
+  },
+  {
+   "id": "cfa-t02-calc28",
+   "group": "r06",
+   "category": "Probabilités",
+   "title": "Un bénéfice par action selon les taux",
+   "prompt": "Les taux baissent avec une probabilité de 40 %. Le bénéfice par action d'un promoteur (fictif) vaut alors 5,00 € (60 %) ou 4,20 € (40 %). Si les taux montent, il vaut 3,80 € ou 3,00 €, à chances égales. Calcule l'espérance et l'écart-type du bénéfice par action, puis dis d'où vient surtout le risque.",
+   "inputs": [
+    {
+     "label": "Baisse des taux (40 %)",
+     "value": "5,00 € (60 %) · 4,20 € (40 %)"
+    },
+    {
+     "label": "Hausse des taux (60 %)",
+     "value": "3,80 € (50 %) · 3,00 € (50 %)"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Espérances conditionnelles",
+     "detail": "La moyenne dans chaque scénario.",
+     "latex": "0{,}6 \\times 5{,}00 + 0{,}4 \\times 4{,}20 = 4{,}68 \\qquad 0{,}5 \\times 3{,}80 + 0{,}5 \\times 3{,}00 = 3{,}40"
+    },
+    {
+     "title": "Espérance totale (total probability rule)",
+     "detail": "On pondère par la probabilité des scénarios.",
+     "latex": "0{,}4 \\times 4{,}68 + 0{,}6 \\times 3{,}40 = 3{,}912"
+    },
+    {
+     "title": "Variances conditionnelles",
+     "detail": "Le risque qui reste une fois les taux connus.",
+     "latex": "0{,}6 \\times 0{,}4 \\times 0{,}80^2 = 0{,}1536 \\qquad 0{,}5 \\times 0{,}5 \\times 0{,}80^2 = 0{,}1600"
+    },
+    {
+     "title": "Variance totale",
+     "detail": "Moyenne des variances, plus variance des moyennes.",
+     "latex": "\\underbrace{0{,}4(0{,}1536) + 0{,}6(0{,}1600)}_{0{,}1574} + \\underbrace{0{,}4 \\times 0{,}6 \\times 1{,}28^2}_{0{,}3932} = 0{,}5507"
+    },
+    {
+     "title": "Écart-type",
+     "detail": "Racine de la variance.",
+     "latex": "\\sqrt{0{,}5507} = 0{,}742"
+    }
+   ],
+   "answer": "Espérance 3,91 € · écart-type 0,74 € · 71 % de la variance vient des taux",
+   "trap": "S'arrêter à la moyenne des deux variances (0,157) : on oublie l'écart entre les scénarios, la plus grosse part du risque."
   },
   {
    "id": "cfa-t02-calc12",
@@ -1610,6 +2262,185 @@
    ],
    "answer": "0,524 M€ sur un jour, 1,172 M€ sur cinq jours",
    "trap": "Multiplier par 5 au lieu de la racine de 5."
+  },
+  {
+   "id": "cfa-t02-calc29",
+   "group": "r07",
+   "category": "Estimation",
+   "title": "Intervalle de confiance : z ou t ?",
+   "prompt": "Construis deux intervalles à 95 %. Cas 1 : 100 mois, moyenne 0,9 %, écart-type de la population connu, 4 %. Cas 2 : 16 mois, moyenne 2,0 %, écart-type d'échantillon 3,2 %, population supposée normale. Valeurs critiques : z = 1,960 ; t à 15 degrés de liberté = 2,131.",
+   "inputs": [
+    {
+     "label": "Cas 1",
+     "value": "n = 100 · moyenne 0,9 % · σ = 4 %"
+    },
+    {
+     "label": "Cas 2",
+     "value": "n = 16 · moyenne 2,0 % · s = 3,2 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Choisir la loi",
+     "detail": "Variance connue : z. Variance estimée et petit échantillon : t à n − 1 degrés de liberté."
+    },
+    {
+     "title": "Cas 1",
+     "detail": "Erreur standard (standard error), puis intervalle.",
+     "latex": "SE = \\frac{4}{\\sqrt{100}} = 0{,}40 \\qquad 0{,}9 \\pm 1{,}960 \\times 0{,}40 = [0{,}12 ; 1{,}68]"
+    },
+    {
+     "title": "Cas 2",
+     "detail": "Même démarche avec t.",
+     "latex": "SE = \\frac{3{,}2}{\\sqrt{16}} = 0{,}80 \\qquad 2{,}0 \\pm 2{,}131 \\times 0{,}80 = [0{,}30 ; 3{,}70]"
+    },
+    {
+     "title": "Lire",
+     "detail": "Aucun des deux intervalles ne contient zéro : les deux moyennes sont significatives à 5 %. Le second est plus large, car l'information est plus rare."
+    }
+   ],
+   "answer": "Cas 1 : [0,12 % ; 1,68 %] · cas 2 : [0,30 % ; 3,70 %]",
+   "trap": "Prendre 1,960 dans le cas 2 : l'intervalle serait trop étroit, [0,43 % ; 3,57 %]."
+  },
+  {
+   "id": "cfa-t02-calc30",
+   "group": "r07",
+   "category": "Tests d'hypothèses",
+   "title": "Mêmes chiffres, deux tests, deux conclusions",
+   "prompt": "Sur les mêmes 49 mois, le fonds A rapporte 1,3 % en moyenne (écart-type 4,0 %) et le fonds B 0,9 % (écart-type 4,2 %). L'écart-type des différences mensuelles est de 1,3 %. Teste l'égalité des moyennes à 5 % en bilatéral, d'abord comme si les échantillons étaient indépendants, puis en données appariées. Quel test choisir ? On suppose des rendements normaux et, pour le premier test, des variances égales. Seuils : 1,985 à 96 degrés de liberté ; 2,011 à 48.",
+   "inputs": [
+    {
+     "label": "Fonds A",
+     "value": "1,3 % · s = 4,0 %"
+    },
+    {
+     "label": "Fonds B",
+     "value": "0,9 % · s = 4,2 %"
+    },
+    {
+     "label": "Différences",
+     "value": "s = 1,3 %"
+    },
+    {
+     "label": "n",
+     "value": "49 mois"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Hypothèses",
+     "detail": "Les mêmes dans les deux tests.",
+     "latex": "H_0 : \\mu_A - \\mu_B = 0 \\qquad H_a : \\mu_A - \\mu_B \\neq 0"
+    },
+    {
+     "title": "Comme si les échantillons étaient indépendants",
+     "detail": "On additionne les deux variances de moyenne.",
+     "latex": "t = \\frac{0{,}4}{\\sqrt{\\frac{16}{49} + \\frac{17{,}64}{49}}} = \\frac{0{,}4}{0{,}829} = 0{,}48"
+    },
+    {
+     "title": "En données appariées (paired comparisons)",
+     "detail": "On travaille sur les 49 différences.",
+     "latex": "t = \\frac{0{,}4}{1{,}3/\\sqrt{49}} = \\frac{0{,}4}{0{,}186} = 2{,}15"
+    },
+    {
+     "title": "Choisir",
+     "detail": "Les deux fonds vivent les mêmes mois de marché : les observations sont liées. Seul le test apparié convient."
+    }
+   ],
+   "answer": "Indépendants : t = 0,48, on ne rejette pas. Appariés : t = 2,15 > 2,011, on rejette. Le bon test est le second.",
+   "trap": "Croire que les échantillons sont indépendants parce que les fonds sont différents. Ce sont les périodes communes qui comptent."
+  },
+  {
+   "id": "cfa-t02-calc31",
+   "group": "r07",
+   "category": "Tests d'hypothèses",
+   "title": "Khi-deux et F : tester un risque",
+   "prompt": "Un gérant annonce un écart-type mensuel d'au plus 2,5 %. Sur 20 mois, tu mesures 3,1 %. Peux-tu le contredire à 5 % ? Seuil unilatéral à droite : 30,14. Ensuite, compare deux fonds indépendants : écart-type de 7,8 % sur 21 mois et de 4,5 % sur 16 mois. Leurs variances diffèrent-elles à 5 %, en bilatéral ? Seuil haut : 2,76. Les rendements sont supposés normaux.",
+   "inputs": [
+    {
+     "label": "Gérant",
+     "value": "annoncé : 2,5 % · mesuré : 3,1 % · n = 20"
+    },
+    {
+     "label": "Fonds 1",
+     "value": "s = 7,8 % · n = 21"
+    },
+    {
+     "label": "Fonds 2",
+     "value": "s = 4,5 % · n = 16"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Une variance : khi-deux",
+     "detail": "Hypothèse nulle : la variance ne dépasse pas 2,5². Degrés de liberté : 19.",
+     "latex": "\\chi^2 = \\frac{19 \\times 3{,}1^2}{2{,}5^2} = 29{,}21"
+    },
+    {
+     "title": "Décider",
+     "detail": "29,21 reste sous 30,14 : on ne rejette pas, de peu. L'écart peut venir du hasard."
+    },
+    {
+     "title": "Deux variances : F",
+     "detail": "La plus grande variance va au numérateur. Degrés de liberté : 20 et 15.",
+     "latex": "F = \\frac{7{,}8^2}{4{,}5^2} = \\frac{60{,}84}{20{,}25} = 3{,}00"
+    },
+    {
+     "title": "Décider",
+     "detail": "3,00 dépasse 2,76 : on rejette l'égalité des variances."
+    }
+   ],
+   "answer": "χ² = 29,21 < 30,14 : on ne rejette pas · F = 3,00 > 2,76 : on rejette",
+   "trap": "Oublier les carrés. Le rapport des écarts-types vaut 1,73 et ferait conclure à tort que les risques se valent."
+  },
+  {
+   "id": "cfa-t02-calc32",
+   "group": "r07",
+   "category": "Tests d'hypothèses",
+   "title": "Corrélation et tableau de contingence",
+   "prompt": "Entre deux séries de 52 observations, la corrélation est de −0,30. Est-elle significative à 5 % en bilatéral ? Seuil à 50 degrés de liberté : 2,009. Ensuite, 200 actions sont classées par secteur et par tendance. Cycliques : 40 en hausse, 30 stables, 30 en baisse. Défensives : 25, 45 et 30. Le secteur et la tendance sont-ils liés à 5 % ? Seuil : 5,99.",
+   "inputs": [
+    {
+     "label": "Corrélation",
+     "value": "r = −0,30 · n = 52"
+    },
+    {
+     "label": "Cycliques",
+     "value": "40 · 30 · 30"
+    },
+    {
+     "label": "Défensives",
+     "value": "25 · 45 · 30"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Corrélation",
+     "detail": "À n − 2 degrés de liberté.",
+     "latex": "t = \\frac{-0{,}30\\sqrt{50}}{\\sqrt{1 - 0{,}09}} = -2{,}22"
+    },
+    {
+     "title": "Décider",
+     "detail": "En valeur absolue, 2,22 dépasse 2,009 : la corrélation est significative."
+    },
+    {
+     "title": "Effectifs attendus",
+     "detail": "Total de la ligne × total de la colonne / total général. Les deux lignes ont le même total, donc les mêmes effectifs attendus.",
+     "latex": "\\frac{100 \\times 65}{200} = 32{,}5 \\qquad \\frac{100 \\times 75}{200} = 37{,}5 \\qquad \\frac{100 \\times 60}{200} = 30"
+    },
+    {
+     "title": "Khi-deux",
+     "detail": "Six cases ; les deux dernières ont un écart nul.",
+     "latex": "\\chi^2 = 2 \\times \\frac{7{,}5^2}{32{,}5} + 2 \\times \\frac{7{,}5^2}{37{,}5} = 3{,}46 + 3{,}00 = 6{,}46"
+    },
+    {
+     "title": "Degrés de liberté",
+     "detail": "Lignes moins une, fois colonnes moins une.",
+     "latex": "(2 - 1)(3 - 1) = 2 \\qquad 6{,}46 > 5{,}99"
+    }
+   ],
+   "answer": "t = −2,22 : corrélation significative · χ² = 6,46 : on rejette l'indépendance",
+   "trap": "Compter 200 − 2 degrés de liberté : dans un tableau, seul compte le nombre de lignes et de colonnes."
   },
   {
    "id": "cfa-t02-calc14",
@@ -1714,6 +2545,246 @@
    "trap": "Diviser par l'écart-type du marché au lieu de sa variance."
   },
   {
+   "id": "cfa-t02-calc33",
+   "group": "r08",
+   "category": "Portefeuille",
+   "title": "Le mélange le moins risqué",
+   "prompt": "Un fonds actions attend 11 % avec un risque de 22 %. Un fonds obligataire attend 5 % avec un risque de 10 %. Leur corrélation est de −0,1. Trouve le portefeuille de variance minimale, son risque et son rendement attendu.",
+   "inputs": [
+    {
+     "label": "Actions",
+     "value": "11 % · σ = 22 %"
+    },
+    {
+     "label": "Obligations",
+     "value": "5 % · σ = 10 %"
+    },
+    {
+     "label": "Corrélation",
+     "value": "−0,1"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Covariance",
+     "detail": "Corrélation × produit des écarts-types.",
+     "latex": "-0{,}1 \\times 0{,}22 \\times 0{,}10 = -0{,}0022"
+    },
+    {
+     "title": "Poids des actions",
+     "detail": "Au numérateur, la variance de l'autre actif.",
+     "latex": "w = \\frac{0{,}0100 + 0{,}0022}{0{,}0484 + 0{,}0100 + 0{,}0044} = \\frac{0{,}0122}{0{,}0628} = 19{,}4\\%"
+    },
+    {
+     "title": "Risque",
+     "detail": "On reprend la formule à deux actifs avec 19,4 % et 80,6 %.",
+     "latex": "\\sqrt{0{,}00183 + 0{,}00649 - 0{,}00069} = \\sqrt{0{,}00763} = 8{,}7\\%"
+    },
+    {
+     "title": "Rendement attendu",
+     "detail": "Moyenne pondérée.",
+     "latex": "0{,}194 \\times 11 + 0{,}806 \\times 5 = 6{,}2\\%"
+    }
+   ],
+   "answer": "19,4 % d'actions, 80,6 % d'obligations · risque 8,7 % · rendement attendu 6,2 %",
+   "trap": "Penser que 100 % d'obligations est le choix le plus prudent : son risque est de 10 %, pour un rendement plus faible."
+  },
+  {
+   "id": "cfa-t02-calc34",
+   "group": "r08",
+   "category": "Portefeuille",
+   "title": "Quelle part en actifs risqués ?",
+   "prompt": "Le taux sans risque est de 2,5 %. Le portefeuille risqué attend 8,5 % avec un écart-type de 15 %. Trouve la part risquée optimale d'un investisseur d'aversion A = 4, puis le rendement, le risque et l'utilité de son portefeuille, avec U = E(R) − ½Aσ². Il peut emprunter au taux sans risque. Que devient la part risquée si A = 2 ?",
+   "inputs": [
+    {
+     "label": "Sans risque",
+     "value": "2,5 %"
+    },
+    {
+     "label": "Portefeuille risqué",
+     "value": "8,5 % · σ = 15 %"
+    },
+    {
+     "label": "Aversion au risque (risk aversion)",
+     "value": "A = 4, puis A = 2"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Part optimale",
+     "detail": "Prime de risque divisée par A × variance, en décimales.",
+     "latex": "w^* = \\frac{0{,}085 - 0{,}025}{4 \\times 0{,}15^2} = \\frac{0{,}06}{0{,}09} = 66{,}7\\%"
+    },
+    {
+     "title": "Rendement et risque",
+     "detail": "Le point se déplace sur la droite d'allocation (CAL).",
+     "latex": "2{,}5 + 0{,}667 \\times 6 = 6{,}5\\% \\qquad 0{,}667 \\times 15 = 10\\%"
+    },
+    {
+     "title": "Utilité",
+     "detail": "Elle bat celle du tout-risqué, 0,040, et celle du sans-risque, 0,025.",
+     "latex": "U = 0{,}065 - \\tfrac{1}{2} \\times 4 \\times 0{,}10^2 = 0{,}045"
+    },
+    {
+     "title": "Avec A = 2",
+     "detail": "L'aversion est divisée par deux, la part risquée double : il faut emprunter 33,3 % au taux sans risque.",
+     "latex": "\\frac{0{,}06}{2 \\times 0{,}0225} = 133{,}3\\%"
+    }
+   ],
+   "answer": "A = 4 : 66,7 % en risqué, rendement 6,5 %, risque 10 %, utilité 0,045 · A = 2 : 133,3 %",
+   "trap": "Mettre 6 et 15 dans la formule au lieu de 0,06 et 0,15 : la part devient 0,67 %."
+  },
+  {
+   "id": "cfa-t02-calc35",
+   "group": "r08",
+   "category": "Portefeuille",
+   "title": "Un plancher à tenir, puis une dérive à corriger",
+   "prompt": "Une association ne veut pas gagner moins de 3 % dans l'année. Trois portefeuilles sont possibles : P (5 % attendus, risque 4 %), Q (8 %, 9 %) et R (10 %, 15 %). Lequel choisir selon le critère de Roy, et avec quelle probabilité de passer sous 3 % si les rendements sont normaux ? Table : N(0,56) = 0,7123. Par ailleurs, un placement de 500 000 € est réparti pour moitié en actions, pour moitié en obligations. Les actions gagnent 18 %, les obligations perdent 4 %. Que faut-il vendre pour revenir à 50/50 ?",
+   "inputs": [
+    {
+     "label": "Plancher",
+     "value": "3 %"
+    },
+    {
+     "label": "P · Q · R",
+     "value": "5 % / 4 % · 8 % / 9 % · 10 % / 15 %"
+    },
+    {
+     "label": "Placement",
+     "value": "500 000 € à 50/50"
+    },
+    {
+     "label": "Variations",
+     "value": "actions +18 % · obligations −4 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Ratio de Roy (safety-first ratio)",
+     "detail": "Marge au-dessus du plancher, en nombre d'écarts-types.",
+     "latex": "\\frac{5 - 3}{4} = 0{,}50 \\qquad \\frac{8 - 3}{9} = 0{,}56 \\qquad \\frac{10 - 3}{15} = 0{,}47"
+    },
+    {
+     "title": "Probabilité de manquer le plancher",
+     "detail": "Q a le ratio le plus élevé.",
+     "latex": "N(-0{,}56) = 1 - 0{,}7123 = 28{,}8\\%"
+    },
+    {
+     "title": "Dérive (portfolio drift)",
+     "detail": "Chaque ligne évolue à son rythme.",
+     "latex": "250 \\times 1{,}18 = 295 \\qquad 250 \\times 0{,}96 = 240 \\qquad \\frac{295}{535} = 55{,}1\\%"
+    },
+    {
+     "title": "Rééquilibrer",
+     "detail": "Chaque ligne doit valoir la moitié de 535 000 €.",
+     "latex": "\\frac{535\\,000}{2} = 267\\,500 \\qquad 295\\,000 - 267\\,500 = 27\\,500"
+    }
+   ],
+   "answer": "Portefeuille Q, avec 28,8 % de risque de passer sous 3 % · vendre 27 500 € d'actions pour acheter autant d'obligations",
+   "trap": "Vendre tout l'écart entre les deux lignes (55 000 €) : il suffit de la moitié, car l'argent va sur l'autre ligne."
+  },
+  {
+   "id": "cfa-t02-calc36",
+   "group": "r09",
+   "category": "Simulation",
+   "title": "VaR historique contre VaR normale",
+   "prompt": "Tu disposes de 300 rendements quotidiens. Les cinq plus mauvais sont −4,1 %, −3,6 %, −2,9 %, −2,5 % et −2,4 %. Le portefeuille vaut 8 M€. Calcule la VaR historique à 99 % sur un jour, en prenant la perte dont le rang est égal à 1 % des observations. Compare avec la VaR normale : volatilité quotidienne 0,95 %, moyenne nulle, z = 2,33.",
+   "inputs": [
+    {
+     "label": "Observations",
+     "value": "300 jours"
+    },
+    {
+     "label": "Pires rendements",
+     "value": "−4,1 · −3,6 · −2,9 · −2,5 · −2,4 %"
+    },
+    {
+     "label": "Portefeuille",
+     "value": "8 M€"
+    },
+    {
+     "label": "Volatilité",
+     "value": "0,95 % par jour"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Rang à lire",
+     "detail": "On compte à partir de la pire perte.",
+     "latex": "300 \\times 1\\% = 3"
+    },
+    {
+     "title": "VaR historique",
+     "detail": "La troisième pire perte est de 2,9 %.",
+     "latex": "8\\,000\\,000 \\times 0{,}029 = 232\\,000"
+    },
+    {
+     "title": "VaR normale",
+     "detail": "Même niveau, mais avec une loi supposée.",
+     "latex": "8\\,000\\,000 \\times 2{,}33 \\times 0{,}0095 = 177\\,080"
+    },
+    {
+     "title": "Comparer",
+     "detail": "La VaR historique est plus élevée : les pertes extrêmes observées dépassent ce que prévoit la loi normale. Cela suggère des queues épaisses (fat tails)."
+    }
+   ],
+   "answer": "VaR historique 232 000 € · VaR normale 177 080 €",
+   "trap": "Lire la pire perte, −4,1 % : c'est un maximum, pas un centile."
+  },
+  {
+   "id": "cfa-t02-calc37",
+   "group": "r09",
+   "category": "Simulation",
+   "title": "Un pas de Monte-Carlo pour deux actions",
+   "prompt": "Deux actions valent 80 € et 50 €. Leurs dérives annuelles μ (celles du prix, à corriger de σ²/2) sont de 6 % et 5 %, leurs volatilités de 25 % et 15 %, et leurs rendements continus ont une corrélation de 0,5. Simule leurs prix dans trois mois par un mouvement brownien géométrique, avec les tirages normaux indépendants Z₁ = −1,2 et Z₂ = 0,8. Z₁ sert directement pour l'action 1.",
+   "inputs": [
+    {
+     "label": "Action 1",
+     "value": "80 € · μ = 6 % · σ = 25 %"
+    },
+    {
+     "label": "Action 2",
+     "value": "50 € · μ = 5 % · σ = 15 %"
+    },
+    {
+     "label": "Corrélation",
+     "value": "0,5"
+    },
+    {
+     "label": "Horizon",
+     "value": "0,25 an"
+    },
+    {
+     "label": "Tirages",
+     "value": "−1,2 et 0,8"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Corréler les tirages (Cholesky)",
+     "detail": "L'action 1 garde Z₁ ; le tirage de l'action 2 mélange les deux.",
+     "latex": "0{,}5 \\times (-1{,}2) + \\sqrt{1 - 0{,}5^2} \\times 0{,}8 = 0{,}0928"
+    },
+    {
+     "title": "Action 1 : rendement continu",
+     "detail": "Dérive corrigée, puis choc.",
+     "latex": "\\left(0{,}06 - \\tfrac{0{,}25^2}{2}\\right)0{,}25 + 0{,}25\\sqrt{0{,}25}\\,(-1{,}2) = -0{,}1428"
+    },
+    {
+     "title": "Action 2 : rendement continu",
+     "detail": "Même formule, avec le tirage corrélé.",
+     "latex": "\\left(0{,}05 - \\tfrac{0{,}15^2}{2}\\right)0{,}25 + 0{,}15\\sqrt{0{,}25}\\,(0{,}0928) = 0{,}0166"
+    },
+    {
+     "title": "Prix simulés",
+     "detail": "On passe par l'exponentielle.",
+     "latex": "80\\,e^{-0{,}1428} = 69{,}35 \\qquad 50\\,e^{0{,}0166} = 50{,}84"
+    }
+   ],
+   "answer": "69,35 € et 50,84 € dans ce scénario",
+   "trap": "Donner Z₂ = 0,8 directement à l'action 2 : on simulerait deux actions sans lien."
+  },
+  {
    "id": "cfa-t02-calc16",
    "group": "r10",
    "category": "Régression",
@@ -1757,10 +2828,165 @@
      "title": "Test",
      "detail": "Contre une pente nulle.",
      "latex": "t = \\frac{0{,}90}{0{,}252} = 3{,}58"
+    },
+    {
+     "title": "À la calculatrice (BA II Plus)",
+     "detail": "2ND DATA, 2ND CLR WORK : 1 ENTER ↓ 2 ENTER ↓ 2 ENTER ↓ 3 ENTER ↓, et ainsi de suite pour les cinq couples X et Y. 2ND STAT, puis 2ND SET jusqu'à LIN : a = 1,30 (constante), b = 0,90 (pente), r = 0,90."
     }
    ],
    "answer": "Y = 1,30 + 0,90 X · R² = 0,81 · t = 3,58 > 3,182 : la pente est significative.",
    "trap": "Utiliser n − 1 degrés de liberté : deux coefficients ont été estimés."
+  },
+  {
+   "id": "cfa-t02-calc38",
+   "group": "r10",
+   "category": "Régression",
+   "title": "Compléter un tableau ANOVA",
+   "prompt": "Une régression simple sur 32 observations donne une variation totale (SST) de 250 et une variation expliquée (SSR) de 90. La pente estimée est négative. Complète le tableau d'analyse de variance, puis trouve R², le SEE, F, la corrélation et la statistique t de la pente. Seuil de F à 5 % : 4,17.",
+   "inputs": [
+    {
+     "label": "SST",
+     "value": "250"
+    },
+    {
+     "label": "SSR (expliquée)",
+     "value": "90"
+    },
+    {
+     "label": "n",
+     "value": "32"
+    },
+    {
+     "label": "Signe de la pente",
+     "value": "négatif"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Variation résiduelle",
+     "detail": "Ce qui n'est pas expliqué, avec 32 − 2 = 30 degrés de liberté.",
+     "latex": "SSE = 250 - 90 = 160 \\qquad MSE = \\frac{160}{30} = 5{,}333"
+    },
+    {
+     "title": "Qualité de l'ajustement",
+     "detail": "Part expliquée, puis taille typique d'un résidu.",
+     "latex": "R^2 = \\frac{90}{250} = 0{,}36 \\qquad SEE = \\sqrt{5{,}333} = 2{,}31"
+    },
+    {
+     "title": "Test F",
+     "detail": "Un seul régresseur, donc MSR = SSR.",
+     "latex": "F = \\frac{90}{5{,}333} = 16{,}9 > 4{,}17"
+    },
+    {
+     "title": "Corrélation et t",
+     "detail": "Racines de R² et de F, avec le signe de la pente.",
+     "latex": "r = -\\sqrt{0{,}36} = -0{,}60 \\qquad t = -\\sqrt{16{,}875} = -4{,}11"
+    }
+   ],
+   "answer": "SSE = 160 · R² = 36 % · SEE = 2,31 · F = 16,9 · r = −0,60 · t = −4,11 : la pente est significative.",
+   "trap": "Donner une corrélation de +0,60 : R² ne garde pas le signe, il faut regarder la pente."
+  },
+  {
+   "id": "cfa-t02-calc39",
+   "group": "r10",
+   "category": "Régression",
+   "title": "Une prévision et deux modèles en logarithme",
+   "prompt": "Sur 27 observations, la droite estimée est Y = 1,4 + 0,8 X, avec SEE = 2,5. La moyenne de X vaut 3 et la somme des carrés de ses écarts 180. Donne la prévision et son intervalle à 95 % pour X = 6 (seuil à 25 degrés de liberté : 2,060). Interprète ensuite, en valeur approchée, deux autres modèles : ln(quantité) = 4,2 − 1,3 ln(prix) quand le prix monte de 2 % ; ln(chiffre d'affaires) = 3 + 0,06 t quand t augmente d'un an.",
+   "inputs": [
+    {
+     "label": "Droite",
+     "value": "Y = 1,4 + 0,8 X"
+    },
+    {
+     "label": "SEE",
+     "value": "2,5"
+    },
+    {
+     "label": "n",
+     "value": "27"
+    },
+    {
+     "label": "Moyenne de X",
+     "value": "3"
+    },
+    {
+     "label": "Somme des carrés de X",
+     "value": "180"
+    },
+    {
+     "label": "X prévu",
+     "value": "6"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Prévision ponctuelle",
+     "detail": "On remplace X par 6.",
+     "latex": "\\hat Y = 1{,}4 + 0{,}8 \\times 6 = 6{,}20"
+    },
+    {
+     "title": "Erreur standard de prévision",
+     "detail": "Elle dépasse toujours le SEE.",
+     "latex": "s_f = 2{,}5\\sqrt{1 + \\frac{1}{27} + \\frac{(6 - 3)^2}{180}} = 2{,}607"
+    },
+    {
+     "title": "Intervalle de prévision (prediction interval)",
+     "detail": "Prévision ± seuil × erreur standard de prévision.",
+     "latex": "6{,}20 \\pm 2{,}060 \\times 2{,}607 = [0{,}83 ; 11{,}57]"
+    },
+    {
+     "title": "Modèle log-log",
+     "detail": "La pente est une élasticité : on multiplie les pourcentages.",
+     "latex": "-1{,}3 \\times 2\\% = -2{,}6\\%"
+    },
+    {
+     "title": "Modèle log-lin",
+     "detail": "Environ 6 % par an ; l'exponentielle donne la valeur exacte.",
+     "latex": "e^{0{,}06} - 1 = 6{,}18\\%"
+    }
+   ],
+   "answer": "Prévision 6,20, intervalle [0,83 ; 11,57] · quantité : environ −2,6 % · chiffre d'affaires : environ +6 % par an (6,18 % exactement)",
+   "trap": "Construire l'intervalle avec le SEE seul : il serait trop étroit, [1,05 ; 11,35]."
+  },
+  {
+   "id": "cfa-t02-calc40",
+   "group": "r11",
+   "category": "Science des données",
+   "title": "Combien de signaux « significatifs » sont vrais ?",
+   "prompt": "Une équipe teste 500 signaux de marché. En réalité, 4 % ont un vrai pouvoir de prévision. À 5 %, le test repère 70 % des vrais signaux. À 1 %, il n'en repère plus que 50 %. Dans chaque cas, en raisonnant sur les nombres attendus, quelle part des signaux retenus est vraie ?",
+   "inputs": [
+    {
+     "label": "Signaux testés",
+     "value": "500, dont 4 % de vrais"
+    },
+    {
+     "label": "Seuil de 5 %",
+     "value": "puissance 70 %"
+    },
+    {
+     "label": "Seuil de 1 %",
+     "value": "puissance 50 %"
+    }
+   ],
+   "steps": [
+    {
+     "title": "Compter les vrais et les faux",
+     "detail": "On raisonne en effectifs plutôt qu'en probabilités.",
+     "latex": "500 \\times 4\\% = 20 \\text{ vrais} \\qquad 480 \\text{ faux}"
+    },
+    {
+     "title": "Seuil de 5 %",
+     "detail": "Vrais repérés, puis fausses découvertes (false discoveries).",
+     "latex": "20 \\times 0{,}70 = 14 \\qquad 480 \\times 0{,}05 = 24 \\qquad \\frac{14}{14 + 24} = 36{,}8\\%"
+    },
+    {
+     "title": "Seuil de 1 %",
+     "detail": "On perd quelques vrais signaux, mais on élimine beaucoup de faux.",
+     "latex": "20 \\times 0{,}50 = 10 \\qquad 480 \\times 0{,}01 = 4{,}8 \\qquad \\frac{10}{14{,}8} = 67{,}6\\%"
+    }
+   ],
+   "answer": "36,8 % de vrais signaux au seuil de 5 %, 67,6 % au seuil de 1 %",
+   "trap": "Croire qu'un seuil de 5 % garantit 95 % de bonnes découvertes. Quand les vrais signaux sont rares, les faux peuvent dominer."
   }
  ],
  "flashcards": [
@@ -1826,7 +3052,7 @@
   },
   {
    "id": "cfa-t02-fc4",
-   "question": "Distinguez erreur de Type I et erreur de Type II dans un test d'hypothèse.",
+   "question": "Distingue erreur de Type I et erreur de Type II dans un test d'hypothèse.",
    "expectation": "Définitions et liens avec α et la puissance (power)",
    "clues": [
     "Type I = faux positif sur H0"
@@ -2151,6 +3377,71 @@
    "hasNum": false
   },
   {
+   "id": "cfa-t02-r01-fc11",
+   "group": "r01",
+   "question": "Taux exigé, taux d'actualisation, coût d'opportunité : pourquoi est-ce le même taux ?",
+   "expectation": "Trois points attendus",
+   "clues": [
+    "Qui regarde le taux ?"
+   ],
+   "bullets": [
+    {
+     "text": "Le prêteur y voit le taux exigé (required rate of return).",
+     "depth": 0
+    },
+    {
+     "text": "L'évaluateur l'utilise comme taux d'actualisation (discount rate).",
+     "depth": 0
+    },
+    {
+     "text": "Celui qui consomme au lieu d'épargner y renonce : c'est son coût d'opportunité (opportunity cost).",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r01-fc12",
+   "group": "r01",
+   "question": "Comment calcule-t-on un rendement après impôt (after-tax return) quand plus-value et dividende sont taxés différemment ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Deux sources, deux taux."
+   ],
+   "bullets": [
+    {
+     "text": "On sépare le rendement en prix et le rendement de distribution.",
+     "depth": 0
+    },
+    {
+     "text": "Chaque part est multipliée par (1 − son taux d'impôt), puis on additionne.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "L'inflation se retire ensuite, par une division."
+  },
+  {
+   "id": "cfa-t02-r01-fc13",
+   "group": "r01",
+   "question": "Tu investis la même somme chaque mois dans un fonds. Quelle moyenne donne ton prix moyen d'achat ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Quand le cours est bas, tu reçois plus de parts."
+   ],
+   "bullets": [
+    {
+     "text": "La moyenne harmonique (harmonic mean) : n divisé par la somme des 1/prix.",
+     "depth": 0
+    },
+    {
+     "text": "Elle est inférieure à la moyenne arithmétique, sauf si tous les prix sont égaux.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
    "id": "cfa-t02-r02-fc01",
    "group": "r02",
    "question": "Quelle est la source principale de rendement d'une action, d'une obligation et d'un dérivé ?",
@@ -2340,6 +3631,47 @@
    "hasNum": false
   },
   {
+   "id": "cfa-t02-r02-fc10",
+   "group": "r02",
+   "question": "Le taux exigé sur un T-bill monte juste après ton achat. Qu'arrive-t-il à son prix, et à ton rendement si tu le gardes jusqu'à l'échéance ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Le nominal, lui, ne change pas."
+   ],
+   "bullets": [
+    {
+     "text": "Le prix baisse : le même nominal est actualisé à un taux plus élevé.",
+     "depth": 0
+    },
+    {
+     "text": "Ton rendement jusqu'à l'échéance ne change pas : il est fixé par ton prix d'achat.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "Le risque de prix ne se réalise que si tu vends avant l'échéance."
+  },
+  {
+   "id": "cfa-t02-r02-fc11",
+   "group": "r02",
+   "question": "Qu'est-ce que l'écart de crédit (credit spread) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Compare deux emprunts de même échéance."
+   ],
+   "bullets": [
+    {
+     "text": "Le supplément de taux d'une obligation risquée par rapport à un emprunt d'État de même échéance.",
+     "depth": 0
+    },
+    {
+     "text": "Il rémunère surtout le risque de défaut et la moindre liquidité.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
    "id": "cfa-t02-r03-fc01",
    "group": "r03",
    "question": "Quatre sous-périodes couvrent 18 mois et leur produit des (1 + HPR) vaut 1,09. Comment annualiser ?",
@@ -2518,6 +3850,47 @@
     },
     {
      "text": "L'équipondéré penche vers les petites capitalisations, le fondamental vers le style value.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r03-fc10",
+   "group": "r03",
+   "question": "À quoi sert le diviseur (divisor) d'un indice ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Que se passe-t-il si un titre est remplacé ?"
+   ],
+   "bullets": [
+    {
+     "text": "Il ramène la somme des cours ou des capitalisations à un niveau d'indice.",
+     "depth": 0
+    },
+    {
+     "text": "On l'ajuste lors d'un changement de composition, pour que l'indice ne bouge pas à cause de l'opération.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "Division d'actions : seul l'indice pondéré par les prix doit corriger son diviseur."
+  },
+  {
+   "id": "cfa-t02-r03-fc11",
+   "group": "r03",
+   "question": "Quel indice choisir pour juger un gérant de style value ? Et une gestion passive de tout le marché ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "L'indice doit ressembler à la stratégie."
+   ],
+   "bullets": [
+    {
+     "text": "Style value : un indice value. Un indice à pondération fondamentale (fundamental weighting) penche aussi de ce côté.",
+     "depth": 0
+    },
+    {
+     "text": "Marché entier : un indice de capitalisation, idéalement ajusté du flottant (float-adjusted).",
      "depth": 0
     }
    ],
@@ -2745,6 +4118,91 @@
    "hasNum": false
   },
   {
+   "id": "cfa-t02-r04-fc12",
+   "group": "r04",
+   "question": "Une obligation zéro-coupon (zero-coupon bond) peut-elle valoir plus que son nominal ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Regarde le signe du taux."
+   ],
+   "bullets": [
+    {
+     "text": "Oui, si son rendement est négatif : on divise alors par un nombre inférieur à 1.",
+     "depth": 0
+    },
+    {
+     "text": "Avec un taux positif, elle se négocie toujours sous son nominal.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r04-fc13",
+   "group": "r04",
+   "question": "À quelle date une perpétuité (perpetuity) est-elle évaluée par la formule A/r ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Où tombe le premier paiement ?"
+   ],
+   "bullets": [
+    {
+     "text": "Une période avant le premier paiement.",
+     "depth": 0
+    },
+    {
+     "text": "Si le premier paiement tombe dans quatre ans, A/r donne une valeur dans trois ans : il reste à l'actualiser sur trois ans.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r04-fc14",
+   "group": "r04",
+   "question": "Dans un prêt à mensualités constantes, comment évoluent les parts d'intérêts et de capital ?",
+   "expectation": "Trois points attendus",
+   "clues": [
+    "Les intérêts portent sur ce qui reste dû."
+   ],
+   "bullets": [
+    {
+     "text": "La part d'intérêts baisse à chaque paiement.",
+     "depth": 0
+    },
+    {
+     "text": "La part de capital augmente d'autant.",
+     "depth": 0
+    },
+    {
+     "text": "Capital restant dû = valeur actuelle des paiements à venir.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r04-fc15",
+   "group": "r04",
+   "question": "Que dit la loi du prix unique (law of one price) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Deux montages, mêmes flux."
+   ],
+   "bullets": [
+    {
+     "text": "Deux actifs qui versent les mêmes flux dans tous les cas doivent avoir le même prix.",
+     "depth": 0
+    },
+    {
+     "text": "Sinon, on achète le moins cher et on vend le plus cher : le gain est sans risque.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "Elle fonde les taux à terme, le change à terme et le prix des options."
+  },
+  {
    "id": "cfa-t02-r05-fc01",
    "group": "r05",
    "question": "Où se trouve le 65e centile dans une série triée de 8 observations ?",
@@ -2967,6 +4425,51 @@
    "hasNum": false
   },
   {
+   "id": "cfa-t02-r05-fc12",
+   "group": "r05",
+   "question": "Que montre une boîte à moustaches (box and whisker plot) ?",
+   "expectation": "Trois points attendus",
+   "clues": [
+    "Cinq repères."
+   ],
+   "bullets": [
+    {
+     "text": "La boîte va du premier au troisième quartile : sa longueur est l'écart interquartile (interquartile range).",
+     "depth": 0
+    },
+    {
+     "text": "Un trait marque la médiane.",
+     "depth": 0
+    },
+    {
+     "text": "Les moustaches vont jusqu'au minimum et au maximum, ou au plus à 1,5 fois l'écart interquartile au-delà de la boîte, selon la convention.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "La médiane n'est pas forcément au milieu de la boîte."
+  },
+  {
+   "id": "cfa-t02-r05-fc13",
+   "group": "r05",
+   "question": "Deux séries sont très corrélées. Cite deux raisons de se méfier avant de parler de cause.",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Corrélation fallacieuse (spurious correlation)."
+   ],
+   "bullets": [
+    {
+     "text": "Un troisième facteur peut agir sur les deux séries.",
+     "depth": 0
+    },
+    {
+     "text": "Le lien peut venir du hasard, surtout si l'on a comparé beaucoup de séries.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
    "id": "cfa-t02-r06-fc01",
    "group": "r06",
    "question": "Quelle est la formule courte de la variance d'une variable aléatoire ?",
@@ -3166,6 +4669,67 @@
    ],
    "hasNum": true,
    "tip": "Pas 80 % : la probabilité a priori compte."
+  },
+  {
+   "id": "cfa-t02-r06-fc11",
+   "group": "r06",
+   "question": "Densité (PDF) et fonction de répartition (CDF) : que lit-on sur chacune ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Une aire, une hauteur."
+   ],
+   "bullets": [
+    {
+     "text": "Densité : la probabilité est l'aire sous la courbe, pas sa hauteur.",
+     "depth": 0
+    },
+    {
+     "text": "Répartition : F(x) est directement la probabilité d'être inférieur ou égal à x. Elle va de 0 à 1 sans jamais baisser.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "Une densité peut dépasser 1, une probabilité jamais."
+  },
+  {
+   "id": "cfa-t02-r06-fc12",
+   "group": "r06",
+   "question": "Tu connais la probabilité, la moyenne et la variance de chaque scénario. Comment trouver la moyenne générale, et la variance ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Moyenne des moyennes, puis deux sources de risque."
+   ],
+   "bullets": [
+    {
+     "text": "Espérance totale : la moyenne des espérances conditionnelles, pondérée par la probabilité des scénarios.",
+     "depth": 0
+    },
+    {
+     "text": "Variance totale : moyenne des variances conditionnelles + variance des moyennes conditionnelles.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r06-fc13",
+   "group": "r06",
+   "question": "En quoi la loi logistique (logistic distribution) diffère-t-elle de la loi normale ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Même allure, autres queues."
+   ],
+   "bullets": [
+    {
+     "text": "Elle est aussi symétrique, mais ses queues sont plus épaisses : excès de kurtosis de 1,2.",
+     "depth": 0
+    },
+    {
+     "text": "Sa fonction de répartition a une formule simple, utile pour prévoir une variable à deux issues.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
   },
   {
    "id": "cfa-t02-r07-fc01",
@@ -3416,6 +4980,112 @@
    "hasNum": true
   },
   {
+   "id": "cfa-t02-r07-fc13",
+   "group": "r07",
+   "question": "Cite trois qualités attendues d'un estimateur (estimator).",
+   "expectation": "Trois points attendus",
+   "clues": [
+    "Viser juste, viser serré, s'améliorer."
+   ],
+   "bullets": [
+    {
+     "text": "Sans biais (unbiased) : juste en moyenne.",
+     "depth": 0
+    },
+    {
+     "text": "Efficace (efficient) : la plus petite variance parmi les estimateurs sans biais.",
+     "depth": 0
+    },
+    {
+     "text": "Convergent (consistent) : il se rapproche de la vraie valeur quand n augmente.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r07-fc14",
+   "group": "r07",
+   "question": "Quelles méthodes d'échantillonnage ne sont pas probabilistes ? Quel est leur risque ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Qui choisit les éléments ?"
+   ],
+   "bullets": [
+    {
+     "text": "De commodité (convenience) : les données faciles à obtenir. Par jugement (judgmental) : le choix d'un expert.",
+     "depth": 0
+    },
+    {
+     "text": "L'échantillon peut ne pas représenter la population, et l'erreur ne se mesure pas avec les formules habituelles.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r07-fc15",
+   "group": "r07",
+   "question": "Test unilatéral (one-tailed) ou bilatéral (two-tailed) : comment choisir, et quel effet sur le seuil ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Lis le verbe de la question."
+   ],
+   "bullets": [
+    {
+     "text": "« Différent de » : bilatéral. « Supérieur à » ou « inférieur à » : unilatéral.",
+     "depth": 0
+    },
+    {
+     "text": "Au même α, le seuil unilatéral est plus bas : 1,645 contre 1,960 à 5 % avec la loi normale.",
+     "depth": 0
+    }
+   ],
+   "hasNum": true,
+   "tip": "Choisis avant de voir les données."
+  },
+  {
+   "id": "cfa-t02-r07-fc16",
+   "group": "r07",
+   "question": "Que dit une VaR (value at risk) à 95 % sur un jour de 2 M€, et que ne dit-elle pas ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Un seuil, pas un maximum."
+   ],
+   "bullets": [
+    {
+     "text": "Dans 5 % des jours environ, la perte dépasse 2 M€.",
+     "depth": 0
+    },
+    {
+     "text": "Elle ne dit rien de la taille de la perte au-delà de ce seuil.",
+     "depth": 0
+    }
+   ],
+   "hasNum": true,
+   "tip": "Loi normale, une seule queue : 1,65 à 95 % et 2,33 à 99 %."
+  },
+  {
+   "id": "cfa-t02-r07-fc17",
+   "group": "r07",
+   "question": "Jackknife ou bootstrap : quelle différence ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Où est le hasard ?"
+   ],
+   "bullets": [
+    {
+     "text": "Jackknife : on retire une observation différente à chaque fois. Il y a n échantillons, et le résultat est toujours le même.",
+     "depth": 0
+    },
+    {
+     "text": "Bootstrap : on tire au hasard avec remise, autant de fois que l'on veut. Le résultat varie un peu d'un essai à l'autre.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
    "id": "cfa-t02-r08-fc01",
    "group": "r08",
    "question": "Pourquoi le risque d'un portefeuille n'est-il pas la moyenne pondérée des risques ?",
@@ -3652,6 +5322,107 @@
    "hasNum": true
   },
   {
+   "id": "cfa-t02-r08-fc13",
+   "group": "r08",
+   "question": "Aversion au risque : que change un coefficient A plus élevé sur les courbes d'indifférence (indifference curves) et sur le portefeuille choisi ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Plus de prudence, plus de compensation demandée."
+   ],
+   "bullets": [
+    {
+     "text": "Les courbes sont plus pentues : il faut davantage de rendement pour accepter un risque de plus.",
+     "depth": 0
+    },
+    {
+     "text": "Le point choisi sur la droite d'allocation contient moins d'actifs risqués.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r08-fc14",
+   "group": "r08",
+   "question": "Que dit le théorème de séparation en deux fonds (two-fund separation) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Le même menu pour tous."
+   ],
+   "bullets": [
+    {
+     "text": "Si tous font les mêmes prévisions, tous combinent les deux mêmes fonds : l'actif sans risque et le portefeuille risqué optimal.",
+     "depth": 0
+    },
+    {
+     "text": "L'aversion au risque change seulement la proportion, pas la composition du fonds risqué.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r08-fc15",
+   "group": "r08",
+   "question": "Pourquoi le portefeuille le moins risqué est-il sur la frontière efficiente (efficient frontier), alors que d'autres portefeuilles de variance minimale n'y sont pas ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Regarde de part et d'autre de la pointe gauche."
+   ],
+   "bullets": [
+    {
+     "text": "Le portefeuille de variance minimale globale est le point de départ de la frontière efficiente.",
+     "depth": 0
+    },
+    {
+     "text": "Plus bas, chaque portefeuille est dominé : un autre offre plus de rendement pour le même risque.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r08-fc16",
+   "group": "r08",
+   "question": "Que mesure le critère de Roy (safety-first) et en quoi diffère-t-il du ratio de Sharpe ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Qu'est-ce qu'on retire du rendement attendu ?"
+   ],
+   "bullets": [
+    {
+     "text": "(Rendement attendu − plancher) / écart-type : on garde le portefeuille au ratio le plus élevé.",
+     "depth": 0
+    },
+    {
+     "text": "Le ratio de Sharpe retire le taux sans risque ; Roy retire le minimum que l'investisseur s'est fixé.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r08-fc17",
+   "group": "r08",
+   "question": "Dérive du portefeuille (portfolio drift) ou dérive de style (style drift) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Qui bouge : le marché ou le gérant ?"
+   ],
+   "bullets": [
+    {
+     "text": "Portefeuille : les poids s'éloignent de la cible parce que les actifs n'évoluent pas au même rythme.",
+     "depth": 0
+    },
+    {
+     "text": "Style : le gérant s'écarte de la stratégie annoncée.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "Rééquilibrer corrige la première, avec des frais et parfois de l'impôt."
+  },
+  {
    "id": "cfa-t02-r09-fc01",
    "group": "r09",
    "question": "Simulation historique et Monte-Carlo : d'où viennent les scénarios ?",
@@ -3838,6 +5609,47 @@
     },
     {
      "text": "Le centre de la distribution change peu.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r09-fc11",
+   "group": "r09",
+   "question": "Dans un mouvement brownien géométrique (geometric Brownian motion), pourquoi le prix simulé reste-t-il positif ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Où est placé le tirage aléatoire ?"
+   ],
+   "bullets": [
+    {
+     "text": "Le hasard porte sur le rendement continu, qui est normal.",
+     "depth": 0
+    },
+    {
+     "text": "Le prix en est l'exponentielle, toujours positive : il suit une loi lognormale.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "L'écart-type du rendement croît avec la racine carrée de l'horizon."
+  },
+  {
+   "id": "cfa-t02-r09-fc12",
+   "group": "r09",
+   "question": "Cholesky ou copule (copula) : à quoi sert chacune ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Un calcul, un modèle."
+   ],
+   "bullets": [
+    {
+     "text": "Cholesky : une opération matricielle qui donne à des tirages indépendants la covariance voulue.",
+     "depth": 0
+    },
+    {
+     "text": "Copule : un modèle de dépendance, séparé de la loi de chaque actif. Elle peut décrire des krachs simultanés.",
      "depth": 0
     }
    ],
@@ -4042,6 +5854,71 @@
     },
     {
      "text": "La constante est la moyenne du groupe 0.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r10-fc11",
+   "group": "r10",
+   "question": "Que minimisent les moindres carrés ordinaires (ordinary least squares, OLS) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Écarts verticaux."
+   ],
+   "bullets": [
+    {
+     "text": "La somme des carrés des résidus, c'est-à-dire des écarts verticaux entre les points et la droite.",
+     "depth": 0
+    },
+    {
+     "text": "La droite obtenue passe toujours par le point moyen (moyenne de X ; moyenne de Y).",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r10-fc12",
+   "group": "r10",
+   "question": "Valeur aberrante (outlier) ou point de levier (high-leverage point) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Un axe chacun."
+   ],
+   "bullets": [
+    {
+     "text": "Outlier : une valeur de Y extrême, loin de la droite.",
+     "depth": 0
+    },
+    {
+     "text": "Point de levier : une valeur de X extrême.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false,
+   "tip": "Un seul de ces points peut déplacer la droite : regarde le graphique avant de conclure."
+  },
+  {
+   "id": "cfa-t02-r10-fc13",
+   "group": "r10",
+   "question": "Série temporelle, coupe transversale, panel : comment les distinguer ?",
+   "expectation": "Trois points attendus",
+   "clues": [
+    "Combien d'actifs ? Combien de dates ?"
+   ],
+   "bullets": [
+    {
+     "text": "Série temporelle (time series) : un même actif à plusieurs dates.",
+     "depth": 0
+    },
+    {
+     "text": "Coupe transversale (cross-section) : plusieurs actifs à une même date.",
+     "depth": 0
+    },
+    {
+     "text": "Panel : plusieurs actifs, à plusieurs dates.",
      "depth": 0
     }
    ],
@@ -4274,6 +6151,66 @@
     },
     {
      "text": "S'ajoutent les biais des données et la confidentialité.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r11-fc12",
+   "group": "r11",
+   "question": "Comment un modèle apprend-il par renforcement (reinforcement learning) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Des essais, des erreurs."
+   ],
+   "bullets": [
+    {
+     "text": "Il agit, reçoit une récompense ou une pénalité, et ajuste ses décisions.",
+     "depth": 0
+    },
+    {
+     "text": "Il convient aux suites de décisions, comme exécuter un gros ordre par étapes.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r11-fc13",
+   "group": "r11",
+   "question": "Un modèle se trompe beaucoup à l'entraînement comme au test. Quel est le problème, et que faire ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Ce n'est pas du surapprentissage."
+   ],
+   "bullets": [
+    {
+     "text": "C'est du sous-apprentissage (underfitting) : le modèle est trop simple pour suivre la tendance.",
+     "depth": 0
+    },
+    {
+     "text": "Il faut un modèle plus riche ou de meilleures variables. Ajouter seulement des données aide peu.",
+     "depth": 0
+    }
+   ],
+   "hasNum": false
+  },
+  {
+   "id": "cfa-t02-r11-fc14",
+   "group": "r11",
+   "question": "Pourquoi dit-on qu'un réseau de neurones profond est une boîte noire (black box) ?",
+   "expectation": "Deux points attendus",
+   "clues": [
+    "Une réponse sans raison lisible."
+   ],
+   "bullets": [
+    {
+     "text": "Ses nombreux poids et ses fonctions non linéaires rendent la décision difficile à expliquer.",
+     "depth": 0
+    },
+    {
+     "text": "C'est gênant quand il faut justifier un choix devant un client ou un régulateur.",
      "depth": 0
     }
    ],

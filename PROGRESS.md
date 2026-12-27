@@ -16,7 +16,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 
 | Topic | État |
 |---|---|
-| T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 123 flashcards, 16 calculs, 113 formules, 9 figures |
+| T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 113 formules, 9 figures. **Entraînement complété** le 27/12/2026, branche `claude/project-thread-j8fniv` : 157 flashcards, 40 calculs |
 | T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (formules T5 déjà fusionnées, PR #28) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T4 Financial Statement Analysis | **synthèses refaites**, fusionnées (PR #30) : 13 synthèses (R27 à R38, plus R26b hors programme 2027) ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
@@ -35,8 +35,9 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **Écarts assumés avec les fiches** : s² est sans biais, mais pas s ; 2y1y se lit « départ, puis durée » ; sous le modèle lognormal, exp(ln S₀ + (μ − σ²/2)T) est la médiane, pas la moyenne ; Cholesky est une factorisation, pas une copule ; le nombre de covariances croît comme le carré de n.
 - **Technique** : `shared/js/synthesis-engine.js`, `shared/css/synthesis.css` ; champ `group` (chapitre) sur les cartes, calculs, formules et flashcards ; clé `synthRead` ajoutée dans `fp_cfa_v1` sans toucher au reste ; `npm run check` contrôle les données CFA et ouvre chaque page de T2.
 - **Filtres des flashcards** (25/12/2026, branche `claude/project-thread-na9iqj`) : quatre filtres, À revoir, Chiffres & formules, Par topic (menu déroulant avec le nombre de cartes), Toutes. Le filtre Ethics (T1) est retiré, ses cartes sont dans le menu. « À revoir » vide affiche un message au lieu d'ouvrir un autre paquet. Moteur commun : options `menu` (paquet) et `reviewFallback`, utilisées par CFA seulement ; quant est inchangé.
-- **Reste sur T2** : QCM originaux, chapitre par chapitre.
-- **Prochaine étape** : finir T2 (choix de l'utilisateur, 25/12/2026), puis un autre topic. Proposition : T7 Fixed Income.
+- **Entraînement T2** (27/12/2026, branche `claude/project-thread-j8fniv`) : 24 calculs guidés et 34 flashcards ajoutés, 6 cartes mentales complétées (R1, R4, R6 à R9), touches BA II Plus sur 10 calculs, dont 7 anciens. `verificateur-cfa` a résolu les 24 calculs sans les réponses : 24 sur 24 concordent. Cinq énoncés ambigus précisés (calc24, 25, 30, 34, 37). Relecture du texte : 21 remarques, aucune grave, presque toutes appliquées ; retouches relues. Doutes : `TODO-review.md`, section 3 ter.
+- **Reste sur T2** : QCM originaux, seulement sur demande de l'utilisateur.
+- **Prochaine étape** : T7 Fixed Income (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### État mesuré de la partie CFA (25/12/2026)
 
@@ -45,7 +46,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | Topic | Poids | Synthèses | Flashcards | Calculs | Formules | QCM | Suspects |
 |---|---|---|---|---|---|---|---|
 | T1 Ethical and Professional Standards | 10–15 % | 10 | 8 | 0 | 0 | 907 | 0 |
-| T2 Quantitative Methods | 11–14 % | 11 | 123 | 16 | 113 | 998 | 217 |
+| T2 Quantitative Methods | 11–14 % | 11 | 157 | 40 | 113 | 998 | 217 |
 | T3 Economics | 6–9 % | 8 | 6 | 2 | 3 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 13 | 8 | 3 | 4 | 1071 | 31 |
 | T5 Corporate Finance | 6–9 % | 7 | 6 | 2 | 3 | 636 | 30 |
