@@ -227,6 +227,14 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Versions** : SQLite 3.39 et pandas 3.0.2 dans la page, versions plus récentes en local. Les exercices ont tourné avec les deux.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.28 Module M15 Microstructure et exécution (27/12/2026)
+- **Consultés en ligne, par extraits ou résumés automatiques, pas lus en entier** : Almgren, Thum, Hauptmann et Li (2005) ; Sato et Kanazawa (arXiv:2411.13965) ; Roll (1984) ; Glosten et Milgrom (1985) ; Amihud (2002) ; manuel d'Euronext de novembre 2022 ; ESMA sur le plafond de volume (2025).
+- **Non consultés, cités de mémoire ou d'après d'autres pages** : Almgren et Chriss, *Journal of Risk* 3(2) (l'année varie selon les sources, 2000 ou 2001) ; Perold (1988) ; Kyle (1985), dont seul un document de cours en ligne sur le modèle à une période a été vu.
+- **Hull (8e éd.)** : seule la section 2.8 a été consultée. Exemples du livre non repris ; pas de comparaison phrase par phrase.
+- **Règles susceptibles de changer** : plafond européen de 7 % (prix de référence) et suspension de trois mois, critères d'enchère d'Euronext. À revérifier de temps en temps.
+- **De mémoire** : « le recalcul en route redonne le même plan » a été vérifié par le calcul ; l'existence de plans meilleurs quand ils réagissent au cours (Lorenz et Almgren) n'est pas développée dans le module.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

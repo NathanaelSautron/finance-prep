@@ -214,14 +214,14 @@ function labOvb(el, def) {
 
 /* ---------- Traceur de courbes (plusieurs séries, bande facultative) ---------- */
 let curveUid = 0;
-function curveSvg({ series, band = null, xLabel, yLabel, title, xFmt = null, marker = null }) {
+function curveSvg({ series, band = null, xLabel, yLabel, title, xFmt = null, marker = null, yRange = null }) {
   const W = 640, H = 360, L = 58, R = 16, T = 18, B = 44;
   const uid = `qt-cclip-${++curveUid}`;
   const allPts = series.flatMap(s => s.pts).concat(band ? band.lo.concat(band.hi) : []);
   const xs = allPts.map(p => p[0]), ys = allPts.map(p => p[1]).filter(Number.isFinite);
   const pad = (lo, hi) => { const d = (hi - lo) || 1; return [lo - 0.04 * d, hi + 0.04 * d]; };
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
-  const [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
+  const [y0, y1] = yRange || pad(Math.min(...ys), Math.max(...ys));
   const sx = v => L + ((v - x0) / ((x1 - x0) || 1)) * (W - L - R);
   const sy = v => H - B - ((v - y0) / (y1 - y0)) * (H - T - B);
   const ticks = (lo, hi) => [0, 1, 2, 3, 4].map(k => lo + (k * (hi - lo)) / 4);
@@ -2248,7 +2248,164 @@ function labGitGraph(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph };
+/* ---------- Labo : le carnet qui se vide ---------- */
+// Prix en centimes. Le carnet « nerveux » a moins de titres et des trous entre les niveaux.
+const BOOKS = {
+  calme: { asks: [[5002, 600], [5003, 900], [5004, 1200], [5005, 1500], [5006, 1800], [5007, 2000]], bids: [[5000, 700], [4999, 900], [4998, 1300], [4997, 1400], [4996, 1900], [4995, 2000]] },
+  nerveux: { asks: [[5005, 200], [5008, 300], [5010, 300], [5015, 500], [5019, 400], [5026, 600]], bids: [[4997, 200], [4994, 200], [4991, 400], [4987, 400], [4981, 500], [4975, 600]] }
+};
+// Un ordre au marché consomme les niveaux opposés, du meilleur au moins bon.
+export function sweepBook({ book, side, qty }) {
+  const { asks, bids } = BOOKS[book];
+  const mid = (asks[0][0] + bids[0][0]) / 2;
+  const levels = (side > 0 ? asks : bids).map(([price, size]) => ({ price, size, taken: 0 }));
+  let left = qty, value = 0;
+  for (const l of levels) {
+    l.taken = Math.min(left, l.size);
+    left -= l.taken;
+    value += l.taken * l.price;
+  }
+  const filled = qty - left;
+  const next = levels.find(l => l.taken < l.size);
+  const other = (side > 0 ? bids : asks)[0][0];
+  const avg = filled ? value / filled : null;
+  return {
+    mid, levels, filled, left, avg, asks, bids,
+    costBps: filled ? (10000 * side * (avg - mid)) / mid : 0,
+    newMid: next ? (next.price + other) / 2 : null,
+    newSpread: next ? Math.abs(next.price - other) : null
+  };
+}
+
+function labOrderBook(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ob-q", "Taille de ton ordre au marché (titres)", 0, 3000, 100, 1200)}
+        <label class="qt-slider fp-xs"><span>Sens</span>
+          <select id="ob-s" class="fp-select"><option value="1">Achat</option><option value="-1">Vente</option></select></label>
+        <label class="qt-slider fp-xs"><span>État du carnet</span>
+          <select id="ob-b" class="fp-select"><option value="calme">Calme : dense et serré</option><option value="nerveux">Nerveux : mince et troué</option></select></label>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ob-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> acheteurs · <span class="qt-key" style="background:var(--chart-2)"></span> vendeurs · <span class="qt-key" style="background:var(--error)"></span> consommé par ton ordre</div>
+      </div>
+      <div class="qt-lab-plot" id="ob-plot"></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const eur = (cents, d = 2) => `${(cents / 100).toFixed(d).replace(".", ",")} €`;
+  const int = v => v.toLocaleString("fr-FR");
+  const dec = v => v.toFixed(1).replace(".", ",");
+  function draw(s, side) {
+    const W = 640, H = 400, L = 78, R = 62, row = 28, top = 14, gap = 36;
+    const max = Math.max(...s.asks.concat(s.bids).map(l => l[1]));
+    const w = v => (v / max) * (W - L - R);
+    const taken = price => s.levels.find(l => l.price === price)?.taken || 0;
+    const bar = ([price, size], y, color, hit) => {
+      const t = hit ? taken(price) : 0;
+      return `<text x="${L - 8}" y="${y + 16}" text-anchor="end" class="qt-tick">${eur(price)}</text>
+        <rect x="${L}" y="${y}" width="${w(size)}" height="${row - 6}" rx="3" fill="${color}" opacity=".75" />
+        ${t ? `<rect x="${L}" y="${y}" width="${w(t)}" height="${row - 6}" rx="3" fill="var(--error)" />` : ""}
+        <text x="${L + w(size) + 6}" y="${y + 16}" class="qt-tick">${int(size)}</text>`;
+    };
+    const midY = top + 6 * row + gap / 2 - 3;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(`Carnet : milieu ${eur(s.mid, 3)}, ${int(s.filled)} titres exécutés${s.avg ? ` à ${eur(s.avg, 3)} en moyenne` : ""}`)}">
+      ${s.asks.slice().reverse().map((l, i) => bar(l, top + i * row, "var(--chart-2)", side > 0)).join("")}
+      <line x1="${L}" y1="${midY}" x2="${W - R}" y2="${midY}" stroke="var(--fg)" stroke-dasharray="4 4" />
+      <text x="${W - R}" y="${midY - 5}" text-anchor="end" class="qt-axis">milieu avant l'ordre : ${eur(s.mid, 3)}</text>
+      ${s.bids.map((l, i) => bar(l, top + 6 * row + gap + i * row, "var(--chart-1)", side < 0)).join("")}
+    </svg>`;
+  }
+  function update() {
+    const qty = Number(el.querySelector("#ob-q").value), side = Number(el.querySelector("#ob-s").value);
+    const s = sweepBook({ book: el.querySelector("#ob-b").value, side, qty });
+    el.querySelector("#ob-q-out").textContent = int(qty);
+    el.querySelector("#ob-plot").innerHTML = draw(s, side);
+    el.querySelector("#ob-out").innerHTML = qty === 0
+      ? `<div>Fourchette affichée : <strong>${eur(s.newSpread)}</strong>. Augmente la taille de l'ordre.</div>`
+      : `<div>Prix moyen : <strong>${eur(s.avg, 3)}</strong></div>
+        <div>Coût face au milieu : <strong>${dec(s.costBps)} pb</strong></div>
+        <div>Niveaux touchés : <strong>${s.levels.filter(l => l.taken).length}</strong></div>
+        ${s.left ? `<div><strong style="color:var(--error)">${int(s.left)} titres sans contrepartie</strong> : ce côté du carnet affiché est vide.</div>`
+          : `<div>Juste après : milieu <strong>${eur(s.newMid, 3)}</strong>, fourchette <strong>${eur(s.newSpread)}</strong></div>`}`;
+  }
+  ["ob-q", "ob-s", "ob-b"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : vendre vite ou lentement (Almgren-Chriss, temps continu) ---------- */
+// Q titres à vendre en T jours. Impact temporaire linéaire eta, aversion phi, volatilité sigma en €/√jour.
+export function acPlan({ Q = 100000, T = 1, sigma, eta = 5e-7, phi }) {
+  const k = Math.sqrt((phi * sigma * sigma) / eta);
+  if (k * T < 1e-4) {
+    return { k: 0, hold: t => Q * (1 - t / T), cost: (eta * Q * Q) / T, risk: sigma * Q * Math.sqrt(T / 3) };
+  }
+  const sh = Math.sinh(k * T), a = Math.sinh(2 * k * T) / (4 * k);
+  return {
+    k,
+    hold: t => (Q * Math.sinh(k * (T - t))) / sh,
+    cost: (eta * Q * Q * k * k * (a + T / 2)) / (sh * sh),
+    risk: (sigma * Q * Math.sqrt(a - T / 2)) / sh
+  };
+}
+
+function labExecFrontier(el, def) {
+  const PHIS = [0, 1e-7, 2e-7, 5e-7, 1e-6, 2e-6, 5e-6, 1e-5, 2e-5];
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("ef-p", "Aversion au risque φ (par million d'euros)", 0, 8, 1, 5)}
+        ${slider("ef-s", "Volatilité du titre (€ par √jour)", 0.4, 2, 0.1, 1)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="ef-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> plan optimal · <span class="qt-key" style="background:var(--muted)"></span> vitesse constante (TWAP)</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="ef-traj"></div><div id="ef-front"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const keur = v => `${(v / 1000).toFixed(1).replace(".", ",")} k€`;
+  const grid = Array.from({ length: 61 }, (_, i) => i / 60);
+  function frontier(sigma, now) {
+    const W = 640, H = 300, L = 58, R = 20, T = 18, B = 44;
+    const pts = Array.from({ length: 80 }, (_, i) => acPlan({ sigma, phi: i ? 1e-8 * 10 ** ((3.31 * i) / 79) : 0 }));
+    const x1 = 1.05 * pts[0].risk, y1 = 1.05 * Math.max(...pts.map(p => p.cost), now.cost);
+    const sx = v => L + (v / x1) * (W - L - R), sy = v => H - B - (v / y1) * (H - T - B);
+    const tk = [0, 1, 2, 3, 4].map(i => i / 4);
+    const twap = pts[0];
+    return `<svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(`Frontière : coût moyen ${keur(now.cost)} pour un risque de ${keur(now.risk)}`)}">
+      ${tk.map(f => `<line x1="${sx(f * x1)}" y1="${T}" x2="${sx(f * x1)}" y2="${H - B}" class="qt-grid"/><text x="${sx(f * x1)}" y="${H - B + 16}" text-anchor="middle" class="qt-tick">${Math.round((f * x1) / 1000)}</text>
+        <line x1="${L}" y1="${sy(f * y1)}" x2="${W - R}" y2="${sy(f * y1)}" class="qt-grid"/><text x="${L - 6}" y="${sy(f * y1) + 4}" text-anchor="end" class="qt-tick">${((f * y1) / 1000).toFixed(1).replace(".", ",")}</text>`).join("")}
+      <path d="${pts.map((p, i) => `${i ? "L" : "M"}${sx(p.risk).toFixed(1)},${sy(p.cost).toFixed(1)}`).join("")}" fill="none" stroke="var(--chart-1)" stroke-width="2.4" />
+      <circle cx="${sx(twap.risk)}" cy="${sy(twap.cost)}" r="6" fill="var(--muted)" />
+      <circle cx="${sx(now.risk)}" cy="${sy(now.cost)}" r="7" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2" />
+      <text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" class="qt-axis">risque : écart-type du coût (k€)</text>
+      <text x="14" y="${(T + H - B) / 2}" text-anchor="middle" class="qt-axis" transform="rotate(-90 14 ${(T + H - B) / 2})">coût moyen (k€)</text>
+    </svg>`;
+  }
+  function update() {
+    const phi = PHIS[Number(el.querySelector("#ef-p").value)], sigma = Number(el.querySelector("#ef-s").value);
+    const p = acPlan({ sigma, phi }), twap = acPlan({ sigma, phi: 0 });
+    el.querySelector("#ef-p-out").textContent = (phi * 1e6).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+    el.querySelector("#ef-s-out").textContent = sigma.toFixed(1).replace(".", ",");
+    const half = 1 - p.hold(0.5) / 100000;
+    el.querySelector("#ef-out").innerHTML = `
+      <div>Vendu à la mi-journée : <strong>${pct(half)}</strong> (TWAP : 50,0 %)</div>
+      <div>Coût moyen : <strong>${keur(p.cost)}</strong> (TWAP : ${keur(twap.cost)})</div>
+      <div>Risque : <strong>${keur(p.risk)}</strong> (TWAP : ${keur(twap.risk)})</div>
+      <div>${p.k ? `Temps caractéristique 1/κ : <strong>${(1 / p.k).toFixed(2).replace(".", ",")} jour</strong>` : "Sans aversion au risque, le plan optimal est la vitesse constante."}</div>`;
+    el.querySelector("#ef-traj").innerHTML = curveSvg({
+      series: [
+        { pts: grid.map(t => [t, twap.hold(t) / 1000]), color: "var(--muted)", dash: true },
+        { pts: grid.map(t => [t, p.hold(t) / 1000]), color: "var(--chart-1)" }
+      ],
+      xLabel: "temps (fraction de la journée)", yLabel: "reste à vendre (milliers)", yRange: [0, 100],
+      title: `Trajectoire de vente : ${pct(half)} vendus à la mi-journée`
+    });
+    el.querySelector("#ef-front").innerHTML = frontier(sigma, p);
+  }
+  ["ef-p", "ef-s"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];
