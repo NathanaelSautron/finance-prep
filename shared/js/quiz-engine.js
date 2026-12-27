@@ -502,7 +502,7 @@ export function createQuizEngine({
           : { pass: pct >= 70, headline: pct >= 70 ? "Objectif atteint !" : "À retravailler : tes erreurs sont enregistrées.", badges: [] });
 
       const modStats = [];
-      modules.forEach((m, idx) => {
+      displayOrder(modules).forEach(({ m, idx }) => {
         const mAns = gradedAnswers.filter(a => a.q.m === idx);
         if (mAns.length) {
           const mOk = mAns.filter(a => a.ok).length;
