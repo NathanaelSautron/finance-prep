@@ -1,6 +1,6 @@
 /* ============================================================
    finance-prep · quant/config.js
-   Section Finance quantitative : guide académique en 19 modules
+   Section Finance quantitative : guide académique en 20 modules
    ============================================================ */
 
 export const QUANT_CONFIG = {
@@ -11,7 +11,7 @@ export const QUANT_CONFIG = {
   programmeFile: "programme.json",
   brand: {
     title: "Finance quantitative",
-    subtitle: "Guide académique · 19 modules",
+    subtitle: "Guide académique · 20 modules",
     shortCode: "QF",
     progressLabel: "Avancement"
   },
