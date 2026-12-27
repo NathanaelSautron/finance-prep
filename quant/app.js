@@ -63,9 +63,11 @@ async function bootstrap() {
   const allFlashcards = [];
   const allQcm = [];
   // L'index d'un module sert de clé dans la progression enregistrée (qcmByMod) : tout nouveau module,
-  // M0 compris, se range à la fin de programme.json. displayOrder s'occupe de l'affichage.
+  // M0 compris, se range à la fin de programme.json. L'affichage suit la difficulté : programme.order, puis displayOrder.
+  const ordered = displayOrder(programme.modules, programme.order).map(x => x.m);
   modules.forEach((mod, mIdx) => {
     mod.index = mIdx;
+    mod.rank = ordered.findIndex(m => m.id === mod.id);
     (mod.flashcards || []).forEach(fc => allFlashcards.push({ ...fc, m: mIdx, modName: `${mod.shortCode} · ${mod.name}`, badge: mod.level }));
     (mod.qcm || []).forEach(q => allQcm.push({ ...q, m: mIdx, i: 0, topicSub: q.topicSub || mod.name }));
   });
@@ -107,9 +109,9 @@ async function bootstrap() {
 
   function renderOverview(el) {
     const track = programme.tracks.find(t => t.id === trackFilter);
-    const ordered = track
+    const shown = track
       ? track.order.map(n => programme.modules.find(m => m.number === n))
-      : [...programme.modules].sort((a, b) => a.number - b.number);
+      : ordered;
     el.innerHTML = `
       <div class="fp-page-head qt-hero">
         <div>
@@ -125,18 +127,18 @@ async function bootstrap() {
           <button type="button" class="qt-track fp-btn fp-btn-sm ${trackFilter === "all" ? "fp-btn-primary" : ""}" data-t="all" aria-pressed="${trackFilter === "all"}">Programme complet</button>
           ${programme.tracks.map(t => `<button type="button" class="qt-track fp-btn fp-btn-sm ${trackFilter === t.id ? "fp-btn-primary" : ""}" data-t="${esc(t.id)}" aria-pressed="${trackFilter === t.id}">${esc(t.name)}</button>`).join("")}
         </div>
-        ${track ? `<p class="fp-xs fp-muted">Ordre conseillé : ${track.order.map(n => `M${n}`).join(" → ")}</p>` : `<p class="fp-xs fp-muted">Ordre conseillé : M0 si tu débutes en code, puis M1 → M2 → M3 → M4, puis selon ton parcours. Les prérequis de chaque module sont indiqués sur sa carte.</p>`}
+        ${track ? `<p class="fp-xs fp-muted">Ordre conseillé : ${track.order.map(n => `M${n}`).join(" → ")}</p>` : `<p class="fp-xs fp-muted">Modules classés du plus accessible au plus difficile : socle, intermédiaire, avancé. Chaque module vient après ses prérequis, indiqués sur sa carte. Le numéro M sert seulement de repère.</p>`}
       </div>
 
       <ol class="fp-grid fp-grid-3 qt-mod-grid" style="list-style:none;padding:0;margin:0">
-        ${ordered.map((pm, rank) => {
+        ${shown.map((pm, rank) => {
           const loadedIdx = modules.findIndex(m => m.id === pm.id);
           const isOpen = loadedIdx >= 0;
           const pct = isOpen ? moduleProgress(modules[loadedIdx]) : 0;
           return `
           <li class="fp-card fp-card-sm qt-mod-card ${isOpen ? "" : "is-soon"}">
             <div class="fp-row-between">
-              <span class="fp-mono fp-xs qt-mod-num">${track ? `${rank + 1}. ` : ""}M${pm.number}</span>
+              <span class="fp-mono fp-xs qt-mod-num">${rank + 1}. M${pm.number}</span>
               <span class="fp-badge ${QUANT_CONFIG.levelBadge[pm.level] || "fp-badge-muted"}">${esc(pm.level)}</span>
             </div>
             <h2 class="fp-h3">${esc(pm.name)}</h2>
