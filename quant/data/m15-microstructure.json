@@ -1,0 +1,2256 @@
+{
+  "id": "m15-microstructure",
+  "number": 15,
+  "shortCode": "M15",
+  "name": "Microstructure et exécution",
+  "level": "Avancé",
+  "duration": "12 à 15 h",
+  "prerequisites": [
+    "m03-econometrie",
+    "m11-strategies",
+    "m14-donnees"
+  ],
+  "tracks": [
+    "gestion-actifs",
+    "data-ml"
+  ],
+  "status": "publie",
+  "summary": "Carnet d'ordres, fourchettes, liquidité, impact de marché, coûts de transaction et exécution optimale.",
+  "objective": "Lire un carnet d'ordres, mesurer ce que coûte vraiment une transaction, expliquer pourquoi le prix bouge quand on échange, et choisir un plan d'exécution pour un gros ordre.",
+  "sourcesNote": "Module rédigé pour ce site. Les livres fournis couvrent peu ce sujet : seule la section 2.8 de Hull (8e édition), sur les types d'ordres, a servi au périmètre de l'étape 1. Les résultats viennent d'articles de recherche, consultés en partie en ligne ; les démonstrations et les calculs sont refaits ici. Textes, exemples, code et questions sont originaux ; les données sont fictives ou simulées. L'état des références est détaillé dans TODO-review.md (4.28).",
+  "why": {
+    "question": "Pourquoi s'intéresser à la façon dont un ordre est exécuté ?",
+    "text": "Une stratégie gagne 2 % par an sur le papier. Si les rééquilibrages coûtent 1,5 % par an, il ne reste presque rien, et aucun modèle de prévision n'y changera quoi que ce soit. M11 a montré **combien** les coûts pèsent. Ce module montre **d'où ils viennent** et comment les réduire.\n\nIl suit un ordre du début à la fin : le **marché** où il arrive (étapes 1 et 2), le **prix de l'immédiateté** (étapes 3 à 5), l'**information** qu'il révèle (étapes 4 et 6), l'**impact** qu'il laisse (étape 7), puis la **facture** et la façon de la réduire (étapes 8 à 10)."
+  },
+  "steps": [
+    {
+      "id": "s1-carnet-ordres",
+      "title": "Le carnet d'ordres : une file d'attente à deux côtés",
+      "intuition": "Sur ton écran, « le » cours d'une action est un seul chiffre. Derrière, il y a deux files d'attente : ceux qui veulent acheter, chacun avec son prix maximum, et ceux qui veulent vendre, chacun avec son prix minimum. Tant que les deux files ne se touchent pas, rien ne se passe. Un échange a lieu quand quelqu'un accepte le prix de l'autre côté.",
+      "example": "Carnet fictif :\n\n- Vendeurs : 300 titres à 100,02 €, 500 à 100,03 €, 800 à 100,05 €.\n- Acheteurs : 400 titres à 100,00 €, 600 à 99,99 €, 900 à 99,97 €.\n\nLe milieu vaut $(100{,}00 + 100{,}02)/2 = 100{,}01$ €. Tu achètes 1 000 titres au marché. Tu prends les 300 premiers, puis les 500 suivants, puis 200 des 800 derniers :\n\n$$\\frac{300 \\times 100{,}02 + 500 \\times 100{,}03 + 200 \\times 100{,}05}{1\\,000} = 100{,}031 \\text{ EUR}$$\n\nTu paies 2,1 centimes de plus que le milieu, soit environ 2,1 points de base (pb ; 1 pb = 0,01 %). Après ton passage, la meilleure vente est à 100,05 € et le milieu est monté à 100,025 €.",
+      "statement": "Le **carnet d'ordres** (*limit order book*) contient les ordres en attente. La meilleure demande $b$ (*best bid*) est le prix d'achat le plus haut ; la meilleure offre $a$ (*best ask*) est le prix de vente le plus bas. On définit :\n\n$$m = \\frac{a + b}{2} \\quad \\text{(milieu, mid)}, \\qquad s = a - b \\quad \\text{(fourchette affichée)}$$\n\n**Priorité prix puis temps** : le meilleur prix passe d'abord ; à prix égal, le premier arrivé est servi. L'échange se fait au prix de l'ordre **qui attendait**.\n\n**Trois ordres de base** :\n\n- **Ordre à cours limité** (*limit order*) : un prix à ne pas dépasser. Tu maîtrises le prix, pas l'exécution.\n- **Ordre au marché** (*market order*) : exécution immédiate contre ce qui est disponible. Tu maîtrises l'exécution, pas le prix.\n- **Ordre stop** : il dort jusqu'à ce qu'un cours soit atteint, puis devient un ordre au marché. Un *stop-limit* devient un ordre à cours limité.\n\nUn ordre qui attend **apporte** de la liquidité ; un ordre exécuté tout de suite en **consomme**. Dans le carnet de l'exemple, un achat limité à 100,03 € consomme jusqu'à 800 titres, car son prix atteint deux niveaux de vente.",
+      "assumptions": [
+        "Marché dirigé par les ordres, avec priorité prix puis temps. Certains marchés, surtout sur des contrats à terme, partagent l'exécution au prorata des quantités.",
+        "Le carnet ne bouge pas pendant que ton ordre s'exécute."
+      ],
+      "limits": "Le carnet affiché n'est qu'une partie de la liquidité. Un ordre **iceberg** ne montre qu'une fraction de sa taille. À l'inverse, des ordres visibles sont annulés avant que tu les atteignes.\n\nUn stop ne garantit pas ton prix de sortie : si le cours ouvre bien plus bas, l'ordre s'exécute à ce cours plus bas.",
+      "check": {
+        "q": "Un achat limité à 20,05 € arrive alors que la meilleure vente en attente est à 20,03 €, pour une quantité suffisante. À quel prix a lieu l'échange ?",
+        "o": [
+          "20,05 €, le prix de l'ordre qui arrive",
+          "20,03 €, le prix de l'ordre en attente",
+          "20,04 €, la moyenne des deux",
+          "Aucun échange : les deux prix diffèrent"
+        ],
+        "a": 1,
+        "e": "L'ordre en attente fixe le prix. L'acheteur obtient mieux que sa limite.",
+        "oe": [
+          "La limite est un maximum accepté, pas le prix payé.",
+          "",
+          "Aucune moyenne en cotation continue : le prix affiché en attente s'applique.",
+          "Un acheteur prêt à payer 20,05 € accepte forcément 20,03 €."
+        ]
+      }
+    },
+    {
+      "id": "s2-encheres-lieux",
+      "title": "Enchères et lieux d'échange : où ton ordre rencontre-t-il l'autre ?",
+      "intuition": "À l'ouverture et à la clôture, beaucoup de monde arrive en même temps. Plutôt qu'une course, la bourse organise une vente groupée : elle collecte les ordres, puis choisit **un seul prix** pour tous. En séance, à l'inverse, ton ordre peut être envoyé vers plusieurs lieux, dont certains ne montrent rien avant l'échange.",
+      "example": "Enchère fictive, au pas de 0,01 € :\n\n- Achats : 400 titres à 10,05 € au plus, 300 à 10,03 €, 500 à 10,01 €.\n- Ventes : 300 titres à 9,99 € au moins, 400 à 10,01 €, 300 à 10,03 €, 400 à 10,05 €.\n\nOn cumule la demande (acheteurs prêts à payer au moins ce prix) et l'offre (vendeurs prêts à recevoir au plus ce prix) :\n\n- À 10,01 € : demande 1 200, offre 700, donc 700 échangés, écart 500.\n- À 10,02 € : demande 700, offre 700, donc 700 échangés, écart 0.\n- À 10,03 € : demande 700, offre 1 000, donc 700 échangés, écart 300.\n\nLe prix est **10,02 €**, alors que personne n'a écrit ce prix sur son ordre.",
+      "statement": "**Fixing** (*call auction*). À chaque prix $p$, demande cumulée $D(p)$, offre cumulée $O(p)$ :\n\n$$p^* \\in \\arg\\max_p \\ \\min\\big(D(p),\\, O(p)\\big)$$\n\nEn cas d'égalité, une règle courante, celle du manuel d'Euronext consulté pour ce module, retient ensuite le plus petit écart $|D(p) - O(p)|$, puis le prix le plus proche d'un cours de référence. Tous les ordres exécutés le sont au même prix.\n\n**Lieux d'échange**, avant l'échange :\n\n- **Marché visible** (*lit*) : carnet public.\n- ***Dark pool*** : ordres cachés, souvent exécutés au milieu de la fourchette du marché visible. On évite de montrer sa taille, sans certitude d'être servi.\n- **Internalisateur systématique** (*systematic internaliser*) : un intermédiaire qui exécute les ordres de ses clients contre son propre compte, de façon organisée et fréquente.\n\n**Meilleure exécution** (*best execution*) : en Europe, un intermédiaire doit chercher le meilleur résultat possible pour son client, en tenant compte du prix, des coûts, de la rapidité et de la probabilité d'exécution.",
+      "assumptions": [
+        "Les ordres de l'enchère sont fermes au moment du calcul.",
+        "Règles européennes telles que consultées fin 2026 ; vérifie-les avant un usage professionnel."
+      ],
+      "limits": "Les règles évoluent. Fin 2026, dans l'Union européenne, l'usage d'une des dérogations qui permettent l'échange caché, celle du **prix de référence**, est plafonné à 7 % du volume total d'un titre sur douze mois ; au-delà, elle est suspendue trois mois pour ce titre.\n\nUn *dark pool* a aussi un défaut discret : tu es servi plus facilement quand le marché s'apprête à bouger contre toi. C'est une forme de **sélection adverse**, le sujet de l'étape 4.",
+      "check": {
+        "q": "Dans une enchère, le volume échangeable est de 900 titres à 15,00 €, 900 à 15,10 € et 600 à 15,20 €. L'écart entre offre et demande vaut 200 à 15,00 € et 50 à 15,10 €. On maximise le volume, puis on minimise l'écart. Quel prix est retenu ?",
+        "o": [
+          "15,00 €",
+          "15,20 €",
+          "15,05 €, entre les deux meilleurs",
+          "15,10 €"
+        ],
+        "a": 3,
+        "e": "Deux prix donnent 900 titres. On garde celui dont l'écart est le plus petit : 50 contre 200.",
+        "oe": [
+          "Même volume, mais un écart de 200 titres au lieu de 50.",
+          "Il ne permet d'échanger que 600 titres.",
+          "La règle départage par l'écart ; elle ne calcule pas de moyenne.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s3-trois-fourchettes",
+      "title": "Trois fourchettes : affichée, effective, réalisée",
+      "intuition": "La fourchette affichée ressemble au prix sur l'étiquette. Tu paies parfois moins, si tu es servi à l'intérieur, et parfois plus, si ton ordre est trop gros. Et du côté du teneur de marché, ce qu'il **encaisse** vraiment dépend de ce que fait le cours juste après t'avoir servi.",
+      "example": "Cotation fictive : 50,00 € à l'achat, 50,04 € à la vente, donc un milieu de 50,02 €. Tu achètes à 50,03 €. Cinq minutes plus tard, le milieu est à 50,025 €.\n\n- Affichée : $50{,}04 - 50{,}00 = 0{,}04$ €, soit 8 pb.\n- Effective : $2 \\times (50{,}03 - 50{,}02) = 0{,}02$ €, soit 4 pb.\n- Réalisée : $2 \\times (50{,}03 - 50{,}025) = 0{,}01$ €, soit 2 pb.\n- Impact : $2 \\times (50{,}025 - 50{,}02) = 0{,}01$ €, soit 2 pb.\n\nÀ l'horizon de cinq minutes, la moitié de ce que tu as payé reste à celui qui t'a vendu, un teneur de marché par exemple. L'autre moitié lui a échappé, car le cours est monté après ton achat.",
+      "statement": "Soit $d = +1$ pour un achat au marché, $d = -1$ pour une vente, $p$ le prix obtenu, $m$ le milieu **juste avant** l'échange et $m_{+}$ le milieu un peu plus tard (par exemple cinq minutes) :\n\n$$s_{\\text{eff}} = 2d\\,(p - m), \\qquad s_{\\text{réal}} = 2d\\,(p - m_{+}), \\qquad \\text{impact} = 2d\\,(m_{+} - m)$$\n\n$$\\boxed{\\,s_{\\text{eff}} = s_{\\text{réal}} + \\text{impact}\\,}$$\n\nLe facteur 2 ramène à un aller-retour. Le coût d'**un seul** ordre face au milieu est la moitié : $d\\,(p - m)$. On divise par $m$ pour obtenir des points de base.\n\nLa **fourchette réalisée** approche le revenu brut de celui qui a apporté la liquidité. Elle peut être négative : il a vendu, puis le cours est monté davantage que sa marge.",
+      "assumptions": [
+        "Le milieu approche la valeur du titre au moment de l'échange.",
+        "Le sens de chaque transaction est connu. Sinon il faut le deviner, avec des erreurs."
+      ],
+      "proof": "On ajoute et on retranche $m_{+}$ : $2d(p - m) = 2d(p - m_{+}) + 2d(m_{+} - m)$. C'est une identité comptable : elle est toujours vraie, sans modèle.",
+      "limits": "Le choix du délai compte : une seconde ou trente minutes donnent des fourchettes réalisées différentes. Sur une seule transaction, l'impact mesuré est surtout du bruit ; ces mesures s'interprètent en **moyenne**, sur beaucoup d'échanges.\n\nLe milieu doit dater d'**avant** la transaction. Une cotation déjà modifiée par ton ordre ferait paraître ton coût plus faible : c'est la jointure dans le temps de M14.",
+      "check": {
+        "q": "Un client vend à 29,98 €. Le milieu valait 30,00 € juste avant et vaut 29,97 € cinq minutes après. Que vaut la fourchette réalisée ?",
+        "o": [
+          "−0,02 €",
+          "+0,02 €",
+          "+0,04 €",
+          "+0,06 €"
+        ],
+        "a": 0,
+        "e": "Vente : d = −1. Donc 2 × (−1) × (29,98 − 29,97) = −0,02 €. Le teneur de marché a acheté un titre qui a ensuite baissé sous son prix d'achat.",
+        "oe": [
+          "",
+          "Le signe d = −1 de la vente est oublié.",
+          "C'est la fourchette effective : 2 × (30,00 − 29,98).",
+          "C'est l'impact : 2 × (30,00 − 29,97)."
+        ]
+      }
+    },
+    {
+      "id": "s4-selection-adverse",
+      "title": "Pourquoi une fourchette existe : la peur du client bien informé",
+      "intuition": "Tu tiens un stand d'achat et de vente de montres anciennes. La plupart des clients viennent au hasard. Mais certains sont experts : ils ne te vendent une montre que si elle vaut moins que ton prix. Pour survivre, tu écartes tes deux prix. Les clients ordinaires paient ainsi pour les pertes que te causent les experts.",
+      "example": "Modèle fictif. L'action vaudra 102 € ou 98 €, avec une chance sur deux. 20 % des clients connaissent la réponse ; les autres achètent ou vendent à pile ou face.\n\n- Un achat arrive avec la probabilité 0,6 si l'action vaut 102 (0,2 d'informés plus la moitié de 0,8), et 0,4 si elle vaut 98.\n- Après un achat, la probabilité de 102 passe donc de 0,5 à 0,6.\n- Prix de vente juste : $0{,}6 \\times 102 + 0{,}4 \\times 98 = 100{,}40$ €.\n- Par symétrie, prix d'achat juste : 99,60 €.\n\nLa fourchette vaut 0,80 €, **sans aucun frais ni bénéfice** pour le teneur de marché.",
+      "statement": "**Glosten et Milgrom**. La valeur $v$ vaut $v_H$ ou $v_L$. Une part $\\mu$ des clients connaît $v$. Un teneur de marché neutre au risque, en concurrence, cote des prix sans profit espéré, qui tiennent compte de ce que l'ordre révèle :\n\n$$a = \\mathbb E[v \\mid \\text{achat}], \\qquad b = \\mathbb E[v \\mid \\text{vente}]$$\n\nAvec deux valeurs équiprobables et des clients non informés qui achètent une fois sur deux :\n\n$$a - b = \\mu\\,(v_H - v_L)$$\n\nPlus il y a d'informés, ou plus l'incertitude est grande, plus la fourchette s'élargit.\n\n**Roll**. Modèle opposé : pas d'information, une fourchette constante $s$, et des achats et ventes tirés à pile ou face. Les prix de transaction rebondissent entre $a$ et $b$, d'où une covariance négative entre deux variations successives (le MA(1) de M4) :\n\n$$s = 2\\sqrt{-\\operatorname{Cov}(\\Delta p_t, \\Delta p_{t-1})}$$\n\nOn estime ainsi une fourchette **sans voir les cotations**. Avec une covariance de $-0{,}0001$, $s = 2 \\times 0{,}01 = 0{,}02$ €.",
+      "assumptions": [
+        "Glosten-Milgrom : une unité par échange ; un informé achète toujours si la valeur est haute et vend toujours si elle est basse ; teneur de marché neutre au risque et sans coût, proportion d'informés connue.",
+        "Roll : valeur qui suit une marche aléatoire, sens des ordres indépendants entre eux et de cette valeur, fourchette constante."
+      ],
+      "proof": "**Glosten-Milgrom.** Probabilité d'un achat : $\\mu + (1-\\mu)/2 = (1+\\mu)/2$ si $v = v_H$, et $(1-\\mu)/2$ si $v = v_L$. Comme les deux valeurs sont équiprobables, la règle de Bayes donne $\\mathbb P(v_H \\mid \\text{achat}) = (1+\\mu)/2$. D'où $a = \\frac{v_H + v_L}{2} + \\frac{\\mu}{2}(v_H - v_L)$, et $b$ par symétrie.\n\n**Roll.** On écrit $p_t = v_t + \\frac s2 d_t$, avec $d_t = \\pm 1$ équiprobables et indépendants. Alors $\\Delta p_t = \\Delta v_t + \\frac s2 (d_t - d_{t-1})$. Entre $\\Delta p_t$ et $\\Delta p_{t-1}$, seul $d_{t-1}$ est commun, avec des signes opposés : la covariance vaut $-s^2/4$.",
+      "limits": "Une fourchette réelle paie trois choses : l'**information** (Glosten-Milgrom), les **frais** de traitement et le risque de **stock** du teneur de marché.\n\nL'estimateur de Roll ne capte pas la partie due à l'information : dans Glosten-Milgrom, le prix de transaction est une martingale et la covariance est nulle. Et si la covariance estimée est positive, la racine n'existe pas : on le signale, on n'invente pas de valeur.",
+      "check": {
+        "q": "Une action vaudra 102 € ou 98 €, avec une chance sur deux ; les clients non informés achètent une fois sur deux. La part d'informés passe de 20 % à 30 %. Que devient la fourchette d'un teneur de marché sans profit espéré ?",
+        "o": [
+          "Elle reste à 0,80 € : l'action vaut toujours 102 ou 98 €",
+          "Elle passe à 0,90 €",
+          "Elle passe à 1,20 €",
+          "Elle passe à 2,40 €"
+        ],
+        "a": 2,
+        "e": "0,30 × (102 − 98) = 1,20 €. Un ordre révèle plus d'information, donc le teneur de marché se protège davantage.",
+        "oe": [
+          "La fourchette dépend aussi de la part d'informés, pas seulement des valeurs possibles.",
+          "La fourchette est proportionnelle à la part d'informés : on multiplie par 1,5, on n'ajoute pas 0,10 €.",
+          "",
+          "C'est le double : l'écart de chaque côté du milieu vaut 0,60 €, donc 1,20 € en tout."
+        ]
+      }
+    },
+    {
+      "id": "s5-mesurer-liquidite",
+      "title": "Mesurer la liquidité : aucune jauge unique",
+      "intuition": "Une piscine peut être large mais peu profonde. Un marché aussi : fourchette minuscule, mais dix titres disponibles. Dire « ce titre est liquide » ne suffit pas. Il faut préciser : pour quelle taille, à quelle vitesse, à quel coût ?",
+      "example": "Titre fictif, quatre séances :\n\n- Rendements : +1 %, −2 %, +0,5 %, +1,5 %.\n- Volumes : 2, 5, 1 et 3 millions d'euros.\n\nRapports journaliers $|R|/\\text{volume}$ : 0,5 ; 0,4 ; 0,5 ; 0,5 % par million. Leur moyenne, le ratio d'Amihud, vaut **0,475 % par million d'euros**. Lecture : en moyenne, le mouvement du jour représente 0,475 % par million échangé. Ce n'est pas le coût de ton propre ordre.",
+      "statement": "Quatre dimensions, à regarder ensemble :\n\n- **Largeur** (*tightness*) : la fourchette, pour un petit ordre.\n- **Profondeur** (*depth*) : la quantité disponible près du milieu.\n- **Résilience** (*resilience*) : la vitesse à laquelle le carnet se remplit après un gros ordre.\n- **Immédiateté** (*immediacy*) : le temps nécessaire pour échanger.\n\nQuand on n'a que des données quotidiennes, le **ratio d'illiquidité d'Amihud** rapporte le mouvement du cours au volume échangé en monnaie :\n\n$$\\text{ILLIQ} = \\frac{1}{D}\\sum_{t=1}^{D} \\frac{|R_t|}{\\text{VOL}_t}$$\n\nPlus il est **élevé**, moins le titre est liquide. Amihud trouve qu'aux États-Unis, sur 1964–1997, les actions les moins liquides ont eu des rendements moyens plus élevés : une **prime d'illiquidité**.",
+      "assumptions": [
+        "Volume en monnaie, pas en nombre de titres : sinon une division d'actions fausse la comparaison.",
+        "Jours sans échange exclus, puisque le rapport n'y est pas défini."
+      ],
+      "limits": "Le ratio mélange deux effets : un cours bouge aussi sans que personne ne pousse, quand une nouvelle tombe. Un titre très volatil paraît donc illiquide. Le ratio baisse aussi mécaniquement quand les volumes en euros montent avec le temps : compare des titres à la même période.\n\nLa liquidité disparaît souvent quand on en a besoin. Une mesure calculée par temps calme surestime ce que tu pourras vendre en crise ; voir la VaR ajustée de la liquidité, dans M9.",
+      "check": {
+        "q": "Deux titres fictifs varient en moyenne de 1 % par jour. A échange 50 millions d'euros par jour, B 2 millions. Que dit le ratio d'Amihud, en supposant ces chiffres constants ?",
+        "o": [
+          "A est plus liquide : son ratio est 25 fois plus faible",
+          "B est plus liquide : son ratio est plus élevé",
+          "Les deux sont aussi liquides : même variation",
+          "On ne peut rien dire sans la fourchette"
+        ],
+        "a": 0,
+        "e": "A : 1 % / 50 = 0,02 % par million. B : 1 % / 2 = 0,5 % par million. Un ratio élevé signale un titre illiquide.",
+        "oe": [
+          "",
+          "C'est un ratio d'illiquidité : plus il est haut, moins le titre est liquide.",
+          "À variation égale, le volume échangé fait la différence.",
+          "Le ratio est justement conçu pour se passer des cotations."
+        ]
+      }
+    },
+    {
+      "id": "s6-modele-kyle",
+      "title": "Kyle : comment l'information entre dans les prix",
+      "intuition": "Tu sais qu'une action vaut plus que son cours. Si tu achètes tout d'un coup, tu te trahis et le prix monte contre toi. Si tu achètes trop peu, tu laisses passer le gain. Ta cachette, ce sont les autres : plus ils échangent au hasard, plus tu peux te fondre dans la foule.",
+      "example": "Paramètres fictifs : valeur moyenne 50 €, incertitude $\\sigma_v = 2$ €, volume aléatoire des autres $\\sigma_u = 10\\,000$ titres.\n\n- $\\lambda = 2/(2 \\times 10\\,000) = 0{,}0001$ € par titre : 10 000 titres nets déplacent le prix de 1 €.\n- $\\beta = 10\\,000/2 = 5\\,000$ titres par euro d'écart.\n- L'informé apprend que l'action vaut 53 €. Il achète $5\\,000 \\times 3 = 15\\,000$ titres.\n- Prix espéré : $50 + 0{,}0001 \\times 15\\,000 = 51{,}50$ €. Gain espéré : $15\\,000 \\times 1{,}50 = 22\\,500$ €.\n\nEn moyenne, il ne fait monter le prix que de la moitié de l'écart. Aller plus loin réduirait son gain.",
+      "statement": "**Modèle de Kyle, une période.** La valeur est $v \\sim \\mathcal N(\\mu, \\sigma_v^2)$ ; ici, $\\mu$ est la valeur moyenne, et non plus la part d'informés de l'étape 4. Un informé neutre au risque connaît $v$ et envoie un ordre $x$. Des clients non informés envoient $u \\sim \\mathcal N(0, \\sigma_u^2)$, indépendant de $v$. Le teneur de marché ne voit que le total $y = x + u$ et cote $p = \\mathbb E[v \\mid y]$. À l'équilibre linéaire :\n\n$$x = \\beta\\,(v - \\mu), \\quad \\beta = \\frac{\\sigma_u}{\\sigma_v} \\qquad\\qquad p = \\mu + \\lambda\\,y, \\quad \\lambda = \\frac{\\sigma_v}{2\\,\\sigma_u}$$\n\n- $\\lambda$ (« lambda de Kyle ») mesure l'**impact** : la hausse du prix par titre net acheté. $1/\\lambda$ mesure la profondeur.\n- Gain moyen de l'informé, avant de connaître $v$ : $\\sigma_v \\sigma_u / 2$. Il est payé par les non-informés.\n- Après l'échange, $\\operatorname{Var}(v \\mid y) = \\sigma_v^2/2$ : le prix a absorbé la **moitié** de l'information.",
+      "assumptions": [
+        "Un seul informé, une seule période, tous neutres au risque ; lois normales.",
+        "Le teneur de marché est en concurrence et ne fait aucun profit espéré.",
+        "L'informé tient compte de son propre impact et connaît la règle de prix."
+      ],
+      "proof": "**Informé.** Il croit que $p = \\mu + \\lambda y$. Son gain espéré vaut $x\\,(v - \\mu - \\lambda x)$, maximal en $x = \\dfrac{v - \\mu}{2\\lambda}$. Donc $\\beta = \\dfrac{1}{2\\lambda}$.\n\n**Teneur de marché.** Il croit que $x = \\beta(v - \\mu)$. Par la régression de $v$ sur $y$ :\n$$\\lambda = \\frac{\\operatorname{Cov}(v, y)}{\\operatorname{Var}(y)} = \\frac{\\beta \\sigma_v^2}{\\beta^2 \\sigma_v^2 + \\sigma_u^2}$$\n\n**Les deux ensemble.** Avec $\\lambda = 1/(2\\beta)$ : $\\beta^2\\sigma_v^2 + \\sigma_u^2 = 2\\beta^2\\sigma_v^2$, donc $\\beta = \\sigma_u/\\sigma_v$, puis $\\lambda = \\sigma_v/(2\\sigma_u)$.\n\n**Variance restante.** $\\sigma_v^2 - \\lambda\\,\\operatorname{Cov}(v,y) = \\sigma_v^2 - \\lambda\\beta\\sigma_v^2 = \\sigma_v^2/2$, car $\\lambda\\beta = 1/2$.",
+      "limits": "L'impact du modèle est **linéaire et permanent**. Sur données réelles, l'impact d'un gros ordre découpé croît moins vite que sa taille (étape 7).\n\nEn pratique, on estime un $\\lambda$ en régressant les variations de prix sur le volume signé. Le nombre obtenu mêle information, frais et stocks : ce n'est pas le $\\lambda$ théorique pur.",
+      "check": {
+        "q": "Dans le modèle de Kyle, le volume des non-informés double (σ_u × 2), tout le reste étant égal. Que se passe-t-il ?",
+        "o": [
+          "λ double et l'informé échange moins",
+          "λ est divisé par 2 et le gain moyen de l'informé double",
+          "λ est divisé par 2 et le gain moyen de l'informé ne change pas",
+          "λ ne change pas : seule l'incertitude sur v compte"
+        ],
+        "a": 1,
+        "e": "λ = σ_v/(2σ_u) est divisé par 2 ; β = σ_u/σ_v double ; le gain moyen σ_v σ_u/2 double. Plus la foule est grande, mieux l'informé se cache.",
+        "oe": [
+          "C'est l'inverse : σ_u est au dénominateur de λ.",
+          "",
+          "L'informé double ses quantités à marge unitaire égale : son gain moyen double.",
+          "λ dépend du rapport entre l'incertitude et le bruit."
+        ]
+      }
+    },
+    {
+      "id": "s7-impact-gros-ordre",
+      "title": "L'impact d'un gros ordre : une loi presque universelle, et ses doutes",
+      "intuition": "Un fonds veut acheter l'équivalent d'un dixième du volume du jour. Aucun carnet ne contient autant de titres : il découpe. Mais chaque tranche pousse un peu le prix, et les suivantes paient cette poussée. Une fois l'achat fini, le cours retombe en partie. En partie seulement.",
+      "example": "Ordre fictif : 1 % du volume journalier, volatilité quotidienne 1,5 %, constante $Y = 0{,}8$.\n\n- Impact en fin d'ordre, racine carrée : $0{,}8 \\times 1{,}5\\,\\% \\times \\sqrt{0{,}01} = 0{,}12\\,\\%$, soit 12 pb.\n- Surcoût **moyen** payé : si l'impact suit la même loi pendant l'exécution, $\\frac23 \\times 12 = 8$ pb. Les premières tranches ont coûté moins cher.\n- Pour un ordre deux fois plus gros, l'impact final est multiplié par $\\sqrt 2 \\approx 1{,}41$, pas par 2. Le coût total en euros, lui, est multiplié par $2 \\times \\sqrt 2 \\approx 2{,}83$.",
+      "statement": "Un **méta-ordre** (*metaorder*) est un gros ordre exécuté en plusieurs tranches. On sépare deux effets :\n\n- **Impact temporaire** : le prix à payer pour aller vite. Il disparaît après l'exécution.\n- **Impact permanent** : ce qui reste, parce que l'ordre a révélé une information, vraie ou supposée.\n\nL'impact mesuré à la fin d'un méta-ordre de taille $Q$, pour un volume journalier $V$ et une volatilité quotidienne $\\sigma_d$, suit souvent :\n\n$$\\frac{\\Delta P}{P} \\approx Y\\,\\sigma_d \\left(\\frac{Q}{V}\\right)^{\\delta}, \\qquad \\delta \\approx \\tfrac12$$\n\nC'est une **régularité empirique**, pas un théorème. Deux études montrent où est le débat :\n\n- Almgren, Thum, Hauptmann et Li (2005), sur des ordres américains, estiment pour l'impact **temporaire**, en fonction de la vitesse d'exécution, un exposant de $0{,}600 \\pm 0{,}038$. Ils **rejettent** la racine carrée et gardent un impact permanent linéaire.\n- Sato et Kanazawa, sur la bourse de Tokyo de 2012 à 2019, trouvent $0{,}489$ en moyenne par titre, compatible avec $\\tfrac12$.\n\nLes deux ne mesurent pas exactement la même chose : vitesse d'échange d'un côté, taille totale de l'autre.",
+      "assumptions": [
+        "Ordre découpé et exécuté à un rythme régulier, en général en un jour ou moins.",
+        "Taille modérée : hors de la plage observée, la formule n'est plus qu'une extrapolation.",
+        "Y et δ s'estiment sur tes propres ordres ; Y = 0,8 est ici une hypothèse."
+      ],
+      "proof": "**D'où vient le facteur 2/3 ?** Si l'impact après une fraction $z$ de l'ordre vaut $I\\sqrt z$, avec $I$ l'impact final, le surcoût moyen est $\\int_0^1 I \\sqrt z\\,dz = \\tfrac23 I$. Avec un exposant $\\delta$, on obtient $I/(1+\\delta)$.",
+      "limits": "**L'impact d'un ordre isolé est invisible** : 12 pb face à une volatilité de 150 pb. Il faut des centaines d'ordres pour l'estimer.\n\n**Attention à la causalité.** Un gérant achète souvent quand le titre monte déjà. Une partie de la hausse n'est pas son impact, mais son signal. C'est l'endogénéité de M3.\n\nDans la version simple de la loi, la durée d'exécution n'apparaît pas : aller plus lentement ne réduirait rien. Le modèle de l'étape 10 suppose le contraire. Ce sont deux approximations, valables chacune dans son usage.",
+      "check": {
+        "q": "Avec la loi en racine carrée, un ordre sur le même titre passe de 1 % à 4 % du volume du jour. Que devient l'impact final, en pourcentage du prix ?",
+        "o": [
+          "Il est multiplié par 4",
+          "Il est multiplié par 16",
+          "Il est multiplié par 2",
+          "Il est multiplié par 8"
+        ],
+        "a": 2,
+        "e": "√4 = 2. Le coût total en euros est multiplié par 4 × 2 = 8, car il porte aussi sur quatre fois plus de titres.",
+        "oe": [
+          "Ce serait le cas d'un impact linéaire, comme dans le modèle de Kyle.",
+          "16 est le carré de 4 : c'est l'opération inverse de la racine.",
+          "",
+          "C'est le multiplicateur du coût total en euros, pas celui de l'impact en pourcentage."
+        ]
+      }
+    },
+    {
+      "id": "s8-implementation-shortfall",
+      "title": "La facture complète : l'implementation shortfall",
+      "intuition": "Ton modèle a acheté 10 000 titres à 40 €, instantanément et sans frais. Toi, tu as mis une heure à lancer l'ordre, tu as fait monter le cours, et il te manque 2 000 titres qui ont ensuite bondi. L'écart entre le portefeuille de papier et le tien, c'est la vraie facture.",
+      "example": "Ordre fictif : acheter 10 000 titres, décision à 40,00 €. L'ordre arrive sur le marché à 40,10 €. Tu obtiens 8 000 titres à 40,25 € en moyenne, avec 80 € de frais. Tu abandonnes le reste ; le cours finit à 40,60 €.\n\n- Délai : $8\\,000 \\times (40{,}10 - 40{,}00) = 800$ €.\n- Exécution : $8\\,000 \\times (40{,}25 - 40{,}10) = 1\\,200$ €.\n- Occasion manquée : $2\\,000 \\times (40{,}60 - 40{,}00) = 1\\,200$ €.\n- Frais : 80 €.\n\nTotal : 3 280 €, soit **82 pb** des 400 000 € visés. Vérification : le papier gagne $10\\,000 \\times 0{,}60 = 6\\,000$ €, toi $8\\,000 \\times 0{,}35 - 80 = 2\\,720$ €. L'écart fait bien 3 280 €.",
+      "statement": "L'***implementation shortfall*** (écart de mise en œuvre, IS) compare ton résultat à celui d'un portefeuille exécuté en entier au **prix de décision** $P_0$. Avec $d = \\pm 1$ le sens, $Q$ la quantité voulue, $q$ la quantité obtenue au prix moyen $\\bar P$, $P_a$ le prix à l'**arrivée** sur le marché, $P_f$ le prix final et $F$ les frais :\n\n$$\\text{IS} = \\underbrace{d\\,q\\,(P_a - P_0)}_{\\text{délai}} + \\underbrace{d\\,q\\,(\\bar P - P_a)}_{\\text{exécution}} + \\underbrace{d\\,(Q - q)(P_f - P_0)}_{\\text{occasion manquée}} + F$$\n\nOn le rapporte en général à $Q P_0$, en points de base. L'**analyse des coûts de transaction** (*transaction cost analysis*, TCA) répète ce calcul sur tous les ordres et cherche ce qui se répète : un délai trop long, un courtier, une heure de la journée.",
+      "assumptions": [
+        "Même date finale pour les deux portefeuilles.",
+        "Convention de ce module : le délai porte sur les titres obtenus. D'autres le calculent sur la quantité voulue ; le total ne change pas si l'occasion manquée est alors mesurée depuis le prix d'arrivée."
+      ],
+      "proof": "Gain du papier : $dQ(P_f - P_0)$. Gain réel : $dq(P_f - \\bar P) - F$. Leur différence, en écrivant $Q = q + (Q - q)$, vaut\n$$dq(\\bar P - P_0) + d(Q-q)(P_f - P_0) + F$$\nOn coupe ensuite $\\bar P - P_0$ en $(\\bar P - P_a) + (P_a - P_0)$.",
+      "limits": "Un seul ordre ne prouve rien : le marché a pu bouger pour une tout autre raison. Un IS négatif, donc favorable, n'est pas un talent tant qu'il ne se répète pas.\n\nMéfie-toi d'une bonne note d'exécution obtenue en **abandonnant** les ordres difficiles : le coût passe alors en occasion manquée. Regarde toujours le taux d'exécution.",
+      "check": {
+        "q": "Un gérant veut acheter 5 000 titres, décision à 20,00 €. Il en obtient 3 000 et abandonne le reste ; le cours finit à 19,50 €. Quel est le signe du terme d'occasion manquée ?",
+        "o": [
+          "Positif : il manque toujours des titres",
+          "Nul : un ordre non exécuté ne coûte rien",
+          "Impossible à dire sans les frais",
+          "Négatif : ne pas avoir acheté a évité une perte"
+        ],
+        "a": 3,
+        "e": "2 000 × (19,50 − 20,00) = −1 000 €. Le portefeuille de papier a perdu sur ces titres, pas lui.",
+        "oe": [
+          "Le terme a le signe du mouvement du cours après la décision.",
+          "Il compte dans la comparaison avec le portefeuille de papier, en bien ou en mal.",
+          "Les frais forment un terme séparé.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s9-algorithmes",
+      "title": "Les algorithmes d'exécution : TWAP, VWAP, participation",
+      "intuition": "Vider une baignoire dans une rivière : si tu verses au rythme du courant, personne ne le remarque. Un algorithme d'exécution fait cela. Il découpe un gros ordre selon une règle simple : le temps, le volume habituel, ou le volume observé.",
+      "example": "Ordre fictif de 50 000 titres. Volumes attendus sur quatre tranches de la journée : 400 000, 200 000, 150 000 et 250 000 titres, soit 1 million.\n\n- **TWAP** : 12 500 titres par tranche.\n- **VWAP** : 5 % de chaque tranche, soit 20 000, 10 000, 7 500 et 12 500 titres.\n- **Participation à 10 %** : ton ordre doit représenter 10 % du volume **total, toi compris**. Il faut donc 450 000 titres échangés par les autres pour finir. Si les autres font les volumes ci-dessus, tu termines pendant la deuxième tranche.",
+      "statement": "**Prix moyen pondéré par les volumes** (*volume-weighted average price*, VWAP) sur une période :\n\n$$\\text{VWAP} = \\frac{\\sum_i p_i\\,v_i}{\\sum_i v_i}$$\n\n- **TWAP** (*time-weighted average price*) : quantités égales par intervalle de temps. Simple, mais prévisible.\n- **VWAP** : quantités proportionnelles au volume **prévu** $\\hat v_j$, soit $n_j = Q\\,\\hat v_j / \\sum_i \\hat v_i$. L'algorithme vise le VWAP du marché.\n- **Participation** (*percentage of volume*, POV) au taux $\\rho$ : tu suis le volume **observé**. Tu échanges $\\frac{\\rho}{1-\\rho}$ titre pour chaque titre échangé par les autres, donc tu finis quand ils ont échangé $Q\\,\\frac{1-\\rho}{\\rho}$. La date de fin est inconnue d'avance.\n- **Prix d'arrivée** (*arrival price*) : l'algorithme arbitre entre impact et risque ; c'est l'étape 10.\n\nLe volume d'une séance d'actions dessine souvent un U : fort à l'ouverture et à la clôture, faible au milieu.",
+      "assumptions": [
+        "VWAP et TWAP supposent qu'aucune information urgente ne justifie d'aller vite.",
+        "Le profil de volume prévu ressemble à celui du jour."
+      ],
+      "limits": "**Le VWAP est une référence que tu influences.** Exemple fictif : le cours est à 20,00 €. Les autres échangent 60 000 titres à 20,00 €, et tu en achètes 40 000 à 20,30 € en moyenne. Le VWAP du marché, toi compris, vaut 20,12 €. Ton retard sur le VWAP est de 0,18 €, mais ton coût face au prix d'arrivée est de 0,30 €. Si tu étais seul sur le marché, ton écart au VWAP serait nul, quel que soit le prix payé.\n\nUn découpage trop régulier se repère. Les algorithmes ajoutent de l'aléa dans les tailles et les horaires.",
+      "check": {
+        "q": "Un algorithme doit acheter 30 000 titres avec un taux de participation de 20 % du volume total, ses propres achats compris. Combien de titres les autres doivent-ils échanger pour qu'il finisse ?",
+        "o": [
+          "150 000",
+          "120 000",
+          "36 000",
+          "24 000"
+        ],
+        "a": 1,
+        "e": "Le volume total doit atteindre 30 000 / 0,20 = 150 000 titres, dont 30 000 pour l'algorithme. Restent 120 000.",
+        "oe": [
+          "C'est le volume total, achats de l'algorithme compris.",
+          "",
+          "30 000 × 1,2 n'a pas de sens ici : il faut diviser par le taux.",
+          "30 000 × 0,8 : le taux s'applique au volume total, pas à l'ordre."
+        ]
+      }
+    },
+    {
+      "id": "s10-execution-optimale",
+      "title": "L'exécution optimale : arbitrer entre coût et risque",
+      "intuition": "Tu dois vendre 100 000 titres aujourd'hui. Tout vendre tout de suite écrase le cours. Étaler sur la journée coûte moins en moyenne, mais une mauvaise nouvelle à midi te trouverait avec la moitié du stock. Il n'y a pas de rythme parfait : il y a un rythme **pour ton degré d'aversion au risque**.",
+      "example": "Vente fictive : $Q = 100\\,000$ titres en $T = 1$ jour, volatilité $\\sigma = 1$ € par racine de jour, impact temporaire $\\eta = 5 \\times 10^{-7}$ €·jour par titre au carré, aversion au risque $\\varphi = 2 \\times 10^{-6}$ par euro.\n\n- $\\kappa = \\sqrt{2 \\times 10^{-6} \\times 1^2 / (5 \\times 10^{-7})} = 2$ par jour.\n- Il reste à la mi-journée $\\sinh(1)/\\sinh(2) = 32{,}4\\,\\%$ des titres, contre 50 % à vitesse constante.\n- Coût moyen d'impact temporaire : 5 947 € au lieu de 5 000 €.\n- Écart-type du coût : 47 044 € au lieu de 57 735 €.\n\nTu paies 947 € de plus en moyenne pour retirer environ 10 700 € d'écart-type. Le labo « Vendre vite ou lentement » trace ce compromis.",
+      "statement": "**Modèle d'Almgren et Chriss**, en temps continu. $x(t)$ titres restent à vendre, $x(0) = Q$, $x(T) = 0$, vitesse $\\dot x$. Le prix subit une volatilité $\\sigma$ (en euros par racine de jour), un impact permanent linéaire $\\theta$ et un impact temporaire linéaire $\\eta$ :\n\n$$\\mathbb E[C] = \\tfrac12\\,\\theta Q^2 + \\eta \\int_0^T \\dot x^2\\,dt, \\qquad \\operatorname{Var}(C) = \\sigma^2 \\int_0^T x^2\\,dt$$\n\nOn minimise $\\mathbb E[C] + \\varphi \\operatorname{Var}(C)$. La solution est :\n\n$$\\boxed{\\,x(t) = Q\\,\\frac{\\sinh\\big(\\kappa (T - t)\\big)}{\\sinh(\\kappa T)}, \\qquad \\kappa = \\sqrt{\\frac{\\varphi\\,\\sigma^2}{\\eta}}\\,}$$\n\n- $\\varphi = 0$ : vitesse constante, c'est le TWAP. Il minimise le coût **moyen**.\n- $\\varphi$, $\\sigma$ grands ou $\\eta$ petit : on vend vite au début.\n- $1/\\kappa$ est un temps caractéristique, indépendant de $Q$ et de $T$.\n- L'impact permanent $\\theta$ coûte $\\frac12\\theta Q^2$ **quel que soit** le rythme : il ne change pas le plan.\n\nEn faisant varier $\\varphi$, on trace la **frontière efficiente d'exécution** : le coût moyen le plus bas pour chaque niveau de risque. C'est l'idée de Markowitz (M5), appliquée à un ordre.",
+      "assumptions": [
+        "Impacts linéaires ; l'impact temporaire disparaît aussitôt.",
+        "Prix en marche aléatoire arithmétique, sans tendance ; volatilité et liquidité constantes.",
+        "Plan fixé au départ. Si tu le recalcules en route avec le même φ, tu retrouves la suite du même plan. Les plans qui réagissent au cours sortent de ce cadre."
+      ],
+      "proof": "**Impact permanent.** Son coût vaut $\\theta \\int_0^T (Q - x)(-\\dot x)\\,dt = \\theta\\,Q^2/2$ : il ne dépend que du départ et de l'arrivée.\n\n**Trajectoire.** On minimise $\\int_0^T (\\eta\\,\\dot x^2 + \\varphi\\sigma^2 x^2)\\,dt$. L'équation d'Euler-Lagrange donne $\\eta\\,\\ddot x = \\varphi\\sigma^2 x$, soit $\\ddot x = \\kappa^2 x$. Les solutions sont des combinaisons de $\\sinh$ et $\\cosh$ ; les conditions $x(0) = Q$ et $x(T) = 0$ fixent la formule. L'intégrande est convexe en $(x, \\dot x)$, donc c'est bien un minimum.\n\n**En temps discret** ($N$ tranches de durée $\\tau$), la forme est la même, avec $\\eta$ remplacé par $\\tilde\\eta = \\eta - \\theta\\tau/2$ et $\\frac{2}{\\tau^2}\\big(\\cosh(\\kappa\\tau) - 1\\big) = \\varphi\\sigma^2/\\tilde\\eta$. Il faut $\\tilde\\eta > 0$, donc des tranches assez courtes : $\\tau < 2\\eta/\\theta$. C'est la version de l'exercice Python.",
+      "limits": "Le modèle ignore ce que tu sais de la séance : volume en U, annonces, enchère de clôture. On le combine alors avec une prévision de volume.\n\nLes paramètres $\\eta$ et $\\varphi$ sont incertains. Teste plusieurs valeurs plutôt que d'afficher une trajectoire « optimale » à trois décimales. Et si tu as un signal de baisse, vendre plus vite a un intérêt que ce modèle, sans tendance, ne voit pas.",
+      "check": {
+        "q": "Dans ce modèle, la volatilité du titre double, tout le reste étant égal et φ > 0. Que fait le plan optimal ?",
+        "o": [
+          "Il vend plus vite au début, car κ double",
+          "Il vend plus lentement, pour attendre un meilleur prix",
+          "Il ne change pas : seul l'impact compte",
+          "Il vend plus vite, car κ est multiplié par 4"
+        ],
+        "a": 0,
+        "e": "κ = √(φσ²/η) est proportionnel à σ. Garder du stock devient plus risqué, donc on avance les ventes.",
+        "oe": [
+          "",
+          "Sans tendance dans le modèle, attendre n'améliore pas le prix moyen et augmente le risque.",
+          "Avec φ > 0, la variance entre dans l'objectif.",
+          "σ² est sous la racine : κ est multiplié par 2, pas par 4."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-order-book",
+      "type": "order-book",
+      "title": "Le carnet qui se vide",
+      "description": "Envoie un ordre au marché dans un carnet fictif. Regarde les niveaux qu'il consomme, le prix moyen payé, puis le nouveau milieu et la nouvelle fourchette. Recommence avec un carnet nerveux : moins de titres, des trous entre les niveaux.",
+      "dataNote": "Données fictives : deux carnets inventés, figés pendant l'ordre, six niveaux de chaque côté, au pas de 0,01 €. Dans un vrai marché, d'autres ordres arriveraient aussitôt.",
+      "takeaway": "Acheter 1 200 titres coûte 3,0 pb face au milieu dans le carnet calme et 18,7 pb dans le carnet nerveux. Le prix moyen ne dit pas tout : dans le second, la fourchette passe aussi de 0,08 € à 0,18 € après ton ordre."
+    },
+    {
+      "id": "lab-exec-frontier",
+      "type": "exec-frontier",
+      "title": "Vendre vite ou lentement",
+      "description": "Tu dois vendre 100 000 titres en une journée. Règle ton aversion au risque et la volatilité du titre. En haut, la quantité qui reste à vendre ; en bas, la place de ton plan entre coût moyen et risque.",
+      "dataNote": "Modèle d'Almgren et Chriss en temps continu, avec des valeurs fictives : impact temporaire η = 5 × 10⁻⁷ €·jour par titre², impact permanent mis de côté car il ne dépend pas du rythme.",
+      "takeaway": "Avec φ = 2 par million d'euros et une volatilité de 1 € par racine de jour, le plan optimal vend 67,6 % des titres avant la mi-journée. Il coûte 5,9 k€ en moyenne au lieu de 5,0 k€, et ramène le risque de 57,7 k€ à 47,0 k€. Les premiers k€ de risque retirés sont presque gratuits, les derniers sont très chers."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-moteur-carnet",
+      "language": "python",
+      "title": "Python : un petit moteur de carnet d'ordres",
+      "context": "Écris le cœur d'une bourse : un ordre à cours limité arrive, il est servi contre les meilleurs ordres d'en face, puis son reste attend. Complète la règle de priorité, la condition d'arrêt, la quantité et le prix de l'échange.\n\nLes prix sont en **centimes entiers** : on évite ainsi les surprises des nombres à virgule (M0).",
+      "dataNote": "Ordres fictifs.",
+      "packages": [],
+      "starter": "class Carnet:\n    \"\"\"Prix en centimes entiers ; sens = +1 pour un achat, -1 pour une vente.\"\"\"\n\n    def __init__(self):\n        self.attente = {1: [], -1: []}      # ordres en attente, par sens\n        self.horloge = 0\n\n    def ajouter(self, nom, sens, prix, qte):\n        \"\"\"Ordre à cours limité. Renvoie les échanges : (ordre servi, prix, quantité).\"\"\"\n        self.horloge += 1\n        face = self.attente[-sens]\n        echanges = []\n        while qte > 0 and face:\n            # Le meilleur prix pour celui qui arrive, puis le plus ancien\n            meilleur = min(face, key=lambda o: ___)\n            if ___:\n                break                        # trop cher (achat) ou trop bas (vente)\n            n = ___\n            echanges.append((meilleur[\"nom\"], ___, n))\n            qte -= n\n            meilleur[\"qte\"] -= n\n            if meilleur[\"qte\"] == 0:\n                face.remove(meilleur)\n        if qte > 0:                          # le reste attend son tour\n            self.attente[sens].append(\n                {\"nom\": nom, \"prix\": prix, \"qte\": qte, \"heure\": self.horloge})\n        return echanges\n\n    def annuler(self, nom):\n        for sens in (1, -1):\n            self.attente[sens] = [o for o in self.attente[sens] if o[\"nom\"] != nom]\n\n    def meilleurs(self):\n        \"\"\"(meilleur prix d'achat, meilleur prix de vente), None si un côté est vide.\"\"\"\n        achats = [o[\"prix\"] for o in self.attente[1]]\n        ventes = [o[\"prix\"] for o in self.attente[-1]]\n        return (max(achats, default=None), min(ventes, default=None))\n\n\ncarnet = Carnet()\ncarnet.ajouter(\"V1\", -1, 10003, 500)\ncarnet.ajouter(\"V2\", -1, 10002, 200)\ncarnet.ajouter(\"V3\", -1, 10002, 100)\ncarnet.ajouter(\"A1\", 1, 10000, 400)\nprint(carnet.meilleurs())\nprint(carnet.ajouter(\"A2\", 1, 10003, 600))   # achat limité à 100,03\nprint(carnet.meilleurs())\n",
+      "solution": "class Carnet:\n    \"\"\"Prix en centimes entiers ; sens = +1 pour un achat, -1 pour une vente.\"\"\"\n\n    def __init__(self):\n        self.attente = {1: [], -1: []}      # ordres en attente, par sens\n        self.horloge = 0\n\n    def ajouter(self, nom, sens, prix, qte):\n        \"\"\"Ordre à cours limité. Renvoie les échanges : (ordre servi, prix, quantité).\"\"\"\n        self.horloge += 1\n        face = self.attente[-sens]\n        echanges = []\n        while qte > 0 and face:\n            # Le meilleur prix pour celui qui arrive, puis le plus ancien\n            meilleur = min(face, key=lambda o: (sens * o[\"prix\"], o[\"heure\"]))\n            if sens * meilleur[\"prix\"] > sens * prix:\n                break                        # trop cher (achat) ou trop bas (vente)\n            n = min(qte, meilleur[\"qte\"])\n            echanges.append((meilleur[\"nom\"], meilleur[\"prix\"], n))\n            qte -= n\n            meilleur[\"qte\"] -= n\n            if meilleur[\"qte\"] == 0:\n                face.remove(meilleur)\n        if qte > 0:                          # le reste attend son tour\n            self.attente[sens].append(\n                {\"nom\": nom, \"prix\": prix, \"qte\": qte, \"heure\": self.horloge})\n        return echanges\n\n    def annuler(self, nom):\n        for sens in (1, -1):\n            self.attente[sens] = [o for o in self.attente[sens] if o[\"nom\"] != nom]\n\n    def meilleurs(self):\n        \"\"\"(meilleur prix d'achat, meilleur prix de vente), None si un côté est vide.\"\"\"\n        achats = [o[\"prix\"] for o in self.attente[1]]\n        ventes = [o[\"prix\"] for o in self.attente[-1]]\n        return (max(achats, default=None), min(ventes, default=None))\n\n\ncarnet = Carnet()\ncarnet.ajouter(\"V1\", -1, 10003, 500)\ncarnet.ajouter(\"V2\", -1, 10002, 200)\ncarnet.ajouter(\"V3\", -1, 10002, 100)\ncarnet.ajouter(\"A1\", 1, 10000, 400)\nprint(carnet.meilleurs())\nprint(carnet.ajouter(\"A2\", 1, 10003, 600))   # achat limité à 100,03\nprint(carnet.meilleurs())\n",
+      "tests": "c = Carnet()\nc.ajouter(\"V1\", -1, 10003, 500); c.ajouter(\"V2\", -1, 10002, 200); c.ajouter(\"V3\", -1, 10002, 100)\nassert c.ajouter(\"A\", 1, 10003, 250) == [(\"V2\", 10002, 200), (\"V3\", 10002, 50)], \"meilleur prix d'abord, puis le plus ancien, au prix de l'ordre qui attendait\"\nassert c.ajouter(\"B\", 1, 10001, 10) == [], \"un achat limité sous la meilleure vente doit attendre\"\nassert c.meilleurs() == (10001, 10002), \"le reste d'un ordre non servi reste dans le carnet\"\nassert c.ajouter(\"C\", 1, 10002, 80) == [(\"V3\", 10002, 50)], \"un achat ne dépasse jamais sa limite\"\nassert c.meilleurs() == (10002, 10003)\nd = Carnet()\nd.ajouter(\"A1\", 1, 9999, 100); d.ajouter(\"A2\", 1, 10000, 50); d.ajouter(\"A3\", 1, 10000, 150)\nassert d.ajouter(\"V\", -1, 9999, 250) == [(\"A2\", 10000, 50), (\"A3\", 10000, 150), (\"A1\", 9999, 50)], \"une vente prend d'abord l'achat le plus haut\"\nassert d.ajouter(\"W\", -1, 10000, 10) == [] and d.meilleurs() == (9999, 10000), \"une vente ne descend pas sous sa limite\"\nd.annuler(\"A1\")\nassert d.meilleurs() == (None, 10000), \"un ordre annulé disparaît\"\n",
+      "hints": [
+        "`min` avec un n-uplet compare d'abord le premier élément, puis le second en cas d'égalité.",
+        "Multiplier un prix par `sens` retourne l'ordre des ventes : pour un vendeur, le meilleur achat est le plus **haut**, donc `-prix` est le plus petit.",
+        "On s'arrête quand le meilleur prix d'en face dépasse la limite, pour un achat ; quand il est en dessous, pour une vente. Une seule comparaison suffit avec `sens`.",
+        "Quel ordre fixe le prix : celui qui arrive, ou celui qui attendait ?"
+      ],
+      "explain": "A2 accepte jusqu'à 100,03 €. Il prend d'abord V2 puis V3 à 100,02 €, car V2 est arrivé avant V3, puis 300 titres de V1 à 100,03 €. La recherche du minimum relit toute la file à chaque échange : c'est clair, mais lent. Un vrai moteur range les ordres par niveau de prix.",
+      "expected": "(10000, 10002)\n[('V2', 10002, 200), ('V3', 10002, 100), ('V1', 10003, 300)]\n(10000, 10003)"
+    },
+    {
+      "id": "sql1-fourchette-effective",
+      "language": "sql",
+      "title": "SQL : la fourchette effective de chaque transaction",
+      "context": "Pour chaque transaction, retrouve le **milieu** de la dernière cotation **strictement antérieure**, puis calcule la fourchette effective en points de base et le coût de l'ordre en euros face au milieu. `sens` vaut 1 pour un achat et −1 pour une vente, du point de vue du client.",
+      "dataNote": "Titres, cotations et transactions fictifs, le même jour. Les heures sont écrites HH:MM:SS, donc leur ordre alphabétique est l'ordre du temps.",
+      "packages": [],
+      "tables": [
+        {
+          "name": "cotations",
+          "columns": [
+            "titre TEXT",
+            "heure TEXT",
+            "achat REAL",
+            "vente REAL"
+          ],
+          "key": "titre, heure",
+          "rows": [
+            [
+              "NORD",
+              "10:00:00",
+              49.98,
+              50.02
+            ],
+            [
+              "OPAL",
+              "10:00:01",
+              19.98,
+              20.02
+            ],
+            [
+              "NORD",
+              "10:00:05",
+              50.0,
+              50.04
+            ],
+            [
+              "OPAL",
+              "10:00:06",
+              19.99,
+              20.01
+            ],
+            [
+              "NORD",
+              "10:00:09",
+              50.04,
+              50.1
+            ]
+          ]
+        },
+        {
+          "name": "transactions",
+          "columns": [
+            "id INTEGER",
+            "titre TEXT",
+            "heure TEXT",
+            "sens INTEGER",
+            "prix REAL",
+            "quantite INTEGER"
+          ],
+          "key": "id",
+          "rows": [
+            [
+              1,
+              "NORD",
+              "10:00:03",
+              1,
+              50.02,
+              100
+            ],
+            [
+              2,
+              "NORD",
+              "10:00:09",
+              1,
+              50.04,
+              300
+            ],
+            [
+              3,
+              "OPAL",
+              "10:00:04",
+              -1,
+              19.99,
+              500
+            ],
+            [
+              4,
+              "OPAL",
+              "10:00:08",
+              1,
+              20.0,
+              200
+            ]
+          ]
+        }
+      ],
+      "starter": "WITH t AS (\n  SELECT tr.*,\n         (SELECT ___\n          FROM cotations c\n          WHERE c.titre = tr.titre AND ___\n          ORDER BY ___\n          LIMIT 1) AS milieu\n  FROM transactions tr\n)\nSELECT id,\n       ROUND(milieu, 3) AS milieu,\n       ROUND(10000 * ___ / milieu, 1) AS fourchette_pb,\n       ROUND(___, 2) AS cout_eur\nFROM t\nORDER BY id;\n",
+      "solution": "WITH t AS (\n  SELECT tr.*,\n         (SELECT (c.achat + c.vente) / 2\n          FROM cotations c\n          WHERE c.titre = tr.titre AND c.heure < tr.heure\n          ORDER BY c.heure DESC\n          LIMIT 1) AS milieu\n  FROM transactions tr\n)\nSELECT id,\n       ROUND(milieu, 3) AS milieu,\n       ROUND(10000 * 2 * sens * (prix - milieu) / milieu, 1) AS fourchette_pb,\n       ROUND(sens * (prix - milieu) * quantite, 2) AS cout_eur\nFROM t\nORDER BY id;\n",
+      "tests": "assert colonnes == [\"id\", \"milieu\", \"fourchette_pb\", \"cout_eur\"], \"garde les quatre colonnes demandées\"\nassert [l[0] for l in lignes] == [1, 2, 3, 4], \"une ligne par transaction, dans l'ordre\"\nassert [l[1] for l in lignes] == [50.0, 50.02, 20.0, 20.0], \"prends la dernière cotation strictement antérieure, sur le même titre\"\nassert [l[2] for l in lignes] == [8.0, 8.0, 10.0, 0.0], \"deux fois l'écart au milieu, avec le signe du sens\"\nassert [l[3] for l in lignes] == [2.0, 6.0, 5.0, 0.0], \"le coût d'un seul ordre : un écart simple au milieu, fois la quantité\"\nplus = rejouer(\"INSERT INTO cotations VALUES ('NORD', '10:00:02', 49.90, 50.00); UPDATE transactions SET prix = 19.95 WHERE id = 3\")\nassert plus[0][1] == 49.95 and plus[0][2] == 28.0, \"la cotation la plus récente avant l'échange doit l'emporter\"\nassert plus[1][1] == 50.02, \"la plus récente selon l'heure, pas selon l'ordre d'insertion\"\nassert plus[2][2:] == (50.0, 25.0), \"une vente plus basse coûte plus cher\"\nmieux = rejouer(\"UPDATE transactions SET prix = 49.99 WHERE id = 1\")\nassert mieux[0][2:] == (-4.0, -1.0), \"un achat sous le milieu est une bonne affaire : le résultat doit être négatif\"\n",
+      "hints": [
+        "La cotation doit précéder l'échange. Au même horodatage, la nouvelle cotation peut être la conséquence de l'échange.",
+        "Parmi les cotations antérieures, quel ordre met la plus récente en premier ?",
+        "Fourchette effective : deux fois l'écart entre prix et milieu, multiplié par le sens. Une vente sous le milieu donne ainsi un nombre positif.",
+        "Le coût d'un seul ordre n'a pas de facteur 2."
+      ],
+      "explain": "La transaction 2 a lieu à 10:00:09, comme une cotation plus haute, sans doute provoquée par l'achat. Avec elle, la fourchette effective deviendrait négative : l'achat semblerait gratuit. La transaction 4, à 20,00 €, tombe pile au milieu : elle peut venir d'un *dark pool*.",
+      "expected": "id | milieu | fourchette_pb | cout_eur\n1  | 50.0   | 8.0           | 2.0\n2  | 50.02  | 8.0           | 6.0\n3  | 20.0   | 10.0          | 5.0\n4  | 20.0   | 0.0           | 0.0"
+    },
+    {
+      "id": "py2-shortfall",
+      "language": "python",
+      "title": "Python : la facture complète d'un ordre",
+      "context": "Programme la décomposition de l'étape 8, valable à l'achat comme à la vente, puis compare l'ordre au VWAP du marché. Un coût est **positif** quand il est défavorable.",
+      "dataNote": "Ordre et échanges fictifs.",
+      "packages": [
+        "numpy",
+        "pandas"
+      ],
+      "starter": "import numpy as np\nimport pandas as pd\n\n\ndef shortfall(sens, voulu, p_decision, p_arrivee, p_fin, executions, frais=0.0):\n    \"\"\"Coûts en euros, positifs s'ils sont défavorables. sens = +1 achat, -1 vente.\"\"\"\n    obtenu = executions[\"quantite\"].sum()\n    moyen = ___\n    couts = {\n        \"delai\": ___,\n        \"execution\": ___,\n        \"occasion\": ___,\n        \"frais\": frais,\n    }\n    couts[\"total\"] = sum(couts.values())\n    couts[\"total_pb\"] = 1e4 * couts[\"total\"] / ___\n    return couts\n\n\ndef vwap(echanges):\n    return ___\n\n\n# Achat fictif : 10 000 titres voulus, 8 000 obtenus en trois fois\nmiens = pd.DataFrame({\"prix\": [40.15, 40.25, 40.35], \"quantite\": [3000, 2000, 3000]})\nautres = pd.DataFrame({\"prix\": [40.12, 40.20, 40.40], \"quantite\": [20000, 12000, 20000]})\nfacture = shortfall(+1, 10_000, 40.00, 40.10, 40.60, miens, frais=80)\nfor poste, montant in facture.items():\n    print(f\"{poste:10s}{montant:10.2f}\")\n\n# Écart au VWAP du marché, tes propres échanges compris, en points de base\nmarche = ___\necart_vwap = 1e4 * (vwap(miens) / vwap(marche) - 1)\nprint(f\"écart au VWAP : {ecart_vwap:.2f} pb\")\n",
+      "solution": "import numpy as np\nimport pandas as pd\n\n\ndef shortfall(sens, voulu, p_decision, p_arrivee, p_fin, executions, frais=0.0):\n    \"\"\"Coûts en euros, positifs s'ils sont défavorables. sens = +1 achat, -1 vente.\"\"\"\n    obtenu = executions[\"quantite\"].sum()\n    moyen = np.average(executions[\"prix\"], weights=executions[\"quantite\"])\n    couts = {\n        \"delai\": sens * obtenu * (p_arrivee - p_decision),\n        \"execution\": sens * obtenu * (moyen - p_arrivee),\n        \"occasion\": sens * (voulu - obtenu) * (p_fin - p_decision),\n        \"frais\": frais,\n    }\n    couts[\"total\"] = sum(couts.values())\n    couts[\"total_pb\"] = 1e4 * couts[\"total\"] / (voulu * p_decision)\n    return couts\n\n\ndef vwap(echanges):\n    return (echanges[\"prix\"] * echanges[\"quantite\"]).sum() / echanges[\"quantite\"].sum()\n\n\n# Achat fictif : 10 000 titres voulus, 8 000 obtenus en trois fois\nmiens = pd.DataFrame({\"prix\": [40.15, 40.25, 40.35], \"quantite\": [3000, 2000, 3000]})\nautres = pd.DataFrame({\"prix\": [40.12, 40.20, 40.40], \"quantite\": [20000, 12000, 20000]})\nfacture = shortfall(+1, 10_000, 40.00, 40.10, 40.60, miens, frais=80)\nfor poste, montant in facture.items():\n    print(f\"{poste:10s}{montant:10.2f}\")\n\n# Écart au VWAP du marché, tes propres échanges compris, en points de base\nmarche = pd.concat([miens, autres])\necart_vwap = 1e4 * (vwap(miens) / vwap(marche) - 1)\nprint(f\"écart au VWAP : {ecart_vwap:.2f} pb\")\n",
+      "tests": "f = shortfall(1, 10_000, 40.0, 40.10, 40.60, pd.DataFrame({\"prix\": [40.15, 40.25, 40.35], \"quantite\": [3000, 2000, 3000]}), 80)\nassert abs(f[\"delai\"] - 800) < 1e-6, \"délai : titres obtenus, de la décision à l'arrivée\"\nassert abs(f[\"execution\"] - 1200) < 1e-6, \"exécution : prix moyen pondéré par les quantités, face à l'arrivée\"\nassert abs(f[\"occasion\"] - 1200) < 1e-6, \"occasion manquée : titres non obtenus, de la décision à la fin\"\nassert abs(f[\"total_pb\"] - 82) < 1e-6, \"rapporte le total à la valeur voulue au prix de décision\"\nv = pd.DataFrame({\"prix\": [9.9, 9.6], \"quantite\": [100, 300]})\ng = shortfall(-1, 500, 10.0, 9.95, 9.5, v, 7)\npapier, reel = -500 * (9.5 - 10.0), -(400 * 9.5 - (100 * 9.9 + 300 * 9.6)) - 7\nassert abs(g[\"total\"] - (papier - reel)) < 1e-9, \"pour une vente, le total doit rester l'écart entre papier et réalité\"\nassert abs(g[\"delai\"] - 20) < 1e-9 and abs(g[\"occasion\"] - 50) < 1e-9, \"une vente retardée dans un marché qui baisse coûte\"\nassert abs(g[\"total_pb\"] - 1e4 * g[\"total\"] / 5000) < 1e-9, \"les points de base se rapportent à la valeur visée\"\nh = shortfall(1, 100, 10.0, 9.9, 9.7, pd.DataFrame({\"prix\": [9.8], \"quantite\": [60]}))\nassert abs(h[\"delai\"] + 6) < 1e-9 and abs(h[\"execution\"] + 6) < 1e-9 and abs(h[\"occasion\"] + 12) < 1e-9, \"un achat dans un marché qui baisse : les trois postes sont négatifs\"\nassert abs(vwap(v) - 9.675) < 1e-9, \"le VWAP pondère par les quantités\"\nassert len(marche) == 6 and abs(ecart_vwap - 1e4 * (40.25 / vwap(pd.concat([miens, autres])) - 1)) < 1e-9, \"le VWAP du marché comprend tes échanges\"\n",
+      "hints": [
+        "Le prix moyen se pondère par les quantités. `np.average` accepte un argument `weights`.",
+        "Le délai va du prix de décision au prix d'arrivée, sur les titres obtenus ; l'exécution va du prix d'arrivée au prix moyen.",
+        "L'occasion manquée porte sur les titres **non** obtenus, de la décision à la fin.",
+        "Le VWAP du marché compte tous les échanges : `pd.concat` empile deux tables."
+      ],
+      "explain": "On retrouve les 82 pb de l'étape 8. Face au VWAP, le même ordre semble presque parfait : moins d'un point de base de retard. Le cours a monté pendant tout l'ordre, et le VWAP a monté avec lui. La référence change le verdict.",
+      "expected": "delai         800.00\nexecution    1200.00\noccasion     1200.00\nfrais          80.00\ntotal        3280.00\ntotal_pb       82.00\nécart au VWAP : 0.83 pb"
+    },
+    {
+      "id": "r1-exposant-impact",
+      "language": "r",
+      "title": "R : estimer l'exposant de l'impact",
+      "context": "600 ordres simulés suivent la loi $I = Y\\,\\sigma_d\\,(Q/V)^{\\delta}$, avec $\\delta = 0{,}5$ et un bruit multiplicatif. En passant aux logarithmes, la loi devient une droite : $\\log(I/\\sigma_d) = \\log Y + \\delta \\log(Q/V)$. Retrouve $\\delta$ et son intervalle de confiance, puis dis quels exposants les données écartent.",
+      "dataNote": "Ordres simulés (graine 15), avec un exposant fixé à 0,5 et Y = 0,8.",
+      "packages": [],
+      "starter": "set.seed(15)\nn <- 600\nvol <- 150                                          # volatilité quotidienne, en pb\npart <- exp(runif(n, log(0.001), log(0.1)))         # taille / volume du jour\nimpact <- 0.8 * vol * part^0.5 * exp(rnorm(n, sd = 0.6))\nordres <- data.frame(part, impact)\n\n# 1. Droite en log-log : la pente est l'exposant delta\nmodele <- lm(___, data = ordres)\ndelta <- coef(modele)[[\"log(part)\"]]\nprint(round(delta, 3))\n\n# 2. Intervalle de confiance à 95 % de l'exposant\nic <- ___\nprint(round(ic, 3))\n\n# 3. Quels exposants les données permettent-elles d'écarter ?\ncandidats <- c(0.4, 0.5, 0.6, 1)\necarte <- ___\nprint(setNames(ecarte, candidats))\n\n# 4. Nuage et droite estimée\nplot(log(part), log(impact / vol), pch = 20, col = \"steelblue\",\n     xlab = \"log(taille / volume du jour)\", ylab = \"log(impact / volatilité)\")\nabline(modele, col = \"firebrick\", lwd = 2)\n",
+      "solution": "set.seed(15)\nn <- 600\nvol <- 150                                          # volatilité quotidienne, en pb\npart <- exp(runif(n, log(0.001), log(0.1)))         # taille / volume du jour\nimpact <- 0.8 * vol * part^0.5 * exp(rnorm(n, sd = 0.6))\nordres <- data.frame(part, impact)\n\n# 1. Droite en log-log : la pente est l'exposant delta\nmodele <- lm(log(impact / vol) ~ log(part), data = ordres)\ndelta <- coef(modele)[[\"log(part)\"]]\nprint(round(delta, 3))\n\n# 2. Intervalle de confiance à 95 % de l'exposant\nic <- confint(modele)[\"log(part)\", ]\nprint(round(ic, 3))\n\n# 3. Quels exposants les données permettent-elles d'écarter ?\ncandidats <- c(0.4, 0.5, 0.6, 1)\necarte <- candidats < ic[1] | candidats > ic[2]\nprint(setNames(ecarte, candidats))\n\n# 4. Nuage et droite estimée\nplot(log(part), log(impact / vol), pch = 20, col = \"steelblue\",\n     xlab = \"log(taille / volume du jour)\", ylab = \"log(impact / volatilité)\")\nabline(modele, col = \"firebrick\", lwd = 2)\n",
+      "tests": "x <- log(ordres$part); y <- log(ordres$impact / vol)\npente <- cov(x, y) / var(x)\nstopifnot(isTRUE(all.equal(delta, pente)))\net <- sqrt(sum(resid(lm(y ~ x))^2) / (n - 2) / sum((x - mean(x))^2))\nstopifnot(isTRUE(all.equal(as.numeric(ic), pente + c(-1, 1) * qt(0.975, n - 2) * et)))\nstopifnot(is.logical(ecarte), length(ecarte) == 4)\nstopifnot(as.logical(ecarte) == (abs(candidats - pente) > qt(0.975, n - 2) * et))\n",
+      "hints": [
+        "La formule a la forme `y ~ x`, avec un logarithme de chaque côté. Divise l'impact par la volatilité.",
+        "`confint(modele)` renvoie un tableau, une ligne par coefficient. Il faut la ligne `\"log(part)\"`.",
+        "Un exposant est écarté s'il est sous la borne basse **ou** au-dessus de la borne haute."
+      ],
+      "explain": "L'exposant estimé vaut $0{,}51$, proche de la vraie valeur. L'intervalle, de $0{,}473$ à $0{,}546$, écarte $0{,}4$, $0{,}6$ et l'impact linéaire. Avec 60 ordres au lieu de 600, il serait environ trois fois plus large et $0{,}6$ resterait souvent possible. Attention : le vrai impact d'un ordre isolé est parfois négatif, et le logarithme n'existe plus. On regroupe alors les ordres par taille avant d'estimer, au lieu de supprimer les valeurs négatives, ce qui fausserait le résultat.",
+      "expected": "[1] 0.51\n 2.5 % 97.5 % \n 0.473  0.546 \n  0.4   0.5   0.6     1 \n TRUE FALSE  TRUE  TRUE"
+    },
+    {
+      "id": "py3-almgren-chriss",
+      "language": "python",
+      "title": "Python : trajectoire et frontière d'Almgren-Chriss",
+      "context": "Programme la version en **temps discret** : $N$ tranches de durée $\\tau = T/N$. Avec $\\tilde\\eta = \\eta - \\theta\\tau/2$ :\n\n$$\\mathbb E[C] = \\tfrac12\\theta Q^2 + \\frac{\\tilde\\eta}{\\tau}\\sum_{j=1}^{N} n_j^2, \\qquad \\operatorname{Var}(C) = \\sigma^2\\tau\\sum_{j=1}^{N} x_j^2$$\n\noù $n_j$ est la quantité vendue à la tranche $j$ et $x_j$ ce qu'il reste **après** elle. Le code calcule $\\kappa$ pour toi ; il suppose $\\tilde\\eta > 0$.",
+      "dataNote": "Titre et paramètres fictifs.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\n\n\ndef trajectoire(Q, T, N, sigma, eta, theta, phi):\n    \"\"\"Titres restants x_0 = Q, ..., x_N = 0 (Almgren-Chriss, temps discret).\"\"\"\n    tau = T / N\n    eta_t = ___                              # eta corrigé de l'impact permanent\n    t = np.linspace(0, T, N + 1)\n    if phi == 0:\n        return Q * (1 - t / T)               # vitesse constante : TWAP\n    kappa = np.arccosh(1 + tau**2 * phi * sigma**2 / (2 * eta_t)) / tau\n    return ___\n\n\ndef cout_risque(x, T, sigma, eta, theta):\n    \"\"\"Coût moyen et écart-type du coût, en euros.\"\"\"\n    tau = T / (len(x) - 1)\n    n = ___                                  # titres vendus à chaque tranche\n    eta_t = eta - theta * tau / 2\n    cout = theta * x[0]**2 / 2 + eta_t * np.sum(n**2) / tau\n    variance = ___\n    return cout, np.sqrt(variance)\n\n\ntitre = dict(T=1.0, sigma=1.0, eta=5e-7, theta=1e-7)\nprint(\"aversion   vendu à mi-séance   coût moyen    risque\")\nfor phi in (0, 5e-7, 2e-6, 1e-5):\n    x = trajectoire(100_000, N=8, phi=phi, **titre)\n    cout, risque = cout_risque(x, **titre)\n    print(f\"{phi:8.1e} {1 - x[4] / x[0]:18.1%} {cout:12.1f} {risque:9.1f}\")\n",
+      "solution": "import numpy as np\n\n\ndef trajectoire(Q, T, N, sigma, eta, theta, phi):\n    \"\"\"Titres restants x_0 = Q, ..., x_N = 0 (Almgren-Chriss, temps discret).\"\"\"\n    tau = T / N\n    eta_t = eta - theta * tau / 2            # eta corrigé de l'impact permanent\n    t = np.linspace(0, T, N + 1)\n    if phi == 0:\n        return Q * (1 - t / T)               # vitesse constante : TWAP\n    kappa = np.arccosh(1 + tau**2 * phi * sigma**2 / (2 * eta_t)) / tau\n    return Q * np.sinh(kappa * (T - t)) / np.sinh(kappa * T)\n\n\ndef cout_risque(x, T, sigma, eta, theta):\n    \"\"\"Coût moyen et écart-type du coût, en euros.\"\"\"\n    tau = T / (len(x) - 1)\n    n = -np.diff(x)                          # titres vendus à chaque tranche\n    eta_t = eta - theta * tau / 2\n    cout = theta * x[0]**2 / 2 + eta_t * np.sum(n**2) / tau\n    variance = sigma**2 * tau * np.sum(x[1:]**2)\n    return cout, np.sqrt(variance)\n\n\ntitre = dict(T=1.0, sigma=1.0, eta=5e-7, theta=1e-7)\nprint(\"aversion   vendu à mi-séance   coût moyen    risque\")\nfor phi in (0, 5e-7, 2e-6, 1e-5):\n    x = trajectoire(100_000, N=8, phi=phi, **titre)\n    cout, risque = cout_risque(x, **titre)\n    print(f\"{phi:8.1e} {1 - x[4] / x[0]:18.1%} {cout:12.1f} {risque:9.1f}\")\n",
+      "tests": "from scipy.optimize import minimize\np = dict(T=2.0, sigma=0.8, eta=4e-3, theta=1e-3)\nphi = 0.02\nx = trajectoire(100.0, N=5, phi=phi, **p)\nassert len(x) == 6 and abs(x[0] - 100) < 1e-9 and abs(x[-1]) < 1e-9, \"le plan part de Q et finit à zéro\"\nc, r = cout_risque(np.array([100.0, 60.0, 30.0, 0.0]), T=3.0, sigma=2.0, eta=0.5, theta=0.1)\nassert abs(c - (0.1 * 5000 + 0.45 * (1600 + 900 + 900))) < 1e-9, \"coût moyen : part permanente, puis somme des carrés des quantités\"\nassert abs(r - 2 * np.sqrt(60**2 + 30**2)) < 1e-9, \"le risque porte sur les titres encore détenus après chaque vente\"\ndef objectif(milieu):\n    c, r = cout_risque(np.concatenate([[100.0], milieu, [0.0]]), **p)\n    return c + phi * r**2\nnum = minimize(objectif, np.linspace(80, 20, 4), method=\"BFGS\", options={\"gtol\": 1e-9}).x\nassert np.allclose(x[1:-1], num, atol=0.01), \"la formule doit retrouver le minimum trouvé numériquement\"\nassert np.allclose(trajectoire(100.0, N=5, phi=0, **p), [100, 80, 60, 40, 20, 0])\n",
+      "hints": [
+        "La correction de $\\eta$ est écrite dans l'énoncé.",
+        "La trajectoire a la même forme qu'en temps continu : un rapport de deux `np.sinh`.",
+        "`np.diff(x)` donne $x_j - x_{j-1}$, négatif ici : change son signe.",
+        "Dans la variance, le stock de départ $x_0$ ne compte pas : `x[1:]`."
+      ],
+      "explain": "Les tests cherchent le minimum par optimisation numérique, sans utiliser la formule, et retrouvent le même plan. Les chiffres diffèrent un peu de l'étape 10 : on vend ici par huit blocs, et l'impact permanent est compté. Il ajoute 500 €, dont la correction de $\\eta$ retire une petite partie.",
+      "expected": "aversion   vendu à mi-séance   coût moyen    risque\n 0.0e+00              50.0%       5437.5   52291.3\n 5.0e-07              55.7%       5529.1   48479.7\n 2.0e-06              67.7%       6359.7   40460.1\n 1.0e-05              89.3%      11225.9   24725.0"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m15-calc1",
+      "category": "Carnet d'ordres",
+      "title": "Vendre à travers plusieurs niveaux",
+      "prompt": "Un carnet fictif montre à l'achat 600 titres à 24,98 €, 900 à 24,97 € et 1 500 à 24,94 €. La meilleure vente est à 25,00 €. Tu vends 2 000 titres au marché. Calcule le prix moyen obtenu, le coût face au milieu en points de base, puis le nouveau milieu, en supposant qu'aucun autre ordre n'arrive.",
+      "inputs": [
+        {
+          "label": "Achats en attente",
+          "value": "600 à 24,98 ; 900 à 24,97 ; 1 500 à 24,94 €"
+        },
+        {
+          "label": "Meilleure vente",
+          "value": "25,00 €"
+        },
+        {
+          "label": "Ordre",
+          "value": "vente de 2 000 titres au marché"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Milieu avant l'ordre",
+          "detail": "Moyenne de la meilleure demande et de la meilleure offre.",
+          "latex": "m = \\frac{24{,}98 + 25{,}00}{2} = 24{,}99"
+        },
+        {
+          "title": "Prix moyen",
+          "detail": "600 titres, puis 900, puis les 500 restants.",
+          "latex": "\\frac{600 \\times 24{,}98 + 900 \\times 24{,}97 + 500 \\times 24{,}94}{2\\,000} = 24{,}9655"
+        },
+        {
+          "title": "Coût",
+          "detail": "Écart au milieu, rapporté au milieu.",
+          "latex": "\\frac{24{,}99 - 24{,}9655}{24{,}99} \\approx 9{,}8 \\times 10^{-4}"
+        },
+        {
+          "title": "Nouveau milieu",
+          "detail": "Il reste 1 000 titres à 24,94 €.",
+          "latex": "\\frac{24{,}94 + 25{,}00}{2} = 24{,}97"
+        }
+      ],
+      "answer": "Prix moyen : 24,9655 € ; coût : 9,8 pb, soit 49 € ; nouveau milieu : 24,97 €.",
+      "trap": "Faire la moyenne simple des trois prix (24,963 €) sans pondérer par les quantités."
+    },
+    {
+      "id": "quant-m15-calc2",
+      "category": "Enchère",
+      "title": "Trouver le prix d'un fixing",
+      "prompt": "Enchère fictive, au pas de 0,05 €. Achats : 200 titres au marché, 500 à 30,10 €, 400 à 30,05 €, 600 à 29,95 €. Ventes : 100 titres au marché, 400 à 29,95 €, 500 à 30,00 €, 300 à 30,10 €. Le cours de référence est 30,20 €. Règles, dans l'ordre : volume échangé maximal, écart minimal entre demande et offre, prix le plus proche de la référence. Quel est le prix, et combien de titres sont échangés ?",
+      "inputs": [
+        {
+          "label": "Achats",
+          "value": "200 au marché ; 500 à 30,10 ; 400 à 30,05 ; 600 à 29,95 €"
+        },
+        {
+          "label": "Ventes",
+          "value": "100 au marché ; 400 à 29,95 ; 500 à 30,00 ; 300 à 30,10 €"
+        },
+        {
+          "label": "Référence",
+          "value": "30,20 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Demande cumulée",
+          "detail": "Ordres au marché, plus les limites supérieures ou égales au prix.",
+          "latex": "D(29{,}95) = 1\\,700,\\ D(30{,}00) = 1\\,100,\\ D(30{,}05) = 1\\,100,\\ D(30{,}10) = 700"
+        },
+        {
+          "title": "Offre cumulée",
+          "detail": "Ordres au marché, plus les limites inférieures ou égales au prix.",
+          "latex": "O(29{,}95) = 500,\\ O(30{,}00) = 1\\,000,\\ O(30{,}05) = 1\\,000,\\ O(30{,}10) = 1\\,300"
+        },
+        {
+          "title": "Volume échangeable",
+          "detail": "Le plus petit des deux, à chaque prix.",
+          "latex": "500,\\quad 1\\,000,\\quad 1\\,000,\\quad 700"
+        },
+        {
+          "title": "Départage",
+          "detail": "À 30,00 € et 30,05 €, l'écart vaut 100 dans les deux cas. La référence tranche.",
+          "latex": "|30{,}20 - 30{,}05| < |30{,}20 - 30{,}00|"
+        }
+      ],
+      "answer": "Prix : 30,05 € ; 1 000 titres échangés.",
+      "trap": "Oublier les ordres au marché, qui comptent dans la demande et dans l'offre à tous les prix."
+    },
+    {
+      "id": "quant-m15-calc3",
+      "category": "Fourchettes",
+      "title": "Une fourchette réalisée négative",
+      "prompt": "Un titre fictif cote 80,00 € à l'achat et 80,10 € à la vente. Un client vend à 80,01 €. Cinq minutes plus tard, le milieu vaut 79,99 €. Calcule, en euros par titre, les fourchettes affichée, effective et réalisée, puis l'impact.",
+      "inputs": [
+        {
+          "label": "Cotation",
+          "value": "80,00 / 80,10 €"
+        },
+        {
+          "label": "Transaction",
+          "value": "vente du client à 80,01 €"
+        },
+        {
+          "label": "Milieu 5 minutes après",
+          "value": "79,99 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Affichée",
+          "detail": "Vente moins achat ; le milieu vaut 80,05 €.",
+          "latex": "80{,}10 - 80{,}00 = 0{,}10"
+        },
+        {
+          "title": "Effective",
+          "detail": "Sens −1 pour une vente.",
+          "latex": "2 \\times (-1) \\times (80{,}01 - 80{,}05) = 0{,}08"
+        },
+        {
+          "title": "Réalisée",
+          "detail": "Même calcul avec le milieu futur.",
+          "latex": "2 \\times (-1) \\times (80{,}01 - 79{,}99) = -0{,}04"
+        },
+        {
+          "title": "Impact",
+          "detail": "Déplacement du milieu dans le sens de l'ordre.",
+          "latex": "2 \\times (-1) \\times (79{,}99 - 80{,}05) = 0{,}12"
+        }
+      ],
+      "answer": "Affichée : 0,10 € ; effective : 0,08 € ; réalisée : −0,04 € ; impact : 0,12 €.",
+      "trap": "Oublier le signe de la vente : la fourchette effective deviendrait négative, comme si le client avait gagné en vendant sous le milieu."
+    },
+    {
+      "id": "quant-m15-calc4",
+      "category": "Information",
+      "title": "Kyle : prix coté et gain de l'informé",
+      "prompt": "Modèle de Kyle à une période : valeur moyenne 60 €, écart-type de la valeur 1,5 €, écart-type du volume des non-informés 30 000 titres. L'informé sait que l'action vaut 62 €. Les non-informés vendent 10 000 titres nets. Calcule λ, l'ordre de l'informé, le prix coté et le gain réalisé par l'informé.",
+      "inputs": [
+        {
+          "label": "Valeur",
+          "value": "moyenne 60 €, écart-type 1,5 €, réalisée 62 €"
+        },
+        {
+          "label": "Non-informés",
+          "value": "écart-type 30 000 titres ; volume réalisé −10 000"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Lambda",
+          "detail": "Impact par titre net.",
+          "latex": "\\lambda = \\frac{1{,}5}{2 \\times 30\\,000} = 2{,}5 \\times 10^{-5}"
+        },
+        {
+          "title": "Ordre de l'informé",
+          "detail": "β multiplié par l'écart de valeur.",
+          "latex": "\\beta = \\frac{30\\,000}{1{,}5} = 20\\,000, \\qquad x = 20\\,000 \\times 2 = 40\\,000"
+        },
+        {
+          "title": "Prix",
+          "detail": "Le teneur de marché voit 40 000 − 10 000 titres.",
+          "latex": "p = 60 + 2{,}5 \\times 10^{-5} \\times 30\\,000 = 60{,}75"
+        },
+        {
+          "title": "Gain",
+          "detail": "Quantité multipliée par la marge.",
+          "latex": "40\\,000 \\times (62 - 60{,}75) = 50\\,000"
+        }
+      ],
+      "answer": "λ = 0,000025 € par titre ; ordre : 40 000 titres ; prix : 60,75 € ; gain : 50 000 €.",
+      "trap": "Appliquer λ au seul ordre de l'informé (prix de 61 €) : le teneur de marché ne voit que le total."
+    },
+    {
+      "id": "quant-m15-calc5",
+      "category": "Coûts de transaction",
+      "title": "La facture d'une vente inachevée",
+      "prompt": "Un gérant décide de vendre 20 000 titres à 25,00 €. L'ordre arrive au marché à 24,90 €. Il vend 15 000 titres à 24,78 € en moyenne, avec 150 € de frais, et abandonne le reste. Le cours finit à 24,50 €. Décompose l'implementation shortfall (délai sur les titres obtenus) et exprime le total en points de base de la valeur visée.",
+      "inputs": [
+        {
+          "label": "Ordre",
+          "value": "vente de 20 000 titres, décision à 25,00 €"
+        },
+        {
+          "label": "Arrivée",
+          "value": "24,90 €"
+        },
+        {
+          "label": "Exécuté",
+          "value": "15 000 titres à 24,78 €, frais 150 €"
+        },
+        {
+          "label": "Prix final",
+          "value": "24,50 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Délai",
+          "detail": "De la décision à l'arrivée.",
+          "latex": "15\\,000 \\times (25{,}00 - 24{,}90) = 1\\,500"
+        },
+        {
+          "title": "Exécution",
+          "detail": "De l'arrivée au prix moyen.",
+          "latex": "15\\,000 \\times (24{,}90 - 24{,}78) = 1\\,800"
+        },
+        {
+          "title": "Occasion manquée",
+          "detail": "5 000 titres non vendus, de la décision à la fin.",
+          "latex": "5\\,000 \\times (25{,}00 - 24{,}50) = 2\\,500"
+        },
+        {
+          "title": "Total",
+          "detail": "On ajoute les frais, puis on rapporte à 500 000 €.",
+          "latex": "\\frac{1\\,500 + 1\\,800 + 2\\,500 + 150}{500\\,000} = \\frac{5\\,950}{500\\,000} = 1{,}19\\,\\%"
+        }
+      ],
+      "answer": "Délai 1 500 € ; exécution 1 800 € ; occasion manquée 2 500 € ; frais 150 € ; total 5 950 €, soit 119 pb.",
+      "trap": "Juger l'ordre sur sa seule exécution : ici, l'occasion manquée est le premier poste."
+    },
+    {
+      "id": "quant-m15-calc6",
+      "category": "Exécution optimale",
+      "title": "Almgren-Chriss : combien vendre le premier jour ?",
+      "prompt": "Tu dois vendre 200 000 titres en 2 jours. Volatilité : 0,60 € par racine de jour. Impact temporaire linéaire : η = 1,6 × 10⁻⁷. Aversion au risque : φ = 10⁻⁶ par euro. Avec le modèle d'Almgren et Chriss en temps continu, calcule κ, le nombre de titres vendus après un jour, et compare à une vente à vitesse constante. Calcule aussi le coût moyen d'impact temporaire de cette dernière.",
+      "inputs": [
+        {
+          "label": "Ordre",
+          "value": "200 000 titres, T = 2 jours"
+        },
+        {
+          "label": "Titre",
+          "value": "σ = 0,60 € par √jour ; η = 1,6 × 10⁻⁷ €·jour par titre²"
+        },
+        {
+          "label": "Aversion",
+          "value": "φ = 10⁻⁶ par euro"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Kappa",
+          "detail": "Racine de φσ²/η.",
+          "latex": "\\kappa = \\sqrt{\\frac{10^{-6} \\times 0{,}36}{1{,}6 \\times 10^{-7}}} = \\sqrt{2{,}25} = 1{,}5"
+        },
+        {
+          "title": "Reste après un jour",
+          "detail": "On remplace t par 1 et T par 2.",
+          "latex": "\\frac{x(1)}{Q} = \\frac{\\sinh(1{,}5)}{\\sinh(3)} \\approx 0{,}2125"
+        },
+        {
+          "title": "Titres vendus",
+          "detail": "Complément à 1, fois 200 000.",
+          "latex": "200\\,000 \\times (1 - 0{,}2125) \\approx 157\\,500"
+        },
+        {
+          "title": "Vitesse constante",
+          "detail": "100 000 titres par jour.",
+          "latex": "\\eta\\,\\frac{Q^2}{T} = 1{,}6 \\times 10^{-7} \\times \\frac{(2 \\times 10^5)^2}{2} = 3\\,200"
+        }
+      ],
+      "answer": "κ = 1,5 par jour ; environ 157 500 titres vendus le premier jour, contre 100 000 à vitesse constante ; coût moyen du TWAP : 3 200 €.",
+      "trap": "Oublier la racine : κ vaudrait 2,25 et le plan semblerait bien plus pressé."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m15-milieu",
+      "name": "Milieu et fourchette affichée",
+      "tag": "Carnet",
+      "summary": "Le point de repère et le coût apparent d'un aller-retour.",
+      "latex": "m = \\frac{a+b}{2}, \\qquad s_{\\text{rel}} = \\frac{a-b}{m}",
+      "vars": [
+        {
+          "sym": "a",
+          "desc": "Meilleur prix de vente en attente"
+        },
+        {
+          "sym": "b",
+          "desc": "Meilleur prix d'achat en attente"
+        },
+        {
+          "sym": "s_{\\text{rel}}",
+          "desc": "Fourchette relative ; multiplier par 10 000 pour des points de base"
+        }
+      ],
+      "assumptions": [
+        "Valable pour une quantité inférieure ou égale à celle du premier niveau."
+      ],
+      "example": {
+        "given": "Achat 39,95 €, vente 40,05 €. Calcule la fourchette relative.",
+        "calcLatex": "\\frac{40{,}05 - 39{,}95}{40}",
+        "result": "25 pb"
+      },
+      "pitfall": "Compter toute la fourchette pour un seul ordre : face au milieu, un ordre coûte une demi-fourchette.",
+      "qcmIds": [
+        "quant-m15-q01",
+        "quant-m15-q02",
+        "quant-m15-q24"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-prix-moyen",
+      "name": "Prix moyen d'un ordre au marché",
+      "tag": "Carnet",
+      "summary": "Le prix payé quand l'ordre traverse plusieurs niveaux.",
+      "latex": "\\bar P = \\frac{\\sum_k q_k\\,p_k}{\\sum_k q_k}",
+      "vars": [
+        {
+          "sym": "p_k",
+          "desc": "Prix du niveau k"
+        },
+        {
+          "sym": "q_k",
+          "desc": "Quantité prise à ce niveau"
+        }
+      ],
+      "assumptions": [
+        "Le carnet ne change pas pendant l'exécution.",
+        "Le dernier niveau peut n'être consommé qu'en partie."
+      ],
+      "example": {
+        "given": "Achat de 500 titres : 200 disponibles à 12,00 €, 400 à 12,05 €.",
+        "calcLatex": "\\frac{200 \\times 12{,}00 + 300 \\times 12{,}05}{500}",
+        "result": "12,03 €"
+      },
+      "pitfall": "Pondérer par la quantité disponible (400) au lieu de la quantité prise (300).",
+      "qcmIds": [
+        "quant-m15-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-effective",
+      "name": "Fourchette effective",
+      "tag": "Fourchettes",
+      "summary": "Ce que paie vraiment le client, ramené à un aller-retour.",
+      "latex": "s_{\\text{eff}} = 2d\\,(p - m)",
+      "vars": [
+        {
+          "sym": "d",
+          "desc": "+1 pour un achat du client, −1 pour une vente"
+        },
+        {
+          "sym": "p",
+          "desc": "Prix de la transaction"
+        },
+        {
+          "sym": "m",
+          "desc": "Milieu juste avant la transaction"
+        }
+      ],
+      "assumptions": [
+        "Le sens de la transaction est connu.",
+        "Le milieu approche la valeur du titre."
+      ],
+      "example": {
+        "given": "Vente à 59,97 € ; milieu 60,00 €.",
+        "calcLatex": "2 \\times (-1) \\times (59{,}97 - 60{,}00)",
+        "result": "0,06 €, soit 10 pb"
+      },
+      "pitfall": "Utiliser une cotation postérieure à l'échange, déjà déplacée par l'ordre.",
+      "qcmIds": [
+        "quant-m15-q04",
+        "quant-m15-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-realisee",
+      "name": "Fourchette réalisée et impact",
+      "tag": "Fourchettes",
+      "summary": "Partage du coût du client entre revenu du teneur de marché et déplacement du cours.",
+      "latex": "2d(p-m) = 2d(p-m_{+}) + 2d(m_{+}-m)",
+      "vars": [
+        {
+          "sym": "m_{+}",
+          "desc": "Milieu quelque temps après, par exemple 5 minutes"
+        },
+        {
+          "sym": "d",
+          "desc": "+1 pour un achat du client, −1 pour une vente"
+        }
+      ],
+      "assumptions": [
+        "Le délai choisi laisse au cours le temps de s'ajuster.",
+        "S'interprète en moyenne, sur beaucoup de transactions."
+      ],
+      "example": {
+        "given": "Achat à 30,05 € ; milieu 30,02 € avant et 30,04 € après. Calcule la fourchette réalisée.",
+        "calcLatex": "2 \\times (30{,}05 - 30{,}04)",
+        "result": "0,02 € (effective 0,06 €, impact 0,04 €)"
+      },
+      "pitfall": "Croire qu'elle est toujours positive : elle est négative quand le cours bouge plus que la marge.",
+      "qcmIds": [
+        "quant-m15-q06"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-glosten-milgrom",
+      "name": "Fourchette due à l'information",
+      "tag": "Information",
+      "summary": "Glosten-Milgrom avec deux valeurs équiprobables.",
+      "latex": "a - b = \\mu\\,(v_H - v_L)",
+      "vars": [
+        {
+          "sym": "\\mu",
+          "desc": "Part de clients informés"
+        },
+        {
+          "sym": "v_H, v_L",
+          "desc": "Valeur haute et valeur basse"
+        }
+      ],
+      "assumptions": [
+        "Deux valeurs équiprobables ; les non-informés achètent une fois sur deux.",
+        "Teneur de marché neutre au risque, en concurrence, sans frais.",
+        "Première transaction seulement : ensuite, les probabilités ne sont plus de 1/2."
+      ],
+      "example": {
+        "given": "25 % d'informés ; l'action vaudra 44 € ou 40 €.",
+        "calcLatex": "0{,}25 \\times (44 - 40)",
+        "result": "1,00 €"
+      },
+      "pitfall": "Croire que la fourchette rapporte un profit : ici, elle compense exactement les pertes face aux informés.",
+      "qcmIds": [
+        "quant-m15-q07",
+        "quant-m15-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-roll",
+      "name": "Estimateur de Roll",
+      "tag": "Fourchettes",
+      "summary": "Estimer une fourchette à partir des seuls prix de transaction.",
+      "latex": "s = 2\\sqrt{-\\operatorname{Cov}(\\Delta p_t, \\Delta p_{t-1})}",
+      "vars": [
+        {
+          "sym": "\\Delta p_t",
+          "desc": "Variation du prix entre deux transactions"
+        },
+        {
+          "sym": "s",
+          "desc": "Fourchette, dans l'unité du prix"
+        }
+      ],
+      "assumptions": [
+        "Valeur en marche aléatoire, sens des ordres indépendants et équiprobables.",
+        "Covariance négative ; sinon, l'estimateur n'est pas défini."
+      ],
+      "example": {
+        "given": "Covariance estimée : −0,0009 (euros au carré).",
+        "calcLatex": "2\\sqrt{0{,}0009}",
+        "result": "0,06 €"
+      },
+      "pitfall": "Oublier que la partie de la fourchette due à l'information n'est pas captée.",
+      "qcmIds": [
+        "quant-m15-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-amihud",
+      "name": "Ratio d'illiquidité d'Amihud",
+      "tag": "Liquidité",
+      "summary": "Mouvement du cours par unité de volume échangé.",
+      "latex": "\\text{ILLIQ} = \\frac{1}{D}\\sum_{t=1}^{D}\\frac{|R_t|}{\\text{VOL}_t}",
+      "vars": [
+        {
+          "sym": "D",
+          "desc": "Nombre de jours avec échanges"
+        },
+        {
+          "sym": "R_t",
+          "desc": "Rendement du jour"
+        },
+        {
+          "sym": "\\text{VOL}_t",
+          "desc": "Volume du jour, en monnaie"
+        }
+      ],
+      "assumptions": [
+        "Volume en euros, pas en titres.",
+        "À comparer entre titres sur la même période."
+      ],
+      "example": {
+        "given": "Deux jours : +2 % avec 4 M€ échangés, −1 % avec 5 M€.",
+        "calcLatex": "\\frac{1}{2}\\left(\\frac{2}{4} + \\frac{1}{5}\\right)",
+        "result": "0,35 % par million d'euros"
+      },
+      "pitfall": "Diviser la moyenne des variations par la moyenne des volumes : ce n'est pas la moyenne des rapports.",
+      "qcmIds": [
+        "quant-m15-q10",
+        "quant-m15-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-lambda-kyle",
+      "name": "Lambda de Kyle",
+      "tag": "Information",
+      "summary": "Hausse du prix par titre net acheté.",
+      "latex": "\\lambda = \\frac{\\sigma_v}{2\\,\\sigma_u}",
+      "vars": [
+        {
+          "sym": "\\sigma_v",
+          "desc": "Écart-type de la valeur"
+        },
+        {
+          "sym": "\\sigma_u",
+          "desc": "Écart-type du volume des non-informés"
+        }
+      ],
+      "assumptions": [
+        "Une période, un seul informé, lois normales, tous neutres au risque."
+      ],
+      "example": {
+        "given": "σ_v = 3 € ; σ_u = 60 000 titres.",
+        "calcLatex": "\\frac{3}{2 \\times 60\\,000}",
+        "result": "0,000025 € par titre, soit 0,25 € pour 10 000 titres"
+      },
+      "pitfall": "Oublier que λ s'applique au volume net total, informé et non-informés réunis.",
+      "qcmIds": [
+        "quant-m15-q12",
+        "quant-m15-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-gain-informe",
+      "name": "Gain moyen de l'informé (Kyle)",
+      "tag": "Information",
+      "summary": "Ce que l'information rapporte avant d'être connue, payé par les non-informés.",
+      "latex": "\\mathbb E[\\pi] = \\frac{\\sigma_v\\,\\sigma_u}{2}",
+      "vars": [
+        {
+          "sym": "\\sigma_v",
+          "desc": "Écart-type de la valeur"
+        },
+        {
+          "sym": "\\sigma_u",
+          "desc": "Écart-type du volume des non-informés"
+        }
+      ],
+      "assumptions": [
+        "Équilibre linéaire du modèle à une période."
+      ],
+      "example": {
+        "given": "σ_v = 3 € ; σ_u = 60 000 titres.",
+        "calcLatex": "\\frac{3 \\times 60\\,000}{2}",
+        "result": "90 000 €"
+      },
+      "pitfall": "Le confondre avec le gain une fois la valeur connue, qui dépend de l'écart au prix moyen.",
+      "qcmIds": [
+        "quant-m15-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-impact",
+      "name": "Loi d'impact d'un gros ordre",
+      "tag": "Impact",
+      "summary": "Déplacement du prix à la fin d'un ordre découpé.",
+      "latex": "\\frac{\\Delta P}{P} \\approx Y\\,\\sigma_d\\left(\\frac{Q}{V}\\right)^{\\delta}",
+      "vars": [
+        {
+          "sym": "Y",
+          "desc": "Constante sans dimension, à estimer"
+        },
+        {
+          "sym": "\\sigma_d",
+          "desc": "Volatilité quotidienne"
+        },
+        {
+          "sym": "Q/V",
+          "desc": "Taille rapportée au volume journalier"
+        },
+        {
+          "sym": "\\delta",
+          "desc": "Exposant, souvent proche de 1/2"
+        }
+      ],
+      "assumptions": [
+        "Régularité empirique, pour des tailles modérées.",
+        "Le surcoût moyen payé vaut l'impact final divisé par 1 + δ, si la même loi vaut pendant l'ordre."
+      ],
+      "example": {
+        "given": "Y = 1 ; σ_d = 2 % ; Q/V = 2,25 % ; δ = 0,5.",
+        "calcLatex": "1 \\times 2\\,\\% \\times \\sqrt{0{,}0225}",
+        "result": "0,30 %, soit 30 pb"
+      },
+      "pitfall": "Confondre l'impact final et le surcoût moyen, qui n'en vaut que les deux tiers quand δ = 1/2.",
+      "qcmIds": [
+        "quant-m15-q14",
+        "quant-m15-q15"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-shortfall",
+      "name": "Implementation shortfall",
+      "tag": "Coûts",
+      "summary": "Écart entre le portefeuille de papier et le portefeuille réel.",
+      "latex": "\\text{IS} = d\\,q\\,(\\bar P - P_0) + d\\,(Q - q)(P_f - P_0) + F",
+      "vars": [
+        {
+          "sym": "P_0",
+          "desc": "Prix au moment de la décision"
+        },
+        {
+          "sym": "\\bar P",
+          "desc": "Prix moyen obtenu"
+        },
+        {
+          "sym": "P_f",
+          "desc": "Prix final"
+        },
+        {
+          "sym": "Q, q",
+          "desc": "Quantités voulue et obtenue"
+        },
+        {
+          "sym": "F",
+          "desc": "Frais"
+        }
+      ],
+      "assumptions": [
+        "Même date finale pour les deux portefeuilles."
+      ],
+      "example": {
+        "given": "Achat de 1 000 titres voulus, 900 obtenus à 10,10 € ; décision à 10,00 € ; prix final 10,50 € ; frais 20 €.",
+        "calcLatex": "900 \\times 0{,}10 + 100 \\times 0{,}50 + 20",
+        "result": "160 €, soit 160 pb"
+      },
+      "pitfall": "Ignorer les titres non obtenus : un ordre à moitié rempli paraît alors peu cher.",
+      "qcmIds": [
+        "quant-m15-q16",
+        "quant-m15-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-vwap",
+      "name": "VWAP",
+      "tag": "Algorithmes",
+      "summary": "Prix moyen pondéré par les volumes, sur une période.",
+      "latex": "\\text{VWAP} = \\frac{\\sum_i p_i\\,v_i}{\\sum_i v_i}",
+      "vars": [
+        {
+          "sym": "p_i",
+          "desc": "Prix de l'échange i"
+        },
+        {
+          "sym": "v_i",
+          "desc": "Quantité de l'échange i"
+        }
+      ],
+      "assumptions": [
+        "Tous les échanges de la période sont comptés, les tiens compris."
+      ],
+      "example": {
+        "given": "300 titres à 8,00 €, 100 titres à 8,20 €.",
+        "calcLatex": "\\frac{300 \\times 8{,}00 + 100 \\times 8{,}20}{400}",
+        "result": "8,05 €"
+      },
+      "pitfall": "Le prendre pour une référence neutre : plus ton ordre pèse, plus le VWAP se rapproche de ton propre prix.",
+      "qcmIds": [
+        "quant-m15-q18",
+        "quant-m15-q19"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-participation",
+      "name": "Volume nécessaire à un algorithme de participation",
+      "tag": "Algorithmes",
+      "summary": "Ce que les autres doivent échanger pour que l'ordre se termine.",
+      "latex": "V_{\\text{autres}} = Q\\,\\frac{1-\\rho}{\\rho}",
+      "vars": [
+        {
+          "sym": "Q",
+          "desc": "Taille de l'ordre"
+        },
+        {
+          "sym": "\\rho",
+          "desc": "Part visée du volume total, ordre compris"
+        }
+      ],
+      "assumptions": [
+        "Taux respecté en permanence."
+      ],
+      "example": {
+        "given": "Q = 10 000 titres ; ρ = 25 %.",
+        "calcLatex": "10\\,000 \\times \\frac{0{,}75}{0{,}25}",
+        "result": "30 000 titres"
+      },
+      "pitfall": "Répondre Q/ρ = 40 000 : c'est le volume total, ton ordre compris.",
+      "qcmIds": [
+        "quant-m15-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-m15-almgren-chriss",
+      "name": "Trajectoire d'Almgren-Chriss",
+      "tag": "Exécution optimale",
+      "summary": "Quantité restant à vendre à l'instant t.",
+      "latex": "x(t) = Q\\,\\frac{\\sinh(\\kappa(T-t))}{\\sinh(\\kappa T)}, \\qquad \\kappa = \\sqrt{\\frac{\\varphi\\sigma^2}{\\eta}}",
+      "vars": [
+        {
+          "sym": "\\varphi",
+          "desc": "Aversion au risque"
+        },
+        {
+          "sym": "\\sigma",
+          "desc": "Volatilité du prix, en euros par racine de jour"
+        },
+        {
+          "sym": "\\eta",
+          "desc": "Impact temporaire linéaire, en €·jour par titre²"
+        },
+        {
+          "sym": "T",
+          "desc": "Durée fixée"
+        }
+      ],
+      "assumptions": [
+        "Impacts linéaires, prix sans tendance, volatilité constante.",
+        "Critère moyenne-variance ; temps continu."
+      ],
+      "example": {
+        "given": "φ = 4 × 10⁻⁶ par euro ; σ = 0,5 € par √jour ; η = 10⁻⁶ €·jour par titre² ; T = 2 jours. Quelle part reste-t-il après un jour ?",
+        "calcLatex": "\\kappa = 1, \\quad \\frac{\\sinh(1)}{\\sinh(2)}",
+        "result": "32,4 %"
+      },
+      "pitfall": "Faire entrer l'impact permanent linéaire dans la trajectoire : en temps continu, il coûte autant quel que soit le rythme.",
+      "qcmIds": [
+        "quant-m15-q21",
+        "quant-m15-q22",
+        "quant-m15-q23"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m15-fc01",
+      "question": "Priorité prix puis temps : comment un ordre est-il servi ?",
+      "expectation": "La règle et le prix de l'échange.",
+      "clues": [
+        "Deux critères, dans l'ordre"
+      ],
+      "bullets": [
+        {
+          "text": "Le meilleur prix d'en face passe d'abord.",
+          "depth": 0
+        },
+        {
+          "text": "À prix égal, l'ordre le plus ancien.",
+          "depth": 0
+        },
+        {
+          "text": "L'échange se fait au prix de l'ordre qui attendait.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc02",
+      "question": "Ordre au marché ou à cours limité : que maîtrises-tu ?",
+      "expectation": "Un avantage et un défaut pour chacun.",
+      "clues": [
+        "Prix ou exécution"
+      ],
+      "bullets": [
+        {
+          "text": "Au marché : exécution immédiate, prix inconnu.",
+          "depth": 0
+        },
+        {
+          "text": "À cours limité : prix plafonné à l'achat, plancher à la vente, mais exécution incertaine.",
+          "depth": 0
+        },
+        {
+          "text": "Le premier consomme la liquidité ; le second l'apporte s'il attend.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc03",
+      "question": "Comment une enchère fixe-t-elle son prix ?",
+      "expectation": "Les critères dans l'ordre.",
+      "clues": [
+        "D'abord le volume"
+      ],
+      "bullets": [
+        {
+          "text": "Le prix qui maximise le volume échangé.",
+          "depth": 0
+        },
+        {
+          "text": "En cas d'égalité, le plus petit écart entre offre et demande.",
+          "depth": 0
+        },
+        {
+          "text": "Puis, selon la règle étudiée, le prix le plus proche d'une référence.",
+          "depth": 0
+        },
+        {
+          "text": "Un seul prix pour tous.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc04",
+      "question": "Fourchettes affichée, effective, réalisée : quelle différence ?",
+      "expectation": "Une phrase chacune.",
+      "clues": [
+        "Étiquette, prix payé, revenu"
+      ],
+      "bullets": [
+        {
+          "text": "Affichée : meilleur prix de vente moins meilleur prix d'achat.",
+          "depth": 0
+        },
+        {
+          "text": "Effective : deux fois l'écart entre prix payé et milieu.",
+          "depth": 0
+        },
+        {
+          "text": "Réalisée : même calcul avec le milieu quelques minutes plus tard.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc05",
+      "question": "Quelle identité relie fourchette effective et fourchette réalisée ?",
+      "expectation": "La formule en mots.",
+      "clues": [
+        "Ce qui manque s'appelle l'impact"
+      ],
+      "bullets": [
+        {
+          "text": "Effective = réalisée + impact.",
+          "depth": 0
+        },
+        {
+          "text": "Le client paie l'effective ; le teneur de marché garde la réalisée.",
+          "depth": 0
+        },
+        {
+          "text": "L'impact est le déplacement du cours après l'échange.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc06",
+      "question": "Qu'est-ce que la sélection adverse pour un teneur de marché ?",
+      "expectation": "Définition et conséquence.",
+      "clues": [
+        "Qui choisit d'échanger avec lui ?"
+      ],
+      "bullets": [
+        {
+          "text": "Les clients informés n'échangent que lorsque son prix est mauvais.",
+          "depth": 0
+        },
+        {
+          "text": "Il perd contre eux en moyenne.",
+          "depth": 0
+        },
+        {
+          "text": "Il élargit sa fourchette, que paient aussi les non-informés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc07",
+      "question": "Que suppose l'estimateur de Roll, et quand échoue-t-il ?",
+      "expectation": "La formule, puis deux limites.",
+      "clues": [
+        "Le prix rebondit"
+      ],
+      "bullets": [
+        {
+          "text": "Fourchette = 2 × racine de l'opposé de la covariance de deux variations successives.",
+          "depth": 0
+        },
+        {
+          "text": "Il échoue si cette covariance est positive.",
+          "depth": 0
+        },
+        {
+          "text": "Il ne capte pas la part due à l'information.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc08",
+      "question": "Quelles sont les quatre dimensions de la liquidité ?",
+      "expectation": "Un nom et une idée pour chacune.",
+      "clues": [
+        "Large, profond, élastique, rapide"
+      ],
+      "bullets": [
+        {
+          "text": "Largeur : la fourchette.",
+          "depth": 0
+        },
+        {
+          "text": "Profondeur : la quantité disponible.",
+          "depth": 0
+        },
+        {
+          "text": "Résilience : la vitesse de reconstitution du carnet.",
+          "depth": 0
+        },
+        {
+          "text": "Immédiateté : le temps nécessaire pour échanger.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc09",
+      "question": "Ratio d'Amihud : que mesure-t-il et comment le lire ?",
+      "expectation": "Définition, sens de lecture, un piège.",
+      "clues": [
+        "Variation divisée par volume"
+      ],
+      "bullets": [
+        {
+          "text": "Moyenne des variations absolues du jour divisées par le volume en monnaie.",
+          "depth": 0
+        },
+        {
+          "text": "Élevé = peu liquide.",
+          "depth": 0
+        },
+        {
+          "text": "Piège : un titre volatil paraît illiquide, même sans pression d'achat ou de vente.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc10",
+      "question": "Lambda de Kyle : de quoi dépend-il ?",
+      "expectation": "Numérateur et dénominateur.",
+      "clues": [
+        "Incertitude contre foule"
+      ],
+      "bullets": [
+        {
+          "text": "Il augmente avec l'incertitude sur la valeur.",
+          "depth": 0
+        },
+        {
+          "text": "Il diminue avec le volume des non-informés.",
+          "depth": 0
+        },
+        {
+          "text": "λ = σ_v / (2σ_u).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m15-fc11",
+      "question": "Dans Kyle, quelle part de l'information entre dans le prix en une période ?",
+      "expectation": "Une fraction et sa raison.",
+      "clues": [
+        "L'informé se retient"
+      ],
+      "bullets": [
+        {
+          "text": "La moitié : la variance restante vaut σ_v²/2.",
+          "depth": 0
+        },
+        {
+          "text": "L'informé limite ses achats pour ne pas dégrader son propre prix.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m15-fc12",
+      "question": "Impact temporaire et impact permanent : comment les distinguer ?",
+      "expectation": "Cause et durée.",
+      "clues": [
+        "Que reste-t-il après l'ordre ?"
+      ],
+      "bullets": [
+        {
+          "text": "Temporaire : prix de la vitesse, il disparaît après l'ordre.",
+          "depth": 0
+        },
+        {
+          "text": "Permanent : information révélée ou supposée, il reste dans le cours.",
+          "depth": 0
+        },
+        {
+          "text": "On les sépare en regardant le cours après la fin de l'ordre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc13",
+      "question": "La loi d'impact en racine carrée est-elle un théorème ?",
+      "expectation": "Statut et débat.",
+      "clues": [
+        "Deux études, deux exposants"
+      ],
+      "bullets": [
+        {
+          "text": "Non : une régularité empirique.",
+          "depth": 0
+        },
+        {
+          "text": "Un exposant proche de 1/2 est trouvé à Tokyo (Sato et Kanazawa).",
+          "depth": 0
+        },
+        {
+          "text": "Almgren et ses coauteurs (2005) trouvent 3/5 pour l'impact temporaire et rejettent 1/2.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m15-fc14",
+      "question": "Quels sont les quatre postes de l'implementation shortfall ?",
+      "expectation": "Les nommer dans l'ordre du temps.",
+      "clues": [
+        "De la décision à l'abandon"
+      ],
+      "bullets": [
+        {
+          "text": "Délai : de la décision à l'arrivée sur le marché.",
+          "depth": 0
+        },
+        {
+          "text": "Exécution : de l'arrivée au prix moyen obtenu.",
+          "depth": 0
+        },
+        {
+          "text": "Occasion manquée : sur les titres non obtenus.",
+          "depth": 0
+        },
+        {
+          "text": "Frais.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc15",
+      "question": "Pourquoi le VWAP peut-il être une mauvaise référence ?",
+      "expectation": "Deux raisons.",
+      "clues": [
+        "Qui fabrique le VWAP ?"
+      ],
+      "bullets": [
+        {
+          "text": "Tes propres échanges en font partie.",
+          "depth": 0
+        },
+        {
+          "text": "Il suit la tendance pendant l'ordre : il cache le coût d'un départ tardif.",
+          "depth": 0
+        },
+        {
+          "text": "Le prix d'arrivée ou de décision ne se laisse pas influencer par l'exécution.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m15-fc16",
+      "question": "Almgren-Chriss : que change une aversion au risque plus forte ?",
+      "expectation": "Effet sur le plan, le coût et le risque.",
+      "clues": [
+        "κ = √(φσ²/η)"
+      ],
+      "bullets": [
+        {
+          "text": "κ augmente : on vend plus vite au début.",
+          "depth": 0
+        },
+        {
+          "text": "Le coût moyen augmente, la variance diminue.",
+          "depth": 0
+        },
+        {
+          "text": "Sans aversion au risque, on retrouve la vitesse constante.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m15-q01",
+      "num": true,
+      "topicSub": "Carnet",
+      "q": "Un titre cote 24,90 € à l'achat et 25,10 € à la vente. Quelle est la fourchette relative au milieu ?",
+      "o": [
+        "40 pb",
+        "80 pb",
+        "8 pb",
+        "20 pb"
+      ],
+      "a": 1,
+      "e": "0,20 / 25,00 = 0,8 %, soit 80 pb.",
+      "oe": [
+        "C'est la demi-fourchette, le coût d'un seul ordre.",
+        "",
+        "Erreur d'un facteur 10 : 0,8 % vaut 80 pb.",
+        "0,20 est un écart en euros, pas en points de base."
+      ]
+    },
+    {
+      "id": "quant-m15-q02",
+      "num": false,
+      "topicSub": "Carnet",
+      "q": "Tu veux acheter tout de suite 100 titres, sans payer plus de 15,02 €. La meilleure vente est de 400 titres à 15,01 €. Quel ordre respecte tes deux exigences ?",
+      "o": [
+        "Un ordre stop à 15,02 €",
+        "Un ordre au marché",
+        "Un achat limité à 15,00 €",
+        "Un achat limité à 15,02 €"
+      ],
+      "a": 3,
+      "e": "Sa limite dépasse la meilleure vente : il est servi aussitôt, à 15,01 €, et jamais au-dessus de 15,02 €.",
+      "oe": [
+        "Il ne se déclenche que si le cours atteint 15,02 €.",
+        "Il est servi tout de suite, mais rien ne plafonne le prix si le carnet change avant son arrivée.",
+        "Il attend dans le carnet, car personne ne vend à ce prix.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m15-q03",
+      "num": true,
+      "topicSub": "Carnet",
+      "q": "Carnet de vente : 100 titres à 50,00 €, 300 à 50,10 €, 600 à 50,30 €. Quel est le prix moyen d'un achat au marché de 500 titres ?",
+      "o": [
+        "50,12 €",
+        "50,13 €",
+        "50,21 €",
+        "50,10 €"
+      ],
+      "a": 0,
+      "e": "(100 × 50,00 + 300 × 50,10 + 100 × 50,30) / 500 = 50,12 €.",
+      "oe": [
+        "",
+        "C'est la moyenne simple des trois prix, sans les quantités.",
+        "C'est le prix moyen si l'on prenait les 1 000 titres affichés.",
+        "C'est le prix du niveau médian, pas la moyenne payée."
+      ]
+    },
+    {
+      "id": "quant-m15-q04",
+      "num": false,
+      "topicSub": "Fourchettes",
+      "q": "Pourquoi la fourchette effective est-elle parfois plus petite que la fourchette affichée ?",
+      "o": [
+        "Parce qu'on ne compte que la moitié du coût",
+        "Parce que le cours revient ensuite à son niveau de départ",
+        "Parce que certains ordres sont servis entre les deux prix affichés",
+        "Parce que les gros ordres ont une remise de quantité dans le carnet"
+      ],
+      "a": 2,
+      "e": "Un ordre caché ou un échange au milieu peut donner un meilleur prix que celui affiché.",
+      "oe": [
+        "Le facteur 2 de la formule ramène les deux mesures à un aller-retour.",
+        "Ce qui se passe après l'échange concerne la fourchette réalisée.",
+        "",
+        "C'est l'inverse : un gros ordre traverse plusieurs niveaux et paie plus."
+      ]
+    },
+    {
+      "id": "quant-m15-q05",
+      "num": true,
+      "topicSub": "Fourchettes",
+      "q": "Un client vend 1 000 titres à 11,98 €. Le milieu était à 12,00 €. Combien cet ordre lui a-t-il coûté face au milieu ?",
+      "o": [
+        "40 €",
+        "−20 €",
+        "10 €",
+        "20 €"
+      ],
+      "a": 3,
+      "e": "1 000 × (12,00 − 11,98) = 20 €. C'est la moitié de la fourchette effective, fois la quantité.",
+      "oe": [
+        "C'est le coût d'un aller-retour : la fourchette effective vaut 0,04 €.",
+        "Vendre sous le milieu est un coût : il faut tenir compte du sens.",
+        "L'écart au milieu vaut déjà une demi-fourchette : il ne faut pas le diviser encore.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m15-q06",
+      "num": false,
+      "topicSub": "Fourchettes",
+      "q": "Sur un mois, un teneur de marché a une fourchette effective moyenne de 6 pb et une fourchette réalisée moyenne de −1 pb. Quelle lecture est correcte ?",
+      "o": [
+        "Ses clients ont obtenu de meilleurs prix que le milieu du moment",
+        "Après ses échanges, le milieu bouge contre lui de 3,5 pb en moyenne, soit un impact de 7 pb",
+        "Il gagne 6 pb par échange",
+        "Il y a une erreur : une fourchette ne peut pas être négative"
+      ],
+      "a": 1,
+      "e": "Impact = effective − réalisée = 6 − (−1) = 7 pb. Ces mesures comptent un aller-retour : le milieu, lui, bouge de la moitié.",
+      "oe": [
+        "Les clients ont payé : la fourchette effective est positive.",
+        "",
+        "6 pb est ce que paie le client, avant le mouvement du cours.",
+        "La fourchette réalisée peut l'être : c'est le signe d'une forte sélection adverse."
+      ]
+    },
+    {
+      "id": "quant-m15-q07",
+      "num": true,
+      "topicSub": "Information",
+      "q": "Une action vaudra 210 € ou 200 €, avec une chance sur deux. 40 % des clients sont informés, les autres achètent une fois sur deux. Quel prix de vente cote un teneur de marché sans profit espéré ?",
+      "o": [
+        "207,00 €",
+        "209,00 €",
+        "205,00 €",
+        "204,00 €"
+      ],
+      "a": 0,
+      "e": "Après un achat, la probabilité de 210 vaut (1 + 0,4)/2 = 0,7. Prix : 0,7 × 210 + 0,3 × 200 = 207 €.",
+      "oe": [
+        "",
+        "La fourchette entière, 4 €, a été ajoutée au milieu au lieu de sa moitié.",
+        "C'est la valeur moyenne avant l'ordre : elle ignore ce que l'achat révèle.",
+        "40 % est la part d'informés, pas la probabilité que l'action vaille 210 €."
+      ]
+    },
+    {
+      "id": "quant-m15-q08",
+      "num": false,
+      "topicSub": "Information",
+      "q": "Juste avant une annonce de résultats, la fourchette d'une action s'élargit. Quelle explication est compatible avec le modèle de Glosten et Milgrom ?",
+      "o": [
+        "Les teneurs de marché s'entendent pour augmenter leur profit",
+        "Les clients non informés deviennent plus nombreux",
+        "L'écart entre les valeurs possibles a augmenté, et peut-être la part d'informés",
+        "La valeur moyenne de l'action monte"
+      ],
+      "a": 2,
+      "e": "La fourchette vaut μ(v_H − v_L) : plus d'incertitude et plus d'informés l'élargissent, même sans profit.",
+      "oe": [
+        "Dans le modèle, la concurrence ramène le profit espéré à zéro.",
+        "Plus de non-informés réduirait au contraire la fourchette.",
+        "",
+        "Le niveau de la valeur ne compte pas ; seul l'écart entre valeurs possibles compte."
+      ]
+    },
+    {
+      "id": "quant-m15-q09",
+      "num": false,
+      "topicSub": "Fourchettes",
+      "q": "Tu appliques l'estimateur de Roll à un titre et trouves une covariance positive entre variations successives. Que fais-tu ?",
+      "o": [
+        "Je prends la valeur absolue de la covariance",
+        "Je conclus que la fourchette est nulle",
+        "Je change le signe de la fourchette trouvée",
+        "Je signale que l'estimateur n'est pas défini et je cherche une autre mesure"
+      ],
+      "a": 3,
+      "e": "Une covariance positive contredit les hypothèses du modèle : tendance, ordres découpés ou échantillon trop court.",
+      "oe": [
+        "On obtiendrait un nombre, mais il ne mesure plus une fourchette.",
+        "Certains codes remplacent par zéro ; c'est une convention, pas une conclusion sur le titre.",
+        "La racine d'un nombre négatif n'existe pas : il n'y a rien à changer de signe.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m15-q10",
+      "num": true,
+      "topicSub": "Liquidité",
+      "q": "Sur trois jours, un titre varie de +1 %, −3 % et +2 %, pour des volumes de 2, 6 et 8 millions d'euros. Quel est son ratio d'Amihud, en % par million ?",
+      "o": [
+        "0,375",
+        "≈ 0,417",
+        "0",
+        "≈ 0,083"
+      ],
+      "a": 1,
+      "e": "(1/2 + 3/6 + 2/8) / 3 = 1,25 / 3 ≈ 0,417.",
+      "oe": [
+        "C'est la somme des variations divisée par la somme des volumes : 6/16.",
+        "",
+        "Les variations se compensent seulement si l'on oublie la valeur absolue.",
+        "Ici, le signe de la baisse a été gardé : (0,5 − 0,5 + 0,25) / 3."
+      ]
+    },
+    {
+      "id": "quant-m15-q11",
+      "num": false,
+      "topicSub": "Liquidité",
+      "q": "Une action a une fourchette très étroite mais seulement quelques dizaines de titres à chaque niveau. Pour un fonds qui doit vendre 50 000 titres, elle est :",
+      "o": [
+        "très liquide : la fourchette mesure toute la liquidité",
+        "liquide, à condition d'utiliser un ordre au marché",
+        "peu liquide : la profondeur compte autant que la largeur",
+        "impossible à vendre"
+      ],
+      "a": 2,
+      "e": "La fourchette décrit le coût d'un petit ordre. Pour 50 000 titres, ce sont la profondeur et la résilience qui décident.",
+      "oe": [
+        "Elle ne mesure que la largeur, valable pour la quantité du premier niveau.",
+        "Un ordre au marché traverserait de nombreux niveaux.",
+        "",
+        "On peut découper la vente et attendre que le carnet se remplisse."
+      ]
+    },
+    {
+      "id": "quant-m15-q12",
+      "num": true,
+      "topicSub": "Information",
+      "q": "Modèle de Kyle : σ_v = 4 €, σ_u = 20 000 titres, valeur moyenne 80 €. Le flux net observé est un achat de 5 000 titres. Quel prix est coté ?",
+      "o": [
+        "80,50 €",
+        "81,00 €",
+        "80,25 €",
+        "82,00 €"
+      ],
+      "a": 0,
+      "e": "λ = 4 / (2 × 20 000) = 0,0001. Prix : 80 + 0,0001 × 5 000 = 80,50 €.",
+      "oe": [
+        "",
+        "Le facteur 2 du dénominateur de λ a été oublié.",
+        "Un facteur 2 de trop : λ vaut σ_v/(2σ_u), pas σ_v/(4σ_u).",
+        "Erreur sur λ : 0,0004 au lieu de 0,0001."
+      ]
+    },
+    {
+      "id": "quant-m15-q13",
+      "num": false,
+      "topicSub": "Information",
+      "q": "Dans le modèle de Kyle à une période, pourquoi l'informé n'achète-t-il pas jusqu'à ce que le prix atteigne la vraie valeur ?",
+      "o": [
+        "Il n'est pas sûr de son information",
+        "Il a un budget limité",
+        "Le teneur de marché refuse les gros ordres",
+        "Son gain deviendrait nul : chaque titre de plus renchérit tous les autres"
+      ],
+      "a": 3,
+      "e": "Il se comporte comme un monopole : il s'arrête quand le gain du titre suivant ne compense plus la hausse du prix sur tout son ordre.",
+      "oe": [
+        "Dans le modèle, il connaît la valeur exactement.",
+        "Le modèle ne met aucune limite de budget.",
+        "Il accepte tout volume, au prix μ + λy.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m15-q14",
+      "num": true,
+      "topicSub": "Impact",
+      "q": "Avec la loi en racine carrée, un ordre de 1 % du volume journalier a un impact final de 10 pb. Quel est, sous la même loi et sur le même titre, l'impact d'un ordre de 9 % ?",
+      "o": [
+        "90 pb",
+        "30 pb",
+        "≈ 37 pb",
+        "20 pb"
+      ],
+      "a": 1,
+      "e": "√9 = 3 : l'impact est multiplié par 3.",
+      "oe": [
+        "C'est l'impact linéaire : on a oublié la racine.",
+        "",
+        "C'est le résultat avec un exposant 0,6 : 10 × 9^0,6.",
+        "Multiplier par 2 correspondrait à un ordre quatre fois plus gros."
+      ]
+    },
+    {
+      "id": "quant-m15-q15",
+      "num": false,
+      "topicSub": "Impact",
+      "q": "Un gérant constate que les titres qu'il achète montent de 40 pb pendant ses ordres, et en conclut que son impact vaut 40 pb. Quel est le principal problème ?",
+      "o": [
+        "L'impact se mesure toujours en euros",
+        "Il faudrait utiliser le VWAP à la place du cours",
+        "Il achète peut-être des titres qui montaient déjà : une part vient de son signal",
+        "L'impact d'un achat est négatif"
+      ],
+      "a": 2,
+      "e": "La décision d'acheter dépend de la même information que le cours. C'est de l'endogénéité : le mouvement mêle impact et tendance.",
+      "oe": [
+        "L'unité ne change rien à l'interprétation.",
+        "Le VWAP suit la même tendance : il ne sépare pas les deux effets.",
+        "",
+        "Un achat pousse en général le prix à la hausse."
+      ]
+    },
+    {
+      "id": "quant-m15-q16",
+      "num": true,
+      "topicSub": "Coûts",
+      "q": "Achat voulu : 4 000 titres, décision à 50,00 €. Obtenus : 3 000 à 50,20 €. Prix final : 51,00 €. Frais : 100 €. Quel est l'implementation shortfall ?",
+      "o": [
+        "1 700 €",
+        "700 €",
+        "900 €",
+        "4 100 €"
+      ],
+      "a": 0,
+      "e": "3 000 × 0,20 + 1 000 × 1,00 + 100 = 1 700 €.",
+      "oe": [
+        "",
+        "L'occasion manquée sur 1 000 titres a été oubliée.",
+        "L'écart de 0,20 € a aussi été appliqué aux titres manquants, au lieu de la hausse finale de 1,00 €.",
+        "L'écart de 1,00 € a été appliqué aux 4 000 titres, comme si aucun n'avait été obtenu."
+      ]
+    },
+    {
+      "id": "quant-m15-q17",
+      "num": false,
+      "topicSub": "Coûts",
+      "q": "Un courtier affiche un coût d'exécution moyen très faible, mais n'exécute que 60 % des quantités demandées. Que vérifies-tu en premier ?",
+      "o": [
+        "Son écart au VWAP",
+        "Le nombre de lieux d'échange utilisés",
+        "Le montant de ses commissions",
+        "L'évolution du cours sur les 40 % non exécutés"
+      ],
+      "a": 3,
+      "e": "Le coût a pu passer en occasion manquée : seuls les ordres faciles sont exécutés.",
+      "oe": [
+        "Il porte lui aussi sur les seuls titres exécutés.",
+        "C'est utile, mais cela n'explique pas les quantités manquantes.",
+        "Elles sont visibles et ne disent rien des titres non obtenus.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m15-q18",
+      "num": true,
+      "topicSub": "Algorithmes",
+      "q": "Les autres échangent 80 000 titres à 10,00 €. Tu en achètes 20 000 à 10,10 €. Quel est ton écart au VWAP du marché, tes achats compris ?",
+      "o": [
+        "0,10 €",
+        "0,08 €",
+        "0,05 €",
+        "0,02 €"
+      ],
+      "a": 1,
+      "e": "VWAP = (80 000 × 10,00 + 20 000 × 10,10) / 100 000 = 10,02 €. Écart : 0,08 €.",
+      "oe": [
+        "C'est l'écart avec le prix des autres : tes achats font aussi monter le VWAP.",
+        "",
+        "10,05 € est la moyenne simple des deux prix.",
+        "C'est la hausse du VWAP causée par tes achats, pas ton écart."
+      ]
+    },
+    {
+      "id": "quant-m15-q19",
+      "num": false,
+      "topicSub": "Algorithmes",
+      "q": "Le cours monte régulièrement toute la journée. Un algorithme VWAP achète au rythme du marché, jusqu'à la clôture. Que montre son rapport ? On juge bon un écart proche de zéro.",
+      "o": [
+        "Un bon score contre le VWAP et un coût élevé face au prix d'arrivée",
+        "Un mauvais score contre les deux références",
+        "Un bon score contre les deux références",
+        "Un mauvais score contre le VWAP et un bon score face au prix d'arrivée"
+      ],
+      "a": 0,
+      "e": "Il obtient à peu près le prix moyen du jour, mais ce prix moyen est bien au-dessus du cours de départ.",
+      "oe": [
+        "",
+        "Il colle au VWAP par construction : ce score est bon.",
+        "Les achats de l'après-midi ont été faits bien plus haut que le prix d'arrivée.",
+        "C'est l'inverse des deux constats."
+      ]
+    },
+    {
+      "id": "quant-m15-q20",
+      "num": true,
+      "topicSub": "Algorithmes",
+      "q": "Un ordre de 12 000 titres suit un taux de participation de 15 % du volume total, ordre compris. Les autres échangent 34 000 titres par heure. Quand se termine-t-il ?",
+      "o": [
+        "Au bout de 2 h 21 environ",
+        "Au bout de 18 minutes environ",
+        "Au bout de 2 h",
+        "Au bout de 21 minutes environ"
+      ],
+      "a": 2,
+      "e": "Les autres doivent échanger 12 000 × 0,85 / 0,15 = 68 000 titres, soit deux heures.",
+      "oe": [
+        "C'est 80 000 / 34 000 : le taux a été appliqué au seul volume des autres.",
+        "C'est 12 000 × 0,85 / 34 000 heure : on a oublié de diviser par le taux.",
+        "",
+        "C'est 12 000 / 34 000 heure : l'algorithme ferait alors autant de volume que les autres."
+      ]
+    },
+    {
+      "id": "quant-m15-q21",
+      "num": false,
+      "topicSub": "Exécution optimale",
+      "q": "Dans le modèle d'Almgren et Chriss, à impact temporaire linéaire et durée fixée, quel plan minimise le coût moyen, sans tenir compte du risque ?",
+      "o": [
+        "Tout vendre immédiatement",
+        "Vendre à vitesse constante",
+        "Vendre surtout au début",
+        "Tout vendre à la fin"
+      ],
+      "a": 1,
+      "e": "Le coût d'impact temporaire est quadratique en vitesse : pour une quantité et une durée données, il est minimal quand la vitesse est constante.",
+      "oe": [
+        "C'est la limite d'une aversion au risque très forte, et le coût moyen y explose.",
+        "",
+        "C'est le plan d'un vendeur averse au risque : il paie plus en moyenne.",
+        "Une vente concentrée a un fort impact, quel que soit le moment."
+      ]
+    },
+    {
+      "id": "quant-m15-q22",
+      "num": true,
+      "topicSub": "Exécution optimale",
+      "q": "Dans le modèle d'Almgren et Chriss, κ vaut 0,8 par jour. L'impact temporaire η est divisé par 4, car le titre devient plus liquide ; l'aversion au risque et la volatilité ne changent pas. Que vaut κ ?",
+      "o": [
+        "0,2",
+        "0,4",
+        "3,2",
+        "1,6"
+      ],
+      "a": 3,
+      "e": "κ = √(φσ²/η) : diviser η par 4 multiplie κ par 2. Vendre vite coûte moins, donc on se presse davantage.",
+      "oe": [
+        "κ varie en sens inverse de η, et avec une racine.",
+        "Le sens est inversé : moins d'impact permet d'aller plus vite.",
+        "La racine a été oubliée.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m15-q23",
+      "num": false,
+      "topicSub": "Exécution optimale",
+      "q": "En temps continu, on ajoute un impact permanent linéaire au modèle d'Almgren et Chriss. Que devient le plan optimal ?",
+      "o": [
+        "Il ne change pas : ce coût ne dépend que de la quantité totale",
+        "Il accélère, pour vendre avant que le prix baisse",
+        "Il ralentit, pour laisser le prix remonter",
+        "Il devient une vente en deux blocs"
+      ],
+      "a": 0,
+      "e": "Le coût permanent vaut θQ²/2 quel que soit le rythme : il s'ajoute à tous les plans.",
+      "oe": [
+        "",
+        "La baisse est causée par tes propres ventes : l'avancer ne l'évite pas.",
+        "Un impact permanent ne se résorbe pas.",
+        "Rien dans l'objectif ne favorise des blocs : l'impact temporaire les pénalise."
+      ]
+    },
+    {
+      "id": "quant-m15-q24",
+      "num": false,
+      "topicSub": "Lieux d'échange",
+      "q": "Quel est l'avantage principal d'un dark pool pour un gros ordre, et son défaut principal ?",
+      "o": [
+        "Il garantit l'exécution, mais à un prix moins bon",
+        "Il est gratuit, mais réservé aux particuliers",
+        "Il cache l'intention d'acheter ou de vendre, mais l'exécution est incertaine",
+        "Il fixe un prix unique pour tous, mais une seule fois par jour"
+      ],
+      "a": 2,
+      "e": "Personne ne voit l'ordre avant l'échange, mais rien n'assure qu'un ordre opposé se présente. S'y ajoute un risque de sélection adverse.",
+      "oe": [
+        "C'est l'inverse : le prix est souvent celui du milieu, l'exécution n'est pas garantie.",
+        "Des frais existent, et ces lieux servent surtout aux professionnels.",
+        "",
+        "C'est la description d'une enchère, ou fixing."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Tu dois acheter l'équivalent de 15 % du volume journalier d'une action. Comment t'y prends-tu ?",
+      "expected": [
+        "**Questions d'abord** : pourquoi acheter, avec quelle urgence ? Un signal qui s'efface en deux heures et un rééquilibrage mensuel n'appellent pas le même plan.",
+        "**Ordre de grandeur** : estimer l'impact, par exemple $Y\\sigma_d\\sqrt{Q/V}$, en disant que c'est une règle empirique. Avec $Y = 1$ et $\\sigma_d = 2\\,\\%$ : environ 77 pb en fin d'ordre.",
+        "**Plan** : participation limitée ou VWAP si rien ne presse, sur un ou plusieurs jours ; prix d'arrivée si le risque domine. Utiliser l'enchère de clôture, souvent très liquide.",
+        "**Suivi** : comparer au prix de décision, suivre le taux d'exécution, savoir quand arrêter."
+      ],
+      "followups": [
+        "Que changes-tu si l'action publie ses résultats demain ?",
+        "Quel prix de référence proposes-tu au gérant, et pourquoi ?"
+      ]
+    },
+    {
+      "question": "Pourquoi existe-t-il une fourchette, même quand les teneurs de marché sont en concurrence ?",
+      "expected": [
+        "**Trois coûts** : le traitement des ordres, le risque de stock, la sélection adverse.",
+        "**Sélection adverse** : une partie des clients en sait plus. Le prix de vente est la valeur moyenne **sachant qu'on achète**, donc plus haute que la valeur moyenne.",
+        "**Conséquence** : la fourchette s'élargit avec l'incertitude et la part d'informés, par exemple avant une annonce. Elle peut exister sans aucun profit.",
+        "**Mesure** : la fourchette réalisée isole ce que garde le teneur de marché, l'impact ce que lui coûtent les informés."
+      ],
+      "followups": [
+        "Peut-on estimer une fourchette sans voir les cotations ?",
+        "Qui paie finalement les gains des informés ?"
+      ]
+    },
+    {
+      "question": "Ton backtest suppose une exécution au cours de clôture, avec 5 pb de coûts. Qu'en penses-tu ?",
+      "expected": [
+        "**Un coût fixe ignore la taille** : l'impact dépend de $Q/V$ et de la volatilité. 5 pb peuvent être trop pour une grande capitalisation et bien trop peu pour une petite.",
+        "**Le cours de clôture** : si le signal utilise cette clôture, on ne peut pas échanger dessus. Il faut décaler, ou participer à l'enchère avec un signal calculé avant.",
+        "**Mieux** : demi-fourchette, plus impact, plus frais, titre par titre, puis tester la stratégie avec des coûts doublés.",
+        "**Vérifier** : comparer ensuite ces hypothèses aux coûts réels mesurés par l'*implementation shortfall*."
+      ],
+      "followups": [
+        "Comment l'encours géré change-t-il la réponse ?",
+        "Quelles données te faut-il pour estimer ces coûts ?"
+      ]
+    },
+    {
+      "question": "Explique le modèle d'Almgren et Chriss à quelqu'un qui n'est pas quant.",
+      "expected": [
+        "**Le dilemme** : vendre vite fait baisser le prix ; vendre lentement laisse exposé au marché.",
+        "**Le compromis** : on choisit son niveau de risque acceptable, et le modèle donne le rythme le moins cher pour ce niveau.",
+        "**La forme** : sans crainte du risque, vitesse constante. Plus on craint le risque, plus on vend au début.",
+        "**Les limites** : impact supposé linéaire, volatilité et liquidité constantes, aucune tendance. Les paramètres sont incertains : on teste plusieurs valeurs."
+      ],
+      "followups": [
+        "Pourquoi l'impact permanent linéaire ne change-t-il pas le plan ?",
+        "Comment tiendrais-tu compte du volume en U ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "Robert Almgren et Neil Chriss",
+      "title": "Optimal execution of portfolio transactions",
+      "edition": "Journal of Risk, 3(2)",
+      "chapter": "article",
+      "note": "Le modèle de l'étape 10. Article original non consulté ici : le module refait les calculs."
+    },
+    {
+      "author": "Robert Almgren, Chee Thum, Emmanuel Hauptmann et Hong Li",
+      "title": "Direct Estimation of Equity Market Impact",
+      "edition": "version du 10 mai 2005",
+      "chapter": "article",
+      "note": "Estimation sur des ordres américains, exposant 3/5 pour l'impact temporaire. Étape 7."
+    },
+    {
+      "author": "Yuki Sato et Kiyoshi Kanazawa",
+      "title": "Strict universality of the square-root law in price impact across stocks: a complete survey of the Tokyo stock exchange",
+      "edition": "arXiv:2411.13965",
+      "chapter": "article",
+      "note": "Exposant proche de 1/2 sur huit années de données. Étape 7."
+    },
+    {
+      "author": "Lawrence R. Glosten et Paul R. Milgrom",
+      "title": "Bid, ask and transaction prices in a specialist market with heterogeneously informed traders",
+      "edition": "Journal of Financial Economics, 14, 1985",
+      "chapter": "pages 71 à 100",
+      "note": "La sélection adverse. Étape 4."
+    },
+    {
+      "author": "Richard Roll",
+      "title": "A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market",
+      "edition": "Journal of Finance, 1984",
+      "chapter": "article",
+      "note": "Estimer la fourchette avec les seuls prix. Étape 4."
+    },
+    {
+      "author": "Albert S. Kyle",
+      "title": "Continuous Auctions and Insider Trading",
+      "edition": "Econometrica, novembre 1985",
+      "chapter": "article, modèle à une enchère",
+      "note": "Étape 6."
+    },
+    {
+      "author": "Yakov Amihud",
+      "title": "Illiquidity and stock returns: cross-section and time-series effects",
+      "edition": "2002",
+      "chapter": "article",
+      "note": "Le ratio d'illiquidité et la prime associée. Étape 5."
+    },
+    {
+      "author": "Andre Perold",
+      "title": "The Implementation Shortfall: Paper versus Reality",
+      "edition": "1988",
+      "chapter": "article",
+      "note": "L'origine de l'étape 8. Article original non consulté ici."
+    },
+    {
+      "author": "John C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "8e édition",
+      "chapter": "section 2.8",
+      "note": "Les types d'ordres, vus depuis les marchés à terme. Étape 1."
+    },
+    {
+      "author": "Euronext",
+      "title": "Trading Manual, notice 4-01",
+      "edition": "version de novembre 2022",
+      "chapter": "règles de l'enchère et de la cotation continue",
+      "note": "Un exemple réel de règles. Vérifie la version en vigueur."
+    }
+  ]
+}
