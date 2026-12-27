@@ -2689,7 +2689,137 @@ function labAutocallPaths(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths };
+/* ---------- Labo : carry de change et krachs ---------- */
+// Excès de rendement mensuel : écart de taux / 12 + bruit de change − J × (krach ? 1 : 0).
+// Moments exacts : le krach suit une loi de Bernoulli de probabilité p par mois.
+export function carryMoments({ gap, freq, jump, sigma = 0.08 }) {
+  const p = freq / 12, m = gap / 12 - p * jump, v = (sigma * sigma) / 12 + p * (1 - p) * jump * jump;
+  const third = -(jump ** 3) * p * (1 - p) * (1 - 2 * p);
+  return { mean: 12 * m, vol: Math.sqrt(12 * v), sharpe: (12 * m) / Math.sqrt(12 * v), skew: third / v ** 1.5, breakEven: jump > 0 ? gap / jump : null };
+}
+export function carryPath({ gap, freq, jump, lev = 1, sigma = 0.08, seed = 3, years = 20 }) {
+  const u = mulberry32(seed), z = normalSampler(mulberry32(seed + 500));
+  const wealth = [1], crashes = []; let peak = 1; const dd = [0];
+  for (let i = 1; i <= years * 12; i++) {
+    const hit = u() < freq / 12, r = gap / 12 + (sigma / Math.sqrt(12)) * z() - (hit ? jump : 0);
+    const w = Math.max(0, wealth[i - 1] * (1 + lev * r));
+    if (hit) crashes.push(i);
+    wealth.push(w); peak = Math.max(peak, w); dd.push(w / peak - 1);
+  }
+  return { wealth, dd, crashes };
+}
+
+function labFxCarry(el, def) {
+  let seed = 4;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("fc-g", "Écart de taux par an (%)", 0, 10, 0.5, 5)}
+        ${slider("fc-f", "Krachs par an, en moyenne", 0, 1, 0.05, 0.25)}
+        ${slider("fc-j", "Taille d'un krach (%)", 0, 30, 1, 12)}
+        ${slider("fc-l", "Levier", 1, 6, 0.5, 1)}
+        <button type="button" class="fp-btn fp-btn-sm" id="fc-new">Nouvelle histoire</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="fc-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--chart-1)"></span> avec krachs · <span class="qt-key" style="background:var(--chart-2)"></span> même histoire sans krach</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="fc-path"></div><div id="fc-dd"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",").replace("-", "−");
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    [["fc-g", 1], ["fc-f", 2], ["fc-j", 0], ["fc-l", 1]].forEach(([id, d]) => { el.querySelector(`#${id}-out`).textContent = fr(get(id), d); });
+    const par = { gap: get("fc-g") / 100, freq: get("fc-f"), jump: get("fc-j") / 100 }, lev = get("fc-l");
+    const a = carryPath({ ...par, lev, seed }), b = carryPath({ ...par, jump: 0, lev, seed }), m = carryMoments(par);
+    const pts = (s, k) => s.map((v, i) => [i / 12, k * v]);
+    el.querySelector("#fc-path").innerHTML = curveSvg({
+      series: [{ pts: pts(b.wealth, 100), color: "var(--chart-2)", width: 1.8, dash: true }, { pts: pts(a.wealth, 100), color: "var(--chart-1)" }],
+      xFmt: v => Math.round(v).toString(), xLabel: "années", yLabel: "valeur (départ : 100)",
+      title: "Valeur d'un portage de change simulé sur vingt ans, avec et sans krachs"
+    });
+    el.querySelector("#fc-dd").innerHTML = curveSvg({
+      series: [{ pts: pts(b.dd, 100), color: "var(--chart-2)", width: 1.8, dash: true }, { pts: pts(a.dd, 100), color: "var(--chart-1)" }],
+      yRange: [Math.min(-1, 105 * Math.min(...a.dd, ...b.dd)), 0],
+      xFmt: v => Math.round(v).toString(), xLabel: "années", yLabel: "baisse depuis le plus haut (%)",
+      title: "Baisse depuis le plus haut, avec et sans krachs"
+    });
+    const ruin = a.wealth[a.wealth.length - 1] === 0;
+    el.querySelector("#fc-out").innerHTML = `
+      <div>Excès de rendement moyen : <strong>${fr(100 * lev * m.mean)} % par an</strong> · volatilité : <strong>${fr(100 * lev * m.vol)} %</strong></div>
+      <div>Ratio de Sharpe : <strong>${fr(m.sharpe, 2)}</strong> · asymétrie mensuelle : <strong>${fr(m.skew, 2)}</strong></div>
+      <div>${m.breakEven === null ? (par.gap > 0 ? "Sans krach, le portage est gagnant en moyenne." : "Sans écart de taux ni krach, le gain moyen est nul.") : m.breakEven > 12 ? "Même un krach par mois ne suffirait pas à effacer le portage." : `Le portage s'annule à <strong>${fr(m.breakEven, 2)} krach par an</strong>.`}</div>
+      <div>Dans cette histoire : ${a.crashes.length} krach${a.crashes.length > 1 ? "s" : ""}, pire baisse de <strong>${fr(-100 * Math.min(...a.dd))} %</strong>${ruin ? ", <strong>capital détruit</strong>" : ""}.</div>`;
+  }
+  ["fc-g", "fc-f", "fc-j", "fc-l"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#fc-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+/* ---------- Labo : courbe à terme et rendement de roulement ---------- */
+// Courbe log-linéaire de pente constante c : F(t, T) = S(t) · exp(c · (T − t)).
+// Position : un contrat à terme garanti en totalité par du monétaire, renouvelé chaque mois.
+export function rollDecomposition({ slope, drift, cash, years = 3 }) {
+  const spot = drift * years, roll = -slope * years, coll = cash * years;
+  return { spot, roll, coll, total: spot + roll + coll };
+}
+export function futuresRoll({ slope, drift, cash, sigma = 0.25, seed = 6, years = 3 }) {
+  const z = normalSampler(mulberry32(seed)), n = years * 12, dt = 1 / 12;
+  // Pont brownien : la variation totale du comptant vaut exactement drift × years.
+  const w = [0]; for (let i = 1; i <= n; i++) w.push(w[i - 1] + Math.sqrt(dt) * z());
+  const spot = [], fut = [], tot = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i * dt, x = drift * t + sigma * (w[i] - (i / n) * w[n]);
+    spot.push(100 * Math.exp(x)); fut.push(100 * Math.exp(x - slope * t)); tot.push(100 * Math.exp(x + (cash - slope) * t));
+  }
+  return { spot, fut, tot };
+}
+
+function labFuturesCurve(el, def) {
+  let seed = 6;
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("fu-c", "Pente de la courbe (% par an)", -20, 20, 1, 8)}
+        ${slider("fu-g", "Variation du comptant (% par an)", -20, 20, 1, 4)}
+        ${slider("fu-r", "Taux du collatéral (%)", 0, 6, 0.5, 3)}
+        <button type="button" class="fp-btn fp-btn-sm" id="fu-new">Autre trajectoire du comptant</button>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="fu-out"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--muted)"></span> prix au comptant · <span class="qt-key" style="background:var(--chart-2)"></span> contrats renouvelés · <span class="qt-key" style="background:var(--chart-1)"></span> avec le collatéral</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="fu-curve"></div><div id="fu-path"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const fr = (v, d = 1) => v.toFixed(d).replace(".", ",").replace("-", "−");
+  const signed = v => `${v > 1e-9 ? "+" : ""}${fr(v)}`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  function update() {
+    [["fu-c", 0], ["fu-g", 0], ["fu-r", 1]].forEach(([id, d]) => { el.querySelector(`#${id}-out`).textContent = fr(get(id), d); });
+    const par = { slope: get("fu-c") / 100, drift: get("fu-g") / 100, cash: get("fu-r") / 100 };
+    const curve = Array.from({ length: 13 }, (_, m) => [m, 100 * Math.exp((par.slope * m) / 12)]);
+    el.querySelector("#fu-curve").innerHTML = curveSvg({
+      series: [{ pts: [[0, 100], [12, 100]], color: "var(--muted)", width: 1.6, dash: true }, { pts: curve, color: "var(--chart-3)" }], yRange: [80, 124],
+      xFmt: v => Math.round(v).toString(), xLabel: "échéance du contrat (mois)", yLabel: "prix à terme (comptant : 100)",
+      title: "Courbe des prix à terme aujourd'hui"
+    });
+    const s = futuresRoll({ ...par, seed }), pts = a => a.map((v, i) => [i / 12, v]);
+    el.querySelector("#fu-path").innerHTML = curveSvg({
+      series: [{ pts: pts(s.spot), color: "var(--muted)", dash: true }, { pts: pts(s.fut), color: "var(--chart-2)" }, { pts: pts(s.tot), color: "var(--chart-1)" }],
+      xFmt: v => fr(v, 2).replace(",00", ""), xLabel: "années", yLabel: "valeur (départ : 100)",
+      title: "Prix au comptant, contrats renouvelés et placement avec collatéral sur trois ans"
+    });
+    const d = rollDecomposition(par), name = par.slope > 0 ? "contango" : par.slope < 0 ? "backwardation" : "courbe plate";
+    el.querySelector("#fu-out").innerHTML = `
+      <div>Forme de la courbe : <strong>${name}</strong></div>
+      <div>Sur trois ans, en rendement logarithmique :</div>
+      <div>comptant ${signed(100 * d.spot)} % · roulement ${signed(100 * d.roll)} % · collatéral ${signed(100 * d.coll)} %</div>
+      <div>Total : <strong>${signed(100 * d.total)} %</strong>, soit <strong>${fr(s.tot[s.tot.length - 1])}</strong> pour 100 placés.</div>`;
+  }
+  ["fu-c", "fu-g", "fu-r"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  el.querySelector("#fu-new").addEventListener("click", () => { seed += 1; update(); });
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph, "order-book": labOrderBook, "exec-frontier": labExecFrontier, "quad-variation": labQuadVariation, "girsanov-tilt": labGirsanovTilt, "tranche-loss": labTrancheLoss, "autocall-paths": labAutocallPaths, "fx-carry": labFxCarry, "futures-curve": labFuturesCurve };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

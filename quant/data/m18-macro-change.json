@@ -1,0 +1,2284 @@
+{
+  "id": "m18-macro-change",
+  "number": 18,
+  "shortCode": "M18",
+  "name": "Macro, change et matières premières",
+  "level": "Avancé",
+  "duration": "14 à 18 h",
+  "prerequisites": [
+    "m04-series",
+    "m11-strategies"
+  ],
+  "tracks": [
+    "gestion-actifs"
+  ],
+  "status": "publie",
+  "summary": "Surprises macroéconomiques, règle de Taylor, parités de taux et de pouvoir d'achat, carry de change, courbes de matières premières et portefeuille macro.",
+  "objective": "Relier l'économie aux prix de marché, comprendre d'où vient le rendement d'un portage et quel risque il paie, lire une courbe de contrats à terme, et réunir ces paris dans un portefeuille.",
+  "sourcesNote": "Module rédigé pour ce site, à partir de connaissances établies. Le livre de Hull a servi au périmètre et à une lecture partielle (chapitres 5 et 33). Il ne couvre ni la macroéconomie ni le portage : ces parties s'appuient sur des articles et des publications de banques centrales consultés en ligne, en entier ou par leur résumé. Textes, exemples, code et questions sont originaux ; les données sont fictives ou simulées. L'état des références est détaillé dans TODO-review.md (4.31).",
+  "why": {
+    "question": "Pourquoi réunir la macro, le change et les matières premières ?",
+    "text": "Parce qu'une même question les traverse : **que gagnes-tu si rien ne bouge, et que perds-tu si tout bouge ?** Sur le change, c'est l'écart de taux. Sur les matières premières, c'est la pente de la courbe à terme. Dans les deux cas, ce revenu s'appelle un **portage** (*carry*).\n\nLe module avance en quatre temps. D'abord **l'économie** : ce que les prix savent déjà, et comment réagit une banque centrale (étapes 1 et 2). Puis **le change** : couverture, parités et portage (étapes 3 à 7). Ensuite **les matières premières** : stockage, forme de la courbe, roulement (étapes 8 et 9). Enfin **le portefeuille** qui réunit ces paris (étape 10).\n\nUn **contrat à terme** (*forward* ou *futures*) fixe aujourd'hui le prix d'un échange futur. C'est le seul outil de dérivés dont tu as besoin ici : M6 et M7 ne sont pas nécessaires."
+  },
+  "cfaLink": {
+    "text": "Le CFA niveau 1 présente les cours de change, la parité couverte, le coût de portage et le roulement des matières premières (topics Economics, Derivatives et Alternative Investments). Ce module y ajoute les tests, les risques de krach, les stratégies et le code ; il va au-delà du programme de l'examen.",
+    "href": "../cfa/",
+    "label": "Revoir Economics, Derivatives et Alternatives (CFA)"
+  },
+  "steps": [
+    {
+      "id": "s1-surprises",
+      "title": "Croissance, inflation et surprises : ce que les prix savent déjà",
+      "intuition": "L'inflation sort à $2{,}6\\,\\%$, un chiffre élevé, et pourtant les obligations montent. Pourquoi ? Parce que tout le monde attendait $2{,}8\\,\\%$. Un prix de marché contient déjà la prévision moyenne des investisseurs. Seul l'**écart** à cette prévision est une nouvelle.\n\nLire la macroéconomie en investisseur, c'est donc poser deux questions : qu'est-ce qui était attendu, et de combien s'est-on trompé ?",
+      "example": "Publication **fictive** : inflation de $2{,}6\\,\\%$, prévision moyenne de $2{,}3\\,\\%$. L'écart-type des surprises passées est de $0{,}15$ point.\n\n- Surprise normalisée : $(2{,}6 - 2{,}3)/0{,}15 = 2$ écarts-types.\n- Par le passé, le taux à 10 ans montait de $6$ pb par écart-type de surprise : on attend donc $+12$ pb.\n- Une obligation de duration modifiée $7$ perd environ $7 \\times 0{,}12\\,\\% = 0{,}84\\,\\%$.\n\nAvec une prévision de $2{,}6\\,\\%$, le même chiffre n'aurait presque rien fait bouger.",
+      "statement": "**Surprise normalisée.** Soit $A$ le chiffre publié, $C$ la prévision moyenne des économistes (*consensus*) et $\\sigma_{A-C}$ l'écart-type des écarts passés :\n$$z = \\frac{A - C}{\\sigma_{A-C}}$$\n\nOn mesure la réaction d'un actif par une régression sur les dates de publication, $R_t = a + b\\,z_t + u_t$ (M3). La pente $b$ est l'effet d'une surprise d'un écart-type.\n\n**Inflation lue dans les prix.** Un État émet des obligations classiques, de taux nominal $y$, et des obligations indexées sur l'inflation, de taux réel $y_r$. Le **point mort d'inflation** (*breakeven inflation*) est l'inflation $\\pi_{\\text{pm}}$ qui rend les deux placements équivalents :\n$$1 + y = (1 + y_r)(1 + \\pi_{\\text{pm}}), \\qquad \\pi_{\\text{pm}} \\approx y - y_r$$\n\nAvec $y = 3{,}4\\,\\%$ et $y_r = 1{,}2\\,\\%$, on trouve $2{,}17\\,\\%$ (et $2{,}2\\,\\%$ avec l'approximation).\n\nCe n'est **pas** exactement l'inflation attendue :\n$$\\pi_{\\text{pm}} \\approx \\text{inflation attendue} + \\text{prime de risque d'inflation} - \\text{prime de liquidité des indexées}$$",
+      "assumptions": [
+        "La prévision moyenne est relevée juste avant la publication et reflète ce que le marché attend.",
+        "La réaction est mesurée sur une fenêtre courte, sans autre nouvelle importante.",
+        "Pour le point mort : même émetteur, même échéance, et obligation indexée conservée jusqu'à l'échéance."
+      ],
+      "limits": "Les chiffres macroéconomiques sont **révisés**. La croissance d'un trimestre peut changer des mois après sa première publication. Un backtest qui utilise la série d'aujourd'hui lit donc l'avenir : il faut la valeur connue à l'époque et sa date de publication, pas la date du trimestre (la jointure « dernière valeur connue » de M14).\n\nLa réaction change aussi avec le contexte. Une bonne surprise de croissance aide les actions quand on craint une récession ; elle peut leur nuire quand on craint une hausse des taux. Une pente estimée sur dix ans mélange ces périodes.",
+      "check": {
+        "q": "Le chômage baisse à 5,0 %. Les économistes attendaient 4,8 %. Du point de vue du marché, que vient-il de se passer ?",
+        "o": [
+          "Une bonne nouvelle pour l'emploi, puisque le chômage baisse",
+          "Une déception : le chômage est plus élevé que prévu",
+          "Rien : le chiffre était déjà connu des investisseurs",
+          "On ne peut rien dire sans connaître le niveau de l'an dernier"
+        ],
+        "a": 1,
+        "e": "Le marché avait déjà intégré une baisse jusqu'à $4{,}8\\,\\%$. La nouvelle est l'écart de $+0{,}2$ point, donc une déception pour l'emploi.",
+        "oe": [
+          "La baisse était attendue, et même attendue plus forte. Le prix réagit à l'écart, pas à la direction.",
+          "",
+          "Ce qui était connu, c'est la prévision de $4{,}8\\,\\%$, pas le chiffre de $5{,}0\\,\\%$.",
+          "Le niveau passé est déjà dans les prix. Seule compte la prévision."
+        ]
+      }
+    },
+    {
+      "id": "s2-taylor",
+      "title": "Banque centrale, règle de Taylor et taux réels",
+      "intuition": "Une banque centrale ressemble à un conducteur qui règle sa vitesse avec un œil sur deux cadrans : l'inflation et l'activité. Trop d'inflation, elle freine en montant son taux. Trop de chômage, elle accélère en le baissant.\n\nLa **règle de Taylor** écrit ce comportement en une ligne. Elle ne dit pas ce que la banque centrale **va** faire. Elle donne un point de repère pour juger si le taux actuel est haut ou bas.",
+      "example": "Économie **fictive** : taux réel neutre de $1\\,\\%$, inflation de $4\\,\\%$, cible de $2\\,\\%$, production inférieure de $1\\,\\%$ à son potentiel.\n\n- Point de départ : $1 + 4 = 5\\,\\%$.\n- Écart d'inflation : $0{,}5 \\times (4 - 2) = +1$ point.\n- Écart de production : $0{,}5 \\times (-1) = -0{,}5$ point.\n- Taux suggéré : $5{,}5\\,\\%$, soit un taux réel de $5{,}5 - 4 = 1{,}5\\,\\%$.\n\nSi la banque centrale est à $3\\,\\%$, son taux réel vaut $-1\\,\\%$ : elle freine beaucoup moins que la règle ne le suggère.",
+      "statement": "**Taux réel.** L'équation de Fisher relie taux nominal $i$, taux réel $i_{\\text{réel}}$ et inflation attendue $\\pi^e$ :\n$$1 + i = (1 + i_{\\text{réel}})(1 + \\pi^e), \\qquad i_{\\text{réel}} \\approx i - \\pi^e$$\nC'est le taux réel qui pèse sur l'investissement et le crédit, pas le taux affiché.\n\n**Règle de Taylor (1993).** Avec $\\bar i_{\\text{réel}}$ le taux réel neutre, $\\pi$ l'inflation sur un an, $\\pi^*$ la cible et $x$ l'**écart de production** (*output gap*), en % du potentiel :\n$$i = \\bar i_{\\text{réel}} + \\pi + 0{,}5\\,(\\pi - \\pi^*) + 0{,}5\\,x$$\n\nUne variante étudiée par la Réserve fédérale, l'approche équilibrée (*balanced approach*), double le poids de la production : $1$ au lieu de $0{,}5$.\n\n**Principe de Taylor.** En regroupant les termes, le coefficient de $\\pi$ vaut $1{,}5$. Si l'inflation monte d'un point, le taux monte de **plus** d'un point. Le taux réel monte donc aussi, et la politique freine vraiment. Avec un coefficient inférieur à $1$, le taux réel baisserait quand l'inflation accélère : la banque centrale alimenterait la hausse des prix.",
+      "assumptions": [
+        "$\\bar i_{\\text{réel}}$ et la production potentielle sont connus. En réalité, on les estime, avec une marge d'erreur large.",
+        "Les coefficients $0{,}5$ sont ceux de l'article de 1993, pas une loi.",
+        "Pour le calcul du taux réel dans l'exemple, l'inflation passée sert de prévision."
+      ],
+      "proof": "On développe : $i = \\bar i_{\\text{réel}} - 0{,}5\\,\\pi^* + 1{,}5\\,\\pi + 0{,}5\\,x$. Avec $i_{\\text{réel}} \\approx i - \\pi$ :\n$$i_{\\text{réel}} = \\bar i_{\\text{réel}} + 0{,}5\\,(\\pi - \\pi^*) + 0{,}5\\,x$$\nLe taux réel dépasse son niveau neutre quand l'inflation dépasse sa cible, à écart de production nul. Et si $\\pi = \\pi^*$ et $x = 0$, on retrouve $i_{\\text{réel}} = \\bar i_{\\text{réel}}$.",
+      "limits": "La règle peut donner un taux négatif en récession profonde, alors que le taux directeur bute sur un **plancher** proche de zéro. Les banques centrales achètent alors des titres ou s'engagent sur leurs taux futurs, ce que la règle ignore.\n\nLes banques centrales consultent ces règles sans les suivre mécaniquement. Surtout, pour un investisseur, le taux d'aujourd'hui est déjà connu. Ce qui fait bouger les prix, c'est la **trajectoire attendue** des taux, lisible dans la courbe (M6), et ses révisions.",
+      "check": {
+        "q": "L'inflation passe de 2 % à 5 % et la banque centrale monte son taux de 2 % à 4 %. Le taux neutre n'a pas changé. En mesurant le taux réel avec l'inflation courante, la politique est-elle devenue plus restrictive ?",
+        "o": [
+          "Oui, car le taux nominal a doublé",
+          "Oui, car le taux monte de 2 points",
+          "Non, le taux réel est passé d'environ 0 % à environ −1 %",
+          "Impossible à dire sans l'écart de production"
+        ],
+        "a": 2,
+        "e": "Le taux réel passe de $2 - 2 = 0\\,\\%$ à $4 - 5 = -1\\,\\%$. Le taux monte de 2 points pour 3 points d'inflation : le principe de Taylor n'est pas respecté.",
+        "oe": [
+          "Le taux nominal seul ne dit rien : il faut retirer l'inflation.",
+          "Deux points de hausse ne suffisent pas face à trois points d'inflation.",
+          "",
+          "L'écart de production sert à calculer le taux souhaitable, pas à constater la baisse du taux réel."
+        ]
+      }
+    },
+    {
+      "id": "s3-change",
+      "title": "Change : cotation, rendement en devise et couverture",
+      "intuition": "Tu achètes une action américaine. Elle gagne $8\\,\\%$, tu es content. Mais le dollar a perdu $5\\,\\%$ contre l'euro. Ton vrai gain est de $2{,}6\\,\\%$.\n\nAcheter un actif étranger, c'est toujours acheter **deux choses** : l'actif et sa devise. La première question est donc : est-ce que je veux vraiment les deux ?",
+      "example": "Investisseur en euros, données **fictives**. Le dollar passe de $0{,}90$ € à $0{,}855$ € (soit $-5\\,\\%$) et l'action gagne $8\\,\\%$. Le cours à terme à un an était de $0{,}891$ €. Pour $100$ USD investis, soit $90$ € :\n\n- **Sans couverture** : $1{,}08 \\times 0{,}95 - 1 = +2{,}6\\,\\%$.\n- **Avec couverture** des $100$ USD de départ : on a vendu $100$ USD à terme à $0{,}891$. On reçoit $89{,}10$ €, plus les $8$ USD de gain au cours du jour, soit $6{,}84$ €. Total : $95{,}94$ €, donc $+6{,}6\\,\\%$.\n\nLa couverture a coûté $1\\,\\%$ (l'écart entre $0{,}891$ et $0{,}90$), et elle a évité la baisse de $5\\,\\%$ sur les $100$ USD vendus à terme. Les $8$ USD de gain, eux, sont restés exposés.",
+      "statement": "**Convention du module.** $S$ est le prix d'**une unité de devise étrangère** en monnaie nationale. Si $S$ monte, la devise étrangère s'apprécie. Le marché cote l'EUR/USD en dollars par euro : à $1{,}10$, un dollar vaut $1/1{,}10 \\approx 0{,}909$ €. Commence toujours par te demander quelle monnaie est cotée.\n\n**Rendement en monnaie nationale.** Avec $R^*$ le rendement de l'actif dans sa devise et $s = \\Delta S / S_0$ :\n$$1 + R = (1 + R^*)(1 + s), \\qquad R \\approx R^* + s$$\n\n**Couverture à terme.** On vend aujourd'hui, au cours à terme $F$, une part $h$ de la valeur initiale en devise. En négligeant le produit $R^* s$ :\n$$R_h \\approx R^* + (1 - h)\\,s + h\\,\\frac{F - S_0}{S_0}$$\nLe terme $(F - S_0)/S_0$ est connu d'avance. Il vaut à peu près l'écart de taux $r - r^*$ (étape 4) : couvrir une devise à taux élevé **coûte**, couvrir une devise à taux bas **rapporte**.\n\n**Part couverte qui minimise la variance.** Avec $\\sigma_a$ la volatilité de l'actif dans sa devise, $\\sigma_s$ celle du change et $\\rho$ leur corrélation :\n$$h^* = 1 + \\rho\\,\\frac{\\sigma_a}{\\sigma_s}$$\nAvec $\\sigma_a = 16\\,\\%$, $\\sigma_s = 8\\,\\%$ et $\\rho = -0{,}3$ : $h^* = 1 - 0{,}6 = 40\\,\\%$. Si $\\rho = 0$, on couvre tout.",
+      "assumptions": [
+        "Le produit $R^* s$ est négligé dans les formules de couverture (il vaut $-0{,}4\\,\\%$ dans l'exemple).",
+        "Pas de coût de transaction, et le contrat à terme est honoré.",
+        "Pour $h^*$ : un seul actif étranger, sans autre placement ; volatilités et corrélation connues."
+      ],
+      "proof": "Le terme en $F$ est connu, donc sans variance. Il reste\n$$\\operatorname{Var}(R_h) = \\sigma_a^2 + (1-h)^2\\sigma_s^2 + 2(1-h)\\,\\rho\\,\\sigma_a\\sigma_s$$\nOn dérive par rapport à $1 - h$ et on annule : $2(1-h)\\,\\sigma_s^2 + 2\\rho\\,\\sigma_a\\sigma_s = 0$, donc $1 - h = -\\rho\\,\\sigma_a/\\sigma_s$. La dérivée seconde, $2\\sigma_s^2$, est positive : c'est bien un minimum.",
+      "limits": "La corrélation $\\rho$ change avec les crises. Une devise refuge, comme souvent le dollar, monte quand les actions chutent. Garder une part de dollars amortit alors les chocs : c'est ce que dit $h^* < 1$. Mais une corrélation estimée sur dix ans calmes ne garantit rien.\n\nLa couverture porte sur un montant **fixé au départ**. Si l'actif monte ou baisse beaucoup, elle devient trop petite ou trop grande, et il faut l'ajuster. Elle crée aussi des flux : si la devise monte, le contrat à terme perd. Il faut payer cette perte au renouvellement, ou tout de suite s'il y a des appels de marge, alors que le gain sur l'actif n'est pas encaissé.\n\nLa formule de $h^*$ vaut pour un seul actif étranger. Dans un portefeuille diversifié, on raisonne sur **tout** le portefeuille : si l'actif étranger y pèse $w$, alors $h^* = 1 + \\rho_p\\,\\dfrac{\\sigma_p}{w\\,\\sigma_s}$, où $\\sigma_p$ est la volatilité du portefeuille hors change et $\\rho_p$ sa corrélation avec la devise.\n\nEnfin, $h^*$ peut sortir de l'intervalle de $0$ à $1$. C'est encore le minimum de variance, mais beaucoup de mandats interdisent une telle position : on retient alors la borne la plus proche.",
+      "check": {
+        "q": "Un investisseur en euros couvre entièrement un placement en dollars. Le taux est de 4 % en dollars et de 2 % en euros. Que lui fait la couverture, toutes choses égales par ailleurs ?",
+        "o": [
+          "Elle lui rapporte environ 2 % par an",
+          "Elle est gratuite, car un contrat à terme vaut zéro à la signature",
+          "Elle supprime le risque de l'actif américain",
+          "Elle lui coûte environ 2 % par an"
+        ],
+        "a": 3,
+        "e": "Le dollar à terme vaut moins cher que le dollar au comptant, d'environ l'écart de taux. Vendre des dollars à terme fait donc renoncer à environ $2\\,\\%$ par an.",
+        "oe": [
+          "C'est l'inverse : il rapporterait de couvrir une devise dont le taux est **plus bas** que celui de l'euro.",
+          "Le contrat vaut zéro à la signature, mais son cours est inférieur au comptant : le rendement couvert en est réduit.",
+          "Elle supprime l'essentiel du risque de change. Le risque de l'actif reste entier.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s4-parite-couverte",
+      "title": "Parité couverte des taux et cross-currency basis",
+      "intuition": "Tu as des dollars à placer trois mois. Deux chemins : les prêter directement, ou les changer en euros, prêter les euros, et fixer **dès aujourd'hui** le cours de retour en dollars. Le second chemin ne contient aucun pari sur le change. Les deux devraient donc rapporter la même chose.\n\nCette égalité s'appelle la **parité couverte des taux** (*covered interest parity*). Avant 2007, elle était presque exacte. Depuis, il reste un écart, la **base** (*cross-currency basis*) : emprunter des dollars par le change coûte souvent plus cher que les emprunter en direct.",
+      "example": "EUR/USD **fictif** : $S = 1{,}1000$ dollar par euro, taux à trois mois ($90/360$) de $4\\,\\%$ en dollars et $2\\,\\%$ en euros.\n\n- Cours à terme théorique : $1{,}1000 \\times \\dfrac{1{,}0100}{1{,}0050} = 1{,}10547$.\n- Le marché cote $F = 1{,}1060$, un peu plus haut.\n- Dollar **synthétique**, obtenu en empruntant des euros : $\\left(\\dfrac{1{,}1060}{1{,}1000} \\times 1{,}0050 - 1\\right) \\times 4 = 4{,}19\\,\\%$.\n- En direct, le dollar coûte $4{,}00\\,\\%$. La base vaut environ $-19$ pb.\n\nQui peut emprunter des dollars à $4\\,\\%$ et les prêter par ce circuit gagne environ $19$ pb par an, sans risque de change, mais avant frais et coût du capital.",
+      "statement": "$S$ et $F$ sont les prix au comptant et à terme d'une unité de devise étrangère. Pour l'EUR/USD, on raisonne depuis le dollar : la devise étrangère est l'euro. $r$ est le taux national, $r^*$ le taux étranger, simples, et $\\tau$ la durée en années. La parité couverte s'écrit :\n$$F = S\\,\\frac{1 + r\\,\\tau}{1 + r^*\\tau}, \\qquad \\frac{F - S}{S} \\approx (r - r^*)\\,\\tau$$\n\nLa devise au taux le plus **élevé** est donc moins chère à terme qu'au comptant : elle cote en **déport** (*forward discount*). L'autre cote en **report** (*forward premium*).\n\n**Astuce.** Dans $F$, le taux de la monnaie qui sert à coter va au numérateur. Pour l'EUR/USD, coté en dollars, c'est le taux du dollar.\n\n**Base.** C'est le montant $b$ à ajouter au taux étranger pour rétablir l'égalité. Avec l'EUR/USD :\n$$1 + r_{\\text{USD}}\\,\\tau = \\frac{F}{S}\\,\\big(1 + (r_{\\text{EUR}} + b)\\,\\tau\\big)$$\nLe taux du dollar synthétique est $r_{\\text{USD}}^{\\text{syn}} = \\frac{1}{\\tau}\\left[\\frac{F}{S}(1 + r_{\\text{EUR}}\\,\\tau) - 1\\right]$, et $b \\approx r_{\\text{USD}} - r_{\\text{USD}}^{\\text{syn}}$. Une base **négative** veut dire que le dollar emprunté par le change coûte plus cher que le dollar direct.",
+      "assumptions": [
+        "Mêmes échéances, mêmes conventions de jours et mêmes conditions de crédit dans les deux monnaies.",
+        "On peut emprunter et prêter aux taux indiqués, pour le montant voulu.",
+        "Ni la banque ni la contrepartie du contrat à terme ne font défaut."
+      ],
+      "proof": "On part d'une unité nationale. **Chemin direct** : on obtient $1 + r\\tau$. **Chemin par le change** : on achète $1/S$ devise étrangère, on la place et on obtient $(1 + r^*\\tau)/S$, déjà vendue à terme pour $F(1 + r^*\\tau)/S$. Les deux chemins sont sans risque.\n\nSi le second rapporte plus, on emprunte au taux $r$ et on le suit : gain certain. S'il rapporte moins, on fait l'inverse. À l'équilibre, $1 + r\\tau = F(1 + r^*\\tau)/S$, d'où $F$.",
+      "limits": "Pourquoi l'arbitrage ne ferme-t-il pas l'écart ? Parce qu'il occupe de la place au **bilan** d'une banque. Les règles prises après 2008, dont le ratio de levier, exigent du capital même pour une opération presque sans risque. Du, Tepper et Verdelhan (2018) montrent que l'écart s'élargit aux fins de trimestre, quand les banques publient leur bilan.\n\nLe sens et la taille de la base viennent aussi de la demande : beaucoup d'investisseurs hors des États-Unis achètent des actifs en dollars et couvrent leur change. Cette couverture passe par des **swaps de change** (*FX swaps*), le premier segment du marché : $42\\,\\%$ des $9\\,600$ milliards de dollars échangés chaque jour en avril 2025, selon la Banque des règlements internationaux.",
+      "check": {
+        "q": "Le taux est de 5 % au Royaume-Uni et de 2 % en zone euro. La parité couverte tient. À un an, combien vaut la livre à terme, en euros, par rapport au comptant ?",
+        "o": [
+          "Environ 3 % de moins",
+          "Environ 3 % de plus",
+          "La même chose, sinon il y aurait un arbitrage",
+          "Cela dépend de la prévision des économistes"
+        ],
+        "a": 0,
+        "e": "La livre a le taux le plus élevé, donc elle cote en déport : $F/S = 1{,}02/1{,}05 = 0{,}971$, soit environ $-3\\,\\%$.",
+        "oe": [
+          "",
+          "C'est le rapport inversé. Si la livre rapportait plus **et** valait plus à terme, le gain serait certain.",
+          "C'est l'égalité $F = S$ qui créerait un arbitrage : on emprunterait en euros pour placer en livres.",
+          "Le cours à terme se déduit des taux d'aujourd'hui. Aucune prévision n'entre dans la formule."
+        ]
+      }
+    },
+    {
+      "id": "s5-parite-non-couverte",
+      "title": "Parité non couverte : pourquoi elle échoue souvent",
+      "intuition": "Reprends le chemin par le change, mais **sans** fixer le cours de retour. Tu places à $5\\,\\%$ au lieu de $2\\,\\%$ et tu prends le risque de change. Si les investisseurs étaient indifférents au risque, la devise à $5\\,\\%$ devrait perdre en moyenne $3\\,\\%$ par an, juste assez pour effacer l'avantage.\n\nC'est la **parité non couverte** (*uncovered interest parity*). Elle est logique, et les données la contredisent souvent : pendant de longues périodes, les devises à taux élevé n'ont pas baissé autant que prévu. Certaines ont même monté.",
+      "example": "Données **fictives** : $r = 2\\,\\%$ en euros, $r^* = 5\\,\\%$ dans une devise étrangère, $S = 1$. Le cours à terme à un an vaut $1{,}02/1{,}05 = 0{,}9714$.\n\n- **Parité non couverte** : la devise devrait valoir $0{,}9714$ € en moyenne dans un an, soit $-2{,}9\\,\\%$.\n- **Pente de Fama égale à $-0{,}5$, constante nulle** : $\\mathbb E[\\Delta s] = -0{,}5 \\times (2 - 5) = +1{,}5\\,\\%$. La devise à taux élevé monte.\n- Gain moyen du placement en devise, en première approximation : $3 + 1{,}5 = 4{,}5\\,\\%$ de plus que le placement en euros.",
+      "statement": "**Parité non couverte.** Si les investisseurs sont neutres au risque et les anticipations rationnelles :\n$$\\mathbb E_t[S_{t+1}] = F_t, \\qquad \\text{soit environ} \\quad \\mathbb E_t[\\Delta s_{t+1}] = r_t - r^*_t$$\noù $s$ désigne désormais $\\ln S$ (et non plus le rendement du change de l'étape 3), et où les taux portent sur la même période que $\\Delta s$.\n\nLa parité **couverte** est une relation d'arbitrage. La parité **non couverte** est une hypothèse sur les anticipations et sur la prime de risque. Rien ne la force à tenir.\n\n**Régression de Fama (1984)** :\n$$\\Delta s_{t+1} = \\alpha + \\beta\\,(r_t - r^*_t) + u_{t+1}$$\nLa parité non couverte impose $\\alpha = 0$ et $\\beta = 1$. De nombreuses études ont trouvé $\\beta$ inférieur à $1$, souvent négatif. C'est l'**énigme de la prime à terme** (*forward premium puzzle*).\n\n**Attention au test.** L'hypothèse à tester est $\\beta = 1$, pas $\\beta = 0$ : la statistique est $t = (\\hat\\beta - 1)/\\text{e.t.}(\\hat\\beta)$.",
+      "assumptions": [
+        "Parité couverte vérifiée, pour remplacer $f_t - s_t$ par $r_t - r^*_t$ (avec $f = \\ln F$).",
+        "Horizon de la variation du change égal à l'échéance des taux.",
+        "Observations qui ne se chevauchent pas ; sinon, erreurs-types de Newey-West (M3)."
+      ],
+      "proof": "**Ce qu'une pente faible révèle.** Pose $e_t = \\mathbb E_t[\\Delta s_{t+1}]$ et $\\lambda_t = f_t - \\mathbb E_t[s_{t+1}]$, la prime de risque contenue dans le cours à terme. Avec ce signe, celui qui achète la devise à terme gagne en moyenne $-\\lambda_t$ : pour une devise de portage bien rémunérée, $\\lambda_t$ est négatif. Alors $f_t - s_t = e_t + \\lambda_t$. L'erreur de prévision ne dépend pas de l'information en $t$, donc\n$$\\beta = \\frac{\\operatorname{Cov}(e, e + \\lambda)}{\\operatorname{Var}(e + \\lambda)} = \\frac{\\operatorname{Var}(e) + \\operatorname{Cov}(e, \\lambda)}{\\operatorname{Var}(e + \\lambda)}$$\nOn calcule $1 - 2\\beta = \\dfrac{\\operatorname{Var}(\\lambda) - \\operatorname{Var}(e)}{\\operatorname{Var}(e + \\lambda)}$. Donc $\\beta < \\tfrac12$ équivaut à $\\operatorname{Var}(\\lambda) > \\operatorname{Var}(e)$.\n\nSi les anticipations sont rationnelles, une pente inférieure à un demi veut dire que la prime de risque bouge **plus** que la dépréciation attendue.",
+      "limits": "Trois explications se complètent :\n\n- une **prime de risque** : ces devises chutent quand tout va mal (étape 6) ;\n- des **erreurs de prévision** persistantes des investisseurs ;\n- le **problème du peso** (*peso problem*) : un krach rare, redouté mais absent de l'échantillon, fait croire à un gain gratuit.\n\nLa pente n'est pas stable. Bussière, Chinn, Ferrara et Heipertz (2022) la trouvent positive et souvent grande dans la décennie qui suit la crise de 2008, puis de nouveau négative pour la plupart des devises étudiées. Elle est aussi très imprécise, car l'écart de taux explique une part infime des variations du change.\n\nEnfin, un détail : si $F = \\mathbb E[S_{t+1}]$ pour l'euro en dollars, l'égalité ne peut pas être exacte pour le dollar en euros, car $\\mathbb E[1/S] > 1/\\mathbb E[S]$ (inégalité de Jensen). L'écart est petit aux horizons courts.",
+      "check": {
+        "q": "Tu estimes la régression de Fama : pente de 0,3, erreur-type de 0,25. Que conclure au seuil de 5 % ?",
+        "o": [
+          "La pente n'est pas différente de zéro, donc la parité non couverte tient",
+          "On rejette la parité non couverte : la pente est à 2,8 erreurs-types de 1",
+          "On ne rejette rien : la statistique vaut 1,2",
+          "On rejette la parité couverte"
+        ],
+        "a": 1,
+        "e": "$t = (0{,}3 - 1)/0{,}25 = -2{,}8$. On rejette $\\beta = 1$.",
+        "oe": [
+          "La parité non couverte correspond à une pente de **1**. Une pente proche de zéro la contredit.",
+          "",
+          "$0{,}3/0{,}25 = 1{,}2$ teste une pente nulle. Ce n'est pas l'hypothèse de la parité.",
+          "La régression suppose la parité couverte. Elle ne la teste pas."
+        ]
+      }
+    },
+    {
+      "id": "s6-carry",
+      "title": "Carry de change : rendement et risque de krach",
+      "intuition": "Si la parité non couverte échoue, une stratégie s'impose : emprunter dans une monnaie à taux bas, placer dans une monnaie à taux élevé, encaisser l'écart. C'est le **portage** (*carry trade*).\n\nL'image classique : ramasser des pièces devant un rouleau compresseur. Les gains sont petits et réguliers. Les pertes sont rares, brutales, et elles frappent tous les porteurs en même temps.",
+      "example": "Portage **fictif** sur un an : emprunt en euros à $1\\,\\%$, placement dans une devise à $5\\,\\%$.\n\n- Change stable : $1{,}05 - 1{,}01 = +4\\,\\%$.\n- Dépréciation qui annule le gain : $1{,}01/1{,}05 - 1 = -3{,}81\\,\\%$.\n- La devise perd $12\\,\\%$ : $1{,}05 \\times 0{,}88 - 1{,}01 = -8{,}6\\,\\%$, soit deux ans de portage effacés.\n- La même perte avec un levier de $3$ : $-25{,}8\\,\\%$ du capital.",
+      "statement": "**Excès de rendement.** On emprunte une unité nationale au taux $r$ et on la place dans la devise étrangère au taux $r^*$ :\n$$X = (1 + r^*)\\,\\frac{S_1}{S_0} - (1 + r) \\approx \\underbrace{(r^* - r)}_{\\text{portage, connu}} + \\underbrace{\\Delta S / S_0}_{\\text{change, inconnu}}$$\n\n**Seuil de rentabilité.** Le portage perd de l'argent si la devise baisse de plus de $1 - \\dfrac{1 + r}{1 + r^*}$.\n\n**Risque de krach.** Prends un portage qui gagne $4\\,\\%$ avec probabilité $0{,}9$ et perd $12\\,\\%$ avec probabilité $0{,}1$. Sa moyenne est $+2{,}4\\,\\%$, son écart-type $4{,}8\\,\\%$, donc un ratio moyenne sur écart-type de $0{,}5$. Il paraît bon. Son **asymétrie** (*skewness*, M2) est pourtant de $-2{,}67$ : la queue des pertes est longue.\n\nPour un gain à deux issues, avec une probabilité $p$ de perte :\n$$\\text{asymétrie} = -\\frac{1 - 2p}{\\sqrt{p(1 - p)}}$$\nPlus la perte est rare ($p$ petit), plus l'asymétrie est négative. Le ratio de Sharpe, lui, ne la voit pas.",
+      "assumptions": [
+        "Taux fixés au départ, sur la durée du placement.",
+        "Aucun coût de transaction ni appel de marge.",
+        "Pour l'asymétrie : deux issues seulement, $0 < p < 1/2$."
+      ],
+      "proof": "Le gain s'écrit $g - (g + \\ell)B$, où $B$ suit une loi de Bernoulli de paramètre $p$, $g$ est le gain et $\\ell$ la perte. Une transformation affine de pente négative change le signe de l'asymétrie sans changer sa valeur absolue.\n\nLe moment centré d'ordre 3 de $B$ vaut $p(1-p)(1-2p)$ et sa variance $p(1-p)$. L'asymétrie de $B$ est donc $\\dfrac{p(1-p)(1-2p)}{(p(1-p))^{3/2}} = \\dfrac{1-2p}{\\sqrt{p(1-p)}}$. On prend l'opposé. Avec $p = 0{,}1$ : $-0{,}8/0{,}3 = -2{,}67$.",
+      "limits": "Brunnermeier, Nagel et Pedersen (2009) relient ces krachs au **financement** des investisseurs. Quand l'appétit pour le risque recule et que les marges montent, les porteurs à levier ferment leurs positions ensemble. Ils vendent la même devise, ce qui aggrave la chute.\n\nDébut août 2024 en a donné un exemple : des positions financées en yens ont été dénouées en quelques jours, avec de lourdes pertes. Selon la Banque des règlements internationaux, la réduction du levier et la hausse des marges ont amplifié la réaction à une statistique américaine décevante.\n\nConséquence pratique : le portage se comporte souvent comme une position en actions au pire moment. Regarde sa pire baisse et ses pertes pendant les crises, pas seulement son ratio de Sharpe. Le premier labo te laisse faire varier les krachs.",
+      "check": {
+        "q": "Une stratégie de portage affiche un ratio de Sharpe de 1,1 sur six ans, sans aucun krach dans l'échantillon. Quelle est la meilleure lecture ?",
+        "o": [
+          "Le ratio dépasse 1 : on peut augmenter le levier sans crainte",
+          "La stratégie est un arbitrage, puisqu'elle n'a pas subi de krach",
+          "Le ratio est sans doute surestimé : le risque principal n'a pas encore été observé",
+          "Le ratio est faux, car on ne calcule pas de Sharpe pour une devise"
+        ],
+        "a": 2,
+        "e": "C'est le problème du peso : la moyenne est gonflée et l'écart-type réduit par l'absence du scénario rare. Six ans ne suffisent pas à l'exclure.",
+        "oe": [
+          "Le levier multiplie aussi la perte du krach absent de l'échantillon.",
+          "Un arbitrage ne peut pas perdre. Ici, une forte baisse de la devise ferait perdre de l'argent.",
+          "",
+          "Le ratio se calcule très bien. C'est son interprétation qui est fragile."
+        ]
+      }
+    },
+    {
+      "id": "s7-ppa",
+      "title": "Parité des pouvoirs d'achat et taux de change réel",
+      "intuition": "Si le même panier de courses coûte $100$ € ici et l'équivalent de $108$ € aux États-Unis, le dollar achète moins qu'il ne devrait : il est **cher**. À long terme, on s'attend à ce que cet écart se réduise. Mais long terme veut dire des années.\n\nLa parité des pouvoirs d'achat est donc une boussole, pas un signal d'entrée.",
+      "example": "Paniers **fictifs** identiques : $100$ € en zone euro, $120$ USD aux États-Unis. Le dollar vaut $0{,}90$ €.\n\n- Change de parité : $100/120 = 0{,}8333$ € par dollar.\n- Taux de change réel : $0{,}90 \\times 120/100 = 1{,}08$. Le dollar est surévalué de $8\\,\\%$.\n- Si la parité absolue vaut à long terme et que $15\\,\\%$ de l'écart se referme chaque année : $0{,}15 \\times \\ln(1{,}08) = 1{,}15\\,\\%$ de baisse réelle la première année.\n- Avec une volatilité du change de $8\\,\\%$ par an, ce signal est noyé dans le bruit.",
+      "statement": "$P$ et $P^*$ sont les prix du même panier, ici et à l'étranger, chacun dans sa monnaie.\n\n**Version absolue** : $S^{\\text{PPA}} = P/P^*$. Le panier coûte alors la même chose partout.\n\n**Taux de change réel** (*real exchange rate*) :\n$$Q = \\frac{S\\,P^*}{P} = \\frac{S}{S^{\\text{PPA}}}$$\nSi $Q > 1$, la devise étrangère est surévaluée au sens de la parité. L'écart vaut $Q - 1$.\n\n**Version relative** : si $Q$ reste constant, la variation du change compense l'écart d'inflation :\n$$\\Delta \\ln S \\approx \\pi - \\pi^*$$\nLa monnaie du pays où l'inflation est la plus forte se déprécie.\n\n**Vitesse de retour.** On modélise souvent $q = \\ln Q$ par un AR(1) (M4), $q_t - \\bar q = \\phi\\,(q_{t-1} - \\bar q) + \\varepsilon_t$. La **demi-vie** (*half-life*) est le temps nécessaire pour que l'écart attendu soit divisé par deux :\n$$t_{1/2} = \\frac{\\ln 0{,}5}{\\ln \\phi}$$\nSi $15\\,\\%$ de l'écart disparaît chaque année, $\\phi = 0{,}85$ et $t_{1/2} = 4{,}3$ ans.",
+      "assumptions": [
+        "Version absolue : même panier, sans coût de transport, droits de douane ni taxes différentes.",
+        "Version relative : l'écart à la parité reste constant ; il n'a pas besoin d'être nul.",
+        "Demi-vie : AR(1) avec $0 < \\phi < 1$, donc un taux réel stationnaire."
+      ],
+      "proof": "Après $m$ périodes, l'écart attendu vaut $\\phi^m$ fois l'écart de départ. On cherche $\\phi^m = 0{,}5$, donc $m = \\ln 0{,}5 / \\ln \\phi$. Les deux logarithmes sont négatifs, donc $m > 0$.",
+      "limits": "Rogoff (1996) résume le consensus de son époque : une demi-vie de trois à cinq ans. C'est l'**énigme de la parité** : le change réel varie beaucoup à court terme, comme s'il subissait des chocs financiers, mais il revient très lentement.\n\nUne coupe de cheveux ne s'exporte pas. Dans les pays riches, plus productifs dans l'industrie, les salaires et donc les services sont plus chers : c'est l'**effet Balassa-Samuelson**. Une monnaie de pays émergent peut donc sembler sous-évaluée pendant des décennies sans anomalie.\n\nBeaucoup de tests ne parviennent pas, sur quelques décennies, à distinguer un retour lent d'une marche aléatoire (M4). Ne confonds pas « cher » et « va baisser bientôt ».",
+      "check": {
+        "q": "L'inflation est de 6 % à l'étranger et de 2 % chez toi. La devise étrangère perd 1 % sur l'année. Que devient le taux de change réel ?",
+        "o": [
+          "La devise étrangère s'est appréciée d'environ 3 % en termes réels",
+          "La devise étrangère s'est dépréciée de 1 % en termes réels",
+          "La devise étrangère s'est dépréciée d'environ 5 % en termes réels",
+          "Le taux réel n'a pas changé, car la devise a baissé"
+        ],
+        "a": 0,
+        "e": "$Q = SP^*/P$ varie de $0{,}99 \\times 1{,}06/1{,}02 - 1 = +2{,}9\\,\\%$. La baisse de $1\\,\\%$ ne compense pas les $4$ points d'écart d'inflation.",
+        "oe": [
+          "",
+          "C'est la variation **nominale**. Il faut ajouter l'écart d'inflation.",
+          "On a compté l'écart d'inflation dans le mauvais sens : des prix étrangers qui montent rendent la devise plus chère en termes réels.",
+          "Pour laisser le taux réel inchangé, la devise aurait dû perdre environ $4\\,\\%$."
+        ]
+      }
+    },
+    {
+      "id": "s8-courbe-matieres",
+      "title": "Matières premières : stockage, convenience yield et forme de la courbe",
+      "intuition": "Un baril livré dans un an et un baril livré demain ne sont pas le même produit. Attendre évite de payer une cuve. Mais une raffinerie qui manque de pétrole **demain** s'arrête, et elle paiera cher pour l'éviter.\n\nLa courbe des prix à terme raconte ce bras de fer. Stocks abondants : le futur vaut plus que le présent, à cause du stockage et du taux d'intérêt. Pénurie : le présent vaut plus que le futur.",
+      "example": "Pétrole **fictif** : comptant à $80$ USD, contrat à six mois à $77$ USD, taux de $3\\,\\%$, stockage de $4\\,\\%$ par an.\n\n- Pente annualisée de la courbe : $\\ln(77/80)/0{,}5 = -7{,}64\\,\\%$. La courbe descend : *backwardation*.\n- Sans avantage à détenir le baril, le contrat vaudrait $80 \\times e^{0{,}07 \\times 0{,}5} = 82{,}85$ USD.\n- *Convenience yield* implicite : $3 + 4 + 7{,}64 = 14{,}64\\,\\%$ par an. C'est le prix que le marché attache au fait d'avoir du pétrole **maintenant**.",
+      "statement": "En temps continu, $u$ est maintenant le coût de stockage et $y$ le **rendement de détention** (*convenience yield*), l'avantage de disposer du produit physique, tous deux en % du prix et par an :\n$$F(0, T) = S_0\\,e^{(r + u - y)\\,T}$$\n\n- **Contango** : $F > S_0$, la courbe monte ($r + u > y$). Typique de stocks abondants.\n- **Backwardation** (*déport*) : $F < S_0$, la courbe descend ($y > r + u$). Typique de stocks faibles.\n\nOn n'observe pas $y$ : on le **déduit** des prix.\n$$y = r + u - \\frac{1}{T}\\ln\\frac{F}{S_0}$$\n\n**Une borne, pas deux.** L'arbitrage n'impose qu'un plafond :\n$$F(0, T) \\le S_0\\,e^{(r + u)\\,T}$$\nPour une matière première **de consommation**, rien n'impose de plancher : pour profiter d'un contrat trop bas, il faudrait vendre des stocks que les industriels veulent garder. L'or fait exception : il se prête facilement, donc l'arbitrage inverse y est possible.",
+      "assumptions": [
+        "Matière première stockable ; $r$, $u$ et $y$ constants jusqu'à l'échéance.",
+        "Coût de stockage proportionnel au prix.",
+        "Le plafond suppose que de la place de stockage est disponible à ce coût."
+      ],
+      "proof": "Suppose $F > S_0\\,e^{(r+u)T}$. On emprunte, on achète le produit au comptant, on paie le stockage et on vend à terme. À l'échéance, on livre et on reçoit $F$, contre une dette de $S_0\\,e^{(r+u)T}$ : gain certain. Cet arbitrage (*cash-and-carry*) fait monter $S_0$ et baisser $F$, donc l'écart se ferme.\n\nDans l'autre sens, il faudrait vendre le produit au comptant et le racheter à terme. Seuls ses détenteurs le peuvent, et ils y tiennent. Le *convenience yield* mesure ce refus.",
+      "limits": "**La courbe n'est pas une prévision.** Une courbe descendante ne dit pas que le prix va baisser. Elle mélange l'évolution attendue et la prime demandée pour porter le risque. Ne confonds pas la **backwardation** ($F < S_0$, observable) et la **backwardation normale** de Keynes ($F < \\mathbb E[S_T]$, non observable).\n\nLe plafond saute si les cuves sont pleines. Le 20 avril 2020, veille de son expiration, le contrat pétrolier américain de mai a clôturé à $-37{,}63$ USD le baril : des acheteurs payaient pour ne pas être livrés. La demande s'était effondrée et l'on craignait de manquer de stockage.\n\nLe gaz et les céréales ont une courbe **saisonnière** : le gaz d'hiver vaut souvent plus cher que celui d'été. Une pente unique y est trompeuse. L'électricité, elle, se stocke mal, et la formule ne s'y applique pas.",
+      "check": {
+        "q": "Le cuivre cote 9 000 USD au comptant et 8 900 USD à un an. Un ami conclut que le marché prévoit une baisse du cuivre. Que réponds-tu ?",
+        "o": [
+          "Il a raison : un prix à terme est la meilleure prévision du prix futur",
+          "Il a tort : le marché prévoit au contraire une hausse",
+          "Il y a une erreur de cotation, car le contrat doit valoir plus que le comptant",
+          "Pas forcément : la pente reflète aussi l'avantage de détenir le métal et une prime de risque"
+        ],
+        "a": 3,
+        "e": "La courbe descend parce que l'avantage de détention dépasse le taux et le stockage. L'évolution attendue n'est qu'une composante, et elle n'est pas observable.",
+        "oe": [
+          "Le prix à terme contient aussi une prime de risque. Il n'est pas une prévision pure.",
+          "Rien ne permet de l'affirmer non plus : on n'observe pas l'espérance.",
+          "Une backwardation est courante pour une matière première. L'arbitrage n'impose qu'un plafond.",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "s9-roulement",
+      "title": "Rendement d'un contrat à terme : comptant, roulement, collatéral",
+      "intuition": "Le pétrole vaut $80$ USD aujourd'hui et $80$ USD dans un an. Ton fonds « pétrole » a pourtant perdu $10\\,\\%$. Personne ne t'a volé : le fonds ne détient pas de barils, il détient des **contrats**, qu'il remplace avant chaque échéance.\n\nSi chaque contrat est acheté plus cher que le comptant et glisse vers lui en approchant de l'échéance, tu perds ce glissement, mois après mois.",
+      "example": "Données **fictives**. Contrat proche à $70{,}0$ USD, contrat suivant à $71{,}4$ USD (contango de $2\\,\\%$). Tu achètes le suivant. Un mois plus tard, il est devenu le contrat proche et cote $70{,}7$ USD.\n\n- Le prix du contrat proche a **monté** : $\\ln(70{,}7/70{,}0) = +1{,}00\\,\\%$.\n- Roulement : $\\ln(70{,}0/71{,}4) = -1{,}98\\,\\%$.\n- Ton contrat : $\\ln(70{,}7/71{,}4) = -0{,}99\\,\\%$ (la somme, aux arrondis près).\n- Avec un collatéral placé à $3\\,\\%$ par an, soit $0{,}25\\,\\%$ par mois : environ $-0{,}73\\,\\%$ en rendement simple ($70{,}7/71{,}4 - 1 + 0{,}25\\,\\%$).\n\nLe pétrole monte de $1\\,\\%$ et tu perds de l'argent.",
+      "statement": "$F_t(T_1)$ est le prix du contrat proche et $F_t(T_2)$ celui du suivant. On détient le contrat $T_2$ pendant une période, au bout de laquelle il devient le contrat proche :\n$$\\ln\\frac{F_{t+1}(T_2)}{F_t(T_2)} = \\underbrace{\\ln\\frac{F_{t+1}(T_2)}{F_t(T_1)}}_{\\text{variation du prix proche}} + \\underbrace{\\ln\\frac{F_t(T_1)}{F_t(T_2)}}_{\\text{roulement}}$$\n\nLe **rendement de roulement** (*roll yield*) est connu dès le départ. Il est négatif en contango et positif en backwardation. Le prix du contrat proche sert d'approximation du comptant.\n\n**Rendement total.** Un contrat à terme ne demande qu'un dépôt de garantie. Un indice investi place le montant total de la position en monétaire (*collateral*) :\n$$R_{\\text{total}} \\approx \\text{comptant} + \\text{roulement} + \\text{collatéral}$$\n\n**Construire une série longue.** Coller les prix du contrat détenu, bout à bout, crée un saut à chaque changement de contrat. Ce saut n'est **pas** un gain. On calcule chaque rendement sur **un même contrat**, puis on enchaîne ces rendements : c'est la série ajustée par les rapports (*ratio-adjusted*).",
+      "assumptions": [
+        "Position entièrement garantie : un euro de collatéral pour un euro de contrats, sans levier.",
+        "Changement de contrat sans coût, aux prix de clôture.",
+        "La décomposition est exacte en logarithmes, et approchée en rendements simples."
+      ],
+      "proof": "Il suffit d'écrire $\\dfrac{F_{t+1}(T_2)}{F_t(T_2)} = \\dfrac{F_{t+1}(T_2)}{F_t(T_1)} \\times \\dfrac{F_t(T_1)}{F_t(T_2)}$ et de prendre le logarithme.\n\n**Lien avec l'étape 8.** Si la courbe garde une pente constante $c = r + u - y$, alors $F_t(T) = S_t\\,e^{c(T - t)}$. Pendant une durée $\\Delta$, un contrat donné rapporte $\\ln(S_{t+\\Delta}/S_t) - c\\,\\Delta$. Le roulement coûte exactement la pente de la courbe.",
+      "limits": "**Le changement de contrat ne fait rien perdre en soi.** Vendre à $70{,}7$ un contrat et en acheter un autre à $72{,}1$, c'est échanger deux contrats à leur prix de marché. Gorton et Rouwenhorst (2006) le notent : rouler n'est pas en soi une source de rendement. La perte vient du glissement du prix pendant la **détention**. Le « rendement de roulement » est une façon de découper le résultat, pas un flux d'argent.\n\nUn contango ne garantit pas non plus une perte : si le comptant monte plus que la pente, tu gagnes. Et la pente change, surtout quand les stocks bougent.\n\nEn pratique, les gros fonds roulent sur plusieurs jours, souvent aux mêmes dates. D'autres le savent et se placent avant eux : c'est un coût d'exécution (M15).",
+      "check": {
+        "q": "Un contrat proche vaut 50 et le suivant 49. Tu achètes le suivant. Un mois plus tard, devenu le contrat proche, il vaut 50. Le pétrole proche n'a pas bougé. Quel est ton rendement, hors collatéral ?",
+        "o": [
+          "0 %, puisque le prix proche n'a pas changé",
+          "Environ −2 %, le coût du roulement",
+          "Environ +2 %, le gain de roulement",
+          "Environ +1 %, la moitié de l'écart"
+        ],
+        "a": 2,
+        "e": "Le contrat est passé de 49 à 50 : $50/49 - 1 = +2{,}04\\,\\%$. En backwardation, le contrat remonte vers le prix proche.",
+        "oe": [
+          "Tu ne détiens pas le prix proche, mais un contrat acheté à 49.",
+          "C'est le signe d'un contango. Ici, le contrat suivant est **moins** cher.",
+          "",
+          "Le contrat rattrape tout l'écart, puisqu'il est devenu le contrat proche."
+        ]
+      }
+    },
+    {
+      "id": "s10-portefeuille-macro",
+      "title": "Portefeuille macro : carry, tendance et régimes",
+      "intuition": "Le portage gagne quand rien ne bouge. Le suivi de tendance (*trend following*) gagne quand un mouvement dure, y compris à la baisse. L'un souffre souvent quand l'autre a une chance de se rattraper.\n\nUn portefeuille macro n'essaie pas de deviner la prochaine récession. Il réunit des paris **différents**, dimensionne chacun selon son risque, et vérifie qu'ils ne tombent pas tous le même jour.",
+      "example": "Deux stratégies **fictives** à la même volatilité : portage (Sharpe de $0{,}5$) et tendance (Sharpe de $0{,}4$), à parts égales.\n\n- Corrélation de $-0{,}2$ : $\\dfrac{0{,}5 + 0{,}4}{\\sqrt{2 \\times 0{,}8}} = 0{,}71$. Mieux que chacune seule.\n- Corrélation de $+0{,}6$ : $\\dfrac{0{,}9}{\\sqrt{2 \\times 1{,}6}} = 0{,}50$. Le mélange n'apporte plus rien par rapport au portage seul.\n\nEt pour viser $10\\,\\%$ de volatilité avec un contrat pétrolier à $25\\,\\%$, on n'investit que $10/25 = 40\\,\\%$ du capital.",
+      "statement": "**Une définition commune du portage.** Koijen, Moskowitz, Pedersen et Vrugt (2018) l'appliquent à toutes les classes d'actifs : le portage est le rendement obtenu **si le prix au comptant ne bouge pas**. Pour un contrat à terme entièrement garanti, hors rémunération du collatéral :\n$$C_t = \\frac{S_t - F_t}{F_t}$$\nPour une devise, c'est environ $r^* - r$. Pour une matière première, environ $y - u - r$ : positif en backwardation.\n\n**Tendance.** Le **momentum temporel** (*time series momentum*) compare un actif à **son propre** passé : acheteur si son excès de rendement des douze derniers mois est positif, vendeur sinon. Le momentum en coupe de M11 compare les actifs **entre eux**.\n\n**Dimensionner.** On donne à chaque pari une volatilité comparable : $w_i = \\sigma_{\\text{cible}}/\\hat\\sigma_i$.\n\n**Combiner.** Deux stratégies de même volatilité, à parts égales, de corrélation $\\rho$ :\n$$SR = \\frac{SR_1 + SR_2}{\\sqrt{2(1 + \\rho)}}$$\n\n**Régimes.** On croise les surprises de croissance et d'inflation :\n\n- croissance forte, inflation faible : plutôt favorable aux actions ;\n- croissance forte, inflation forte : plutôt favorable aux matières premières ;\n- croissance faible, inflation faible : plutôt favorable aux emprunts d'État ;\n- croissance faible, inflation forte (*stagflation*) : difficile pour les actions **et** les obligations classiques.",
+      "assumptions": [
+        "Mêmes volatilités et parts égales pour la formule du ratio combiné ; ratios calculés sur des excès de rendement.",
+        "Corrélation strictement supérieure à $-1$ et stable, ce qui est l'hypothèse la plus fragile.",
+        "Le tableau des régimes décrit des tendances, pas des certitudes."
+      ],
+      "proof": "Soit $\\sigma$ la volatilité commune. L'excès de rendement moyen du mélange est $\\tfrac12(SR_1 + SR_2)\\,\\sigma$. Sa variance est $\\tfrac14(\\sigma^2 + \\sigma^2 + 2\\rho\\sigma^2) = \\tfrac12(1+\\rho)\\,\\sigma^2$. Le rapport donne\n$$SR = \\frac{\\tfrac12(SR_1 + SR_2)}{\\sqrt{\\tfrac12(1 + \\rho)}} = \\frac{SR_1 + SR_2}{\\sqrt{2(1 + \\rho)}}$$",
+      "limits": "**La corrélation actions-obligations dépend du régime.** Quand les chocs viennent de la croissance, les obligations montent quand les actions baissent, et elles protègent. Quand les chocs viennent de l'inflation, les deux baissent ensemble, comme en 2022. Une diversification mesurée sur vingt ans d'inflation calme peut donc disparaître.\n\n**Les régimes sont faciles à nommer après coup.** On compte peu de récessions par génération : un modèle qui choisit les actifs selon le régime a très peu d'observations, et le surapprentissage guette (M11, M13). En temps réel, il faut aussi se contenter de chiffres provisoires (étape 1).\n\nLe portage de toutes les classes d'actifs a tendance à souffrir pendant les récessions mondiales, d'après les mêmes auteurs. Diversifier entre portages réduit le risque, sans supprimer cette exposition commune.",
+      "check": {
+        "q": "Un gérant ajoute une stratégie de Sharpe 0,2 à un portefeuille de Sharpe 0,6, de même volatilité, à parts égales. La corrélation est de 0,5. Que devient le ratio ?",
+        "o": [
+          "Il baisse, à environ 0,46",
+          "Il monte, à 0,80",
+          "Il monte, car on diversifie toujours",
+          "Il reste à 0,60"
+        ],
+        "a": 0,
+        "e": "$(0{,}6 + 0{,}2)/\\sqrt{2 \\times 1{,}5} = 0{,}8/1{,}732 = 0{,}46$. La stratégie ajoutée est trop faible et trop corrélée pour recevoir la moitié du risque.",
+        "oe": [
+          "",
+          "Les ratios ne s'additionnent pas.",
+          "À parts égales, une stratégie faible et corrélée dégrade le mélange. Ici, même un petit poids n'aiderait pas, car $0{,}2 < 0{,}5 \\times 0{,}6$.",
+          "La volatilité baisse, mais le rendement moyen baisse davantage."
+        ]
+      }
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-fx-carry",
+      "type": "fx-carry",
+      "title": "Des pièces devant un rouleau compresseur",
+      "description": "Une devise à taux élevé rapporte un peu chaque mois, et s'effondre de temps en temps. En haut, la valeur du placement. En bas, sa baisse depuis le plus haut. Règle l'écart de taux, la fréquence et la taille des krachs, puis le levier.",
+      "dataNote": "Données simulées : vingt ans, mois par mois ; volatilité du change hors krach de 8 % par an, change sans tendance hors krach. La courbe compose des excès de rendement, sans l'intérêt du capital. Moyenne, volatilité, Sharpe et asymétrie sont calculés par formule, pas estimés sur la courbe.",
+      "takeaway": "Avec un écart de taux de 5 % et des krachs de 12 %, le portage s'annule à 0,42 krach par an, soit un tous les 2,4 ans. Passe le levier de 1 à 5 : le ratio de Sharpe ne bouge pas, mais l'histoire affichée au départ perd plus de 95 % depuis son plus haut. Un ratio ne dit pas si tu survis."
+    },
+    {
+      "id": "lab-futures-curve",
+      "type": "futures-curve",
+      "title": "Le pétrole monte, ton fonds baisse",
+      "description": "En haut, la courbe des prix à terme d'aujourd'hui. En bas, trois ans de vie : le prix au comptant, une position en contrats renouvelés chaque mois, puis la même avec l'intérêt du collatéral. Change la pente et regarde les courbes s'écarter.",
+      "dataNote": "Données simulées : pente de la courbe constante, comptant de volatilité 25 % par an, contraint à atteindre la variation choisie au bout de trois ans. Aucun coût.",
+      "takeaway": "Avec un comptant à +4 % par an et un contango de 8 %, l'investisseur finit à 97 pour 100 placés, malgré 3 % d'intérêt par an. Inverse la pente à −8 % : il finit à 157, avec exactement le même pétrole."
+    }
+  ],
+  "python": [
+    {
+      "id": "py1-parite-couverte",
+      "title": "Python : la parité couverte et sa base",
+      "context": "Quatre échéances de l'EUR/USD, avec les taux des deux monnaies. Calcule le cours à terme théorique, la base, puis ce que rapporte un prêt de dollars par le change une fois les frais payés.",
+      "dataNote": "Cotations fictives. Taux simples, base jours / 360.",
+      "packages": [
+        "numpy",
+        "pandas"
+      ],
+      "starter": "import numpy as np\nimport pandas as pd\n\n# EUR/USD : S et F sont des dollars par euro. Taux simples, base jours / 360.\nmarche = pd.DataFrame({\n    \"jours\": [30, 91, 182, 364],\n    \"F\":     [1.10195, 1.10611, 1.11128, 1.12195],\n    \"r_usd\": [0.0405, 0.0400, 0.0390, 0.0370],\n    \"r_eur\": [0.0200, 0.0200, 0.0198, 0.0195],\n})\nS = 1.1000\nCOUT = 5.0      # coût total de l'arbitrage, en points de base par an (fictif)\n\ndef terme_theorique(S, r_usd, r_eur, tau):\n    \"\"\"Cours à terme donné par la parité couverte, en dollars par euro.\"\"\"\n    return ___\n\ndef base_pb(S, F, r_usd, r_eur, tau):\n    \"\"\"Base x (en pb) telle que 1 + r_usd*tau = (F/S) * (1 + (r_eur + x)*tau).\"\"\"\n    x = ___\n    return 1e4 * x\n\ntau = marche[\"jours\"] / 360\nmarche[\"F_theo\"] = terme_theorique(S, marche[\"r_usd\"], marche[\"r_eur\"], tau)\nmarche[\"base\"] = base_pb(S, marche[\"F\"], marche[\"r_usd\"], marche[\"r_eur\"], tau)\n\n# Dollar synthétique : emprunter en euros, vendre les euros au comptant, les racheter à terme.\nmarche[\"usd_synth\"] = ___\n\n# Base négative : emprunter des dollars en direct et les prêter par le change rapporte l'écart.\nmarche[\"net_pb\"] = 1e4 * (___) - COUT\n\nfor l in marche.itertuples():\n    print(f\"{l.jours:>3} j | F théorique {l.F_theo:.5f} | base {l.base:6.1f} pb | gain net {l.net_pb:6.1f} pb\")\n",
+      "solution": "import numpy as np\nimport pandas as pd\n\n# EUR/USD : S et F sont des dollars par euro. Taux simples, base jours / 360.\nmarche = pd.DataFrame({\n    \"jours\": [30, 91, 182, 364],\n    \"F\":     [1.10195, 1.10611, 1.11128, 1.12195],\n    \"r_usd\": [0.0405, 0.0400, 0.0390, 0.0370],\n    \"r_eur\": [0.0200, 0.0200, 0.0198, 0.0195],\n})\nS = 1.1000\nCOUT = 5.0      # coût total de l'arbitrage, en points de base par an (fictif)\n\ndef terme_theorique(S, r_usd, r_eur, tau):\n    \"\"\"Cours à terme donné par la parité couverte, en dollars par euro.\"\"\"\n    return S * (1 + r_usd * tau) / (1 + r_eur * tau)\n\ndef base_pb(S, F, r_usd, r_eur, tau):\n    \"\"\"Base x (en pb) telle que 1 + r_usd*tau = (F/S) * (1 + (r_eur + x)*tau).\"\"\"\n    x = ((1 + r_usd * tau) * S / F - 1) / tau - r_eur\n    return 1e4 * x\n\ntau = marche[\"jours\"] / 360\nmarche[\"F_theo\"] = terme_theorique(S, marche[\"r_usd\"], marche[\"r_eur\"], tau)\nmarche[\"base\"] = base_pb(S, marche[\"F\"], marche[\"r_usd\"], marche[\"r_eur\"], tau)\n\n# Dollar synthétique : emprunter en euros, vendre les euros au comptant, les racheter à terme.\nmarche[\"usd_synth\"] = (marche[\"F\"] / S * (1 + marche[\"r_eur\"] * tau) - 1) / tau\n\n# Base négative : emprunter des dollars en direct et les prêter par le change rapporte l'écart.\nmarche[\"net_pb\"] = 1e4 * (marche[\"usd_synth\"] - marche[\"r_usd\"]) - COUT\n\nfor l in marche.itertuples():\n    print(f\"{l.jours:>3} j | F théorique {l.F_theo:.5f} | base {l.base:6.1f} pb | gain net {l.net_pb:6.1f} pb\")\n",
+      "tests": "assert abs(terme_theorique(1.10, 0.04, 0.02, 0.25) - 1.1 * 1.01 / 1.005) < 1e-12, \"le taux du dollar va au numérateur, celui de l'euro au dénominateur\"\nassert abs(base_pb(1.10, terme_theorique(1.10, 0.04, 0.02, 0.5), 0.04, 0.02, 0.5)) < 1e-8, \"au cours théorique, la base est nulle\"\nassert np.allclose(marche[\"base\"], [-8.0675, -20.7360, -12.7370, -25.7303], atol=1e-3), \"vérifie la définition de la base et son annualisation\"\n_t = marche[\"jours\"] / 360\nassert np.allclose((1 + marche[\"usd_synth\"] * _t) * S, marche[\"F\"] * (1 + marche[\"r_eur\"] * _t)), \"le dollar synthétique passe par le taux de l'euro et le cours à terme\"\nassert np.allclose(marche[\"net_pb\"], 1e4 * (marche[\"usd_synth\"] - marche[\"r_usd\"]) - 5), \"gain net : ce que rapporte le prêt, moins ce que coûte l'emprunt, moins les frais\"\n",
+      "hints": [
+        "L'EUR/USD est coté en dollars : le taux du dollar va au numérateur.",
+        "Pour la base, isole $b$ dans $1 + r_{\\text{USD}}\\tau = \\frac{F}{S}(1 + (r_{\\text{EUR}} + b)\\tau)$.",
+        "Emprunteur de dollars synthétiques : il reçoit $S$ dollars par euro emprunté et en rend $F(1 + r_{\\text{EUR}}\\tau)$."
+      ],
+      "explain": "La base est négative partout : le dollar obtenu par le change coûte plus que le dollar direct. Une banque qui emprunte des dollars en direct et les prête par ce circuit gagne donc l'écart. Avec $5$ pb de frais, il reste de $3$ à $21$ pb par an. Une fois le coût du capital immobilisé ajouté, le gain peut disparaître.",
+      "expected": " 30 j | F théorique 1.10188 | base   -8.1 pb | gain net    3.1 pb\n 91 j | F théorique 1.10553 | base  -20.7 pb | gain net   15.9 pb\n182 j | F théorique 1.11057 | base  -12.7 pb | gain net    7.9 pb\n364 j | F théorique 1.11909 | base  -25.7 pb | gain net   21.2 pb"
+    },
+    {
+      "id": "py2-backtest-carry",
+      "title": "Python : un portage de change, avec coûts et krachs",
+      "context": "Huit devises simulées sur trente ans. Chaque mois, achète les trois dont l'écart de taux est le plus élevé et vends les trois où il est le plus faible. Mesure la performance, les coûts, l'asymétrie et la pire baisse.",
+      "dataNote": "Taux et changes simulés (graine 18). Aucun prix de marché réel. Hors krach, le change est sans tendance : le portage est donc rentable par construction. Les coûts ne portent que sur les changements de poids.",
+      "packages": [
+        "numpy",
+        "scipy"
+      ],
+      "starter": "import numpy as np\n\nrng = np.random.default_rng(18)\nMOIS, N = 360, 8\nCOUT = 0.0010                                   # 10 pb par unité échangée (fictif)\n\n# --- Marché simulé : huit devises contre l'euro ---\necart = np.linspace(-0.02, 0.06, N)             # écart de taux moyen (r* - r), par an\ndiff = np.zeros((MOIS, N))\ndiff[0] = ecart\nfor t in range(1, MOIS):                        # l'écart bouge lentement autour de sa moyenne\n    diff[t] = ecart + 0.97 * (diff[t - 1] - ecart) + rng.normal(0, 0.003, N)\nkrach = rng.random(MOIS) < 0.02                 # un mois de krach tous les quatre ans environ\nchange = rng.normal(0, 0.022, (MOIS, N))\nchange -= krach[:, None] * np.maximum(diff, 0) * 2.0    # les devises à taux élevé chutent ensemble\n\n# Excès de rendement du mois t : l'écart de taux connu en début de mois + la variation de change.\n# diff[t] est connu au DÉBUT du mois t ; change[t] ne l'est qu'à la fin.\nexces = diff / 12 + change\n\ndef poids_carry(signal, k=3):\n    \"\"\"+1/k sur les k écarts les plus élevés, -1/k sur les k plus faibles.\"\"\"\n    ordre = np.argsort(signal)\n    w = np.zeros(len(signal))\n    w[___] = 1 / k\n    w[___] = -1 / k\n    return w\n\nW = np.array([poids_carry(diff[t]) for t in range(MOIS)])\nbrut = ___\n\n# Montant échangé : variation des poids d'un mois à l'autre (on part de zéro).\nW_avant = np.vstack([np.zeros(N), W[:-1]])\nechange = ___\nnet = brut - COUT * echange\n\ndef bilan(r):\n    sharpe = np.sqrt(12) * r.mean() / r.std(ddof=1)\n    z = (r - r.mean()) / r.std()\n    asym = ___\n    richesse = np.concatenate([[1.0], np.cumprod(1 + r)])\n    pire = ___\n    return 12 * r.mean(), sharpe, asym, pire\n\nfor nom, r in [(\"brut\", brut), (\"net\", net), (\"net hors krachs\", net[~krach])]:\n    m, s, a, p = bilan(r)\n    print(f\"{nom:<16} moyenne {100 * m:5.2f} % | Sharpe {s:4.2f} | asymétrie {a:5.2f} | pire baisse {100 * p:6.1f} %\")\n",
+      "solution": "import numpy as np\n\nrng = np.random.default_rng(18)\nMOIS, N = 360, 8\nCOUT = 0.0010                                   # 10 pb par unité échangée (fictif)\n\n# --- Marché simulé : huit devises contre l'euro ---\necart = np.linspace(-0.02, 0.06, N)             # écart de taux moyen (r* - r), par an\ndiff = np.zeros((MOIS, N))\ndiff[0] = ecart\nfor t in range(1, MOIS):                        # l'écart bouge lentement autour de sa moyenne\n    diff[t] = ecart + 0.97 * (diff[t - 1] - ecart) + rng.normal(0, 0.003, N)\nkrach = rng.random(MOIS) < 0.02                 # un mois de krach tous les quatre ans environ\nchange = rng.normal(0, 0.022, (MOIS, N))\nchange -= krach[:, None] * np.maximum(diff, 0) * 2.0    # les devises à taux élevé chutent ensemble\n\n# Excès de rendement du mois t : l'écart de taux connu en début de mois + la variation de change.\n# diff[t] est connu au DÉBUT du mois t ; change[t] ne l'est qu'à la fin.\nexces = diff / 12 + change\n\ndef poids_carry(signal, k=3):\n    \"\"\"+1/k sur les k écarts les plus élevés, -1/k sur les k plus faibles.\"\"\"\n    ordre = np.argsort(signal)\n    w = np.zeros(len(signal))\n    w[ordre[-k:]] = 1 / k\n    w[ordre[:k]] = -1 / k\n    return w\n\nW = np.array([poids_carry(diff[t]) for t in range(MOIS)])\nbrut = (W * exces).sum(axis=1)\n\n# Montant échangé : variation des poids d'un mois à l'autre (on part de zéro).\nW_avant = np.vstack([np.zeros(N), W[:-1]])\nechange = np.abs(W - W_avant).sum(axis=1)\nnet = brut - COUT * echange\n\ndef bilan(r):\n    sharpe = np.sqrt(12) * r.mean() / r.std(ddof=1)\n    z = (r - r.mean()) / r.std()\n    asym = np.mean(z ** 3)\n    richesse = np.concatenate([[1.0], np.cumprod(1 + r)])\n    pire = (richesse / np.maximum.accumulate(richesse) - 1).min()\n    return 12 * r.mean(), sharpe, asym, pire\n\nfor nom, r in [(\"brut\", brut), (\"net\", net), (\"net hors krachs\", net[~krach])]:\n    m, s, a, p = bilan(r)\n    print(f\"{nom:<16} moyenne {100 * m:5.2f} % | Sharpe {s:4.2f} | asymétrie {a:5.2f} | pire baisse {100 * p:6.1f} %\")\n",
+      "tests": "_w = poids_carry(np.array([0.05, -0.01, 0.02, 0.07, 0.00, 0.03]), k=2)\nassert np.allclose(_w, [0.5, -0.5, 0, 0.5, -0.5, 0]), \"achète les écarts les plus élevés, vends les plus faibles\"\nassert np.allclose(W.sum(axis=1), 0) and np.allclose(np.abs(W).sum(axis=1), 2), \"autant d'achats que de ventes\"\nassert np.allclose(brut, [W[t] @ exces[t] for t in range(MOIS)]), \"le rendement du mois t utilise les poids du mois t, choisis avec diff[t]\"\nassert abs(echange[0] - 2) < 1e-12 and np.allclose(echange[1:], [np.abs(W[t] - W[t - 1]).sum() for t in range(1, MOIS)]), \"montant échangé : somme des variations absolues, achats et ventes\"\n_r = np.array([0.10, -0.50, 0.20, 0.10, -0.10])\nassert abs(bilan(_r)[3] + 0.5) < 1e-12, \"la pire baisse se mesure depuis le plus haut atteint avant\"\nassert abs(bilan(np.array([-0.2, 0.1, 0.1]))[3] + 0.2) < 1e-12, \"la valeur de départ compte aussi comme un plus haut\"\nfrom scipy.stats import skew\nassert abs(bilan(_r)[2] - skew(_r)) < 1e-9, \"asymétrie : moyenne des écarts réduits, au cube\"\n",
+      "hints": [
+        "`np.argsort` renvoie les positions de la plus petite valeur à la plus grande.",
+        "Le montant échangé est la somme des **valeurs absolues** des variations de poids.",
+        "La pire baisse compare la richesse à son plus haut déjà atteint : `np.maximum.accumulate`."
+      ],
+      "explain": "Les krachs arrivent en moyenne tous les quatre ans, mais ce tirage n'en contient que quatre en trente ans. Quatre mois sur 360 suffisent à faire passer l'asymétrie de $0{,}03$ à $-0{,}68$ et le ratio de Sharpe de $0{,}63$ à $0{,}42$. D'autres graines donnent souvent plus de krachs et une asymétrie plus forte. Un échantillon sans krach t'aurait montré la dernière ligne : c'est le problème du peso. Les coûts pèsent peu ici, car le classement des devises change lentement.",
+      "expected": "brut             moyenne  3.09 % | Sharpe 0.45 | asymétrie -0.68 | pire baisse  -21.7 %\nnet              moyenne  2.91 % | Sharpe 0.42 | asymétrie -0.68 | pire baisse  -21.9 %\nnet hors krachs  moyenne  3.95 % | Sharpe 0.63 | asymétrie  0.03 | pire baisse  -16.5 %"
+    },
+    {
+      "id": "py3-serie-continue",
+      "title": "Python : une série longue de contrats à terme",
+      "context": "Un contrat à terme meurt chaque mois. Pour étudier dix ans de pétrole, il faut enchaîner des dizaines de contrats. Construis une série qui garde les vrais rendements, et compare-la au collage naïf.",
+      "dataNote": "Prix fictifs de trois contrats, en contango.",
+      "packages": [
+        "numpy",
+        "pandas"
+      ],
+      "starter": "import numpy as np\nimport pandas as pd\n\n# Prix de clôture fictifs de trois contrats sur le pétrole, en dollars par baril.\njours = pd.to_datetime([\"2026-03-02\", \"2026-03-03\", \"2026-03-04\", \"2026-03-05\", \"2026-03-06\", \"2026-03-09\"])\nprix = pd.DataFrame({\n    \"AVR\": [70.0, 70.7, 70.0, None, None, None],\n    \"MAI\": [71.4, 72.1, 71.4, 72.0, 71.3, None],\n    \"JUN\": [None, None, 72.8, 73.4, 72.7, 73.4],\n}, index=jours)\n\n# Contrat détenu pendant chaque séance, c'est-à-dire de la clôture précédente à celle du jour.\ndetenu = pd.Series([\"AVR\", \"AVR\", \"AVR\", \"MAI\", \"MAI\", \"JUN\"], index=jours)\n\n# 1. Série naïve : on colle les prix du contrat détenu, bout à bout.\ncolle = pd.Series([prix.loc[j, c] for j, c in detenu.items()], index=jours)\n\n# 2. Rendement réel : le MÊME contrat aux deux dates.\nrendement = pd.Series(0.0, index=jours)\nfor hier, auj in zip(jours[:-1], jours[1:]):\n    c = ___\n    rendement[auj] = ___\n\n# 3. Série ajustée par les rapports : elle finit au dernier prix coté et a les bons rendements.\ncroissance = (1 + rendement).cumprod()\najustee = ___\n\nprint(pd.DataFrame({\"contrat\": detenu, \"colle\": colle, \"ajustee\": ajustee.round(2)}).to_string())\nprint(f\"performance de la série collée : {100 * (colle.iloc[-1] / colle.iloc[0] - 1):.2f} %\")\nprint(f\"performance réelle             : {100 * ___:.2f} %\")\n",
+      "solution": "import numpy as np\nimport pandas as pd\n\n# Prix de clôture fictifs de trois contrats sur le pétrole, en dollars par baril.\njours = pd.to_datetime([\"2026-03-02\", \"2026-03-03\", \"2026-03-04\", \"2026-03-05\", \"2026-03-06\", \"2026-03-09\"])\nprix = pd.DataFrame({\n    \"AVR\": [70.0, 70.7, 70.0, None, None, None],\n    \"MAI\": [71.4, 72.1, 71.4, 72.0, 71.3, None],\n    \"JUN\": [None, None, 72.8, 73.4, 72.7, 73.4],\n}, index=jours)\n\n# Contrat détenu pendant chaque séance, c'est-à-dire de la clôture précédente à celle du jour.\ndetenu = pd.Series([\"AVR\", \"AVR\", \"AVR\", \"MAI\", \"MAI\", \"JUN\"], index=jours)\n\n# 1. Série naïve : on colle les prix du contrat détenu, bout à bout.\ncolle = pd.Series([prix.loc[j, c] for j, c in detenu.items()], index=jours)\n\n# 2. Rendement réel : le MÊME contrat aux deux dates.\nrendement = pd.Series(0.0, index=jours)\nfor hier, auj in zip(jours[:-1], jours[1:]):\n    c = detenu[auj]\n    rendement[auj] = prix.loc[auj, c] / prix.loc[hier, c] - 1\n\n# 3. Série ajustée par les rapports : elle finit au dernier prix coté et a les bons rendements.\ncroissance = (1 + rendement).cumprod()\najustee = croissance / croissance.iloc[-1] * colle.iloc[-1]\n\nprint(pd.DataFrame({\"contrat\": detenu, \"colle\": colle, \"ajustee\": ajustee.round(2)}).to_string())\nprint(f\"performance de la série collée : {100 * (colle.iloc[-1] / colle.iloc[0] - 1):.2f} %\")\nprint(f\"performance réelle             : {100 * (croissance.iloc[-1] - 1):.2f} %\")\n",
+      "tests": "assert np.allclose(rendement.values, [0, 70.7/70 - 1, 70/70.7 - 1, 72/71.4 - 1, 71.3/72 - 1, 73.4/72.7 - 1]), \"compare le MÊME contrat aux deux dates : celui détenu pendant la séance\"\nassert abs(ajustee.iloc[-1] - 73.4) < 1e-9, \"la série ajustée finit au dernier prix coté\"\nassert np.allclose(ajustee.pct_change().iloc[1:], rendement.iloc[1:]), \"la série ajustée doit garder les vrais rendements\"\n",
+      "hints": [
+        "`detenu[auj]` est le contrat porté entre la clôture d'hier et celle d'aujourd'hui.",
+        "Compare toujours le prix d'un contrat à **son propre** prix de la veille.",
+        "Pour finir au dernier prix coté, divise la croissance par sa dernière valeur, puis multiplie par ce prix."
+      ],
+      "explain": "La série collée gagne $4{,}86\\,\\%$ et l'investisseur seulement $0{,}82\\,\\%$. Les deux sauts, d'avril à mai puis de mai à juin, sont de simples écarts entre contrats. La série ajustée a les bons rendements, mais ses anciens niveaux ne sont pas des prix qui ont existé : ne t'en sers pas pour un seuil en dollars.",
+      "expected": "           contrat  colle  ajustee\n2026-03-02     AVR   70.0    72.80\n2026-03-03     AVR   70.7    73.53\n2026-03-04     AVR   70.0    72.80\n2026-03-05     MAI   72.0    73.41\n2026-03-06     MAI   71.3    72.70\n2026-03-09     JUN   73.4    73.40\nperformance de la série collée : 4.86 %\nperformance réelle             : 0.82 %"
+    },
+    {
+      "id": "sql1-contrat-a-rouler",
+      "title": "SQL : quel contrat détenir aujourd'hui ?",
+      "context": "Pour chaque séance, choisis le contrat qui a le plus de **positions ouvertes** (*open interest*), parmi ceux qui expirent dans **7 jours calendaires ou plus**. En cas d'égalité, prends celui qui expire le plus tôt. Affiche aussi le nombre de jours restants.",
+      "dataNote": "Contrats, dates et positions fictifs.",
+      "packages": [],
+      "starter": "WITH candidats AS (\n  SELECT s.jour, s.contrat, s.positions, c.dernier_jour,\n         ___ AS jours_restants\n  FROM seances s\n  JOIN contrats c ON c.contrat = s.contrat\n),\nclasses AS (\n  SELECT jour, contrat, jours_restants,\n         ROW_NUMBER() OVER (PARTITION BY ___ ORDER BY ___) AS rang\n  FROM candidats\n  WHERE ___                      -- jamais à moins de 7 jours de la fin\n)\nSELECT jour, contrat, CAST(jours_restants AS INTEGER) AS jours_restants\nFROM classes\nWHERE ___\nORDER BY jour;\n",
+      "solution": "WITH candidats AS (\n  SELECT s.jour, s.contrat, s.positions, c.dernier_jour,\n         julianday(c.dernier_jour) - julianday(s.jour) AS jours_restants\n  FROM seances s\n  JOIN contrats c ON c.contrat = s.contrat\n),\nclasses AS (\n  SELECT jour, contrat, jours_restants,\n         ROW_NUMBER() OVER (PARTITION BY jour ORDER BY positions DESC, dernier_jour) AS rang\n  FROM candidats\n  WHERE jours_restants >= 7                      -- jamais à moins de 7 jours de la fin\n)\nSELECT jour, contrat, CAST(jours_restants AS INTEGER) AS jours_restants\nFROM classes\nWHERE rang = 1\nORDER BY jour;\n",
+      "tests": "assert colonnes == [\"jour\", \"contrat\", \"jours_restants\"], \"garde les trois colonnes demandées\"\nassert len(lignes) == 6, \"il faut une ligne par séance, même quand le contrat le plus détenu est trop proche de sa fin\"\nassert lignes == [(\"2026-03-09\", \"AVR\", 11), (\"2026-03-12\", \"AVR\", 8), (\"2026-03-13\", \"AVR\", 7), (\"2026-03-16\", \"MAI\", 36), (\"2026-04-13\", \"MAI\", 8), (\"2026-04-15\", \"JUN\", 34)], \"vérifie le délai de 7 jours, l'égalité du 12 mars et le classement\"\n_a = {l[0]: l[1] for l in rejouer(\"UPDATE seances SET positions = 500 WHERE contrat = 'JUN'\")}\nassert _a[\"2026-03-09\"] == _a[\"2026-04-13\"] == \"JUN\" and _a[\"2026-03-12\"] == \"AVR\", \"le contrat choisi est celui qui a le plus de positions ouvertes\"\n_b = {l[0]: l[1] for l in rejouer(\"UPDATE contrats SET dernier_jour = '2026-03-14' WHERE contrat = 'AVR'\")}\nassert set(_b.values()) == {\"MAI\", \"JUN\"} and _b[\"2026-03-09\"] == \"MAI\", \"un contrat trop proche de sa fin est écarté avant le classement\"\n",
+      "hints": [
+        "`julianday(date)` transforme une date en nombre de jours : une soustraction donne une durée.",
+        "`ROW_NUMBER() OVER (PARTITION BY … ORDER BY …)` numérote les lignes dans chaque groupe (M14).",
+        "Le filtre des 7 jours doit passer **avant** le classement. Placé après, il ferait disparaître une séance entière."
+      ],
+      "explain": "Le 16 mars, le contrat d'avril a encore le plus de positions ouvertes, mais il expire dans quatre jours : on passe au contrat de mai. Attendre trop longtemps expose à la livraison et à une liquidité qui s'évapore. C'est ce qui rend les derniers jours d'un contrat dangereux.",
+      "language": "sql",
+      "tables": [
+        {
+          "name": "contrats",
+          "columns": [
+            "contrat TEXT",
+            "dernier_jour TEXT"
+          ],
+          "key": "contrat",
+          "rows": [
+            [
+              "AVR",
+              "2026-03-20"
+            ],
+            [
+              "MAI",
+              "2026-04-21"
+            ],
+            [
+              "JUN",
+              "2026-05-19"
+            ]
+          ]
+        },
+        {
+          "name": "seances",
+          "columns": [
+            "jour TEXT",
+            "contrat TEXT",
+            "positions INTEGER"
+          ],
+          "key": "jour, contrat",
+          "rows": [
+            [
+              "2026-03-09",
+              "AVR",
+              300
+            ],
+            [
+              "2026-03-09",
+              "MAI",
+              210
+            ],
+            [
+              "2026-03-09",
+              "JUN",
+              90
+            ],
+            [
+              "2026-03-12",
+              "AVR",
+              240
+            ],
+            [
+              "2026-03-12",
+              "MAI",
+              240
+            ],
+            [
+              "2026-03-13",
+              "AVR",
+              250
+            ],
+            [
+              "2026-03-13",
+              "MAI",
+              230
+            ],
+            [
+              "2026-03-16",
+              "AVR",
+              260
+            ],
+            [
+              "2026-03-16",
+              "MAI",
+              255
+            ],
+            [
+              "2026-04-13",
+              "MAI",
+              280
+            ],
+            [
+              "2026-04-13",
+              "JUN",
+              270
+            ],
+            [
+              "2026-04-15",
+              "MAI",
+              275
+            ],
+            [
+              "2026-04-15",
+              "JUN",
+              260
+            ]
+          ]
+        }
+      ],
+      "expected": "jour       | contrat | jours_restants\n2026-03-09 | AVR     | 11\n2026-03-12 | AVR     | 8\n2026-03-13 | AVR     | 7\n2026-03-16 | MAI     | 36\n2026-04-13 | MAI     | 8\n2026-04-15 | JUN     | 34"
+    },
+    {
+      "id": "r1-regression-fama",
+      "title": "R : la régression de Fama",
+      "context": "Quarante ans de données mensuelles, où la vraie pente vaut $-0{,}8$. Estime la régression de Fama, teste la parité non couverte et lis l'intervalle de confiance.",
+      "dataNote": "Écarts de taux et variations de change simulés (graine 1984), pente fixée à −0,8.",
+      "packages": [],
+      "starter": "set.seed(1984)\nn <- 480                                                  # 40 ans de mois simulés\necart <- as.numeric(arima.sim(list(ar = 0.95), n = n, sd = 0.10)) # r - r*, en % par mois\nbeta_vrai <- -0.8                                         # choisi pour la simulation\nds <- 0.05 + beta_vrai * ecart + rnorm(n, sd = 2)       # variation du change, en % par mois\n\n# 1. Régression de Fama : variation du change sur l'écart de taux de début de mois\nmodele <- lm(___)\nb <- coef(modele)[[\"ecart\"]]\net <- ___\n\n# 2. Test de la parité non couverte : la valeur testée n'est pas zéro\nt_pnc <- ___\nt_zero <- b / et\n\n# 3. Intervalle de confiance à 95 % de la pente\nic <- ___\n\ncat(sprintf(\"pente : %.2f (erreur-type %.2f)\\n\", b, et))\ncat(sprintf(\"t contre 1 : %.2f ; t contre 0 : %.2f\\n\", t_pnc, t_zero))\ncat(sprintf(\"intervalle a 95 %% : [%.2f ; %.2f]\\n\", ic[1], ic[2]))\n\nplot(ecart, ds, pch = 19, col = \"grey60\", xlab = \"Écart de taux r - r* (% par mois)\",\n     ylab = \"Variation du change (% par mois)\")\nabline(modele, col = \"firebrick\", lwd = 2)                # droite estimée\nabline(0, 1, col = \"steelblue\", lwd = 2, lty = 2)         # parité non couverte\n",
+      "solution": "set.seed(1984)\nn <- 480                                                  # 40 ans de mois simulés\necart <- as.numeric(arima.sim(list(ar = 0.95), n = n, sd = 0.10)) # r - r*, en % par mois\nbeta_vrai <- -0.8                                         # choisi pour la simulation\nds <- 0.05 + beta_vrai * ecart + rnorm(n, sd = 2)       # variation du change, en % par mois\n\n# 1. Régression de Fama : variation du change sur l'écart de taux de début de mois\nmodele <- lm(ds ~ ecart)\nb <- coef(modele)[[\"ecart\"]]\net <- summary(modele)$coefficients[\"ecart\", \"Std. Error\"]\n\n# 2. Test de la parité non couverte : la valeur testée n'est pas zéro\nt_pnc <- (b - 1) / et\nt_zero <- b / et\n\n# 3. Intervalle de confiance à 95 % de la pente\nic <- confint(modele)[\"ecart\", ]\n\ncat(sprintf(\"pente : %.2f (erreur-type %.2f)\\n\", b, et))\ncat(sprintf(\"t contre 1 : %.2f ; t contre 0 : %.2f\\n\", t_pnc, t_zero))\ncat(sprintf(\"intervalle a 95 %% : [%.2f ; %.2f]\\n\", ic[1], ic[2]))\n\nplot(ecart, ds, pch = 19, col = \"grey60\", xlab = \"Écart de taux r - r* (% par mois)\",\n     ylab = \"Variation du change (% par mois)\")\nabline(modele, col = \"firebrick\", lwd = 2)                # droite estimée\nabline(0, 1, col = \"steelblue\", lwd = 2, lty = 2)         # parité non couverte\n",
+      "tests": "pente <- cov(ecart, ds) / var(ecart)\nstopifnot(isTRUE(all.equal(b, pente)))\nres <- ds - mean(ds) - pente * (ecart - mean(ecart))\net_main <- sqrt(sum(res^2) / (n - 2) / sum((ecart - mean(ecart))^2))\nstopifnot(isTRUE(all.equal(et, et_main)))\nstopifnot(isTRUE(all.equal(t_pnc, (pente - 1) / et_main)))\nstopifnot(length(ic) == 2, isTRUE(all.equal(unname(ic), pente + c(-1, 1) * qt(0.975, n - 2) * et_main)))\n",
+      "hints": [
+        "La formule se lit « variation du change expliquée par l'écart de taux », avec un tilde `~`.",
+        "`summary(modele)$coefficients` est un tableau : ligne `\"ecart\"`, colonne `\"Std. Error\"`.",
+        "Sous la parité non couverte, la pente vaut 1. C'est cette valeur qu'il faut retrancher.",
+        "`confint(modele)` donne une ligne par coefficient."
+      ],
+      "explain": "La parité non couverte est rejetée : la pente est à $3{,}3$ erreurs-types de $1$. Mais l'estimation, $-0{,}28$, est loin de la vraie valeur de $-0{,}8$, même avec quarante ans de données, et on ne peut pas exclure une pente nulle. Ce tirage est plutôt défavorable, mais tu ne le saurais pas avec de vraies données. Sur dix ans, l'erreur-type serait au moins deux fois plus grande. Méfie-toi des pentes très négatives citées sans leur intervalle.",
+      "language": "r",
+      "expected": "pente : -0.28 (erreur-type 0.39)\nt contre 1 : -3.33 ; t contre 0 : -0.74\nintervalle a 95 % : [-1.04 ; 0.47]"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "quant-m18-calc1",
+      "category": "Politique monétaire",
+      "title": "Règle de Taylor et taux réel",
+      "prompt": "Inflation sur un an de 3,2 %, cible de 2 %, production supérieure de 1 % à son potentiel, taux réel neutre estimé à 0,5 %. Le taux directeur est à 4 %. Calcule le taux suggéré par la règle de Taylor (1993), l'écart avec le taux actuel, puis le taux suggéré si le taux neutre vaut en fait 1,5 %.",
+      "inputs": [
+        {
+          "label": "Inflation / cible",
+          "value": "3,2 % / 2 %"
+        },
+        {
+          "label": "Écart de production",
+          "value": "+1 %"
+        },
+        {
+          "label": "Taux réel neutre",
+          "value": "0,5 %, puis 1,5 %"
+        },
+        {
+          "label": "Taux directeur",
+          "value": "4 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Taux suggéré",
+          "detail": "Taux neutre + inflation + demi-écart d'inflation + demi-écart de production.",
+          "latex": "0{,}5 + 3{,}2 + 0{,}5 \\times 1{,}2 + 0{,}5 \\times 1 = 4{,}8\\,\\%"
+        },
+        {
+          "title": "Écart avec le taux actuel",
+          "detail": "Le taux directeur est inférieur au repère.",
+          "latex": "4{,}0 - 4{,}8 = -0{,}8 \\text{ point}"
+        },
+        {
+          "title": "Autre taux neutre",
+          "detail": "Le taux neutre s'ajoute tel quel : un point de plus donne un point de plus.",
+          "latex": "1{,}5 + 3{,}2 + 0{,}6 + 0{,}5 = 5{,}8\\,\\%"
+        }
+      ],
+      "answer": "Taux suggéré : 4,8 %, soit 0,8 point au-dessus du taux actuel. Avec un taux neutre de 1,5 % : 5,8 %.",
+      "trap": "Oublier d'ajouter l'inflation elle-même et trouver 1,6 % : c'est le taux réel suggéré, pas le taux nominal."
+    },
+    {
+      "id": "quant-m18-calc2",
+      "category": "Change",
+      "title": "Un fonds américain, avec et sans couverture",
+      "prompt": "Un investisseur en euros place 250 000 USD dans un fonds américain. Le dollar vaut 0,9200 € au comptant et 0,9080 € à un an. Il vend 250 000 USD à terme. Un an plus tard, le fonds a gagné 6 % et le dollar vaut 0,8600 €. Calcule le rendement en euros sans couverture, puis avec couverture.",
+      "inputs": [
+        {
+          "label": "Montant",
+          "value": "250 000 USD"
+        },
+        {
+          "label": "Comptant / terme",
+          "value": "0,9200 € / 0,9080 €"
+        },
+        {
+          "label": "Rendement du fonds",
+          "value": "+6 %"
+        },
+        {
+          "label": "Dollar final",
+          "value": "0,8600 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Mise de départ",
+          "detail": "On convertit au comptant.",
+          "latex": "250\\,000 \\times 0{,}9200 = 230\\,000"
+        },
+        {
+          "title": "Sans couverture",
+          "detail": "Tout est converti au cours final.",
+          "latex": "\\frac{265\\,000 \\times 0{,}8600}{230\\,000} - 1 = \\frac{227\\,900}{230\\,000} - 1 = -0{,}91\\,\\%"
+        },
+        {
+          "title": "Avec couverture",
+          "detail": "250 000 USD au cours à terme ; les 15 000 USD de gain au cours final.",
+          "latex": "250\\,000 \\times 0{,}9080 + 15\\,000 \\times 0{,}8600 = 239\\,900"
+        },
+        {
+          "title": "Rendement couvert",
+          "detail": "On rapporte à la mise.",
+          "latex": "\\frac{239\\,900}{230\\,000} - 1 = 4{,}30\\,\\%"
+        }
+      ],
+      "answer": "Sans couverture : −0,91 %. Avec couverture : +4,30 %.",
+      "trap": "Convertir les 265 000 USD au cours à terme : seuls les 250 000 USD vendus au départ sont couverts."
+    },
+    {
+      "id": "quant-m18-calc3",
+      "category": "Parité couverte",
+      "title": "L'arbitrage couvert vaut-il la peine ?",
+      "prompt": "EUR/USD (dollars par euro) : 1,1500 au comptant, 1,1600 à 180 jours. Taux simples, base 360 : 3,60 % en dollars, 1,90 % en euros. Une banque emprunte 10 M USD, les change en euros, les place, et revend les euros à terme. Calcule le cours à terme théorique, le gain en dollars à l'échéance, puis ce gain en points de base par an du montant emprunté.",
+      "inputs": [
+        {
+          "label": "Comptant / terme",
+          "value": "1,1500 / 1,1600"
+        },
+        {
+          "label": "Taux dollar / euro",
+          "value": "3,60 % / 1,90 %"
+        },
+        {
+          "label": "Durée",
+          "value": "180/360"
+        },
+        {
+          "label": "Montant",
+          "value": "10 000 000 USD"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Cours théorique",
+          "detail": "Le taux du dollar, monnaie de cotation, va au numérateur.",
+          "latex": "1{,}1500 \\times \\frac{1{,}0180}{1{,}0095} = 1{,}15968"
+        },
+        {
+          "title": "Produit du circuit par l'euro",
+          "detail": "On change, on place, on revend à terme.",
+          "latex": "\\frac{10\\,000\\,000}{1{,}1500} \\times 1{,}0095 \\times 1{,}1600 = 10\\,182\\,783"
+        },
+        {
+          "title": "Remboursement",
+          "detail": "L'emprunt en dollars, intérêts compris.",
+          "latex": "10\\,000\\,000 \\times 1{,}0180 = 10\\,180\\,000"
+        },
+        {
+          "title": "Gain annualisé",
+          "detail": "On rapporte au montant et on annualise.",
+          "latex": "\\frac{2\\,783}{10\\,000\\,000} \\times 2 = 5{,}6 \\text{ pb}"
+        }
+      ],
+      "answer": "Cours théorique : 1,15968. Gain : environ 2 783 USD, soit 5,6 points de base par an. Il est positif avant frais, mais sans doute trop mince pour couvrir le coût du bilan d'une banque.",
+      "trap": "Mettre le taux de l'euro au numérateur : on obtient 1,1404 et on croit à un écart énorme."
+    },
+    {
+      "id": "quant-m18-calc4",
+      "category": "Carry",
+      "title": "Levier et seuil de rentabilité",
+      "prompt": "Tu disposes de 25 000 € de capital. Tu empruntes 100 000 € à 2 % sur un an et tu places cette somme dans une devise à 7,5 %. On ignore les intérêts gagnés sur ton capital. Calcule la baisse de la devise qui annule le gain, puis le résultat si elle perd 10 %, en euros et en part du capital.",
+      "inputs": [
+        {
+          "label": "Capital",
+          "value": "25 000 €"
+        },
+        {
+          "label": "Position financée",
+          "value": "100 000 €"
+        },
+        {
+          "label": "Taux emprunté / placé",
+          "value": "2 % / 7,5 %"
+        },
+        {
+          "label": "Scénario",
+          "value": "devise à −10 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Seuil de rentabilité",
+          "detail": "Le placement converti doit rembourser l'emprunt.",
+          "latex": "\\frac{1{,}02}{1{,}075} - 1 = -5{,}12\\,\\%"
+        },
+        {
+          "title": "Résultat du scénario",
+          "detail": "Valeur du placement moins remboursement.",
+          "latex": "100\\,000 \\times (1{,}075 \\times 0{,}90 - 1{,}02) = -5\\,250"
+        },
+        {
+          "title": "Part du capital",
+          "detail": "La position vaut quatre fois le capital.",
+          "latex": "\\frac{-5\\,250}{25\\,000} = -21\\,\\%"
+        }
+      ],
+      "answer": "Seuil : −5,12 %. Avec une baisse de 10 % : perte de 5 250 €, soit 21 % du capital.",
+      "trap": "Prendre −5,5 % comme seuil en soustrayant les taux : l'approximation ignore que les intérêts sont aussi convertis au cours final."
+    },
+    {
+      "id": "quant-m18-calc5",
+      "category": "Matières premières",
+      "title": "Ce que le marché paie pour du cuivre immédiat",
+      "prompt": "Le cuivre vaut 9 200 USD la tonne au comptant et 9 016 USD à trois mois. Taux continu de 4 % par an, stockage de 2 % par an, proportionnel au prix. Calcule le convenience yield implicite, puis le prix à terme maximal compatible avec l'absence d'arbitrage.",
+      "inputs": [
+        {
+          "label": "Comptant",
+          "value": "9 200 USD"
+        },
+        {
+          "label": "Terme à 3 mois",
+          "value": "9 016 USD"
+        },
+        {
+          "label": "Taux",
+          "value": "4 % (continu)"
+        },
+        {
+          "label": "Stockage",
+          "value": "2 % par an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Pente annualisée",
+          "detail": "Logarithme du rapport, divisé par la durée.",
+          "latex": "\\frac{\\ln(9\\,016/9\\,200)}{0{,}25} = \\frac{\\ln 0{,}98}{0{,}25} = -8{,}08\\,\\%"
+        },
+        {
+          "title": "Convenience yield",
+          "detail": "Taux + stockage − pente.",
+          "latex": "y = 4 + 2 + 8{,}08 = 14{,}08\\,\\%"
+        },
+        {
+          "title": "Prix maximal",
+          "detail": "Le portage complet, sans avantage de détention.",
+          "latex": "9\\,200 \\times e^{0{,}06 \\times 0{,}25} = 9\\,339"
+        }
+      ],
+      "answer": "Convenience yield : environ 14,1 % par an. Prix à terme maximal : environ 9 339 USD.",
+      "trap": "Oublier d'annualiser la pente (−2,02 % sur trois mois) et trouver 8,0 %."
+    },
+    {
+      "id": "quant-m18-calc6",
+      "category": "Matières premières",
+      "title": "Un mois de contrat à terme, décomposé",
+      "prompt": "Le contrat proche vaut 82,00 USD et le suivant 83,64 USD. Tu achètes le suivant, garanti en totalité par du monétaire qui rapporte 0,30 % de la valeur initiale du contrat sur le mois. Un mois plus tard, ce contrat est devenu le contrat proche et vaut 80,36 USD. Décompose son rendement logarithmique, puis calcule le rendement simple total.",
+      "inputs": [
+        {
+          "label": "Contrat proche",
+          "value": "82,00 USD"
+        },
+        {
+          "label": "Contrat suivant (acheté)",
+          "value": "83,64 USD"
+        },
+        {
+          "label": "Son prix un mois après",
+          "value": "80,36 USD"
+        },
+        {
+          "label": "Collatéral",
+          "value": "0,30 % sur le mois"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Variation du prix proche",
+          "detail": "De l'ancien contrat proche au nouveau.",
+          "latex": "\\ln\\frac{80{,}36}{82{,}00} = -2{,}02\\,\\%"
+        },
+        {
+          "title": "Roulement",
+          "detail": "Prix proche contre prix payé.",
+          "latex": "\\ln\\frac{82{,}00}{83{,}64} = -1{,}98\\,\\%"
+        },
+        {
+          "title": "Contrat",
+          "detail": "La somme est exacte en logarithmes.",
+          "latex": "\\ln\\frac{80{,}36}{83{,}64} = -4{,}00\\,\\%"
+        },
+        {
+          "title": "Rendement simple total",
+          "detail": "Rendement simple du contrat, plus le collatéral.",
+          "latex": "\\frac{80{,}36}{83{,}64} - 1 + 0{,}30\\,\\% = -3{,}92 + 0{,}30 = -3{,}62\\,\\%"
+        }
+      ],
+      "answer": "Comptant −2,02 %, roulement −1,98 %, soit −4,00 % en logarithme. Rendement simple total : −3,62 %.",
+      "trap": "Annoncer −2 %, la baisse du prix proche affichée dans la presse : elle ignore la moitié de la perte."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "quant-fm-m18-surprise",
+      "name": "Surprise normalisée",
+      "tag": "Macro",
+      "summary": "Mesure la nouvelle contenue dans un chiffre, en écarts-types.",
+      "latex": "z = \\frac{A - C}{\\sigma_{A-C}}",
+      "vars": [
+        {
+          "sym": "A",
+          "desc": "Chiffre publié"
+        },
+        {
+          "sym": "C",
+          "desc": "Prévision moyenne avant la publication"
+        },
+        {
+          "sym": "\\sigma_{A-C}",
+          "desc": "Écart-type des écarts passés"
+        }
+      ],
+      "assumptions": [
+        "Prévision relevée juste avant la publication."
+      ],
+      "example": {
+        "given": "Croissance publiée de 0,1 %, prévision de 0,4 %, écart-type des surprises de 0,2 point.",
+        "calcLatex": "\\frac{0{,}1 - 0{,}4}{0{,}2}",
+        "result": "−1,5 écart-type : une déception"
+      },
+      "pitfall": "Comparer le chiffre à celui du mois précédent au lieu de la prévision.",
+      "qcmIds": [
+        "quant-m18-q01",
+        "quant-m18-q02"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-point-mort",
+      "name": "Point mort d'inflation",
+      "tag": "Macro",
+      "summary": "Inflation qui rend équivalentes une obligation classique et une obligation indexée.",
+      "latex": "\\pi_{\\text{pm}} = \\frac{1 + y}{1 + y_r} - 1 \\approx y - y_r",
+      "vars": [
+        {
+          "sym": "y",
+          "desc": "Taux nominal de l'obligation classique"
+        },
+        {
+          "sym": "y_r",
+          "desc": "Taux réel de l'obligation indexée"
+        }
+      ],
+      "assumptions": [
+        "Même émetteur et même échéance."
+      ],
+      "example": {
+        "given": "Taux nominal de 3,1 %, taux réel de 0,9 %.",
+        "calcLatex": "\\frac{1{,}031}{1{,}009} - 1",
+        "result": "2,18 %"
+      },
+      "pitfall": "Le lire comme l'inflation attendue pure : il contient une prime de risque et une prime de liquidité.",
+      "qcmIds": [
+        "quant-m18-q03"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-taylor",
+      "name": "Règle de Taylor (1993)",
+      "tag": "Politique monétaire",
+      "summary": "Taux directeur de repère selon l'inflation et l'activité.",
+      "latex": "i = \\bar i_{\\text{réel}} + \\pi + 0{,}5\\,(\\pi - \\pi^*) + 0{,}5\\,x",
+      "vars": [
+        {
+          "sym": "\\bar i_{\\text{réel}}",
+          "desc": "Taux réel neutre : l'inflation s'ajoute donc à part"
+        },
+        {
+          "sym": "\\pi",
+          "desc": "Inflation sur un an"
+        },
+        {
+          "sym": "\\pi^*",
+          "desc": "Cible d'inflation"
+        },
+        {
+          "sym": "x",
+          "desc": "Écart de production, en % du potentiel"
+        }
+      ],
+      "assumptions": [
+        "Taux neutre et potentiel connus, alors qu'ils sont estimés."
+      ],
+      "example": {
+        "given": "Taux neutre 1 %, inflation 4 %, cible 2 %, écart de production −1 %.",
+        "calcLatex": "1 + 4 + 0{,}5 \\times 2 - 0{,}5 \\times 1",
+        "result": "5,5 %"
+      },
+      "pitfall": "Oublier le terme d'inflation, qui transforme le taux réel en taux nominal.",
+      "qcmIds": [
+        "quant-m18-q04",
+        "quant-m18-q05"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-rendement-devise",
+      "name": "Rendement d'un actif étranger",
+      "tag": "Change",
+      "summary": "Rendement en monnaie nationale d'un actif libellé dans une autre devise.",
+      "latex": "R = (1 + R^*)(1 + s) - 1",
+      "vars": [
+        {
+          "sym": "R^*",
+          "desc": "Rendement de l'actif dans sa devise"
+        },
+        {
+          "sym": "s",
+          "desc": "Variation du prix de la devise étrangère, en monnaie nationale"
+        }
+      ],
+      "assumptions": [
+        "Aucune couverture."
+      ],
+      "example": {
+        "given": "Une action américaine gagne 8 % et le dollar perd 5 % contre l'euro.",
+        "calcLatex": "1{,}08 \\times 0{,}95 - 1",
+        "result": "+2,6 %"
+      },
+      "pitfall": "Utiliser la variation de l'EUR/USD (dollars par euro) à la place de celle du dollar en euros.",
+      "qcmIds": [
+        "quant-m18-q06",
+        "quant-m18-q07"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-couverture",
+      "name": "Part couverte de variance minimale",
+      "tag": "Change",
+      "summary": "Part du risque de change à couvrir pour réduire au minimum la variance du rendement.",
+      "latex": "h^* = 1 + \\rho\\,\\frac{\\sigma_a}{\\sigma_s}",
+      "vars": [
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation entre l'actif (dans sa devise) et la devise étrangère"
+        },
+        {
+          "sym": "\\sigma_a",
+          "desc": "Volatilité de l'actif dans sa devise"
+        },
+        {
+          "sym": "\\sigma_s",
+          "desc": "Volatilité du change"
+        }
+      ],
+      "assumptions": [
+        "Un seul actif étranger ; produit des deux rendements négligé.",
+        "Volatilités et corrélation connues."
+      ],
+      "example": {
+        "given": "Volatilité de l'actif 16 %, du change 8 %, corrélation −0,3.",
+        "calcLatex": "1 - 0{,}3 \\times \\frac{16}{8}",
+        "result": "40 % de l'exposition"
+      },
+      "pitfall": "Couvrir à 100 % par réflexe : cela ne minimise la variance que si la corrélation est nulle.",
+      "qcmIds": [
+        "quant-m18-q08"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-parite-couverte",
+      "name": "Parité couverte des taux",
+      "tag": "Change",
+      "summary": "Cours à terme qui exclut un gain certain entre deux monnaies.",
+      "latex": "F = S\\,\\frac{1 + r\\,\\tau}{1 + r^*\\tau}",
+      "vars": [
+        {
+          "sym": "S, F",
+          "desc": "Prix au comptant et à terme d'une unité de devise étrangère"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux simple de la monnaie de cotation"
+        },
+        {
+          "sym": "r^*",
+          "desc": "Taux simple de la devise étrangère"
+        },
+        {
+          "sym": "\\tau",
+          "desc": "Durée en années"
+        }
+      ],
+      "assumptions": [
+        "Mêmes conventions de jours et même risque de crédit.",
+        "Emprunt et prêt possibles aux taux indiqués."
+      ],
+      "example": {
+        "given": "EUR/USD à 1,1000, dollar à 4 %, euro à 2 %, durée 0,25 an.",
+        "calcLatex": "1{,}1000 \\times \\frac{1{,}0100}{1{,}0050}",
+        "result": "1,10547"
+      },
+      "pitfall": "Inverser les deux taux.",
+      "qcmIds": [
+        "quant-m18-q09"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-base",
+      "name": "Cross-currency basis",
+      "tag": "Change",
+      "summary": "Montant à ajouter au taux étranger pour rétablir la parité couverte.",
+      "latex": "b = \\frac{1}{\\tau}\\left[\\frac{S}{F}(1 + r\\,\\tau) - 1\\right] - r^*",
+      "vars": [
+        {
+          "sym": "b",
+          "desc": "Base, en général exprimée en points de base"
+        },
+        {
+          "sym": "S, F",
+          "desc": "Comptant et terme, en monnaie de cotation (le dollar)"
+        },
+        {
+          "sym": "r, r^*",
+          "desc": "Taux simples du dollar et de l'autre devise"
+        }
+      ],
+      "assumptions": [
+        "Mêmes durées et conventions que pour la parité couverte."
+      ],
+      "example": {
+        "given": "EUR/USD : S = 1,1000, F = 1,1060, dollar à 4 %, euro à 2 %, durée 0,25 an.",
+        "calcLatex": "4 \\times \\left(\\frac{1{,}1000}{1{,}1060} \\times 1{,}0100 - 1\\right) - 0{,}02",
+        "result": "−19,2 pb"
+      },
+      "pitfall": "Lire une base négative comme un dollar bon marché : elle rend le dollar synthétique plus cher que le dollar direct.",
+      "qcmIds": [
+        "quant-m18-q10",
+        "quant-m18-q11"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-fama",
+      "name": "Régression de Fama",
+      "tag": "Change",
+      "summary": "Teste la parité non couverte des taux.",
+      "latex": "\\Delta s_{t+1} = \\alpha + \\beta\\,(r_t - r^*_t) + u_{t+1}, \\qquad t = \\frac{\\hat\\beta - 1}{\\text{e.t.}(\\hat\\beta)}",
+      "vars": [
+        {
+          "sym": "\\Delta s_{t+1}",
+          "desc": "Variation logarithmique du prix de la devise étrangère"
+        },
+        {
+          "sym": "r_t - r^*_t",
+          "desc": "Taux national moins taux étranger, connus en début de période"
+        },
+        {
+          "sym": "\\beta",
+          "desc": "Vaut 1 sous la parité non couverte"
+        }
+      ],
+      "assumptions": [
+        "Parité couverte vérifiée.",
+        "Observations qui ne se chevauchent pas."
+      ],
+      "example": {
+        "given": "Change : prix de la devise étrangère en monnaie nationale. Pente estimée de −0,5, erreur-type de 0,6. Calcule la statistique de test de la parité.",
+        "calcLatex": "\\frac{-0{,}5 - 1}{0{,}6}",
+        "result": "−2,5 : la parité est rejetée à 5 %"
+      },
+      "pitfall": "Tester β = 0 à la place de β = 1.",
+      "qcmIds": [
+        "quant-m18-q12",
+        "quant-m18-q13"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-portage",
+      "name": "Excès de rendement d'un portage",
+      "tag": "Carry",
+      "summary": "Gain d'un placement en devise financé en monnaie nationale.",
+      "latex": "X = (1 + r^*)\\,\\frac{S_1}{S_0} - (1 + r)",
+      "vars": [
+        {
+          "sym": "r^*",
+          "desc": "Taux de la devise de placement"
+        },
+        {
+          "sym": "r",
+          "desc": "Taux de la monnaie d'emprunt"
+        },
+        {
+          "sym": "S_1/S_0",
+          "desc": "Évolution du prix de la devise de placement"
+        }
+      ],
+      "assumptions": [
+        "Taux fixés au départ ; ni coût ni appel de marge."
+      ],
+      "example": {
+        "given": "Emprunt à 1 %, placement à 5 %, devise à −12 %.",
+        "calcLatex": "1{,}05 \\times 0{,}88 - 1{,}01",
+        "result": "−8,6 %"
+      },
+      "pitfall": "Présenter l'écart de taux comme un gain certain : le change peut l'effacer d'un coup.",
+      "qcmIds": [
+        "quant-m18-q14",
+        "quant-m18-q15",
+        "quant-m18-q16"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-change-reel",
+      "name": "Taux de change réel",
+      "tag": "Change",
+      "summary": "Prix relatif d'un panier étranger, une fois converti.",
+      "latex": "Q = \\frac{S\\,P^*}{P}",
+      "vars": [
+        {
+          "sym": "S",
+          "desc": "Prix de la devise étrangère en monnaie nationale"
+        },
+        {
+          "sym": "P^*",
+          "desc": "Prix du panier à l'étranger"
+        },
+        {
+          "sym": "P",
+          "desc": "Prix du même panier chez soi"
+        }
+      ],
+      "assumptions": [
+        "Paniers identiques dans les deux pays."
+      ],
+      "example": {
+        "given": "Dollar à 0,90 €, panier de 120 USD aux États-Unis et de 100 € en zone euro.",
+        "calcLatex": "\\frac{0{,}90 \\times 120}{100}",
+        "result": "1,08 : dollar surévalué de 8 %"
+      },
+      "pitfall": "Inverser le change quand il est coté en devise étrangère par unité nationale.",
+      "qcmIds": [
+        "quant-m18-q17"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-demi-vie",
+      "name": "Demi-vie d'un écart à la parité",
+      "tag": "Change",
+      "summary": "Temps nécessaire pour que l'écart attendu soit divisé par deux.",
+      "latex": "t_{1/2} = \\frac{\\ln 0{,}5}{\\ln \\phi}",
+      "vars": [
+        {
+          "sym": "\\phi",
+          "desc": "Part de l'écart qui subsiste après une période"
+        },
+        {
+          "sym": "t_{1/2}",
+          "desc": "Demi-vie, dans l'unité de la période"
+        }
+      ],
+      "assumptions": [
+        "Écart modélisé par un AR(1), avec φ entre 0 et 1."
+      ],
+      "example": {
+        "given": "15 % de l'écart se referme chaque année, donc φ = 0,85.",
+        "calcLatex": "\\frac{\\ln 0{,}5}{\\ln 0{,}85}",
+        "result": "4,3 ans"
+      },
+      "pitfall": "Prendre φ = 0,15, la part refermée, au lieu de la part qui subsiste.",
+      "qcmIds": [
+        "quant-m18-q18"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-cout-portage",
+      "name": "Prix à terme d'une matière première",
+      "tag": "Matières premières",
+      "summary": "Relie le prix à terme au comptant, au taux, au stockage et à l'avantage de détenir le produit.",
+      "latex": "F = S_0\\,e^{(r + u - y)\\,T}",
+      "vars": [
+        {
+          "sym": "r",
+          "desc": "Taux sans risque continu"
+        },
+        {
+          "sym": "u",
+          "desc": "Coût de stockage, en % du prix par an"
+        },
+        {
+          "sym": "y",
+          "desc": "Convenience yield, avantage de détenir le produit"
+        },
+        {
+          "sym": "T",
+          "desc": "Échéance en années"
+        }
+      ],
+      "assumptions": [
+        "Matière première stockable ; taux constants.",
+        "y n'est pas observé : on le déduit des prix."
+      ],
+      "example": {
+        "given": "Comptant 80, terme à six mois 77, r = 3 %, u = 4 %. Trouve y.",
+        "calcLatex": "0{,}03 + 0{,}04 - \\frac{\\ln(77/80)}{0{,}5}",
+        "result": "14,64 % par an"
+      },
+      "pitfall": "Croire que l'arbitrage donne une égalité : sans connaître y, il n'impose qu'un plafond pour une matière première de consommation.",
+      "qcmIds": [
+        "quant-m18-q19",
+        "quant-m18-q20"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-roulement",
+      "name": "Décomposition d'un contrat à terme",
+      "tag": "Matières premières",
+      "summary": "Sépare la variation du prix proche et le roulement.",
+      "latex": "\\ln\\frac{F_{t+1}(T_2)}{F_t(T_2)} = \\ln\\frac{F_{t+1}(T_2)}{F_t(T_1)} + \\ln\\frac{F_t(T_1)}{F_t(T_2)}",
+      "vars": [
+        {
+          "sym": "F_t(T_1)",
+          "desc": "Prix du contrat proche"
+        },
+        {
+          "sym": "F_t(T_2)",
+          "desc": "Prix du contrat suivant, celui que l'on détient"
+        }
+      ],
+      "assumptions": [
+        "Le contrat détenu devient le contrat proche en fin de période.",
+        "Le collatéral s'ajoute à part."
+      ],
+      "example": {
+        "given": "Contrat proche à 70,0, suivant à 71,4, puis 70,7 un mois plus tard.",
+        "calcLatex": "\\ln\\frac{70{,}7}{70{,}0} + \\ln\\frac{70{,}0}{71{,}4} = 1{,}00 - 1{,}98",
+        "result": "−0,99 % (sans arrondi intermédiaire)"
+      },
+      "pitfall": "Mesurer le rendement en comparant deux contrats différents.",
+      "qcmIds": [
+        "quant-m18-q21",
+        "quant-m18-q22"
+      ]
+    },
+    {
+      "id": "quant-fm-m18-sharpe-combine",
+      "name": "Ratio de Sharpe de deux stratégies",
+      "tag": "Portefeuille",
+      "summary": "Ratio d'un mélange à parts égales de deux stratégies de même volatilité.",
+      "latex": "SR = \\frac{SR_1 + SR_2}{\\sqrt{2\\,(1 + \\rho)}}",
+      "vars": [
+        {
+          "sym": "SR_1, SR_2",
+          "desc": "Ratios de Sharpe des deux stratégies"
+        },
+        {
+          "sym": "\\rho",
+          "desc": "Corrélation entre leurs rendements"
+        }
+      ],
+      "assumptions": [
+        "Même volatilité, parts égales.",
+        "Corrélation stable, strictement supérieure à −1."
+      ],
+      "example": {
+        "given": "Même volatilité, parts égales, ratios de 0,5 et 0,4, corrélation −0,2.",
+        "calcLatex": "\\frac{0{,}9}{\\sqrt{2 \\times 0{,}8}}",
+        "result": "0,71"
+      },
+      "pitfall": "Garder la corrélation des périodes calmes : elle monte souvent en crise.",
+      "qcmIds": [
+        "quant-m18-q23",
+        "quant-m18-q24"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "quant-m18-fc01",
+      "question": "Pourquoi un bon chiffre économique peut-il faire baisser un marché ?",
+      "expectation": "Seule la surprise compte",
+      "clues": [
+        "Qu'attendait le marché ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le prix contient déjà la prévision moyenne.",
+          "depth": 0
+        },
+        {
+          "text": "La nouvelle est l'écart entre chiffre et prévision.",
+          "depth": 0
+        },
+        {
+          "text": "Un bon chiffre, mais inférieur aux attentes, est une déception.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc02",
+      "question": "Point mort d'inflation : calcul et lecture ?",
+      "expectation": "Taux nominal − taux réel, avec des primes",
+      "clues": [
+        "Deux obligations d'État"
+      ],
+      "bullets": [
+        {
+          "text": "Environ taux nominal moins taux réel, à échéance égale.",
+          "depth": 0
+        },
+        {
+          "text": "Contient l'inflation attendue et une prime de risque d'inflation.",
+          "depth": 0
+        },
+        {
+          "text": "Diminué par la prime de liquidité des obligations indexées.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc03",
+      "question": "Règle de Taylor : quels termes ?",
+      "expectation": "Neutre + inflation + deux demi-écarts",
+      "clues": [
+        "Quatre termes"
+      ],
+      "bullets": [
+        {
+          "text": "Taux réel neutre + inflation.",
+          "depth": 0
+        },
+        {
+          "text": "+ 0,5 × (inflation − cible).",
+          "depth": 0
+        },
+        {
+          "text": "+ 0,5 × écart de production.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m18-fc04",
+      "question": "Principe de Taylor ?",
+      "expectation": "Monter le taux de plus que l'inflation",
+      "clues": [
+        "Que devient le taux réel ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le taux nominal doit monter de plus d'un point par point d'inflation.",
+          "depth": 0
+        },
+        {
+          "text": "Sinon le taux réel baisse.",
+          "depth": 0
+        },
+        {
+          "text": "La politique soutiendrait alors la hausse des prix.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc05",
+      "question": "Rendement en euros d'une action américaine ?",
+      "expectation": "(1 + action)(1 + dollar) − 1",
+      "clues": [
+        "Deux paris en un"
+      ],
+      "bullets": [
+        {
+          "text": "On compose le rendement de l'action et celui du dollar.",
+          "depth": 0
+        },
+        {
+          "text": "Utilise la variation du dollar en euros, pas de l'EUR/USD.",
+          "depth": 0
+        },
+        {
+          "text": "En première approximation, on additionne.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc06",
+      "question": "Couvrir une devise : gratuit, coûteux ou rentable ?",
+      "expectation": "Cela dépend de l'écart de taux",
+      "clues": [
+        "Regarde le cours à terme"
+      ],
+      "bullets": [
+        {
+          "text": "Devise à taux plus élevé : la couverture coûte environ l'écart de taux.",
+          "depth": 0
+        },
+        {
+          "text": "Devise à taux plus bas : elle rapporte.",
+          "depth": 0
+        },
+        {
+          "text": "L'effet est connu dès le départ.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc07",
+      "question": "Parité couverte : la formule et l'astuce ?",
+      "expectation": "F = S(1 + rτ)/(1 + r*τ)",
+      "clues": [
+        "Qui est au numérateur ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le taux de la monnaie de cotation va au numérateur.",
+          "depth": 0
+        },
+        {
+          "text": "La devise au taux le plus élevé cote en déport.",
+          "depth": 0
+        },
+        {
+          "text": "C'est un arbitrage, pas une prévision.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc08",
+      "question": "Que signifie une base EUR/USD négative ?",
+      "expectation": "Le dollar synthétique est plus cher",
+      "clues": [
+        "Emprunter des dollars en passant par l'euro"
+      ],
+      "bullets": [
+        {
+          "text": "Emprunter des dollars par le change coûte plus que les emprunter en direct.",
+          "depth": 0
+        },
+        {
+          "text": "L'écart persiste car l'arbitrage consomme du bilan.",
+          "depth": 0
+        },
+        {
+          "text": "Il s'élargit souvent aux fins de trimestre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc09",
+      "question": "Parité couverte et parité non couverte : quelle différence ?",
+      "expectation": "Arbitrage contre hypothèse",
+      "clues": [
+        "Le cours de retour est-il fixé ?"
+      ],
+      "bullets": [
+        {
+          "text": "Couverte : cours de retour fixé d'avance, relation d'arbitrage.",
+          "depth": 0
+        },
+        {
+          "text": "Non couverte : change futur inconnu, hypothèse sur les anticipations.",
+          "depth": 0
+        },
+        {
+          "text": "La seconde échoue souvent dans les données.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc10",
+      "question": "Régression de Fama : que teste-t-on ?",
+      "expectation": "Pente égale à 1",
+      "clues": [
+        "Pas zéro"
+      ],
+      "bullets": [
+        {
+          "text": "Variation du change expliquée par l'écart de taux.",
+          "depth": 0
+        },
+        {
+          "text": "Parité non couverte : constante nulle et pente de 1.",
+          "depth": 0
+        },
+        {
+          "text": "Beaucoup d'études trouvent une pente inférieure à 1, souvent négative.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc11",
+      "question": "Pourquoi le ratio de Sharpe flatte-t-il un portage ?",
+      "expectation": "Il ne voit pas l'asymétrie",
+      "clues": [
+        "Des pièces devant un rouleau compresseur"
+      ],
+      "bullets": [
+        {
+          "text": "Gains petits et fréquents, pertes rares et fortes.",
+          "depth": 0
+        },
+        {
+          "text": "L'asymétrie est négative.",
+          "depth": 0
+        },
+        {
+          "text": "Un échantillon sans krach gonfle le ratio.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc12",
+      "question": "Qu'est-ce qui déclenche un krach de portage ?",
+      "expectation": "Un dénouement forcé et simultané",
+      "clues": [
+        "Levier et marges"
+      ],
+      "bullets": [
+        {
+          "text": "L'appétit pour le risque recule, les marges montent.",
+          "depth": 0
+        },
+        {
+          "text": "Les porteurs à levier ferment ensemble.",
+          "depth": 0
+        },
+        {
+          "text": "Leurs ventes aggravent la chute.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc13",
+      "question": "Demi-vie des écarts à la parité des pouvoirs d'achat ?",
+      "expectation": "Trois à cinq ans, selon Rogoff (1996)",
+      "clues": [
+        "Une boussole lente"
+      ],
+      "bullets": [
+        {
+          "text": "Consensus résumé par Rogoff : trois à cinq ans.",
+          "depth": 0
+        },
+        {
+          "text": "Environ 15 % de l'écart se referme par an.",
+          "depth": 0
+        },
+        {
+          "text": "Trop lent pour servir de signal d'entrée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "quant-m18-fc14",
+      "question": "Contango et backwardation ?",
+      "expectation": "Courbe montante, courbe descendante",
+      "clues": [
+        "Compare le terme au comptant"
+      ],
+      "bullets": [
+        {
+          "text": "Contango : terme supérieur au comptant, stocks souvent abondants.",
+          "depth": 0
+        },
+        {
+          "text": "Backwardation : terme inférieur au comptant, stocks souvent faibles.",
+          "depth": 0
+        },
+        {
+          "text": "La courbe n'est pas une prévision pure.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc15",
+      "question": "D'où vient le rendement d'un indice de matières premières investi ?",
+      "expectation": "Comptant + roulement + collatéral",
+      "clues": [
+        "Trois morceaux"
+      ],
+      "bullets": [
+        {
+          "text": "Variation du prix du contrat proche.",
+          "depth": 0
+        },
+        {
+          "text": "Roulement : négatif en contango, positif en backwardation.",
+          "depth": 0
+        },
+        {
+          "text": "Intérêt du collatéral monétaire.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "quant-m18-fc16",
+      "question": "Quand les obligations cessent-elles de protéger les actions ?",
+      "expectation": "Quand le choc vient de l'inflation",
+      "clues": [
+        "Croissance ou inflation ?"
+      ],
+      "bullets": [
+        {
+          "text": "Choc de croissance : les obligations montent souvent quand les actions baissent.",
+          "depth": 0
+        },
+        {
+          "text": "Choc d'inflation : les deux peuvent baisser ensemble.",
+          "depth": 0
+        },
+        {
+          "text": "La corrélation dépend donc du régime.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    }
+  ],
+  "qcm": [
+    {
+      "id": "quant-m18-q01",
+      "num": true,
+      "topicSub": "Macro et taux",
+      "q": "L'inflation publiée est de 3,1 %, la prévision moyenne était de 3,4 % et l'écart-type des surprises passées est de 0,2 point. Quelle est la surprise normalisée ?",
+      "o": [
+        "+1,5",
+        "−0,3",
+        "−1,5",
+        "−0,06"
+      ],
+      "a": 2,
+      "e": "(3,1 − 3,4)/0,2 = −1,5 : l'inflation surprend à la baisse d'un écart-type et demi.",
+      "oe": [
+        "Le signe est inversé : le chiffre est inférieur à la prévision.",
+        "C'est l'écart en points, pas encore divisé par l'écart-type.",
+        "",
+        "On a multiplié par l'écart-type au lieu de diviser."
+      ]
+    },
+    {
+      "id": "quant-m18-q02",
+      "num": false,
+      "topicSub": "Macro et taux",
+      "q": "Une étude relie les rendements quotidiens des actions à la croissance trimestrielle, datée du dernier jour du trimestre et prise dans la base actuelle. Quel est le principal défaut ?",
+      "o": [
+        "Elle utilise un chiffre publié plus tard, puis révisé, que personne ne connaissait à cette date",
+        "La croissance trimestrielle n'a aucun effet sur les actions",
+        "Il aurait fallu utiliser le niveau du PIB plutôt que sa croissance",
+        "Des rendements quotidiens sont trop volatils pour une régression"
+      ],
+      "a": 0,
+      "e": "Le chiffre d'un trimestre sort plusieurs semaines après sa fin et il est ensuite révisé. Il faut la date de publication et la valeur connue ce jour-là.",
+      "oe": [
+        "",
+        "C'est une question empirique ; l'étude ne peut justement pas y répondre avec ces dates.",
+        "Le niveau aurait le même défaut de date, et il ajouterait une tendance.",
+        "La volatilité réduit la précision ; elle ne crée pas de biais d'anticipation."
+      ]
+    },
+    {
+      "id": "quant-m18-q03",
+      "num": false,
+      "topicSub": "Macro et taux",
+      "q": "Le point mort d'inflation à 10 ans passe de 2,0 % à 2,4 %. Quelle conclusion est justifiée ?",
+      "o": [
+        "L'inflation attendue a monté d'exactement 0,4 point",
+        "La banque centrale vient de relever sa cible d'inflation",
+        "Le taux réel à 10 ans a baissé de 0,4 point",
+        "L'inflation attendue a pu monter, mais la prime de risque ou la liquidité ont aussi pu changer"
+      ],
+      "a": 3,
+      "e": "Le point mort mélange l'inflation attendue, une prime de risque d'inflation et une prime de liquidité.",
+      "oe": [
+        "Ce serait vrai seulement si les primes n'avaient pas bougé.",
+        "Rien ne permet de le déduire d'un prix de marché.",
+        "Un point mort plus haut peut aussi venir du taux nominal.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m18-q04",
+      "num": true,
+      "topicSub": "Macro et taux",
+      "q": "Taux réel neutre 1 %, inflation 3 %, cible 2 %, écart de production −2 %. Que donne la règle de Taylor (1993) ?",
+      "o": [
+        "0,5 %",
+        "3,5 %",
+        "5,5 %",
+        "4,5 %"
+      ],
+      "a": 1,
+      "e": "1 + 3 + 0,5 × (3 − 2) + 0,5 × (−2) = 3,5 %.",
+      "oe": [
+        "On a oublié d'ajouter l'inflation : c'est le taux réel suggéré.",
+        "",
+        "On a compté l'écart de production avec le mauvais signe.",
+        "On a oublié l'écart de production."
+      ]
+    },
+    {
+      "id": "quant-m18-q05",
+      "num": false,
+      "topicSub": "Macro et taux",
+      "q": "Pourquoi le coefficient total de l'inflation dans la règle de Taylor doit-il dépasser 1 ?",
+      "o": [
+        "Pour que le taux nominal reste toujours positif",
+        "Pour que la banque centrale ignore la production",
+        "Pour que le taux réel monte quand l'inflation monte",
+        "Pour que l'inflation revienne à zéro"
+      ],
+      "a": 2,
+      "e": "Avec un coefficient de 1,5, un point d'inflation de plus relève le taux réel d'un demi-point : la politique freine.",
+      "oe": [
+        "La règle peut donner un taux négatif ; ce n'est pas le but du coefficient.",
+        "La production garde son propre terme dans la règle.",
+        "",
+        "L'objectif est la cible, souvent 2 %, pas zéro."
+      ]
+    },
+    {
+      "id": "quant-m18-q06",
+      "num": true,
+      "topicSub": "Change",
+      "q": "Une action japonaise gagne 12 % en yens. Le yen perd 8 % contre l'euro. Quel est le rendement en euros, sans couverture ?",
+      "o": [
+        "+3,0 %",
+        "+4,0 %",
+        "+21,0 %",
+        "+12,0 %"
+      ],
+      "a": 0,
+      "e": "1,12 × 0,92 − 1 = +3,04 %.",
+      "oe": [
+        "",
+        "C'est la somme des deux taux, une approximation qui oublie leur produit.",
+        "On a compté le yen comme s'il s'était apprécié de 8 %.",
+        "C'est le rendement en yens, avant conversion."
+      ]
+    },
+    {
+      "id": "quant-m18-q07",
+      "num": false,
+      "topicSub": "Change",
+      "q": "Un investisseur en euros couvre en totalité un placement en francs suisses. Le taux est de 0,5 % en Suisse et de 2,5 % en zone euro. Quel est l'effet de la couverture sur le rendement attendu, si le change au comptant ne bouge pas ?",
+      "o": [
+        "Elle retire environ 2 % par an",
+        "Elle n'a aucun effet, car le change ne bouge pas",
+        "Elle retire 0,5 % par an, le taux suisse",
+        "Elle ajoute environ 2 % par an"
+      ],
+      "a": 3,
+      "e": "Le franc a le taux le plus bas, donc il cote en report. Le vendre à terme fait gagner l'écart de taux, environ 2 %.",
+      "oe": [
+        "Ce serait le cas pour une devise au taux plus élevé que l'euro.",
+        "Le cours à terme diffère du comptant : l'écart est gagné même si le change est stable.",
+        "L'effet dépend de l'écart entre les deux taux, pas d'un seul.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m18-q08",
+      "num": true,
+      "topicSub": "Change",
+      "q": "Un actif étranger a une volatilité de 12 % dans sa devise, le change une volatilité de 10 %, et la corrélation entre l'actif et la valeur de la devise étrangère est de −0,25. En négligeant le produit des deux rendements, quelle part de l'exposition faut-il couvrir pour minimiser la variance ?",
+      "o": [
+        "30 %",
+        "70 %",
+        "130 %",
+        "100 %"
+      ],
+      "a": 1,
+      "e": "1 + (−0,25) × 12/10 = 0,70.",
+      "oe": [
+        "C'est la part à laisser NON couverte.",
+        "",
+        "Le signe de la corrélation a été oublié.",
+        "Ce serait la réponse avec une corrélation nulle."
+      ]
+    },
+    {
+      "id": "quant-m18-q09",
+      "num": true,
+      "topicSub": "Change",
+      "q": "L'EUR/USD cote 1,2000 dollar par euro. Le taux à un an est de 5 % en dollars et de 3 % en euros. Quel est le cours à terme à un an donné par la parité couverte ?",
+      "o": [
+        "1,1771",
+        "1,2600",
+        "1,2233",
+        "1,2000"
+      ],
+      "a": 2,
+      "e": "1,2000 × 1,05/1,03 = 1,2233 : l'euro, au taux le plus bas, cote en report.",
+      "oe": [
+        "Les deux taux ont été inversés : le taux du dollar va au numérateur.",
+        "On a appliqué seulement le taux du dollar.",
+        "",
+        "Un terme égal au comptant ne convient que si les deux taux sont égaux."
+      ]
+    },
+    {
+      "id": "quant-m18-q10",
+      "num": false,
+      "topicSub": "Change",
+      "q": "La base EUR/USD à trois mois est de −30 points de base. Que doit savoir une banque européenne qui veut des dollars ?",
+      "o": [
+        "Emprunter en euros puis passer par un swap de change lui coûte environ 0,30 % de plus par an que le taux direct du dollar",
+        "Le dollar obtenu par swap de change est moins cher de 0,30 % que le taux direct",
+        "Le marché prévoit une baisse de l'euro de 0,30 %",
+        "Le taux de l'euro est inférieur de 0,30 % à celui du dollar"
+      ],
+      "a": 0,
+      "e": "Avec une base négative, le dollar obtenu à partir d'euros coûte plus cher que le taux direct du dollar.",
+      "oe": [
+        "",
+        "C'est l'inverse : une base négative renchérit le dollar synthétique.",
+        "La base est un écart d'arbitrage, pas une prévision du change.",
+        "L'écart de taux est déjà compté dans la parité. La base est ce qui reste en plus."
+      ]
+    },
+    {
+      "id": "quant-m18-q11",
+      "num": false,
+      "topicSub": "Change",
+      "q": "Après 2008, des écarts à la parité couverte persistent alors qu'ils semblent offrir un gain presque sans risque. Quelle explication est la mieux étayée ?",
+      "o": [
+        "Les investisseurs n'ont pas remarqué ces écarts",
+        "Le cours à terme reflète une prévision, il n'a donc pas à respecter la parité",
+        "Le risque de change rend l'opération trop dangereuse",
+        "L'arbitrage occupe le bilan des banques, et la réglementation rend ce bilan coûteux"
+      ],
+      "a": 3,
+      "e": "Même peu risquée, l'opération gonfle le bilan et consomme du capital. L'écart s'élargit d'ailleurs aux fins de trimestre.",
+      "oe": [
+        "Ils sont cotés en continu et suivis par toutes les grandes banques.",
+        "La parité couverte ne dépend d'aucune prévision : les quatre prix sont connus.",
+        "Le cours de retour est fixé d'avance : il n'y a pas de risque de change.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m18-q12",
+      "num": true,
+      "topicSub": "Change",
+      "q": "Le change est le prix d'une devise étrangère en monnaie nationale. Sur un mois, l'écart entre taux national et taux étranger, r − r*, vaut −0,30 %. Selon la parité non couverte, puis selon une régression de Fama de constante nulle et de pente −1, quelle variation de la devise étrangère attend-on ?",
+      "o": [
+        "+0,30 %, puis −0,30 %",
+        "−0,30 %, puis +0,30 %",
+        "−0,30 %, puis −0,30 %",
+        "0 %, puis +0,30 %"
+      ],
+      "a": 1,
+      "e": "Parité : pente de 1, donc −0,30 %. Avec une pente de −1 : +0,30 %. La devise à taux élevé monte au lieu de baisser.",
+      "oe": [
+        "La parité non couverte donne une variation égale à r − r*, donc négative ici.",
+        "",
+        "Une pente de −1 change le signe : −1 × (−0,30 %) = +0,30 %.",
+        "Une variation nulle correspondrait à une pente nulle, pas à la parité."
+      ]
+    },
+    {
+      "id": "quant-m18-q13",
+      "num": false,
+      "topicSub": "Change",
+      "q": "Dans une régression de Fama, la pente vaut 0,2 avec une erreur-type de 0,9. Que peut-on dire de la parité non couverte, au seuil de 5 % ?",
+      "o": [
+        "On la rejette, car la pente est loin de 1",
+        "On la rejette, car la pente n'est pas significative",
+        "On ne la rejette pas, mais l'estimation est trop imprécise pour la confirmer",
+        "Elle est prouvée, puisque le test ne la rejette pas"
+      ],
+      "a": 2,
+      "e": "t = (0,2 − 1)/0,9 = −0,89 : pas de rejet. L'intervalle à 95 % va d'environ −1,6 à 2,0 et contient presque tout.",
+      "oe": [
+        "L'écart à 1 vaut 0,8, soit moins d'une erreur-type.",
+        "Ne pas rejeter une pente nulle ne dit rien d'une pente de 1.",
+        "",
+        "Ne pas rejeter n'est pas prouver : une pente de −1 ne serait pas rejetée non plus."
+      ]
+    },
+    {
+      "id": "quant-m18-q14",
+      "num": true,
+      "topicSub": "Carry",
+      "q": "Tu empruntes un an à 0,5 % et tu places à 6 % dans une devise qui perd 4 %. Quel est l'excès de rendement, en part de la position ?",
+      "o": [
+        "+1,3 %",
+        "+5,5 %",
+        "−4,0 %",
+        "+9,7 %"
+      ],
+      "a": 0,
+      "e": "1,06 × 0,96 − 1,005 = +1,26 %.",
+      "oe": [
+        "",
+        "C'est l'écart de taux seul, sans la baisse de la devise.",
+        "C'est la variation du change seule.",
+        "On a ajouté la baisse de la devise au lieu de la retrancher."
+      ]
+    },
+    {
+      "id": "quant-m18-q15",
+      "num": true,
+      "topicSub": "Carry",
+      "q": "Emprunt à un an à 3 %, placement à 9 %. À partir de quelle baisse de la devise de placement le portage perd-il de l'argent ?",
+      "o": [
+        "6,0 %",
+        "Environ 5,8 %",
+        "3,0 %",
+        "Environ 5,5 %"
+      ],
+      "a": 3,
+      "e": "1 − 1,03/1,09 = 5,50 %.",
+      "oe": [
+        "C'est la différence des taux ; elle oublie que les intérêts sont aussi convertis.",
+        "On a pris 1,09/1,03 − 1, le rapport inversé.",
+        "C'est le coût de l'emprunt, sans l'intérêt gagné.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m18-q16",
+      "num": false,
+      "topicSub": "Carry",
+      "q": "Deux stratégies ont le même ratio de Sharpe. La première a une asymétrie de −2, la seconde de 0. Que retenir ?",
+      "o": [
+        "Elles ont le même risque, puisque le ratio de Sharpe le mesure",
+        "À ratio égal, la première cache des pertes rares et fortes, que l'écart-type résume mal",
+        "La première est préférable : une asymétrie négative signale des gains plus élevés",
+        "L'asymétrie disparaît si l'on augmente le levier"
+      ],
+      "a": 1,
+      "e": "Le ratio de Sharpe ignore la forme de la distribution. Il faut regarder aussi l'asymétrie et la pire baisse.",
+      "oe": [
+        "Le ratio ne tient compte que de la moyenne et de l'écart-type.",
+        "",
+        "Une asymétrie négative signale une longue queue de pertes.",
+        "Le levier multiplie tous les rendements : l'asymétrie ne change pas."
+      ]
+    },
+    {
+      "id": "quant-m18-q17",
+      "num": true,
+      "topicSub": "Change",
+      "q": "Un panier coûte 60 GBP au Royaume-Uni et 80 € en zone euro. La livre vaut 1,20 €. Quelle est la valorisation de la livre selon la parité des pouvoirs d'achat ?",
+      "o": [
+        "Surévaluée de 10 %",
+        "Sous-évaluée de 25 %",
+        "Sous-évaluée de 10 %",
+        "À sa juste valeur"
+      ],
+      "a": 2,
+      "e": "Taux réel : 1,20 × 60/80 = 0,90. La livre est à 10 % sous sa parité.",
+      "oe": [
+        "Le panier britannique coûte 72 €, moins que 80 € : la livre est bon marché.",
+        "C'est l'écart entre 60 et 80, sans convertir la livre.",
+        "",
+        "Le change de parité serait de 80/60 = 1,33 €, pas 1,20 €."
+      ]
+    },
+    {
+      "id": "quant-m18-q18",
+      "num": true,
+      "topicSub": "Change",
+      "q": "Chaque année, 20 % de l'écart à la parité se referme en moyenne. Quelle est la demi-vie de l'écart ?",
+      "o": [
+        "Environ 3,1 ans",
+        "2,5 ans",
+        "5 ans",
+        "Environ 0,4 an"
+      ],
+      "a": 0,
+      "e": "ln 0,5 / ln 0,8 = 3,1 ans : il reste 80 % de l'écart après un an, 64 % après deux ans.",
+      "oe": [
+        "",
+        "C'est 50 % divisé par 20 %, comme si la fermeture était linéaire.",
+        "C'est 1/0,20, la durée de vie moyenne de l'écart, pas la demi-vie.",
+        "On a utilisé 0,2 au lieu de 0,8 dans le logarithme."
+      ]
+    },
+    {
+      "id": "quant-m18-q19",
+      "num": true,
+      "topicSub": "Matières premières",
+      "q": "Un métal vaut 100 au comptant et 98 à un an. Taux continu de 3 %, stockage de 1 % par an, continu et proportionnel au prix. Quel est le convenience yield implicite ?",
+      "o": [
+        "Environ 2,0 %",
+        "4,0 %",
+        "Environ −2,0 %",
+        "Environ 6,0 %"
+      ],
+      "a": 3,
+      "e": "3 % + 1 % − ln(98/100) = 4 % + 2,02 % = 6,0 %.",
+      "oe": [
+        "C'est l'opposé de la pente, sans le taux ni le stockage.",
+        "C'est taux plus stockage, sans tenir compte du prix à terme.",
+        "C'est la pente elle-même : il faut en prendre l'opposé et ajouter le taux et le stockage.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m18-q20",
+      "num": false,
+      "topicSub": "Matières premières",
+      "q": "Le contrat à terme sur une matière première est très inférieur au comptant augmenté du taux et du stockage. Pourquoi l'arbitrage ne le fait-il pas remonter ?",
+      "o": [
+        "Parce que les contrats à terme ne sont pas liés au comptant",
+        "Il faudrait vendre des stocks que leurs détenteurs veulent garder pour produire",
+        "Parce que le stockage coûte trop cher",
+        "Parce que l'arbitrage est interdit sur les matières premières"
+      ],
+      "a": 1,
+      "e": "L'arbitrage inverse demande de vendre le produit physique aujourd'hui. Les industriels tiennent à leurs stocks : c'est le convenience yield.",
+      "oe": [
+        "Ils convergent vers le comptant à l'échéance : le lien existe.",
+        "",
+        "Le stockage limite l'arbitrage dans l'autre sens, quand le contrat est trop cher.",
+        "Il est permis et courant dans le sens achat au comptant et vente à terme."
+      ]
+    },
+    {
+      "id": "quant-m18-q21",
+      "num": true,
+      "topicSub": "Matières premières",
+      "q": "Le contrat proche vaut 40, le suivant 42. Tu achètes le suivant. Un mois plus tard, devenu le contrat proche, il vaut 41. Quel est ton rendement, hors collatéral ?",
+      "o": [
+        "+2,5 %",
+        "−4,8 %",
+        "−2,4 %",
+        "0 %"
+      ],
+      "a": 2,
+      "e": "41/42 − 1 = −2,4 %. Le pétrole proche monte, mais ton contrat perd.",
+      "oe": [
+        "C'est la hausse du prix proche, de 40 à 41, pas celle de ton contrat.",
+        "C'est le roulement seul, 40/42 − 1, sans la hausse du prix proche.",
+        "",
+        "La hausse du prix proche ne compense que la moitié du contango."
+      ]
+    },
+    {
+      "id": "quant-m18-q22",
+      "num": false,
+      "topicSub": "Matières premières",
+      "q": "Une série de prix du pétrole colle bout à bout les contrats proches successifs, en contango permanent. Un backtest acheteur calcule ses rendements directement sur cette série. Quel est l'effet ?",
+      "o": [
+        "Il surestime la performance : chaque saut vers un contrat plus cher est compté comme un gain",
+        "Il sous-estime la performance, car le contango fait perdre de l'argent",
+        "Aucun effet, car les sauts se compensent",
+        "Il change la volatilité, mais pas la performance"
+      ],
+      "a": 0,
+      "e": "Passer d'un contrat à 70 à un contrat à 71,4 n'enrichit personne. La série collée le compte pourtant comme +2 %.",
+      "oe": [
+        "",
+        "Le contango coûte bien au détenteur réel, mais la série collée ne montre pas ce coût.",
+        "En contango permanent, tous les sauts vont dans le même sens.",
+        "Les sauts s'accumulent dans la performance, mois après mois."
+      ]
+    },
+    {
+      "id": "quant-m18-q23",
+      "num": true,
+      "topicSub": "Portefeuille macro",
+      "q": "Deux stratégies de même volatilité ont chacune un ratio de Sharpe de 0,6 et une corrélation de 0,28. Quel est le ratio du mélange à parts égales ?",
+      "o": [
+        "1,20",
+        "0,60",
+        "0,85",
+        "0,75"
+      ],
+      "a": 3,
+      "e": "1,2/√(2 × 1,28) = 1,2/1,6 = 0,75.",
+      "oe": [
+        "On a additionné les ratios. À parts égales, on divise par √(2(1 + ρ)), ici 1,6.",
+        "Ce serait le cas avec une corrélation de 1.",
+        "C'est le résultat pour une corrélation nulle.",
+        ""
+      ]
+    },
+    {
+      "id": "quant-m18-q24",
+      "num": false,
+      "topicSub": "Portefeuille macro",
+      "q": "Un portefeuille mêle actions et emprunts d'État, équilibré sur des données où leur corrélation est négative. Quel scénario le met le plus en défaut ?",
+      "o": [
+        "Une récession avec une inflation en baisse",
+        "Un choc d'inflation, qui peut faire baisser les deux à la fois",
+        "Une croissance un peu plus forte que prévu, sans inflation",
+        "Une baisse de la volatilité des actions"
+      ],
+      "a": 1,
+      "e": "Quand l'inflation surprend, les taux montent et les deux actifs peuvent baisser. La corrélation négative mesurée avant ne protège plus.",
+      "oe": [
+        "Les emprunts d'État montent souvent dans ce cas et amortissent la chute.",
+        "",
+        "Les actions en profitent souvent ; les obligations reculent un peu.",
+        "Elle réduit le risque du portefeuille ; elle ne le met pas en défaut."
+      ]
+    }
+  ],
+  "interview": [
+    {
+      "question": "Explique le carry trade de change. Pourquoi serait-il rémunéré, et comment le mets-tu en défaut ?",
+      "expected": [
+        "Emprunter dans une devise à taux bas, placer dans une devise à taux élevé : le gain est l'écart de taux plus la variation du change.",
+        "Selon la parité non couverte, le change devrait effacer l'écart. Les régressions de Fama montrent que ce n'est souvent pas le cas.",
+        "Explication par le risque : asymétrie négative, krachs quand le financement se tend, pertes en même temps que les actions.",
+        "Mise en défaut : regarder la pire baisse, l'asymétrie et les périodes de crise, avec coûts et taux réellement accessibles, sur un échantillon qui contient des krachs."
+      ],
+      "followups": [
+        "Ton échantillon n'a pas de krach : que fais-tu du ratio de Sharpe ?",
+        "Comment dimensionnes-tu la position ?",
+        "Le portage existe-t-il ailleurs que sur le change ?"
+      ]
+    },
+    {
+      "question": "La parité couverte des taux est-elle vérifiée aujourd'hui ?",
+      "expected": [
+        "Rappeler la relation : $F/S = (1 + r\\tau)/(1 + r^*\\tau)$, sans prévision ni risque de change.",
+        "Avant 2007, elle tenait presque exactement ; depuis, une base persiste sur plusieurs devises.",
+        "Causes : coût du bilan et du levier des banques d'un côté, demande de couverture en dollars de l'autre ; écarts plus forts aux fins de trimestre.",
+        "Une base négative renchérit le dollar emprunté par le change. Donner un ordre de grandeur suppose de vérifier la cotation du jour."
+      ],
+      "followups": [
+        "Que ferait une banque centrale pour réduire la base ?",
+        "Pourquoi un fonds spéculatif ne ferme-t-il pas l'écart ?"
+      ]
+    },
+    {
+      "question": "Le pétrole a fini l'année au même prix, mais un fonds indiciel sur le pétrole a perdu 12 %. Comment l'expliques-tu à un client ?",
+      "expected": [
+        "Le fonds détient des contrats à terme, pas des barils.",
+        "En contango, il achète des contrats plus chers que le comptant, qui convergent vers lui : le roulement est négatif.",
+        "Total : comptant (0) + roulement + collatéral − frais.",
+        "Nuance : le changement de contrat n'est pas une perte en soi ; la perte se produit pendant la détention."
+      ],
+      "followups": [
+        "Que se passerait-il en backwardation ?",
+        "Pourquoi certains indices choisissent-ils des échéances plus lointaines ?",
+        "Que montre l'épisode du 20 avril 2020 ?"
+      ]
+    },
+    {
+      "question": "Un client en euros détient 40 % d'actions américaines. Doit-il couvrir le dollar ?",
+      "expected": [
+        "Séparer les deux paris : l'action et la devise.",
+        "Coût ou gain connu : l'écart de taux entre dollar et euro.",
+        "Effet sur le risque : dépend de la corrélation. Si le dollar monte quand les actions chutent, garder une part non couverte réduit la variance. Avec 40 % du portefeuille en jeu, la corrélation utile est celle du dollar avec tout le portefeuille, et le poids de 40 % entre dans le calcul.",
+        "Conclure par une part de couverture, une règle de réajustement et un plan pour les flux de trésorerie, plutôt que par oui ou non."
+      ],
+      "followups": [
+        "Et pour des obligations américaines ?",
+        "Que vaut ta corrélation estimée sur dix ans ?",
+        "Que devient la couverture si les actions montent de 30 % ?"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "John C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "8e édition",
+      "chapter": "Ch. 5 et 33",
+      "note": "Prix à terme, convenience yield, matières premières et énergie."
+    },
+    {
+      "author": "Wenxin Du, Alexander Tepper et Adrien Verdelhan",
+      "title": "Deviations from Covered Interest Rate Parity",
+      "edition": "Journal of Finance, 2018 (version de travail de 2016 consultée)",
+      "chapter": "Article",
+      "note": "La base après 2008, le coût du bilan et les fins de trimestre."
+    },
+    {
+      "author": "Matthieu Bussière, Menzie Chinn, Laurent Ferrara et Jonas Heipertz",
+      "title": "The New Fama Puzzle",
+      "edition": "Version de février 2022",
+      "chapter": "Article",
+      "note": "La pente de Fama change de signe selon les périodes."
+    },
+    {
+      "author": "Markus Brunnermeier, Stefan Nagel et Lasse Pedersen",
+      "title": "Carry Trades and Currency Crashes",
+      "edition": "NBER Macroeconomics Annual 2008, vol. 23",
+      "chapter": "Article (résumé consulté)",
+      "note": "Asymétrie du portage et rôle du financement."
+    },
+    {
+      "author": "Ralph Koijen, Tobias Moskowitz, Lasse Pedersen et Evert Vrugt",
+      "title": "Carry",
+      "edition": "Journal of Financial Economics, 2018, vol. 127",
+      "chapter": "Article (résumé consulté)",
+      "note": "Une définition du portage commune à toutes les classes d'actifs."
+    },
+    {
+      "author": "Kenneth Rogoff",
+      "title": "The Purchasing Power Parity Puzzle",
+      "edition": "Journal of Economic Literature, 1996, vol. 34",
+      "chapter": "Article",
+      "note": "Pourquoi le change réel revient si lentement."
+    },
+    {
+      "author": "Gary Gorton et K. Geert Rouwenhorst",
+      "title": "Facts and Fantasies about Commodity Futures",
+      "edition": "Financial Analysts Journal, 2006 (document de travail NBER 10595 consulté)",
+      "chapter": "Article",
+      "note": "Rendement des contrats à terme garantis et sens du roulement."
+    },
+    {
+      "author": "Tobias Moskowitz, Yao Hua Ooi et Lasse Pedersen",
+      "title": "Time Series Momentum",
+      "edition": "Journal of Financial Economics, 2012, vol. 104",
+      "chapter": "Article (résumé consulté)",
+      "note": "Suivi de tendance sur 58 contrats à terme."
+    },
+    {
+      "author": "Réserve fédérale des États-Unis",
+      "title": "Policy Rules and How Policymakers Use Them",
+      "edition": "Page en ligne",
+      "chapter": "Page entière",
+      "note": "Règle de Taylor, approche équilibrée et leurs limites."
+    },
+    {
+      "author": "Banque des règlements internationaux",
+      "title": "The market turbulence and carry trade unwind of August 2024",
+      "edition": "BIS Bulletin no 90, août 2024",
+      "chapter": "Bulletin (résumé consulté)",
+      "note": "Un dénouement récent de positions de portage."
+    }
+  ]
+}

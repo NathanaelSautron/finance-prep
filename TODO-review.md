@@ -256,6 +256,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Simplifications assumées** : CDS à primes annuelles sans prime courue ; risque de l'émetteur traité comme une marge d'actualisation ; volatilité unique pour l'autocall.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.31 Module M18 Macro, change et matières premières (27/12/2026)
+- **Hull (8e éd.)** : chapitres 5 et 33 parcourus par recherche de mots, pour le périmètre. Pas de comparaison phrase par phrase.
+- **Consultés en ligne, par extraits ou résumés** : Du, Tepper et Verdelhan (version de 2016) ; Bussière et al. (2022) ; Brunnermeier, Nagel et Pedersen ; Koijen et al. ; Moskowitz, Ooi et Pedersen ; Gorton et Rouwenhorst (NBER 10595, note 7 sur le roulement) ; Rogoff (1996) ; Réserve fédérale (règles de politique monétaire) ; BRI (enquête d'avril 2025, bulletin 90) ; communiqué de la CFTC sur le 20 avril 2020. Lecture assistée, à confronter aux originaux.
+- **De mémoire** : Fama (1984) et Taylor (1993), dont les articles n'ont pas été ouverts ; effet Balassa-Samuelson ; backwardation normale de Keynes ; baisse conjointe des actions et des obligations en 2022.
+- **Simplifications assumées** : labo de portage sans tendance du change hors krach ; pente de la courbe à terme constante ; coûts du backtest limités aux changements de poids.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
