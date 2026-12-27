@@ -219,6 +219,14 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Références citées de mémoire, non relues** : *The Python Tutorial*, *An Introduction to R*, Kernighan et Ritchie (2e éd., ch. 5), Glasserman (2003, ch. 1). Édition et année de Stroustrup, *A Tour of C++* (3e éd., 2022) : vues en ligne, livre non lu.
 - **De mémoire, non exécuté** : taille de `long` sous Windows, disponibilité des outils `-fsanitize` selon le système, `pytest`, comparaisons de vitesse entre C++ et NumPy.
 
+### 4.27 Module M14 Données et outils du quant (27/12/2026)
+- **Dernières corrections** : appliquées après la seconde relecture du vérificateur, sans troisième passage ; exercices, exemples et fautes injectées ont été relancés par l'auteur.
+- **McKinney (2e éd., 2017)** : table des matières et passages des chapitres 5 à 8, 10 et 11 consultés pour le périmètre, pas lus en entier ; exemples du livre évités. Pas de comparaison phrase par phrase.
+- **Références vues dans une recherche en ligne, pages non lues** : SQLite, *Window Functions* ; documentation de pytest ; *Pro Git* (2e éd. ; éditeur et année cités de mémoire). Notes de version de pandas 3.0.0 : lues en partie.
+- **Affirmations non exécutées** : codes HTTP et `Retry-After`, lenteur de `groupby.apply`, comportement de pandas 1 et 2, délais de publication réels, appels à une vraie API.
+- **Versions** : SQLite 3.39 et pandas 3.0.2 dans la page, versions plus récentes en local. Les exercices ont tourné avec les deux.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

@@ -23,10 +23,10 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
 - Une section par dossier : `index.html`, `config.js`, `app.js`, `data/*.json`.
 - Moteurs communs dans `shared/js/` :
   - existants : `app-shell`, `quiz-engine` (champ optionnel `oe` : une explication par proposition), `flashcard-engine`, `formula-engine` (champs optionnels `assumptions`, `pitfall`), `calc-engine`, `mindmap-engine`, `simulator-engine`, `storage`, `theme`, `fx`, `utils` ;
-  - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »).
+  - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »), `py-harness` (exercices SQL et pytest).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
 - Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`. **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
-- Section quant : `quant/data/programme.json` (14 modules, M0 à M13, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
+- Section quant : `quant/data/programme.json` (15 modules, M0 à M14, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
 
 ## Commandes
 
@@ -39,7 +39,7 @@ npm run check:fast   # sans navigateur ni Python
 node scripts/check.mjs --file quant/data/m03-econometrie.json --no-python   # un seul module
 ```
 
-Python 3 avec `numpy scipy statsmodels` est requis pour `npm run check` (exécution réelle des exercices).
+Python 3 avec `numpy scipy statsmodels pandas pytest` est requis pour `npm run check` (exécution réelle des exercices).
 
 ## Règles sur les droits (non négociables)
 

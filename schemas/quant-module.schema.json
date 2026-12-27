@@ -77,12 +77,24 @@
         "type": "object", "additionalProperties": false,
         "required": ["id", "title", "context", "dataNote", "packages", "starter", "solution", "tests", "hints"],
         "properties": {
-          "id": { "type": "string", "pattern": "^(py|r|c|cpp)[0-9]+-[a-z0-9-]+$" },
-          "language": { "enum": ["python", "r", "c", "cpp"] },
+          "id": { "type": "string", "pattern": "^(py|sql|r|c|cpp)[0-9]+-[a-z0-9-]+$" },
+          "language": { "enum": ["python", "sql", "r", "c", "cpp"] },
+          "runner": { "enum": ["pytest"] },
+          "tables": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "columns", "rows"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z_]+$" }, "key": { "type": "string" },
+                "columns": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z_]+ (TEXT|INTEGER|REAL)" } },
+                "rows": { "type": "array", "items": { "type": "array", "items": { "type": ["string", "number", "null"] } } }
+              }
+            }
+          },
           "expected": { "$ref": "#/definitions/nonEmpty" },
           "title": { "type": "string" }, "context": { "type": "string" },
           "dataNote": { "type": "string", "minLength": 1 },
-          "packages": { "type": "array", "items": { "enum": ["numpy", "scipy", "pandas", "statsmodels", "scikit-learn", "sympy", "matplotlib"] } },
+          "packages": { "type": "array", "items": { "enum": ["numpy", "scipy", "pandas", "statsmodels", "scikit-learn", "sympy", "matplotlib", "pytest"] } },
           "starter": { "type": "string", "pattern": "___" },
           "solution": { "type": "string", "not": { "pattern": "___" } },
           "tests": { "type": "string", "pattern": "assert|stopifnot" },

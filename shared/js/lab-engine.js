@@ -2043,7 +2043,212 @@ function labFloatSum(el, def) {
   update();
 }
 
-const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum };
+/* ---------- Labo : la jointure dans le temps ---------- */
+// Douze trimestres simulés de 63 séances. Le résultat du trimestre q est connu `delay` séances après sa fin,
+// et le cours saute ce jour-là dans le sens du résultat. Position +1 ou −1 selon le dernier résultat « connu ».
+const ASOF_Q = 12, ASOF_LEN = 63;
+export function asofJoin({ delay, seed = 35 }) {
+  const z = normalSampler(mulberry32(seed));
+  const news = Array.from({ length: ASOF_Q }, () => (z() >= 0 ? 1 : -1));
+  const T = (ASOF_Q + 1) * ASOF_LEN;
+  const end = q => (q + 1) * ASOF_LEN - 1;
+  const ret = Array.from({ length: T }, () => 0.003 * z());
+  news.forEach((s, q) => { ret[end(q) + delay] += 0.03 * s; });
+  // Dernier trimestre utilisable avant l'ouverture de la séance t : date de fin, ou date de publication, strictement antérieure.
+  const last = (t, lag) => { let q = -1; while (q + 1 < ASOF_Q && end(q + 1) + lag < t) q++; return q; };
+  const days = [];
+  let wrong = 0, sumNaive = 0, sumRight = 0;
+  // Bilan sur les jours où un premier résultat est publié pour les deux jointures.
+  const start = end(0) + ASOF_LEN + 1;
+  for (let t = 0; t < T; t++) {
+    const naive = last(t, 0), right = last(t, delay);
+    if (t >= start) {
+      if (naive !== right) wrong++;
+      sumNaive += news[naive] * ret[t];
+      sumRight += news[right] * ret[t];
+    }
+    days.push({ t, naive, right, naiveCum: sumNaive, rightCum: sumRight });
+  }
+  return { news, days, start, end, T, share: wrong / (T - start), sumNaive, sumRight };
+}
+
+function labAsofJoin(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("aj-d", "Délai de publication (séances)", 0, 60, 5, 30)}
+        ${slider("aj-t", "Séance où tu décides", 127, 818, 1, 270)}
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="aj-out"></div>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="aj-perf"></div>
+        <div class="fp-xs"><span class="qt-key" style="background:var(--error)"></span> jointure sur la fin du trimestre · <span class="qt-key" style="background:var(--chart-1)"></span> jointure sur la date de publication</div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm"><div id="aj-line"></div><div id="aj-plot"></div></div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const get = id => Number(el.querySelector(`#${id}`).value);
+  const name = q => `T${q + 1}`;
+  const signed = v => { const r = Math.round(100 * v); return `${r < 0 ? "−" : r > 0 ? "+" : ""}${Math.abs(r)} %`; };
+  function timeline(s, delay, t) {
+    // Fenêtre de quatre trimestres autour de la séance choisie.
+    const W = 640, H = 190, L = 20, R = 20;
+    const x0 = Math.max(0, Math.min(t - 150, s.T - 252)), x1 = x0 + 252;
+    const sx = v => L + ((v - x0) / (x1 - x0)) * (W - L - R);
+    const inside = v => v >= x0 && v <= x1;
+    const d = s.days[t];
+    const marks = s.news.map((_, q) => {
+      const e = s.end(q), p = e + delay;
+      const a = Math.max(e, x0), b = Math.min(p, x1);
+      return `${b > a ? `<rect x="${sx(a)}" y="78" width="${sx(b) - sx(a)}" height="22" fill="var(--error)" opacity=".18" />` : ""}
+        ${inside(e) ? `<line x1="${sx(e)}" y1="66" x2="${sx(e)}" y2="112" stroke="var(--fg)" stroke-width="2" /><text x="${sx(e)}" y="58" text-anchor="middle" class="qt-tick">fin ${name(q)}</text>` : ""}
+        ${inside(p) ? `<circle cx="${sx(p)}" cy="89" r="6" fill="var(--chart-1)" /><text x="${sx(p)}" y="${delay < 15 ? 146 : 130}" text-anchor="middle" class="qt-tick">${name(q)} publié</text>` : ""}`;
+    }).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(`Séance ${t} : la jointure sur la fin du trimestre donne ${name(d.naive)}, celle sur la date de publication donne ${name(d.right)}`)}">
+      <line x1="${L}" y1="89" x2="${W - R}" y2="89" stroke="var(--border)" stroke-width="2" />
+      ${marks}
+      <line x1="${sx(t)}" y1="28" x2="${sx(t)}" y2="114" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="6 4" />
+      <text x="${sx(t)}" y="20" text-anchor="middle" class="qt-axis" style="font-weight:700">tu décides ici</text>
+      <text x="${W / 2}" y="180" text-anchor="middle" class="qt-tick">En rouge : le trimestre est fini, mais son résultat n'est pas encore publié</text>
+    </svg>`;
+  }
+  function update() {
+    const delay = get("aj-d"), t = get("aj-t");
+    el.querySelector("#aj-d-out").textContent = String(delay);
+    el.querySelector("#aj-t-out").textContent = String(t);
+    const s = asofJoin({ delay });
+    const d = s.days[t];
+    const leak = d.naive !== d.right;
+    el.querySelector("#aj-line").innerHTML = timeline(s, delay, t);
+    el.querySelector("#aj-out").innerHTML = `
+      <div>Jointure sur la fin du trimestre : <strong>${name(d.naive)}</strong></div>
+      <div>Jointure sur la date de publication : <strong>${name(d.right)}</strong></div>
+      <div>${leak ? `<strong style="color:var(--error)">Anticipation</strong> : ${name(d.naive)} n'est publié que le ${s.end(d.naive) + delay}, au plus tôt utilisable à la séance suivante.` : "Les deux jointures donnent le même résultat à cette séance."}</div>`;
+    el.querySelector("#aj-perf").innerHTML = `
+      <div>Séances avec anticipation : <strong>${pct(s.share)}</strong></div>
+      <div>Gain cumulé affiché, fin du trimestre : <strong>${signed(s.sumNaive)}</strong></div>
+      <div>Gain cumulé affiché, date de publication : <strong>${signed(s.sumRight)}</strong></div>
+      <div class="fp-muted">Somme des rendements quotidiens, sans frais.</div>`;
+    const pts = key => s.days.filter(x => x.t >= s.start).map(x => [x.t, 100 * x[key]]);
+    el.querySelector("#aj-plot").innerHTML = curveSvg({
+      series: [
+        { pts: pts("naiveCum"), color: "var(--error)" },
+        { pts: pts("rightCum"), color: "var(--chart-1)" }
+      ],
+      marker: t,
+      xLabel: "séance", yLabel: "gain cumulé (%)",
+      title: `Gain cumulé simulé : ${signed(s.sumNaive)} avec la fin du trimestre, ${signed(s.sumRight)} avec la date de publication`,
+      xFmt: v => String(Math.round(v))
+    });
+  }
+  ["aj-d", "aj-t"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+/* ---------- Labo : le graphe Git, commande par commande ---------- */
+// `advanced` : main a reçu un commit pendant le travail sur la branche. `same` : ce commit touche la même ligne.
+export function gitState({ step, advanced, same }) {
+  const conflict = advanced && same;
+  const commits = [
+    { id: "A", lane: 0, col: 0, parents: [] },
+    { id: "B", lane: 0, col: 1, parents: ["A"] }
+  ];
+  const refs = { main: "B" };
+  let head = "main", conflicted = false;
+  const base = { seuil: "20 %", source: "bourse" };
+  let mine = { ...base }, theirs = { ...base }, work = { ...base };
+  if (step >= 1) { refs.nettoyage = "B"; head = "nettoyage"; }
+  if (step >= 2) { commits.push({ id: "C", lane: 1, col: 2, parents: ["B"] }); refs.nettoyage = "C"; theirs = { ...base, seuil: "15 %" }; work = theirs; }
+  if (step >= 3) {
+    head = "main";
+    if (advanced) {
+      mine = same ? { ...base, seuil: "25 %" } : { ...base, source: "agence" };
+      commits.push({ id: "D", lane: 0, col: 3, parents: ["B"] });
+      refs.main = "D";
+    }
+    work = mine;
+  }
+  const merged = { seuil: "15 %", source: mine.source };
+  if (step >= 4) {
+    if (!advanced) { refs.main = "C"; work = merged; }
+    else if (conflict && step === 4) conflicted = true;
+    else { commits.push({ id: "M", lane: 0, col: 4, parents: ["D", "C"] }); refs.main = "M"; work = merged; }
+  }
+  if (step >= 5 && !conflict) delete refs.nettoyage;
+  return { commits, refs, head, conflicted, conflict, work, mine, theirs };
+}
+
+function labGitGraph(el, def) {
+  el.innerHTML = `
+    <div class="qt-lab-grid">
+      <div class="qt-lab-controls fp-stack-sm">
+        ${slider("gg-s", "Commandes exécutées", 0, 5, 1, 2)}
+        <label class="qt-slider fp-xs"><span>Pendant ton travail, main…</span>
+          <select id="gg-c" class="fp-select"><option value="same">a changé la même ligne</option><option value="other">a changé une autre ligne</option><option value="none">n'a pas bougé</option></select></label>
+        <pre class="qt-snippet" id="gg-code" style="white-space:pre-wrap;font-size:11.5px"></pre>
+        <div class="fp-card fp-card-sm fp-xs qt-lab-out" aria-live="polite" id="gg-out"></div>
+      </div>
+      <div class="qt-lab-plot fp-stack-sm">
+        <div id="gg-plot"></div>
+        <div class="fp-xs" style="font-weight:700">Fichier regles.txt dans ton dossier</div>
+        <pre class="qt-snippet" id="gg-file" style="margin:0"></pre>
+      </div>
+    </div>
+    <p class="fp-xs fp-muted">${esc(def.dataNote)}</p>`;
+  const LANES = ["var(--chart-1)", "var(--chart-2)"];
+  function draw(s) {
+    const W = 640, H = 250;
+    const cx = c => 70 + c.col * 120, cy = c => (c.lane ? 170 : 90);
+    const at = id => s.commits.find(c => c.id === id);
+    const links = s.commits.flatMap(c => c.parents.map(p => {
+      const a = at(p), b = c;
+      const mx = (cx(a) + cx(b)) / 2;
+      return `<path d="M${cx(a)},${cy(a)} C${mx},${cy(a)} ${mx},${cy(b)} ${cx(b)},${cy(b)}" fill="none" stroke="${LANES[Math.max(a.lane, b.lane)]}" stroke-width="3" />`;
+    })).join("");
+    const nodes = s.commits.map(c => `<circle cx="${cx(c)}" cy="${cy(c)}" r="17" fill="var(--card)" stroke="${LANES[c.lane]}" stroke-width="3" /><text x="${cx(c)}" y="${cy(c) + 5}" text-anchor="middle" class="qt-axis" style="font-weight:700;font-size:14px">${c.id}</text>`).join("");
+    const labels = Object.entries(s.refs).map(([name, id]) => {
+      const c = at(id), text = s.head === name ? `HEAD → ${name}` : name, w = 14 + 7.6 * text.length;
+      // main au-dessus, l'autre branche au-dessous : deux étiquettes sur un même commit restent lisibles.
+      const y = name === "main" ? cy(c) - 54 : cy(c) + 28;
+      const x = Math.min(Math.max(cx(c) - w / 2, 4), W - w - 4);
+      return `<rect x="${x}" y="${y}" width="${w}" height="24" rx="4" fill="var(--card)" stroke="${LANES[name === "main" ? 0 : 1]}" stroke-width="1.5" /><text x="${x + w / 2}" y="${y + 16}" text-anchor="middle" class="qt-axis" style="font-family:var(--font-mono,monospace)${s.head === name ? ";font-weight:700" : ""}">${text}</text>`;
+    }).join("");
+    const pending = s.conflicted ? `<circle cx="550" cy="90" r="17" fill="none" stroke="var(--error)" stroke-width="3" stroke-dasharray="4 4" /><text x="550" y="95" text-anchor="middle" class="qt-axis" style="font-weight:700">?</text><text x="550" y="130" text-anchor="middle" class="qt-tick">fusion en attente</text>` : "";
+    return `<svg viewBox="0 0 ${W} ${H}" class="qt-lab-svg" role="img" aria-label="${esc(`Graphe : ${s.commits.map(c => c.id).join(", ")}. ${Object.entries(s.refs).map(([n, id]) => `${n} désigne ${id}`).join(", ")}. HEAD est sur ${s.head}.${s.conflicted ? " Conflit en attente." : ""}`)}">${links}${nodes}${labels}${pending}</svg>`;
+  }
+  function update() {
+    const step = Number(el.querySelector("#gg-s").value), choice = el.querySelector("#gg-c").value;
+    const advanced = choice !== "none", same = choice === "same";
+    const s = gitState({ step, advanced, same });
+    const lines = [
+      "git switch -c nettoyage",
+      'git commit -am "Seuil à 15 %"',
+      `git switch main${advanced ? `\ngit commit -am "${same ? "Seuil à 25 %" : "Source : agence"}"` : ""}`,
+      "git merge nettoyage",
+      s.conflict ? "git add regles.txt\ngit commit" : "git branch -d nettoyage"
+    ];
+    el.querySelector("#gg-s-out").textContent = `${step} sur 5`;
+    el.querySelector("#gg-code").innerHTML = lines.map((l, i) => `<span style="${i + 1 === step ? "font-weight:700;color:var(--primary)" : i + 1 > step ? "opacity:.45" : ""}">${l.split("\n").map((x, j) => `${i + 1 === step && !j ? "▶" : " "} ${esc(x)}`).join("\n")}</span>`).join("\n");
+    el.querySelector("#gg-plot").innerHTML = draw(s);
+    el.querySelector("#gg-file").textContent = s.conflicted
+      ? `<<<<<<< HEAD\nseuil = ${s.mine.seuil}\n=======\nseuil = ${s.theirs.seuil}\n>>>>>>> nettoyage\ncontrôle = doublons\nsource = ${s.mine.source}`
+      : `seuil = ${s.work.seuil}\ncontrôle = doublons\nsource = ${s.work.source}`;
+    const msg = [
+      "Deux commits sur main. HEAD indique la branche sur laquelle tu travailles.",
+      "Une branche n'est qu'une étiquette : nettoyage désigne le même commit B que main. Aucun fichier n'est copié.",
+      "Le commit C s'ajoute à nettoyage, et l'étiquette avance. main n'a pas bougé.",
+      advanced ? "Tu reviens sur main : le fichier reprend la version de main. Un commit D y est ajouté : les deux branches ont divergé." : "Tu reviens sur main : le fichier reprend son ancienne version. Le commit C existe toujours, sur nettoyage.",
+      !advanced ? "main n'avait pas bougé : Git avance simplement son étiquette jusqu'à C. C'est une avance rapide (fast-forward), sans commit de fusion."
+        : same ? "La même ligne a changé des deux côtés : Git ne choisit pas. Il écrit les deux versions dans le fichier, entre des repères, et attend."
+          : "Les deux changements touchent des lignes différentes : Git les réunit et crée un commit de fusion M, qui a deux parents.",
+      s.conflict ? "Tu as gardé 15 % et effacé les repères, puis validé : le commit M termine la fusion. Relance tes tests, car Git ne vérifie pas le sens du résultat."
+        : "L'étiquette nettoyage est supprimée. Les commits restent dans l'historique de main."
+    ][step];
+    el.querySelector("#gg-out").innerHTML = `<div>${esc(msg)}</div>`;
+  }
+  ["gg-s", "gg-c"].forEach(id => el.querySelector(`#${id}`).addEventListener("input", update));
+  update();
+}
+
+const LABS = { "ols-hetero": labHetero, "ols-ovb": labOvb, "taylor-bond": labTaylorBond, "random-walk": labRandomWalk, "fat-tails": labFatTails, "clt": labClt, "ar1-acf": labAr1Acf, "garch-vol": labGarchVol, "markowitz-frontier": labMarkowitzFrontier, "bl-views": labBlViews, "yield-curve": labYieldCurve, "vasicek-curve": labVasicekCurve, "bs-payoff-price": labBsPayoffPrice, "bs-gamma": labBsGamma, "mc-convergence": labMcConvergence, "fd-stability": labFdStability, "var-es-tails": labVarEsTails, "kupiec-backtest": labKupiecBacktest, "dcf-sensitivity": labDcfSensitivity, "lbo-returns": labLboReturns, "turnover-decay": labTurnoverDecay, "kelly-growth": labKellyGrowth, "ridge-penalty": labRidgePenalty, "leak-cv": labLeakCv, "spec-search": labSpecSearch, "publication-funnel": labPublicationFunnel, "memory-layout": labMemoryLayout, "float-sum": labFloatSum, "asof-join": labAsofJoin, "git-graph": labGitGraph };
 
 export function renderLabs(containerEl, mod) {
   const labs = mod.labs || [];

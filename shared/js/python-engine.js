@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · shared/js/python-engine.js
    Exercices de code à trous, exécutés dans le navigateur : Python
-   par défaut, ou R, C et C++ (champ `language`). Les outils sont
+   par défaut, ou SQL, R, C et C++ (champ `language`). Les outils sont
    chargés par runtimes.js au premier clic sur « Exécuter ».
    ============================================================ */
 
@@ -17,6 +17,22 @@ const intro = list => {
   const task = "Remplace chaque <code>___</code>, puis exécute : des tests vérifient ta réponse.";
   if (langs.length === 1 && langs[0] === LANGUAGES.python) return `Le code tourne dans ton navigateur grâce à Pyodide. Le premier « Exécuter » télécharge Python (une dizaine de Mo, plus les paquets) ; les suivants sont immédiats. ${task}`;
   return `Le code tourne dans ton navigateur. Le premier « Exécuter » télécharge l'outil du langage : ${tools.map(t => `${langs.filter(l => l.tool === t.tool).map(l => l.label).join(" et ")}, ${t.size}`).join(" ; ")}. Sur téléphone ou en connexion lente, compare plutôt ton code à la sortie attendue. ${task}`;
+};
+
+const cell = v => (v === null ? '<span class="fp-muted">NULL</span>' : esc(typeof v === "number" ? String(v).replace(".", ",") : v));
+
+function dataTable(columns, rows, caption) {
+  return `<div class="qt-table-wrap" tabindex="0" role="region" aria-label="${esc(caption)}"><table class="qt-table"><caption>${esc(caption)}</caption>
+    <thead><tr>${columns.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map(v => `<td${typeof v === "number" ? ' class="is-num"' : ""}>${cell(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+const sourceTables = ex => (ex.tables ? `
+          <details class="qt-proof" open><summary>Tables disponibles</summary><div class="qt-tables">${ex.tables.map(t => dataTable(t.columns.map(c => c.split(" ")[0]), t.rows, t.name)).join("")}</div></details>` : "");
+
+const setupLabel = ex => {
+  if ((ex.packages || []).length) return `paquets : ${ex.packages.join(", ")}`;
+  return ex.language === "sql" ? "SQL, version SQLite" : `${langOf(ex).label} standard`;
 };
 
 function showImages(box, images) {
@@ -48,8 +64,8 @@ export function createPythonEngine({ store, onProgressChange }) {
             ${state.pyDone && state.pyDone[ex.id] ? '<span class="fp-badge fp-badge-success">✓ Réussi</span>' : ""}
           </div>
           <div class="fp-sm qt-rich">${richText(ex.context)}</div>
-          <p class="fp-xs"><span class="fp-badge fp-badge-warning">Données simulées</span> ${esc(ex.dataNote)}</p>
-          <label class="fp-xs" for="py-${esc(ex.id)}" style="font-weight:700">Ton code (${(ex.packages || []).length ? `paquets : ${esc(ex.packages.join(", "))}` : `${esc(langOf(ex).label)} standard`})</label>
+          <p class="fp-xs"><span class="fp-badge fp-badge-warning">Données simulées</span> ${esc(ex.dataNote)}</p>${sourceTables(ex)}
+          <label class="fp-xs" for="py-${esc(ex.id)}" style="font-weight:700">${ex.language === "sql" ? "Ta requête" : "Ton code"} (${esc(setupLabel(ex))})</label>
           <textarea id="py-${esc(ex.id)}" class="qt-code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(28, ex.starter.split("\n").length + 1)}">${esc(drafts.get(ex.id) ?? ex.starter)}</textarea>
           <div class="fp-row fp-wrap" style="gap:8px">
             <button type="button" class="py-run fp-btn fp-btn-primary fp-btn-sm">▶ Exécuter</button>
@@ -59,6 +75,7 @@ export function createPythonEngine({ store, onProgressChange }) {
           </div>
           <div class="py-hints fp-stack-sm"></div>
           <div class="py-status fp-xs fp-muted" aria-live="polite"></div>
+          <div class="py-table"></div>
           <pre class="qt-console" hidden></pre>
           <div class="py-plots"></div>
           ${ex.expected ? `<details class="qt-proof"><summary>Sortie attendue</summary><pre class="qt-console">${esc(ex.expected)}</pre></details>` : ""}
@@ -71,6 +88,7 @@ export function createPythonEngine({ store, onProgressChange }) {
       const status = $(".py-status", card);
       const consoleEl = card.querySelector("pre.qt-console");
       const plots = $(".py-plots", card);
+      const tableEl = $(".py-table", card);
       ta.addEventListener("input", () => drafts.set(ex.id, ta.value));
       ta.addEventListener("keydown", e => {
         if (e.key === "Tab" && !e.shiftKey) {
@@ -106,9 +124,13 @@ export function createPythonEngine({ store, onProgressChange }) {
         consoleEl.hidden = false;
         consoleEl.textContent = "";
         plots.replaceChildren();
+        tableEl.replaceChildren();
         try {
-          const res = await langOf(ex).run(ta.value, ex.tests, ex.packages || [], msg => { status.textContent = msg; });
-          consoleEl.textContent = res.out + (res.ok ? "" : `\n${res.error}`);
+          const res = await langOf(ex).run(ta.value, ex.tests, ex.packages || [], msg => { status.textContent = msg; }, ex);
+          if (res.table) tableEl.innerHTML = dataTable(res.table.columns, res.table.rows, `Résultat : ${res.table.rows.length} ligne${res.table.rows.length > 1 ? "s" : ""}`);
+          // Le tableau remplace la sortie en texte ; la console ne garde que l'erreur éventuelle.
+          consoleEl.textContent = [res.table ? "" : res.out, res.ok ? "" : res.error].filter(Boolean).join("\n");
+          consoleEl.hidden = !consoleEl.textContent;
           showImages(plots, res.images);
           if (res.ok) {
             status.innerHTML = '<strong style="color:var(--success)">✓ Tous les tests passent.</strong>';
@@ -118,7 +140,7 @@ export function createPythonEngine({ store, onProgressChange }) {
             store.save();
             if (onProgressChange) onProgressChange();
           } else {
-            status.innerHTML = `<strong style="color:var(--error)">✗ ${res.phase === "tests" ? "Le code s'exécute, mais un test échoue." : "Erreur à l'exécution."}</strong> Lis le message ci-dessous, puis demande un indice si besoin.`;
+            status.innerHTML = `<strong style="color:var(--error)">✗ ${res.phase === "tests" ? ex.language === "sql" ? "La requête s'exécute, mais un test échoue." : "Le code s'exécute, mais un test échoue." : "Erreur à l'exécution."}</strong> Lis le message ci-dessous, puis demande un indice si besoin.`;
           }
         } catch (err) {
           status.textContent = `Impossible de charger ${langOf(ex).tool} (connexion requise) : ${err.message || err}`;

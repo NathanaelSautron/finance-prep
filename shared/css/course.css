@@ -59,3 +59,12 @@
 .qt-plot { display: block; width: 100%; max-width: 480px; height: auto; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
 /* « == » et « -> » doivent se lire tels qu'on les tape. */
 .qt-code, .qt-console, .qt-snippet, .qt-snippet code, .qt-inline { font-variant-ligatures: none; }
+
+/* Tables des exercices SQL : données de départ et résultat */
+.qt-tables { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; }
+.qt-table-wrap { max-width: 100%; max-height: 320px; overflow: auto; }
+.qt-table { border-collapse: collapse; font-family: var(--font-mono, monospace); font-size: 12px; }
+.qt-table caption { text-align: left; font-weight: 700; padding: 0 0 4px; }
+.qt-table th, .qt-table td { border: 1px solid var(--border); padding: 3px 8px; text-align: left; white-space: nowrap; }
+.qt-table th { background: color-mix(in srgb, var(--fg) 6%, var(--card)); }
+.qt-table .is-num { text-align: right; }
