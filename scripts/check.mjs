@@ -403,7 +403,7 @@ async function runInPage(page, errs) {
     const list = (m.python || []).filter(ex => ["r", "c", "cpp"].includes(ex.language));
     if (!list.length) continue;
     await page.locator('[data-view="overview"]:visible').first().click();
-    await page.locator(".qt-mod-card", { hasText: m.name }).locator(".qt-open").click();
+    await page.locator(".qt-mod-card", { has: page.locator("h2, h3", { hasText: m.name }) }).locator(".qt-open").click();
     await page.click('.qt-tab-btn[data-tab="python"]');
     for (const ex of list) {
       const card = page.locator(`article[data-ex="${ex.id}"]`);

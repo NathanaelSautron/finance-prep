@@ -1,12 +1,12 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 26 décembre 2026, module M0 Programmation.
+Dernière mise à jour : 27 décembre 2026, module M14 Données et outils du quant.
 
 ## Où en est-on
 
 - **Phase 0 (cadrage)** : terminée. Rapport livré dans la conversation ; audit résumé ci-dessous.
 - **Phase 1 (pilote)** et **Phase 2 (bascule)** : fusionnées dans `main` (PR #2 à #4).
-- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives fusionné (PR #16). M12 Machine learning en finance rédigé et vérifié sur la branche `claude/project-thread-438stf` (PR #39). M13 Méthode de recherche rédigé et vérifié sur `claude/project-thread-lfj7w1`, qui part de la branche de M12 : à fusionner après la PR #39. Les 13 modules du programme sont écrits et fusionnés (PR #39 et #40) ; M3 reste en statut `pilote`. **M0 Programmation** (Python, R, C, C++) rédigé et vérifié sur `claude/project-thread-ia9uuh`. Suite demandée par l'utilisateur, un module à la fois, plan à valider avant chaque module : M14 Données et outils, M15 Microstructure, M16 Calcul stochastique (déplacer une partie de M7 en gardant les identifiants d'étapes), M17 Crédit et structurés, M18 Macro et change, M19 NLP et LLM, M20 Gestion alternative, puis un projet de synthèse par parcours.
+- **Phase 3 (un module par session)** : M1, M2 et M4 publiés et fusionnés dans `main` (PR #5 à #7). M5 à M10 fusionnés dans `main` (PR #15). M11 Stratégies quantitatives fusionné (PR #16). M12 Machine learning en finance rédigé et vérifié sur la branche `claude/project-thread-438stf` (PR #39). M13 Méthode de recherche rédigé et vérifié sur `claude/project-thread-lfj7w1`, qui part de la branche de M12 : à fusionner après la PR #39. Les 13 modules du programme sont écrits et fusionnés (PR #39 et #40) ; M3 reste en statut `pilote`. **M0 Programmation** (Python, R, C, C++) rédigé et vérifié sur `claude/project-thread-ia9uuh` (PR #41). **M14 Données et outils du quant** (SQL, pandas, API, tests, Git) rédigé et vérifié sur `claude/project-thread-40k83l`, qui part de la branche de M0 : à fusionner après la PR #41. Suite demandée par l'utilisateur, un module à la fois, plan à valider avant chaque module : M15 Microstructure, M16 Calcul stochastique (déplacer une partie de M7 en gardant les identifiants d'étapes), M17 Crédit et structurés, M18 Macro et change, M19 NLP et LLM, M20 Gestion alternative, puis un projet de synthèse par parcours.
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
 - **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant a repris le 26/12/2026 à la demande de l'utilisateur, pour M12 puis M13, un module par pull request.
 
@@ -217,6 +217,7 @@ Plan validé par l'utilisateur : couvrir toutes les formules utiles de son formu
 | M0 | Programmation : Python, R, C et C++ | Socle | **publié** : vérifié 34/34, relecture de rigueur appliquée ; exercices exécutés avec les outils du CDN |
 | M12 | Machine learning en finance | Avancé | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
 | M13 | Méthode de recherche | Intermédiaire | **publié** : vérifié 32/32, relecture de rigueur appliquée ; originalité non contrôlée (livres absents) |
+| M14 | Données et outils du quant | Socle | **publié** : 33/34 à l'aveugle, écart tranché ; relecture de rigueur appliquée ; exercices exécutés avec les outils du CDN |
 
 ## Livres reçus (20/12/2026)
 
@@ -446,6 +447,15 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du module M14
+
+- **Contenu** : 10 étapes, 2 labos, 5 exercices exécutables (2 SQL, 2 pandas, 1 pytest), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien.
+- **verificateur-quant**, énoncés sans réponses : 33 questions sur 34, 6 calculs et 14 formules retrouvés. L'écart, q02, venait d'un énoncé ambigu (date de publication ou date d'import) : énoncé précisé. Il n'a pas été reposé à l'aveugle.
+- **Relecture de rigueur** par le même vérificateur : aucune grave, 6 moyennes, une vingtaine de mineures. Presque toutes appliquées, sans troisième passage. Non retenu : l'`ORDER BY` final de sql2, déjà fourni dans le code à trous.
+- **Tests des exercices** : les fautes plausibles trouvées par l'auteur et le vérificateur ont été réinjectées ; toutes sont détectées, y compris des tests d'élève vidés de leurs assertions.
+- **Technique** : `py-harness.js` transforme une requête SQL ou un fichier pytest en programme Python, pour la page comme pour `npm run check`. Éditeur SQL : tables affichées, résultat en tableau, arrêt après 10 secondes.
+- **Labos** : le graphe Git suit les états obtenus avec Git 2.43 sur le même scénario ; le gain moyen de la jointure dans le temps a été mesuré sur 1 000 graines (33 % contre 0 %).
+
 ## Vérification du module M0
 
 - **Contenu** : 10 étapes, 2 labos, 5 exercices exécutables (2 Python, R, C, C++), 6 calculs, 14 formules, 16 flashcards, 24 QCM, 4 questions d'entretien.
@@ -493,6 +503,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **27/12/2026, phase 3 (M14)** : module M14 Données et outils du quant rédigé sur `claude/project-thread-40k83l`, plan validé par l'utilisateur ; éditeur SQL et pytest dans la page. Prochaine étape : fusion de la PR #41, puis de celle de M14 ; ensuite plan de M15.
 - **26/12/2026, phase 3 (M0)** : module M0 Programmation rédigé sur `claude/project-thread-ia9uuh`, plan validé par l'utilisateur ; exécution de R, C et C++ dans la page. Prochaine étape : relecture par l'utilisateur, puis M14.
 - **26/12/2026, phase 3 (M13)** : module M13 Méthode de recherche rédigé sur `claude/project-thread-lfj7w1` (part de la branche de M12) ; deux labos, trois exercices Python ; vérification indépendante 32/32, relecture de rigueur appliquée ; originalité non contrôlée faute de livres. Le programme Quant est complet. Prochaine étape : choix de l'utilisateur (statut de M3, contrôle d'originalité si les livres sont fournis, ou retour au CFA).
 - **26/12/2026, phase 3 (M12)** : module M12 Machine learning en finance rédigé sur `claude/project-thread-438stf` ; deux labos, trois exercices Python ; vérification indépendante 32/32, relecture de rigueur appliquée ; originalité non contrôlée faute de livres. Prochaine étape : M13.
