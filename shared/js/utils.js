@@ -172,8 +172,22 @@ export async function loadModuleJsonFiles(basePath, fileNames) {
   return results;
 }
 
-/** Modules dans l'ordre d'affichage : le module 0 en tête, les autres dans l'ordre du fichier. `idx` reste l'index de chargement. */
-export function displayOrder(modules) {
+/**
+ * Modules dans l'ordre d'affichage. `idx` reste l'index de chargement.
+ * Avec `order` (numéros de modules), l'ordre est celui de la liste ; un module absent de la liste passe à la fin.
+ * Sans `order`, on lit le champ `rank` posé au chargement ; à défaut, le module 0 est en tête, puis l'ordre du fichier.
+ */
+export function displayOrder(modules, order = null) {
   const all = modules.map((m, idx) => ({ m, idx }));
+  if (order || modules.some(m => typeof m.rank === "number")) {
+    const rankOf = m => {
+      const r = order ? order.indexOf(m.number) : m.rank;
+      return typeof r === "number" && r >= 0 ? r : Infinity;
+    };
+    return all.sort((a, b) => {
+      const ra = rankOf(a.m), rb = rankOf(b.m);
+      return ra === rb ? a.idx - b.idx : ra - rb;
+    });
+  }
   return [...all.filter(x => x.m.number === 0), ...all.filter(x => x.m.number !== 0)];
 }

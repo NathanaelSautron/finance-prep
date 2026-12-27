@@ -17,6 +17,7 @@ import { build, withTests } from "../shared/js/clang-build.js";
 import { runWasm } from "../shared/js/wasi.js";
 import { runRExercise } from "../shared/js/r-run.js";
 import { pythonProgram } from "../shared/js/py-harness.js";
+import { displayOrder } from "../shared/js/utils.js";
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,7 +66,23 @@ function checkSchema(programme, mods) {
     if (m.file && !existsSync(path.join(ROOT, "quant/data", m.file))) fail("programme.json", `fichier absent ${m.file}`);
   });
   programme.tracks.forEach(t => t.order.forEach(n => { if (!programme.modules.some(m => m.number === n)) fail("programme.json", `parcours ${t.id} : module ${n} inconnu`); }));
+  checkDisplayOrder(programme);
   console.log(`  ${mods.length} module(s) contrôlé(s)`);
+}
+
+/** Ordre d'affichage : numéros connus et uniques, niveaux croissants, prérequis avant le module. */
+function checkDisplayOrder(programme) {
+  const order = programme.order || [];
+  if (new Set(order).size !== order.length) fail("programme.json", "order : module en double");
+  order.forEach(n => { if (!programme.modules.some(m => m.number === n)) fail("programme.json", `order : module ${n} inconnu`); });
+  const shown = displayOrder(programme.modules, order).map(x => x.m);
+  const levels = ["Socle", "Intermédiaire", "Avancé"];
+  shown.forEach((m, i) => {
+    if (i && levels.indexOf(m.level) < levels.indexOf(shown[i - 1].level)) fail("programme.json", `order : M${m.number} (${m.level}) après M${shown[i - 1].number} (${shown[i - 1].level})`);
+    (m.prerequisites || []).forEach(p => {
+      if (shown.findIndex(x => x.id === p) > i) fail("programme.json", `order : M${m.number} avant son prérequis ${p}`);
+    });
+  });
 }
 
 /* ---------- 2. Identifiants et liens ---------- */
