@@ -2,13 +2,23 @@
 
 Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07, `additionalProperties: false` partout). Contrôle : `npm run check`, ou `node scripts/check.mjs --file quant/data/mNN-<slug>.json --no-python` pour un seul module.
 
-## Deux types de fichiers
+## Trois types de fichiers
 
 - `quant/data/programme.json` : la carte du programme. Elle contient `order` (ordre d'affichage par difficulté, en numéros de modules), `tracks` (trois parcours, avec un ordre conseillé `order` en numéros de modules) et `modules` (21 entrées, M0 à M20).
   - **Un nouveau module s'ajoute toujours à la fin de `modules`**, quel que soit son numéro : la progression enregistrée (`qcmByMod`) dépend de sa position. `displayOrder` (`shared/js/utils.js`) affiche les modules selon `order` : niveaux croissants, prérequis avant le module (contrôlé). Un module absent de `order` s'affiche en dernier ; ajoute son numéro au bon endroit.
   - Chaque entrée a `number`, `id`, `name`, `level`, `prerequisites`, `tracks`, `summary`, `cfa` et `status` (`a-venir`, `pilote`, `publie`).
   - Seul un module publié a un champ `file`. Sans `file`, la carte s'affiche « À venir ».
 - `quant/data/mNN-<slug>.json` : un module complet. Son `id`, son `number`, son `level`, ses `tracks` et ses `prerequisites` doivent correspondre à son entrée dans `programme.json` (contrôlé).
+- `quant/data/projets/pN-<slug>.json` : un projet de synthèse, listé dans `projects` de `programme.json` (sans `file`, il s'affiche « À venir »). Schéma : `schemas/quant-project.schema.json`.
+
+## Projets de synthèse
+
+- Le code vit dans `quant/projets/<dossier>/`. La page, l'archive .zip et les exercices lisent ces mêmes fichiers : `folder` donne le dossier, `files` la liste à charger. Tout fichier `.py` du dossier doit y figurer.
+- Chaque étape a les champs d'une étape de module, plus `modules` (renvois « À revoir ») et `exercise`. L'exercice importe librement les fichiers du projet.
+- `exercise.module` nomme le fichier d'où viennent les fonctions du corrigé. Elles doivent être identiques au fichier, à la lettre (contrôlé) : modifie les deux ensemble. Dans la solution, sépare chaque fonction par deux lignes vides.
+- Les identifiants d'étape (`s1-p1-…`) et d'exercice sont uniques dans toute la section, car la progression (`stepChecks`, `pyDone`) est commune.
+- `rapport.py` écrit `resultats.json` et `rapport.md` ; `graphiques.js` en tire la page « Résultats ». Après un changement du code, relance `python rapport.py`, puis relis tous les chiffres cités dans le texte : ils ne se mettent pas à jour seuls.
+- `npm run check` lance les tests du projet et `python rapport.py --verifier`, qui compare tous les résultats aux fichiers publiés.
 
 ## Texte riche et texte simple
 

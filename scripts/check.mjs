@@ -9,7 +9,7 @@ import { readFile, readdir, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { sourceHash } from "./traduction.mjs";
@@ -85,23 +85,89 @@ function checkDisplayOrder(programme) {
   });
 }
 
+/* ---------- 1 bis. Projets de synthèse ---------- */
+// Un projet est rendu sous la forme d'un module (étapes, python, entretien) pour suivre les mêmes contrôles KaTeX et de code.
+async function loadProjects(programme, mods) {
+  section("Projets de synthèse");
+  const Ajv = require("ajv");
+  const ajv = new Ajv({ allErrors: true, strict: false });
+  ajv.addSchema(await readJson(path.join(ROOT, "schemas/quant-module.schema.json")));
+  const validate = ajv.compile(await readJson(path.join(ROOT, "schemas/quant-project.schema.json")));
+  const modIds = new Set(programme.modules.map(m => m.id));
+  // La progression (stepChecks, pyDone) est commune aux modules et aux projets : un identifiant ne sert qu'une fois.
+  const used = new Set(mods.flatMap(({ data: m }) => [...(m.steps || []), ...(m.python || [])].map(x => x.id)));
+  const out = [];
+  for (const entry of programme.projects.filter(p => p.file)) {
+    const file = path.join(ROOT, "quant/data", entry.file);
+    const w = rel(file);
+    let p;
+    try { p = await readJson(file); } catch (e) { fail(w, `JSON illisible (${e.message})`); continue; }
+    if (!validate(p)) { validate.errors.forEach(e => fail(w, `schéma ${e.instancePath || "/"} ${e.message}`)); continue; }
+    for (const k of ["id", "number", "name", "track", "summary"]) if (entry[k] !== p[k]) fail(w, `${k} différent de programme.json`);
+    const dir = path.join(ROOT, "quant", p.folder);
+    const missing = p.files.filter(f => !existsSync(path.join(dir, f)));
+    if (missing.length) { fail(w, `fichiers absents : ${missing.join(", ")}`); continue; }
+    const forgotten = (await readdir(dir)).filter(f => f.endsWith(".py") && !p.files.includes(f));
+    if (forgotten.length) fail(w, `fichiers Python hors de la liste « files » : ${forgotten.join(", ")}`);
+    const texts = Object.fromEntries(p.files.filter(f => f.endsWith(".py")).map(f => [f, readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n")]));
+    for (const id of [...p.modules, ...p.steps.flatMap(s => s.modules)]) if (!modIds.has(id)) fail(w, `module inconnu ${id}`);
+    for (const s of p.steps) {
+      for (const id of [s.id, s.exercise.id]) { if (used.has(id)) fail(w, `identifiant déjà utilisé « ${id} »`); used.add(id); }
+      checkOptions(`${w} étape ${s.id}`, s.check);
+      // Le corrigé affiché doit être le code du projet, à la lettre.
+      const functions = s.exercise.solution.split("\n\n\n").filter(b => b.startsWith("def "));
+      if (!functions.length) fail(`${w} ${s.exercise.id}`, "aucune fonction dans le corrigé");
+      functions.forEach(b => { if (!(texts[s.exercise.module] || "").includes(b.trim())) fail(`${w} ${s.exercise.id}`, `${b.split("(")[0]} diffère de ${s.exercise.module}`); });
+    }
+    out.push({ file, dir, data: { ...p, python: p.steps.map(s => ({ ...s.exercise, sources: texts })) } });
+    console.log(`  ✓ ${p.id}`);
+  }
+  return out;
+}
+
+/** Relance les tests du projet et compare tous ses résultats aux fichiers publiés. */
+async function checkProjectCode(projects) {
+  if (!projects.length) return;
+  section("Projets : tests et résultats publiés");
+  const py = findPython();
+  if (!py) return; // déjà signalé par pythonRunner
+  const run = (dir, label, params) => new Promise(resolve => {
+    const child = spawn(py[0], [...py[1], ...params], { cwd: dir, env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONDONTWRITEBYTECODE: "1" } });
+    let out = "";
+    child.stdout.on("data", d => { out += d; });
+    child.stderr.on("data", d => { out += d; });
+    child.on("error", e => { fail(rel(dir), e.message); resolve(); });
+    child.on("close", code => {
+      const last = out.trim().split("\n");
+      if (code) fail(rel(dir), `${label} : ${last.slice(-8).join("\n")}`);
+      else console.log(`  ✓ ${label} : ${last.at(-1)}`);
+      resolve();
+    });
+  });
+  for (const { dir } of projects) await Promise.all([
+    run(dir, "tests", ["-m", "pytest", "-q", "-p", "no:cacheprovider"]),
+    run(dir, "résultats", ["rapport.py", "--verifier"])
+  ]);
+}
+
 /* ---------- 2. Identifiants et liens ---------- */
+const checkOptions = (where, item) => {
+  if (!Array.isArray(item.o)) return;
+  if (item.a < 0 || item.a >= item.o.length) fail(where, `bonne réponse hors limites (a = ${item.a})`);
+  if (!Array.isArray(item.oe) || item.oe.length !== item.o.length) { fail(where, "il faut une explication par proposition (oe)"); return; }
+  item.oe.forEach((x, i) => {
+    if (i === item.a && x) warn(where, "l'explication de la bonne réponse devrait être vide (elle est dans e)");
+    if (i !== item.a && !String(x).trim()) fail(where, `mauvaise réponse n° ${i + 1} sans explication`);
+  });
+  if (new Set(item.o.map(s => s.trim())).size !== item.o.length) fail(where, "propositions en double");
+};
+
 function checkIdsAndLinks(programme, mods) {
   section("Identifiants uniques et liens formules ↔ QCM");
   const seen = new Map();
   const add = (id, where) => {
     if (seen.has(id)) fail(where, `identifiant dupliqué « ${id} » (déjà dans ${seen.get(id)})`);
     else seen.set(id, where);
-  };
-  const checkOptions = (where, item) => {
-    if (!Array.isArray(item.o)) return;
-    if (item.a < 0 || item.a >= item.o.length) fail(where, `bonne réponse hors limites (a = ${item.a})`);
-    if (!Array.isArray(item.oe) || item.oe.length !== item.o.length) { fail(where, "il faut une explication par proposition (oe)"); return; }
-    item.oe.forEach((x, i) => {
-      if (i === item.a && x) warn(where, "l'explication de la bonne réponse devrait être vide (elle est dans e)");
-      if (i !== item.a && !String(x).trim()) fail(where, `mauvaise réponse n° ${i + 1} sans explication`);
-    });
-    if (new Set(item.o.map(s => s.trim())).size !== item.o.length) fail(where, "propositions en double");
   };
   for (const { file, data: m } of mods) {
     const w = rel(file);
@@ -231,9 +297,9 @@ async function pythonRunner() {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "fp-py-"));
   return {
     run: async (source, sourceTests, ex) => {
-      const { code, tests } = pythonProgram(ex, source, sourceTests);
+      const { setup = "", code, tests } = pythonProgram(ex, source, sourceTests);
       const f = path.join(tmp, "exercice.py");
-      await writeFile(f, sourceTests ? `${code}\n${tests}` : code, "utf8");
+      await writeFile(f, `${setup}${code}\n${sourceTests ? tests : ""}`, "utf8");
       const r = spawnSync(py[0], [...py[1], "-I", f], { encoding: "utf8", timeout: 180000, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
       return { ok: r.status === 0, out: (r.stdout || "").replace(/\r\n/g, "\n"), error: (r.stderr || "").trim().split("\n").slice(-2).join(" ") };
     },
@@ -491,6 +557,29 @@ async function checkPages() {
             }
             if (await page.locator(".katex-error").count()) errs.push("formule KaTeX en erreur à l'affichage");
           }
+          // Projets : chaque étape et chaque onglet, à la recherche d'un vide, d'une formule en erreur ou d'un débordement.
+          for (const { data: p } of projects) {
+            const check = async where => {
+              if ((await page.locator("#pj-panel").innerText()).trim().length < 200) errs.push(`${p.id}, ${where} : presque vide`);
+              if (await page.locator("#pj-panel .katex-error").count()) errs.push(`${p.id}, ${where} : formule KaTeX en erreur`);
+              const w = await page.evaluate(() => document.documentElement.scrollWidth);
+              if (w > vp.width + 1) errs.push(`${p.id}, ${where} : débordement horizontal (${w} px)`);
+            };
+            await page.locator('[data-view="projects"]:visible').first().click();
+            await page.click(`.pj-open[data-id="${p.id}"]`);
+            for (let i = 0; i < p.steps.length; i++) {
+              await page.locator(".pj-step").nth(i).click();
+              await page.waitForSelector(".pj-exercise textarea", { timeout: 5000 }).catch(() => errs.push(`${p.id}, étape ${i + 1} : exercice absent`));
+              await check(`étape ${i + 1}`);
+            }
+            await page.click("#pj-tab-results");
+            await page.waitForSelector(".pj-svg path", { timeout: 5000 }).catch(() => errs.push(`${p.id} : aucun graphique`));
+            await check("résultats");
+            await page.click("#pj-tab-code");
+            const [zip] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), page.click(".pj-zip")]);
+            if (!zip) errs.push(`${p.id} : l'archive ne se télécharge pas`);
+            for (const t of ["code", "interview", "reading"]) { await page.click(`#pj-tab-${t}`); await page.waitForTimeout(80); await check(t); }
+          }
           if (opt.python && vp.width === 1280) await runInPage(page, errs);
         }
         if (p === "cfa/") {
@@ -563,14 +652,15 @@ async function checkPages() {
 const { programme, mods } = await loadQuantModules();
 checkSchema(programme, mods);
 checkIdsAndLinks(programme, mods);
-checkKatex(mods);
+const projects = opt.file ? [] : await loadProjects(programme, mods);
+checkKatex([...mods, ...projects]);
 if (!opt.file) {
   await checkCfa();
   const allFiles = await walk(ROOT);
   await checkFrmTraces(allFiles);
   checkForbiddenFiles(allFiles);
 }
-if (opt.python) await checkCode(mods);
+if (opt.python) { await checkCode([...mods, ...projects]); await checkProjectCode(projects); }
 if (opt.browser && !opt.file) await checkPages();
 
 if (warnings.length) { console.log(`\n${warnings.length} avertissement(s) :`); warnings.forEach(w => console.log(`  ⚠ ${w}`)); }

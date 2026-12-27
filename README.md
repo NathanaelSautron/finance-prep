@@ -62,7 +62,9 @@ finance-prep/
 │   ├── index.html, config.js, app.js
 │   └── data/
 │       ├── programme.json      # 21 modules, 3 parcours
-│       └── m03-econometrie.json  # Module publié (schéma : schemas/quant-module.schema.json)
+│       ├── m00-….json … m20-….json  # 21 modules (schéma : schemas/quant-module.schema.json)
+│       └── projets/            # Texte des projets de synthèse (schemas/quant-project.schema.json)
+│   └── projets/                # Code des projets, téléchargeable : backtest-factoriel/
 ├── frm/index.html              # Redirection vers quant/ (ancienne section retirée)
 ├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation
 └── scripts/                    # serve.mjs, check.mjs (npm run check)

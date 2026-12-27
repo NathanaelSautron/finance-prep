@@ -51,11 +51,12 @@ function showImages(box, images) {
 export function createPythonEngine({ store, onProgressChange }) {
   const drafts = new Map();
 
-  function render(containerEl, mod) {
+  /** `intro: false` : sans le rappel sur les outils à télécharger. */
+  function render(containerEl, mod, { intro: withIntro = true } = {}) {
     const list = mod.python || [];
     const state = store.get();
     containerEl.innerHTML = `
-      <div class="fp-card fp-card-sm fp-card-tinted fp-xs">${intro(list)}</div>
+      ${withIntro ? `<div class="fp-card fp-card-sm fp-card-tinted fp-xs">${intro(list)}</div>` : ""}
       ${list.map(ex => `
         <article class="fp-card fp-stack-sm" data-ex="${esc(ex.id)}">
           <div class="fp-row-between fp-wrap">
