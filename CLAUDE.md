@@ -1,6 +1,6 @@
 # finance-prep : consignes pour Claude Code
 
-Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `cfa/`, `quant/` (finance quantitative). L'ancienne section `frm/` est retirée : il n'en reste qu'une redirection `frm/index.html` vers `quant/` (sauvegarde : branche `archive-frm`). Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
+Site statique publié sur GitHub Pages depuis `main`. Trois sections de cours : `amf/`, `cfa/`, `quant/` (finance quantitative), et un simulateur de portefeuille, `gestion/`. L'ancienne section `frm/` est retirée : il n'en reste qu'une redirection `frm/index.html` vers `quant/` (sauvegarde : branche `archive-frm`). Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
 
 **Au début de chaque session : lis `PROGRESS.md`. À la fin : mets-le à jour et termine par un bilan de cinq lignes maximum.**
 
@@ -25,7 +25,8 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
   - existants : `app-shell`, `quiz-engine` (champ optionnel `oe` : une explication par proposition), `flashcard-engine`, `formula-engine` (champs optionnels `assumptions`, `pitfall`), `calc-engine`, `mindmap-engine`, `simulator-engine`, `storage`, `theme`, `fx`, `utils` ;
   - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »), `py-harness` (exercices SQL, pytest et projets), `project-engine`, `report-charts` et `zip` (projets de synthèse).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
-- Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`. **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
+- Simulateur `gestion/` : calculs purs sans DOM dans `gestion/moteur/`, écrans dans `gestion/ecrans/`, tests dans `gestion/tests/` (`node --test gestion/tests/moteur.test.mjs`). Marché fictif tiré d'une graine ; tout calcul reçoit une date `t` et ne lit rien au-delà. Conventions de calcul en tête de `portefeuille.js` et de `risque.js`.
+- Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`, `fp_gestion_v1` (graine, date, ordres et réglages, jamais les cours). **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
 - Section quant : `quant/data/programme.json` (21 modules, M0 à M20, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
 - Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/`.
 

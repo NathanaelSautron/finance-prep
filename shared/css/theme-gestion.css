@@ -1,0 +1,88 @@
+/* ============================================================
+   finance-prep · shared/css/theme-gestion.css
+   Identité du simulateur de gestion : bleu pétrole et ocre,
+   Archivo partout, réglette du temps comme signature.
+   ============================================================ */
+
+html[data-platform="gestion"] {
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --heading-tracking: -0.018em;
+  --card-radius: 8px;
+  --btn-radius: 7px;
+  --badge-radius: 5px;
+  --emblem-radius: 7px;
+}
+
+html[data-platform="gestion"][data-theme="light"] {
+  --bg: #eff4f5;
+  --card: #ffffff;
+  --sidebar: #e2ebed;
+  --border: #cbd8dc;
+  --fg: #10242b;
+  --muted: #4c636c;
+  --primary: #0b5563;
+  --primary-fg: #ffffff;
+  --accent-2: #8a5f08;
+  --link: #0b5563;
+  --success: #146c43;
+  --warning: #8a5f08;
+  --error: #b3261e;
+  --emblem-bg: #ffffff;
+  --emblem-fg: #0b5563;
+  --card-shadow: 0 1px 2px rgba(16, 36, 43, 0.05);
+  --chart-1: #0b5563;
+  --chart-2: #c2881a;
+  --chart-3: #66767d;
+  --plate: #0b4552;
+  --plate-fg: #f1f8f9;
+  --plate-line: #d9a441;
+}
+
+html[data-platform="gestion"][data-theme="dark"] {
+  --bg: #0a1519;
+  --card: #122329;
+  --sidebar: #0d1b20;
+  --border: #25404a;
+  --fg: #e9f2f4;
+  --muted: #9bb3bb;
+  --primary: #58c1d4;
+  --primary-fg: #04191e;
+  --accent-2: #e0ad4e;
+  --link: #7dd3e3;
+  --success: #57d08c;
+  --warning: #e0ad4e;
+  --error: #ff8a80;
+  --emblem-bg: #58c1d4;
+  --emblem-fg: #04191e;
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --chart-1: #58c1d4;
+  --chart-2: #d99b2b;
+  --chart-3: #9bb3bb;
+  --plate: #0f3540;
+  --plate-fg: #e9f2f4;
+  --plate-line: #d99b2b;
+}
+
+html[data-platform="gestion"] .fp-kicker { color: var(--accent-2); text-transform: none; letter-spacing: 0; font-size: 13px; }
+html[data-platform="gestion"] .fp-h1 { font-weight: 750; }
+
+/* Plaque de marque, soulignée par la réglette */
+html[data-platform="gestion"] .fp-brand-head { background: var(--plate); color: var(--plate-fg); border-bottom: 0; position: relative; padding-bottom: 24px; }
+html[data-platform="gestion"] .fp-brand-head::after,
+html[data-platform="gestion"] .ge-timebar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, var(--plate-line) 0 1.5px, transparent 1.5px 50px) left bottom / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--plate-line) 55%, transparent) 0 1px, transparent 1px 10px) left bottom / 100% 4px no-repeat;
+}
+html[data-platform="gestion"] .fp-hub-back,
+html[data-platform="gestion"] .fp-brand-sub { color: color-mix(in srgb, var(--plate-fg) 80%, transparent); }
+html[data-platform="gestion"] .fp-hub-back:hover { color: var(--plate-fg); }
+
+html[data-platform="gestion"] .fp-nav-btn { border-radius: 7px; }
+html[data-platform="gestion"] .fp-nav-btn.is-active {
+  background: var(--card); border-color: var(--border); color: var(--primary); font-weight: 700; box-shadow: inset 0 -2px 0 var(--chart-2);
+}
+html[data-platform="gestion"] .fp-mobile-tab { border-radius: 7px; }

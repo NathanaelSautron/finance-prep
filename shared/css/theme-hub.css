@@ -221,3 +221,13 @@ html[data-platform="hub"][data-theme="dark"] .hub-cta-cfa {
   border-radius: 3px;
 }
 html[data-platform="hub"][data-theme="dark"] .hub-cta-quant { color: #0c0c18; }
+
+/* Simulateur de gestion : bleu pétrole et ocre */
+.hub-cert-card--gestion {
+  border-radius: 8px;
+  border-top: 4px solid #0b4552;
+}
+.hub-cert-card--gestion:hover { border-color: #0b5563; }
+.hub-emblem--gestion { border-radius: 8px; background: #0b4552; color: #ffffff; }
+.hub-cta-gestion { background: #0b5563; color: #ffffff; border-color: #0b5563; border-radius: 7px; }
+html[data-platform="hub"][data-theme="dark"] .hub-cta-gestion { background: #58c1d4; border-color: #58c1d4; color: #04191e; }

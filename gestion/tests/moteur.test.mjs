@@ -1,0 +1,232 @@
+// finance-prep · gestion/tests/moteur.test.mjs
+// Tests du moteur de gestion : node --test gestion/tests/moteur.test.mjs
+// Cas à la main, identités, absence d'information future, comparaison avec NumPy et SciPy (reference.py).
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { createMarket, tradingCalendar, priceEur, benchmarkReturns, compound } from "../moteur/marche.js";
+import { INSTRUMENTS, BY_ID } from "../moteur/univers.js";
+import { priceBond, yieldToMaturity, zeroRate, couponDates } from "../moteur/obligations.js";
+import { quantile, stdev, covariance, correlation, TRADING_DAYS } from "../moteur/stats.js";
+import { replay, quoteOrder, dailyReturns, dayPnl } from "../moteur/portefeuille.js";
+import { snapshot, instrumentStats, WINDOW } from "../moteur/risque.js";
+import { createPortfolio, checkMandate, fixRule, PROFILES, CAPITAL } from "../moteur/mandat.js";
+import { buildOrders, applyOrders, whatIf } from "../moteur/et-si.js";
+
+const near = (a, b, eps = 1e-9, msg = "") => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} ≠ ${b}`);
+const m = createMarket(35);
+const T = m.T0;
+
+/** Petit marché de quatre séances, écrit à la main : une action en euros, une en dollars. */
+function handMarket() {
+  const f = a => Float64Array.from(a);
+  return {
+    N: 4, price: { NORV: f([100, 110, 99, 120]), ASHQ: f([50, 50, 55, 60]), G29: f([100, 101, 99, 0]) },
+    fx: { EUR: f([1, 1, 1, 1]), USD: f([0.9, 1, 0.8, 0.8]) }, riskFree: f([0.0252, 0.0252, 0, 0]),
+    flow: { G29: f([0, 0, 2, 2]) }, redeemed: { G29: 3 }, ret: {}
+  };
+}
+const flat = fn => { const saved = Object.fromEntries(["NORV", "ASHQ", "G29"].map(i => [i, BY_ID[i].half])); try { for (const i in saved) BY_ID[i].half = 0; fn(); } finally { for (const i in saved) BY_ID[i].half = saved[i]; } };
+
+test("statistiques : cas calculés à la main", () => {
+  near(stdev([1, 2, 3, 4]), Math.sqrt(5 / 3));
+  near(covariance([1, 2, 3], [2, 4, 9]), 3.5);
+  near(correlation([1, 2, 3], [3, 2, 1]), -1);
+  near(quantile([4, 1, 3, 2], 0.25), 1.75);
+});
+
+test("calendrier : week-ends et six jours fériés exclus", () => {
+  const days = new Set(tradingCalendar(Date.UTC(2027, 0, 1), Date.UTC(2027, 11, 31)));
+  for (const [mo, d] of [[0, 1], [2, 26], [2, 29], [0, 2]]) assert.ok(!days.has(Date.UTC(2027, mo, d)), `${d}/${mo + 1}`);
+  assert.ok(days.has(Date.UTC(2027, 0, 4)));
+  assert.ok(days.size > 252 && days.size < 262);
+});
+
+test("obligation : au pair quand le coupon égale le taux, duration d'un zéro-coupon", () => {
+  const now = Date.UTC(2027, 0, 1);
+  const par = priceBond({ coupon: 0.03, maturity: Date.UTC(2032, 0, 1), now, level: 0.03, slope: 0 });
+  near(par.price, 100, 0.01);
+  const zero = priceBond({ coupon: 0, maturity: Date.UTC(2032, 0, 1), now, level: 0.03, slope: 0 });
+  const tau = (Date.UTC(2032, 0, 1) - now) / 86400000 / 365.25;
+  near(zero.duration, tau / 1.03, 1e-12);
+  near(zero.price, 100 / 1.03 ** tau, 1e-10);
+  near(yieldToMaturity({ coupon: 0, maturity: Date.UTC(2032, 0, 1), now, price: zero.price }), 0.03, 1e-10);
+});
+
+test("obligation : duration, convexité et DV01 retrouvées par réévaluation complète", () => {
+  const a = { coupon: 0.04, maturity: Date.UTC(2041, 5, 15), now: Date.UTC(2027, 2, 3), level: 0.035, slope: -0.01, spread: 0.01 };
+  const h = 1e-4, p = priceBond(a), up = priceBond({ ...a, shift: h }).price, dn = priceBond({ ...a, shift: -h }).price;
+  near(p.duration, (dn - up) / (2 * h * p.price), 1e-5);
+  near(p.convexity, (dn + up - 2 * p.price) / (h * h * p.price), 1e-3);
+  near(p.dv01, p.price - up, 1e-3);
+});
+
+test("obligation du marché : le cours est bien celui de la courbe du jour", () => {
+  const b = BY_ID.G37, c = m.rates.EUR;
+  let v = 0;
+  for (const d of couponDates(b.maturity, m.days[T])) {
+    const tau = (d - m.days[T]) / 86400000 / 365.25;
+    v += (b.coupon * 100 + (d === b.maturity ? 100 : 0)) / (1 + zeroRate(c.level[T], c.slope[T], tau)) ** tau;
+  }
+  near(m.price.G37[T], v, 1e-9);
+});
+
+test("comptabilité : achat, vente, change et prix de revient calculés à la main", () => flat(() => {
+  const h = handMarket();
+  const pf = { capital: 10000, start: 0, orders: [
+    { d: 0, id: "NORV", side: "achat", qty: 10 }, { d: 1, id: "NORV", side: "achat", qty: 10 }, { d: 3, id: "NORV", side: "vente", qty: 5 }, { d: 0, id: "ASHQ", side: "achat", qty: 20 }] };
+  const r = replay(h, pf, 3);
+  // Jour 0 : 1 000 + 1 de commission ; 20 × 50 × 0,9 = 900 + 0,2 % de frais.
+  let cash = 10000 - 1001 - 901.8;
+  cash += (cash * 0.0252) / 252;
+  cash -= 1101.1;
+  cash += (cash * 0.0252) / 252;
+  const pru = (1001 + 1101.1) / 20;
+  cash += 600 * 0.999;
+  near(r.cash, cash, 1e-9);
+  const norv = r.positions.find(p => p.id === "NORV");
+  assert.equal(norv.qty, 15);
+  near(norv.cost / norv.qty, pru, 1e-10);
+  near(r.realized, 599.4 - 5 * pru, 1e-9);
+  near(r.values[3], cash + 15 * 120 + 20 * 60 * 0.8, 1e-9);
+}));
+
+test("comptabilité : coupons et remboursement à l'échéance", () => flat(() => {
+  const h = handMarket();
+  h.riskFree.fill(0);
+  const r = replay(h, { capital: 1000, start: 0, orders: [{ d: 0, id: "G29", side: "achat", qty: 5 }] }, 3);
+  near(r.coupons, 20);
+  near(r.cash, 1000 - 500.5 + 20 + 500);
+  near(r.realized, -0.5);
+  assert.equal(r.positions.length, 0);
+}));
+
+test("ordre à cours limité : exécuté à la première clôture qui respecte la limite", () => flat(() => {
+  const h = handMarket();
+  const pf = { capital: 10000, start: 0, orders: [{ d: 0, id: "NORV", side: "achat", qty: 1, limit: 99.5 }, { d: 0, id: "NORV", side: "achat", qty: 1, limit: 90 }] };
+  const r = replay(h, pf, 3);
+  assert.equal(r.fills.length, 1);
+  assert.equal(r.fills[0].t, 2);
+  assert.equal(r.pending.length, 1);
+}));
+
+test("ordres impossibles : refusés, sans effet", () => {
+  const r = replay(m, { capital: 1000, start: T, orders: [{ d: T, id: "NORV", side: "achat", qty: 1000 }, { d: T, id: "KELV", side: "vente", qty: 1 }] }, T);
+  assert.equal(r.refused.length, 2);
+  assert.equal(r.cash, 1000);
+});
+
+for (const profile of Object.keys(PROFILES)) {
+  test(`${profile} : identités comptables et de risque`, () => {
+    const pf = createPortfolio(m, profile, T);
+    const t = T + 300;
+    const r = replay(m, pf, t);
+    assert.equal(r.refused.length, 0);
+    assert.ok(r.cash >= 0);
+    const s = snapshot(m, t, r.positions, r.cash, PROFILES[profile].equityShare);
+    near(s.value, r.values.at(-1), 1e-6, "valeur = positions + liquidités");
+    near(s.items.reduce((a, l) => a + l.weight, 0) + s.cashWeight, 1, 1e-12, "poids");
+    const latent = s.items.reduce((a, l) => a + l.value - l.cost, 0);
+    near(s.value - CAPITAL, latent + r.realized + r.coupons + r.interest, 1e-6, "gain = latent + réalisé + coupons + intérêts");
+    near(dailyReturns(r.values, CAPITAL).reduce((v, x) => v * (1 + x), 1), s.value / CAPITAL, 1e-9, "TWR");
+    if (s.items.length) near(s.items.reduce((a, l) => a + l.riskShare, 0), 1, 1e-4, "contributions au risque");
+    assert.ok(s.risk.es >= s.risk.varRate);
+    const before = replay(m, pf, t - 1), day = dayPnl(m, before.positions, t).reduce((a, x) => a + x.pnl, 0);
+    const fills = r.fills.filter(f => f.t === t && f.cost).length;
+    if (!fills) near(day + (before.cash * m.riskFree[t - 1]) / 252, r.values.at(-1) - r.values.at(-2), 1e-6, "gain du jour");
+  });
+}
+
+test("obligation conservée après l'échéance : gain du remboursement compris dans la valeur", () => {
+  const t = m.redeemed.G29;
+  const pf = { capital: CAPITAL, start: t - 20, orders: [{ d: t - 20, id: "G29", side: "achat", qty: 500 }] };
+  const a = replay(m, pf, t - 1), b = replay(m, pf, t);
+  near(b.values.at(-1) - a.values.at(-1), dayPnl(m, a.positions, t)[0].pnl + (a.cash * m.riskFree[t - 1]) / 252, 1e-7);
+  assert.equal(b.positions.length, 0);
+});
+
+test("« Et si ? » : la photo après = le portefeuille obtenu en passant les ordres", () => {
+  const pf = createPortfolio(m, "equilibre", T);
+  const now = replay(m, pf, T);
+  for (const [targets, mode] of [[{ NORV: 0.05 }, "liquidites"], [{ ASHQ: 0.08 }, "prorata"], [{ OR: 0.6 }, "liquidites"], [{ NORV: 0, KELV: 0.12, U34: 0.1 }, "prorata"]]) {
+    const w = whatIf(m, T, now, targets, mode, 0.6);
+    const real = replay(m, { ...pf, orders: [...pf.orders, ...w.orders.map(o => ({ ...o, d: T }))] }, T);
+    assert.equal(real.refused.length, 0);
+    near(real.cash, w.cash, 1e-7);
+    near(real.values.at(-1), w.snap.value, 1e-6);
+    near(real.fees - now.fees, w.cost, 1e-7);
+    near(now.values.at(-1) - w.snap.value, w.cost, 1e-6, "les ordres ne coûtent que leurs frais");
+    assert.ok(w.cash >= -1e-6);
+  }
+  assert.equal(buildOrders(m, T, now.positions, now.cash, { OR: 0.9 }).short, true);
+  assert.equal(whatIf(m, T, now, {}, "liquidites", 0.6).orders.length, 0);
+});
+
+test("mandat : la correction proposée rétablit chaque règle dépassée", () => {
+  let fixed = 0;
+  for (const seed of [6, 8, 9, 14, 18, 35]) {
+    const k = createMarket(seed);
+    for (const profile of ["prudent", "equilibre", "offensif"]) {
+      const now = replay(k, createPortfolio(k, profile, k.T0), k.T0);
+      const share = PROFILES[profile].equityShare;
+      const s = snapshot(k, k.T0, now.positions, now.cash, share);
+      const evaluate = (targets, mode) => whatIf(k, k.T0, now, targets, mode, share).snap;
+      for (const rule of checkMandate(profile, s).filter(r => !r.ok)) {
+        const { targets, mode } = fixRule(rule, s, evaluate, profile);
+        const after = checkMandate(profile, evaluate(targets, mode)).find(r => r.id === rule.id);
+        assert.ok(after.ok, `graine ${seed}, ${profile}, ${rule.id} : ${rule.value} → ${after.value}`);
+        fixed++;
+      }
+    }
+  }
+  assert.ok(fixed > 8);
+});
+
+test("même graine, même marché", () => {
+  const b = createMarket(35);
+  for (const i of INSTRUMENTS) assert.deepEqual(b.price[i.id].subarray(0, 50), m.price[i.id].subarray(0, 50));
+  assert.notEqual(createMarket(36).price.NORV[100], m.price.NORV[100]);
+});
+
+test("aucune information future : brouiller les cours après la date courante ne change rien", () => {
+  const read = k => {
+    const pf = createPortfolio(k, "equilibre", T);
+    const r = replay(k, pf, T), s = snapshot(k, T, r.positions, r.cash, 0.6);
+    const w = whatIf(k, T, r, { NORV: 0.05, H31: 0.05 }, "prorata", 0.6);
+    return JSON.stringify([r.cash, r.positions, [...r.values], s, w.snap, checkMandate("equilibre", s), instrumentStats(k, T, "OR", s.series, 0.6)]);
+  };
+  const before = read(m);
+  const k = createMarket(35);
+  const spoil = a => { for (let t = T + 1; t < a.length; t++) a[t] = 1e6 * Math.sin(t); };
+  for (const group of [k.price, k.fx, k.flow, k.ret, k.duration, k.convexity, k.index]) Object.values(group).forEach(spoil);
+  Object.values(k.rates).forEach(c => { spoil(c.level); spoil(c.slope); });
+  spoil(k.riskFree);
+  assert.equal(read(k), before);
+});
+
+test("NumPy et SciPy retrouvent les mêmes chiffres sur les mêmes séries", t => {
+  const py = [["python3", []], ["python", []], ["py", ["-3"]]].find(([c, a]) => spawnSync(c, [...a, "-c", "import numpy, scipy"]).status === 0);
+  if (!py) { t.skip("Python, NumPy ou SciPy absent"); return; }
+  const pf = createPortfolio(m, "equilibre", T);
+  const r = replay(m, pf, T);
+  const s = snapshot(m, T, r.positions, r.cash, 0.6);
+  const cut = a => [...a.subarray(T - WINDOW, T + 1)];
+  const input = {
+    qty: Object.fromEntries(r.positions.map(p => [p.id, p.qty])), cash: r.cash,
+    prices: Object.fromEntries(r.positions.map(p => [p.id, [...Array(WINDOW + 1)].map((_, k) => priceEur(m, p.id, T - WINDOW + k))])),
+    flows: Object.fromEntries(r.positions.filter(p => m.flow[p.id]).map(p => [p.id, cut(m.flow[p.id]).map((f, k) => f * m.fx[BY_ID[p.id].ccy][T - WINDOW + k])])),
+    risk_free: cut(m.riskFree), equity: cut(m.index.monde), bonds: cut(m.index.obligations), equity_share: 0.6,
+    bond: { coupon: BY_ID.E33.coupon, maturity: BY_ID.E33.maturity, now: m.days[T], level: m.rates.EUR.level[T], slope: m.rates.EUR.slope[T], price: m.price.E33[T] }
+  };
+  const out = spawnSync(py[0], [...py[1], path.join(path.dirname(fileURLToPath(import.meta.url)), "reference.py")], { input: JSON.stringify(input), encoding: "utf8", maxBuffer: 1e8 });
+  assert.equal(out.status, 0, out.stderr);
+  const ref = JSON.parse(out.stdout);
+  for (const k of ["vol", "varRate", "es", "beta", "te"]) near(s.risk[k], ref[k], 1e-9, k);
+  for (const l of s.items) near(l.riskShare, ref.riskShare[l.id], 1e-9, `contribution ${l.id}`);
+  const b = priceBond({ ...input.bond, spread: ref.spread });
+  near(b.price, input.bond.price, 1e-7);
+  near(b.duration, ref.duration, 1e-5);
+});
