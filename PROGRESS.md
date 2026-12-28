@@ -57,7 +57,15 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T9 Alternative Investments | 6–9 % | 7 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 6 | 8 | 2 | 4 | 547 | 56 |
 
-Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+Tous les QCM de `cfa/data/qcm/` sont en anglais depuis le 28/12/2026, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+
+### QCM restés en français (28/12/2026)
+
+Branche `claude/project-thread-t4xsve`, à la demande de l'utilisateur.
+
+- **Fait** : les 92 QCM encore en français (q1 à q8 ou q10 de chaque topic) sont traduits : énoncés, options, explications. Identifiants, ordre des options, bonnes réponses et nombre de questions inchangés (contrôle par script). `cfa-t03-q5` : énoncé et options reformulés, l'option C étant incohérente.
+- **verificateur-cfa** (feuille sans réponses, options mélangées) : 92/92 bonnes réponses, 28 questions chiffrées recalculées, aucun contresens. 15 retouches de mots appliquées.
+- **Reste** : deux questions défectueuses dès l'origine (`cfa-t06-q4`, `cfa-t07-q10`), voir `TODO-review.md`, section 16.
 
 ### Compléments 2024 (26/12/2026)
 
@@ -582,7 +590,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
-- **28/12/2026, projets de synthèse (P3)** : projet Signal NLP à validation temporelle construit sur `claude/project-thread-gqdwxh`, plan validé tel quel par l'utilisateur. C'est le dernier projet de synthèse du brief. Prochaine étape : fusion de la PR #53, puis de la sienne ; ensuite, au choix de l'utilisateur (entraînement CFA T7 en attente).
+- **28/12/2026, projets de synthèse (P3)** : projet Signal NLP à validation temporelle construit sur `claude/project-thread-gqdwxh`, plan validé tel quel par l'utilisateur. C'est le dernier projet de synthèse du brief. Prochaine étape : fusion de sa pull request (PR #54 ; la #53 est fusionnée) ; ensuite, au choix de l'utilisateur (entraînement CFA T7 en attente).
 - **27/12/2026, projets de synthèse (P1)** : projet Backtest factoriel avec coûts construit sur `claude/project-thread-hcdgq6`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #49 et #50. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, plan de P2 Moteur de pricing.
 - **27/12/2026, phase 3 (M20)** : module M20 Gestion alternative rédigé sur `claude/project-thread-k7ew65`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #46 à #48. C'est le dernier module du brief. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, les trois projets de synthèse.
 - **27/12/2026, phase 3 (M19)** : module M19 NLP et LLM en finance rédigé sur `claude/project-thread-0wiul4`, plan validé par l'utilisateur. Prochaine étape : fusion des PR #46, #47, puis de celle de M19 ; ensuite plan de M20.
