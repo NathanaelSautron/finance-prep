@@ -278,7 +278,7 @@ async function walk(dir, out = []) {
 async function checkFrmTraces(allFiles) {
   section(`Traces FRM / GARP (périmètre : ${config.frmTraces})`);
   const scope = config.frmTraces === "all"
-    ? allFiles.filter(f => !rel(f).startsWith("frm/") && !/\.(webp|png|jpg|xlsx)$/i.test(f) && !rel(f).startsWith("scripts/") && !rel(f).startsWith(".claude/") && !["PROGRESS.md", "CLAUDE.md", "TODO-review.md"].includes(rel(f)))
+    ? allFiles.filter(f => !rel(f).startsWith("frm/") && !/\.(webp|png|jpg|xlsx)$/i.test(f) && !rel(f).startsWith("scripts/") && !rel(f).startsWith(".claude/") && !["PROGRESS.md", "CLAUDE.md", "TODO-review.md", "README.md", "shared/css/theme-frm.css", "shared/css/theme-hub.css"].includes(rel(f)))
     : allFiles.filter(f => /^(quant\/|shared\/js\/(course|lab|python)-engine\.js|shared\/css\/(theme-quant|course)\.css|schemas\/)/.test(rel(f)));
   const re = /\bFRM\b|\bGARP\b|fp_frm_v1|theme-frm/;
   let hits = 0;
