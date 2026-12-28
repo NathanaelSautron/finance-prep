@@ -1,6 +1,6 @@
 # finance-prep : consignes pour Claude Code
 
-Site statique publié sur GitHub Pages depuis `main`. Trois sections : `amf/`, `cfa/`, `quant/` (finance quantitative). L'ancienne section `frm/` est retirée : il n'en reste qu'une redirection `frm/index.html` vers `quant/` (sauvegarde : branche `archive-frm`). Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
+Site statique publié sur GitHub Pages depuis `main`. Quatre sections : `amf/`, `cfa/`, `frm/` (FRM Part I, reconstruite de zéro en 12/2026), `quant/` (finance quantitative). Le contenu de l'ancienne section FRM (branche `archive-frm`) ne se recycle pas : erreurs connues, origine incertaine. Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
 
 **Au début de chaque session : lis `PROGRESS.md`. À la fin : mets-le à jour et termine par un bilan de cinq lignes maximum.**
 
@@ -25,8 +25,9 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
   - existants : `app-shell`, `quiz-engine` (champ optionnel `oe` : une explication par proposition), `flashcard-engine`, `formula-engine` (champs optionnels `assumptions`, `pitfall`), `calc-engine`, `mindmap-engine`, `simulator-engine`, `storage`, `theme`, `fx`, `utils` ;
   - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »), `py-harness` (exercices SQL, pytest et projets), `project-engine`, `report-charts` et `zip` (projets de synthèse).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
-- Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`. **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
+- Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`, `fp_frm_v2` (`fp_frm_v1` appartient à l'ancienne section : ni lue ni effacée). **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
 - Section quant : `quant/data/programme.json` (21 modules, M0 à M20, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
+- Section FRM : un fichier par domaine dans `frm/data/` (format des synthèses : `docs/synthese-cfa.md`), QCM compris (quatre propositions, `oe` obligatoire). Un nouveau domaine s'ajoute **à la fin** de `moduleFiles` : les scores sont enregistrés selon cette position.
 - Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/` (P1 et P3 en Python, P2 en C++).
 
 ## Commandes
@@ -35,7 +36,7 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
 npm install          # une fois : ajv, katex, playwright, webr, clang (développement uniquement)
 npx playwright install chromium   # une fois, si le navigateur manque
 npm run serve        # http://localhost:8000/
-npm run check        # tout : schéma, identifiants, liens, KaTeX strict, traces FRM, PDF/EPUB, Python, pages
+npm run check        # tout : schéma, identifiants, liens, KaTeX strict, synthèses CFA et FRM, PDF/EPUB, Python, pages
 npm run check:fast   # sans navigateur ni Python
 node scripts/check.mjs --file quant/data/m03-econometrie.json --no-python   # un seul module
 ```
