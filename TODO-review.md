@@ -296,6 +296,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Chiffres cités dans le texte** : recopiés de `resultats.json`, sans contrôle automatique.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.36 Projet P3 Signal NLP à validation temporelle (28/12/2026)
+- **Références** : Kapoor et Narayanan (2023) lu par extraits ; Tetlock (2011) et Tetlock, Saar-Tsechansky et Macskassy (2008) lus par leur résumé, avec lecture assistée ; López de Prado (2018) : table des matières seulement, définitions de la purge et de l'embargo rédigées de mémoire.
+- **Hypothèses non étalonnées** : saut, dérive, fréquence des nouvelles et des reprises, part de mots trompeurs, coût de 0,05 %, emprunt à 1 %. Elles ne viennent d'aucune mesure.
+- **Avantage du dictionnaire** : il contient les mots de ton de la simulation. Sa victoire sur la régression ne dit rien d'un vrai corpus.
+- **Chiffres cités dans le texte** : recopiés de `resultats.json`, sans contrôle automatique.
+- **Windows** et **téléphone réel** : non testés.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
