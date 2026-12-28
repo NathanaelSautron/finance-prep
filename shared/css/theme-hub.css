@@ -28,12 +28,11 @@ html[data-platform="hub"][data-theme="light"] {
   --error: #c81e4b;
   --card-shadow: 0 2px 10px rgba(20, 23, 26, 0.04);
   --amf-accent: #1d2bd8;
-  --amf-tint: #eef1ff;
   --cfa-accent: #0f4c3a;
   --cfa-gold: #b4832c;
-  --cfa-tint: #edf6f2;
-  --quant-accent: #3730a3;
-  --quant-signal: #c2410c;
+  --quant-accent: #3b2a8c;
+  --frm-accent: #a8102a;
+  --gestion-accent: #0b5563;
 }
 
 html[data-platform="hub"][data-theme="dark"] {
@@ -52,12 +51,11 @@ html[data-platform="hub"][data-theme="dark"] {
   --error: #fb7185;
   --card-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
   --amf-accent: #6c8cff;
-  --amf-tint: rgba(108, 140, 255, 0.12);
   --cfa-accent: #34d399;
   --cfa-gold: #e2b659;
-  --cfa-tint: rgba(52, 211, 153, 0.11);
-  --quant-accent: #a5b4fc;
-  --quant-signal: #fb923c;
+  --quant-accent: #ff9a52;
+  --frm-accent: #ff7486;
+  --gestion-accent: #58c1d4;
 }
 
 /* Hub specific layout */
@@ -76,8 +74,10 @@ html[data-platform="hub"][data-theme="dark"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 0;
+  padding-block: 15px;
 }
+.hub-header .fp-btn { white-space: nowrap; }
+@media (max-width: 480px) { .hub-logo-sub { display: none; } }
 
 .hub-logo {
   display: flex;
@@ -117,60 +117,130 @@ html[data-platform="hub"][data-theme="dark"] {
   line-height: 1.65;
 }
 
+/* Une carte par formation. Chaque carte parle avec la couleur, la police
+   de titre, les angles et le motif de sa section (voir theme-*.css). */
 .hub-cert-card {
+  --c-plate: var(--fg);
+  --c-line: var(--bg);
+  --c-emblem: transparent;
+  --c-emblem-fg: #ffffff;
+  --c-cta: var(--c-plate);
+  --c-cta-fg: #ffffff;
+  --c-radius: 8px;
+  --c-font: var(--font-display);
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  padding: 24px;
+  border-radius: var(--c-radius);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
   box-shadow: var(--card-shadow);
-  transition: transform 160ms ease, border-color 160ms ease;
+  transition: border-color 160ms ease;
 }
-.hub-cert-card:hover { transform: translateY(-2px); }
+.hub-cert-card:hover { border-color: var(--c-cta); }
+.hub-cert-card > .fp-stack { padding: 18px 20px 20px; }
+.hub-cert-card > .fp-btn { margin: auto 20px 20px; width: auto; }
+.hub-cert-card h2 { font-family: var(--c-font); }
+.hub-title-row { flex-wrap: wrap; }
 
-.hub-cert-card--amf {
-  border-radius: 16px;
-  border-top: 4px solid var(--amf-accent);
+.hub-plate {
+  position: relative;
+  height: 116px;
+  padding: 16px 20px;
+  overflow: hidden;
+  background: var(--c-plate);
 }
-.hub-cert-card--amf:hover { border-color: var(--amf-accent); }
-.hub-cert-card--amf .hub-cta-amf { border-radius: 11px; }
-
-.hub-cert-card--cfa {
-  border-radius: 6px;
-  border-top: 4px solid var(--cfa-gold);
-}
-.hub-cert-card--cfa:hover { border-color: var(--cfa-accent); }
-.hub-cert-card--cfa .hub-cta-cfa {
-  border-radius: 5px;
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cfa-gold) 75%, transparent);
-}
+.hub-plate-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hub-plate-art * { fill: none; stroke: var(--c-line); stroke-width: 1.3; stroke-linejoin: round; }
 
 .hub-emblem {
+  position: relative;
+  z-index: 1;
   width: 44px;
   height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 13px;
-  flex-shrink: 0;
+  border-radius: var(--c-radius);
+  background: var(--c-emblem);
+  color: var(--c-emblem-fg);
 }
-.hub-emblem--amf {
-  border-radius: 12px;
-  background: var(--amf-accent);
-  color: #ffffff;
+
+.hub-cert-card .fp-btn {
+  background: var(--c-cta);
+  border-color: var(--c-cta);
+  color: var(--c-cta-fg);
+  border-radius: var(--c-cta-radius, var(--c-radius));
 }
-.hub-emblem--cfa {
-  border-radius: 10px;
-  background: var(--cfa-accent);
-  color: #ffffff;
-  outline: 2px solid color-mix(in srgb, var(--cfa-gold) 70%, transparent);
-  outline-offset: -4px;
+
+/* AMF : cobalt, formes rondes */
+.hub-cert-card--amf {
+  --c-plate: #1d2bd8;
+  --c-line: rgba(255, 255, 255, 0.42);
+  --c-emblem: #ffffff;
+  --c-emblem-fg: #1d2bd8;
+  --c-cta: var(--amf-accent);
+  --c-radius: 18px;
+  --c-cta-radius: 999px;
+  --c-font: "Figtree", system-ui, sans-serif;
 }
+/* CFA : vert sapin et or */
+.hub-cert-card--cfa {
+  --c-plate: #0f4c3a;
+  --c-line: rgba(226, 182, 89, 0.6);
+  --c-emblem: #0b3a2c;
+  --c-emblem-fg: #e2b659;
+  --c-cta: var(--cfa-accent);
+  --c-radius: 6px;
+  --c-font: "Libre Baskerville", Georgia, serif;
+}
+.hub-cert-card--cfa .hub-emblem { border: 1.5px solid #c59843; }
+.hub-cert-card--cfa .fp-btn { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cfa-gold) 75%, transparent); }
+/* Finance quantitative : encre violette et signal orange */
+.hub-cert-card--quant {
+  --c-plate: #1b1638;
+  --c-line: rgba(169, 154, 232, 0.5);
+  --c-emblem: #ff9a52;
+  --c-emblem-fg: #1b1638;
+  --c-cta: var(--quant-accent);
+  --c-radius: 3px;
+  --c-font: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+}
+.hub-cert-card--quant h2 { font-size: 23px; }
+.hub-cert-card--quant .is-lead { stroke: #ff9a52; stroke-width: 2.4; }
+/* FRM : rouge carmin, angles vifs, hachure */
+.hub-cert-card--frm {
+  --c-plate: #a8102a;
+  --c-line: rgba(255, 255, 255, 0.85);
+  --c-emblem: #ffffff;
+  --c-emblem-fg: #a8102a;
+  --c-cta: var(--frm-accent);
+  --c-radius: 0px;
+  --c-font: "Zilla Slab", Georgia, serif;
+}
+.hub-cert-card--frm h2 { font-size: clamp(20px, 2.3vw, 26px); }
+.hub-cert-card--frm .is-hatch { fill: var(--c-line); stroke: none; }
+/* Simulateur de gestion : bleu pétrole, ocre et réglette */
+.hub-cert-card--gestion {
+  --c-plate: #0b4552;
+  --c-line: rgba(255, 255, 255, 0.4);
+  --c-emblem: #ffffff;
+  --c-emblem-fg: #0b4552;
+  --c-cta: var(--gestion-accent);
+  --c-radius: 8px;
+  --c-font: "Archivo", system-ui, sans-serif;
+}
+.hub-cert-card--gestion .is-lead { stroke: #d9a441; stroke-width: 2.4; }
+.hub-cert-card--gestion .hub-plate::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, #d9a441 0 2px, transparent 2px 60px) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, rgba(217, 164, 65, 0.6) 0 1px, transparent 1px 12px) 0 100% / 100% 6px no-repeat;
+}
+html[data-platform="hub"][data-theme="dark"] .hub-cert-card { --c-cta-fg: #0c0e12; }
 
 .hub-stat-list {
   list-style: none;
@@ -188,46 +258,3 @@ html[data-platform="hub"][data-theme="dark"] {
   margin-right: 7px;
   color: var(--fg);
 }
-
-.hub-cta-amf {
-  background: var(--amf-accent);
-  color: #ffffff;
-  border-color: var(--amf-accent);
-}
-.hub-cta-cfa {
-  background: var(--cfa-accent);
-  color: #ffffff;
-  border-color: var(--cfa-accent);
-}
-html[data-platform="hub"][data-theme="dark"] .hub-cta-cfa {
-  color: #062119;
-}
-
-/* Finance quantitative : encre indigo et signal orange */
-.hub-cert-card--quant {
-  border-radius: 4px;
-  border-top: 4px solid var(--quant-signal);
-}
-.hub-cert-card--quant:hover { border-color: var(--quant-accent); }
-.hub-emblem--quant {
-  border-radius: 4px;
-  background: #312e81;
-  color: #fdba74;
-}
-.hub-cta-quant {
-  background: var(--quant-accent);
-  color: #ffffff;
-  border-color: var(--quant-accent);
-  border-radius: 3px;
-}
-html[data-platform="hub"][data-theme="dark"] .hub-cta-quant { color: #0c0c18; }
-
-/* Simulateur de gestion : bleu pétrole et ocre */
-.hub-cert-card--gestion {
-  border-radius: 8px;
-  border-top: 4px solid #0b4552;
-}
-.hub-cert-card--gestion:hover { border-color: #0b5563; }
-.hub-emblem--gestion { border-radius: 8px; background: #0b4552; color: #ffffff; }
-.hub-cta-gestion { background: #0b5563; color: #ffffff; border-color: #0b5563; border-radius: 7px; }
-html[data-platform="hub"][data-theme="dark"] .hub-cta-gestion { background: #58c1d4; border-color: #58c1d4; color: #04191e; }

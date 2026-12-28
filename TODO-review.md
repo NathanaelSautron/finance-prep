@@ -289,6 +289,20 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Windows** : le projet téléchargé n'a été lancé que sous Linux.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.35 Projet P2 Moteur de pricing avec grecques (28/12/2026)
+- **Références** : Broadie, Glasserman et Kou (1997), Giles et Glasserman (2006) lus par leur résumé, avec lecture assistée ; Boyle et Emanuel (1980) vérifié en ligne sans résumé ; Glasserman (2004) et Rannacher (1984) cités de mémoire. Hull : table des matières seulement.
+- **Windows** : aucune compilation avec Visual Studio. Commandes `cl` et mode d'emploi à essayer. GCC et Clang essayés sous Linux.
+- **Refus d'entrée** (`exiger`) : non couverts par `tests.cpp`, car ils arrêtent le programme ; plusieurs ont été essayés à la main.
+- **Chiffres cités dans le texte** : recopiés de `resultats.json`, sans contrôle automatique.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
+### 4.36 Projet P3 Signal NLP à validation temporelle (28/12/2026)
+- **Références** : Kapoor et Narayanan (2023) lu par extraits ; Tetlock (2011) et Tetlock, Saar-Tsechansky et Macskassy (2008) lus par leur résumé, avec lecture assistée ; López de Prado (2018) : table des matières seulement, définitions de la purge et de l'embargo rédigées de mémoire.
+- **Hypothèses non étalonnées** : saut, dérive, fréquence des nouvelles et des reprises, part de mots trompeurs, coût de 0,05 %, emprunt à 1 %. Elles ne viennent d'aucune mesure.
+- **Avantage du dictionnaire** : il contient les mots de ton de la simulation. Sa victoire sur la régression ne dit rien d'un vrai corpus.
+- **Chiffres cités dans le texte** : recopiés de `resultats.json`, sans contrôle automatique.
+- **Windows** et **téléphone réel** : non testés.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.
@@ -403,7 +417,17 @@ Restent citées **de mémoire**, à confronter à l'original :
   - R88 : « trois fois plus de risque systématique » vaut pour l'écart-type ; c'est neuf fois en variance.
   - R14 : la formule du multiplicateur de budget équilibré (1) suppose un taux d'impôt nul, à préciser.
 
-## 16. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
+## 16. CFA, 92 QCM traduits en anglais : doutes (28/12/2026)
+
+Défauts déjà présents dans le français, signalés par le relecteur, non corrigés (ils changent la question ou sa réponse) :
+
+- **`cfa-t06-q4`** : deux options se défendent. Sur un marché efficient au sens semi-fort, la gestion indicielle passive ne donne pas non plus un rendement ajusté du risque supérieur.
+- **`cfa-t07-q10`** : l'énoncé porte sur la fréquence des coupons, la réponse sur un taux de coupon supérieur au YTM.
+- **`cfa-t04-q2`** : intérêts payés en CFO ou CFF, juste sous IAS 7 actuel ; à revoir selon la place d'IFRS 18 au programme 2027.
+- **Vocabulaire du CFA Institute** : relu de mémoire, sans consulter le texte officiel.
+- Les 15 retouches faites après la relecture (mots seulement) n'ont pas été relues une seconde fois.
+
+## 17. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
 
 - **Noms inventés** : les 48 titres ont été renommés quand ils rappelaient une société réelle connue, mais aucune recherche n'a été faite dans un registre ou sur le web. À faire avant une large diffusion.
 - **Téléphone réel** : essayé seulement dans Chromium à 390 px, avec tactile simulé.

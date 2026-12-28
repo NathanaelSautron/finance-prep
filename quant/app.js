@@ -5,6 +5,8 @@
    ============================================================ */
 
 import { QUANT_CONFIG } from "./config.js";
+import { moduleGlyph } from "./glyphs.js";
+import { mountFan } from "./hero.js";
 import { initTheme } from "../shared/js/theme.js";
 import { createStore } from "../shared/js/storage.js";
 import { mountAppShell } from "../shared/js/app-shell.js";
@@ -117,12 +119,13 @@ async function bootstrap() {
       ? track.order.map(n => programme.modules.find(m => m.number === n))
       : ordered;
     el.innerHTML = `
-      <div class="fp-page-head qt-hero">
+      <div class="fp-page-head qt-hero qt-hero-fan">
         <div>
           <div class="fp-kicker">Guide académique · ${programme.modules.length} modules · 3 parcours</div>
           <h1 class="fp-h1" style="margin-top:3px">Finance quantitative</h1>
           <p class="fp-sub">Comprendre, coder et savoir expliquer : programmation, économétrie, séries temporelles, portefeuille, taux, dérivés, méthodes numériques, risques, modélisation et machine learning. Chaque module suit la même structure : cours par étapes, labo, code, calculs, formules, flashcards, QCM, question d'entretien.</p>
         </div>
+        <div class="qt-fan"></div>
       </div>
 
       <div class="fp-card fp-card-sm fp-stack-sm">
@@ -141,6 +144,7 @@ async function bootstrap() {
           const pct = isOpen ? moduleProgress(modules[loadedIdx]) : 0;
           return `
           <li class="fp-card fp-card-sm qt-mod-card ${isOpen ? "" : "is-soon"}">
+            <div class="qt-plate">${moduleGlyph(pm.id)}</div>
             <div class="fp-row-between">
               <span class="fp-mono fp-xs qt-mod-num">${rank + 1}. M${pm.number}</span>
               <span class="fp-badge ${QUANT_CONFIG.levelBadge[pm.level] || "fp-badge-muted"}">${esc(pm.level)}</span>
@@ -159,6 +163,7 @@ async function bootstrap() {
         }).join("")}
       </ol>`;
 
+    mountFan($(".qt-fan", el));
     $$(".qt-track", el).forEach(b => b.addEventListener("click", () => { trackFilter = b.dataset.t; renderOverview(el); }));
     $$(".qt-open", el).forEach(b => b.addEventListener("click", () => shell.setView("modules", { m: Number(b.dataset.m) })));
   }
@@ -175,7 +180,8 @@ async function bootstrap() {
     if (opts.tab && TABS.includes(opts.tab)) activeTab = opts.tab;
     const mod = modules[activeModIdx] || modules[0];
     el.innerHTML = `
-      <div class="fp-page-head">
+      <div class="fp-page-head qt-hero qt-hero-mod">
+        ${moduleGlyph(mod.id)}
         <div class="fp-stack-sm">
           <div class="fp-row fp-wrap" style="gap:8px">
             <span class="fp-badge ${QUANT_CONFIG.levelBadge[mod.level] || ""}">${esc(mod.level)}</span>

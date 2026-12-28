@@ -13,10 +13,12 @@ Schéma de validation : `schemas/quant-module.schema.json` (JSON Schema draft-07
 
 ## Projets de synthèse
 
-- Le code vit dans `quant/projets/<dossier>/`. La page, l'archive .zip et les exercices lisent ces mêmes fichiers : `folder` donne le dossier, `files` la liste à charger. Tout fichier `.py` du dossier doit y figurer.
+- Le code vit dans `quant/projets/<dossier>/`. La page, l'archive .zip et les exercices lisent ces mêmes fichiers : `folder` donne le dossier, `files` la liste à charger. Tout fichier de code (`.py`, `.hpp`, `.cpp`) du dossier doit y figurer. `run` donne les commandes affichées dans l'onglet « Code » et une note.
 - Chaque étape a les champs d'une étape de module, plus `modules` (renvois « À revoir ») et `exercise`. L'exercice importe librement les fichiers du projet.
 - `exercise.module` nomme le fichier d'où viennent les fonctions du corrigé. Elles doivent être identiques au fichier, à la lettre (contrôlé) : modifie les deux ensemble. Dans la solution, sépare chaque fonction par deux lignes vides.
 - Les identifiants d'étape (`s1-p1-…`) et d'exercice sont uniques dans toute la section, car la progression (`stepChecks`, `pyDone`) est commune.
+- **Projet en C++** : `exercise.language` vaut `cpp` et l'identifiant commence par `cpp`. L'exercice inclut les fichiers `.hpp` du projet, sauf celui de `module`, qui contient déjà ses fonctions. Chaque bloc du corrigé, hors `#include` et `main`, doit être identique au fichier. Le dossier contient `tests.cpp` et `rapport.cpp`.
+- Les fichiers publiés d'un projet C++ viennent du Clang de la page : `node scripts/projet-cpp.mjs quant/projets/moteur-pricing`. `npm run check` les compare à l'octet près et lance `tests.cpp`. `node scripts/fautes-pricing.mjs` glisse 54 fautes dans le moteur, une à la fois, et vérifie que les tests les refusent.
 - `rapport.py` écrit `resultats.json` et `rapport.md` ; `graphiques.js` en tire la page « Résultats ». Après un changement du code, relance `python rapport.py`, puis relis tous les chiffres cités dans le texte : ils ne se mettent pas à jour seuls.
 - `npm run check` lance les tests du projet et `python rapport.py --verifier`, qui compare tous les résultats aux fichiers publiés.
 

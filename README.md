@@ -27,9 +27,10 @@ finance-prep/
 │   ├── css/
 │   │   ├── base.css            # Layout responsive, composants, KaTeX, curseur pixel-art, score casino & FX, @media print
 │   │   ├── theme-hub.css       # Identité éditoriale du Hub d'accueil
-│   │   ├── theme-amf.css       # Identité AMF (Bleu cobalt institutionnel, pilules arrondies)
+│   │   ├── theme-amf.css       # Identité AMF (bleu cobalt, formes rondes, titres Figtree)
 │   │   ├── theme-cfa.css       # Identité CFA® (Institutional Forest & Gold, géométrie nette)
-│   │   ├── theme-quant.css     # Identité Finance quantitative (encre indigo, signal orange)
+│   │   ├── theme-quant.css     # Identité Finance quantitative (encre violette, signal orange, une figure par module)
+│   │   ├── theme-frm.css       # Identité FRM® (rouge carmin, angles vifs, hachure)
 │   │   └── course.css          # Composants des cours quant (étapes, labos, Python)
 │   └── js/
 │       ├── app-shell.js        # Sidebar, nav mobile, recherche globale (/ ou Ctrl+K), footer, toggle FX
@@ -65,7 +66,7 @@ finance-prep/
 │       ├── programme.json      # 21 modules, 3 parcours
 │       ├── m00-….json … m20-….json  # 21 modules (schéma : schemas/quant-module.schema.json)
 │       └── projets/            # Texte des projets de synthèse (schemas/quant-project.schema.json)
-│   └── projets/                # Code des projets, téléchargeable : backtest-factoriel/
+│   └── projets/                # Code des projets, téléchargeable : backtest-factoriel/, moteur-pricing/ (C++), signal-nlp/
 ├── gestion/
 │   ├── index.html, config.js, app.js, gestion.css
 │   ├── moteur/                 # Calculs purs, sans page : marché, obligations, ordres, risque, mandat, « Et si ? »

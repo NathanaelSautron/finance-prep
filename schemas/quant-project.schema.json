@@ -5,7 +5,7 @@
   "description": "Voir docs/schema-quant.md. Les champs communs avec un module suivent quant-module.schema.json.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "number", "shortCode", "name", "track", "level", "duration", "modules", "status", "summary", "objective", "sourcesNote", "why", "folder", "files", "steps", "interview", "furtherReading"],
+  "required": ["id", "number", "shortCode", "name", "track", "level", "duration", "modules", "status", "summary", "objective", "sourcesNote", "why", "folder", "files", "run", "steps", "interview", "furtherReading"],
   "properties": {
     "id": { "type": "string", "pattern": "^p[0-9]+-[a-z0-9-]+$" },
     "number": { "type": "integer", "minimum": 1 },
@@ -22,6 +22,12 @@
     "why": { "$ref": "quant-module.schema.json#/properties/why" },
     "folder": { "type": "string", "pattern": "^projets/[a-z0-9-]+$" },
     "files": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" } },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands", "note"],
+      "properties": { "commands": { "type": "string", "minLength": 1 }, "note": { "type": "string", "minLength": 1 } }
+    },
     "steps": {
       "type": "array",
       "minItems": 3,
@@ -43,11 +49,12 @@
           "exercise": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "title", "module", "context", "dataNote", "packages", "starter", "solution", "tests", "hints", "expected"],
+            "required": ["id", "title", "module", "context", "dataNote", "starter", "solution", "tests", "hints", "expected"],
             "properties": {
-              "id": { "type": "string", "pattern": "^py[0-9]+-[a-z0-9-]+$" },
+              "id": { "type": "string", "pattern": "^(py|cpp)[0-9]+-[a-z0-9-]+$" },
+              "language": { "enum": ["cpp"] },
               "title": { "type": "string", "minLength": 1 },
-              "module": { "type": "string", "pattern": "\\.py$" },
+              "module": { "type": "string", "pattern": "\\.(py|hpp)$" },
               "context": { "type": "string", "minLength": 1 },
               "dataNote": { "type": "string", "minLength": 1 },
               "packages": { "type": "array", "items": { "enum": ["numpy", "scipy", "pandas"] } },

@@ -1,40 +1,40 @@
 /* ============================================================
    finance-prep · shared/css/theme-quant.css
-   Identité « Finance quantitative » : encre indigo, signal orange
-   brûlé, papier millimétré discret. IBM Plex Sans / Serif + JetBrains Mono.
-   Distincte d'AMF (cobalt) et de CFA (vert sapin et or).
+   Identité « Finance quantitative » : encre violette et signal orange.
+   La navigation et les en-têtes sont des plaques d'encre, en clair comme
+   en sombre ; chaque module porte la figure qu'il apprend à lire.
+   IBM Plex Sans Condensed (titres), IBM Plex Sans, JetBrains Mono.
    ============================================================ */
 
 html[data-platform="quant"] {
-  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --heading-tracking: -0.015em;
-  --card-radius: 4px;
-  --btn-radius: 3px;
-  --badge-radius: 3px;
-  --emblem-radius: 4px;
+  --heading-tracking: -0.005em;
+  --card-radius: 3px;
+  --btn-radius: 2px;
+  --badge-radius: 2px;
+  --emblem-radius: 3px;
+  --emblem-bg: #ff9a52;
+  --emblem-fg: #1b1638;
+  --emblem-border: none;
 }
 
 html[data-platform="quant"][data-theme="light"] {
-  --bg: #f7f7fb;
+  --bg: #f5f4fa;
   --card: #ffffff;
-  --sidebar: #eeeef6;
-  --border: #d9d9e6;
-  --fg: #16162a;
-  --muted: #535370;
-  --primary: #3730a3;
+  --sidebar: #1b1638;
+  --border: #d8d4e6;
+  --fg: #1b1638;
+  --muted: #58527a;
+  --primary: #3b2a8c;
   --primary-fg: #ffffff;
   --accent-2: #b4410c;
-  --link: #3730a3;
+  --link: #3b2a8c;
   --success: #15703f;
-  --warning: #9a5b00;
+  --warning: #8a5a00;
   --error: #b42335;
-  --emblem-bg: #312e81;
-  --emblem-fg: #fdba74;
-  --emblem-border: 1.5px solid #4f46e5;
-  --card-shadow: 0 1px 2px rgba(22, 22, 42, 0.06);
-  --grid-line: rgba(55, 48, 163, 0.07);
+  --card-shadow: none;
   --chart-1: #3730a3;
   --chart-2: #c2410c;
   --chart-3: #0e7490;
@@ -44,24 +44,20 @@ html[data-platform="quant"][data-theme="light"] {
 }
 
 html[data-platform="quant"][data-theme="dark"] {
-  --bg: #0c0c18;
-  --card: #141426;
-  --sidebar: #10101f;
-  --border: #2a2a45;
-  --fg: #ececf7;
-  --muted: #a3a3c2;
-  --primary: #a5b4fc;
-  --primary-fg: #0c0c18;
-  --accent-2: #fb923c;
-  --link: #c7d2fe;
+  --bg: #0f0c1f;
+  --card: #171330;
+  --sidebar: #1f1941;
+  --border: #322b57;
+  --fg: #f0eefa;
+  --muted: #aca5cb;
+  --primary: #c0b4ff;
+  --primary-fg: #1b1638;
+  --accent-2: #ff9a52;
+  --link: #cfc6ff;
   --success: #4ade80;
-  --warning: #fbbf24;
-  --error: #f87171;
-  --emblem-bg: #1e1b4b;
-  --emblem-fg: #fb923c;
-  --emblem-border: 1.5px solid rgba(165, 180, 252, 0.55);
-  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-  --grid-line: rgba(165, 180, 252, 0.06);
+  --warning: #f2d24b;
+  --error: #ff7a85;
+  --card-shadow: none;
   --chart-1: #a5b4fc;
   --chart-2: #fb923c;
   --chart-3: #67e8f9;
@@ -70,31 +66,99 @@ html[data-platform="quant"][data-theme="dark"] {
   --chart-6: #a3a3c2;
 }
 
-html[data-platform="quant"] .fp-kicker { color: var(--accent-2); letter-spacing: 0.08em; font-family: var(--font-mono); }
-html[data-platform="quant"] .fp-h1,
-html[data-platform="quant"] .fp-h2 { font-family: var(--font-display); }
-html[data-platform="quant"] .fp-badge { font-family: var(--font-mono); font-size: 11px; }
-html[data-platform="quant"] .fp-nav-btn { border-radius: 3px; border-left: 3px solid transparent; }
-html[data-platform="quant"] .fp-nav-btn.is-active {
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  border-color: transparent;
-  border-left: 3px solid var(--accent-2);
-  color: var(--primary);
+/* Plaques d'encre : mêmes couleurs dans les deux thèmes */
+html[data-platform="quant"] :is(.fp-sidebar, .fp-mobile-header, .qt-hero) {
+  --ink: #1b1638;
+  --bg: #282150;
+  --card: #282150;
+  --sidebar: var(--ink);
+  --border: #453c74;
+  --fg: #f6f4ff;
+  --muted: #b9b2d8;
+  --primary: #ff9a52;
+  --primary-fg: #1b1638;
+  --accent-2: #ff9a52;
+  --link: #ffb988;
+  --success: #6ee7a0;
+  color-scheme: dark;
+  background-color: var(--ink);
+  color: var(--fg);
 }
-html[data-platform="quant"] .fp-tab.is-active { box-shadow: inset 0 -2px 0 var(--accent-2); }
-html[data-platform="quant"] .fp-mobile-tab.is-active { box-shadow: inset 0 -2px 0 var(--accent-2); }
-html[data-platform="quant"] .fc-card { border-top: 3px solid var(--accent-2); }
+html[data-platform="quant"][data-theme="dark"] :is(.fp-sidebar, .fp-mobile-header, .qt-hero) { --ink: #1f1941; }
 
-/* Signature : papier millimétré dans l'en-tête du programme */
-html[data-platform="quant"] .qt-hero {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 18px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  padding: 22px 20px;
+/* Typographie */
+html[data-platform="quant"] .fp-kicker { color: var(--accent-2); letter-spacing: 0.02em; text-transform: none; font-family: var(--font-mono); font-weight: 600; }
+html[data-platform="quant"] .fp-h1 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.08; }
+html[data-platform="quant"] .fp-h2 { font-size: clamp(21px, 2.4vw, 27px); line-height: 1.15; }
+html[data-platform="quant"] .fp-h3 { font-size: 19px; line-height: 1.2; }
+html[data-platform="quant"] .fp-brand-title { font-size: 20px; line-height: 1.1; }
+html[data-platform="quant"] .fp-badge { font-family: var(--font-mono); font-size: 11px; }
+
+/* Navigation : l'écran ouvert est un aplat orange */
+html[data-platform="quant"] .fp-nav-btn.is-active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+html[data-platform="quant"] .fp-nav-btn.is-active .fp-badge { background: color-mix(in srgb, var(--primary-fg) 14%, transparent); color: var(--primary-fg); }
+html[data-platform="quant"] .fp-nav-btn:not(.is-active):hover { background: var(--bg); }
+html[data-platform="quant"] .fp-mobile-tab { border-radius: 2px; }
+html[data-platform="quant"] :is(button, a, input, select, summary):focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+html[data-platform="quant"][data-theme="dark"] .fp-content :is(.fp-btn-primary, .fp-tab.is-active) { background: #ff9a52; border-color: #ff9a52; color: #1b1638; }
+html[data-platform="quant"][data-theme="light"] .fp-tab.is-active { box-shadow: inset 0 -3px 0 var(--accent-2); }
+
+/* En-têtes */
+html[data-platform="quant"] .qt-hero { border-radius: var(--card-radius); padding: 24px; }
+html[data-platform="quant"] .qt-hero-fan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: center; }
+html[data-platform="quant"] .qt-hero-fan .fp-h1 { font-size: clamp(38px, 5vw, 60px); line-height: 0.98; margin: 10px 0 14px !important; }
+html[data-platform="quant"] .qt-hero-fan .fp-sub { font-size: 14px; line-height: 1.6; }
+@media (min-width: 1100px) { html[data-platform="quant"] .qt-hero-fan { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; } }
+html[data-platform="quant"] .qt-hero-mod { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; align-items: end; }
+html[data-platform="quant"] .qt-hero-mod .fp-select { width: 100%; }
+html[data-platform="quant"] .qt-hero-mod .qt-glyph { display: none; }
+@media (min-width: 900px) {
+  html[data-platform="quant"] .qt-hero-mod { grid-template-columns: minmax(0, 1fr) 240px; }
+  html[data-platform="quant"] .qt-hero-mod > .fp-stack-sm { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+  html[data-platform="quant"] .qt-hero-mod .qt-glyph { display: block; }
+  html[data-platform="quant"] .qt-hero-mod :is(.qt-glyph, .fp-select) { grid-column: 2; }
 }
-html[data-platform="quant"] .qt-mod-card { display: flex; flex-direction: column; gap: 8px; border-top: 3px solid var(--primary); }
-html[data-platform="quant"] .qt-mod-card.is-soon { border-top-color: var(--border); opacity: 0.8; }
+
+/* Éventail de trajectoires */
+.qt-fan-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.qt-fan-svg polyline { fill: none; stroke-linejoin: round; }
+.qf-base { stroke: var(--border); stroke-width: 1; }
+.qf-path { stroke: #a99ae8; stroke-opacity: 0.38; stroke-width: 1; }
+.qf-lead { stroke: var(--primary); stroke-width: 2.2; }
+.qf-band { stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 3 5; stroke-opacity: 0.75; }
+.qf-dens { fill: var(--primary); fill-opacity: 0.9; }
+.qf-txt { fill: var(--fg); font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+.qt-fan-plot.is-drawing :is(.qf-path, .qf-lead) { stroke-dasharray: 1; animation: qf-draw 1100ms cubic-bezier(.3, .1, .2, 1) both; }
+.qt-fan-plot.is-drawing .qf-dens { animation: qf-in 400ms ease-out 900ms both; }
+@keyframes qf-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes qf-in { from { opacity: 0; } to { opacity: 1; } }
+html.fp-fx-off .qt-fan-plot * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .qt-fan-plot * { animation: none !important; } }
+.qt-fan-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.qt-fan-label { font-size: 13px; font-weight: 600; }
+.qt-fan-label output { display: inline-block; min-width: 3.4em; color: var(--primary); font-family: var(--font-mono); }
+.qt-fan-ctl input { flex: 1 1 120px; min-width: 0; min-height: 28px; accent-color: var(--primary); }
+@media (max-width: 640px) {
+  .qf-txt { font-size: 21px; }
+  .qt-fan-ctl { justify-content: space-between; }
+  .qt-fan-ctl input { order: 3; flex-basis: 100%; }
+}
+.qt-fan-note { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-top: 8px; }
+
+/* Cartes de module et leur figure */
+html[data-platform="quant"] .qt-mod-card { display: flex; flex-direction: column; gap: 8px; }
+html[data-platform="quant"] .qt-mod-card.is-soon { opacity: 0.8; }
 html[data-platform="quant"] .qt-mod-num { color: var(--accent-2); font-weight: 700; }
+.qt-plate { margin: -14px -16px 6px; padding: 12px 16px; background: color-mix(in srgb, var(--primary) 7%, var(--card)); border-bottom: 1px solid var(--border); border-radius: var(--card-radius) var(--card-radius) 0 0; }
+.qt-plate:empty { display: none; }
+.qt-plate .qt-glyph { height: 58px; }
+.qt-glyph { display: block; width: 100%; color: var(--primary); }
+.qt-hero .qt-glyph { color: #a99ae8; }
+.qt-glyph :is(.g-l, .g-s, .g-d) { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.qt-glyph .g-d { stroke-opacity: 0.45; stroke-width: 1; }
+.qt-glyph .g-a { fill: currentColor; fill-opacity: 0.32; }
+.qt-glyph .g-s { stroke: var(--qt-signal, var(--accent-2)); stroke-width: 2; }
+.qt-glyph .g-as { fill: var(--qt-signal, var(--accent-2)); }
+html[data-platform="quant"][data-theme="light"] .qt-plate { --qt-signal: #e0601a; }
+
+html[data-platform="quant"] .fc-card { border-top: 3px solid var(--accent-2); }

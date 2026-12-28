@@ -1,14 +1,14 @@
 /* ============================================================
    finance-prep · shared/css/theme-amf.css
    Identité visuelle AMF : Bleu cobalt institutionnel français
-   Silhouettes douces arrondies, serif éditorial Newsreader + Inter
+   Silhouettes rondes, titres Figtree sans empattement + Inter, cobalt en aplat
    ============================================================ */
 
 html[data-platform="amf"] {
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-display: "Figtree", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --heading-tracking: -0.015em;
+  --heading-tracking: -0.02em;
   --card-radius: 16px;
   --btn-radius: 11px;
   --badge-radius: 999px;
@@ -27,8 +27,8 @@ html[data-platform="amf"][data-theme="light"] {
   --primary-fg: #ffffff;
   --accent-2: #0f766e;
   --link: #1d2bd8;
-  --success: #15803d;
-  --warning: #b45309;
+  --success: #14703a;
+  --warning: #9a4a06;
   --error: #c81e4b;
   --emblem-bg: linear-gradient(145deg, #2536eb, #14209e);
   --emblem-fg: #ffffff;
@@ -49,7 +49,7 @@ html[data-platform="amf"][data-theme="dark"] {
   --border: #252b42;
   --fg: #edf0fa;
   --muted: #98a1bc;
-  --primary: #6f8dff;
+  --primary: #7894ff;
   --primary-fg: #0b1021;
   --accent-2: #2dd4bf;
   --link: #8ca6ff;
@@ -80,4 +80,16 @@ html[data-platform="amf"] .fp-btn-primary {
 
 html[data-platform="amf"] .fp-tab {
   border-radius: 999px;
+}
+
+/* L'écran ouvert est une pilule cobalt pleine */
+html[data-platform="amf"] .fp-nav-btn.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+}
+
+html[data-platform="amf"] .fp-nav-btn.is-active .fp-badge {
+  background: color-mix(in srgb, var(--primary-fg) 18%, transparent);
+  color: var(--primary-fg);
 }

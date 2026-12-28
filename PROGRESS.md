@@ -11,11 +11,12 @@ Dernière mise à jour : 28 décembre 2026, simulateur de gestion de portefeuill
 - **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant a repris le 26/12/2026 à la demande de l'utilisateur, pour M12 puis M13, un module par pull request.
 - **Ordre d'affichage par difficulté** (27/12/2026, branche `claude/project-thread-k7fjnj`) : le programme et les menus suivent `order` dans `programme.json` (M0, M1, M2, M14, M10, M6, M3, M13, M5, M4, M11, M15, M18, M12, M19, M16, M7, M8, M9, M17). Numéros, identifiants et position dans `modules` inchangés, donc la progression aussi. `npm run check` contrôle niveaux et prérequis. Les trois parcours gardent leur ordre ; M10, oublié dans Gestion d'actifs, y est ajouté après M14.
 
+- **Identités visuelles** (28/12/2026, branche `claude/project-thread-xd65uq`) : chaque formation a sa couleur, sa police de titre, ses angles et son motif. CFA inchangé (vert sapin et or, Libre Baskerville, filets, hexagone). AMF : cobalt en aplat, formes rondes, Figtree, écusson. Quant : plaques d'encre violette, signal orange, IBM Plex Sans Condensed ; éventail de trajectoires réglable en tête du programme (`quant/hero.js`) et une figure par module (`quant/glyphs.js`, à compléter pour tout nouveau module). FRM : rouge carmin, angles vifs, Zilla Slab, hachure ; `shared/css/theme-frm.css` est prêt, la section se construit dans une autre branche. Dans ce thème, les erreurs sont en orange pour ne pas se confondre avec la couleur de la section. Accueil : une plaque illustrée par formation, et chiffres des cartes CFA et Quant remis à jour.
 - **Simulateur `gestion/`** (28/12/2026, branche `claude/project-thread-d3lqql`) : quatrième section, demandée par l'utilisateur, avec sa propre identité (bleu pétrole et ocre). **Étape 1 livrée, en attente de son essai** : marché simulé, tableau de bord, Marché, Portefeuille, « Et si ? », avance du temps. Suite, seulement après son retour : 2 (Performance, Risque), 3 (Construction, scénarios, couverture), 4 (Mandat, journal, rapport, prise en main), un commit par étape.
   - Vérifié : 22 tests du moteur, dont NumPy et SciPy ; `verificateur-quant` a recalculé sans le code ni les résultats 147 valeurs (comptabilité, risque, duration, mandat, essai), puis 21 (gains par ligne, effet d'une hausse des taux) : aucun écart, une fois ajoutée la convexité du fonds obligataire, absente de ses données. Sa fenêtre de gains par ligne ne contenait ni vente ni coupon : ce cas n'est couvert que par le test d'identité.
   - Quatre essais à l'aveugle (deux à 1280 px, deux à 390 px) ; les défauts relevés sont corrigés, mais aucun nouveau testeur n'a rejoué les missions après les dernières corrections.
   - `npm run check` vert, lancé en deux parties (pages, puis Python et projets).
-  - Simplifications et doutes : `TODO-review.md`, section 16.
+  - Simplifications et doutes : `TODO-review.md`, section 17.
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 
@@ -63,7 +64,15 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T9 Alternative Investments | 6–9 % | 7 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 6 | 8 | 2 | 4 | 547 | 56 |
 
-Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+Tous les QCM de `cfa/data/qcm/` sont en anglais depuis le 28/12/2026, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+
+### QCM restés en français (28/12/2026)
+
+Branche `claude/project-thread-t4xsve`, à la demande de l'utilisateur.
+
+- **Fait** : les 92 QCM encore en français (q1 à q8 ou q10 de chaque topic) sont traduits : énoncés, options, explications. Identifiants, ordre des options, bonnes réponses et nombre de questions inchangés (contrôle par script). `cfa-t03-q5` : énoncé et options reformulés, l'option C étant incohérente.
+- **verificateur-cfa** (feuille sans réponses, options mélangées) : 92/92 bonnes réponses, 28 questions chiffrées recalculées, aucun contresens. 15 retouches de mots appliquées.
+- **Reste** : deux questions défectueuses dès l'origine (`cfa-t06-q4`, `cfa-t07-q10`), voir `TODO-review.md`, section 17.
 
 ### Compléments 2024 (26/12/2026)
 
@@ -461,6 +470,24 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du projet P3 Signal NLP à validation temporelle
+
+- **Contenu** : 6 étapes, 6 exercices Python, 5 graphiques, 4 questions d'entretien, dossier `quant/projets/signal-nlp/` (8 fichiers Python et 32 tests). Dépêches et cours simulés, aucun LLM appelé. Branche `claude/project-thread-gqdwxh`, qui part de celle de P2 (PR #53).
+- **Résultat** : corrélation de 0,320 en validation au hasard, 0,027 dans le temps ; le dictionnaire (0,077) bat la régression et sert au portefeuille. Sharpe net de 1,05 (choix) puis 1,48 (scellé, erreur-type 0,71).
+- **verificateur-quant**, à partir des données et d'une description, sans code ni résultats : 6 questions sur 6 ; corrélations, 18 portefeuilles, coûts et délais recalculés avec son propre code, aucun écart à la précision affichée. Il n'a pas recalculé les autres univers.
+- **Relecture de rigueur** : aucune remarque grave, 8 moyennes, 15 mineures. Les moyennes et presque toutes les mineures sont appliquées et relues ; trois mineures de la seconde passe, dont deux appliquées ensuite sans troisième relecture. Restent sans test : la dérive d'une nouvelle qui a des reprises.
+- **Fautes injectées** : 47 sur 47 refusées par les tests, après l'ajout d'un test.
+- **Exercices** : les six corrigés ont tourné dans la page (Chromium, Pyodide du CDN), sorties identiques à celles attendues.
+- **Interface** : étapes et résultats à 1280 et 390 px, en clair et en sombre, sans débordement ni erreur KaTeX.
+
+## Vérification du projet P2 Moteur de pricing avec grecques
+
+- **Contenu** : 6 étapes, 6 exercices C++, 6 graphiques, 4 questions d'entretien, dossier `quant/projets/moteur-pricing/` (9 en-têtes, `tests.cpp` avec 226 contrôles, `rapport.cpp`). Paramètres fictifs. Branche `claude/project-thread-saq9hq`.
+- **verificateur-quant**, énoncés sans réponses ni code : 6 questions sur 6 ; 12 calculs refaits avec son propre code, aucun écart avec le moteur au-delà du hasard des tirages. « Séances » était ambigu : remplacé par « réajustements ».
+- **Relecture de rigueur** : 2 remarques graves (effet de la dérive sur la couverture, barrière à moins d'une maille du cours), 9 moyennes et 16 mineures. Graves et moyennes corrigées et relues ; restent assumées une approximation tolérée à l'exercice 2 et l'absence de test automatique des refus d'entrée. Sept mineures de la seconde passe appliquées ensuite, sauf ce dernier point, sans troisième relecture.
+- **Fautes injectées** : 54 sur 54 refusées par `tests.cpp` (`scripts/fautes-pricing.mjs`), après l'ajout d'un test ; 36 mauvaises réponses sur 36 refusées par les exercices.
+- **Cadre étendu** : exercices de projet en C++, champ `run`, contrôle des projets C++ dans `npm run check`.
+
 ## Vérification du projet P1 Backtest factoriel avec coûts
 
 - **Contenu** : onglet « Projets » ; 6 étapes, 6 exercices Python, 5 graphiques, 4 questions d'entretien, dossier `quant/projets/backtest-factoriel/` (8 fichiers Python, 32 tests). Marché simulé : la page de Kenneth French interdit de redistribuer ses données.
@@ -570,6 +597,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **28/12/2026, projets de synthèse (P3)** : projet Signal NLP à validation temporelle construit sur `claude/project-thread-gqdwxh`, plan validé tel quel par l'utilisateur. C'est le dernier projet de synthèse du brief. Prochaine étape : fusion de sa pull request (PR #54 ; la #53 est fusionnée) ; ensuite, au choix de l'utilisateur (entraînement CFA T7 en attente).
 - **27/12/2026, projets de synthèse (P1)** : projet Backtest factoriel avec coûts construit sur `claude/project-thread-hcdgq6`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #49 et #50. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, plan de P2 Moteur de pricing.
 - **27/12/2026, phase 3 (M20)** : module M20 Gestion alternative rédigé sur `claude/project-thread-k7ew65`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #46 à #48. C'est le dernier module du brief. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, les trois projets de synthèse.
 - **27/12/2026, phase 3 (M19)** : module M19 NLP et LLM en finance rédigé sur `claude/project-thread-0wiul4`, plan validé par l'utilisateur. Prochaine étape : fusion des PR #46, #47, puis de celle de M19 ; ensuite plan de M20.

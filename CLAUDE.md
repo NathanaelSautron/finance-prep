@@ -28,7 +28,7 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
 - Simulateur `gestion/` : calculs purs sans DOM dans `gestion/moteur/`, écrans dans `gestion/ecrans/`, tests dans `gestion/tests/` (`node --test gestion/tests/moteur.test.mjs`). Marché fictif tiré d'une graine ; tout calcul reçoit une date `t` et ne lit rien au-delà. Conventions de calcul en tête de `portefeuille.js` et de `risque.js`.
 - Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`, `fp_gestion_v1` (graine, date, ordres et réglages, jamais les cours). **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
 - Section quant : `quant/data/programme.json` (21 modules, M0 à M20, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
-- Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/`.
+- Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/` (P1 et P3 en Python, P2 en C++).
 
 ## Commandes
 
