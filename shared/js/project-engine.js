@@ -11,6 +11,9 @@ import { richText } from "./course-engine.js";
 import { mountChart } from "./report-charts.js";
 import { makeZip } from "./zip.js";
 
+/* Fichiers que l'exercice peut importer ou inclure, selon son langage. */
+const IMPORTABLE = { python: ".py", cpp: ".hpp" };
+
 const TABS = [["steps", "Étapes"], ["results", "Résultats"], ["code", "Code"], ["interview", "Entretien"], ["reading", "Pour aller plus loin"]];
 
 export function createProjectEngine({ entries, projects, store, courseEngine, pythonEngine, trackName, moduleName, onOpenModule }) {
@@ -98,8 +101,8 @@ export function createProjectEngine({ entries, projects, store, courseEngine, py
     courseEngine.renderStep($(".pj-course", panel), p.steps, step);
     const box = $(".pj-exercise", panel);
     withSources(p, box, files => {
-      const python = Object.fromEntries(Object.entries(files).filter(([f]) => f.endsWith(".py")));
-      pythonEngine.render(box, { python: [{ ...s.exercise, sources: python }] }, { intro: step === 0 });
+      const sources = Object.fromEntries(Object.entries(files).filter(([f]) => f.endsWith(IMPORTABLE[s.exercise.language || "python"])));
+      pythonEngine.render(box, { python: [{ ...s.exercise, sources }] }, { intro: step === 0 });
     });
     $$(".pj-step, .pj-go", panel).forEach(b => b.addEventListener("click", () => {
       render(el, { step: Number(b.dataset.i) });
@@ -132,10 +135,8 @@ export function createProjectEngine({ entries, projects, store, courseEngine, py
         <div class="fp-card fp-stack-sm">
           <h2 class="fp-h3">Lance le projet chez toi</h2>
           <p class="fp-sm">Télécharge le dossier, décompresse-le, puis ouvre un terminal dedans.</p>
-          <pre class="qt-snippet"><code>pip install -r requirements.txt
-python rapport.py
-python -m pytest -q</code></pre>
-          <p class="fp-sm">La deuxième ligne recalcule tous les chiffres de cette page. La troisième lance les tests.</p>
+          <pre class="qt-snippet" tabindex="0"><code>${esc(p.run.commands)}</code></pre>
+          <div class="fp-sm qt-rich">${richText(p.run.note)}</div>
           <div><button type="button" class="pj-zip fp-btn fp-btn-primary">Télécharger le code (.zip)</button></div>
         </div>
         ${names.filter(f => !f.endsWith(".json")).map(f => `<details class="qt-proof"><summary>${esc(f)}</summary><pre class="qt-snippet" tabindex="0"><code>${esc(files[f])}</code></pre></details>`).join("")}`;

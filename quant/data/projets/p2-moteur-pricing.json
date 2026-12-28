@@ -1,0 +1,460 @@
+{
+  "id": "p2-moteur-pricing",
+  "number": 2,
+  "shortCode": "P2",
+  "name": "Moteur de pricing avec grecques",
+  "track": "derives",
+  "level": "Avancé",
+  "duration": "6 à 8 h",
+  "modules": [
+    "m00-programmation",
+    "m07-derives",
+    "m08-numerique",
+    "m16-calcul-stochastique"
+  ],
+  "status": "publie",
+  "summary": "Évaluer les mêmes options par quatre méthodes, en C++, calculer leurs grecques et tester le tout.",
+  "objective": "Construire un moteur de pricing en C++ dont chaque prix est confirmé par une autre méthode, et savoir l'expliquer en entretien.",
+  "sourcesNote": "Texte, code, chiffres et graphiques originaux. Paramètres de marché fictifs. Hull : seule la table des matières a servi. Articles non lus en entier : voir les notes de « Pour aller plus loin ».",
+  "why": {
+    "question": "Comment savoir qu'un prix calculé est juste ?",
+    "text": "Un moteur de pricing rend toujours un nombre, même quand il se trompe. Le vrai travail est de prouver que ce nombre est le bon.\n\nTu vas valoriser les mêmes options par une formule, un arbre, une grille et une simulation. Dans notre marché fictif, un put européen vaut 7,291 € par la formule, 7,290 € par l'arbre et 7,291 € par la grille. La simulation donne aussi 7,291 €, avec une erreur-type de 0,016 €. Ensuite tu calculeras les grecques, tu verras une méthode réputée donner un delta de zéro, et tu couvriras une option vendue.\n\nLe projet est en C++, le langage courant de ce métier. Tu en as vu les bases en M0."
+  },
+  "folder": "projets/moteur-pricing",
+  "files": [
+    "README.md",
+    "contrats.hpp",
+    "formules.hpp",
+    "arbre.hpp",
+    "differences.hpp",
+    "monte_carlo.hpp",
+    "asiatique.hpp",
+    "dual.hpp",
+    "grecques.hpp",
+    "couverture.hpp",
+    "tests.cpp",
+    "rapport.cpp",
+    "rapport.md",
+    "resultats.json",
+    "graphiques.js"
+  ],
+  "run": {
+    "commands": "g++ -std=c++20 -O2 tests.cpp -o tests\n./tests\ng++ -std=c++20 -O2 rapport.cpp -o rapport\n./rapport",
+    "note": "Il te faut un compilateur C++20. Les deux premières lignes lancent les tests. Les deux suivantes recalculent les chiffres de cette page.\n\n**Sous Windows**, le plus simple est Visual Studio Build Tools, avec l'option « Développement Desktop en C++ ». Ouvre le « Developer Command Prompt », va dans le dossier, puis tape :\n\n```\ncl /std:c++20 /O2 /EHsc /utf-8 tests.cpp\ntests.exe\ncl /std:c++20 /O2 /EHsc /utf-8 rapport.cpp\nrapport.exe\n```\n\nSi les accents s'affichent mal, tape d'abord `chcp 65001`. Ces commandes Windows n'ont pas été essayées."
+  },
+  "steps": [
+    {
+      "id": "s1-p2-contrats",
+      "title": "Les contrats : une formule pour servir de juge",
+      "modules": [
+        "m07-derives",
+        "m16-calcul-stochastique"
+      ],
+      "intuition": "Un moteur de pricing sépare trois choses : le **contrat** (ce qui est payé), le **marché** (cours, taux, volatilité) et la **méthode** (comment on calcule).\n\nCette séparation permet de donner le même contrat à quatre méthodes et de comparer. Pour quelques contrats simples, une formule exacte existe. Elle sera le juge des autres méthodes.",
+      "example": "Un call d'un an, strike 100 €. L'action vaut 100 €, le taux est de 3 %, le dividende de 2 %, la volatilité de 20 %.\n\n- $d_1 = \\dfrac{0{,}03 - 0{,}02 + 0{,}02}{0{,}20} = 0{,}15$ et $d_2 = 0{,}15 - 0{,}20 = -0{,}05$.\n- Action : $100\\,e^{-0{,}02} \\times 0{,}5596 = 54{,}85$ €.\n- Strike : $100\\,e^{-0{,}03} \\times 0{,}4801 = 46{,}59$ €.\n- Call : $54{,}85 - 46{,}59 \\approx 8{,}27$ € (8,2663 sans arrondir).",
+      "statement": "Avec un taux $r$, un dividende $q$ et une volatilité $\\sigma$ constants, le call et le put européens de strike $K$ et de maturité $T$ valent :\n\n$$C = S e^{-qT}\\Phi(d_1) - K e^{-rT}\\Phi(d_2)$$\n\n$$P = K e^{-rT}\\Phi(-d_2) - S e^{-qT}\\Phi(-d_1)$$\n\n$$d_1 = \\frac{\\ln(S/K) + (r - q + \\sigma^2/2)\\,T}{\\sigma\\sqrt T}, \\qquad d_2 = d_1 - \\sigma\\sqrt T$$\n\nLa parité call-put s'en déduit, et vaut même sans ce modèle : $C - P = S e^{-qT} - K e^{-rT}$.\n\nLe moteur contient trois autres formules exactes : la digitale (*digital option*), qui verse 1 € si elle finit dans la monnaie ; le call à barrière désactivante (*down-and-out call*) ; et le call sur moyenne géométrique.",
+      "assumptions": [
+        "Modèle de Black-Scholes : cours lognormal, $r$, $q$ et $\\sigma$ constants.",
+        "Taux et dividende **continus**, en base annuelle. Une année vaut 1.",
+        "Ni coût de transaction, ni limite à l'emprunt ou à la vente à découvert.",
+        "La formule de la barrière suppose une barrière sous le strike, surveillée en continu."
+      ],
+      "limits": "Une formule exacte l'est **dans son modèle**. En pratique, la volatilité implicite change avec le strike : c'est le smile, vu en M7. Le moteur utilise une seule volatilité, donc il ne le reproduit pas.\n\nLe moteur refuse les fautes de saisie les plus courantes : un cours négatif, un taux écrit 3 au lieu de 0,03. Il s'arrête avec un message. Aucun contrôle n'attrape tout : une volatilité de 0,30 tapée à la place de 0,20 passera.",
+      "check": {
+        "q": "Ton call et ton put respectent la parité call-put à $10^{-10}$ près. Que peux-tu en conclure ?",
+        "o": [
+          "Aucune faute n'a cassé leur différence, mais les deux prix peuvent encore être faux.",
+          "Les deux prix sont justes.",
+          "Le modèle de Black-Scholes décrit bien ce marché.",
+          "La volatilité utilisée est la bonne."
+        ],
+        "a": 0,
+        "e": "La parité ne contrôle que la différence $C - P$. Une erreur qui ajoute la même somme au call et au put lui échappe. Il faut un second contrôle, contre un prix calculé autrement.",
+        "oe": [
+          "",
+          "Une même erreur dans $C$ et dans $P$ disparaît dans la différence.",
+          "La parité vient de l'absence d'arbitrage. Elle ne dit rien du modèle.",
+          "La volatilité n'apparaît pas dans la parité : n'importe quelle valeur la respecte."
+        ]
+      },
+      "exercise": {
+        "id": "cpp1-formule",
+        "title": "La formule de référence",
+        "language": "cpp",
+        "module": "formules.hpp",
+        "context": "Complète la formule de Black-Scholes. Le type `T` vaut ici `double` : à l'étape 5, la même fonction servira avec un autre type pour calculer les grecques. C'est pourquoi elle écrit `T(0) - x` au lieu de `-x`.",
+        "dataNote": "Un marché fictif : cours 100 €, taux 3 %, dividende 2 %, volatilité 20 %.",
+        "starter": "#include <cmath>\n#include <cstdio>\n\n#include \"contrats.hpp\"\n\n\n/// Probabilité qu'une loi normale centrée réduite soit inférieure à x.\ninline double repartition(double x) { return 0.5 * std::erfc(-x / std::sqrt(2.0)); }\n\n\n/// Prix d'un call ou d'un put européen (Black-Scholes-Merton).\ntemplate <class T>\nT black_scholes(const Option& o, const Marche<T>& m) {\n    using std::exp, std::log, std::sqrt;\n    controler(o, m);\n    double duree = o.maturite;\n    T ecart_type = m.vol * T(std::sqrt(duree));\n    T d1 = (log(m.spot / T(o.strike)) + (m.taux - m.dividende + T(0.5) * m.vol * m.vol) * T(duree)) / ecart_type;\n    T d2 = ___;\n    T action = m.spot * exp(T(0) - m.dividende * T(duree));\n    T strike = T(o.strike) * ___;\n    if (o.sens == Sens::Call) return action * repartition(d1) - strike * repartition(d2);\n    return ___;\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    double call = black_scholes({Sens::Call, 100, 1}, m);\n    double put = black_scholes({Sens::Put, 100, 1}, m);\n    std::printf(\"Call : %.4f   Put : %.4f\\n\", call, put);\n    std::printf(\"Call - put : %.4f\\n\", call - put);\n    return 0;\n}\n",
+        "solution": "#include <cmath>\n#include <cstdio>\n\n#include \"contrats.hpp\"\n\n\n/// Probabilité qu'une loi normale centrée réduite soit inférieure à x.\ninline double repartition(double x) { return 0.5 * std::erfc(-x / std::sqrt(2.0)); }\n\n\n/// Prix d'un call ou d'un put européen (Black-Scholes-Merton).\ntemplate <class T>\nT black_scholes(const Option& o, const Marche<T>& m) {\n    using std::exp, std::log, std::sqrt;\n    controler(o, m);\n    double duree = o.maturite;\n    T ecart_type = m.vol * T(std::sqrt(duree));\n    T d1 = (log(m.spot / T(o.strike)) + (m.taux - m.dividende + T(0.5) * m.vol * m.vol) * T(duree)) / ecart_type;\n    T d2 = d1 - ecart_type;\n    T action = m.spot * exp(T(0) - m.dividende * T(duree));\n    T strike = T(o.strike) * exp(T(0) - m.taux * T(duree));\n    if (o.sens == Sens::Call) return action * repartition(d1) - strike * repartition(d2);\n    return strike * repartition(T(0) - d2) - action * repartition(T(0) - d1);\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    double call = black_scholes({Sens::Call, 100, 1}, m);\n    double put = black_scholes({Sens::Put, 100, 1}, m);\n    std::printf(\"Call : %.4f   Put : %.4f\\n\", call, put);\n    std::printf(\"Call - put : %.4f\\n\", call - put);\n    return 0;\n}\n",
+        "tests": "#include <cassert>\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    double call = black_scholes({Sens::Call, 100, 1}, m);\n    double put = black_scholes({Sens::Put, 100, 1}, m);\n    assert(std::fabs(call - 8.266328) < 1e-5 && \"call : verifie d2 et l'actualisation du strike\");\n    assert(std::fabs(put - 7.291014) < 1e-5 && \"put : strike x N(-d2) moins action x N(-d1)\");\n    Marche<> autre = {100, 0.05, 0, 0.35};\n    double ecart = black_scholes({Sens::Call, 80, 0.5}, autre) - black_scholes({Sens::Put, 80, 0.5}, autre);\n    assert(std::fabs(ecart - (100 - 80 * std::exp(-0.025))) < 1e-9 && \"la parite call-put doit tenir pour toute maturite\");\n}\n",
+        "hints": [
+          "$d_2$ est plus petit que $d_1$, d'un écart-type du log-cours sur la durée de l'option.",
+          "Le strike se paie à l'échéance : actualise-le au taux sans risque, sur `T(duree)`. Prends modèle sur la ligne `action`.",
+          "Le put inverse les deux termes et le signe de chaque argument : `repartition(T(0) - d2)` pour le strike."
+        ],
+        "explain": "La parité call-put ne suppose aucun modèle : elle vient de l'absence d'arbitrage. C'est le premier test à écrire, car une faute de signe la casse presque toujours. Presque : si `d1` est faux de la même façon dans les deux branches, la parité tient encore. D'où le second test, contre un prix calculé à part.",
+        "expected": "Call : 8.2663   Put : 7.2910\nCall - put : 0.9753"
+      }
+    },
+    {
+      "id": "s2-p2-arbre",
+      "title": "L'arbre : décider d'exercer, nœud par nœud",
+      "modules": [
+        "m07-derives"
+      ],
+      "intuition": "Une option américaine peut s'exercer à tout moment. À chaque instant, son détenteur compare deux montants : ce qu'il touche **maintenant**, et ce que vaut l'**attente**.\n\nL'arbre binomial rend ce choix concret. On part de l'échéance, où tout est connu, et on remonte vers aujourd'hui.",
+      "example": "Un put de strike 100 €, deux périodes, sans dividende. Le cours part de 100 € et, à chaque période, il est multiplié par 1,25 ou par 0,80. Un euro placé devient 1,025 €.\n\n- Probabilité risque-neutre de hausse : $\\dfrac{1{,}025 - 0{,}80}{1{,}25 - 0{,}80} = 0{,}5$.\n- À l'échéance, le cours vaut 156,25, 100 ou 64 €. Le put paie 0, 0 ou 36 €.\n- Après une baisse (cours 80 €), attendre vaut $0{,}5 \\times 36 / 1{,}025 = 17{,}56$ €. Exercer rapporte 20 € : on exerce.\n- Aujourd'hui : $0{,}5 \\times 20 / 1{,}025 = 9{,}76$ € pour le put américain. L'européen vaut $0{,}5 \\times 17{,}56 / 1{,}025 = 8{,}57$ €.",
+      "statement": "Avec $N$ pas de durée $\\Delta t = T/N$, l'arbre de Cox, Ross et Rubinstein pose :\n\n$$u = e^{\\sigma\\sqrt{\\Delta t}}, \\qquad d = \\frac1u, \\qquad p = \\frac{e^{(r-q)\\Delta t} - d}{u - d}$$\n\nEn remontant le temps, la valeur au nœud de cours $S$ est :\n\n$$V = \\max\\Big(g(S),\\; e^{-r\\Delta t}\\big[p\\,V_{\\text{hausse}} + (1-p)\\,V_{\\text{baisse}}\\big]\\Big)$$\n\noù $g(S)$ est le gain de l'exercice immédiat. Pour une option européenne, on garde seulement le second terme.",
+      "assumptions": [
+        "$0 < p < 1$ : le pas de temps doit être assez petit. Le programme le contrôle.",
+        "L'exercice n'est possible qu'aux dates de l'arbre. Le prix tend vers celui de l'option américaine quand $N$ augmente."
+      ],
+      "limits": "Le prix ne converge pas en ligne droite : il oscille entre nombres de pas pairs et impairs, car le strike ne tombe pas toujours sur un nœud. Le graphique de l'onglet Résultats le montre. Faire la moyenne de deux pas voisins réduit l'oscillation.\n\nDans notre marché, le put américain vaut 7,41 €, contre 7,29 € pour l'européen. Ces 12 centimes sont le prix du droit d'exercer plus tôt.\n\nL'arbre devient lourd dès qu'il faut suivre plusieurs actions à la fois, ou une moyenne.",
+      "check": {
+        "q": "Dans l'arbre d'un put américain, tu oublies la comparaison aux dates intermédiaires. Tu la gardes seulement aujourd'hui et à l'échéance. Que calcules-tu ?",
+        "o": [
+          "Un prix inférieur ou égal à celui de l'option américaine.",
+          "Exactement le prix américain.",
+          "Un prix supérieur à celui de l'option américaine.",
+          "Toujours le prix européen."
+        ],
+        "a": 0,
+        "e": "Tu valorises un contrat qui offre moins de choix : exercer aujourd'hui ou à l'échéance. Moins de droits ne peut pas valoir plus.",
+        "oe": [
+          "",
+          "Ce serait vrai si l'exercice n'était jamais utile entre les deux dates. Pour un put, il l'est souvent.",
+          "Retirer des possibilités à l'acheteur ne peut pas augmenter le prix.",
+          "À la monnaie, comme ici, tu retrouves bien l'européen. Mais pour un cours de 40 € et un strike de 100 €, exercer tout de suite rapporte 60 €, plus que l'européen."
+        ]
+      },
+      "exercise": {
+        "id": "cpp2-arbre",
+        "title": "Remonter l'arbre",
+        "language": "cpp",
+        "module": "arbre.hpp",
+        "context": "Complète l'arbre : la probabilité d'une hausse, la valeur d'attente à chaque nœud, puis le choix d'exercer ou non.",
+        "dataNote": "Un marché fictif : cours 100 €, taux 3 %, dividende 2 %, volatilité 20 %.",
+        "starter": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <vector>\n\n#include \"contrats.hpp\"\n#include \"formules.hpp\"\n\n\n/// Prix dans l'arbre de Cox, Ross et Rubinstein, avec `pas` périodes.\ninline double prix_arbre(const Option& o, const Marche<>& m, int pas, bool americaine) {\n    controler(o, m);\n    exiger(pas > 0, \"il faut au moins un pas\");\n    double dt = o.maturite / pas;\n    double u = std::exp(m.vol * std::sqrt(dt));\n    double d = 1 / u;\n    double p = (___ - d) / (u - d);\n    double actualisation = std::exp(-m.taux * dt);\n    exiger(p > 0 && p < 1, \"probabilité hors de 0 à 1 : augmente le nombre de pas\");\n\n    std::vector<double> v(pas + 1);\n    double s = m.spot * std::pow(d, pas);\n    for (int i = 0; i <= pas; i++, s *= u * u) v[i] = gain_vanille(o, s);\n\n    // On remonte le temps : v[i] est la valeur au nœud qui compte i hausses.\n    for (int k = pas - 1; k >= 0; k--) {\n        s = m.spot * std::pow(d, k);\n        for (int i = 0; i <= k; i++, s *= u * u) {\n            v[i] = actualisation * (___);\n            if (americaine) v[i] = ___;\n        }\n    }\n    return v[0];\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option put = {Sens::Put, 100, 1};\n    std::printf(\"Formule européenne : %.4f\\n\", black_scholes(put, m));\n    for (int pas : {10, 100, 1000})\n        std::printf(\"%4d pas : européen %.4f, américain %.4f\\n\", pas, prix_arbre(put, m, pas, false), prix_arbre(put, m, pas, true));\n    return 0;\n}\n",
+        "solution": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <vector>\n\n#include \"contrats.hpp\"\n#include \"formules.hpp\"\n\n\n/// Prix dans l'arbre de Cox, Ross et Rubinstein, avec `pas` périodes.\ninline double prix_arbre(const Option& o, const Marche<>& m, int pas, bool americaine) {\n    controler(o, m);\n    exiger(pas > 0, \"il faut au moins un pas\");\n    double dt = o.maturite / pas;\n    double u = std::exp(m.vol * std::sqrt(dt));\n    double d = 1 / u;\n    double p = (std::exp((m.taux - m.dividende) * dt) - d) / (u - d);\n    double actualisation = std::exp(-m.taux * dt);\n    exiger(p > 0 && p < 1, \"probabilité hors de 0 à 1 : augmente le nombre de pas\");\n\n    std::vector<double> v(pas + 1);\n    double s = m.spot * std::pow(d, pas);\n    for (int i = 0; i <= pas; i++, s *= u * u) v[i] = gain_vanille(o, s);\n\n    // On remonte le temps : v[i] est la valeur au nœud qui compte i hausses.\n    for (int k = pas - 1; k >= 0; k--) {\n        s = m.spot * std::pow(d, k);\n        for (int i = 0; i <= k; i++, s *= u * u) {\n            v[i] = actualisation * (p * v[i + 1] + (1 - p) * v[i]);\n            if (americaine) v[i] = std::max(v[i], gain_vanille(o, s));\n        }\n    }\n    return v[0];\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option put = {Sens::Put, 100, 1};\n    std::printf(\"Formule européenne : %.4f\\n\", black_scholes(put, m));\n    for (int pas : {10, 100, 1000})\n        std::printf(\"%4d pas : européen %.4f, américain %.4f\\n\", pas, prix_arbre(put, m, pas, false), prix_arbre(put, m, pas, true));\n    return 0;\n}\n",
+        "tests": "#include <cassert>\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option put = {Sens::Put, 100, 1};\n    Option call = {Sens::Call, 100, 1};\n    assert(std::fabs(prix_arbre(put, m, 1000, false) - black_scholes(put, m)) < 0.01 && \"le put europeen doit approcher la formule\");\n    assert(std::fabs(prix_arbre(call, m, 1000, false) - black_scholes(call, m)) < 0.01 && \"le call europeen doit approcher la formule : pense au dividende dans p\");\n    assert(std::fabs(prix_arbre(put, m, 1000, true) - 7.40597) < 1e-3 && \"put americain : compare attente et exercice a chaque noeud\");\n    Marche<> sans_dividende = {100, 0.03, 0, 0.20};\n    assert(std::fabs(prix_arbre(call, sans_dividende, 200, true) - prix_arbre(call, sans_dividende, 200, false)) < 1e-10 && \"call : exercer rapporte gain_vanille, pas strike moins cours\");\n    Marche<> chute = {40, 0.10, 0, 0.20};\n    assert(std::fabs(prix_arbre(put, chute, 200, true) - 60) < 1e-9 && \"un put tres dans la monnaie s'exerce tout de suite : il vaut 60\");\n}\n",
+        "hints": [
+          "La probabilité $p$ rend le rendement moyen de l'arbre égal à $e^{(r-q)\\Delta t}$ : le dividende y compte.",
+          "`v[i + 1]` est la valeur après une hausse, `v[i]` après une baisse.",
+          "L'exercice immédiat rapporte `gain_vanille(o, s)`. Le détenteur prend le plus grand des deux : `std::max`."
+        ],
+        "explain": "Le vecteur `v` est réécrit sur place : `v[i]` ne sert plus une fois lu, donc un seul tableau suffit. La mémoire croît comme le nombre de pas, le temps de calcul comme son carré.",
+        "expected": "Formule européenne : 7.2910\n  10 pas : européen 7.0993, américain 7.2737\n 100 pas : européen 7.2716, américain 7.3939\n1000 pas : européen 7.2891, américain 7.4060"
+      }
+    },
+    {
+      "id": "s3-p2-grille",
+      "title": "Les différences finies : une équation sur une grille",
+      "modules": [
+        "m08-numerique",
+        "m16-calcul-stochastique"
+      ],
+      "intuition": "Le prix d'une option obéit à une équation qui ressemble à celle de la chaleur : le gain à l'échéance, plein d'angles, se lisse à mesure qu'on s'en éloigne.\n\nOn découpe donc les cours et le temps en une grille, et on calcule le prix **à tous les nœuds** à la fois. Une barrière devient très simple à traiter : sur ce bord, l'option vaut zéro.",
+      "example": "À chaque pas, il faut résoudre un système où chaque inconnue ne touche que ses voisines. En voici un petit : $2x + y = 4$, $x + 2y + z = 8$, $y + 2z = 8$.\n\n- Descente : $x = 2 - 0{,}5\\,y$. La deuxième ligne devient $1{,}5\\,y + z = 6$, donc $y = 4 - \\tfrac23 z$. La troisième devient $\\tfrac43 z = 4$.\n- Remontée : $z = 3$, puis $y = 4 - 2 = 2$, puis $x = 2 - 1 = 1$.",
+      "statement": "On pose $x = \\ln S$ et $\\tau$ le temps restant. L'équation de Black-Scholes devient :\n\n$$\\frac{\\partial V}{\\partial \\tau} = \\frac{\\sigma^2}{2}\\frac{\\partial^2 V}{\\partial x^2} + \\Big(r - q - \\frac{\\sigma^2}{2}\\Big)\\frac{\\partial V}{\\partial x} - rV$$\n\nSur une grille de pas $\\Delta x$, le membre de droite s'écrit $a V_{i-1} + b V_i + c V_{i+1}$, avec :\n\n$$a = \\frac{\\sigma^2}{2\\Delta x^2} - \\frac{r - q - \\sigma^2/2}{2\\Delta x}, \\quad b = -\\frac{\\sigma^2}{\\Delta x^2} - r, \\quad c = \\frac{\\sigma^2}{2\\Delta x^2} + \\frac{r - q - \\sigma^2/2}{2\\Delta x}$$\n\nCrank-Nicolson prend la moyenne de ce membre au début et à la fin du pas de temps. Pour une option européenne, son erreur est d'ordre $\\Delta x^2 + \\Delta\\tau^2$, une fois l'angle du gain lissé.",
+      "assumptions": [
+        "La grille s'arrête à six écarts-types du cours, plus la distance au strike. Au bord, le prix est remplacé par sa valeur approchée pour un cours extrême.",
+        "La barrière et le cours du jour tombent chacun sur un nœud.",
+        "Les deux premiers pas sont remplacés par quatre demi-pas implicites (méthode de Rannacher), pour effacer l'effet de l'angle du gain."
+      ],
+      "limits": "Notre barrière est surveillée **en continu**. Beaucoup de contrats ne regardent le cours qu'une fois par jour. Le cours peut alors passer sous 90 € puis remonter sans être vu : l'option vaut plus, 6,94 € au lieu de 6,74 € dans notre simulation (erreur-type de 0,04 €).\n\nBroadie, Glasserman et Kou proposent une correction simple : garder la formule continue, mais éloigner la barrière d'un facteur $e^{-0{,}5826\\,\\sigma\\sqrt{\\Delta t}}$ quand elle est sous le cours. Elle donne ici 6,95 €.\n\nPour l'option américaine, on impose à chaque pas que le prix ne descende jamais sous le gain immédiat. L'erreur de temps n'est alors plus que d'ordre 1 : il faut davantage de pas.\n\nL'erreur ne baisse régulièrement que si le strike garde la même place entre deux nœuds. Sinon, elle avance par à-coups, comme celle de l'arbre.\n\nAvec trois actions ou plus, la grille a trop de nœuds : on passe à Monte-Carlo.",
+      "check": {
+        "q": "Option **européenne**, Crank-Nicolson, gain lissé au départ, strike sur un nœud. Tu doubles le nombre de mailles **et** le nombre de pas de temps. Que deviennent l'erreur et le temps de calcul, environ ?",
+        "o": [
+          "Erreur divisée par 4, temps multiplié par 4.",
+          "Erreur divisée par 2, temps multiplié par 4.",
+          "Erreur divisée par 4, temps multiplié par 2.",
+          "Erreur divisée par 16, temps multiplié par 4."
+        ],
+        "a": 0,
+        "e": "L'erreur est d'ordre 2 en espace et en temps : diviser les deux pas par 2 la divise par 4. Le système à trois diagonales se résout en un temps proportionnel au nombre de mailles, et il y a deux fois plus de pas : 2 × 2 = 4.",
+        "oe": [
+          "",
+          "Ce serait une méthode d'ordre 1, comme le schéma implicite quand l'erreur de temps domine.",
+          "Tu as compté les mailles ou les pas, pas les deux.",
+          "Il faudrait une méthode d'ordre 4."
+        ]
+      },
+      "exercise": {
+        "id": "cpp3-grille",
+        "title": "Avancer sur la grille",
+        "language": "cpp",
+        "module": "differences.hpp",
+        "context": "Complète l'algorithme de Thomas, puis un pas de temps. `main` valorise un put européen avec quatre demi-pas implicites, puis 198 pas de Crank-Nicolson.",
+        "dataNote": "Un marché fictif : cours 100 €, taux 3 %, dividende 2 %, volatilité 20 %.",
+        "starter": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <vector>\n\n#include \"contrats.hpp\"\n#include \"formules.hpp\"\n\n\n/// Résout bas·x[i-1] + diag·x[i] + haut·x[i+1] = d[i] (algorithme de Thomas). Les bouts n'ont qu'un voisin.\ninline std::vector<double> resoudre_tridiagonal(double bas, double diag, double haut, std::vector<double> d) {\n    int n = static_cast<int>(d.size());\n    std::vector<double> c(n);\n    double pivot = diag;\n    d[0] /= pivot;\n    for (int i = 1; i < n; i++) {\n        c[i - 1] = haut / pivot;\n        pivot = ___;\n        d[i] = (d[i] - bas * d[i - 1]) / pivot;\n    }\n    for (int i = n - 2; i >= 0; i--) d[i] -= ___;\n    return d;\n}\n\n\n/// Un pas de temps. L'équation s'écrit dv/dt = a·v[i-1] + b·v[i] + c·v[i+1], t étant le temps restant.\n/// theta = 1 : schéma implicite ; theta = 0,5 : Crank-Nicolson. `bords` : valeurs aux deux bouts après le pas.\ninline void avancer(std::vector<double>& v, double a, double b, double c, double dt, double theta, const double (&bords)[2]) {\n    int n = static_cast<int>(v.size());\n    double explicite = ___ * dt;\n    double implicite = theta * dt;\n    std::vector<double> droite(n - 2);\n    for (int i = 1; i < n - 1; i++) droite[i - 1] = v[i] + explicite * (a * v[i - 1] + b * v[i] + c * v[i + 1]);\n    droite.front() += implicite * a * bords[0];\n    droite.back() += implicite * c * bords[1];\n    std::vector<double> x = resoudre_tridiagonal(-implicite * a, ___, -implicite * c, droite);\n    std::copy(x.begin(), x.end(), v.begin() + 1);\n    v.front() = bords[0];\n    v.back() = bords[1];\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option put = {Sens::Put, 100, 1};\n    const int M = 400;\n    double dx = 2.4 / M; // le log-cours va de ln(100) - 1,2 à ln(100) + 1,2\n    double bas = std::log(m.spot) - 1.2;\n    double diffusion = m.vol * m.vol / (dx * dx);\n    double derive = (m.taux - m.dividende - 0.5 * m.vol * m.vol) / (2 * dx);\n    std::vector<double> v(M + 1);\n    for (int i = 0; i <= M; i++) v[i] = gain_vanille(put, std::exp(bas + i * dx));\n    double t = 0;\n    for (int k = 0; k < 202; k++) {\n        double dt = k < 4 ? 0.0025 : 0.005;\n        t += dt;\n        double strike = put.strike * std::exp(-m.taux * t);\n        double action = std::exp(bas - m.dividende * t);\n        avancer(v, 0.5 * diffusion - derive, -diffusion - m.taux, 0.5 * diffusion + derive, dt, k < 4 ? 1.0 : 0.5, {strike - action, 0});\n    }\n    std::printf(\"Grille : %.4f   Formule : %.4f\\n\", v[M / 2], black_scholes(put, m));\n    return 0;\n}\n",
+        "solution": "#include <algorithm>\n#include <cmath>\n#include <cstdio>\n#include <vector>\n\n#include \"contrats.hpp\"\n#include \"formules.hpp\"\n\n\n/// Résout bas·x[i-1] + diag·x[i] + haut·x[i+1] = d[i] (algorithme de Thomas). Les bouts n'ont qu'un voisin.\ninline std::vector<double> resoudre_tridiagonal(double bas, double diag, double haut, std::vector<double> d) {\n    int n = static_cast<int>(d.size());\n    std::vector<double> c(n);\n    double pivot = diag;\n    d[0] /= pivot;\n    for (int i = 1; i < n; i++) {\n        c[i - 1] = haut / pivot;\n        pivot = diag - bas * c[i - 1];\n        d[i] = (d[i] - bas * d[i - 1]) / pivot;\n    }\n    for (int i = n - 2; i >= 0; i--) d[i] -= c[i] * d[i + 1];\n    return d;\n}\n\n\n/// Un pas de temps. L'équation s'écrit dv/dt = a·v[i-1] + b·v[i] + c·v[i+1], t étant le temps restant.\n/// theta = 1 : schéma implicite ; theta = 0,5 : Crank-Nicolson. `bords` : valeurs aux deux bouts après le pas.\ninline void avancer(std::vector<double>& v, double a, double b, double c, double dt, double theta, const double (&bords)[2]) {\n    int n = static_cast<int>(v.size());\n    double explicite = (1 - theta) * dt;\n    double implicite = theta * dt;\n    std::vector<double> droite(n - 2);\n    for (int i = 1; i < n - 1; i++) droite[i - 1] = v[i] + explicite * (a * v[i - 1] + b * v[i] + c * v[i + 1]);\n    droite.front() += implicite * a * bords[0];\n    droite.back() += implicite * c * bords[1];\n    std::vector<double> x = resoudre_tridiagonal(-implicite * a, 1 - implicite * b, -implicite * c, droite);\n    std::copy(x.begin(), x.end(), v.begin() + 1);\n    v.front() = bords[0];\n    v.back() = bords[1];\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option put = {Sens::Put, 100, 1};\n    const int M = 400;\n    double dx = 2.4 / M; // le log-cours va de ln(100) - 1,2 à ln(100) + 1,2\n    double bas = std::log(m.spot) - 1.2;\n    double diffusion = m.vol * m.vol / (dx * dx);\n    double derive = (m.taux - m.dividende - 0.5 * m.vol * m.vol) / (2 * dx);\n    std::vector<double> v(M + 1);\n    for (int i = 0; i <= M; i++) v[i] = gain_vanille(put, std::exp(bas + i * dx));\n    double t = 0;\n    for (int k = 0; k < 202; k++) {\n        double dt = k < 4 ? 0.0025 : 0.005;\n        t += dt;\n        double strike = put.strike * std::exp(-m.taux * t);\n        double action = std::exp(bas - m.dividende * t);\n        avancer(v, 0.5 * diffusion - derive, -diffusion - m.taux, 0.5 * diffusion + derive, dt, k < 4 ? 1.0 : 0.5, {strike - action, 0});\n    }\n    std::printf(\"Grille : %.4f   Formule : %.4f\\n\", v[M / 2], black_scholes(put, m));\n    return 0;\n}\n",
+        "tests": "#include <cassert>\nint main() {\n    std::vector<double> x = resoudre_tridiagonal(1, 2, 1, {4, 8, 8});\n    assert(std::fabs(x[0] - 1) + std::fabs(x[1] - 2) + std::fabs(x[2] - 3) < 1e-12 && \"le systeme de l'exemple a pour solution 1, 2, 3\");\n    std::vector<double> y = resoudre_tridiagonal(0.5, 3, -1, {1, 4, 8.5, 17.5});\n    double r0 = 3 * y[0] - y[1], r1 = 0.5 * y[0] + 3 * y[1] - y[2], r2 = 0.5 * y[1] + 3 * y[2] - y[3], r3 = 0.5 * y[2] + 3 * y[3];\n    assert(std::fabs(r0 - 1) + std::fabs(r1 - 4) + std::fabs(r2 - 8.5) + std::fabs(r3 - 17.5) < 1e-10 && \"la solution doit verifier chaque equation, meme si bas et haut different\");\n    for (double theta : {1.0, 0.5}) {\n        std::vector<double> v = {1, 1, 1, 1, 1};\n        double fin = theta == 1.0 ? 1 / 1.1 : 0.95 / 1.05;\n        avancer(v, 2, -4.1, 2, 1, theta, {fin, fin});\n        assert(std::fabs(v[2] - fin) < 1e-12 && \"un gain constant doit seulement s'actualiser\");\n    }\n    std::vector<double> v = {0, 0, 1, 0, 0};\n    avancer(v, 1, -2, 1, 0.5, 0.5, {0, 0});\n    assert(std::fabs(v[2] - 7.0 / 17) < 1e-12 && std::fabs(v[1] - 4.0 / 17) < 1e-12 && \"Crank-Nicolson : moitie explicite, moitie implicite\");\n}\n",
+        "hints": [
+          "Le pivot est la diagonale, moins ce que la ligne précédente a déjà éliminé : `bas * c[i - 1]`.",
+          "En remontant, on connaît déjà `d[i + 1]`. Le coefficient restant à sa gauche est `c[i]`.",
+          "Le poids `theta` va à la partie implicite. La partie explicite reçoit le reste.",
+          "La matrice à inverser est l'identité moins `implicite` fois l'opérateur : sur la diagonale, 1 moins `implicite * b`."
+        ],
+        "explain": "Une méthode générale résout un système de taille $n$ en un temps de l'ordre de $n^3$. Ici chaque ligne n'a que trois termes : une descente, une remontée, et le temps croît comme $n$. C'est ce qui rend la grille rapide.",
+        "expected": "Grille : 7.2901   Formule : 7.2910"
+      }
+    },
+    {
+      "id": "s4-p2-monte-carlo",
+      "title": "Monte-Carlo : un prix et sa marge d'erreur",
+      "modules": [
+        "m08-numerique",
+        "m02-probas"
+      ],
+      "intuition": "Un call asiatique dépend de la **moyenne** des cours, pas du dernier. Il n'a pas de formule simple. On simule donc beaucoup de trajectoires, et on fait la moyenne des gains actualisés.\n\nLe résultat est une estimation, comme un sondage : il ne vaut rien sans sa marge d'erreur. Pour la réduire, on peut tirer plus de trajectoires. Ou ruser : mesurer l'erreur sur un problème voisin dont on connaît la réponse, puis la corriger.",
+      "example": "Trois tirages. Le gain cherché vaut $X = 1, 2, 6$. Celui d'un contrat voisin vaut $Y = 0, 2, 4$, et l'on sait que $\\mathbb E[Y] = 2{,}5$.\n\n- Moyennes : $\\bar X = 3$ et $\\bar Y = 2$. L'échantillon sous-estime $Y$ de 0,5.\n- Pente de $X$ sur $Y$ : $\\beta = \\dfrac{(-2)(-2) + (-1)(0) + (3)(2)}{4 + 0 + 4} = 1{,}25$.\n- Estimation corrigée : $3 + 1{,}25 \\times 0{,}5 = 3{,}625$.",
+      "statement": "Pour $n$ gains actualisés $X_i$ indépendants, l'estimateur est $\\bar X$ et son erreur-type (*standard error*) $s_X/\\sqrt n$. Pour la diviser par 10, il faut 100 fois plus de tirages.\n\nAvec une variable de contrôle (*control variate*) $Y$ d'espérance connue :\n\n$$\\hat V = \\bar X - \\beta\\,\\big(\\bar Y - \\mathbb E[Y]\\big), \\qquad \\beta = \\frac{\\operatorname{Cov}(X, Y)}{\\operatorname{Var}(Y)}$$\n\n$$\\operatorname{Var}(\\hat V) = \\frac{\\operatorname{Var}(X)}{n}\\,(1 - \\rho^2)$$\n\noù $\\rho$ est la corrélation entre $X$ et $Y$. Ici, $X$ paie sur la moyenne **arithmétique** de douze cours mensuels et $Y$ sur leur moyenne **géométrique**, dont le prix est exact.",
+      "assumptions": [
+        "Trajectoires indépendantes, gains de variance finie.",
+        "$\\beta$ est estimé sur le même échantillon : la formule de variance est alors asymptotique, avec un biais négligeable pour un grand $n$.",
+        "Le dernier des douze cours est celui de l'échéance ; le cours du jour ne compte pas dans la moyenne."
+      ],
+      "proof": "Pour un coefficient $b$ fixé, $\\operatorname{Var}(X - bY) = \\operatorname{Var}(X) - 2b\\operatorname{Cov}(X,Y) + b^2\\operatorname{Var}(Y)$. C'est un polynôme du second degré en $b$, minimal pour $b = \\operatorname{Cov}(X,Y)/\\operatorname{Var}(Y)$.\n\nSa valeur minimale est $\\operatorname{Var}(X) - \\dfrac{\\operatorname{Cov}(X,Y)^2}{\\operatorname{Var}(Y)} = \\operatorname{Var}(X)\\,(1-\\rho^2)$.",
+      "limits": "Avec 400 000 tirages, le prix passe de 5,027 € (erreur-type 0,012) à 5,0292 € (erreur-type 0,0003). L'erreur-type est divisée par 37. Sans contrôle, il faudrait environ 1 400 fois plus de tirages.\n\nCe gain exceptionnel vient d'une corrélation presque parfaite entre les deux **gains** : 0,9996. Un mauvais contrôle, peu corrélé, n'apporte presque rien.\n\nL'erreur-type mesure le hasard des tirages, pas l'erreur du modèle ni celle du nombre de dates. Et si aucune trajectoire simulée ne rapporte, le programme rend 0 avec une erreur-type nulle : ce n'est pas une certitude, c'est un manque de tirages utiles.",
+      "check": {
+        "q": "Ta variable de contrôle a une corrélation de 0,8 avec le gain. Tu gardes le même nombre de tirages et tu utilises le meilleur $\\beta$. Par combien l'**erreur-type** est-elle multipliée ?",
+        "o": [
+          "0,6",
+          "0,36",
+          "0,2",
+          "0,8"
+        ],
+        "a": 0,
+        "e": "La variance est multipliée par 1 − 0,8² = 0,36, donc l'erreur-type par √0,36 = 0,6. Pour la même précision, il faut 1/0,36 ≈ 2,8 fois moins de tirages.",
+        "oe": [
+          "",
+          "C'est le facteur sur la variance. L'erreur-type en est la racine carrée.",
+          "C'est 1 − ρ. La formule utilise 1 − ρ², puis une racine.",
+          "C'est la corrélation elle-même. Si elle montait à 1, l'erreur devrait disparaître, pas rester entière."
+        ]
+      },
+      "exercise": {
+        "id": "cpp4-controle",
+        "title": "La variable de contrôle",
+        "language": "cpp",
+        "module": "asiatique.hpp",
+        "context": "`x` contient les gains actualisés du call sur moyenne arithmétique, `y` ceux du call sur moyenne géométrique, sur les mêmes trajectoires. Le prix exact du second est connu. Complète la correction, puis le calcul des deux moyennes.",
+        "dataNote": "Trajectoires simulées, graine 2028.",
+        "starter": "#include <cmath>\n#include <cstdint>\n#include <cstdio>\n#include <utility>\n#include <vector>\n\n#include \"formules.hpp\"\n#include \"monte_carlo.hpp\"\n\n\n/// Moyenne de x corrigée par y, dont l'espérance exacte est connue.\ninline Estimation avec_controle(std::vector<double> x, const std::vector<double>& y, double esperance_y) {\n    exiger(x.size() == y.size(), \"les deux échantillons doivent avoir la même taille\");\n    double mx = moyenne(x).valeur;\n    double my = moyenne(y).valeur;\n    double covariance = 0;\n    double variance = 0;\n    for (std::size_t i = 0; i < x.size(); i++) {\n        covariance += (x[i] - mx) * (y[i] - my);\n        variance += (y[i] - my) * (y[i] - my);\n    }\n    double beta = variance > 0 ? ___ : 0; // contrôle constant : rien à corriger\n    for (std::size_t i = 0; i < x.size(); i++) x[i] -= beta * (y[i] - ___);\n    return moyenne(x);\n}\n\n\n/// Gains actualisés d'un call asiatique : moyenne arithmétique, puis géométrique, sur les mêmes trajectoires.\ninline std::pair<std::vector<double>, std::vector<double>> gains_asiatiques(const Option& o, const Marche<>& m, int dates, int tirages, std::uint64_t graine) {\n    controler(o, m);\n    exiger(dates > 0 && tirages > 1, \"il faut au moins une date et deux tirages\");\n    Normale z(graine);\n    std::vector<double> cours(dates);\n    std::vector<double> arithmetique(tirages);\n    std::vector<double> geometrique(tirages);\n    double actualisation = std::exp(-m.taux * o.maturite);\n    for (int i = 0; i < tirages; i++) {\n        trajectoire(m, o.maturite, z, cours);\n        double somme = 0;\n        double somme_log = 0;\n        for (double s : cours) {\n            somme += s;\n            somme_log += std::log(s);\n        }\n        arithmetique[i] = actualisation * gain_vanille(o, somme / dates);\n        geometrique[i] = actualisation * gain_vanille(o, ___);\n    }\n    return {arithmetique, geometrique};\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option call = {Sens::Call, 100, 1};\n    auto [x, y] = gains_asiatiques(call, m, 12, 50000, 2028);\n    Estimation sans = moyenne(x);\n    Estimation avec = avec_controle(x, y, call_asiatique_geometrique(call, m, 12));\n    std::printf(\"Sans contrôle : %.3f, erreur-type %.4f\\n\", sans.valeur, sans.erreur_type);\n    std::printf(\"Avec contrôle : %.3f, erreur-type %.4f\\n\", avec.valeur, avec.erreur_type);\n    return 0;\n}\n",
+        "solution": "#include <cmath>\n#include <cstdint>\n#include <cstdio>\n#include <utility>\n#include <vector>\n\n#include \"formules.hpp\"\n#include \"monte_carlo.hpp\"\n\n\n/// Moyenne de x corrigée par y, dont l'espérance exacte est connue.\ninline Estimation avec_controle(std::vector<double> x, const std::vector<double>& y, double esperance_y) {\n    exiger(x.size() == y.size(), \"les deux échantillons doivent avoir la même taille\");\n    double mx = moyenne(x).valeur;\n    double my = moyenne(y).valeur;\n    double covariance = 0;\n    double variance = 0;\n    for (std::size_t i = 0; i < x.size(); i++) {\n        covariance += (x[i] - mx) * (y[i] - my);\n        variance += (y[i] - my) * (y[i] - my);\n    }\n    double beta = variance > 0 ? covariance / variance : 0; // contrôle constant : rien à corriger\n    for (std::size_t i = 0; i < x.size(); i++) x[i] -= beta * (y[i] - esperance_y);\n    return moyenne(x);\n}\n\n\n/// Gains actualisés d'un call asiatique : moyenne arithmétique, puis géométrique, sur les mêmes trajectoires.\ninline std::pair<std::vector<double>, std::vector<double>> gains_asiatiques(const Option& o, const Marche<>& m, int dates, int tirages, std::uint64_t graine) {\n    controler(o, m);\n    exiger(dates > 0 && tirages > 1, \"il faut au moins une date et deux tirages\");\n    Normale z(graine);\n    std::vector<double> cours(dates);\n    std::vector<double> arithmetique(tirages);\n    std::vector<double> geometrique(tirages);\n    double actualisation = std::exp(-m.taux * o.maturite);\n    for (int i = 0; i < tirages; i++) {\n        trajectoire(m, o.maturite, z, cours);\n        double somme = 0;\n        double somme_log = 0;\n        for (double s : cours) {\n            somme += s;\n            somme_log += std::log(s);\n        }\n        arithmetique[i] = actualisation * gain_vanille(o, somme / dates);\n        geometrique[i] = actualisation * gain_vanille(o, std::exp(somme_log / dates));\n    }\n    return {arithmetique, geometrique};\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option call = {Sens::Call, 100, 1};\n    auto [x, y] = gains_asiatiques(call, m, 12, 50000, 2028);\n    Estimation sans = moyenne(x);\n    Estimation avec = avec_controle(x, y, call_asiatique_geometrique(call, m, 12));\n    std::printf(\"Sans contrôle : %.3f, erreur-type %.4f\\n\", sans.valeur, sans.erreur_type);\n    std::printf(\"Avec contrôle : %.3f, erreur-type %.4f\\n\", avec.valeur, avec.erreur_type);\n    return 0;\n}\n",
+        "tests": "#include <cassert>\nint main() {\n    Estimation e = avec_controle({1, 2, 6}, {0, 2, 4}, 2.5);\n    assert(std::fabs(e.valeur - 3.625) < 1e-12 && \"exemple du cours : 3,625\");\n    assert(std::fabs(avec_controle({1, 2, 4}, {1, 2, 4}, 5).valeur - 5) < 1e-12 && \"un controle parfait redonne l'esperance connue\");\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option call = {Sens::Call, 100, 1};\n    auto [x, y] = gains_asiatiques(call, m, 12, 20000, 7);\n    double exact = call_asiatique_geometrique(call, m, 12);\n    Estimation geo = moyenne(y);\n    assert(std::fabs(geo.valeur - exact) < 4 * geo.erreur_type && \"moyenne geometrique : exponentielle de la moyenne des logs\");\n    assert(avec_controle(x, y, exact).erreur_type < moyenne(x).erreur_type / 20 && \"l'erreur-type doit etre divisee par plus de 20\");\n}\n",
+        "hints": [
+          "Le coefficient optimal est celui d'une régression de `x` sur `y` : covariance divisée par variance de `y`.",
+          "On corrige l'écart entre chaque `y[i]` et sa **vraie** moyenne, connue par la formule, pas la moyenne de l'échantillon.",
+          "La moyenne géométrique est l'exponentielle de la moyenne des logarithmes."
+        ],
+        "explain": "Utiliser la moyenne de l'échantillon au lieu de l'espérance exacte annulerait la correction en moyenne : le prix ne bougerait pas, mais l'erreur-type affichée baisserait quand même. C'est une faute dangereuse, car le résultat a l'air plus précis.",
+        "expected": "Sans contrôle : 4.989, erreur-type 0.0346\nAvec contrôle : 5.029, erreur-type 0.0009"
+      }
+    },
+    {
+      "id": "s5-p2-grecques",
+      "title": "Les grecques : quatre façons de dériver, une panne",
+      "modules": [
+        "m07-derives",
+        "m08-numerique"
+      ],
+      "intuition": "Une grecque est une pente : de combien le prix bouge si une entrée bouge un peu. On peut la calculer de plusieurs façons.\n\n- **Décaler** l'entrée, recalculer, diviser. Simple, mais il faut choisir la taille du décalage.\n- Dériver le gain **le long de chaque trajectoire** (*pathwise method*).\n- Faire porter la pente par les nombres eux-mêmes : c'est la **différentiation automatique** (*automatic differentiation*).\n- Dériver la **probabilité** du cours au lieu du gain (*likelihood ratio method*).\n\nToutes marchent sur un call simulé. Sur une digitale simulée, dont le gain saute de 0 à 1, la deuxième et la troisième donnent zéro.",
+      "example": "Un nombre dual contient une valeur et une pente. On cherche la pente de $f(x) = \\dfrac{x^2}{x+1}$ en $x = 3$. On part de $x = (3\\,;\\,1)$.\n\n- $x^2 = (3 \\times 3\\,;\\, 1 \\times 3 + 3 \\times 1) = (9\\,;\\,6)$.\n- $x + 1 = (4\\,;\\,1)$.\n- Quotient : $\\left(\\dfrac94\\,;\\,\\dfrac{6 \\times 4 - 9 \\times 1}{16}\\right) = (2{,}25\\,;\\,0{,}9375)$.\n\nLa dérivée exacte, $\\dfrac{x^2 + 2x}{(x+1)^2} = \\dfrac{15}{16}$, donne le même nombre.",
+      "statement": "Soit $S_T = S\\,e^{(r-q-\\sigma^2/2)T + \\sigma\\sqrt T Z}$ et $g$ le gain. Trois estimateurs du delta, chacun moyenné sur les tirages de $Z$ :\n\n$$\\textbf{Décalage :}\\quad e^{-rT}\\,\\frac{g(S_T^{+h}) - g(S_T^{-h})}{2h}$$\n\n$$\\textbf{Trajectoires :}\\quad e^{-rT}\\,g'(S_T)\\,\\frac{S_T}{S}$$\n\n$$\\textbf{Vraisemblance :}\\quad e^{-rT}\\,g(S_T)\\,\\frac{Z}{S\\,\\sigma\\sqrt T}$$\n\nLa **différentiation automatique** applique les règles de dérivation à chaque opération du programme. Tout dépend de ce programme :\n\n- appliquée au **gain simulé**, elle refait la dérivée des trajectoires, avec la même panne ;\n- appliquée à la **formule**, elle donne le delta exact, aux arrondis près, même pour la digitale.",
+      "assumptions": [
+        "Trajectoires, et différentiation automatique du gain simulé : le gain doit être **continu**, avec une pente bornée par morceaux.",
+        "Vraisemblance : la densité du cours doit être connue et dépendre de l'entrée étudiée. Le gain peut sauter.",
+        "Décalage : mêmes tirages des deux côtés. Son biais est d'ordre $h^2$ si le prix est lisse."
+      ],
+      "limits": "**Taille du décalage.** Appliqué à la formule du call, le décalage a une erreur de 0,005 pour $h = 10$ €, et de quelques $10^{-11}$ pour $h = 0{,}0001$ à $0{,}001$ €. Plus petit, il s'aggrave : les arrondis de l'ordinateur, divisés par $h$, prennent le dessus.\n\n**La digitale.** Son delta exact vaut 0,01933. La dérivée des trajectoires donne 0, avec une erreur-type nulle : la réponse est fausse et semble parfaite. La vraisemblance donne 0,01934. Un décalage de 1 € donne 0,01923 ; avec 0,01 €, l'erreur-type est dix fois plus grande.\n\n**Le prix à payer.** Sur le call, la vraisemblance a une erreur-type 2,3 fois plus grande que les trajectoires. On l'emploie donc quand le gain saute. Elle divise par $\\sigma\\sqrt T$ : près de l'échéance, elle devient très bruitée.\n\nNotre version ne suit qu'une entrée à la fois. Pour des centaines d'entrées, on dérive en sens inverse, de la sortie vers les entrées (*adjoint*).",
+      "check": {
+        "q": "Tu cherches le **gamma** d'un call par Monte-Carlo. Tu dérives deux fois le gain le long des trajectoires. Que trouves-tu ?",
+        "o": [
+          "Zéro : le delta de chaque trajectoire est constant par morceaux.",
+          "Le bon gamma, car le gain du call est continu.",
+          "Le bon gamma, avec une erreur-type plus grande.",
+          "Une valeur qui tend vers l'infini."
+        ],
+        "a": 0,
+        "e": "Le delta d'une trajectoire vaut $e^{-rT} S_T/S$ si l'option finit dans la monnaie, et 0 sinon. Le rapport $S_T/S$ ne dépend pas de $S$ : ce delta est constant par morceaux. Sa dérivée est donc nulle, sauf à l'endroit du saut, que la méthode ne voit pas. C'est la panne de la digitale, une dérivée plus loin.",
+        "oe": [
+          "",
+          "La continuité du gain suffit pour le delta. Pour le gamma, c'est le delta qui devrait être continu.",
+          "L'erreur n'est pas du bruit : tirer plus de trajectoires n'y change rien.",
+          "Chaque trajectoire donne exactement zéro : rien ne diverge."
+        ]
+      },
+      "exercise": {
+        "id": "cpp5-duaux",
+        "title": "Un nombre qui connaît sa pente",
+        "language": "cpp",
+        "module": "dual.hpp",
+        "context": "Complète trois règles de dérivation. Ensuite, la fonction `black_scholes` de l'étape 1, inchangée, donne le prix **et** sa pente. La dernière ligne montre la panne : le gain d'une digitale a une pente nulle.",
+        "dataNote": "Un marché fictif : cours 100 €, taux 3 %, dividende 2 %, volatilité 20 %.",
+        "starter": "#include <cmath>\n#include <cstdio>\n\n#include \"formules.hpp\"\n\n\n/// Une valeur et sa pente par rapport à l'entrée choisie. Une constante a une pente nulle.\nstruct Dual {\n    double valeur;\n    double pente;\n    Dual(double v = 0, double p = 0) : valeur(v), pente(p) {}\n};\n\n\ninline double valeur(Dual x) { return x.valeur; }\n\n\ninline Dual operator+(Dual a, Dual b) { return {a.valeur + b.valeur, a.pente + b.pente}; }\n\n\ninline Dual operator-(Dual a, Dual b) { return {a.valeur - b.valeur, a.pente - b.pente}; }\n\n\ninline Dual operator*(Dual a, Dual b) { return {a.valeur * b.valeur, ___}; }\n\n\ninline Dual operator/(Dual a, Dual b) { return {a.valeur / b.valeur, (a.pente * b.valeur - a.valeur * b.pente) / (b.valeur * b.valeur)}; }\n\n\ninline Dual exp(Dual x) { return {std::exp(x.valeur), ___}; }\n\n\ninline Dual log(Dual x) { return {std::log(x.valeur), x.pente / x.valeur}; }\n\n\ninline Dual sqrt(Dual x) { return {std::sqrt(x.valeur), x.pente / (2 * std::sqrt(x.valeur))}; }\n\n\ninline Dual repartition(Dual x) {\n    double densite = std::exp(-0.5 * x.valeur * x.valeur) / std::sqrt(2 * 3.141592653589793);\n    return {repartition(x.valeur), ___};\n}\n\n\nint main() {\n    Option call = {Sens::Call, 100, 1};\n    Dual par_cours = black_scholes(call, Marche<Dual>{{100, 1}, 0.03, 0.02, 0.20});\n    Dual par_vol = black_scholes(call, Marche<Dual>{100, 0.03, 0.02, {0.20, 1}});\n    std::printf(\"Prix : %.4f   Delta : %.4f   Vega : %.4f\\n\", par_cours.valeur, par_cours.pente, par_vol.pente);\n    std::printf(\"Pente du gain digital en 105 : %.1f\\n\", gain_digitale(call, Dual(105, 1)).pente);\n    return 0;\n}\n",
+        "solution": "#include <cmath>\n#include <cstdio>\n\n#include \"formules.hpp\"\n\n\n/// Une valeur et sa pente par rapport à l'entrée choisie. Une constante a une pente nulle.\nstruct Dual {\n    double valeur;\n    double pente;\n    Dual(double v = 0, double p = 0) : valeur(v), pente(p) {}\n};\n\n\ninline double valeur(Dual x) { return x.valeur; }\n\n\ninline Dual operator+(Dual a, Dual b) { return {a.valeur + b.valeur, a.pente + b.pente}; }\n\n\ninline Dual operator-(Dual a, Dual b) { return {a.valeur - b.valeur, a.pente - b.pente}; }\n\n\ninline Dual operator*(Dual a, Dual b) { return {a.valeur * b.valeur, a.pente * b.valeur + a.valeur * b.pente}; }\n\n\ninline Dual operator/(Dual a, Dual b) { return {a.valeur / b.valeur, (a.pente * b.valeur - a.valeur * b.pente) / (b.valeur * b.valeur)}; }\n\n\ninline Dual exp(Dual x) { return {std::exp(x.valeur), std::exp(x.valeur) * x.pente}; }\n\n\ninline Dual log(Dual x) { return {std::log(x.valeur), x.pente / x.valeur}; }\n\n\ninline Dual sqrt(Dual x) { return {std::sqrt(x.valeur), x.pente / (2 * std::sqrt(x.valeur))}; }\n\n\ninline Dual repartition(Dual x) {\n    double densite = std::exp(-0.5 * x.valeur * x.valeur) / std::sqrt(2 * 3.141592653589793);\n    return {repartition(x.valeur), densite * x.pente};\n}\n\n\nint main() {\n    Option call = {Sens::Call, 100, 1};\n    Dual par_cours = black_scholes(call, Marche<Dual>{{100, 1}, 0.03, 0.02, 0.20});\n    Dual par_vol = black_scholes(call, Marche<Dual>{100, 0.03, 0.02, {0.20, 1}});\n    std::printf(\"Prix : %.4f   Delta : %.4f   Vega : %.4f\\n\", par_cours.valeur, par_cours.pente, par_vol.pente);\n    std::printf(\"Pente du gain digital en 105 : %.1f\\n\", gain_digitale(call, Dual(105, 1)).pente);\n    return 0;\n}\n",
+        "tests": "#include <cassert>\nint main() {\n    Dual x(3, 1);\n    Dual f = x * x / (x + Dual(1));\n    assert(std::fabs(f.valeur - 2.25) < 1e-12 && std::fabs(f.pente - 0.9375) < 1e-12 && \"exemple du cours : regle du produit\");\n    Dual g = exp(Dual(2) * x);\n    assert(std::fabs(g.pente - 2 * std::exp(6.0)) < 1e-9 && \"exponentielle : pense a la pente de l'interieur\");\n    assert(std::fabs(repartition(Dual(0, 3)).pente - 3 / std::sqrt(2 * 3.141592653589793)) < 1e-12 && \"repartition : densite fois pente de l'interieur\");\n    Option put = {Sens::Put, 110, 2};\n    double h = 1e-4;\n    double decalage = (black_scholes(put, Marche<>{100 + h, 0.01, 0.04, 0.25}) - black_scholes(put, Marche<>{100 - h, 0.01, 0.04, 0.25})) / (2 * h);\n    double automatique = black_scholes(put, Marche<Dual>{{100, 1}, 0.01, 0.04, 0.25}).pente;\n    assert(std::fabs(decalage - automatique) < 1e-7 && \"le delta doit coller a celui d'un petit decalage\");\n}\n",
+        "hints": [
+          "Dérivée d'un produit : $(ab)' = a'b + ab'$.",
+          "Dérivée d'une composée : $(e^u)' = e^u\\,u'$. La pente de l'intérieur est `x.pente`.",
+          "La dérivée de la fonction de répartition est la densité, déjà calculée. N'oublie pas la pente de l'intérieur."
+        ],
+        "explain": "Personne n'a dérivé la formule de Black-Scholes : le compilateur a remplacé chaque opération par une opération qui transporte aussi la pente. Le résultat est exact aux arrondis près, sans décalage à choisir.",
+        "expected": "Prix : 8.2663   Delta : 0.5485   Vega : 38.6668\nPente du gain digital en 105 : 0.0"
+      }
+    },
+    {
+      "id": "s6-p2-couverture",
+      "title": "Les tests et la couverture : l'épreuve finale",
+      "modules": [
+        "m07-derives",
+        "m13-recherche"
+      ],
+      "intuition": "Un prix faux ne fait pas planter le programme. Il faut donc aller chercher les fautes. L'idée : écrire ce qui doit être vrai **quelle que soit la méthode**, et le vérifier sur des contrats variés.\n\nUn dernier test réunit tout : vendre l'option au prix du moteur, la couvrir avec ses deltas, et regarder ce qui reste. Si prix et grecques sont justes, il reste peu de chose.",
+      "example": "Tu as vendu le call et tu es couvert en delta. Son gamma vaut 0,01933. Sur une journée ($\\Delta t = 1/252$), ton résultat vaut environ $\\tfrac12 \\Gamma S^2 \\big(\\sigma^2 \\Delta t - R^2\\big)$, où $R$ est le rendement de l'action.\n\n- L'action bouge de 1 % : $96{,}67 \\times (0{,}0001587 - 0{,}0001) = +0{,}006$ €.\n- Elle bouge de 2 % : $96{,}67 \\times (0{,}0001587 - 0{,}0004) = -0{,}023$ €.\n- Le seuil est $\\sigma\\sqrt{\\Delta t} = 1{,}26$ % : la journée typique prévue par la volatilité vendue.",
+      "statement": "**Les tests**, du plus simple au plus exigeant :\n\n1. **Invariants** : parité call-put, bornes, américaine au moins égale à l'européenne.\n2. **Accord** : formule, arbre, grille et simulation donnent le même prix.\n3. **Convergence** : deux fois plus de points divisent bien l'erreur par 4 environ, quand le strike tombe sur un nœud des deux grilles.\n4. **Hasard** : une simulation tombe à moins de 4 erreurs-types de la valeur exacte.\n5. **Pannes connues** : la dérivée des trajectoires doit donner 0 sur la digitale. Le test le constate, pour que personne ne l'oublie.\n\n**La couverture.** À chaque réajustement, la caisse porte intérêt, l'action verse son dividende, puis on passe de $\\Delta$ à $\\Delta'$ actions :\n\n$$\\text{caisse} \\leftarrow \\text{caisse}\\; e^{r\\Delta t} + \\Delta\\, S\\,(e^{q\\Delta t} - 1) - (\\Delta' - \\Delta)\\,S$$\n\n$S$ est le cours à la **nouvelle** date, dans les deux termes. À l'échéance, on vend les actions et on verse le gain à l'acheteur.\n\nLes deux chiffres du résultat contrôlent des choses différentes. La **moyenne** contrôle le prix et la caisse, mais pas le delta : ici, elle serait nulle même avec un delta faux. L'**écart-type** contrôle le delta.",
+      "assumptions": [
+        "Ni frais ni fourchette : en réalité, chaque réajustement coûte.",
+        "L'action dérive au taux $r - q$ dans la simulation. Si la volatilité vendue est la bonne, une autre dérive change peu la moyenne. Si elle est fausse, elle la change, même en se couvrant sans cesse.",
+        "Le nombre de réajustements compte l'achat du départ.",
+        "Résultat actualisé, pour un call vendu 8,27 €."
+      ],
+      "limits": "**Si la volatilité vendue est la bonne**, le résultat moyen est nul. Son écart-type passe d'environ 1,87 € avec 12 réajustements par an à environ 0,43 € avec 252. Quand les réajustements sont nombreux, il baisse comme $1/\\sqrt N$ : il faut quatre fois plus de réajustements pour le diviser par deux.\n\n**Si elle est fausse**, se couvrir plus souvent ne sauve rien. Vendu à 20 % de volatilité quand la vraie vaut 25 %, le call perd 1,93 € en moyenne. C'est l'écart entre les deux prix, une égalité propre à la dérive $r - q$.\n\nDes tests verts ne prouvent pas que le code est juste. Pour mesurer leur force, nous avons glissé 54 fautes dans le moteur, une à la fois : une valeur fausse au bord de la grille, par exemple, ou un dividende oublié. L'une d'elles passait inaperçue, au bord d'une option à barrière. Nous avons ajouté un test, et les 54 sont maintenant refusées.",
+      "check": {
+        "q": "Tu couvres ton option 252 fois par an, et l'écart-type du résultat est de 0,43 €. Tu veux environ 0,21 €, sans changer de contrat. Combien de réajustements par an te faut-il, sans compter les frais ?",
+        "o": [
+          "Environ 1 000.",
+          "Environ 500.",
+          "Environ 4 000.",
+          "Aucun nombre ne suffit."
+        ],
+        "a": 0,
+        "e": "L'écart-type baisse comme $1/\\sqrt N$. Pour le diviser par 2, il faut 4 fois plus de réajustements : 4 × 252 = 1 008. En pratique, les frais de transaction arrêteraient ce jeu bien avant.",
+        "oe": [
+          "",
+          "Doubler leur nombre ne divise l'écart-type que par √2 ≈ 1,4.",
+          "16 fois plus de réajustements le diviseraient par 4.",
+          "C'est vrai si la volatilité vendue est fausse. Ici, l'erreur vient seulement de l'espacement des réajustements."
+        ]
+      },
+      "exercise": {
+        "id": "cpp6-couverture",
+        "title": "Vendre, puis se couvrir",
+        "language": "cpp",
+        "module": "couverture.hpp",
+        "context": "Tu vends l'option et tu achètes `actions` actions. Complète la caisse : son départ, ses intérêts, puis le coût de chaque réajustement. Le programme utilise tout le moteur.",
+        "dataNote": "Trajectoires simulées, graine 2028.",
+        "starter": "#include <cmath>\n#include <cstdio>\n\n#include \"grecques.hpp\"\n\n\n/// Résultat actualisé d'un vendeur d'option qui se couvre `reajustements` fois, la vente comprise, sur une trajectoire.\n/// Il encaisse le prix et calcule son delta avec m.vol ; z donne les chocs, de volatilité vol_reelle.\ninline double resultat_couverture(const Option& o, const Marche<>& m, double vol_reelle, int reajustements, Normale& z) {\n    double dt = o.maturite / reajustements;\n    double s = m.spot;\n    Dual prix = black_scholes(o, Marche<Dual>{{s, 1}, m.taux, m.dividende, m.vol});\n    double actions = prix.pente;\n    double caisse = ___;\n    for (int k = 1; k <= reajustements; k++) {\n        s *= std::exp((m.taux - m.dividende - 0.5 * vol_reelle * vol_reelle) * dt + vol_reelle * std::sqrt(dt) * z());\n        caisse = caisse * ___ + actions * s * (std::exp(m.dividende * dt) - 1);\n        if (k == reajustements) break;\n        Option reste = {o.sens, o.strike, o.maturite - k * dt};\n        double cible = black_scholes(reste, Marche<Dual>{{s, 1}, m.taux, m.dividende, m.vol}).pente;\n        caisse -= ___;\n        actions = cible;\n    }\n    return std::exp(-m.taux * o.maturite) * (caisse + actions * s - gain_vanille(o, s));\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option call = {Sens::Call, 100, 1};\n    for (int reajustements : {12, 48, 192}) {\n        Normale z(2028);\n        std::vector<double> x(4000);\n        for (double& xi : x) xi = resultat_couverture(call, m, 0.20, reajustements, z);\n        Estimation e = moyenne(x);\n        std::printf(\"%3d réajustements : moyenne %5.2f, écart-type %.2f\\n\", reajustements, e.valeur, e.erreur_type * std::sqrt(4000.0));\n    }\n    return 0;\n}\n",
+        "solution": "#include <cmath>\n#include <cstdio>\n\n#include \"grecques.hpp\"\n\n\n/// Résultat actualisé d'un vendeur d'option qui se couvre `reajustements` fois, la vente comprise, sur une trajectoire.\n/// Il encaisse le prix et calcule son delta avec m.vol ; z donne les chocs, de volatilité vol_reelle.\ninline double resultat_couverture(const Option& o, const Marche<>& m, double vol_reelle, int reajustements, Normale& z) {\n    double dt = o.maturite / reajustements;\n    double s = m.spot;\n    Dual prix = black_scholes(o, Marche<Dual>{{s, 1}, m.taux, m.dividende, m.vol});\n    double actions = prix.pente;\n    double caisse = prix.valeur - actions * s;\n    for (int k = 1; k <= reajustements; k++) {\n        s *= std::exp((m.taux - m.dividende - 0.5 * vol_reelle * vol_reelle) * dt + vol_reelle * std::sqrt(dt) * z());\n        caisse = caisse * std::exp(m.taux * dt) + actions * s * (std::exp(m.dividende * dt) - 1);\n        if (k == reajustements) break;\n        Option reste = {o.sens, o.strike, o.maturite - k * dt};\n        double cible = black_scholes(reste, Marche<Dual>{{s, 1}, m.taux, m.dividende, m.vol}).pente;\n        caisse -= (cible - actions) * s;\n        actions = cible;\n    }\n    return std::exp(-m.taux * o.maturite) * (caisse + actions * s - gain_vanille(o, s));\n}\n\n\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    Option call = {Sens::Call, 100, 1};\n    for (int reajustements : {12, 48, 192}) {\n        Normale z(2028);\n        std::vector<double> x(4000);\n        for (double& xi : x) xi = resultat_couverture(call, m, 0.20, reajustements, z);\n        Estimation e = moyenne(x);\n        std::printf(\"%3d réajustements : moyenne %5.2f, écart-type %.2f\\n\", reajustements, e.valeur, e.erreur_type * std::sqrt(4000.0));\n    }\n    return 0;\n}\n",
+        "tests": "#include <cassert>\nint main() {\n    Marche<> m = {100, 0.03, 0.02, 0.20};\n    for (Sens sens : {Sens::Call, Sens::Put}) {\n        Option o = {sens, 95, 1};\n        double ecart_type[2];\n        for (int j = 0; j < 2; j++) {\n            Normale z(5);\n            std::vector<double> x(4000);\n            for (double& xi : x) xi = resultat_couverture(o, m, 0.20, j ? 192 : 12, z);\n            Estimation e = moyenne(x);\n            assert(std::fabs(e.valeur) < 4 * e.erreur_type && \"en moyenne, le resultat doit etre nul : verifie chaque flux de la caisse\");\n            ecart_type[j] = e.erreur_type * std::sqrt(4000.0);\n        }\n        assert(ecart_type[1] < ecart_type[0] / 3 && \"16 fois plus de reajustements : dispersion divisee par 4 environ\");\n    }\n    // Volatilité réelle presque nulle et un seul réajustement, celui du départ : tout se calcule à la main.\n    Normale z(1);\n    Option o = {Sens::Call, 100, 1};\n    Grecques g = grecques(o, m);\n    double fin = 100 * std::exp(0.01);\n    double attendu = g.prix - g.delta * 100 + std::exp(-0.03) * (g.delta * fin * std::exp(0.02) - (fin - 100));\n    assert(std::fabs(resultat_couverture(o, m, 1e-9, 1, z) - attendu) < 1e-6 && \"un seul achat d'actions : prime, achat des actions, dividendes, gain verse\");\n    double milieu = 100 * std::exp(0.005);\n    double delta = grecques({Sens::Call, 100, 0.5}, {milieu, 0.03, 0.02, 0.20}).delta;\n    double caisse = (g.prix - g.delta * 100) * std::exp(0.015) + g.delta * milieu * (std::exp(0.01) - 1) - (delta - g.delta) * milieu;\n    attendu = std::exp(-0.03) * (caisse * std::exp(0.015) + delta * fin * std::exp(0.01) - (fin - 100));\n    assert(std::fabs(resultat_couverture(o, m, 1e-9, 2, z) - attendu) < 1e-6 && \"deux dates : le reajustement se paie au cours du moment\");\n}\n",
+        "hints": [
+          "Tu encaisses la prime, puis tu paies les actions. La caisse est souvent négative : c'est un emprunt.",
+          "La caisse, positive ou négative, est placée au taux sans risque pendant `dt` : facteur $e^{r\\,\\Delta t}$.",
+          "Passer de `actions` à `cible` actions coûte la différence, au cours du moment."
+        ],
+        "explain": "Une faute ici ne bloque rien : le programme affiche un résultat, simplement faux. Deux propriétés la trahissent. Quand la volatilité vendue est la vraie, la moyenne doit être nulle : elle contrôle la caisse. Une faute de delta lui échappe ; c'est la dispersion qui la révèle. Elle doit être divisée par deux environ quand les réajustements sont quatre fois plus nombreux.",
+        "expected": "12 réajustements : moyenne  0.05, écart-type 1.83\n 48 réajustements : moyenne  0.01, écart-type 0.97\n192 réajustements : moyenne  0.00, écart-type 0.50"
+      }
+    }
+  ],
+  "interview": [
+    {
+      "question": "Présente ton moteur de pricing en deux minutes.",
+      "expected": [
+        "La question d'abord : comment être sûr d'un prix ? En le calculant de plusieurs façons indépendantes.",
+        "L'architecture en une phrase : contrat, marché et méthode sont séparés. En Monte-Carlo, une nouvelle option n'est qu'une nouvelle fonction de gain.",
+        "Un résultat chiffré : le même put à 0,001 € près par la formule, l'arbre et la grille. La simulation est compatible, avec une erreur-type de 0,016 €.",
+        "La limite, dite avant qu'on te la demande : une seule volatilité constante, donc pas de smile."
+      ],
+      "followups": [
+        "Pourquoi du C++ ? (Vitesse des boucles, contrôle de la mémoire, et les templates : la même formule sert au prix et aux grecques.)",
+        "Comment ajouterais-tu un smile ? (Volatilité locale ou stochastique ; la formule ne servirait plus que de cas limite pour les tests.)"
+      ]
+    },
+    {
+      "question": "Quelle méthode choisis-tu pour une option américaine, une barrière, une asiatique ?",
+      "expected": [
+        "Américaine sur une action : arbre ou grille, car l'exercice se décide en remontant le temps.",
+        "Barrière surveillée en continu : grille, avec un nœud sur la barrière.",
+        "Asiatique : Monte-Carlo, car le gain dépend de toute la trajectoire, avec la moyenne géométrique comme variable de contrôle.",
+        "Plusieurs actions à la fois : Monte-Carlo, car la taille d'une grille explose avec leur nombre."
+      ],
+      "followups": [
+        "Et une américaine sur cinq actions ? (Monte-Carlo avec régression, la méthode de Longstaff-Schwartz de M8.)",
+        "La barrière est observée une fois par jour : que fais-tu ? (Simulation aux dates d'observation, ou barrière décalée.)"
+      ]
+    },
+    {
+      "question": "Ton delta par Monte-Carlo vaut exactement zéro. Que s'est-il passé ?",
+      "expected": [
+        "Regarder le gain : s'il saute, comme pour une digitale, sa dérivée est nulle presque partout.",
+        "L'erreur-type nulle est un indice, pas une garantie : elle dit que toutes les trajectoires donnent la même réponse.",
+        "Remèdes : la vraisemblance, un décalage assez grand, au prix d'un petit biais, ou remplacer la digitale par un écart serré de deux calls.",
+        "Contrôler avec une autre méthode, ici la formule."
+      ],
+      "followups": [
+        "La différentiation automatique évite-t-elle le problème ? (Pas sur le gain simulé : elle dérive le programme, donc elle a la même panne. Sur la formule, si.)",
+        "Pourquoi ne pas prendre toujours la vraisemblance ? (Son erreur-type est plus grande quand le gain est lisse : ici 2,3 fois sur le call.)"
+      ]
+    },
+    {
+      "question": "Tu vends une option et tu la couvres en delta. D'où viennent tes gains et tes pertes ?",
+      "expected": [
+        "Sur une courte durée, du gamma contre le temps : tu gagnes si l'action bouge moins que la volatilité vendue, tu perds si elle bouge plus.",
+        "En moyenne, de l'écart entre volatilité vendue et volatilité réalisée, pondéré par le gamma des moments traversés.",
+        "Autour de cette moyenne, de l'espacement des réajustements : l'écart-type baisse comme l'inverse de la racine du nombre de réajustements.",
+        "Dans la réalité, s'ajoutent les frais, les sauts de cours et les changements de volatilité implicite."
+      ],
+      "followups": [
+        "Pourquoi ne pas se couvrir en continu ? (Chaque ordre paie la fourchette : il y a un compromis entre risque et frais.)",
+        "Dans ta simulation, le résultat moyen est nul. Ton delta est-il juste ? (Pas forcément : avec une dérive r − q, la moyenne est nulle pour tout delta. Regarde l'écart-type.)",
+        "Que change un saut de cours ? (Le delta ne protège que des petits mouvements : la perte d'un vendeur de gamma vient d'un coup.)"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "John C. Hull",
+      "title": "Options, Futures, and Other Derivatives",
+      "edition": "8e édition",
+      "chapter": "chapitres 12, 18, 20 et 25",
+      "note": "Arbres binomiaux, grecques, méthodes numériques et options exotiques. Seule la table des matières a servi ici."
+    },
+    {
+      "author": "P. Glasserman",
+      "title": "Monte Carlo Methods in Financial Engineering",
+      "edition": "Springer, 2004",
+      "chapter": "chapitres 4 et 7",
+      "note": "Réduction de variance et calcul des grecques par simulation. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "R. Rannacher",
+      "title": "Finite Element Solution of Diffusion Problems with Irregular Data",
+      "edition": "Numerische Mathematik, 43, 1984",
+      "chapter": "article entier",
+      "note": "L'idée des premiers pas implicites de l'étape 3. Référence citée de mémoire, non relue."
+    },
+    {
+      "author": "M. Broadie, P. Glasserman et S. Kou",
+      "title": "A Continuity Correction for Discrete Barrier Options",
+      "edition": "Mathematical Finance, 7(4), 1997",
+      "chapter": "p. 325-349",
+      "note": "Le décalage de barrière de l'étape 3. Résumé lu avec une lecture assistée, article non lu en entier. La valeur obtenue concorde avec notre simulation."
+    },
+    {
+      "author": "M. Giles et P. Glasserman",
+      "title": "Smoking Adjoints: Fast Monte Carlo Greeks",
+      "edition": "Risk, 2006",
+      "chapter": "article entier",
+      "note": "La dérivation en sens inverse, utile quand il y a beaucoup d'entrées. Résumé lu avec une lecture assistée, article non lu."
+    },
+    {
+      "author": "P. P. Boyle et D. Emanuel",
+      "title": "Discretely Adjusted Option Hedges",
+      "edition": "Journal of Financial Economics, 8(3), 1980",
+      "chapter": "p. 259-282",
+      "note": "La couverture qui ne se fait que de temps en temps. Référence vérifiée en ligne, article non lu."
+    }
+  ]
+}

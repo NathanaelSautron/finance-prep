@@ -17,14 +17,15 @@ export function withTests(lang, code, tests) {
   return `#define main programme_eleve\n#line 1 "${LANG[lang].file}"\n${code}\n#undef main\n#line 1 "tests"\n${tests}\n`;
 }
 
-/** Compile `source`. Renvoie { wasm, log } ; `wasm` est null si la compilation échoue. */
-export async function build(runClang, lang, source, onProgress) {
+/** Compile `source`. `headers` : fichiers { nom: texte } qu'il peut inclure.
+    Renvoie { wasm, log } ; `wasm` est null si la compilation échoue. */
+export async function build(runClang, lang, source, onProgress, headers = {}) {
   const { file, args } = LANG[lang];
   const dec = new TextDecoder();
   let log = "";
   const collect = bytes => { if (bytes) log += dec.decode(bytes, { stream: true }); };
   try {
-    const files = await runClang([...args, file, "-o", "programme.wasm"], { [file]: source }, {
+    const files = await runClang([...args, file, "-o", "programme.wasm"], { ...headers, [file]: source }, {
       stdout: collect,
       stderr: collect,
       ...(onProgress ? { fetchProgress: e => onProgress(e.doneLength, e.totalLength) } : {})

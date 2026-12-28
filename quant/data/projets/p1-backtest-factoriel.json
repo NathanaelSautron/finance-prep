@@ -37,6 +37,10 @@
     "resultats.json",
     "rapport.md"
   ],
+  "run": {
+    "commands": "pip install -r requirements.txt\npython rapport.py\npython -m pytest -q",
+    "note": "La deuxième ligne recalcule tous les chiffres de cette page. La troisième lance les tests."
+  },
   "steps": [
     {
       "id": "s1-p1-donnees",
