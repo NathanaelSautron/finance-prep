@@ -27,7 +27,7 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
 - Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`. **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
 - Section quant : `quant/data/programme.json` (21 modules, M0 à M20, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
-- Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/`.
+- Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/` (P1 en Python, P2 en C++).
 
 ## Commandes
 

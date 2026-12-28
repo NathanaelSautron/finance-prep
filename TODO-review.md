@@ -289,6 +289,13 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Windows** : le projet téléchargé n'a été lancé que sous Linux.
 - **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
 
+### 4.35 Projet P2 Moteur de pricing avec grecques (28/12/2026)
+- **Références** : Broadie, Glasserman et Kou (1997), Giles et Glasserman (2006) lus par leur résumé, avec lecture assistée ; Boyle et Emanuel (1980) vérifié en ligne sans résumé ; Glasserman (2004) et Rannacher (1984) cités de mémoire. Hull : table des matières seulement.
+- **Windows** : aucune compilation avec Visual Studio. Commandes `cl` et mode d'emploi à essayer. GCC et Clang essayés sous Linux.
+- **Refus d'entrée** (`exiger`) : non couverts par `tests.cpp`, car ils arrêtent le programme ; plusieurs ont été essayés à la main.
+- **Chiffres cités dans le texte** : recopiés de `resultats.json`, sans contrôle automatique.
+- **Téléphone réel** : non testé ; mise en page vérifiée à 390 px.
+
 ### 4.3 Points techniques non vérifiés dans l'environnement de développement
 - **Pyodide** (v314.0.8, `cdn.jsdelivr.net`) : le CDN était bloqué dans l'environnement cloud. Les trois exercices ont été exécutés avec CPython 3.13 (numpy, statsmodels 0.15), pas dans Pyodide. À tester dans un navigateur : premier clic sur « Exécuter » de chaque exercice.
 - **KaTeX par CDN** : même blocage ; les tests de page servent KaTeX depuis `node_modules`. Vérifier en ligne que les formules s'affichent.

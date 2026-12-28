@@ -19,7 +19,7 @@ self.addEventListener("message", async ({ data }) => {
     }
     if (!clang) clang = await import(data.url);
     const progress = (done, total) => self.postMessage({ id, progress: done / total });
-    self.postMessage({ id, result: await build(clang.runClang, data.lang, data.source, progress) });
+    self.postMessage({ id, result: await build(clang.runClang, data.lang, data.source, progress, data.headers) });
   } catch (err) {
     self.postMessage({ id, error: String((err && err.message) || err) });
   }

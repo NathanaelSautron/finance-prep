@@ -128,13 +128,13 @@ function ask(worker, message, onProgress) {
 }
 
 let compiler = null; // worker gardé en vie : le compilateur n'est chargé qu'une fois
-async function compile(lang, source, onStatus) {
+async function compile(lang, source, onStatus, headers) {
   if (!compiler) {
     onStatus("Téléchargement du compilateur Clang : première exécution seulement…");
     compiler = new Worker(WORKER_URL, { type: "module" });
   }
   try {
-    return await ask(compiler, { action: "build", url: CLANG_URL, lang, source }, p => {
+    return await ask(compiler, { action: "build", url: CLANG_URL, lang, source, headers }, p => {
       onStatus(p < 1 ? `Téléchargement du compilateur Clang : ${Math.round(100 * p)} %` : "Compilation…");
     });
   } catch (err) {
@@ -155,15 +155,15 @@ async function execute(wasm) {
 
 const crash = r => r.trap || `Le programme s'est terminé avec le code ${r.code}.`;
 
-const runClangLanguage = lang => async (code, tests, packages, onStatus) => {
-  const main = await compile(lang, code, onStatus);
+const runClangLanguage = lang => async (code, tests, packages, onStatus, ex = {}) => {
+  const main = await compile(lang, code, onStatus, ex.sources);
   if (!main.wasm) return { ok: false, out: main.log, phase: "code", error: "La compilation a échoué." };
   onStatus("Exécution…");
   const run = await execute(main.wasm);
   const out = main.log + run.out;
   if (run.code !== 0) return { ok: false, out, phase: "code", error: crash(run) };
   onStatus("Tests…");
-  const test = await compile(lang, withTests(lang, code, tests), onStatus);
+  const test = await compile(lang, withTests(lang, code, tests), onStatus, ex.sources);
   if (!test.wasm) return { ok: false, out, phase: "tests", error: `Les tests ne compilent pas avec ton code : garde les noms et les types demandés.\n${test.log}` };
   const res = await execute(test.wasm);
   return res.code === 0 ? { ok: true, out } : { ok: false, out, phase: "tests", error: `${res.out}${crash(res)}` };

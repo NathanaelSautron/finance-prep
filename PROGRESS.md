@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 27 décembre 2026, projet de synthèse P1 Backtest factoriel avec coûts.
+Dernière mise à jour : 28 décembre 2026, projet de synthèse P2 Moteur de pricing avec grecques.
 
 ## Où en est-on
 
@@ -454,6 +454,14 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Python** : les trois solutions passent leurs tests et les trois codes à trous échouent (CPython 3.12). **Pyodide non testé** (CDN).
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
+
+## Vérification du projet P2 Moteur de pricing avec grecques
+
+- **Contenu** : 6 étapes, 6 exercices C++, 6 graphiques, 4 questions d'entretien, dossier `quant/projets/moteur-pricing/` (9 en-têtes, `tests.cpp` avec 226 contrôles, `rapport.cpp`). Paramètres fictifs. Branche `claude/project-thread-saq9hq`.
+- **verificateur-quant**, énoncés sans réponses ni code : 6 questions sur 6 ; 12 calculs refaits avec son propre code, aucun écart avec le moteur au-delà du hasard des tirages. « Séances » était ambigu : remplacé par « réajustements ».
+- **Relecture de rigueur** : 2 remarques graves (effet de la dérive sur la couverture, barrière à moins d'une maille du cours), 9 moyennes et 16 mineures. Graves et moyennes corrigées et relues ; restent assumées une approximation tolérée à l'exercice 2 et l'absence de test automatique des refus d'entrée. Sept mineures de la seconde passe appliquées ensuite, sauf ce dernier point, sans troisième relecture.
+- **Fautes injectées** : 54 sur 54 refusées par `tests.cpp` (`scripts/fautes-pricing.mjs`), après l'ajout d'un test ; 36 mauvaises réponses sur 36 refusées par les exercices.
+- **Cadre étendu** : exercices de projet en C++, champ `run`, contrôle des projets C++ dans `npm run check`.
 
 ## Vérification du projet P1 Backtest factoriel avec coûts
 

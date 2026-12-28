@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { sourceHash } from "./traduction.mjs";
 import { build, withTests } from "../shared/js/clang-build.js";
+import { buildReports, runProjectProgram } from "./projet-cpp.mjs";
 import { runWasm } from "../shared/js/wasi.js";
 import { runRExercise } from "../shared/js/r-run.js";
 import { pythonProgram } from "../shared/js/py-harness.js";
@@ -107,17 +108,18 @@ async function loadProjects(programme, mods) {
     const dir = path.join(ROOT, "quant", p.folder);
     const missing = p.files.filter(f => !existsSync(path.join(dir, f)));
     if (missing.length) { fail(w, `fichiers absents : ${missing.join(", ")}`); continue; }
-    const forgotten = (await readdir(dir)).filter(f => f.endsWith(".py") && !p.files.includes(f));
-    if (forgotten.length) fail(w, `fichiers Python hors de la liste « files » : ${forgotten.join(", ")}`);
-    const texts = Object.fromEntries(p.files.filter(f => f.endsWith(".py")).map(f => [f, readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n")]));
+    const forgotten = (await readdir(dir)).filter(f => /\.(py|hpp|cpp)$/.test(f) && !p.files.includes(f));
+    if (forgotten.length) fail(w, `fichiers de code hors de la liste « files » : ${forgotten.join(", ")}`);
+    const texts = Object.fromEntries(p.files.filter(f => /\.(py|hpp)$/.test(f)).map(f => [f, readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n")]));
     for (const id of [...p.modules, ...p.steps.flatMap(s => s.modules)]) if (!modIds.has(id)) fail(w, `module inconnu ${id}`);
     for (const s of p.steps) {
       for (const id of [s.id, s.exercise.id]) { if (used.has(id)) fail(w, `identifiant déjà utilisé « ${id} »`); used.add(id); }
       checkOptions(`${w} étape ${s.id}`, s.check);
       // Le corrigé affiché doit être le code du projet, à la lettre.
-      const functions = s.exercise.solution.split("\n\n\n").filter(b => b.startsWith("def "));
+      const cpp = s.exercise.language === "cpp";
+      const functions = s.exercise.solution.split("\n\n\n").map(b => b.trim()).filter(b => (cpp ? !/^(#include|int main)/.test(b) : b.startsWith("def ")));
       if (!functions.length) fail(`${w} ${s.exercise.id}`, "aucune fonction dans le corrigé");
-      functions.forEach(b => { if (!(texts[s.exercise.module] || "").includes(b.trim())) fail(`${w} ${s.exercise.id}`, `${b.split("(")[0]} diffère de ${s.exercise.module}`); });
+      functions.forEach(b => { if (!(texts[s.exercise.module] || "").includes(b)) fail(`${w} ${s.exercise.id}`, `${b.split("(")[0]} diffère de ${s.exercise.module}`); });
     }
     out.push({ file, dir, data: { ...p, python: p.steps.map(s => ({ ...s.exercise, sources: texts })) } });
     console.log(`  ✓ ${p.id}`);
@@ -125,10 +127,26 @@ async function loadProjects(programme, mods) {
   return out;
 }
 
+const isCpp = p => p.data.files.includes("rapport.cpp");
+
+/** Projet C++ : tests.cpp doit réussir, et rapport.cpp redonner les fichiers publiés. */
+async function checkCppProject(dir) {
+  const tests = await runProjectProgram(dir, "tests.cpp");
+  const last = tests.out.trim().split("\n");
+  if (tests.ok) console.log(`  ✓ tests : ${last.at(-1)}`);
+  else fail(rel(dir), `tests : ${last.slice(-8).join("\n")}`);
+  try {
+    const stale = Object.entries(await buildReports(dir)).filter(([f, text]) => readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n") !== text).map(([f]) => f);
+    if (stale.length) fail(rel(dir), `${stale.join(" et ")} ne correspond plus au code : node scripts/projet-cpp.mjs ${rel(dir)}`);
+    else console.log("  ✓ résultats : fichiers publiés identiques");
+  } catch (e) { fail(rel(dir), `résultats : ${e.message}`); }
+}
+
 /** Relance les tests du projet et compare tous ses résultats aux fichiers publiés. */
 async function checkProjectCode(projects) {
   if (!projects.length) return;
   section("Projets : tests et résultats publiés");
+  for (const { dir } of projects.filter(isCpp)) await checkCppProject(dir);
   const py = findPython();
   if (!py) return; // déjà signalé par pythonRunner
   const run = (dir, label, params) => new Promise(resolve => {
@@ -144,7 +162,7 @@ async function checkProjectCode(projects) {
       resolve();
     });
   });
-  for (const { dir } of projects) await Promise.all([
+  for (const { dir } of projects.filter(p => !isCpp(p))) await Promise.all([
     run(dir, "tests", ["-m", "pytest", "-q", "-p", "no:cacheprovider"]),
     run(dir, "résultats", ["rapport.py", "--verifier"])
   ]);
@@ -325,8 +343,8 @@ async function clangRunner(lang) {
   const { runClang } = await import("@yowasp/clang");
   const quiet = () => {};
   return {
-    run: async (code, tests) => {
-      const { wasm, log } = await build(runClang, lang, tests ? withTests(lang, code, tests) : code, quiet);
+    run: async (code, tests, ex) => {
+      const { wasm, log } = await build(runClang, lang, tests ? withTests(lang, code, tests) : code, quiet, ex.sources);
       if (!wasm) return { ok: false, out: "", error: log.trim().split("\n").slice(0, 3).join(" ") };
       const r = await runWasm(wasm);
       return { ok: r.code === 0, out: log + r.out, error: `${r.out.trim().split("\n").slice(-1)[0]} ${r.trap || ""}` };
@@ -488,17 +506,37 @@ async function runInPage(page, errs) {
     await page.locator('[data-view="overview"]:visible').first().click();
     await page.locator(".qt-mod-card", { has: page.locator("h2, h3", { hasText: m.name }) }).locator(".qt-open").click();
     await page.click('.qt-tab-btn[data-tab="python"]');
-    for (const ex of list) {
-      const card = page.locator(`article[data-ex="${ex.id}"]`);
-      await card.locator("textarea").fill(ex.solution);
-      await card.locator(".py-run").click();
-      try { await card.locator(".py-status strong").waitFor({ timeout: 120000 }); }
-      catch { errs.push(`${ex.id} : pas de réponse (${await card.locator(".py-status").innerText()})`); continue; }
-      const status = await card.locator(".py-status").innerText();
-      if (!status.includes("Tous les tests passent")) errs.push(`${ex.id} : ${status} ${await card.locator("pre.qt-console").first().innerText()}`);
-      else console.log(`  ✓ ${ex.id} exécuté dans la page`);
+    for (const ex of list) await runExercise(page, ex, errs);
+  }
+}
+
+/** Le menu garde le dernier projet ouvert : on repasse par la liste. */
+async function openProject(page, id) {
+  await page.locator('[data-view="projects"]:visible').first().click();
+  if (await page.locator(".pj-back").count()) await page.click(".pj-back");
+  await page.click(`.pj-open[data-id="${id}"]`);
+}
+
+// Même essai pour les exercices C++ des projets, qui incluent les fichiers du projet.
+async function runProjectsInPage(page, errs) {
+  for (const { data: p } of projects.filter(isCpp)) {
+    await openProject(page, p.id);
+    for (const [i, s] of p.steps.entries()) {
+      await page.locator(".pj-step").nth(i).click();
+      await runExercise(page, s.exercise, errs);
     }
   }
+}
+
+async function runExercise(page, ex, errs) {
+  const card = page.locator(`article[data-ex="${ex.id}"]`);
+  await card.locator("textarea").fill(ex.solution);
+  await card.locator(".py-run").click();
+  try { await card.locator(".py-status strong").waitFor({ timeout: 120000 }); }
+  catch { errs.push(`${ex.id} : pas de réponse (${await card.locator(".py-status").innerText()})`); return; }
+  const status = await card.locator(".py-status").innerText();
+  if (!status.includes("Tous les tests passent")) errs.push(`${ex.id} : ${status} ${await card.locator("pre.qt-console").first().innerText()}`);
+  else console.log(`  ✓ ${ex.id} exécuté dans la page`);
 }
 
 async function checkPages() {
@@ -565,8 +603,7 @@ async function checkPages() {
               const w = await page.evaluate(() => document.documentElement.scrollWidth);
               if (w > vp.width + 1) errs.push(`${p.id}, ${where} : débordement horizontal (${w} px)`);
             };
-            await page.locator('[data-view="projects"]:visible').first().click();
-            await page.click(`.pj-open[data-id="${p.id}"]`);
+            await openProject(page, p.id);
             for (let i = 0; i < p.steps.length; i++) {
               await page.locator(".pj-step").nth(i).click();
               await page.waitForSelector(".pj-exercise textarea", { timeout: 5000 }).catch(() => errs.push(`${p.id}, étape ${i + 1} : exercice absent`));
@@ -580,7 +617,7 @@ async function checkPages() {
             if (!zip) errs.push(`${p.id} : l'archive ne se télécharge pas`);
             for (const t of ["code", "interview", "reading"]) { await page.click(`#pj-tab-${t}`); await page.waitForTimeout(80); await check(t); }
           }
-          if (opt.python && vp.width === 1280) await runInPage(page, errs);
+          if (opt.python && vp.width === 1280) { await runInPage(page, errs); await runProjectsInPage(page, errs); }
         }
         if (p === "cfa/") {
           // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
