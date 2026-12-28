@@ -15,6 +15,8 @@ import { replay, dailyReturns, dayPnl, periodPnl } from "../moteur/portefeuille.
 import { snapshot, instrumentStats, rateImpact, WINDOW } from "../moteur/risque.js";
 import { createPortfolio, checkMandate, fixRule, PROFILES, CAPITAL } from "../moteur/mandat.js";
 import { buildOrders, applyOrders, whatIf } from "../moteur/et-si.js";
+import { attribution, monthlyReturns, drawdowns } from "../moteur/attribution.js";
+import { reduceRisk, lossEstimates, correlationMatrix, diversification } from "../moteur/risque.js";
 import * as C from "../moteur/calculs.js";
 
 const near = (a, b, eps = 1e-9, msg = "") => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} ≠ ${b}`);
@@ -292,4 +294,51 @@ test("calculs : le portefeuille vécu est cohérent et ne lit rien au-delà de l
   const cut = { ...m, index: Object.fromEntries(Object.entries(m.index).map(([k, a]) => [k, a.slice(0, T + 1)])), riskFree: m.riskFree.slice(0, T + 1), days: m.days.slice(0, T + 1) };
   assert.deepEqual(C.lived(cut, T, pf, r.values, 0.6), l);
   assert.equal(C.lived(m, pf.start + C.MIN_DAYS - 1, pf, r.values, 0.6), null);
+});
+
+test("attribution : la somme des causes égale l'écart, avec ventes, coupons et tous les profils", () => {
+  for (const profile of ["prudent", "equilibre", "offensif", "liquidites"]) {
+    const pf = createPortfolio(m, profile, T), t = T + 200;
+    pf.orders.push({ d: T + 5, id: "GOOGL", side: "achat", qty: 5, group: "x" }, { d: T + 60, id: "GOOGL", side: "vente", qty: 3, group: "y" });
+    const r = replay(m, pf, t), share = PROFILES[profile].equityShare;
+    for (const from of [pf.start, Math.max(pf.start, T), T + 30]) {
+      const a = attribution(m, pf, r, from, t, share);
+      const sum = Object.values(a.allocation).reduce((s, v) => s + v, 0) + a.selection.actions + a.selection.obligations + a.fees;
+      near(sum, a.gap, 1e-6, profile);
+      const b = [...benchmarkReturns(m, share, from + 1, t)].reduce((v, x) => v * (1 + x), a.start);
+      near(a.bench, b, 1e-6);
+      near(Object.values(a.weights).reduce((s, v) => s + v, 0), 1, 1e-9);
+      assert.ok(a.fees <= 1e-6, `frais positifs : ${a.fees}`);
+    }
+  }
+});
+
+test("mois et baisses : les mois se composent, la baisse part du sommet", () => {
+  const pf = createPortfolio(m, "equilibre", T), r = replay(m, pf, T), b = benchmarkReturns(m, 0.6, pf.start + 1, T);
+  const months = monthlyReturns(m, pf, r.values, T, d => b[d - pf.start - 1]);
+  near(months.reduce((v, x) => v * (1 + x.mine), pf.capital), r.values.at(-1), 1e-6);
+  near(months.reduce((v, x) => v * (1 + x.bench), 1), b.reduce((v, x) => v * (1 + x), 1), 1e-9);
+  assert.deepEqual(drawdowns([100, 120, 90, 120, 60]).map(x => Math.round(x * 100)), [0, 0, -25, 0, -50]);
+});
+
+test("pertes possibles : méthodes, seuils et horizon", () => {
+  const s = snapshot(m, T, replay(m, createPortfolio(m, "equilibre", T), T).positions, 0, 0.6);
+  const a = lossEstimates(s.series, 0.95, 1), b = lossEstimates(s.series, 0.99, 1), c = lossEstimates(s.series, 0.95, 10);
+  near(a.historique.var, s.risk.varRate);
+  near(a.historique.es, s.risk.es);
+  near(c.historique.var, a.historique.var * Math.sqrt(10));
+  for (const k of ["historique", "normale", "recente"]) { assert.ok(b[k].var > a[k].var && a[k].es > a[k].var); }
+  const ids = s.items.slice(0, 4).map(l => l.id), k = correlationMatrix(m, T, ids);
+  near(k[0][1], k[1][0]); near(k[2][2], 1);
+  assert.ok(diversification(m, T, s).ratio > 1);
+});
+
+test("réduire le risque : la VaR visée est atteinte sans tout vendre", () => {
+  for (const profile of ["prudent", "equilibre", "offensif"]) {
+    const r = replay(m, createPortfolio(m, profile, T), T), share = PROFILES[profile].equityShare;
+    const s = snapshot(m, T, r.positions, r.cash, share), evaluate = (w, mode) => whatIf(m, T, r, w, mode, share).snap;
+    const targets = reduceRisk(s, evaluate, s.risk.varEur * 0.8), after = evaluate(targets, "liquidites").risk.varEur;
+    assert.ok(after <= s.risk.varEur * 0.8 && after > s.risk.varEur * 0.77, `${profile} : ${after / s.risk.varEur}`);
+    assert.ok(Object.keys(targets).length < s.items.length);
+  }
 });

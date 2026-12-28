@@ -722,10 +722,27 @@ async function checkGestionPage(page, vp, errs) {
     await page.waitForTimeout(80);
     await width(sub);
   }
+  // Performance et Risque : chaque chiffre s'explique, la somme des causes donne l'écart.
+  for (const v of ["performance", "risque"]) {
+    await view(v);
+    await page.waitForSelector(`#view-${v} .ge-plot svg`, { timeout: 5000 });
+    await width(v);
+    const why = page.locator(`#view-${v} :is([data-signed], [data-explain], [data-risk])`);
+    for (let i = 0; i < await why.count(); i++) {
+      await why.nth(i).click();
+      const text = await page.locator("#ge-explain").innerText();
+      if (text.length < 150 || /NaN|undefined|Infinity/.test(text) || await page.locator("#ge-explain .katex-error").count()) errs.push(`${v} : explication ${i + 1} incorrecte`);
+      await page.keyboard.press("Escape");
+    }
+  }
+  await page.click('[data-level="0.99"]');
+  await page.click('[data-horizon="10"]');
+  if (!(await page.locator("#view-risque [data-loss]").innerText()).includes("dix jours sur cent")) errs.push("risque : le seuil et l'horizon ne changent pas la perte affichée");
   // Partie Calculs : chaque calcul donne un résultat, et chaque exercice une solution.
   await view("calculs");
   await width("calculs");
-  const calcs = await page.$$eval("[data-calc]", a => a.map(b => b.dataset.calc));
+  await page.waitForSelector("#view-calculs [data-calc]", { timeout: 5000 });
+  const calcs = await page.$$eval("#view-calculs [data-calc]", a => a.map(b => b.dataset.calc));
   if (calcs.length < 20) errs.push(`calculs : ${calcs.length} calcul(s) seulement`);
   for (const id of calcs) {
     await page.evaluate(h => { location.hash = h; }, `calculs/${id}`);

@@ -5,14 +5,18 @@ import { esc } from "../../shared/js/utils.js";
 import { renderLatexToHtml } from "../../shared/js/formula-engine.js";
 import { BY_ID } from "../moteur/univers.js";
 import { ruleText } from "./attention.js";
-import { WINDOW, instrumentStats, rateImpact } from "../moteur/risque.js";
+import { WINDOW, instrumentStats, rateImpact, lossEstimates, diversification } from "../moteur/risque.js";
 import { benchmarkReturns, priceEur } from "../moteur/marche.js";
 import { covariance, variance, stdev } from "../moteur/stats.js";
+import { period, causes, lineGain } from "./performance.js";
+import { settings, METHODS } from "./risque.js";
 import { yieldToMaturity } from "../moteur/obligations.js";
 import { eur, pct, num, signedEur, signedPct, points, date, shortDate } from "./format.js";
 
 const BASE = `Poids actuels appliqués aux ${WINDOW} dernières séances, soit deux ans ; rendements simples quotidiens en euros ; 252 séances par an.`;
 const R = { twr: "t02-quant/r03", vol: "t02-quant/r08", beta: "t10-portfolio/r88", risk: "t10-portfolio/r92", dur: "t07-fi/r62", ytm: "t07-fi/r56", plan: "t10-portfolio/r90", cor: "t10-portfolio/r87" };
+
+const ATTRIB = "Méthode de Brinson et Fachler, calculée chaque jour ; un gain ou un retard d'hier est supposé suivre l'indice ensuite. Ainsi, la somme des effets donne exactement l'écart en euros.";
 
 /** Chaque entrée reçoit (ctx, arg) et rend { title, say, tex, calc, limits, link, linkLabel }. */
 const ENTRIES = {
@@ -37,7 +41,7 @@ const ENTRIES = {
     tex: "\\text{TWR} = \\prod_{t}(1+r_t) - 1 = \\frac{V_T}{V_0} - 1",
     calc: `${eur(c.snap.value)} / ${eur(c.pf.capital)} − 1 = <b>${signedPct(c.perf, 2)}</b><br>Indice : ${pct(c.profile.equityShare, 0)} actions monde, ${pct(1 - c.profile.equityShare, 0)} obligations euro, rééquilibré chaque jour : ${signedPct(c.benchPerf, 2)}`,
     limits: "Sans apport ni retrait, le rendement pondéré par le temps (time-weighted return, TWR) se réduit au rapport des valeurs. L'indice ne paie pas de frais et ne garde pas de liquidités.",
-    link: R.twr, linkLabel: "TWR, MWR et indices"
+    link: R.twr, linkLabel: "TWR, MWR et indices", go: "performance", goLabel: "Voir d'où vient l'écart"
   }),
   volatilite: c => ({
     title: "Volatilité (volatility)",
@@ -52,13 +56,85 @@ const ENTRIES = {
     tex: "\\text{VaR}_{95\\%} = -\\,Q_{5\\%}(r_p) \\times V",
     calc: `${WINDOW} rendements classés du pire au meilleur ; quantile à 5 % : ${signedPct(-c.snap.risk.varRate, 3)}<br>${pct(c.snap.risk.varRate, 3)} × ${eur(c.snap.value)} = <b>${eur(c.snap.risk.varEur)}</b>`,
     limits: `Méthode historique, horizon un jour, seuil 95 %, fenêtre de ${WINDOW} séances. Perte écrite en montant positif. La VaR ne dit pas jusqu'où la perte peut aller au-delà du seuil. Elle ne regarde que les mauvais jours : elle peut donc bouger un peu autrement que la volatilité.`,
-    link: R.risk, linkLabel: "Introduction à la gestion du risque"
+    link: R.risk, linkLabel: "Introduction à la gestion du risque", go: "risque", goLabel: "Voir qui porte ce risque"
   }),
+  periode: c => {
+    const a = period(c), mine = a.end / a.start - 1, bench = a.bench / a.start - 1;
+    return {
+      title: "Ta performance et celle de l'indice", say: `Du ${date(c.m.days[a.from])} au ${date(c.m.days[c.t])}, tu as fait ${signedPct(mine, 2)} et ton indice ${signedPct(bench, 2)}. La même somme placée dans l'indice vaudrait ${eur(a.bench)} ; ton portefeuille vaut ${eur(a.end)}.`,
+      tex: ["R = \\frac{V_T}{V_0} - 1", "\\text{Écart} = V_T - V_0\\,(1 + R_b)"],
+      calc: `Toi : ${eur(a.end, 2)} / ${eur(a.start, 2)} − 1 = ${signedPct(mine, 2)}<br>Écart : ${eur(a.end, 2)} − ${eur(a.bench, 2)} = <b>${signedEur(a.end - a.bench, 2)}</b>`,
+      limits: "L'indice est rééquilibré chaque jour, sans frais ni liquidités : aucun fonds réel ne fait exactement cela.", link: R.twr, linkLabel: "TWR, MWR et indices"
+    };
+  },
+  baisse: c => ({
+    title: "Pire baisse (maximum drawdown)", say: "C'est la plus forte chute entre un sommet et le creux qui le suit, sur la période affichée. Elle dit ce qu'il aurait fallu supporter sans vendre.",
+    tex: "MDD = \\min_t \\left(\\frac{V_t}{\\max_{s \\le t} V_s} - 1\\right)", calc: "Valeurs de clôture, jour par jour. La courbe « Baisses » montre chaque chute et le temps mis pour la rattraper.",
+    limits: "Une période sans crise donne une pire baisse trop rassurante.", link: R.risk, linkLabel: "Introduction à la gestion du risque", go: "calculs/drawdown", goLabel: "Faire le calcul"
+  }),
+  devises: c => {
+    const a = period(c), out = c.snap.foreign, had = c.now.positions.some(p => BY_ID[p.id].ccy !== "EUR") || Object.keys(a.lines).some(id => BY_ID[id].ccy !== "EUR");
+    return {
+      title: "Effet du change", say: !had ? "Tu n'as pas détenu de titre hors euro sur cette période." : Math.abs(a.currency) < 0.5 ? "L'effet du change est presque nul sur cette période." : `Les variations des devises t'ont ${a.currency > 0 ? "rapporté" : "coûté"} ${eur(Math.abs(a.currency))} sur tes titres hors euro. Ils pèsent ${pct(out)} du portefeuille aujourd'hui.`,
+      tex: "r_{EUR} = (1 + r_{local})(1 + r_{FX}) - 1", calc: `Somme, jour par jour, de la part du gain en euros due à la devise : <b>${signedEur(a.currency)}</b>`,
+      limits: "Ce montant est déjà compris dans le choix des titres et, pour l'or, dans l'effet de son poids : ne l'ajoute pas à l'écart total. L'indice porte lui aussi un risque de change. Le fonds Actions monde, coté en euros, n'est pas décomposé ici.", link: R.beta, linkLabel: "Rendement et risque d'un portefeuille (II)"
+    };
+  },
+  cause: (c, key) => {
+    const a = period(c), eq = c.profile.equityShare, x = causes(a, eq).find(z => z.key === key), cls = key.split("-")[1];
+    const amount = `<b>${signedEur(x.value)}</b>, soit ${points(x.value / a.start, 2)}`;
+    if (key === "frais") return { title: "Frais d'ordres", say: `Passer tes ordres t'a coûté ${eur(-x.value)} sur la période, face à un indice qui ne paie rien.`, calc: amount, limits: "Commission, change et demi-écart achat-vente, ajustés de l'évolution de l'indice depuis chaque ordre.", link: R.plan, linkLabel: "Planifier et construire un portefeuille" };
+    if (key.startsWith("choix")) {
+      const lines = Object.entries(a.lines).filter(([id]) => BY_ID[id].cls === cls).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1]));
+      return {
+        title: x.label, say: `Tes choix ${cls === "actions" ? "d'actions" : "d'obligations"} t'ont ${x.value > 0 ? "rapporté" : "coûté"} ${eur(Math.abs(x.value))} par rapport à ${cls === "actions" ? "l'indice d'actions du monde" : "l'indice d'obligations en euros"}.`,
+        tex: "\\text{Choix} = \\sum_i w_i\\,(r_i - r_{\\text{classe}})",
+        calc: `${lines.map(([id, v]) => `<button type="button" class="ge-link" data-go="titre/${id}">${esc(BY_ID[id].name)}</button> : ${signedEur(v)}`).join("<br>")}<br>Total : ${amount}`,
+        limits: ATTRIB, link: R.beta, linkLabel: "Rendement et risque d'un portefeuille (II)"
+      };
+    }
+    const base = { actions: eq, obligations: 1 - eq }[cls] || 0, name = { actions: "actions", obligations: "obligations", or: "or", liquidites: "liquidités" }[cls];
+    return {
+      title: x.label, say: `En moyenne, tu avais ${pct(a.weights[cls])} de ton portefeuille en ${name}, contre ${pct(base)} dans l'indice. Ces écarts de poids, jour après jour, t'ont ${x.value > 0 ? "rapporté" : "coûté"} ${eur(Math.abs(x.value))}.`,
+      tex: "\\text{Répartition} = (w_k - w_{b,k})\\,(r_k - r_b)",
+      calc: `Poids moyen : ${pct(a.weights[cls], 2)} − ${pct(base, 2)} = ${points(x.share, 2)}<br>Effet, jour par jour : ${amount}`,
+      limits: `${ATTRIB} Avoir plus d'une classe coûte les jours où elle fait moins bien que l'ensemble de l'indice. Les jours comptent un par un : le poids moyen ne suffit pas à prévoir le signe.`, link: R.plan, linkLabel: "Planifier et construire un portefeuille"
+    };
+  },
+  effetLigne: (c, id) => {
+    const a = period(c), v = a.lines[id], stock = BY_ID[id].cls === "actions";
+    return {
+      title: esc(BY_ID[id].name), say: `Cette ligne t'a fait ${v > 0 ? "gagner" : "perdre"} ${eur(Math.abs(v))} par rapport à ${stock ? "l'indice d'actions du monde" : "l'indice d'obligations en euros"}, pendant que tu la détenais.`,
+      tex: "\\text{Effet} = \\sum_t w_{i,t}\\,(r_{i,t} - r_{\\text{classe},t})", calc: `Gain de la ligne sur la période : <b>${signedEur(lineGain(c, id))}</b><br>Effet face à l'indice : <b>${signedEur(v)}</b>, soit ${points(v / a.start, 2)}`,
+      limits: `L'effet n'est pas le gain : une action qui monte moins que l'indice d'actions a un effet négatif. ${ATTRIB}`, link: R.beta, linkLabel: "Rendement et risque d'un portefeuille (II)", go: `titre/${id}`, goLabel: "Voir la fiche du titre"
+    };
+  },
+  methode: (c, key) => {
+    const { level, horizon } = settings, e = lossEstimates(c.snap.series, level, horizon)[key], v = c.snap.value, h = horizon === 1 ? "1 jour" : `${horizon} jours`, z = { 0.9: 1.282, 0.95: 1.645, 0.99: 2.326 }[level];
+    const text = {
+      historique: ["On classe les 504 derniers jours du pire au meilleur, avec tes poids d'aujourd'hui, et on lit la perte au seuil.", "\\text{VaR} = -Q_{1-\\alpha}(r_p)\\,\\sqrt{h}\\;V", "Aucune loi supposée à un jour, mais un choc absent des deux dernières années reste invisible."],
+      normale: ["On suppose que tes rendements suivent une loi normale, avec leur moyenne et leur volatilité des deux dernières années.", "\\text{VaR} = (z_\\alpha\\,\\sigma\\,\\sqrt{h} - \\mu\\,h)\\,V", "Les vrais marchés ont des queues plus épaisses : au seuil de 99 %, la loi normale sous-estime souvent la perte."],
+      recente: ["Même loi normale, mais les jours récents comptent plus : le poids d'un jour baisse de 6 % à chaque séance.", "\\sigma_t^2 = 0{,}94\\,\\sigma_{t-1}^2 + 0{,}06\\,r_t^2", "Réagit vite quand le marché s'agite, mais oublie vite aussi. Le rendement moyen est pris égal à zéro."]
+    }[key];
+    return {
+      title: `VaR : ${METHODS[key].toLowerCase()}`, say: `${text[0]} Résultat : ${eur(e.var * v)} au seuil de ${pct(level, 0)}, sur ${h}.`, tex: text[1],
+      calc: `${key === "recente" ? `Volatilité récente : ${pct(e.vol, 2)} par an<br>` : ""}${key === "historique" ? "" : `z = ${num(z, 3)}<br>`}VaR : ${pct(e.var, 3)} × ${eur(v)} = <b>${eur(e.var * v)}</b><br>Perte moyenne au-delà (expected shortfall) : ${eur(e.es * v)}`,
+      limits: `${text[2]}${horizon > 1 ? " Le passage à 10 jours par la racine du temps suppose des rendements indépendants et une volatilité constante : c'est une approximation." : ""}`, link: R.risk, linkLabel: "Introduction à la gestion du risque"
+    };
+  },
+  diversification: c => {
+    const d = diversification(c.m, c.t, c.snap);
+    return {
+      title: "Diversification", say: `Prises séparément, tes lignes ont une volatilité moyenne, pondérée par leur poids, de ${pct(d.alone)}. Ensemble, elle ${d.alone - c.snap.risk.vol < 5e-4 ? "ne baisse pas : une seule ligne ne se compense avec aucune autre" : `tombe à ${pct(c.snap.risk.vol)}, parce qu'elles ne bougent pas toutes en même temps`}.`,
+      tex: "\\text{Gain} = \\sum_i w_i\\,\\sigma_i - \\sigma_p", calc: `Moyenne pondérée : ${pct(d.alone, 2)}<br>Portefeuille : ${pct(c.snap.risk.vol, 2)}<br><b>Gain : ${num(100 * (d.alone - c.snap.risk.vol), 2)} point${Math.abs(d.alone - c.snap.risk.vol) >= 0.02 ? "s" : ""}</b><br>Ratio de diversification : ${num(d.ratio)}`,
+      limits: `${BASE} Les liquidités comptent pour une volatilité nulle. En crise, les corrélations montent souvent et ce gain fond.`, link: R.cor, linkLabel: "Rendement et risque d'un portefeuille (I)", go: "calculs/deux-actifs", goLabel: "Essayer avec deux actifs"
+    };
+  },
   beta: c => {
     const b = benchmarkReturns(c.m, c.profile.equityShare, c.t - WINDOW + 1, c.t);
     return {
       title: "Bêta (beta)",
-      say: `Quand ton indice de référence bouge de 1 %, ton portefeuille bouge en moyenne de ${num(c.snap.risk.beta)} % dans le même sens.`,
+      say: `Quand ton indice de référence bouge de 1 %, ton portefeuille bouge en moyenne de ${num(Math.abs(c.snap.risk.beta))} %, ${c.snap.risk.beta < 0 ? "en sens inverse" : "dans le même sens"}.`,
       tex: "\\beta = \\frac{\\operatorname{cov}(r_p, r_b)}{\\operatorname{var}(r_b)}",
       calc: `Covariance : ${num(covariance(c.snap.series, b) * 1e4, 4)} (en %²)<br>Variance de l'indice : ${num(variance(b) * 1e4, 4)} (en %²)<br><b>Bêta : ${num(c.snap.risk.beta)}</b>`,
       limits: `${BASE} Ce bêta se mesure contre ton indice mixte, pas contre un marché d'actions pur.`, link: R.beta, linkLabel: "Bêta et CAPM"
@@ -66,7 +142,7 @@ const ENTRIES = {
   },
   te: c => ({
     title: "Écart de suivi (tracking error)",
-    say: `Sur un an, ton rendement s'écarte typiquement de ${pct(c.snap.risk.te)} de celui de l'indice. Zéro voudrait dire que tu le copies.`,
+    say: `Sur un an, ton rendement s'écarte typiquement de ${pct(c.snap.risk.te)} de celui de l'indice. Proche de zéro, tu évolues presque comme lui.`,
     tex: "TE = \\sqrt{252}\\; s(r_p - r_b)",
     calc: `Écart-type quotidien de l'écart : ${pct(c.snap.risk.te / Math.sqrt(252), 3)}<br>× √252 = <b>${pct(c.snap.risk.te, 2)}</b> par an`,
     limits: `${BASE} Il mesure la taille des écarts, pas s'ils sont bons ou mauvais.`, link: R.beta, linkLabel: "Rendement et risque d'un portefeuille (II)"
@@ -104,7 +180,7 @@ const ENTRIES = {
     };
   },
   realise: c => ({
-    title: "Plus ou moins-value réalisée", say: `Tes ventes et remboursements t'ont rapporté ${signedEur(c.now.realized)} par rapport au prix de revient.`,
+    title: "Plus ou moins-value réalisée", say: `Tes ventes et remboursements t'ont ${c.now.realized < 0 ? "coûté" : "rapporté"} ${eur(Math.abs(c.now.realized))} par rapport au prix de revient.`,
     tex: "\\text{Réalisée} = \\text{produit net de la vente} - q \\times \\text{PRU}",
     calc: c.now.fills.filter(f => f.side === "vente" || f.side === "remboursement").slice(-8).map(f => `${shortDate(c.m.days[f.t])} ${esc(BY_ID[f.id].name)} : ${signedEur(f.realized)}`).join("<br>") || "Aucune vente pour l'instant.",
     limits: "Avant impôts. Les huit dernières opérations sont listées.", link: R.twr, linkLabel: "Mesurer la performance"
@@ -113,7 +189,7 @@ const ENTRIES = {
     title: "Coupons et intérêts", say: `Tu as encaissé ${eur(c.now.coupons)} de coupons et ${eur(c.now.interest)} d'intérêts sur tes liquidités.`,
     tex: "I_t = L_{t-1} \\times \\frac{r_{f,t-1}}{252}",
     calc: `Taux sans risque simulé aujourd'hui : ${pct(c.m.riskFree[c.t], 2)}`,
-    limits: "Pour les actions, les fonds et l'or, les dividendes sont supposés réinvestis dans le cours : ils n'apparaissent pas ici.", link: "t07-fi/r51", linkLabel: "Caractéristiques des obligations"
+    limits: "Pour les actions et les fonds, les revenus sont supposés réinvestis dans le cours : ils n'apparaissent pas ici. L'or n'en verse pas.", link: "t07-fi/r51", linkLabel: "Caractéristiques des obligations"
   }),
   partRisque: (c, id) => {
     const l = c.snap.items.find(x => x.id === id);
@@ -154,6 +230,7 @@ export function explanationHtml(ctx, key, arg, cfaBase) {
       ${e.tex ? `<div><h3>La formule</h3>${[e.tex].flat().map(x => renderLatexToHtml(x)).join("")}</div>` : ""}
       ${e.calc ? `<div><h3 style="margin-bottom:6px">Avec tes chiffres</h3><div class="ge-calc">${e.calc}</div></div>` : ""}
       ${e.limits ? `<div><h3 style="margin-bottom:4px">Conventions et limites</h3><p class="fp-sm fp-muted">${e.limits}</p></div>` : ""}
+      ${e.go ? `<div><button type="button" class="fp-btn fp-btn-primary" data-go="${esc(e.go)}">${esc(e.goLabel)} →</button></div>` : ""}
       ${e.link ? `<a href="${esc(cfaBase)}#synthese/${e.link}" style="font-weight:600">Lire la synthèse CFA : ${esc(e.linkLabel)} →</a>` : ""}`
   };
 }

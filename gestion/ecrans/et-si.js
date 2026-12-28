@@ -160,6 +160,7 @@ export function createWhatIf(panel, getCtx) {
     const fixed = c.broken.filter(r => !after.has(r.id)), added = broken.filter(r => !before.has(r.id));
     if (added.length) parts.push(`Attention, ${before.size ? "une limite de plus serait dépassée" : "tu sortirais du mandat"} : ${added.map(ruleText).join(" ; ")}.`);
     if (fixed.length) parts.push(broken.length ? `${fixed.length > 1 ? `${fixed.length} limites seraient` : "Une limite serait"} de nouveau respectée${fixed.length > 1 ? "s" : ""}.` : "Tu respecterais de nouveau ton mandat.");
+    if (b.cashWeight > 0.15 && b.cashWeight > a.cashWeight + 0.02) parts.push(`Tes liquidités monteraient à ${pct(b.cashWeight, 0)} : elles protègent, mais rapportent peu.`);
     return parts.join(" ");
   }
 

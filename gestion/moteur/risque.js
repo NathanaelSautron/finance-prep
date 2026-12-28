@@ -73,3 +73,53 @@ export function instrumentStats(m, t, id, series, equityShare) {
     correlation: series && stdev(series) > 1e-5 ? correlation(r, series) : null
   };
 }
+
+/* ---------- VaR sous trois méthodes, et corrélations ---------- */
+export const LEVELS = [0.9, 0.95, 0.99];
+const Z = { 0.9: 1.2815515655446004, 0.95: 1.6448536269514722, 0.99: 2.3263478740408408 };
+
+/**
+ * Pertes possibles en fraction de la valeur, au niveau `level`, sur `horizon` séances.
+ * historique : quantile empirique ; normale : z·σ − μ ; récente (EWMA) : normale de moyenne nulle, variance pondérée à 0,94.
+ * Au-delà d'un jour, passage par la racine du temps : la perte (hors moyenne) est multipliée par √horizon.
+ */
+export function lossEstimates(series, level, horizon) {
+  const root = Math.sqrt(horizon), z = Z[level], mu = mean(series), q = quantile(series, 1 - level);
+  const density = Math.exp(-(z ** 2) / 2) / Math.sqrt(2 * Math.PI) / (1 - level);
+  let ewma = variance(series);
+  for (const r of series) ewma = 0.94 * ewma + 0.06 * r ** 2;
+  const s = stdev(series), e = Math.sqrt(ewma), pos = x => Math.max(0, x);
+  return {
+    historique: { var: pos(-q) * root, es: pos(-mean([...series].filter(r => r <= q))) * root },
+    normale: { var: pos(z * s * root - mu * horizon), es: pos(density * s * root - mu * horizon) },
+    recente: { var: z * e * root, es: density * e * root, vol: e * Math.sqrt(TRADING_DAYS) }
+  };
+}
+
+/** Matrice de corrélation des titres `ids` sur la fenêtre. */
+export function correlationMatrix(m, t, ids) {
+  const r = ids.map(id => m.ret[id].subarray(t - WINDOW + 1, t + 1));
+  return r.map((a, i) => r.map((b, j) => (i === j ? 1 : correlation(a, b))));
+}
+
+/** Ratio de diversification : moyenne pondérée des volatilités divisée par la volatilité du portefeuille. */
+export function diversification(m, t, snap) {
+  const alone = snap.items.reduce((s, l) => s + l.weight * stdev(m.ret[l.id].subarray(t - WINDOW + 1, t + 1)), 0) * Math.sqrt(TRADING_DAYS);
+  return { alone, ratio: snap.risk.vol > 0 ? alone / snap.risk.vol : 1 };
+}
+
+/**
+ * Poids à viser pour ramener la VaR à `goal` (en euros), en allégeant d'un même facteur les lignes
+ * qui portent plus de risque que leur poids. Si cela ne suffit pas, toutes les lignes sont allégées.
+ */
+export function reduceRisk(snap, evaluate, goal) {
+  for (const lines of [snap.items.filter(l => l.riskShare > l.weight), snap.items]) {
+    const scaled = f => Object.fromEntries(lines.map(l => [l.id, l.weight * f]));
+    const reached = f => evaluate(scaled(f), "liquidites").risk.varEur <= goal;
+    if (!lines.length || !reached(0)) continue;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (reached(mid)) lo = mid; else hi = mid; }
+    return scaled(lo);
+  }
+  return Object.fromEntries(snap.items.map(l => [l.id, 0]));
+}
