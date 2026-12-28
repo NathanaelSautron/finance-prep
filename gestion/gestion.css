@@ -105,7 +105,8 @@ button.ge-bar:hover { background: color-mix(in srgb, var(--primary) 8%, transpar
 .ge-calcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 6px; }
 .ge-calc-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 0; border-top: 1px solid var(--border); background: none; text-align: left; padding: 12px 6px; font-size: 14.5px; color: inherit; }
 .ge-calc-item:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-.ge-calc-item strong { font-size: 16px; white-space: nowrap; color: var(--link); }
+.ge-calc-item strong .ge-small { font-size: 12px; }
+.ge-calc-item strong { text-align: right; font-size: 16px; white-space: nowrap; color: var(--link); }
 .ge-two.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .ge-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14.5px; }
 .ge-field.is-list { flex-direction: column; align-items: stretch; gap: 6px; }
@@ -113,6 +114,8 @@ button.ge-bar:hover { background: color-mix(in srgb, var(--primary) 8%, transpar
 .ge-box > span { width: 12px; color: var(--muted); }
 .ge-box .fp-input { width: 128px; text-align: right; font-variant-numeric: tabular-nums; }
 .ge-box .fp-textarea { width: 100%; font-variant-numeric: tabular-nums; }
+.ge-sym { color: var(--muted); white-space: nowrap; margin-left: 3px; }
+#view-calculs [data-left] { scroll-margin-top: 110px; }
 .ge-formula { overflow-x: auto; overflow-y: hidden; font-size: 1.08em; }
 .ge-result-value { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 .ge-given { margin: 0; display: grid; gap: 8px; font-size: 15px; }

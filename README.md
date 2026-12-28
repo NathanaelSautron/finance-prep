@@ -70,7 +70,7 @@ finance-prep/
 ├── gestion/
 │   ├── index.html, config.js, app.js, gestion.css
 │   ├── moteur/                 # Calculs purs, sans page : marché, obligations, ordres, risque, mandat, « Et si ? »
-│   ├── ecrans/                 # Tableau de bord, marché, portefeuille, explications
+│   ├── ecrans/                 # Tableau de bord, marché, portefeuille, calculs, explications
 │   └── tests/                  # node --test gestion/tests/moteur.test.mjs (comparé à NumPy et SciPy)
 ├── frm/index.html              # Redirection vers quant/ (ancienne section retirée)
 ├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation

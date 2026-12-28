@@ -729,7 +729,7 @@ async function checkGestionPage(page, vp, errs) {
   if (calcs.length < 20) errs.push(`calculs : ${calcs.length} calcul(s) seulement`);
   for (const id of calcs) {
     await page.evaluate(h => { location.hash = h; }, `calculs/${id}`);
-    await page.waitForSelector("[data-result]", { timeout: 5000 });
+    await page.waitForSelector(`[data-one="${id}"] [data-result]`, { timeout: 5000 });
     await width(`calculs/${id}`);
     const mine = await page.locator("#view-calculs").innerText();
     await page.click('[data-mode="exercice"]');
@@ -739,8 +739,9 @@ async function checkGestionPage(page, vp, errs) {
     await page.click('[data-mode="mien"]');
   }
   await page.evaluate(() => { location.hash = "calculs/hpr"; });
+  await page.waitForSelector('[data-one="hpr"]', { timeout: 5000 });
   await page.fill('[data-in="start"]', "1000"); await page.fill('[data-in="end"]', "1 080"); await page.fill('[data-in="income"]', "30");
-  if (!(await page.locator("[data-result]").innerText()).includes("11,00")) errs.push("calculs/hpr : le résultat ne suit pas la saisie");
+  if (!(await page.locator("#view-calculs [data-result]").innerText()).includes("11,00")) errs.push("calculs/hpr : le résultat ne suit pas la saisie");
   await view("portefeuille");
   for (const tab of ["cibles", "ordres"]) { await page.click(`[data-tab="${tab}"]`); await width(tab); }
   await page.click('[data-step="mois"]');

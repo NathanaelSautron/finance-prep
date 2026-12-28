@@ -141,10 +141,11 @@ export function createWhatIf(panel, getCtx) {
         ${row("frais", "Frais de ces ordres", none, eur(w.cost, w.cost < 10 ? 2 : 0), "")}
         ${row("mandat", "Mandat", word(c.broken), word(broken), "")}
       </tbody></table>
-      ${w.orders.length ? `<details><summary style="cursor:pointer;font-weight:600;font-size:14px">Voir ${w.orders.length > 1 ? `les ${w.orders.length} ordres` : "l'ordre"}</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">${w.orders.map(o => `<li>${o.side === "achat" ? "Acheter" : "Vendre"} ${num(o.qty, 0)} ${esc(BY_ID[o.id].name)}, pour ${eur(quoteOrder(c.m, c.t, o.id, o.side, o.qty).gross)}</li>`).join("")}</ul></details>` : ""}`;
+      ${w.orders.length ? `<details><summary style="cursor:pointer;font-weight:600;font-size:14px">Voir ${w.orders.length > 1 ? `les ${w.orders.length} ordres` : `l'ordre : ${eur(quoteOrder(c.m, c.t, w.orders[0].id, w.orders[0].side, w.orders[0].qty).gross)}`}</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">${w.orders.map(o => `<li>${o.side === "achat" ? "Acheter" : "Vendre"} ${num(o.qty, 0)} ${esc(BY_ID[o.id].name)}, pour ${eur(quoteOrder(c.m, c.t, o.id, o.side, o.qty).gross)}</li>`).join("")}</ul></details>` : ""}`;
     const send = $("[data-send]", panel);
     send.disabled = !w.orders.length;
-    send.textContent = w.orders.length ? `Passer ${w.orders.length > 1 ? `les ${w.orders.length} ordres` : "l'ordre"}` : "Déplace un curseur";
+    const [only] = w.orders;
+    send.textContent = !only ? "Déplace un curseur" : w.orders.length > 1 ? `Passer les ${w.orders.length} ordres` : `${only.side === "achat" ? "Acheter" : "Vendre"} ${num(only.qty, 0)} titre${only.qty > 1 ? "s" : ""}`;
     $("[data-prorata]", box)?.addEventListener("click", () => setMode("prorata"));
     $$("[data-explain]", box).forEach(x => x.addEventListener("click", () => getCtx().explain(x.dataset.explain)));
   }

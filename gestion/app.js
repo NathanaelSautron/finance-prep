@@ -176,7 +176,7 @@ function render() {
   const first = !ctx;
   document.body.classList.toggle("ge-first", first);
   bar.hidden = first;
-  strip.hidden = first || !news;
+  strip.hidden = first || !news || route.view === "calculs";
   if (first) { renderStart($("#view-depart"), create); return; }
   const { m, t, pf } = ctx;
   VIEWS[route.view]($(`#view-${route.view}`), ctx, route.sub);
