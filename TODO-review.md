@@ -402,3 +402,14 @@ Restent citées **de mémoire**, à confronter à l'original :
   - R63 : convexité effective d'une obligation *putable* quand les taux montent, à vérifier.
   - R88 : « trois fois plus de risque systématique » vaut pour l'écart-type ; c'est neuf fois en variance.
   - R14 : la formule du multiplicateur de budget équilibré (1) suppose un taux d'impôt nul, à préciser.
+
+## 16. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
+
+- **Noms inventés** : les 48 titres ont été renommés quand ils rappelaient une société réelle connue, mais aucune recherche n'a été faite dans un registre ou sur le web. À faire avant une large diffusion.
+- **Téléphone réel** : essayé seulement dans Chromium à 390 px, avec tactile simulé.
+- **Marché** : trois régimes, queues épaisses, taux et spreads simulés. Paramètres choisis pour être plausibles, non estimés sur des données réelles. Aucun défaut d'émetteur ; dividendes supposés réinvestis dans le cours.
+- **Exécution** : au cours de clôture, plus un demi-écart et des frais ; aucun impact de marché, ni vente à découvert, ni levier.
+- **Risque** : calculé avec les poids d'aujourd'hui sur les 504 dernières séances, pas avec le portefeuille réellement détenu. VaR historique à un jour, seuil 95 %.
+- **Indice** : rééquilibré chaque jour, sans frais ni liquidités.
+- **Mandat** : « hors euro » regarde la devise de cotation, donc le fonds Actions monde n'y entre pas ; deux titres d'un même émetteur comptent séparément.
+- **Taux** : l'effet d'une hausse de 1 point est une approximation (duration et convexité), courbes déplacées en parallèle, spreads inchangés, actions non touchées.

@@ -679,15 +679,16 @@ async function checkGestionPage(page, vp, errs) {
   if (!(await page.locator("#ge-strip").innerText()).includes("Acheté")) errs.push("l'achat n'est pas confirmé");
   await page.click("[data-undo]");
   if (!(await page.locator("#ge-strip").innerText()).includes("annulé")) errs.push("l'annulation n'est pas confirmée");
+  if (await page.locator("[data-undo]").count()) errs.push("le bandeau propose d'annuler encore un ordre après une annulation");
   for (const sub of ["marche/NORV", "marche/G37", "marche/FMON", "marche/OR", "portefeuille/actions", "portefeuille/actions/technologie", "portefeuille/liquidites", "portefeuille"]) {
     await page.evaluate(h => { location.hash = h; }, sub);
     await page.waitForTimeout(80);
     await width(sub);
   }
   for (const tab of ["cibles", "ordres"]) { await page.click(`[data-tab="${tab}"]`); await width(tab); }
-  await page.click('[data-step="21"]');
+  await page.click('[data-step="mois"]');
   const saved = await page.evaluate(() => localStorage.getItem("fp_gestion_v1"));
-  if (!saved || JSON.parse(saved).day !== 21) errs.push("la date du jeu n'est pas enregistrée");
+  if (!saved || JSON.parse(saved).day < 19) errs.push("la date du jeu n'est pas enregistrée");
   if (saved && saved.length > 20000) errs.push("la sauvegarde est trop lourde : elle ne doit pas contenir les cours");
   await page.reload({ waitUntil: "networkidle" });
   if (await page.locator("[data-profile]:visible").count()) errs.push("le portefeuille n'est pas retrouvé après rechargement");

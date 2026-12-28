@@ -27,7 +27,7 @@ export function lineChart(el, { days, series, format, label }) {
   const draw = () => {
     const W = el.clientWidth;
     if (!W) return;
-    const all = series.flatMap(s => [...s.values]);
+    const all = series.flatMap(s => [...s.values]).filter(Number.isFinite);
     let lo = Math.min(...all), hi = Math.max(...all);
     const pad = (hi - lo || Math.abs(hi) || 1) * 0.07;
     lo -= pad; hi += pad;
@@ -43,7 +43,7 @@ export function lineChart(el, { days, series, format, label }) {
     el.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       ${ticks(lo, hi).map(v => `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${M.l - 7}" y="${y(v) + 4}" text-anchor="end">${esc(format(v, true))}</text>`).join("")}
       ${xt.map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? "middle" : "start"}">${esc(new Intl.DateTimeFormat("fr-FR", { ...(n < 70 ? { day: "numeric" } : { year: "2-digit" }), month: "short", timeZone: "UTC" }).format(days[i]))}</text>`).join("")}
-      ${[...series].reverse().map(s => `<path d="${[...s.values].map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("")}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ""}/>`).join("")}
+      ${[...series].reverse().map(s => `<path d="${[...s.values].map((v, i) => (Number.isFinite(v) ? `${i && Number.isFinite(s.values[i - 1]) ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}` : "")).join("")}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ""}/>`).join("")}
       ${ends.map(e => `<line x1="${W - M.r + 5}" x2="${W - M.r + 13}" y1="${e.y - 4}" y2="${e.y - 4}" stroke="var(${e.s.color})" stroke-width="3" ${e.s.dash ? 'stroke-dasharray="3 2"' : ""}/><text x="${W - M.r + 17}" y="${e.y}">${esc(e.s.name.length > 12 ? `${e.s.name.slice(0, 11)}…` : e.s.name)}</text><text class="is-strong" x="${W - M.r + 17}" y="${e.y + 14}">${esc(format(e.s.values[n - 1]))}</text>`).join("")}
       <line class="ge-cross" y1="${M.t}" y2="${H - M.b}" stroke="var(--muted)" visibility="hidden"/></svg><div class="ge-tip" hidden></div>`;
     const cross = el.querySelector(".ge-cross"), tip = el.querySelector(".ge-tip");
@@ -52,7 +52,7 @@ export function lineChart(el, { days, series, format, label }) {
       cur = Math.max(0, Math.min(n - 1, i));
       cross.setAttribute("x1", x(cur)); cross.setAttribute("x2", x(cur)); cross.setAttribute("visibility", "visible");
       tip.hidden = false;
-      tip.innerHTML = `<strong>${esc(date(days[cur]))}</strong><br>${series.map(s => `${esc(s.name)} : ${esc(format(s.values[cur]))}`).join("<br>")}`;
+      tip.innerHTML = `<strong>${esc(date(days[cur]))}</strong><br>${series.filter(s => Number.isFinite(s.values[cur])).map(s => `${esc(s.name)} : ${esc(format(s.values[cur]))}`).join("<br>")}`;
       tip.style.left = `${Math.max(0, Math.min(W - tip.offsetWidth, x(cur) < W / 2 ? x(cur) + 10 : x(cur) - tip.offsetWidth - 10))}px`;
     };
     const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
@@ -71,14 +71,23 @@ export function lineChart(el, { days, series, format, label }) {
   observers.set(el, ro);
 }
 
-/** Barres horizontales de poids. `rows` : [{ key, label, value }]. Cliquables si `key` est donné. */
-export function weightBars(rows, format) {
-  const max = Math.max(...rows.map(r => r.value), 1e-9);
+/** Barres horizontales de poids. `rows` : [{ key, label, value }]. Cliquables si `key` est donné. `full` : barre pleine = 100 %. */
+export function weightBars(rows, format, full = false) {
+  const max = full ? 1 : Math.max(...rows.map(r => r.value), 1e-9);
   return `<div class="ge-bars">${rows.map(r => {
-    const inner = `<span>${esc(r.label)}</span><span><i style="width:${Math.max(0, (100 * r.value) / max)}%"></i></span><b>${esc(format(r.value))}</b>`;
+    const inner = `<span>${esc(r.label)}</span><span>${r.value > 5e-4 ? `<i style="width:${(100 * r.value) / max}%"></i>` : ""}</span><b>${esc(format(r.value))}</b>`;
     return r.key ? `<button type="button" class="ge-bar" data-key="${esc(r.key)}">${inner}</button>` : `<div class="ge-bar">${inner}</div>`;
   }).join("")}</div>`;
 }
 
-export const RANGES = [["1m", "1 mois", 21], ["6m", "6 mois", 126], ["1a", "1 an", 252], ["max", "Tout", Infinity]];
+export const RANGES = [["1m", "1 mois", 1], ["6m", "6 mois", 6], ["1a", "1 an", 12], ["max", "Tout", 0]];
+/** Première séance de la période affichée : même jour du mois, n mois plus tôt, ou la dernière séance qui le précède. */
+export function rangeStart(days, t, key) {
+  const months = RANGES.find(r => r[0] === key)[2];
+  if (!months) return 0;
+  const d = new Date(days[t]), goal = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - months, d.getUTCDate());
+  let i = t;
+  while (i > 0 && days[i] > goal) i--;
+  return i;
+}
 export const rangeButtons = current => `<div class="ge-seg" role="group" aria-label="Période">${RANGES.map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${k === current}">${l}</button>`).join("")}</div>`;

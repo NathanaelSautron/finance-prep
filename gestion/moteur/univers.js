@@ -74,6 +74,9 @@ export const INSTRUMENTS = [
   { id: "OR", name: "Or physique", kind: "gold", cls: "or", sector: "or", ccy: "USD", price: 120, half: 0.0008 }
 ];
 
+/** Région affichée : l'or et le fonds monde n'appartiennent à aucune. */
+export const regionOf = i => (i.kind === "gold" || i.index === "monde" ? "Monde" : REGIONS[i.ccy]);
+
 export const BY_ID = Object.fromEntries(INSTRUMENTS.map(i => [i.id, i]));
 
 /** Poids des obligations dans les indices obligataires (rééquilibrés chaque jour, hors titres échus). */

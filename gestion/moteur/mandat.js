@@ -17,15 +17,15 @@ export const PROFILES = {
   },
   equilibre: {
     name: "Équilibré", equityShare: 0.6,
-    pitch: "Autour de 60 % d'actions et 30 % d'obligations. Le compromis classique.",
-    targets: { NORV: 0.09, KELV: 0.05, SALV: 0.05, BQVA: 0.05, PETR: 0.05, FERR: 0.05, MAIS: 0.05, WICK: 0.05, FMON: 0.18, FETA: 0.13, G32: 0.08, E33: 0.07, OR: 0.05 },
+    pitch: "Autour de 60 % d'actions et 30 % d'obligations, le reste en or et en liquidités. Le compromis classique.",
+    targets: { NORV: 0.09, KELV: 0.05, SALV: 0.05, BQVA: 0.05, PETR: 0.05, FERR: 0.05, MAIS: 0.05, WICK: 0.05, FMON: 0.15, FETA: 0.13, G32: 0.08, E33: 0.07, OR: 0.05 },
     limits: { line: 0.1, equityMin: 0.45, equityMax: 0.7, vol: 0.13, foreign: 0.35, cash: 0.02 },
     trades: [[150, "PETR", 0.4], [150, "VOLT", 0.03], [350, "AERO", 0.03]]
   },
   offensif: {
     name: "Offensif", equityShare: 0.85,
     pitch: "Presque tout en actions. Les écarts seront larges, dans les deux sens.",
-    targets: { NORV: 0.09, ASHQ: 0.08, KELV: 0.08, BRIN: 0.05, HART: 0.07, BQVA: 0.06, EOLI: 0.04, AERO: 0.06, MAIS: 0.07, COPP: 0.05, TAKE: 0.04, FMON: 0.2, H31: 0.06 },
+    targets: { NORV: 0.09, ASHQ: 0.08, KELV: 0.08, BRIN: 0.05, HART: 0.07, BQVA: 0.06, EOLI: 0.04, AERO: 0.06, MAIS: 0.07, COPP: 0.05, TAKE: 0.04, FMON: 0.16, H31: 0.06 },
     limits: { line: 0.1, equityMin: 0.7, equityMax: 0.95, vol: 0.2, foreign: 0.55, cash: 0.01 },
     trades: [[120, "BRIN", 0.5], [120, "GRAN", 0.04], [360, "TIDE", 0.03]]
   },
@@ -43,7 +43,7 @@ export function createPortfolio(m, profile, today, name) {
   const p = PROFILES[profile];
   const start = profile === "liquidites" ? today : today - 510;
   const orders = [];
-  const held = {};
+  const held = {}, goals = { ...p.targets };
   let cash = CAPITAL;
   const buy = (d, id, amount, group) => {
     const ins = BY_ID[id];
@@ -62,11 +62,15 @@ export function createPortfolio(m, profile, today, name) {
       const ins = BY_ID[id];
       cash += qty * priceEur(m, id, d) * (1 - ins.half) * (1 - COMMISSION - (ins.ccy === "EUR" ? 0 : FX_FEE));
       held[id] -= qty;
+      goals[id] = Math.round(goals[id] * (1 - x) * 1000) / 1000;
       orders.push({ d, id, side: "vente", qty, group: `passe-${after}` });
-    } else if (isAlive(m, id, d)) buy(d, id, x * CAPITAL, `passe-${after}`);
+    } else if (isAlive(m, id, d)) { buy(d, id, x * CAPITAL, `passe-${after}`); goals[id] = x; }
   }
-  return { id: `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name: name || p.name, profile, capital: CAPITAL, start, orders, targets: { ...p.targets } };
+  return { id: `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name: name || p.name, profile, capital: CAPITAL, start, orders, targets: goals };
 }
+
+/** Liquidités que le mandat demande de garder, avec une petite marge. */
+export const cashFloor = profile => (PROFILES[profile].limits.cash || 0) * 1.05;
 
 const isEquity = l => BY_ID[l.id].cls === "actions";
 const isSingle = l => BY_ID[l.id].kind === "stock" || ["entreprises", "haut-rendement"].includes(BY_ID[l.id].sector);
@@ -76,12 +80,14 @@ export function checkMandate(profile, snap) {
   const L = PROFILES[profile].limits;
   const out = [];
   const add = (id, label, value, limit, kind, line) => out.push({ id, label, value, limit, kind, line, ok: kind === "max" ? value <= limit + 1e-9 : value >= limit - 1e-9 });
-  const top = snap.items.filter(isSingle).reduce((a, l) => (!a || l.weight > a.weight ? l : a), null);
-  add("line", "Plus grosse ligne", top ? top.weight : 0, L.line, "max", top?.id);
+  const singles = snap.items.filter(isSingle).sort((a, b) => b.weight - a.weight);
+  add("line", "Plus grosse ligne", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
+  // Chaque autre ligne trop grosse compte pour un dépassement de plus.
+  for (const l of singles.slice(1).filter(x => x.weight > L.line + 1e-9)) add(`line-${l.id}`, "Autre ligne trop grosse", l.weight, L.line, "max", l.id);
   if (L.equityMax) add("equityMax", "Part d'actions, maximum", snap.classes.actions, L.equityMax, "max");
   if (L.equityMin) add("equityMin", "Part d'actions, minimum", snap.classes.actions, L.equityMin, "min");
   if (L.vol && snap.risk) add("vol", "Volatilité", snap.risk.vol, L.vol, "max");
-  add("foreign", "Titres hors euro", snap.foreign, L.foreign, "max");
+  add("foreign", "Titres cotés hors euro", snap.foreign, L.foreign, "max");
   if (L.cash) add("cash", "Liquidités", snap.cashWeight, L.cash, "min");
   return out;
 }
@@ -91,8 +97,8 @@ export function checkMandate(profile, snap) {
  * `evaluate(targets, mode)` calcule la photo après arbitrage.
  */
 export function fixRule(rule, snap, evaluate, profile) {
-  const goal = rule.kind === "max" ? rule.limit * 0.97 : rule.limit * 1.05;
-  if (rule.id === "line") {
+  const goal = rule.kind === "max" ? rule.limit * (rule.line ? 0.9 : 0.97) : rule.limit * 1.05;
+  if (rule.id.startsWith("line")) {
     const big = snap.items.filter(l => isSingle(l) && l.weight > rule.limit);
     return { targets: Object.fromEntries(big.map(l => [l.id, goal])), mode: "liquidites" };
   }

@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 27 décembre 2026, projet de synthèse P1 Backtest factoriel avec coûts.
+Dernière mise à jour : 28 décembre 2026, simulateur de gestion de portefeuille, étape 1.
 
 ## Où en est-on
 
@@ -10,6 +10,12 @@ Dernière mise à jour : 27 décembre 2026, projet de synthèse P1 Backtest fact
 - **Reprise par un autre agent** (demande de l'utilisateur du 20/12/2026) : tout est dans `HANDOFF.md`. Les procédures de `.claude/` sont réutilisables à la main ; `AGENTS.md` et `.agent/` donnent les consignes aux autres outils.
 - **Priorité (25/12/2026)** : la partie CFA, en commençant par T2 Quantitative Methods (QCM originaux). Quant a repris le 26/12/2026 à la demande de l'utilisateur, pour M12 puis M13, un module par pull request.
 - **Ordre d'affichage par difficulté** (27/12/2026, branche `claude/project-thread-k7fjnj`) : le programme et les menus suivent `order` dans `programme.json` (M0, M1, M2, M14, M10, M6, M3, M13, M5, M4, M11, M15, M18, M12, M19, M16, M7, M8, M9, M17). Numéros, identifiants et position dans `modules` inchangés, donc la progression aussi. `npm run check` contrôle niveaux et prérequis. Les trois parcours gardent leur ordre ; M10, oublié dans Gestion d'actifs, y est ajouté après M14.
+
+- **Simulateur `gestion/`** (28/12/2026, branche `claude/project-thread-d3lqql`) : quatrième section, demandée par l'utilisateur, avec sa propre identité (bleu pétrole et ocre). **Étape 1 livrée, en attente de son essai** : marché simulé, tableau de bord, Marché, Portefeuille, « Et si ? », avance du temps. Suite, seulement après son retour : 2 (Performance, Risque), 3 (Construction, scénarios, couverture), 4 (Mandat, journal, rapport, prise en main), un commit par étape.
+  - Vérifié : 22 tests du moteur, dont NumPy et SciPy ; `verificateur-quant` a recalculé sans le code ni les résultats 147 valeurs (comptabilité, risque, duration, mandat, essai), puis 21 (gains par ligne, effet d'une hausse des taux) : aucun écart, une fois ajoutée la convexité du fonds obligataire, absente de ses données. Sa fenêtre de gains par ligne ne contenait ni vente ni coupon : ce cas n'est couvert que par le test d'identité.
+  - Quatre essais à l'aveugle (deux à 1280 px, deux à 390 px) ; les défauts relevés sont corrigés, mais aucun nouveau testeur n'a rejoué les missions après les dernières corrections.
+  - `npm run check` vert, lancé en deux parties (pages, puis Python et projets).
+  - Simplifications et doutes : `TODO-review.md`, section 16.
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 

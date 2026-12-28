@@ -3,7 +3,13 @@
 .ge-num, .ge-table td, .ge-kpi { font-variant-numeric: tabular-nums; }
 .ge-up { color: var(--success); }
 .ge-down { color: var(--error); }
-.ge-main { display: contents; }
+.ge-result { display: flex; flex-direction: column; gap: 14px; }
+[data-platform="gestion"] [data-fx-toggle] { display: none; }
+[data-platform="gestion"] .fp-btn:disabled { opacity: 0.5; }
+[data-platform="gestion"] .fp-btn-subtle { border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+[aria-invalid="true"] { border-color: var(--error) !important; }
+
+.ge-short { display: none; }
 
 /* ---------- Barre du temps ---------- */
 .ge-timebar {
@@ -23,9 +29,9 @@
 /* ---------- Indicateurs cliquables ---------- */
 .ge-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .ge-kpi { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; box-shadow: var(--card-shadow); }
-.ge-kpi:hover, .ge-why:hover { border-color: var(--primary); }
+button.ge-kpi:hover, .ge-why:hover { border-color: var(--primary); }
 .ge-kpi-label { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--muted); }
-.ge-kpi-label::after { content: "?"; font-size: 11px; font-weight: 700; width: 17px; height: 17px; line-height: 16px; text-align: center; border-radius: 50%; border: 1px solid var(--border); flex: none; }
+.ge-kpi:not(.is-plain) .ge-kpi-label::after { content: "?"; font-size: 11px; font-weight: 700; width: 17px; height: 17px; line-height: 16px; text-align: center; border-radius: 50%; border: 1px solid var(--border); flex: none; }
 .ge-kpi-value { display: block; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; }
 .ge-kpi-sub { display: block; font-size: 13px; margin-top: 2px; }
 .ge-kpis.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -123,8 +129,16 @@ body.ge-first .fp-nav, body.ge-first .fp-mobile-tabs, body.ge-first .fp-sidebar-
 }
 @media (max-width: 700px) {
   .ge-games-btn { flex: 1 1 60px; min-width: 0; display: block; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ge-timebar .ge-games-btn { padding: 10px 3px; }
   .ge-timebar .ge-long { display: none; }
+  .ge-short { display: inline; }
+  .ge-seg button { min-height: 40px; }
+  .ge-x { width: 40px; height: 40px; }
+  .ge-panel .ge-link, .ge-card-head .ge-link { padding: 9px 0; }
+  .ge-strip { min-height: 96px; }
+  body.ge-modal { overflow: hidden; }
   .ge-panel { width: 100%; border-left: 0; }
+  .fp-mobile-tab { padding: 10px 13px; }
   #ge-whatif { top: 8px; border-radius: 14px 14px 0 0; }
   .ge-panel-head, .ge-panel-body, .ge-panel-foot { padding-left: 16px; padding-right: 16px; }
   .ge-kpi { padding: 11px 12px; }
@@ -134,11 +148,14 @@ body.ge-first .fp-nav, body.ge-first .fp-mobile-tabs, body.ge-first .fp-sidebar-
   .ge-strip .ge-x { position: absolute; top: 6px; right: 6px; }
   /* Une ligne de tableau devient une carte de deux colonnes ; chaque valeur garde son nom. */
   .ge-cards thead { display: none; }
-  .ge-cards tr { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; padding: 13px 0; border-top: 1px solid var(--border); }
+  .ge-cards tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--border); }
   .ge-cards td, .ge-cards td:first-child, .ge-cards td:last-child { border: 0; padding: 0; text-align: left; }
   .ge-cards td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--muted); }
   .ge-cards td.is-wide { grid-column: 1 / -1; }
-  .ge-cards .fp-btn { width: 100%; padding: 10px; }
+  .ge-cards td.is-name { grid-column: 1 / 3; }
+  .ge-cards td.is-act { grid-column: 3; grid-row: 1; }
+  .ge-cards td.ge-hide-s { display: none; }
+  .ge-cards .fp-btn { width: 100%; padding: 10px 6px; }
   .ge-cards tbody tr:first-child { border-top: 0; }
 }
 @media (max-width: 480px) { .ge-todo { grid-template-columns: 1fr; gap: 8px; } .ge-todo .fp-btn { justify-self: start; } }

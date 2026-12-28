@@ -16,7 +16,7 @@ export const eur = (x, d = 0) => `${fmt(x, d)}\u00a0€`;
 export const pct = (x, d = 1) => `${fmt(100 * x, d)}\u00a0%`;
 export const signedEur = (x, d = 0) => plus(eur(x, d));
 export const signedPct = (x, d = 1) => plus(pct(x, d));
-export const points = (x, d = 1) => `${plus(fmt(100 * x, d))}\u00a0pt${Math.abs(100 * x) >= 2 ? "s" : ""}`;
+export const points = (x, d = 1) => `${plus(fmt(100 * x, d))}\u00a0pt`;
 export const signedNum = (x, d = 2) => plus(fmt(x, d));
 const SYMBOL = { EUR: "€", USD: "$", GBP: "£", JPY: "¥" };
 export const local = (x, ccy) => `${fmt(x, ccy === "JPY" ? 0 : 2)}\u00a0${SYMBOL[ccy]}`;
@@ -26,10 +26,13 @@ const ds = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", 
 export const date = ms => df.format(ms).replace(/^1 /, "1er ");
 export const shortDate = ms => ds.format(ms);
 
+/** Écart entre deux valeurs, calculé sur les nombres affichés pour que la soustraction tombe juste. */
+export const shownGap = (a, b, scale, d) => (Math.round(b * scale * 10 ** d) - Math.round(a * scale * 10 ** d)) / 10 ** d / scale;
+
 /** Gain ou perte : couleur, signe et flèche. */
 export function gain(x, text) {
   const flat = !/[1-9]/.test(text);
-  return `<span class="${flat ? "" : x > 0 ? "ge-up" : "ge-down"}">${flat ? "" : x > 0 ? "▲ " : "▼ "}${esc(text)}</span>`;
+  return `<span class="${flat ? "" : x > 0 ? "ge-up" : "ge-down"}">${flat ? "" : x > 0 ? "▲\u00a0" : "▼\u00a0"}${esc(text)}</span>`;
 }
-/** « 5,2 » → 0,052. Rend NaN si la saisie n'est pas un nombre. */
+/** « 5,2 » → 0,052. Rend NaN si la saisie n'est pas un nombre. */
 export const parsePct = s => (String(s).trim() === "" ? NaN : Number(String(s).replace(/[\s%\u00a0\u202f]/g, "").replace(",", ".")) / 100);

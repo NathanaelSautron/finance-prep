@@ -51,13 +51,17 @@ export function snapshot(m, t, lines, cash, equityShare) {
   };
 }
 
-/** Sensibilité aux taux : duration de la poche obligataire et DV01 (perte en euros pour +0,01 point de taux). */
+/** Sensibilité aux taux : duration, convexité de la poche obligataire et DV01 (perte en euros pour +0,01 point de taux). */
 function bondStats(m, t, items) {
   const bonds = items.filter(l => m.duration[l.id]);
   const total = bonds.reduce((s, l) => s + l.value, 0);
   const dollar = bonds.reduce((s, l) => s + l.value * m.duration[l.id][t], 0);
-  return { bondValue: total, duration: total ? dollar / total : null, dv01: dollar * 1e-4 };
+  const dollarConvexity = bonds.reduce((s, l) => s + l.value * m.convexity[l.id][t], 0);
+  return { bondValue: total, duration: total ? dollar / total : null, dv01: dollar * 1e-4, dollarDuration: dollar, dollarConvexity };
 }
+
+/** Effet approché, en euros, d'un déplacement parallèle des taux de `shift` (0,01 = 1 point) : duration et convexité. */
+export const rateImpact = (snap, shift) => -snap.dollarDuration * shift + 0.5 * snap.dollarConvexity * shift ** 2;
 
 /** Indicateurs d'un titre seul, pour sa fiche. `series` : rendements du portefeuille, facultatif. */
 export function instrumentStats(m, t, id, series, equityShare) {

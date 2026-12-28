@@ -102,6 +102,16 @@ export function dayPnl(m, positionsBefore, t) {
   return positionsBefore.map(({ id, qty }) => ({ id, pnl: qty * priceEur(m, id, t - 1) * m.ret[id][t] }));
 }
 
+/** Gain de chaque ligne entre deux dates : variation de valeur, plus ventes et coupons, moins achats. */
+export function periodPnl(m, before, after, t0, t1) {
+  const out = new Map();
+  const add = (id, x) => out.set(id, (out.get(id) || 0) + x);
+  before.positions.forEach(p => add(p.id, -p.qty * priceEur(m, p.id, t0)));
+  after.positions.forEach(p => add(p.id, p.qty * priceEur(m, p.id, t1)));
+  after.fills.filter(f => f.t > t0).forEach(f => add(f.id, f.cash));
+  return [...out].map(([id, pnl]) => ({ id, pnl }));
+}
+
 /** Rendements quotidiens du portefeuille, sans apport ni retrait : la première séance part du capital versé. */
 export function dailyReturns(values, capital) {
   return values.map((v, i) => v / (i ? values[i - 1] : capital) - 1);

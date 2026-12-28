@@ -11,8 +11,8 @@ import { createMarket, tradingCalendar, priceEur, benchmarkReturns, compound } f
 import { INSTRUMENTS, BY_ID } from "../moteur/univers.js";
 import { priceBond, yieldToMaturity, zeroRate, couponDates } from "../moteur/obligations.js";
 import { quantile, stdev, covariance, correlation, TRADING_DAYS } from "../moteur/stats.js";
-import { replay, quoteOrder, dailyReturns, dayPnl } from "../moteur/portefeuille.js";
-import { snapshot, instrumentStats, WINDOW } from "../moteur/risque.js";
+import { replay, dailyReturns, dayPnl, periodPnl } from "../moteur/portefeuille.js";
+import { snapshot, instrumentStats, rateImpact, WINDOW } from "../moteur/risque.js";
 import { createPortfolio, checkMandate, fixRule, PROFILES, CAPITAL } from "../moteur/mandat.js";
 import { buildOrders, applyOrders, whatIf } from "../moteur/et-si.js";
 
@@ -140,6 +140,26 @@ for (const profile of Object.keys(PROFILES)) {
   });
 }
 
+test("gains par ligne sur une période : leur somme et les intérêts redonnent la variation de valeur", () => {
+  const pf = createPortfolio(m, "equilibre", T);
+  pf.orders.push({ d: T, id: "PINE", side: "achat", qty: 5, limit: m.price.PINE[T] * 0.99 });
+  const a = replay(m, pf, T), b = replay(m, pf, T + 260);
+  const total = periodPnl(m, a, b, T, T + 260).reduce((s, x) => s + x.pnl, 0);
+  near(total + b.interest - a.interest, b.values.at(-1) - a.values.at(-1), 1e-6);
+});
+
+test("hausse des taux de 1 point : l'approximation colle à la réévaluation complète", () => {
+  const s = snapshot(m, T, [{ id: "G37", qty: 100, cost: 0 }], 0, 0.6), b = BY_ID.G37, c = m.rates.EUR;
+  const p = priceBond({ coupon: b.coupon, maturity: b.maturity, now: m.days[T], level: c.level[T], slope: c.slope[T], shift: 0.01 }).price;
+  near(rateImpact(s, 0.01), 100 * (p - m.price.G37[T]), 0.005 * s.value * 0.1);
+});
+
+test("mandat : chaque ligne trop grosse est comptée", () => {
+  const items = [["NORV", 0.13], ["KELV", 0.112], ["FMON", 0.3], ["G29", 0.2]].map(([id, weight]) => ({ id, weight }));
+  const snap = { items, classes: { actions: 0.6 }, foreign: 0.1, cashWeight: 0.1, risk: { vol: 0.1 } };
+  assert.deepEqual(checkMandate("equilibre", snap).filter(r => !r.ok).map(r => r.line), ["NORV", "KELV"]);
+});
+
 test("obligation conservée après l'échéance : gain du remboursement compris dans la valeur", () => {
   const t = m.redeemed.G29;
   const pf = { capital: CAPITAL, start: t - 20, orders: [{ d: t - 20, id: "G29", side: "achat", qty: 500 }] };
@@ -177,7 +197,7 @@ test("mandat : la correction proposée rétablit chaque règle dépassée", () =
       for (const rule of checkMandate(profile, s).filter(r => !r.ok)) {
         const { targets, mode } = fixRule(rule, s, evaluate, profile);
         const after = checkMandate(profile, evaluate(targets, mode)).find(r => r.id === rule.id);
-        assert.ok(after.ok, `graine ${seed}, ${profile}, ${rule.id} : ${rule.value} → ${after.value}`);
+        assert.ok(!after || after.ok, `graine ${seed}, ${profile}, ${rule.id} : ${rule.value} → ${after?.value}`);
         fixed++;
       }
     }
