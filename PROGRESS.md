@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 28 décembre 2026, projet de synthèse P2 Moteur de pricing avec grecques.
+Dernière mise à jour : 28 décembre 2026, projet de synthèse P3 Signal NLP à validation temporelle.
 
 ## Où en est-on
 
@@ -455,6 +455,16 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du projet P3 Signal NLP à validation temporelle
+
+- **Contenu** : 6 étapes, 6 exercices Python, 5 graphiques, 4 questions d'entretien, dossier `quant/projets/signal-nlp/` (8 fichiers Python et 32 tests). Dépêches et cours simulés, aucun LLM appelé. Branche `claude/project-thread-gqdwxh`, qui part de celle de P2 (PR #53).
+- **Résultat** : corrélation de 0,320 en validation au hasard, 0,027 dans le temps ; le dictionnaire (0,077) bat la régression et sert au portefeuille. Sharpe net de 1,05 (choix) puis 1,48 (scellé, erreur-type 0,71).
+- **verificateur-quant**, à partir des données et d'une description, sans code ni résultats : 6 questions sur 6 ; corrélations, 18 portefeuilles, coûts et délais recalculés avec son propre code, aucun écart à la précision affichée. Il n'a pas recalculé les autres univers.
+- **Relecture de rigueur** : aucune remarque grave, 8 moyennes, 15 mineures. Les moyennes et presque toutes les mineures sont appliquées et relues ; trois mineures de la seconde passe, dont deux appliquées ensuite sans troisième relecture. Restent sans test : la dérive d'une nouvelle qui a des reprises.
+- **Fautes injectées** : 47 sur 47 refusées par les tests, après l'ajout d'un test.
+- **Exercices** : les six corrigés ont tourné dans la page (Chromium, Pyodide du CDN), sorties identiques à celles attendues.
+- **Interface** : étapes et résultats à 1280 et 390 px, en clair et en sombre, sans débordement ni erreur KaTeX.
+
 ## Vérification du projet P2 Moteur de pricing avec grecques
 
 - **Contenu** : 6 étapes, 6 exercices C++, 6 graphiques, 4 questions d'entretien, dossier `quant/projets/moteur-pricing/` (9 en-têtes, `tests.cpp` avec 226 contrôles, `rapport.cpp`). Paramètres fictifs. Branche `claude/project-thread-saq9hq`.
@@ -572,6 +582,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **28/12/2026, projets de synthèse (P3)** : projet Signal NLP à validation temporelle construit sur `claude/project-thread-gqdwxh`, plan validé tel quel par l'utilisateur. C'est le dernier projet de synthèse du brief. Prochaine étape : fusion de la PR #53, puis de la sienne ; ensuite, au choix de l'utilisateur (entraînement CFA T7 en attente).
 - **27/12/2026, projets de synthèse (P1)** : projet Backtest factoriel avec coûts construit sur `claude/project-thread-hcdgq6`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #49 et #50. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, plan de P2 Moteur de pricing.
 - **27/12/2026, phase 3 (M20)** : module M20 Gestion alternative rédigé sur `claude/project-thread-k7ew65`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #46 à #48. C'est le dernier module du brief. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, les trois projets de synthèse.
 - **27/12/2026, phase 3 (M19)** : module M19 NLP et LLM en finance rédigé sur `claude/project-thread-0wiul4`, plan validé par l'utilisateur. Prochaine étape : fusion des PR #46, #47, puis de celle de M19 ; ensuite plan de M20.

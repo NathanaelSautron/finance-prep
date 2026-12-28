@@ -1,0 +1,463 @@
+{
+  "id": "p3-signal-nlp",
+  "number": 3,
+  "shortCode": "P3",
+  "name": "Signal NLP à validation temporelle",
+  "track": "data-ml",
+  "level": "Avancé",
+  "duration": "6 à 8 h",
+  "modules": [
+    "m12-ml",
+    "m13-recherche",
+    "m14-donnees",
+    "m15-microstructure",
+    "m19-nlp-llm"
+  ],
+  "status": "publie",
+  "summary": "Tirer un signal de dépêches, le valider sans regarder le futur, puis compter ce qu'il rapporte après les coûts.",
+  "objective": "Construire un signal textuel de bout en bout, repérer une validation qui triche, et savoir défendre un résultat modeste en entretien.",
+  "sourcesNote": "Texte, code, dépêches, cours et graphiques originaux. L'univers est entièrement simulé et aucun LLM n'est appelé. Trois articles ont été consultés par leur résumé ou par extraits, et le livre par sa table des matières seulement.",
+  "why": {
+    "question": "Ton modèle prévoit-il l'avenir, ou reconnaît-il des dépêches déjà lues ?",
+    "text": "Jugé de la façon habituelle, notre modèle affiche une corrélation de 0,32 avec les rendements futurs. Jugé dans l'ordre du temps, le même modèle tombe à 0,02, et le meilleur réglage n'atteint que 0,03.\n\nTu vas construire toute la chaîne, trouver d'où vient l'illusion, et finir avec un portefeuille testé sur deux années gardées de côté."
+  },
+  "folder": "projets/signal-nlp",
+  "files": [
+    "README.md",
+    "requirements.txt",
+    "donnees.py",
+    "texte.py",
+    "decoupage.py",
+    "modele.py",
+    "portefeuille.py",
+    "performance.py",
+    "robustesse.py",
+    "rapport.py",
+    "test_projet.py",
+    "rapport.md",
+    "resultats.json",
+    "graphiques.js"
+  ],
+  "run": {
+    "commands": "pip install -r requirements.txt\npython rapport.py\npython -m pytest -q",
+    "note": "La deuxième ligne recalcule tous les chiffres de cette page, en une à trois minutes. La troisième lance les tests."
+  },
+  "steps": [
+    {
+      "id": "s1-p3-donnees",
+      "title": "Les données : à quelle heure le savais-tu ?",
+      "modules": [
+        "m14-donnees",
+        "m19-nlp-llm"
+      ],
+      "intuition": "Une dépêche a une date, et surtout une **heure**. Publiée à 19 h, elle est inutile pour l'ordre passé à 17 h 30 le même jour.\n\nOublier l'heure est la façon la plus simple de fabriquer un faux gain. Le cours saute quand la nouvelle sort. Si ta base dit seulement « le 12 mars », tu crois avoir acheté avant le saut.",
+      "example": "Notre univers simulé contient 7 161 dépêches sur 120 titres et 8 ans. 29 % d'entre elles sortent à 17 h ou plus tard.\n\n- Une dépêche de **16 h 59** le lundi sert à la clôture du lundi.\n- Une dépêche de **17 h 00** le lundi attend la clôture du mardi.\n- Une dépêche de vendredi 18 h 30 attend celle du lundi.\n\nAvec la bonne règle, le portefeuille de l'étape 5 a un Sharpe net de 1,05. Si l'on ignore l'heure, le même portefeuille affiche **2,50**. Tout l'écart est faux.",
+      "statement": "Soit $p$ l'instant de publication. La séance **utilisable** $u$ est la première dont l'heure limite, 17 h, tombe **après** $p$ :\n\n$$u = \\min\\{t : \\text{limite}_t > p\\}$$\n\nL'ordre part à la clôture de $u$. Le premier rendement gagné est donc celui de la séance $u+1$.\n\nDans la simulation, une nouvelle de force $f$ agit deux fois :\n\n- un **saut** de $2\\ \\% \\times f$ pendant la séance $u$ : trop tard pour toi ;\n- une **dérive** de $0{,}6\\ \\% \\times f$ au total, étalée sur les séances $u+1$ à $u+5$ : la seule partie à gagner.",
+      "assumptions": [
+        "Données quotidiennes sur 2 016 séances. Calendrier fictif, sans jour férié.",
+        "Les rendements vont de clôture à clôture, en excès du taux sans risque.",
+        "Une nouvelle a en moyenne une reprise, une à trois séances plus tard, avec une partie des mêmes mots.",
+        "Chaque mot de ton a une chance sur cinq d'annoncer l'inverse de son sens courant, et chacun a sa propre intensité. Personne ne les connaît d'avance.",
+        "Les ordres sont exécutés au cours de clôture."
+      ],
+      "limits": "La dérive existe parce que nous l'avons programmée. Sur un vrai marché, son existence est justement la question.\n\nL'heure d'une base réelle peut être celle de son enregistrement, pas de la publication. Vérifie-la sur quelques dépêches avant de croire un résultat.",
+      "check": {
+        "q": "Une dépêche favorable sort le mardi à 18 h 10. Ta base ne garde que la date, et ton code passe l'ordre à la clôture du mardi, à 17 h 30. Que montre ton backtest ?",
+        "o": [
+          "Un gain trop beau : il achète avant que la dépêche soit publique",
+          "Un gain trop faible : il achète un jour trop tôt et paie des coûts en plus",
+          "Un gain juste : la date de publication est respectée",
+          "Un gain juste en moyenne : les dépêches du soir se compensent"
+        ],
+        "a": 0,
+        "e": "À la clôture du mardi, la dépêche n'existait pas. Le saut arrive pendant la séance de mercredi, et le backtest l'empoche.",
+        "oe": [
+          "",
+          "Acheter un jour plus tôt fait gagner le saut de mercredi : l'erreur flatte le résultat.",
+          "La date ne suffit pas : à 17 h 30 le mardi, la dépêche n'était pas encore sortie.",
+          "Rien ne se compense : le code connaît le sens de chaque dépêche avant le marché, à la hausse comme à la baisse."
+        ]
+      },
+      "exercise": {
+        "id": "py1-heure-publication",
+        "title": "Dater une dépêche à la bonne séance",
+        "module": "donnees.py",
+        "context": "`seances` contient les jours de Bourse à minuit. Complète la fonction : elle renvoie le numéro de la première séance dont l'heure limite tombe **après** la publication.",
+        "dataNote": "Dates inventées pour l'exercice.",
+        "packages": [
+          "numpy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\nimport pandas as pd\n\nfrom donnees import HEURE_LIMITE\n\n\ndef seance_utilisable(publication, seances, heure_limite=HEURE_LIMITE):\n    \"\"\"Numéro de la première séance dont l'heure limite tombe après la publication.\"\"\"\n    limites = seances + ___\n    return np.searchsorted(limites.to_numpy(), pd.DatetimeIndex(publication).to_numpy(), side=___)\n\n\nseances = pd.bdate_range(\"2020-01-06\", periods=6)   # le 6 janvier 2020 est un lundi\npublication = pd.to_datetime([\"2020-01-06 16:59\", \"2020-01-06 17:00\", \"2020-01-10 18:30\"])\nfor p, u in zip(publication, seance_utilisable(publication, seances)):\n    print(p.strftime(\"%d/%m %H:%M\"), \"-> clôture du\", seances[u].strftime(\"%d/%m\"))\n",
+        "solution": "import numpy as np\nimport pandas as pd\n\nfrom donnees import HEURE_LIMITE\n\n\ndef seance_utilisable(publication, seances, heure_limite=HEURE_LIMITE):\n    \"\"\"Numéro de la première séance dont l'heure limite tombe après la publication.\"\"\"\n    limites = seances + pd.Timedelta(hours=heure_limite)\n    return np.searchsorted(limites.to_numpy(), pd.DatetimeIndex(publication).to_numpy(), side=\"right\")\n\n\nseances = pd.bdate_range(\"2020-01-06\", periods=6)   # le 6 janvier 2020 est un lundi\npublication = pd.to_datetime([\"2020-01-06 16:59\", \"2020-01-06 17:00\", \"2020-01-10 18:30\"])\nfor p, u in zip(publication, seance_utilisable(publication, seances)):\n    print(p.strftime(\"%d/%m %H:%M\"), \"-> clôture du\", seances[u].strftime(\"%d/%m\"))\n",
+        "tests": "_s = pd.bdate_range(\"2020-01-06\", periods=6)\n_u = lambda *t, h=17: seance_utilisable(pd.to_datetime(list(t)), _s, h).tolist()\nassert _u(\"2020-01-06 16:59\") == [0], \"avant 17:00, la dépêche sert le jour même\"\nassert _u(\"2020-01-06 17:00\") == [1], \"à 17:00 pile, elle attend la séance suivante\"\nassert _u(\"2020-01-10 18:30\", \"2020-01-11 09:00\") == [5, 5], \"vendredi soir et samedi : séance du lundi\"\nassert _u(\"2020-01-06 12:00\", h=10) == [1], \"utilise `heure_limite`, pas une heure fixe\"",
+        "hints": [
+          "`pd.Timedelta(hours=...)` ajoute des heures à une date.",
+          "`np.searchsorted` cherche une place dans une liste triée. Avec `side=\"left\"`, une égalité garde la place de l'élément égal ; avec `side=\"right\"`, elle passe à la suivante."
+        ],
+        "explain": "Un seul mot sépare les deux règles : `right` au lieu de `left`. C'est pour cela qu'un test vise l'heure pile.",
+        "expected": "06/01 16:59 -> clôture du 06/01\n06/01 17:00 -> clôture du 07/01\n10/01 18:30 -> clôture du 13/01"
+      }
+    },
+    {
+      "id": "s2-p3-texte",
+      "title": "Le texte : apprendre le vocabulaire sans tricher",
+      "modules": [
+        "m19-nlp-llm",
+        "m14-donnees"
+      ],
+      "intuition": "Un modèle lit des nombres. **TF-IDF** donne à chaque mot d'un texte un poids fort s'il est fréquent dans ce texte et rare ailleurs. Le calcul est vu dans M19.\n\nIci, une question compte plus que la formule : **ailleurs, c'est où ?** Si tu comptes les mots de toute la base, tu utilises des dépêches qui n'étaient pas encore écrites.",
+      "example": "Quatre textes passés. « gain » figure dans les quatre, « usine » dans deux.\n\n- idf de « gain » : $\\ln(5/5) + 1 = 1$.\n- idf de « usine » : $\\ln(5/3) + 1 = 1{,}51$.\n\nNouveau texte : « gain usine usine ». Ses poids valent $1 \\times 1 = 1$ et $2 \\times 1{,}51 = 3{,}02$. On divise par la longueur, $\\sqrt{1^2 + 3{,}02^2} = 3{,}18$ : il reste **0,31** et **0,95**.\n\nSi le nouveau texte contient aussi « kelmor », jamais vu, ce mot est ignoré.",
+      "statement": "Sur $n$ textes d'apprentissage, dont $\\text{df}_m$ contiennent le mot $m$ :\n\n$$\\text{idf}_m = \\ln\\frac{1+n}{1+\\text{df}_m} + 1, \\qquad x_{d,m} = \\frac{\\text{tf}_{m,d}\\,\\text{idf}_m}{\\sqrt{\\sum_j (\\text{tf}_{j,d}\\,\\text{idf}_j)^2}}$$\n\nDeux choses s'apprennent sur le passé **seulement** : la liste des mots gardés et leurs idf. On garde un mot s'il figure dans au moins $k$ textes. Le projet essaie $k=2$ et $k=20$.\n\nLe **dictionnaire** sert de référence, sans apprentissage : $\\text{ton} = (P-N)/(P+N)$, avec $P$ mots favorables et $N$ mots défavorables.",
+      "assumptions": [
+        "Le nettoyage retire accents, chiffres, mots très courts et code du titre.",
+        "Le +1 dans les idf est une convention : elle évite un poids nul pour un mot présent partout. M19 utilise la version sans +1.",
+        "Un texte sans mot connu devient un vecteur nul."
+      ],
+      "limits": "Chaque nouvelle porte un nom de projet inventé, par exemple « Belsorolba ». Il ne dit rien sur le ton. Mais il revient dans les reprises : c'est une **étiquette** qui permet de reconnaître la nouvelle. Avec $k=2$, beaucoup de ces noms restent dans le vocabulaire. Garde cela en tête pour l'étape 4.\n\nLe dictionnaire part avantagé : il contient exactement les mots de ton de la simulation. Les mots trompeurs et l'intensité de chaque mot lui échappent.",
+      "check": {
+        "q": "Tu calcules les idf sur les 8 ans de dépêches, puis tu entraînes ton modèle sur les 6 premières années. Où est le problème ?",
+        "o": [
+          "Les idf contiennent des informations des années 7 et 8",
+          "Les idf doivent être calculés texte par texte",
+          "Il n'y en a pas : les idf n'utilisent pas les rendements",
+          "Le vocabulaire devient trop petit"
+        ],
+        "a": 0,
+        "e": "Un mot apparu en année 7 modifie la liste des mots et les poids de l'année 3. En pratique l'effet est souvent faible, mais le test n'est plus propre.",
+        "oe": [
+          "",
+          "Un idf compare plusieurs textes : il n'a pas de sens sur un seul.",
+          "Même sans rendement, la fréquence future d'un mot est une information future.",
+          "Il devient au contraire plus grand, avec des mots encore inconnus à l'époque."
+        ]
+      },
+      "exercise": {
+        "id": "py2-vocabulaire",
+        "title": "Un vocabulaire qui ignore l'avenir",
+        "module": "texte.py",
+        "context": "Complète les deux fonctions. La première apprend les mots et leurs idf. La seconde transforme des textes **sans rien apprendre de plus**.",
+        "dataNote": "Textes inventés pour l'exercice.",
+        "packages": [
+          "numpy",
+          "scipy"
+        ],
+        "starter": "from collections import Counter\n\nimport numpy as np\nfrom scipy import sparse\n\n\ndef apprendre_vocabulaire(textes, min_textes=2):\n    \"\"\"Mots gardés (colonne de chacun) et poids idf, tirés des seuls textes reçus.\"\"\"\n    presence = Counter(m for mots in textes for m in ___)\n    gardes = sorted(m for m, n in presence.items() if n >= min_textes)\n    colonne = {m: j for j, m in enumerate(gardes)}\n    df = np.array([presence[m] for m in gardes], dtype=float)\n    return colonne, ___\n\n\ndef vectoriser(textes, vocabulaire):\n    \"\"\"TF-IDF : une ligne par texte, de longueur 1. Un mot inconnu est ignoré.\"\"\"\n    colonne, idf = vocabulaire\n    lignes, colonnes = [], []\n    for i, mots in enumerate(textes):\n        connus = [colonne[m] for m in mots if ___]\n        lignes += [i] * len(connus)\n        colonnes += connus\n    comptes = sparse.csr_matrix((np.ones(len(lignes)), (lignes, colonnes)), shape=(len(textes), len(colonne)))\n    x = comptes @ sparse.diags(idf)\n    norme = np.sqrt(np.asarray(x.multiply(x).sum(axis=1)).ravel())\n    return sparse.csr_matrix(sparse.diags(1 / np.where(norme > 0, norme, 1)) @ x)\n\n\npasse = [[\"gain\", \"usine\"], [\"gain\"], [\"gain\"], [\"gain\", \"usine\", \"usine\"]]\nvocabulaire = apprendre_vocabulaire(passe)\nprint(\"Mots :\", list(vocabulaire[0]), \" idf :\", vocabulaire[1].round(2))\nprint(vectoriser([[\"gain\", \"usine\", \"usine\", \"kelmor\"]], vocabulaire).toarray().round(2))\n",
+        "solution": "from collections import Counter\n\nimport numpy as np\nfrom scipy import sparse\n\n\ndef apprendre_vocabulaire(textes, min_textes=2):\n    \"\"\"Mots gardés (colonne de chacun) et poids idf, tirés des seuls textes reçus.\"\"\"\n    presence = Counter(m for mots in textes for m in set(mots))\n    gardes = sorted(m for m, n in presence.items() if n >= min_textes)\n    colonne = {m: j for j, m in enumerate(gardes)}\n    df = np.array([presence[m] for m in gardes], dtype=float)\n    return colonne, np.log((1 + len(textes)) / (1 + df)) + 1\n\n\ndef vectoriser(textes, vocabulaire):\n    \"\"\"TF-IDF : une ligne par texte, de longueur 1. Un mot inconnu est ignoré.\"\"\"\n    colonne, idf = vocabulaire\n    lignes, colonnes = [], []\n    for i, mots in enumerate(textes):\n        connus = [colonne[m] for m in mots if m in colonne]\n        lignes += [i] * len(connus)\n        colonnes += connus\n    comptes = sparse.csr_matrix((np.ones(len(lignes)), (lignes, colonnes)), shape=(len(textes), len(colonne)))\n    x = comptes @ sparse.diags(idf)\n    norme = np.sqrt(np.asarray(x.multiply(x).sum(axis=1)).ravel())\n    return sparse.csr_matrix(sparse.diags(1 / np.where(norme > 0, norme, 1)) @ x)\n\n\npasse = [[\"gain\", \"usine\"], [\"gain\"], [\"gain\"], [\"gain\", \"usine\", \"usine\"]]\nvocabulaire = apprendre_vocabulaire(passe)\nprint(\"Mots :\", list(vocabulaire[0]), \" idf :\", vocabulaire[1].round(2))\nprint(vectoriser([[\"gain\", \"usine\", \"usine\", \"kelmor\"]], vocabulaire).toarray().round(2))\n",
+        "tests": "_v = apprendre_vocabulaire([[\"recul\", \"recul\", \"marge\"], [\"recul\", \"usine\"]], min_textes=2)\nassert list(_v[0]) == [\"recul\"], \"compte les textes qui contiennent le mot, pas ses répétitions\"\n_w = apprendre_vocabulaire([[\"a\", \"a\"], [\"b\"], [\"b\"]], min_textes=2)\nassert list(_w[0]) == [\"b\"], \"un mot répété dans un seul texte ne compte qu'une fois\"\nassert np.isclose(_w[1][0], np.log(4 / 3) + 1), \"n est le nombre de textes, même si aucun mot ne figure partout\"\nassert np.allclose(vocabulaire[1], [1, np.log(5 / 3) + 1]), \"idf = ln((1 + n) / (1 + df)) + 1\"\nassert vectoriser([[\"nouveau\"]], _v).toarray().tolist() == [[0.0]], \"un mot inconnu est ignoré, sans erreur\"\n_x = vectoriser([[\"gain\", \"usine\", \"usine\"]], vocabulaire).toarray()[0]\nassert np.isclose((_x**2).sum(), 1) and np.isclose(_x[1] / _x[0], 2 * vocabulaire[1][1]), \"tf × idf, puis longueur 1\"",
+        "hints": [
+          "`set(mots)` enlève les répétitions à l'intérieur d'un texte.",
+          "Reprends la formule de l'idf : `df` est déjà un tableau, un nombre par mot.",
+          "`colonne` est un dictionnaire : `m in colonne` dit si le mot a été appris."
+        ],
+        "explain": "La fonction `vectoriser` ne reçoit que le vocabulaire déjà appris. Elle ne peut pas tricher, même par erreur : c'est la structure du code qui protège.",
+        "expected": "Mots : ['gain', 'usine']  idf : [1.   1.51]\n[[0.31 0.95]]"
+      }
+    },
+    {
+      "id": "s3-p3-decoupage",
+      "title": "La cible et le découpage : ne pas laisser fuir la réponse",
+      "modules": [
+        "m12-ml",
+        "m13-recherche"
+      ],
+      "intuition": "Tu veux prévoir les cinq séances suivantes. La réponse de lundi et celle de mercredi partagent donc trois séances. Si lundi sert à apprendre et mercredi à tester, le modèle a déjà vu une partie de la réponse.\n\nLes reprises aggravent tout : même texte, presque même réponse. C'est réviser avec le sujet de l'examen, à trois mots près.",
+      "example": "Une nouvelle simulée du titre T011, projet « Belsorolba » (les séances sont numérotées à partir de 0) :\n\n- Première dépêche, 21 janvier 2010 au matin : utilisable à la séance 13, sa cible couvre les séances **14 à 18**.\n- Reprise du 25 janvier après-midi : séance 15, cible **16 à 20**.\n- Reprise du 26 janvier au soir : séance 17, cible **18 à 22**.\n\nLes deux premières partagent les séances 16, 17 et 18. Leurs cibles valent 8,3 % et 4,2 % : elles ne sont pas indépendantes.",
+      "statement": "La **cible** d'une dépêche du titre $i$, utilisable en $u$ :\n\n$$y = \\sum_{s=u+1}^{u+5} \\left(R_{i,s} - \\bar R_s\\right)$$\n\noù $\\bar R_s$ est la moyenne des 120 titres. On prévoit donc qui fera **mieux que les autres**, pas la hausse du marché.\n\nTrois protections, pour un bloc de test qui commence en $a$ et finit avant $b$ :\n\n- **Purge** : on retire de l'apprentissage les dépêches dont la cible touche celle d'une dépêche de test, donc celles à moins de 5 séances du bloc. Le projet garde une séance de marge.\n- **Embargo** : on écarte quelques séances de plus **après** le test, car le marché garde des traces du bloc. Il ne sert que si l'on apprend aussi sur l'après.\n- **Marche avant** (*walk-forward*) : on apprend sur le passé, on prévoit six mois, puis on recommence. Il n'y a pas d'après, donc la purge suffit : $u < a - 5$. La dernière cible est connue la veille du test.",
+      "assumptions": [
+        "La somme des rendements remplace le produit : l'écart est petit sur cinq séances.",
+        "L'apprentissage utilise tout le passé disponible, au moins deux ans.",
+        "Le modèle est réentraîné toutes les 126 séances."
+      ],
+      "limits": "L'effet de la purge dépend du nombre de frontières. Avec 5 longs blocs, elle ne change presque rien dans notre univers : corrélation de 0,023 avec ou sans. Avec 45 blocs d'un mois et demi environ, on passe de 0,036 à 0,027. Un écart aussi petit, sur un seul univers, se lit avec prudence.\n\nOn purge quand même : la règle coûte très peu de données, et l'ampleur de la fuite est inconnue avant de l'avoir mesurée.",
+      "check": {
+        "q": "Pour une dépêche utilisable en $u$, ta cible couvre les séances $u+1$ à $u+10$. Le test commence à la séance 500. En marche avant, quelle est la dernière dépêche d'apprentissage dont la cible est connue à la clôture de la séance 499 ?",
+        "o": [
+          "Celle de la séance 489",
+          "Celle de la séance 499",
+          "Celle de la séance 490",
+          "Celle de la séance 494"
+        ],
+        "a": 0,
+        "e": "Sa cible couvre les séances 490 à 499. La suivante, celle de la séance 490, attend le rendement de la séance 500.",
+        "oe": [
+          "",
+          "Sa cible court jusqu'à la séance 509, en plein dans le test.",
+          "Sa cible couvre 491 à 500 : il manque une séance.",
+          "C'est le bon calcul pour une cible de 5 séances, pas de 10."
+        ]
+      },
+      "exercise": {
+        "id": "py3-purge",
+        "title": "Purger autour du test",
+        "module": "decoupage.py",
+        "context": "Complète le découpage par blocs. Une dépêche d'apprentissage doit être assez loin du bloc de test, avant comme après. L'embargo ne s'ajoute qu'après.",
+        "dataNote": "Une dépêche fictive par séance, sur 100 séances.",
+        "packages": [
+          "numpy"
+        ],
+        "starter": "import numpy as np\n\n\ndef par_blocs(utilisable, n_blocs=5, purge=0, embargo=0):\n    \"\"\"Blocs de temps. L'apprentissage est pris avant et après le bloc de test.\n\n    `purge` : écart minimal, en séances, entre une dépêche d'apprentissage et le bloc de test.\n    `embargo` : séances de plus à écarter après le bloc de test.\"\"\"\n    u = np.asarray(utilisable)\n    bornes = np.linspace(u.min(), u.max() + 1, n_blocs + 1).astype(int)\n    for a, b in zip(bornes[:-1], bornes[1:]):\n        avant = ___\n        apres = ___\n        yield np.flatnonzero(avant | apres), np.flatnonzero((u >= a) & (u < b))\n\n\nu = np.arange(100)\nfor app, test in par_blocs(u, n_blocs=5, purge=5, embargo=3):\n    avant, apres = u[app][u[app] < u[test].min()], u[app][u[app] > u[test].max()]\n    print(f\"test {u[test].min():2d} à {u[test].max():2d} | avant : jusqu'à {avant.max() if len(avant) else '-'}\"\n          f\" | après : à partir de {apres.min() if len(apres) else '-'}\")\n",
+        "solution": "import numpy as np\n\n\ndef par_blocs(utilisable, n_blocs=5, purge=0, embargo=0):\n    \"\"\"Blocs de temps. L'apprentissage est pris avant et après le bloc de test.\n\n    `purge` : écart minimal, en séances, entre une dépêche d'apprentissage et le bloc de test.\n    `embargo` : séances de plus à écarter après le bloc de test.\"\"\"\n    u = np.asarray(utilisable)\n    bornes = np.linspace(u.min(), u.max() + 1, n_blocs + 1).astype(int)\n    for a, b in zip(bornes[:-1], bornes[1:]):\n        avant = u < a - purge\n        apres = u >= b + purge + embargo\n        yield np.flatnonzero(avant | apres), np.flatnonzero((u >= a) & (u < b))\n\n\nu = np.arange(100)\nfor app, test in par_blocs(u, n_blocs=5, purge=5, embargo=3):\n    avant, apres = u[app][u[app] < u[test].min()], u[app][u[app] > u[test].max()]\n    print(f\"test {u[test].min():2d} à {u[test].max():2d} | avant : jusqu'à {avant.max() if len(avant) else '-'}\"\n          f\" | après : à partir de {apres.min() if len(apres) else '-'}\")\n",
+        "tests": "_u = np.repeat(np.arange(100), 2)\nfor _p, _e in ((0, 0), (5, 0), (5, 3), (2, 7)):\n    for _app, _test in par_blocs(_u, 5, _p, _e):\n        _a, _b = _u[_test].min(), _u[_test].max() + 1\n        _attendu = np.flatnonzero((_u < _a - _p) | (_u >= _b + _p + _e))\n        assert not set(_app) & set(_test), \"une dépêche ne peut pas servir à apprendre et à tester\"\n        assert np.array_equal(_app, _attendu), f\"purge={_p}, embargo={_e} : garde u < a - purge, ou u >= b + purge + embargo\"",
+        "hints": [
+          "`a` est la première séance du test, `b` la première séance **après** le test.",
+          "Avant le test, on retire les `purge` séances qui précèdent `a`.",
+          "Après le test, on attend `purge` séances, puis `embargo` séances de plus."
+        ],
+        "explain": "Avant le bloc, la dernière séance gardée est `a - 6` : sa cible finit la veille du test. Le code exact compte moins que l'habitude de vérifier les bornes sur un petit exemple.",
+        "expected": "test  0 à 19 | avant : jusqu'à - | après : à partir de 28\ntest 20 à 39 | avant : jusqu'à 14 | après : à partir de 48\ntest 40 à 59 | avant : jusqu'à 34 | après : à partir de 68\ntest 60 à 79 | avant : jusqu'à 54 | après : à partir de 88\ntest 80 à 99 | avant : jusqu'à 74 | après : à partir de -"
+      }
+    },
+    {
+      "id": "s4-p3-modele",
+      "title": "Le modèle : prévoir ou reconnaître ?",
+      "modules": [
+        "m12-ml",
+        "m03-econometrie"
+      ],
+      "intuition": "Une régression donne un poids à chaque mot. Avec près de 2 000 mots, surtout des noms de projet, et des cours très bruités, elle apprendrait surtout du bruit. La **ridge** freine les poids : plus la **pénalité** est forte, plus ils restent petits.\n\nReste à choisir la pénalité. Et là, la façon de juger change tout.",
+      "example": "Mêmes dépêches, même modèle, deux jugements. La **corrélation de rangs** compare le classement prévu et le classement réel : 0 pour le hasard, 1 pour un classement parfait.\n\n- Pénalité 1 : **0,320** au hasard, 0,024 dans le temps.\n- Pénalité 10 : 0,164 au hasard, 0,018 dans le temps.\n- Pénalité 300 : 0,112 au hasard, **0,027** dans le temps.\n\nAu hasard, la pénalité la plus faible gagne largement. Or la **vraie force** de chaque nouvelle, invisible en pratique, n'obtient que 0,110. Ce n'est pas un plafond exact, mais faire trois fois mieux n'est pas un exploit : c'est le signe d'une fuite.",
+      "statement": "Avec $X$ les vecteurs TF-IDF, $y$ les cibles et $\\lambda$ la pénalité :\n\n$$\\hat b = \\arg\\min_b \\; \\lVert y - \\bar y - Xb \\rVert^2 + \\lambda \\lVert b \\rVert^2 = (X^\\top X + \\lambda I)^{-1} X^\\top (y - \\bar y)$$\n\nOn prévoit ainsi l'écart à la moyenne : le classement ne change pas.\n\nPourquoi 0,320 au hasard ? Une nouvelle et ses reprises se retrouvent des deux côtés. Le modèle donne un poids au nom du projet, puis le retrouve dans le test. Il **reconnaît** la nouvelle et récite un rendement qu'il a déjà vu.\n\nDans le temps, ici, une nouvelle de l'apprentissage ne revient jamais dans le test : les reprises arrivent en moins de cinq séances, et la purge les écarte. Il faut avoir compris les mots de ton.",
+      "assumptions": [
+        "La corrélation porte sur les mêmes 3 544 dépêches des années 3 à 6 pour toutes les méthodes.",
+        "Six pénalités, de 1 à 300, et deux seuils de fréquence : 12 réglages par méthode.",
+        "Chaque bloc réapprend son vocabulaire et ses poids."
+      ],
+      "limits": "Dans le temps, la courbe est plate : 0,014 à 0,027 selon le réglage. Le meilleur est au bord de la grille, et rien ne prouve qu'il vaille mieux que ses voisins.\n\nSurtout, le **dictionnaire** obtient 0,077 sans rien apprendre. Dans notre univers, il bat nettement la régression. Dans 40 autres univers, l'écart moyen est plus petit : 0,086 contre 0,071. Quelques milliers de dépêches très bruitées suffisent à peine pour apprendre 60 mots de ton.",
+      "check": {
+        "q": "Tu gardes la validation au hasard, avec la même pénalité de 1, mais tu exiges qu'un mot figure dans au moins 20 textes d'apprentissage. La corrélation tombe de 0,320 à 0,064. Pourquoi ?",
+        "o": [
+          "Les noms de projet sortent du vocabulaire : le modèle ne reconnaît plus les reprises aussi facilement",
+          "Le modèle perd les mots de ton, trop rares",
+          "La validation au hasard devient équivalente à la marche avant",
+          "La pénalité augmente toute seule quand le vocabulaire diminue"
+        ],
+        "a": 0,
+        "e": "Un nom de projet ne figure que dans quelques dépêches. Sans lui, la principale étiquette disparaît. La fuite n'est pas forcément nulle : les autres mots et les cibles communes restent.",
+        "oe": [
+          "",
+          "Les mots de ton sont fréquents : 60 mots, cinq par nouvelle. Ils restent dans le vocabulaire.",
+          "Non : les reprises et les cibles qui se chevauchent sont toujours des deux côtés.",
+          "La pénalité est un réglage fixé par toi. Elle ne dépend pas du vocabulaire."
+        ]
+      },
+      "exercise": {
+        "id": "py4-ridge",
+        "title": "Reconnaître ou prévoir",
+        "module": "modele.py",
+        "context": "Complète la ridge et la boucle de prévision. Le code compare ensuite les deux validations, sur un univers plus petit. Le calcul prend quelques secondes de plus que d'habitude.",
+        "dataNote": "Univers simulé par donnees.py : titres, dates, textes et cours fictifs. Version réduite à 60 titres, graine 5.",
+        "packages": [
+          "numpy",
+          "scipy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\n\nfrom decoupage import au_hasard, cible, marche_avant\nfrom donnees import Parametres, simuler_univers\nfrom modele import correlation\nfrom texte import apprendre_vocabulaire, nettoyer, vectoriser\n\n\ndef ridge(X, y, penalite):\n    \"\"\"Coefficients qui minimisent ||y - moyenne - X b||² + penalite ||b||².\"\"\"\n    A = (X.T @ X).toarray()\n    A[np.diag_indices_from(A)] += ___\n    return np.linalg.solve(A, ___)\n\n\ndef prevoir(textes, y, decoupage, penalite=100.0, min_textes=2):\n    \"\"\"Prévisions hors apprentissage ; NaN pour une dépêche jamais testée.\n\n    `y` peut avoir plusieurs colonnes : chacune est alors prévue à part.\"\"\"\n    prevision = np.full(y.shape, np.nan)\n    for app, test in decoupage:\n        if len(test) == 0:\n            continue\n        vocabulaire = apprendre_vocabulaire([textes[i] for i in ___], min_textes)\n        coef = ridge(vectoriser([textes[i] for i in app], vocabulaire), y[app], penalite)\n        prevision[test] = vectoriser([textes[i] for i in test], vocabulaire) @ coef\n    return prevision\n\n\nunivers = simuler_univers(5, Parametres(n_titres=60, n_seances=1200))\nd = univers.depeches\nu = d[\"utilisable\"].to_numpy()\ntextes = [nettoyer(t) for t in d[\"texte\"]]\ny = cible(univers.rendements, u, d[\"titre\"])\njuges = u >= 504                                     # les mêmes dépêches pour les deux méthodes\nhasard = prevoir(textes, y, au_hasard(u), penalite=1)\ntemps = prevoir(textes, y, marche_avant(u, 504, 1200), penalite=1)\nprint(f\"Au hasard     : {correlation(hasard[juges], y[juges]):.2f}\")\nprint(f\"Dans le temps : {correlation(temps[juges], y[juges]):.2f}\")\n",
+        "solution": "import numpy as np\n\nfrom decoupage import au_hasard, cible, marche_avant\nfrom donnees import Parametres, simuler_univers\nfrom modele import correlation\nfrom texte import apprendre_vocabulaire, nettoyer, vectoriser\n\n\ndef ridge(X, y, penalite):\n    \"\"\"Coefficients qui minimisent ||y - moyenne - X b||² + penalite ||b||².\"\"\"\n    A = (X.T @ X).toarray()\n    A[np.diag_indices_from(A)] += penalite\n    return np.linalg.solve(A, X.T @ (y - y.mean(axis=0)))\n\n\ndef prevoir(textes, y, decoupage, penalite=100.0, min_textes=2):\n    \"\"\"Prévisions hors apprentissage ; NaN pour une dépêche jamais testée.\n\n    `y` peut avoir plusieurs colonnes : chacune est alors prévue à part.\"\"\"\n    prevision = np.full(y.shape, np.nan)\n    for app, test in decoupage:\n        if len(test) == 0:\n            continue\n        vocabulaire = apprendre_vocabulaire([textes[i] for i in app], min_textes)\n        coef = ridge(vectoriser([textes[i] for i in app], vocabulaire), y[app], penalite)\n        prevision[test] = vectoriser([textes[i] for i in test], vocabulaire) @ coef\n    return prevision\n\n\nunivers = simuler_univers(5, Parametres(n_titres=60, n_seances=1200))\nd = univers.depeches\nu = d[\"utilisable\"].to_numpy()\ntextes = [nettoyer(t) for t in d[\"texte\"]]\ny = cible(univers.rendements, u, d[\"titre\"])\njuges = u >= 504                                     # les mêmes dépêches pour les deux méthodes\nhasard = prevoir(textes, y, au_hasard(u), penalite=1)\ntemps = prevoir(textes, y, marche_avant(u, 504, 1200), penalite=1)\nprint(f\"Au hasard     : {correlation(hasard[juges], y[juges]):.2f}\")\nprint(f\"Dans le temps : {correlation(temps[juges], y[juges]):.2f}\")\n",
+        "tests": "from scipy import sparse as _sp\n_r = np.random.default_rng(0)\n_X, _y = _r.normal(size=(40, 3)), _r.normal(size=40) + 2\n_b = ridge(_sp.csr_matrix(_X), _y, 2.0)\nassert np.allclose(_X.T @ (_y - _y.mean() - _X @ _b), 2.0 * _b), \"résous (X'X + pénalité × I) b = X'(y - moyenne)\"\n_t = [[\"gain\"], [\"gain\"], [\"perte\"], [\"perte\"], [\"gain\", \"futur\"], [\"futur\"]]\n_p = prevoir(_t, np.array([1.0, 1, -1, -1, 0, 0]), [(np.arange(4), np.array([4, 5]))], 0.1)\n_B = ridge(_sp.csr_matrix(_X), np.column_stack([_y, 3 * _y + 1]), 2.0)\nassert np.allclose(_B[:, 1], 3 * _b), \"avec plusieurs cibles, retire à chaque colonne sa propre moyenne : axis=0\"\nassert np.isnan(_p[:4]).all(), \"une dépêche jamais testée garde NaN\"\nassert np.isclose(_p[5], 0) and np.isclose(_p[4], 2 / 2.1), \"le vocabulaire vient de l'apprentissage seulement : « futur » est inconnu\"\nassert correlation(hasard[juges], y[juges]) > 0.2, \"au hasard, la fuite doit apparaître\"",
+        "hints": [
+          "La pénalité s'ajoute sur la diagonale de $X^\\top X$.",
+          "Le second membre est $X^\\top (y - \\bar y)$.",
+          "Le vocabulaire s'apprend sur les textes d'apprentissage : lequel des deux tableaux d'indices faut-il ?"
+        ],
+        "explain": "Les deux chiffres viennent du même modèle et des mêmes dépêches. Seul change ce qu'il avait le droit de lire avant.",
+        "expected": "Au hasard     : 0.28\nDans le temps : 0.03"
+      }
+    },
+    {
+      "id": "s5-p3-portefeuille",
+      "title": "Le portefeuille : du score au gain net",
+      "modules": [
+        "m15-microstructure",
+        "m20-gestion-alternative"
+      ],
+      "intuition": "Une prévision ne rapporte rien. Il faut acheter, vendre, et payer à chaque fois.\n\nUne nouvelle vieillit vite : ici, tout est joué en cinq séances. Il faut donc agir vite, donc échanger beaucoup, donc payer beaucoup. Le réglage du portefeuille est ce compromis.",
+      "example": "Trois titres ont un signal de 3, 1 et −2. On répartit 100 % à l'achat et 100 % à la vente, au prorata : **+75 %, +25 %, −100 %**.\n\nSur les années 3 à 6, le portefeuille retenu échange 93 % de son capital **chaque jour**. À 0,05 % par euro échangé, avec l'emprunt des titres vendus, la facture atteint 12,8 % par an. Le rendement passe de 34,7 % à 21,9 %.\n\nAvec un coût de 0,15 % au lieu de 0,05 %, le Sharpe net tombe de 1,05 à −0,08.",
+      "statement": "Avec $s_k$ la prévision de la dépêche $k$ du titre $i$ et $h$ la demi-vie, le signal additionne les dépêches de moins de 10 séances :\n\n$$S_{i,t} = \\sum_{k \\,:\\, 0 \\le t - u_k < 10} s_k \\, 2^{-(t-u_k)/h}$$\n\nLa cible du portefeuille : $w_i = S_i / \\sum_{S_j>0} S_j$ à l'achat, $w_i = S_i / \\sum_{S_j<0} |S_j|$ à la vente. Chaque jour, on comble une part $v$ de l'écart à la cible, puis on paie.\n\n**Le choix se fait sur les années 3 à 6 seulement** : deux sources (régression, dictionnaire), trois demi-vies (2, 5, 10) et trois vitesses (100 %, 50 %, 25 %), soit 18 essais. Le meilleur Sharpe net gagne : **dictionnaire, demi-vie de 2 séances, vitesse de 100 %**.",
+      "assumptions": [
+        "Ordres à la clôture de $t$, gain sur la séance $t+1$. Les poids dérivent ensuite avec les cours.",
+        "Coût de 0,05 % par euro échangé, le même pour tous les titres et toutes les tailles d'ordre.",
+        "Emprunt des titres vendus à 1 % par an.",
+        "Sharpe annualisé avec 252 séances."
+      ],
+      "limits": "Le modèle appris perd contre un simple dictionnaire. On garde donc le dictionnaire, comme le veut la règle. En entretien, ce récit vaut mieux qu'un modèle compliqué et flatteur.\n\nLa facture ignore l'impact de marché, traité dans le projet P1. Attendre une séance de plus fait passer le Sharpe net de 1,05 à 0,88, et deux séances à 0,40.",
+      "check": {
+        "q": "Tu passes la vitesse de 100 % à 25 % par jour. À quoi faut-il s'attendre dans tous les cas, avant même de regarder les résultats ?",
+        "o": [
+          "Le portefeuille suit la cible avec retard : moins d'échanges, mais aussi un signal plus vieux",
+          "Le Sharpe net monte, car les coûts baissent",
+          "Le Sharpe net baisse, car le signal est plus vieux",
+          "Les coûts sont exactement divisés par quatre"
+        ],
+        "a": 0,
+        "e": "Les deux effets jouent en sens contraire. Ici, pour le dictionnaire et une demi-vie de 2, le Sharpe net passe de 1,05 à 0,76 : le retard coûte plus que l'économie. Avec un signal lent, l'inverse peut arriver.",
+        "oe": [
+          "",
+          "Les coûts baissent, mais le gain brut aussi. Le signe du bilan dépend du signal.",
+          "C'est ce qui se passe ici, mais cela dépend du signal et des coûts.",
+          "Les échanges baissent moins : d'une séance à l'autre, l'écart restant s'ajoute au nouveau. Ici, ils sont divisés par deux environ."
+        ]
+      },
+      "exercise": {
+        "id": "py5-portefeuille-net",
+        "title": "Des signaux aux gains nets",
+        "module": "portefeuille.py",
+        "context": "Complète la répartition des poids, puis les deux lignes du backtest qui comptent les échanges et font dériver les poids. Pour la dérive, le gain du portefeuille est compté avant frais.",
+        "dataNote": "Deux titres fictifs sur trois séances, chiffres inventés.",
+        "packages": [
+          "numpy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\nimport pandas as pd\n\n\ndef poids_cibles(s):\n    \"\"\"+100 % réparti sur les signaux positifs, -100 % sur les négatifs, au prorata.\"\"\"\n    hausse, baisse = np.clip(s, 0, None), np.clip(-s, 0, None)\n    if hausse.sum() == 0 or baisse.sum() == 0:\n        return np.zeros_like(s)                     # une seule jambe : on ne prend pas position\n    return ___\n\n\ndef backtest(s, rendements, debut, fin, vitesse=1.0, cout=0.0005, emprunt=0.01, delai=0):\n    \"\"\"Une ligne par séance gagnée. Ordres à la clôture de t, gain sur la séance t+1.\n\n    `vitesse` : part de l'écart à la cible comblée chaque jour.\n    `cout` : fraction payée sur chaque euro échangé. `emprunt` : taux annuel sur la vente.\n    `delai` : nombre de séances entre le signal et l'ordre.\"\"\"\n    r = rendements.to_numpy()\n    w = np.zeros(r.shape[1])\n    lignes = []\n    for t in range(debut, fin - 1):\n        nouveau = w + vitesse * (poids_cibles(s[t - delai]) - w)\n        echange = ___\n        brut = nouveau @ r[t + 1]\n        frais = cout * echange + emprunt / 252 * np.clip(-nouveau, 0, None).sum()\n        lignes.append((brut, brut - frais, echange, frais))\n        w = ___   # les poids dérivent ; gain compté avant frais\n    return pd.DataFrame(lignes, index=rendements.index[debut + 1:fin], columns=[\"brut\", \"net\", \"echange\", \"frais\"])\n\n\nprint(\"Poids :\", poids_cibles(np.array([3.0, 1.0, 0.0, -2.0])))\ncours = pd.DataFrame([[0, 0], [0.10, 0.00], [0.00, 0.05]], index=pd.bdate_range(\"2020-01-06\", periods=3), columns=[\"A\", \"B\"])\nsignaux = np.array([[1.0, -1.0], [-1.0, 1.0], [0.0, 0.0]])\nprint(backtest(signaux, cours, 0, 3, cout=0.01, emprunt=0.0).round(4).to_string(index=False))\n",
+        "solution": "import numpy as np\nimport pandas as pd\n\n\ndef poids_cibles(s):\n    \"\"\"+100 % réparti sur les signaux positifs, -100 % sur les négatifs, au prorata.\"\"\"\n    hausse, baisse = np.clip(s, 0, None), np.clip(-s, 0, None)\n    if hausse.sum() == 0 or baisse.sum() == 0:\n        return np.zeros_like(s)                     # une seule jambe : on ne prend pas position\n    return hausse / hausse.sum() - baisse / baisse.sum()\n\n\ndef backtest(s, rendements, debut, fin, vitesse=1.0, cout=0.0005, emprunt=0.01, delai=0):\n    \"\"\"Une ligne par séance gagnée. Ordres à la clôture de t, gain sur la séance t+1.\n\n    `vitesse` : part de l'écart à la cible comblée chaque jour.\n    `cout` : fraction payée sur chaque euro échangé. `emprunt` : taux annuel sur la vente.\n    `delai` : nombre de séances entre le signal et l'ordre.\"\"\"\n    r = rendements.to_numpy()\n    w = np.zeros(r.shape[1])\n    lignes = []\n    for t in range(debut, fin - 1):\n        nouveau = w + vitesse * (poids_cibles(s[t - delai]) - w)\n        echange = np.abs(nouveau - w).sum()\n        brut = nouveau @ r[t + 1]\n        frais = cout * echange + emprunt / 252 * np.clip(-nouveau, 0, None).sum()\n        lignes.append((brut, brut - frais, echange, frais))\n        w = nouveau * (1 + r[t + 1]) / (1 + brut)   # les poids dérivent ; gain compté avant frais\n    return pd.DataFrame(lignes, index=rendements.index[debut + 1:fin], columns=[\"brut\", \"net\", \"echange\", \"frais\"])\n\n\nprint(\"Poids :\", poids_cibles(np.array([3.0, 1.0, 0.0, -2.0])))\ncours = pd.DataFrame([[0, 0], [0.10, 0.00], [0.00, 0.05]], index=pd.bdate_range(\"2020-01-06\", periods=3), columns=[\"A\", \"B\"])\nsignaux = np.array([[1.0, -1.0], [-1.0, 1.0], [0.0, 0.0]])\nprint(backtest(signaux, cours, 0, 3, cout=0.01, emprunt=0.0).round(4).to_string(index=False))\n",
+        "tests": "assert np.allclose(poids_cibles(np.array([3.0, 1, 0, -2])), [0.75, 0.25, 0, -1]), \"+100 % à l'achat, -100 % à la vente, au prorata\"\nassert (poids_cibles(np.array([1.0, 2.0])) == 0).all(), \"sans signal négatif, on ne prend pas position\"\n_b = backtest(signaux, cours, 0, 3, cout=0.01, emprunt=0.0)\nassert np.allclose(_b[\"brut\"], [0.10, 0.05]), \"le gain vient de la séance suivante\"\nassert np.isclose(_b[\"echange\"].iloc[0], 2.0), \"premier ordre : 100 % acheté et 100 % vendu\"\nassert np.isclose(_b[\"echange\"].iloc[1], 2 + 1 + 1 / 1.1), \"les poids ont dérivé avant le second ordre : divise par 1 + gain du portefeuille\"\nassert np.allclose(_b[\"net\"], _b[\"brut\"] - 0.01 * _b[\"echange\"])\n_l = backtest(signaux, cours, 0, 3, vitesse=0.5, cout=0.01, emprunt=0.0)\nassert np.isclose(_l[\"echange\"].iloc[0], 1.0), \"à mi-vitesse, on n'échange que la moitié de l'écart : pars de `nouveau`, pas de la cible\"\nassert np.isclose(_l[\"echange\"].iloc[1], 0.5 * ((1 + 0.55 / 1.05) + (1 + 0.5 / 1.05))), \"ce sont les poids détenus qui dérivent, pas la cible\"",
+        "hints": [
+          "`hausse` et `baisse` sont positifs tous les deux. Divise chacun par sa somme, puis soustrais.",
+          "L'échange additionne les variations de poids en valeur absolue.",
+          "Le poids suit le cours du titre, et le capital suit le gain du portefeuille : l'un au numérateur, l'autre au dénominateur."
+        ],
+        "explain": "Au second ordre, A pèse 1,10/1,10 = 100 % et B −1/1,10 = −91 %. Il faut vendre 200 % de A et acheter 191 % de B : 3,91 fois le capital en une séance.",
+        "expected": "Poids : [ 0.75  0.25  0.   -1.  ]\n brut    net  echange  frais\n 0.10 0.0800   2.0000 0.0200\n 0.05 0.0109   3.9091 0.0391"
+      }
+    },
+    {
+      "id": "s6-p3-robustesse",
+      "title": "La robustesse : une question sans réponse, puis un coffre fermé",
+      "modules": [
+        "m13-recherche",
+        "m11-strategies"
+      ],
+      "intuition": "Comment savoir si une validation triche ? Pose-lui une question **sans réponse**. Donne à chaque titre les cours d'un autre. Les textes n'expliquent plus rien : une validation honnête doit trouver zéro.\n\nPuis garde un coffre fermé : deux années que tu n'ouvres qu'à la fin, quand plus rien ne peut changer.",
+      "example": "200 mélanges des titres, deux validations :\n\n- **Au hasard** : 0,320 observé, **0,308** en moyenne sur les mélanges, valeur p de 0,25.\n- **Dans le temps** : 0,027 observé, −0,003 en moyenne, valeur p de 0,11.\n\nLa validation au hasard trouve 0,308 là où il n'y a rien. Son 0,320 ne prouve donc rien. Dans le temps, la moyenne est bien nulle, et la régression ne se distingue pas nettement du hasard : 0,11 dépasse le seuil usuel de 0,05.\n\nEt le dictionnaire, celui que l'on garde ? Il obtient 0,077, quand aucun des 200 mélanges ne dépasse 0,06. Sa valeur p est de 0,005, la plus petite possible avec 200 mélanges.",
+      "statement": "Avec $N$ mélanges, dont $m$ font au moins aussi bien que le résultat observé :\n\n$$p = \\frac{1 + m}{1 + N}$$\n\n**Que mélanger ?** Si tu mélanges les cibles une par une, tu sépares aussi une nouvelle de ses reprises : la fuite disparaît, et le test ne voit rien. En échangeant les **titres**, les dates restent en place. Deux reprises gardent des cibles qui se chevauchent, comme dans la réalité.\n\n**Le coffre.** Aucun choix n'utilise les années 7 et 8. Une fois tout fixé, on les ouvre :\n\n- Années 3 à 6, celles du choix : Sharpe net de 1,05, erreur-type de 0,50.\n- Années 7 et 8, scellées : Sharpe net de **1,48**, erreur-type de 0,71.",
+      "assumptions": [
+        "Un même titre garde les mêmes cours dans tout un mélange.",
+        "L'erreur-type du Sharpe suppose des rendements normaux et indépendants.",
+        "Les valeurs p de la régression portent sur le meilleur de 12 réglages, comparé à des mélanges faits avec ce seul réglage : elles sont donc un peu trop favorables."
+      ],
+      "limits": "Le résultat scellé est meilleur que le premier. Ce n'est pas un progrès : l'écart, 0,42, est plus petit que son erreur-type, 0,87 environ. Deux ans de données laissent une marge énorme.\n\nLa régression y est mesurée aussi, pour information : négative pendant le choix (−0,16), elle obtient 1,21. Revenir en arrière pour la choisir serait la faute que le coffre sert à éviter.\n\nDans 40 autres univers simulés, avec les mêmes réglages, le Sharpe net moyen sur six ans vaut 1,29 pour le dictionnaire et 1,11 pour la régression. Le dictionnaire gagne dans 26 cas. Attention : la demi-vie et la vitesse avaient été choisies pour lui. Dans 20 univers **sans** dérive, le Sharpe net moyen est négatif pour les deux : il ne reste que les coûts.",
+      "check": {
+        "q": "Tu mélanges les cibles au hasard, dépêche par dépêche. Ta validation croisée tombe à 0. Peux-tu en conclure qu'elle ne fuit pas ?",
+        "o": [
+          "Non : ce mélange casse aussi le lien entre une nouvelle et ses reprises, donc cette fuite-là",
+          "Oui : sans lien entre textes et cibles, une fuite donnerait un résultat positif",
+          "Non : il fallait mélanger les textes et garder les cibles",
+          "Oui, si l'on a fait au moins 200 mélanges"
+        ],
+        "a": 0,
+        "e": "La fuite passe par des dépêches proches qui ont presque la même cible. Un bon mélange détruit le signal mais garde cette structure.",
+        "oe": [
+          "",
+          "Seulement si le mélange garde la cause de la fuite. Ici, il l'enlève en même temps que le signal.",
+          "Mélanger les textes un par un casse exactement la même structure.",
+          "Le nombre de mélanges affine la mesure. Il ne corrige pas un mélange mal choisi."
+        ]
+      },
+      "exercise": {
+        "id": "py6-melange-titres",
+        "title": "Poser une question sans réponse",
+        "module": "robustesse.py",
+        "context": "Complète les deux fonctions. La première donne à chaque titre les cours d'un titre tiré au sort. La seconde calcule la valeur p. Le code fait ensuite passer le test aux deux validations.",
+        "dataNote": "Univers simulé par donnees.py : titres, dates, textes et cours fictifs. Version réduite à 60 titres, graine 5.",
+        "packages": [
+          "numpy",
+          "scipy",
+          "pandas"
+        ],
+        "starter": "import numpy as np\n\nfrom decoupage import au_hasard, cible, marche_avant\nfrom donnees import Parametres, simuler_univers\nfrom modele import correlation, prevoir\nfrom texte import nettoyer\n\n\ndef melanger_titres(rendements, utilisable, titres, n_melanges, graine=0):\n    \"\"\"Cibles sans lien avec les textes : chaque titre reçoit les cours d'un titre tiré au sort.\n\n    Les dates ne bougent pas : deux reprises d'une même nouvelle gardent des cibles qui se chevauchent.\"\"\"\n    rng = np.random.default_rng(graine)\n    noms = rendements.columns.to_numpy()\n    j = rendements.columns.get_indexer(titres)\n    return np.column_stack([cible(rendements, utilisable, ___[j]) for _ in range(n_melanges)])\n\n\ndef valeur_p(observee, placebos):\n    \"\"\"Part des essais sans lien au moins aussi bons, en comptant l'essai observé.\"\"\"\n    placebos = np.asarray(placebos)\n    return float(___)\n\n\nunivers = simuler_univers(5, Parametres(n_titres=60, n_seances=1200))\nd = univers.depeches\nu = d[\"utilisable\"].to_numpy()\ntextes = [nettoyer(t) for t in d[\"texte\"]]\ny = melanger_titres(univers.rendements, u, d[\"titre\"], 10)\njuges = u >= 504\nfor nom, coupe in ((\"Au hasard    \", au_hasard(u)), (\"Dans le temps\", marche_avant(u, 504, 1200))):\n    p = prevoir(textes, y, coupe, penalite=1)\n    print(nom, \":\", round(np.mean([correlation(p[juges, k], y[juges, k]) for k in range(10)]), 2))\n",
+        "solution": "import numpy as np\n\nfrom decoupage import au_hasard, cible, marche_avant\nfrom donnees import Parametres, simuler_univers\nfrom modele import correlation, prevoir\nfrom texte import nettoyer\n\n\ndef melanger_titres(rendements, utilisable, titres, n_melanges, graine=0):\n    \"\"\"Cibles sans lien avec les textes : chaque titre reçoit les cours d'un titre tiré au sort.\n\n    Les dates ne bougent pas : deux reprises d'une même nouvelle gardent des cibles qui se chevauchent.\"\"\"\n    rng = np.random.default_rng(graine)\n    noms = rendements.columns.to_numpy()\n    j = rendements.columns.get_indexer(titres)\n    return np.column_stack([cible(rendements, utilisable, rng.permutation(noms)[j]) for _ in range(n_melanges)])\n\n\ndef valeur_p(observee, placebos):\n    \"\"\"Part des essais sans lien au moins aussi bons, en comptant l'essai observé.\"\"\"\n    placebos = np.asarray(placebos)\n    return float((1 + (placebos >= observee).sum()) / (1 + len(placebos)))\n\n\nunivers = simuler_univers(5, Parametres(n_titres=60, n_seances=1200))\nd = univers.depeches\nu = d[\"utilisable\"].to_numpy()\ntextes = [nettoyer(t) for t in d[\"texte\"]]\ny = melanger_titres(univers.rendements, u, d[\"titre\"], 10)\njuges = u >= 504\nfor nom, coupe in ((\"Au hasard    \", au_hasard(u)), (\"Dans le temps\", marche_avant(u, 504, 1200))):\n    p = prevoir(textes, y, coupe, penalite=1)\n    print(nom, \":\", round(np.mean([correlation(p[juges, k], y[juges, k]) for k in range(10)]), 2))\n",
+        "tests": "import pandas as _pd\n_r = _pd.DataFrame(np.random.default_rng(0).normal(size=(40, 6)), columns=list(\"ABCDEF\"))\n_u, _t = np.repeat(np.arange(30), 6), np.tile(list(\"ABCDEF\"), 30)\n_y = melanger_titres(_r, _u, _t, 4, graine=3)\n_v = np.column_stack([cible(_r, np.arange(30), [c] * 30) for c in \"ABCDEF\"])\nfor _k in range(4):\n    _m = _y[:, _k].reshape(30, 6)\n    assert np.allclose(np.sort(_m, axis=1), np.sort(_v, axis=1)), \"chaque titre reçoit les cours d'un seul autre titre, sans doublon\"\n    _source = [int(np.argmin(np.abs(_v - _m[:, [c]]).sum(axis=0))) for c in range(6)]\n    assert np.allclose(_m, _v[:, _source]), \"un titre garde le même remplaçant à toutes les dates\"\nassert np.array_equal(_y, melanger_titres(_r, _u, _t, 4, graine=3)), \"même graine, mêmes tirages : utilise `rng`\"\nassert not np.allclose(_y[:, 0], _y[:, 1]), \"chaque mélange fait un nouveau tirage\"\nassert np.isclose(valeur_p(0.5, [0.1, 0.6, 0.5, 0.2]), 3 / 5), \"compte les égalités, et ajoute 1 en haut et en bas\"",
+        "hints": [
+          "`rng.permutation(noms)` renvoie les noms dans un ordre tiré au sort. L'indice `j` choisit ensuite le remplaçant du titre de chaque dépêche.",
+          "Compte les mélanges **au moins** aussi bons que le résultat observé.",
+          "Le +1 représente le résultat observé lui-même : la valeur p n'est jamais nulle."
+        ],
+        "explain": "Une seule permutation par mélange, et non une par dépêche : c'est ce qui garde le lien entre une nouvelle et ses reprises.",
+        "expected": "Au hasard     : 0.25\nDans le temps : 0.01"
+      }
+    }
+  ],
+  "interview": [
+    {
+      "question": "Présente ton projet de signal textuel en deux minutes.",
+      "expected": [
+        "La question d'abord : un signal tiré de dépêches survit-il à une validation honnête et à ses coûts ?",
+        "La méthode en une phrase : TF-IDF et régression ridge, comparés à un dictionnaire, jugés en marche avant avec purge.",
+        "Le résultat avec son incertitude : corrélation de 0,03 pour le modèle et 0,08 pour le dictionnaire ; Sharpe net de 1,48 sur la période scellée, avec une erreur-type de 0,71.",
+        "La limite, dite avant qu'on te la demande : l'univers est simulé, donc le projet valide une méthode, pas une stratégie."
+      ],
+      "followups": [
+        "Pourquoi garder le dictionnaire plutôt que ton modèle ? (Il gagne sur la période de choix, la seule qui compte pour décider.)",
+        "Que ferais-tu en premier avec de vraies dépêches ? (Vérifier les heures de publication et le droit d'usage.)"
+      ]
+    },
+    {
+      "question": "Un collègue te montre une corrélation de 0,30 entre un score de texte et les rendements à cinq jours. Comment réagis-tu ?",
+      "expected": [
+        "Une telle valeur est très élevée pour des rendements à court terme : je cherche une fuite avant de féliciter.",
+        "Je demande comment les données sont découpées : au hasard ou dans le temps, avec purge ou non.",
+        "Je cherche les doublons et les reprises, puis les mots rares qui identifient un événement.",
+        "Je relance sa validation en échangeant les cours entre titres : si le score reste élevé, la validation fuit."
+      ],
+      "followups": [
+        "Pourquoi ne pas mélanger simplement les cibles ? (Cela sépare les reprises et cache la fuite.)",
+        "Et si le score venait d'un LLM ? (Il peut avoir lu la suite pendant son entraînement : voir M19.)"
+      ]
+    },
+    {
+      "question": "Quelle est la différence entre purge et embargo ?",
+      "expected": [
+        "La purge retire de l'apprentissage les observations dont la cible chevauche celle du test.",
+        "L'embargo écarte en plus quelques séances après le test, car leurs données gardent des traces de cette période.",
+        "En marche avant, on n'apprend jamais sur l'après : seule la purge est utile."
+      ],
+      "followups": [
+        "Comment choisis-tu la longueur de la purge ? (Au moins l'horizon de la cible.)",
+        "Que perds-tu à purger ? (Un peu de données d'apprentissage.)"
+      ]
+    },
+    {
+      "question": "Ton signal échange 93 % du capital par jour. Est-ce exploitable ?",
+      "expected": [
+        "Tout dépend du coût : ici, le Sharpe net passe de 1,05 à 0,49 si le coût double, et devient négatif quand il triple.",
+        "Mon calcul suppose un coût fixe. Avec un gros encours, l'impact de marché s'ajouterait.",
+        "Pistes : ordres plus lents, seuil minimal de signal, titres liquides seulement. Chacune se choisit sur la période de choix, pas sur le coffre.",
+        "Je donnerais aussi le coût qui annule le gain, entre 0,10 % et 0,15 % par euro échangé."
+      ],
+      "followups": [
+        "Pourquoi l'ordre plus lent n'a-t-il pas aidé ici ? (À 50 % par jour, c'est une égalité : 1,05 dans les deux cas. À 25 %, le retard coûte plus que l'économie, car le signal meurt en cinq séances.)",
+        "Comment mesurerais-tu l'impact ? (Voir M15 et le projet P1.)"
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "author": "S. Kapoor et A. Narayanan",
+      "title": "Leakage and the reproducibility crisis in machine-learning-based science",
+      "edition": "Patterns, 4(9), 100804, 2023",
+      "chapter": "article, consulté par extraits",
+      "note": "Une typologie des fuites, dont les doublons et le temps, et de nombreux travaux touchés."
+    },
+    {
+      "author": "P. C. Tetlock",
+      "title": "All the News That's Fit to Reprint: Do Investors React to Stale Information?",
+      "edition": "Review of Financial Studies, 24(5), 2011",
+      "chapter": "p. 1481-1512",
+      "note": "Les nouvelles déjà publiées, repérées par leur ressemblance avec les précédentes. Résumé consulté, article non lu en entier."
+    },
+    {
+      "author": "P. C. Tetlock, M. Saar-Tsechansky et S. Macskassy",
+      "title": "More Than Words: Quantifying Language to Measure Firms' Fundamentals",
+      "edition": "Journal of Finance, 63(3), 2008",
+      "chapter": "p. 1437-1467",
+      "note": "La part de mots négatifs dans la presse, les bénéfices et les cours. Résumé consulté, article non lu en entier."
+    },
+    {
+      "author": "M. López de Prado",
+      "title": "Advances in Financial Machine Learning",
+      "edition": "Wiley, 2018",
+      "chapter": "chapitre 7, Cross-Validation in Finance",
+      "note": "Purge et embargo. Table des matières consultée, chapitre non lu."
+    }
+  ]
+}
