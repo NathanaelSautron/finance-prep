@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 27 décembre 2026, projet de synthèse P1 Backtest factoriel avec coûts.
+Dernière mise à jour : 28 décembre 2026, 92 QCM CFA traduits en anglais.
 
 ## Où en est-on
 
@@ -57,7 +57,15 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T9 Alternative Investments | 6–9 % | 7 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 6 | 8 | 2 | 4 | 547 | 56 |
 
-Presque tous les QCM de `cfa/data/qcm/` sont en anglais, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+Tous les QCM de `cfa/data/qcm/` sont en anglais depuis le 28/12/2026, et leur origine reste à éclaircir (voir l'audit ci-dessous). Ne pas les réparer un par un : écrire des questions originales par chapitre, puis retirer les anciennes **avec l'accord de l'utilisateur**.
+
+### QCM restés en français (28/12/2026)
+
+Branche `claude/project-thread-t4xsve`, à la demande de l'utilisateur.
+
+- **Fait** : les 92 QCM encore en français (q1 à q8 ou q10 de chaque topic) sont traduits : énoncés, options, explications. Identifiants, ordre des options, bonnes réponses et nombre de questions inchangés (contrôle par script). `cfa-t03-q5` : énoncé et options reformulés, l'option C étant incohérente.
+- **verificateur-cfa** (feuille sans réponses, options mélangées) : 92/92 bonnes réponses, 28 questions chiffrées recalculées, aucun contresens. 15 retouches de mots appliquées.
+- **Reste** : deux questions défectueuses dès l'origine (`cfa-t06-q4`, `cfa-t07-q10`), voir `TODO-review.md`, section 16.
 
 ### Compléments 2024 (26/12/2026)
 
