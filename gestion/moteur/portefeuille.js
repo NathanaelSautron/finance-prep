@@ -13,6 +13,7 @@
 import { BY_ID } from "./univers.js";
 import { priceEur, isAlive } from "./marche.js";
 import { TRADING_DAYS } from "./stats.js";
+import { hedgePnl, hedgeValue, hedgeCost, isOpen } from "./couverture.js";
 
 export const COMMISSION = 0.001;
 export const FX_FEE = 0.001;
@@ -34,6 +35,8 @@ export function replay(m, pf, tEnd) {
   const totals = { realized: 0, coupons: 0, interest: 0, fees: 0 };
   const fills = [], refused = [];
   let pending = [];
+  const hedges = (pf.hedges || []).filter(h => h.d <= tEnd), hedgeGain = new Float64Array(tEnd - pf.start + 1), putValue = new Float64Array(tEnd - pf.start + 1);
+  const hedgeTotal = Object.fromEntries(hedges.map(h => [h.id, 0]));
   let cash = pf.capital;
   const values = new Float64Array(tEnd - pf.start + 1);
   const byDay = new Map();
@@ -90,11 +93,21 @@ export function replay(m, pf, tEnd) {
       if (o.limit === undefined || reaches(o, t)) execute(o, t); else waiting.push(o);
     }
     pending = waiting;
-    let v = cash;
+    // Couvertures : gain du jour, puis clôture, échéance ou ouverture à la clôture de la séance.
+    for (const h of hedges) {
+      const last = Math.min(h.end ?? Infinity, h.kind === "put" ? h.expiry : Infinity);
+      if (t > h.d && t <= last) { const g = hedgePnl(m, h, t); hedgeGain[t - pf.start] += g; hedgeTotal[h.id] += g; if (h.kind !== "put") cash += g; }
+      const fee = (t === h.d ? hedgeCost(m, h, t) : 0) + (t === h.end && t <= last ? hedgeCost(m, h, t) : 0);
+      if (fee) { cash -= fee; totals.fees += fee; hedgeTotal[h.id] -= fee; }
+      if (t === h.d) cash -= hedgeValue(m, h, t);
+      if (t === last) cash += hedgeValue(m, h, t);
+      if (isOpen(h, t)) putValue[t - pf.start] += hedgeValue(m, h, t);
+    }
+    let v = cash + putValue[t - pf.start];
     for (const [id, p] of pos) v += p.qty * priceEur(m, id, t);
     values[t - pf.start] = v;
   }
-  return { cash, positions: [...pos].map(([id, p]) => ({ id, qty: p.qty, cost: p.cost })), values, fills, refused, pending, ...totals };
+  return { cash, positions: [...pos].map(([id, p]) => ({ id, qty: p.qty, cost: p.cost })), values, fills, refused, pending, hedges: hedges.filter(h => isOpen(h, tEnd)), hedgeTotal, hedgeGain, putValue, ...totals };
 }
 
 /** Gain en euros de chaque ligne entre la clôture de t − 1 et celle de t, pour les quantités détenues la veille. */

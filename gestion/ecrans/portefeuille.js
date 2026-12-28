@@ -7,6 +7,7 @@ import { eur, pct, num, local, signedEur, signedPct, points, gain, shortDate, pa
 import { weightBars } from "./graphiques.js";
 import { kpi, wireExplain } from "./tableau.js";
 import { renderInstrument } from "./marche.js";
+import { hedgeName } from "./couverture.js";
 import { rateImpact } from "../moteur/risque.js";
 
 let tab = "lignes";
@@ -22,7 +23,7 @@ export function renderPortfolio(el, ctx, sub = "") {
   cameFrom = sub;
   if (cls) tab = "lignes";
   const items = snap.items.filter(l => (!cls || BY_ID[l.id].cls === cls) && (!sector || BY_ID[l.id].sector === sector)).map(l => ({ ...l, gain: l.value - l.cost })).sort((a, b) => b[sort] - a[sort]);
-  const invested = snap.items.reduce((s, l) => s + l.cost, 0), latent = snap.value - snap.cash - invested;
+  const invested = snap.items.reduce((s, l) => s + l.cost, 0), latent = snap.value - snap.cash - snap.puts - invested;
   const weight = cls === "liquidites" ? snap.cashWeight : items.reduce((s, l) => s + l.weight, 0);
 
   let bars = "";
@@ -66,7 +67,9 @@ export function renderPortfolio(el, ctx, sub = "") {
           <td data-l="Poids"><b>${pct(l.weight)}</b></td><td data-l="Valeur" class="ge-hide-s">${eur(l.value)}</td><td data-l="Prix de revient" class="ge-hide-s">${eur(l.cost / l.qty, 2)}</td>
           <td data-l="Plus-value latente"><button type="button" class="ge-why" data-explain="latent" data-arg="${l.id}">${gain(g, signedEur(g))}</button><span class="ge-small">${signedPct(g / l.cost)}</span></td>
           <td data-l="Part du risque"><button type="button" class="ge-why" data-explain="partRisque" data-arg="${l.id}">${pct(l.riskShare, 0)}</button></td>
-          <td class="is-act"><button type="button" class="fp-btn fp-btn-sm fp-btn-subtle" data-adjust aria-label="Ajuster ${esc(i.name)}">Ajuster</button></td></tr>`; }).join("")}${cashRow}</tbody></table>`}</section>`;
+          <td class="is-act"><button type="button" class="fp-btn fp-btn-sm fp-btn-subtle" data-adjust aria-label="Ajuster ${esc(i.name)}">Ajuster</button></td></tr>`; }).join("")}${cashRow}</tbody></table>`}</section>
+      ${!cls && snap.hedges.length ? `<section class="fp-card"><h2 class="fp-h3">Tes couvertures</h2>${snap.hedges.map(h => `<div class="ge-todo"><div><b>${esc(hedgeName(ctx.m, h))}</b><div class="fp-muted">Résultat, frais compris : ${gain(now.hedgeTotal[h.id], signedEur(now.hedgeTotal[h.id]))}</div></div><button type="button" class="fp-btn fp-btn-sm" data-hedges>Gérer</button></div>`).join("")}</section>` : ""}`;
+    $$("[data-hedges]", body).forEach(b => b.addEventListener("click", () => ctx.go("risque", "couverture")));
     $$("[data-key]", body).forEach(b => b.addEventListener("click", () => (b.dataset.key.startsWith("titre:") ? open(b.dataset.key.slice(6)) : ctx.go("portefeuille", b.dataset.key))));
     $$("tr[data-id]", body).forEach(r => r.addEventListener("click", e => { const l = items.find(x => x.id === r.dataset.id); if (e.target.closest("[data-adjust]")) ctx.openWhatIf({ [l.id]: l.weight }, "liquidites"); else open(l.id); }));
     $("[data-order]", body)?.addEventListener("change", e => { sort = e.target.value; renderPortfolio(el, ctx, sub); });

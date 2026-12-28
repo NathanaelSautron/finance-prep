@@ -25,7 +25,7 @@ const ui = { chip: "tous", sector: "", region: "", q: "", sort: "size", dir: -1,
 export function buyTarget(ctx, id) {
   const w = ctx.snap.items.find(l => l.id === id)?.weight || 0;
   const step = Math.max(0.02, (1.2 * unitCost(ctx.m, ctx.t, id)) / ctx.snap.value);
-  const room = (ctx.snap.cashWeight - cashFloor(ctx.pf.profile)) * 0.995;
+  const room = (ctx.snap.cashWeight - cashFloor(ctx.pf)) * 0.995;
   // Sans liquidités, l'achat est proposé en prenant sur les autres lignes.
   return room >= (1.2 * unitCost(ctx.m, ctx.t, id)) / ctx.snap.value ? [{ [id]: w + Math.min(step, room) }, "liquidites"] : [{ [id]: w + step }, "prorata"];
 }

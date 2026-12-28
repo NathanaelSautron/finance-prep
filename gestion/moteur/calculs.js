@@ -73,6 +73,31 @@ export function lived(m, t, pf, values, equityShare) {
   };
 }
 
+/**
+ * Ratios du portefeuille et de son indice sur la période de `lived`. Rend null sous 60 séances.
+ * Sans apport ni retrait, le TWR et le MWR sont égaux. Calmar : rendement annualisé / perte maximale quotidienne.
+ */
+export function ratios(m, t, pf, values, equityShare) {
+  const l = lived(m, t, pf, values, equityShare);
+  if (!l) return null;
+  const one = (r, sigma, semi, beta, mdd, total) => ({ total, annual: r, sigma, mdd, sharpe: sharpe({ rp: r, rf: l.rf, sigma }), sortino: sortino({ rp: r, target: l.rf, semi }), treynor: treynor({ rp: r, rf: l.rf, beta }), beta, calmar: mdd > 0 ? r / mdd : null });
+  const at = d => (d === pf.start ? pf.capital : values[d - pf.start]), path = [1], b = benchmarkReturns(m, equityShare, l.from + 1, t);
+  for (const x of b) path.push(path.at(-1) * (1 + x));
+  const semiB = targetSemideviation({ returns: [...b].map((x, k) => x - m.riskFree[l.from + k] / TRADING_DAYS), target: 0 }) * Math.sqrt(TRADING_DAYS);
+  return {
+    n: l.n, from: l.from, rf: l.rf,
+    mine: one(l.rp, l.sigma, l.semi, l.beta, maxDrawdown({ values: Array.from({ length: l.n + 1 }, (_, k) => at(l.from + k)) }), l.total),
+    bench: one(l.rb, l.sigmaB, semiB, 1, maxDrawdown({ values: path }), path.at(-1) - 1),
+    alpha: jensenAlpha(l), te: l.te, information: l.te > 0 ? informationRatio(l) : null
+  };
+}
+
+/** Ratio de Sharpe glissant sur `n` séances. `r` : rendements quotidiens, `f` : taux sans risque quotidiens. */
+export function rollingSharpe(r, f, n) {
+  const x = Array.from(r, (v, k) => v - f[k]);
+  return Array.from({ length: Math.max(0, x.length - n + 1) }, (_, k) => { const w = x.slice(k, k + n), s = stdev(w); return s > 0 ? (mean(w) / s) * Math.sqrt(TRADING_DAYS) : 0; });
+}
+
 /** Séances espacées d'un mois en remontant depuis `t`, jamais avant `from`. Douze mois au plus. */
 export function monthEnds(days, from, t) {
   const out = [t], d = new Date(days[t]);

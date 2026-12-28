@@ -69,15 +69,26 @@ export function createPortfolio(m, profile, today, name) {
   return { id: `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name: name || p.name, profile, capital: CAPITAL, start, orders, targets: goals };
 }
 
+/** Limites en vigueur : celles que la personne a réglées dans son mandat, sinon celles du profil. Accepte aussi un nom de profil. */
+export const limitsOf = p => (typeof p === "string" ? PROFILES[p].limits : p.policy?.limits || PROFILES[p.profile].limits);
+
+/** Politique d'investissement : objectif, horizon en années, perte acceptée dans un krach, limites. */
+const POLICY = { prudent: ["preservation", 4, 0.12], equilibre: ["croissance", 8, 0.25], offensif: ["croissance", 15, 0.4], liquidites: ["croissance", 8, 0.25] };
+export const OBJECTIVES = { preservation: "Préserver mon capital", revenu: "Toucher un revenu régulier", croissance: "Faire grandir mon capital" };
+export function policyOf(pf) {
+  const [objective, horizon, loss] = POLICY[pf.profile];
+  return { objective, horizon, loss, ...pf.policy, limits: { ...limitsOf(pf) } };
+}
+
 /** Liquidités que le mandat demande de garder, avec une petite marge. */
-export const cashFloor = profile => (PROFILES[profile].limits.cash || 0) * 1.05;
+export const cashFloor = profile => (limitsOf(profile).cash || 0) * 1.05;
 
 const isEquity = l => BY_ID[l.id].cls === "actions";
 const isSingle = l => BY_ID[l.id].kind === "stock" || ["entreprises", "haut-rendement"].includes(BY_ID[l.id].sector);
 
 /** Contrôle du mandat sur une photo. Rend une ligne par règle : { id, label, value, limit, kind, ok, line? }. */
 export function checkMandate(profile, snap) {
-  const L = PROFILES[profile].limits;
+  const L = limitsOf(profile);
   const out = [];
   const add = (id, label, value, limit, kind, line) => out.push({ id, label, value, limit, kind, line, ok: kind === "max" ? value <= limit + 1e-9 : value >= limit - 1e-9 });
   const singles = snap.items.filter(isSingle).sort((a, b) => b.weight - a.weight);

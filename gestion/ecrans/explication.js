@@ -5,11 +5,17 @@ import { esc } from "../../shared/js/utils.js";
 import { renderLatexToHtml } from "../../shared/js/formula-engine.js";
 import { BY_ID } from "../moteur/univers.js";
 import { ruleText } from "./attention.js";
-import { WINDOW, instrumentStats, rateImpact, lossEstimates, diversification } from "../moteur/risque.js";
+import { WINDOW, FACTORS, instrumentStats, rateImpact, lossEstimates, diversification, concentration, factorExposures, kupiec } from "../moteur/risque.js";
 import { benchmarkReturns, priceEur } from "../moteur/marche.js";
 import { covariance, variance, stdev } from "../moteur/stats.js";
 import { period, causes, lineGain } from "./performance.js";
-import { settings, METHODS } from "./risque.js";
+import { settings, METHODS, exitCost } from "./risque.js";
+import { current } from "./scenarios.js";
+import { result, RECIPES } from "./construction.js";
+import { SCENARIOS, applyScenario, lineShock, localBeta, foreignShare, stressedVar } from "../moteur/scenarios.js";
+import { hedgeShock } from "../moteur/couverture.js";
+import { hedgeName } from "./couverture.js";
+import { ratios } from "../moteur/calculs.js";
 import { yieldToMaturity } from "../moteur/obligations.js";
 import { eur, pct, num, signedEur, signedPct, points, date, shortDate } from "./format.js";
 
@@ -24,7 +30,7 @@ const ENTRIES = {
     title: "Valeur du portefeuille",
     say: `Si tu vendais tout au dernier cours, avant frais, tu aurais ${eur(c.snap.value)}.`,
     tex: "V_t = L_t + \\sum_i q_i \\, P_{i,t} \\, FX_{i,t}",
-    calc: `Titres : ${eur(c.snap.value - c.snap.cash)}<br>Liquidités : ${eur(c.snap.cash)}<br><b>Total : ${eur(c.snap.value)}</b>`,
+    calc: `Titres : ${eur(c.snap.value - c.snap.cash - c.snap.puts)}${c.snap.puts ? `<br>Puts : ${eur(c.snap.puts)}` : ""}<br>Liquidités : ${eur(c.snap.cash)}<br><b>Total : ${eur(c.snap.value)}</b>`,
     limits: "Les cours sont ceux de la clôture. Une vente réelle coûterait en plus la commission et la moitié de l'écart achat-vente.",
     link: R.twr, linkLabel: "Mesurer la performance"
   }),
@@ -83,6 +89,7 @@ const ENTRIES = {
   cause: (c, key) => {
     const a = period(c), eq = c.profile.equityShare, x = causes(a, eq).find(z => z.key === key), cls = key.split("-")[1];
     const amount = `<b>${signedEur(x.value)}</b>, soit ${points(x.value / a.start, 2)}`;
+    if (key === "couvertures") return { title: "Couvertures", say: `Tes couvertures t'ont ${x.value > 0 ? "rapporté" : "coûté"} ${eur(Math.abs(x.value))} sur la période, face à un indice qui n'en a pas.`, calc: amount, limits: "Gain des contrats à terme, du change à terme et des puts, moins ce que la prime des puts aurait rapporté dans l'indice. Les frais sont comptés à part, dans « Frais d'ordres ». Une couverture qui perd n'est pas forcément une erreur : elle a pu servir d'assurance.", link: R.risk, linkLabel: "Introduction à la gestion du risque", go: "risque/couverture", goLabel: "Gérer mes couvertures" };
     if (key === "frais") return { title: "Frais d'ordres", say: `Passer tes ordres t'a coûté ${eur(-x.value)} sur la période, face à un indice qui ne paie rien.`, calc: amount, limits: "Commission, change et demi-écart achat-vente, ajustés de l'évolution de l'indice depuis chaque ordre.", link: R.plan, linkLabel: "Planifier et construire un portefeuille" };
     if (key.startsWith("choix")) {
       const lines = Object.entries(a.lines).filter(([id]) => BY_ID[id].cls === cls).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1]));
@@ -110,6 +117,14 @@ const ENTRIES = {
     };
   },
   methode: (c, key) => {
+    if (key === "simulee") {
+      const { level, horizon } = settings, s = settings.simulated, v = c.snap.value, ok = s && s.t === c.t && s.value === v && s.level === level && s.horizon === horizon;
+      return {
+        title: "VaR : simulation (Monte-Carlo)", say: `On invente 10 000 suites de ${horizon === 1 ? "une séance" : `${horizon} séances`} au hasard, avec ta moyenne et ta volatilité, mais des chocs plus extrêmes que la loi normale. Puis on lit la perte au seuil.${ok ? ` Résultat : ${eur(s.var * v)} au seuil de ${pct(level, 0)}.` : ""}`,
+        tex: "r_t = \\mu + \\sigma\\sqrt{\\tfrac{\\nu-2}{\\nu}}\\;T_\\nu,\\quad \\nu = 6", calc: ok ? `VaR : ${pct(s.var, 3)} × ${eur(v)} = <b>${eur(s.var * v)}</b><br>Perte moyenne au-delà (expected shortfall) : ${eur(s.es * v)}` : "Calcul en cours : rouvre cette explication dans un instant.",
+        limits: `Loi de Student à 6 degrés de liberté, tirages indépendants d'un jour à l'autre, ${horizon === 1 ? "" : "rendements composés, "}graine fixe : le même portefeuille donne toujours le même chiffre. Une autre série de tirages le déplacerait un peu. Tous les titres subissent des chocs de même forme.`, link: R.risk, linkLabel: "Introduction à la gestion du risque"
+      };
+    }
     const { level, horizon } = settings, e = lossEstimates(c.snap.series, level, horizon)[key], v = c.snap.value, h = horizon === 1 ? "1 jour" : `${horizon} jours`, z = { 0.9: 1.282, 0.95: 1.645, 0.99: 2.326 }[level];
     const text = {
       historique: ["On classe les 504 derniers jours du pire au meilleur, avec tes poids d'aujourd'hui, et on lit la perte au seuil.", "\\text{VaR} = -Q_{1-\\alpha}(r_p)\\,\\sqrt{h}\\;V", "Aucune loi supposée à un jour, mais un choc absent des deux dernières années reste invisible."],
@@ -121,6 +136,59 @@ const ENTRIES = {
       calc: `${key === "recente" ? `Volatilité récente : ${pct(e.vol, 2)} par an<br>` : ""}${key === "historique" ? "" : `z = ${num(z, 3)}<br>`}VaR : ${pct(e.var, 3)} × ${eur(v)} = <b>${eur(e.var * v)}</b><br>Perte moyenne au-delà (expected shortfall) : ${eur(e.es * v)}`,
       limits: `${text[2]}${horizon > 1 ? " Le passage à 10 jours par la racine du temps suppose des rendements indépendants et une volatilité constante : c'est une approximation." : ""}`, link: R.risk, linkLabel: "Introduction à la gestion du risque"
     };
+  },
+  calmar: c => {
+    const x = ratios(c.m, c.t, c.pf, c.now.values, c.profile.equityShare), a = x.mine;
+    return { title: "Ratio de Calmar", say: a.calmar === null ? "Tu n'as connu aucune baisse sur cette période : le ratio n'a pas de sens." : `Ton rendement annuel vaut ${num(a.calmar)} fois ta pire baisse. Celui de l'indice : ${x.bench.calmar === null ? "–" : num(x.bench.calmar)}.`, tex: "\\text{Calmar} = \\frac{R_{an}}{MDD}", calc: `${signedPct(a.annual, 2)} / ${pct(a.mdd, 2)} = <b>${a.calmar === null ? "–" : num(a.calmar)}</b>`, limits: `Sur ${x.n} séances. À l'origine, ce ratio se calcule sur trois ans : sur un an, il bouge beaucoup.`, link: R.risk, linkLabel: "Introduction à la gestion du risque", go: "calculs/drawdown", goLabel: "Calculer une perte maximale" };
+  },
+  kupiec: c => {
+    const k = kupiec(c.m, c.t, c.snap, settings.level), p = 1 - settings.level;
+    return { title: "Test de Kupiec (backtesting)", say: `La VaR ${pct(settings.level, 0)} a été dépassée ${k.x} fois en ${k.n} jours, pour ${num(k.expected, 1)} attendu. ${k.ok ? "Un tel écart arrive souvent par hasard : on ne rejette pas la méthode." : "Un tel écart est rare si la méthode est bonne : on la rejette."}`, tex: ["LR = -2\\ln\\frac{(1-p)^{n-x}p^x}{(1-\\hat p)^{n-x}\\hat p^x}", "\\hat p = \\frac{x}{n}"], calc: `n = ${k.n}, x = ${k.x}, p = ${pct(p, 0)}, p̂ = ${pct(k.x / k.n, 2)}<br>LR = <b>${num(k.lr, 2)}</b>, à comparer à 3,84`, limits: "3,84 est le quantile à 95 % d'une loi du khi-deux à un degré de liberté. Avec 252 jours, le test repère mal les petites erreurs, surtout au seuil de 99 %. Il compte les dépassements, sans regarder s'ils arrivent en série. Poids d'aujourd'hui, VaR historique à un jour.", link: R.risk, linkLabel: "Introduction à la gestion du risque" };
+  },
+  concentration: c => {
+    const k = concentration(c.snap);
+    return { title: "Concentration", say: `Tes ${c.snap.items.length} lignes diversifient comme ${num(k.effective, 1)} lignes de même poids. Les cinq premières pèsent ${pct(k.top5)} du portefeuille.`, tex: "N_{eq} = \\frac{1}{\\sum_i w_i^2}", calc: `Poids recalculés sur la partie investie.<br>Somme des carrés (indice de Herfindahl) : ${num(1 / k.effective, 4)}<br><b>1 / ${num(1 / k.effective, 4)} = ${num(k.effective, 1)}</b>`, limits: "Un fonds compte ici pour une seule ligne alors qu'il contient de nombreux titres. La mesure ignore aussi les corrélations.", link: R.cor, linkLabel: "Rendement et risque d'un portefeuille (I)" };
+  },
+  liquidite: c => {
+    const list = exitCost(c), total = list.reduce((s, x) => s + x.cost, 0);
+    return { title: "Coût de sortie (liquidité)", say: `Tout vendre aujourd'hui te coûterait ${eur(total)} : commission, change et demi-écart achat-vente.`, tex: "\\text{Coût} = \\sum_i V_i\\,(\\text{commission} + \\text{change} + \\tfrac12\\text{écart})", calc: `${list.slice(0, 6).map(x => `${esc(BY_ID[x.id].name)} : ${eur(x.cost, 2)}, soit ${pct(x.cost / x.value, 2)}`).join("<br>")}${list.length > 6 ? "<br>…" : ""}<br><b>Total : ${eur(total, 2)}</b>`, limits: "En temps normal. Pendant une crise, l'écart entre acheteurs et vendeurs s'élargit, et le simulateur ne le montre pas. Tes montants sont petits : un gros fonds ferait en plus bouger les cours.", link: R.plan, linkLabel: "Planifier et construire un portefeuille" };
+  },
+  facteur: (c, key) => {
+    const f = factorExposures(c.m, c.t, c.snap.series), x = FACTORS[key], v = f.beta[key] * x.unit;
+    return { title: "Sensibilité à un facteur", say: `Si ${x.label} et que les trois autres facteurs ne bougent pas, ton portefeuille ${v < 0 ? "perd" : "gagne"} environ ${eur(Math.abs(v * c.snap.value))}.`, tex: "r_p = a + b_1 F_1 + b_2 F_2 + b_3 F_3 + b_4 F_4 + e", calc: `Sensibilité mesurée : ${num(f.beta[key], 3)}<br>Mouvement : ${key === "taux" ? "0,10 point" : "1 %"}<br>Effet : ${signedPct(v, 3)} × ${eur(c.snap.value)} = <b>${signedEur(v * c.snap.value)}</b><br>Part de tes variations expliquée par les quatre facteurs (R²) : ${pct(f.r2, 0)}`, limits: `${BASE} Régression multiple. L'indice d'actions du monde, en euros, contient déjà beaucoup de titres en dollars : l'effet du dollar mesuré ici est ce qui reste une fois cet indice fixé, d'où un signe parfois surprenant.`, link: R.beta, linkLabel: "Rendement et risque d'un portefeuille (II)" };
+  },
+  scenario: c => {
+    const r = applyScenario(c.m, c.t, c.snap, current, c.profile.equityShare), s = k => r.lines.filter(l => BY_ID[l.id].cls === k).reduce((a, l) => a + l.pnl, 0);
+    return { title: "Effet du scénario", say: `${current.key ? `Dans le scénario « ${SCENARIOS[current.key].name} »` : "Dans ton scénario"}, ta valeur changerait de ${signedEur(r.total)}, en un seul choc.`, calc: `Actions : ${signedEur(s("actions"))}<br>Obligations : ${signedEur(s("obligations"))}<br>Or : ${signedEur(s("or"))}${c.snap.hedges.length ? `<br>Couvertures : ${signedEur(r.hedges)}` : ""}<br><b>Total : ${signedEur(r.total)}</b>, soit ${signedPct(r.rate, 2)}`, limits: "Chaque titre réagit selon son bêta, sa duration, son spread et sa devise. Dans un vrai krach, les bêtas changent et certains titres tombent bien plus que d'autres. Les liquidités ne bougent pas.", link: R.risk, linkLabel: "Introduction à la gestion du risque" };
+  },
+  krach: c => {
+    const r = applyScenario(c.m, c.t, c.snap, SCENARIOS.krach, c.profile.equityShare), s = SCENARIOS.krach;
+    return { title: "Effet d'un krach", say: `Aujourd'hui, avant cet essai, un krach te ferait ${r.total < 0 ? "perdre" : "gagner"} ${eur(Math.abs(r.total))}. La colonne Après montre l'effet avec la couverture.`, calc: `Actions du monde ${signedPct(s.equity, 0)}, taux ${points(s.rates, 1)}, spreads ${points(s.spread, 1)}, devises ${signedPct(s.fx, 0)}, or ${signedPct(s.gold, 0)}`, limits: "Scénario inventé pour l'exercice. Contrairement à la VaR, qui regarde les mauvais jours ordinaires, il montre un choc extrême : c'est là qu'un put est utile.", link: R.risk, linkLabel: "Introduction à la gestion du risque", go: "risque/scenarios/krach", goLabel: "Ouvrir ce scénario" };
+  },
+  varTendue: c => {
+    const a = stressedVar(c.m, c.t, c.snap, 0), b = stressedVar(c.m, c.t, c.snap, current.corr);
+    return { title: "VaR avec des corrélations tendues", say: `En crise, les titres tombent ensemble. Si chaque corrélation faisait ${pct(current.corr, 0)} du chemin vers 1, ta VaR passerait de ${eur(a * c.snap.value)} à ${eur(b * c.snap.value)}.`, tex: ["\\rho'_{ij} = \\rho_{ij} + c\\,(1 - \\rho_{ij})", "\\text{VaR} = 1{,}645\\;\\sqrt{w^\\top \\Sigma'\\, w}\\;V"], calc: `${pct(b, 3)} × ${eur(c.snap.value)} = <b>${eur(b * c.snap.value)}</b>`, limits: "Seuil 95 %, un jour, méthode normale de moyenne nulle : le point de départ diffère donc un peu de la VaR historique du tableau de bord. Les volatilités restent celles des 504 dernières séances, alors qu'elles monteraient aussi en crise.", link: R.cor, linkLabel: "Rendement et risque d'un portefeuille (I)" };
+  },
+  choc: (c, id) => {
+    if (id === "couvertures") { const eqy = (1 + current.equity) * (1 + foreignShare(c.m, c.t) * current.fx) - 1; return { title: "Tes couvertures dans ce scénario", say: "Elles sont réévaluées avec le même choc.", calc: `${c.snap.hedges.map(h => `${esc(hedgeName(c.m, h))} : ${signedEur(hedgeShock(c.m, h, c.t, { equity: eqy, fx: current.fx }))}`).join("<br>")}`, limits: "La volatilité utilisée pour le put reste celle d'aujourd'hui. Dans un vrai krach, elle monterait et le put vaudrait davantage.", link: R.risk, linkLabel: "Introduction à la gestion du risque", go: "risque/couverture", goLabel: "Gérer mes couvertures" }; }
+    const l = c.snap.items.find(x => x.id === id), i = BY_ID[id], rate = lineShock(c.m, c.t, id, current), fx = i.ccy === "EUR" ? 0 : current.fx;
+    const how = i.cls === "or" ? `Choc direct sur l'or : ${signedPct(current.gold)}` : i.cls === "obligations" ? `Duration : ${num(c.m.duration[id][c.t], 1)}, convexité : ${num(c.m.convexity[id][c.t], 0)}<br>Taux : ${points(current.rates, 1)}, spreads : ${points(current.spread, 1)}, dosé selon l'émetteur` : id === "FMON" ? `Actions du monde : ${signedPct(current.equity)}<br>Part cotée hors euro : ${pct(foreignShare(c.m, c.t), 0)}` : `Bêta face aux actions du monde : ${num(localBeta(c.m, c.t, id))} × ${signedPct(current.equity)}`;
+    return { title: esc(i.name), say: `Dans ce scénario, cette ligne ferait ${signedPct(rate)}, soit ${signedEur(rate * l.value)}.`, tex: i.cls === "or" ? null : i.cls === "obligations" ? "r \\approx -D\\,\\Delta y + \\tfrac12 C\\,\\Delta y^2 - D\\,\\Delta s" : "r = (1 + \\beta\\, r_m)(1 + r_{FX}) - 1", calc: `${how}${fx ? `<br>Devise : ${signedPct(fx)}` : ""}<br>${eur(l.value)} × ${signedPct(rate, 2)} = <b>${signedEur(rate * l.value)}</b>`, limits: "Bêta mesuré sur 504 séances, en devise locale. Un scénario n'est pas une prévision : il montre où tu es fragile.", link: i.cls === "obligations" ? R.dur : R.beta, linkLabel: i.cls === "obligations" ? "Convexité et duration d'un portefeuille" : "Bêta et CAPM", go: `titre/${id}`, goLabel: "Voir la fiche du titre" };
+  },
+  frontiere: c => {
+    const r = result.t === c.t && result.mine;
+    return { title: "Frontière efficiente (efficient frontier)", say: "Aucun mélange de tes titres, avec tes contraintes, ne fait mieux que cette courbe : plus de rendement attendu à risque égal, ou moins de risque à rendement égal. Si ton point est en dessous, tu prends un risque qui n'est pas payé, selon ces hypothèses.", tex: "\\min_w \\tfrac12 w^\\top\\Sigma w - \\lambda\\,\\mu^\\top w", calc: r ? `Toi : volatilité ${pct(result.mine.x, 2)}, rendement attendu ${pct(result.mine.y, 2)}<br>${RECIPES[result.recipe].name} : ${pct(result.goal.x, 2)} et ${pct(result.goal.y, 2)}` : "", limits: "Covariances des 504 dernières séances. Poids positifs, somme fixe, plafond par titre et part d'actions selon tes réglages. Frais d'arbitrage non comptés. Méthodes sans plafond (parité, équipondéré) : leur point peut dépasser la courbe.", link: R.cor, linkLabel: "Rendement et risque d'un portefeuille (I)" };
+  },
+  attendus: () => ({ title: "D'où viennent les rendements attendus", say: "Personne ne les connaît. « Ceux du marché » supposent que chaque titre est payé selon son risque : plus son bêta est élevé, plus on en attend. « Les deux ans passés » prolongent simplement les cours récents, ce qui est tentant mais trompeur.", tex: "E(R_i) = r_f + \\beta_i \\times \\text{prime}", calc: result.ids ? result.ids.slice(0, 6).map((id, i) => `${esc(BY_ID[id].name)} : ${pct(result.rf + result.pi[i])} selon le marché`).join("<br>") : "", limits: "Bêta mesuré contre ton indice, sur 504 séances ; la prime est ton hypothèse. Un gagnant des deux dernières années n'a aucune raison de le rester : les poids tirés du passé sont souvent les plus fragiles.", link: R.beta, linkLabel: "Bêta et CAPM" }),
+  recette: () => {
+    const r = result, k = r.recipe || "sharpe", x = {
+      sharpe: ["On cherche sur la frontière le point qui donne le plus de rendement attendu, au-dessus du taux sans risque, par point de volatilité.", "\\max_w \\frac{\\mu^\\top w}{\\sqrt{w^\\top\\Sigma w}}", "Avec les rendements du marché, la réponse ressemble beaucoup à ton indice : c'est logique, puisqu'on suppose que le marché a déjà bien réparti le risque."],
+      variance: ["On cherche le mélange le moins volatil, sans aucune hypothèse de rendement.", "\\min_w \\sqrt{w^\\top\\Sigma w}", "Il charge les titres calmes, souvent les obligations courtes. Peu de risque, donc peu de rendement à attendre."],
+      parite: ["On règle les poids pour que chaque ligne porte la même part du risque.", "w_i\\,(\\Sigma w)_i = w_j\\,(\\Sigma w)_j", "Les actions, plus risquées, reçoivent moins ; les obligations, davantage. Les réglages de plafond et de mandat ne s'appliquent pas."],
+      egal: ["On met le même poids partout.", "w_i = \\frac{W}{n}", "Aucune estimation, donc aucune erreur d'estimation. Les réglages de plafond et de mandat ne s'appliquent pas."],
+      bl: ["On part des rendements du marché, puis on les déplace vers tes vues, d'autant plus que tu es sûr. Un titre lié à celui de ta vue bouge aussi.", "\\mu = \\pi + \\tau\\Sigma P^\\top(P\\tau\\Sigma P^\\top + \\Omega)^{-1}(q - P\\pi)", "τ = 0,05. L'incertitude d'une vue vaut τσ²(1 − c)/c : 25 % de confiance si tu es peu sûr, 50 % si tu es assez sûr, 80 % si tu es très sûr. Seule, une vue à 50 % déplace le titre de la moitié du chemin."]
+    }[k];
+    return { title: RECIPES[k].name, say: x[0], tex: x[1], calc: k === "bl" && r.views?.length ? r.views.map(v => { const i = r.ids.indexOf(v.id); return `${esc(BY_ID[v.id].name)} : marché ${pct(r.rf + r.pi[i])}, ta vue ${pct(v.value)}, retenu <b>${pct(r.rf + r.mu[i])}</b>`; }).join("<br>") : r.goal ? `Volatilité : ${pct(r.goal.x, 2)}<br>Rendement attendu : ${pct(r.goal.y, 2)}<br>Taux sans risque : ${pct(r.rf, 2)}<br>Sharpe attendu : <b>${num((r.goal.y - r.rf) / r.goal.x)}</b>` : "", limits: x[2], link: R.plan, linkLabel: "Planifier et construire un portefeuille" };
   },
   diversification: c => {
     const d = diversification(c.m, c.t, c.snap);
@@ -159,6 +227,7 @@ const ENTRIES = {
     title: "Mandat (investment policy statement)",
     say: c.broken.length ? `${c.broken.length} limite${c.broken.length > 1 ? "s sont dépassées" : " est dépassée"} : ${c.broken.map(ruleText).join(" ; ")}.` : "Toutes les limites de ton profil sont respectées.",
     calc: `<table class="ge-table ge-ba"><thead><tr><th>Règle</th><th>Toi</th><th>Limite</th><th></th></tr></thead><tbody>${c.rules.map(r => `<tr><td>${esc(r.label)}${r.line && r.value ? `<span class="ge-small">${esc(BY_ID[r.line].name)}</span>` : ""}</td><td>${pct(r.value)}</td><td>${r.kind === "max" ? "≤" : "≥"} ${pct(r.limit, 0)}</td><td class="${r.ok ? "ge-up" : "ge-down"}">${r.ok ? "✓ oui" : "✕ non"}</td></tr>`).join("")}</tbody></table>`,
+    go: "mandat", goLabel: "Ouvrir mon mandat",
     limits: "La limite par ligne vise les actions et les obligations d'entreprise. Les fonds, déjà diversifiés, et les États en sont exclus. « Hors euro » regarde la devise de cotation : le fonds Actions monde, coté en euros, n'y entre pas, même s'il porte un risque de change. Deux titres d'un même émetteur comptent séparément.", link: R.plan, linkLabel: "Planifier et construire un portefeuille"
   }),
   frais: c => ({

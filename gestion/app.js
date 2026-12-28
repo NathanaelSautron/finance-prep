@@ -12,9 +12,10 @@ import { setFxEnabled } from "../shared/js/fx.js";
 import { $, $$, esc, norm, showToast } from "../shared/js/utils.js";
 import { createMarket, benchmarkReturns } from "./moteur/marche.js";
 import { INSTRUMENTS, BY_ID, SECTORS, regionOf } from "./moteur/univers.js";
+import { hedgeValue, hedgeCost } from "./moteur/couverture.js";
 import { replay, periodPnl } from "./moteur/portefeuille.js";
 import { snapshot } from "./moteur/risque.js";
-import { PROFILES, createPortfolio, checkMandate } from "./moteur/mandat.js";
+import { PROFILES, OBJECTIVES, createPortfolio, checkMandate } from "./moteur/mandat.js";
 import { whatIf } from "./moteur/et-si.js";
 import { renderDashboard } from "./ecrans/tableau.js";
 import { renderMarket, buyTarget } from "./ecrans/marche.js";
@@ -22,7 +23,10 @@ import { renderPortfolio, showOrders } from "./ecrans/portefeuille.js";
 import { renderStart, renderGames } from "./ecrans/parties.js";
 import { renderPerformance } from "./ecrans/performance.js";
 import { renderRisk } from "./ecrans/risque.js";
+import { renderConstruction } from "./ecrans/construction.js";
+import { renderMandate } from "./ecrans/mandat.js";
 import { renderCalcs, CALCS } from "./ecrans/calculs.js";
+import { hedgeName } from "./ecrans/couverture.js";
 import { createWhatIf } from "./ecrans/et-si.js";
 import { explanationHtml } from "./ecrans/explication.js";
 import { eventImpacts } from "./ecrans/attention.js";
@@ -30,7 +34,7 @@ import { eur, date, shortDate, signedEur, signedPct, gain, num, pct, local } fro
 
 initTheme("gestion");
 
-const VIEWS = { tableau: renderDashboard, marche: renderMarket, portefeuille: renderPortfolio, performance: renderPerformance, risque: renderRisk, calculs: renderCalcs };
+const VIEWS = { tableau: renderDashboard, marche: renderMarket, portefeuille: renderPortfolio, performance: renderPerformance, risque: renderRisk, construction: renderConstruction, mandat: renderMandate, calculs: renderCalcs };
 /** `day` : séances écoulées depuis l'ouverture du jeu, commune à tous les portefeuilles. */
 const VERSION = 2; // 2 : les actions portent le nom de vraies sociétés
 const blank = () => ({ version: VERSION, seed: CONFIG.defaultSeed, day: 0, active: null, compare: null, portfolios: [] });
@@ -46,6 +50,11 @@ let lastBefore = null; // état au début de la période racontée par le bandea
 
 const getMarket = () => (market?.seed === store.get().seed ? market : (market = createMarket(store.get().seed)));
 
+/** Politique d'investissement réglée par la personne : absente, ou complète et dans ses bornes. */
+function isPolicy(p) {
+  const share = x => typeof x === "number" && x >= 0 && x <= 1;
+  return p === undefined || (!!p && Object.hasOwn(OBJECTIVES, p.objective) && p.horizon >= 1 && p.horizon <= 60 && share(p.loss) && !!p.limits && share(p.limits.line) && share(p.limits.foreign) && Object.values(p.limits).every(share));
+}
 /** Un état lu dans un fichier ou dans le navigateur est-il utilisable ? */
 function isValid(s) {
   const int = x => Number.isInteger(x) && x >= 0;
@@ -53,6 +62,9 @@ function isValid(s) {
     && s.portfolios.every(p => p && typeof p.id === "string" && typeof p.name === "string" && Object.hasOwn(PROFILES, p.profile) && p.capital > 0 && int(p.start)
       && p.targets && typeof p.targets === "object" && Object.entries(p.targets).every(([id, w]) => Object.hasOwn(BY_ID, id) && w >= 0 && w <= 1)
       && Array.isArray(p.orders) && p.orders.every(o => Object.hasOwn(BY_ID, o.id) && ["achat", "vente"].includes(o.side) && int(o.qty) && o.qty > 0 && int(o.d) && (o.limit === undefined || o.limit > 0)))
+    && s.portfolios.every(p => (p.hedges === undefined || Array.isArray(p.hedges)) && (p.hedges || []).every(h => h && typeof h.id === "string" && int(h.d) && h.d >= p.start && int(h.n) && h.n > 0 && (h.end === undefined || (int(h.end) && h.end >= h.d))
+      && (h.kind === "terme" || (h.kind === "change" && ["USD", "GBP", "JPY"].includes(h.ccy)) || (h.kind === "put" && h.strike > 0 && int(h.expiry) && h.expiry > h.d && h.expiry < 4000)))
+      && isPolicy(p.policy) && Object.values(p.notes || {}).every(x => typeof x === "string"))
     && s.portfolios.some(p => p.id === s.active);
 }
 
@@ -60,16 +72,21 @@ function isValid(s) {
 const shell = mountAppShell({
   rootEl: $("#app"),
   brand: CONFIG.brand,
-  navItems: [{ id: "tableau", label: "Tableau de bord" }, { id: "marche", label: "Marché" }, { id: "portefeuille", label: "Portefeuille" }, { id: "performance", label: "Performance" }, { id: "risque", label: "Risque" }, { id: "calculs", label: "Calculs" }],
-  views: ["tableau", "marche", "portefeuille", "performance", "risque", "calculs", "depart"],
+  navItems: [{ id: "tableau", label: "Tableau de bord" }, { id: "marche", label: "Marché" }, { id: "portefeuille", label: "Portefeuille" }, { id: "performance", label: "Performance" }, { id: "risque", label: "Risque" }, { id: "construction", label: "Construction" }, { id: "mandat", label: "Mandat et rapport" }, { id: "calculs", label: "Calculs" }],
+  views: ["tableau", "marche", "portefeuille", "performance", "risque", "construction", "mandat", "calculs", "depart"],
   shareConfig: { title: "Simulateur de gestion de portefeuille", text: "Gère un portefeuille fictif et vois l'effet de chaque décision.", url: CONFIG.canonicalUrl },
   searchSuggestions: CONFIG.searchSuggestions,
   disclaimerHtml: "Outil pédagogique, sans conseil en investissement. Les sociétés citées existent, mais leurs cours, résultats et événements sont simulés et sans lien avec la réalité. Aucune n'est partenaire du site.",
   onViewChange: (view, opts) => { if (!opts.routed) go(ctx ? view : "depart"); },
-  onSearchSelect: hit => ctx && (hit.page ? ctx.go(hit.page) : hit.calc ? ctx.go("calculs", hit.calc) : hit.explain ? explain(hit.explain) : ctx.openInstrument(hit.id))
+  onSearchSelect: hit => ctx && (hit.page ? ctx.go(...hit.page.split("/")) : hit.calc ? ctx.go("calculs", hit.calc) : hit.explain ? explain(hit.explain) : ctx.openInstrument(hit.id))
 });
 setFxEnabled(false, false); // le curseur dessiné cacherait les chiffres
-const PAGES = { performance: "Performance : d'où vient l'écart avec l'indice, mois par mois, frais, change", risque: "Risque : perte possible, contributions, corrélations, diversification" };
+const PAGES = {
+  performance: "Performance : d'où vient l'écart avec l'indice, ratios, mois par mois, frais, change", risque: "Risque : perte possible, VaR, simulation Monte-Carlo, test de Kupiec",
+  "risque/causes": "Causes du risque : contributions, corrélations, facteurs, concentration, liquidité", "risque/scenarios": "Scénarios de crise : krach, choc de taux, récession, stress test",
+  "risque/couverture": "Couverture : contrat à terme, put de protection, change à terme, hedge", construction: "Construction : frontière efficiente, Sharpe maximal, parité de risque, Black-Litterman",
+  mandat: "Mandat : limites, objectif, horizon, politique d'investissement (IPS)", "mandat/journal": "Journal : mes décisions et leurs raisons", "mandat/rapport": "Rapport de gestion à imprimer en PDF"
+};
 const NOTIONS = { valeur: "Valeur du portefeuille", performance: "Performance, TWR, écart avec l'indice", volatilite: "Volatilité, risque", var: "VaR, Expected Shortfall, perte possible", beta: "Bêta", te: "Écart de suivi (tracking error)", duration: "Duration, DV01, hausse des taux, convexité", mandat: "Mandat, limites, politique d'investissement", frais: "Frais, commission, écart achat-vente", latent: "Plus-value latente, PRU, prix de revient", realise: "Plus-value réalisée", revenus: "Coupons, intérêts, taux sans risque" };
 shell.setSearchIndex([...Object.entries(PAGES).map(([k, text]) => ({ page: k, text, normText: norm(text), mapTitle: "", modName: "Écran", path: [""] })), ...CALCS.map(c => ({ calc: c.id, text: c.title, normText: norm(c.title), mapTitle: "", modName: "Calcul", path: ["avec tes chiffres ou en exercice"] })), ...Object.entries(NOTIONS).map(([k, text]) => ({ explain: k, text, normText: norm(text), mapTitle: "", modName: "Explication", path: ["avec tes chiffres"] })), ...INSTRUMENTS.map(i => ({ id: i.id, text: i.name, normText: norm(`${i.name} ${i.listing || ""}`), mapTitle: SECTORS[i.sector], modName: regionOf(i), path: [SECTORS[i.sector]] }))]);
 
@@ -84,9 +101,10 @@ bar.innerHTML = `<span class="ge-date ge-num"></span>
   <button type="button" class="fp-btn fp-btn-sm" data-play></button>
   <button type="button" class="fp-btn fp-btn-sm ge-push ge-games-btn" data-games></button>
   <button type="button" class="fp-btn fp-btn-sm fp-btn-primary ge-whatif-btn" data-whatif>Et si ?</button>`;
+const coach = Object.assign(document.createElement("div"), { id: "ge-coach" });
 const strip = Object.assign(document.createElement("div"), { id: "ge-strip" });
 strip.setAttribute("aria-live", "polite");
-$("#fp-main").prepend(strip);
+$("#fp-main").prepend(coach, strip);
 document.body.insertAdjacentHTML("beforeend", `
   <aside id="ge-whatif" class="ge-panel" role="dialog" aria-label="Et si ?" hidden></aside>
   <aside id="ge-games" class="ge-panel" role="dialog" aria-label="Mes portefeuilles" hidden></aside>
@@ -107,7 +125,7 @@ function explain(key, arg) {
   const { title, html } = explanationHtml(ctx, key, arg, CONFIG.cfaBase);
   $("#ge-explain").innerHTML = `<div class="ge-panel-head"><h2 class="fp-h2" tabindex="-1" style="outline:0">${title}</h2><button type="button" class="fp-btn fp-btn-sm" data-close>Fermer</button></div><div class="ge-panel-body">${html}</div>`;
   $("[data-close]", $("#ge-explain")).addEventListener("click", () => hidePanel("#ge-explain"));
-  $$("[data-go]", $("#ge-explain")).forEach(b => b.addEventListener("click", () => { const [view, sub] = b.dataset.go.split("/"); hidePanel("#ge-explain"); if (view === "titre") ctx.openInstrument(sub); else go(view, sub); }));
+  $$("[data-go]", $("#ge-explain")).forEach(b => b.addEventListener("click", () => { const [view, ...rest] = b.dataset.go.split("/"), sub = rest.join("/"); hidePanel("#ge-explain"); if (view === "titre") ctx.openInstrument(sub); else go(view, sub); }));
   showPanel("#ge-explain");
 }
 
@@ -115,7 +133,7 @@ function explain(key, arg) {
 function photo(pf) {
   const m = getMarket(), t = m.T0 + store.get().day;
   const now = replay(m, pf, t);
-  return { m, t, pf, now, profile: PROFILES[pf.profile], snap: snapshot(m, t, now.positions, now.cash, PROFILES[pf.profile].equityShare) };
+  return { m, t, pf, now, profile: PROFILES[pf.profile], snap: snapshot(m, t, now.positions, now.cash, PROFILES[pf.profile].equityShare, now.hedges) };
 }
 
 function derive() {
@@ -125,7 +143,7 @@ function derive() {
   const base = photo(pf);
   const { m, t, now, snap, profile } = base;
   const bench = t > pf.start ? benchmarkReturns(m, profile.equityShare, pf.start + 1, t) : [];
-  const rules = checkMandate(pf.profile, snap);
+  const rules = checkMandate(pf, snap);
   const other = state.portfolios.find(p => p.id === state.compare && p.id !== pf.id);
   ctx = {
     ...base, rules, broken: rules.filter(r => !r.ok),
@@ -136,10 +154,10 @@ function derive() {
     others: state.portfolios.filter(p => p.id !== pf.id),
     compare: other ? photo(other) : null,
     evaluate: (targets, mode) => whatIf(m, t, now, targets, mode, profile.equityShare).snap,
-    explain, go, placeOrders, cancelOrder, setCompare,
+    explain, go, placeOrders, closeHedge, setPolicy, coachPanel, cancelOrder, setCompare,
     canUndo, undoText, undo: undoOrders, openOrders: () => { showOrders(); go("portefeuille"); },
     nextMonth: () => { stop(); advance(nextMonth()); },
-    openWhatIf: (targets, mode) => { stop(); whatIfPanel.open(targets, mode); },
+    openWhatIf: (targets, mode, hedges, note) => { stop(); whatIfPanel.open(targets, mode, hedges, note); },
     openInstrument: id => go("marche", id),
     cfaBase: CONFIG.cfaBase, calcs: () => state.calcs || {},
     calcDone: id => { state.calcs = { ...state.calcs, [id]: true }; store.save(); },
@@ -167,14 +185,20 @@ function applyRoute() {
 window.addEventListener("hashchange", applyRoute);
 
 function canUndo() {
-  const last = ctx?.pf.orders.at(-1);
-  return !!last && last.d === ctx.t && !!last.group?.startsWith("o");
+  return !!lastGroup();
+}
+/** Dernier groupe d'ordres ou de couvertures passé à la date du jeu. Les noms de groupe suivent l'heure. */
+function lastGroup() {
+  if (!ctx) return null;
+  const { pf, t } = ctx, all = [...pf.orders.filter(o => o.d === t).map(o => o.group), ...(pf.hedges || []).flatMap(h => [h.d === t ? h.group : "", h.end === t ? h.endGroup : ""])];
+  return all.filter(g => g?.startsWith("o")).sort().at(-1) || null;
 }
 
-const stripUndo = () => canUndo() && ctx.pf.orders.at(-1).group === newsGroup;
+const stripUndo = () => canUndo() && lastGroup() === newsGroup;
 /** Ce que l'annulation déferait, en clair. */
 function undoText() {
-  const list = ctx.pf.orders.filter(o => o.group === ctx.pf.orders.at(-1).group);
+  const group = lastGroup(), list = ctx.pf.orders.filter(o => o.group === group);
+  if (!list.length) return "ta dernière couverture";
   return `${list.slice(0, 2).map(o => `${o.side} de ${num(o.qty, 0)} ${BY_ID[o.id].name}`).join(", ")}${list.length > 2 ? ` et ${list.length - 2} autres ordres` : ""}`;
 }
 
@@ -183,7 +207,7 @@ function render() {
   document.body.classList.toggle("ge-first", first);
   bar.hidden = first;
   strip.hidden = first || !news || route.view === "calculs";
-  if (first) { renderStart($("#view-depart"), create); return; }
+  if (first) { coach.innerHTML = ""; renderStart($("#view-depart"), create); return; }
   const { m, t, pf } = ctx;
   VIEWS[route.view]($(`#view-${route.view}`), ctx, route.sub);
   const total = m.N - 1 - m.T0;
@@ -196,9 +220,10 @@ function render() {
   $("[data-play]", bar).insertAdjacentHTML("beforeend", `<span class="ge-long">${timer ? "Pause" : "Lecture"}</span>`);
   $("[data-play]", bar).setAttribute("aria-label", timer ? "Mettre en pause" : "Lecture continue");
   $$("[data-step], [data-play]", bar).forEach(b => { b.disabled = t >= m.N - 1; });
+  drawCoach();
   if (news) {
-    const last = pf.orders.at(-1);
-    strip.innerHTML = `<div class="ge-strip" style="margin-bottom:18px"><div>${news}</div><div class="fp-row" style="gap:8px">${stripUndo() ? `<button type="button" class="fp-btn fp-btn-sm" data-undo>Annuler ${pf.orders.filter(o => o.group === last.group).length > 1 ? "ces ordres" : "cet ordre"}</button>` : ""}<button type="button" class="ge-x" data-hide aria-label="Masquer ce message">×</button></div></div>`;
+    const group = lastGroup();
+    strip.innerHTML = `<div class="ge-strip" style="margin-bottom:18px"><div>${news}</div><div class="fp-row" style="gap:8px">${stripUndo() ? `<button type="button" class="fp-btn fp-btn-sm" data-undo>Annuler ${(n => (n > 1 ? "ces ordres" : n ? "cet ordre" : "cette couverture"))(pf.orders.filter(o => o.group === group).length)}</button>` : ""}<button type="button" class="ge-x" data-hide aria-label="Masquer ce message">×</button></div></div>`;
     $("[data-undo]", strip)?.addEventListener("click", undoOrders);
     $("[data-hide]", strip).addEventListener("click", () => { news = null; render(); });
   }
@@ -230,10 +255,14 @@ function tellPeriod(before) {
   const missed = events.length - touched.length;
   const executed = ctx.now.fills.filter(f => f.t > before.t);
   const lineGains = periodPnl(ctx.m, before.now, ctx.now, before.t, t1).filter(x => Math.abs(x.pnl) > 0.5).sort((a, b) => Math.abs(b.pnl) - Math.abs(a.pnl));
+  const hedged = ctx.now.hedgeGain.reduce((s, x, k) => s + (ctx.pf.start + k > before.t ? x : 0), 0);
+  const ended = (ctx.pf.hedges || []).filter(h => h.kind === "put" && h.end === undefined && h.expiry > before.t && h.expiry <= t1);
   const main = lineGains.slice(0, 4), rest = Math.round(gainEur) - main.reduce((s, x) => s + Math.round(x.pnl), 0);
   const tell = list => list.map(x => `${esc(BY_ID[x.id].name)} ${gain(x.pnl, signedEur(x.pnl))}`).join(", ");
   const lines = [
     ...(main.length ? [`<li><b>D'où ça vient :</b> ${tell(main)}${lineGains.length > 4 ? `, le reste ${gain(rest, signedEur(rest))}` : ""}</li>`] : []),
+    ...(Math.abs(hedged) > 0.5 ? [`<li>Tes couvertures : ${gain(hedged, signedEur(hedged))}</li>`] : []),
+    ...ended.map(h => { const v = hedgeValue(ctx.m, h, h.expiry); return `<li>Ton put est arrivé à échéance : ${v > 0.5 ? `il t'a versé ${eur(v)}` : "l'indice est resté au-dessus du plancher, il ne vaut plus rien"}</li>`; }),
     ...touched.slice(0, 3).map(e => `<li>${esc(e.text)}. Effet sur toi : ${gain(e.impact, signedEur(e.impact))}</li>`),
     ...executed.slice(0, 3).map(f => `<li>${{ coupon: "Coupon reçu de", remboursement: "Remboursement de", achat: "Ordre limité passé : acheté", vente: "Ordre limité passé : vendu" }[f.side]} ${f.local ? `${num(f.qty, 0)} ` : ""}${esc(BY_ID[f.id].name)}${f.local ? ` à ${local(f.local, BY_ID[f.id].ccy)}` : ` : ${signedEur(f.cash)}`}</li>`),
     ...ctx.now.refused.filter(o => o.t > before.t).map(o => `<li>Ordre limité refusé sur ${esc(BY_ID[o.id].name)} : ${esc(o.why)}</li>`),
@@ -262,13 +291,17 @@ $("[data-whatif]", bar).addEventListener("click", () => {
 
 /* ---------- Ordres ---------- */
 /** `goals` : poids visés dans « Et si ? ». Ils deviennent les poids cibles du portefeuille. */
-function placeOrders(orders, goals = {}) {
+function placeOrders(orders, goals = {}, { hedges = [], reason = "", after = null } = {}) {
   // Au téléphone, la barre du temps réapparaît sous le bouton : un second appui ne doit pas avancer la date.
   bar.inert = true;
   setTimeout(() => { bar.inert = false; }, 700);
   const group = `o${Date.now().toString(36)}`;
   const before = ctx;
   ctx.pf.orders.push(...orders.map(o => ({ d: before.t, id: o.id, side: o.side, qty: o.qty, ...(o.limit ? { limit: o.limit } : {}), group })));
+  if (hedges.length) (ctx.pf.hedges ||= []).push(...hedges.map((h, i) => ({ ...h, id: `${group}-${i}`, group })));
+  if (reason) ctx.pf.notes = { ...ctx.pf.notes, [group]: reason };
+  if (after?.risk) ctx.pf.marks = { ...ctx.pf.marks, [group]: { v0: Math.round(before.snap.risk.varEur), v1: Math.round(after.risk.varEur), b0: before.broken.length, b1: checkMandate(ctx.pf, after).filter(r => !r.ok).length } };
+  if (tour() === "debut") store.get().tour = "avance";
   ctx.pf.undo = { group, targets: { ...ctx.pf.targets } };
   for (const [id, w] of Object.entries(goals)) ctx.pf.targets[id] = Math.round(w * 1000) / 1000;
   derive();
@@ -277,19 +310,55 @@ function placeOrders(orders, goals = {}) {
   const asked = done.filter(f => f.id in goals), lead = (asked.length ? asked : done).slice(0, 3), rest = done.length - lead.length;
   const text = lead.map((f, i) => `${i && lead[i - 1].side === f.side ? "" : f.side === "achat" ? (i ? "acheté " : "Acheté ") : i ? "vendu " : "Vendu "}${num(f.qty, 0)} ${esc(BY_ID[f.id].name)}`).join(", ");
   newsGroup = group;
-  const order = orders[0];
-  news = `<b>${waiting ? `Ordre placé : ${order.side === "achat" ? "acheter" : "vendre"} ${num(order.qty, 0)} ${esc(BY_ID[order.id].name)} à ${local(order.limit, BY_ID[order.id].ccy)} ou ${order.side === "achat" ? "moins" : "mieux"}.` : `${text}${rest ? ` et ${rest} ajustement${rest > 1 ? "s" : ""} sur tes autres lignes` : ""}.`}</b>${done.length ? `<div class="fp-muted">Frais : ${num(done.reduce((s, f) => s + f.cost, 0), 2)} €. VaR 95 %, 1 jour : ${eur(before.snap.risk.varEur)} → ${eur(ctx.snap.risk.varEur)}.</div>` : ""}<div class="fp-muted">${waiting ? "Il attend son cours. Tu peux l'annuler à tout moment dans Portefeuille, onglet Ordres." : "Tu peux annuler tant que le temps n'a pas avancé, ici ou dans Portefeuille, onglet Ordres."}</div>`;
+  const order = orders[0], covered = ctx.now.hedges.filter(h => h.group === group);
+  const what = waiting ? "" : [done.length ? `${text}${rest ? ` et ${rest} ajustement${rest > 1 ? "s" : ""} sur tes autres lignes` : ""}` : "", ...covered.map(h => `Couverture en place : ${esc(hedgeName(ctx.m, h))}`)].filter(Boolean).join(". ");
+  news = `<b>${waiting ? `Ordre placé : ${order.side === "achat" ? "acheter" : "vendre"} ${num(order.qty, 0)} ${esc(BY_ID[order.id].name)} à ${local(order.limit, BY_ID[order.id].ccy)} ou ${order.side === "achat" ? "moins" : "mieux"}.` : `${what}.`}</b>${done.length || covered.length ? `<div class="fp-muted">Frais : ${num(done.reduce((s, f) => s + f.cost, 0) + covered.reduce((s, h) => s + hedgeCost(ctx.m, h, ctx.t), 0), 2)} €. VaR 95 %, 1 jour : ${eur(before.snap.risk.varEur)} → ${eur(ctx.snap.risk.varEur)}.</div>` : ""}<div class="fp-muted">${waiting ? "Il attend son cours. Tu peux l'annuler à tout moment dans Portefeuille, onglet Ordres." : "Tu peux annuler tant que le temps n'a pas avancé, ici ou dans Portefeuille, onglet Ordres."}</div>`;
   store.save();
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function undoOrders() {
-  const last = ctx.pf.orders.at(-1);
-  ctx.pf.orders = ctx.pf.orders.filter(o => o.group !== last.group);
-  if (ctx.pf.undo?.group === last.group) ctx.pf.targets = ctx.pf.undo.targets;
-  delete ctx.pf.undo;
+  const group = lastGroup(), { pf } = ctx;
+  pf.orders = pf.orders.filter(o => o.group !== group);
+  if (pf.hedges) {
+    pf.hedges = pf.hedges.filter(h => h.group !== group);
+    pf.hedges.filter(h => h.endGroup === group).forEach(h => { delete h.end; delete h.endGroup; });
+  }
+  for (const k of ["notes", "marks"]) if (pf[k]) delete pf[k][group];
+  if (pf.undo?.group === group) pf.targets = pf.undo.targets;
+  delete pf.undo;
   news = "<b>C'est annulé.</b> Ton portefeuille est revenu à son état précédent.";
   update();
+}
+function closeHedge(id) {
+  const h = ctx.pf.hedges.find(x => x.id === id), group = `o${Date.now().toString(36)}`;
+  h.end = ctx.t; h.endGroup = group; newsGroup = group;
+  const name = esc(hedgeName(ctx.m, h));
+  derive();
+  news = `<b>Couverture clôturée : ${name}.</b><div class="fp-muted">Résultat, frais compris : ${signedEur(ctx.now.hedgeTotal[id])}. Tu peux annuler tant que le temps n'a pas avancé.</div>`;
+  update();
+}
+function setPolicy(policy) {
+  if (policy) ctx.pf.policy = policy; else delete ctx.pf.policy;
+  update();
+}
+
+/* ---------- Prise en main : quatre étapes, un vrai arbitrage ---------- */
+const tour = () => store.get().tour;
+function endTour() { store.get().tour = "fini"; store.save(); render(); whatIfPanel.refresh(); }
+const coachHtml = (n, text, action) => `<div class="ge-coach"><span class="ge-coach-n">${n} sur 4</span><div>${text}</div><div class="fp-row" style="gap:12px">${action ? `<button type="button" class="fp-btn fp-btn-sm fp-btn-primary" data-next>${action}</button>` : ""}<button type="button" class="ge-link fp-sm" data-skip>Passer la prise en main</button></div></div>`;
+function drawCoach() {
+  const step = tour(), top = [...ctx.snap.items].sort((a, b) => b.riskShare - a.riskShare)[0];
+  coach.innerHTML = step === "debut" && route.view === "tableau" ? coachHtml(1, top ? `<b>Fais ton premier arbitrage.</b> ${esc(BY_ID[top.id].name)} porte ${pct(top.riskShare, 0)} de ton risque. Regarde ce que changerait un allègement.` : "<b>Fais ton premier achat.</b> Regarde ce que changerait un fonds d'actions du monde entier.", "Ouvrir « Et si ? »")
+    : step === "avance" ? coachHtml(4, "<b>Ton ordre est passé.</b> Avance d'un mois pour voir ce que ta décision a changé.", "Avancer d'un mois") : "";
+  $("[data-next]", coach)?.addEventListener("click", () => { if (step === "debut") ctx.openWhatIf(top ? { [top.id]: top.weight } : { FMON: 0 }, "liquidites"); else { store.get().tour = "fini"; ctx.nextMonth(); } });
+  $("[data-skip]", coach)?.addEventListener("click", endTour);
+}
+/** Étapes 2 et 3, dans le panneau « Et si ? ». */
+function coachPanel(box, changed) {
+  if (!box) return;
+  box.innerHTML = tour() !== "debut" ? "" : changed ? coachHtml(3, "Lis « En clair » et compare Avant et Après. Si ça te va, valide avec le bouton du bas.") : coachHtml(2, `Déplace le curseur vers la ${ctx.snap.items.length ? "gauche pour alléger la ligne" : "droite pour acheter"}. Rien n'est encore exécuté.`);
+  $("[data-skip]", box)?.addEventListener("click", endTour);
 }
 function cancelOrder(index) {
   ctx.pf.orders.splice(index, 1);
@@ -308,6 +377,7 @@ function addPortfolio(pf) {
 }
 function create(profile) {
   const m = getMarket();
+  if (!store.get().portfolios.length && !tour()) store.get().tour = "debut";
   addPortfolio(createPortfolio(m, profile, m.T0 + store.get().day));
   news = null;
   hidePanel("#ge-games");

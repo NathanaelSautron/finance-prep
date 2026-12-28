@@ -39,7 +39,7 @@ export function attentionPoints(ctx) {
   const out = [];
   for (const r of broken) {
     const [title, text] = FIX_LABEL[r.id.split("-")[0]](r);
-    out.push({ title, text, action: "Voir une correction", act: () => { const f = fixRule(r, snap, ctx.evaluate, pf.profile); ctx.openWhatIf(f.targets, f.mode); } });
+    out.push({ title, text, action: "Voir une correction", act: () => { const f = fixRule(r, snap, ctx.evaluate, pf); ctx.openWhatIf(f.targets, f.mode); } });
   }
   const held = [...snap.items].sort((a, b) => (b.riskShare || 0) - (a.riskShare || 0));
   if (snap.cashWeight > 0.3) out.push({ title: `${pct(snap.cashWeight, 0)} de ton argent dort en liquidités`, text: `Il rapporte ${pct(m.riskFree[t], 2)} par an, le taux court du moment.`, action: "Voir quoi acheter", act: () => ctx.go("marche", "fonds") });

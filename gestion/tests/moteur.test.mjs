@@ -13,11 +13,16 @@ import { priceBond, yieldToMaturity, zeroRate, couponDates } from "../moteur/obl
 import { quantile, stdev, covariance, correlation, TRADING_DAYS } from "../moteur/stats.js";
 import { replay, dailyReturns, dayPnl, periodPnl } from "../moteur/portefeuille.js";
 import { snapshot, instrumentStats, rateImpact, WINDOW } from "../moteur/risque.js";
-import { createPortfolio, checkMandate, fixRule, PROFILES, CAPITAL } from "../moteur/mandat.js";
+import { createPortfolio, checkMandate, fixRule, policyOf, PROFILES, CAPITAL } from "../moteur/mandat.js";
 import { buildOrders, applyOrders, whatIf } from "../moteur/et-si.js";
 import { attribution, monthlyReturns, drawdowns } from "../moteur/attribution.js";
 import { reduceRisk, lossEstimates, correlationMatrix, diversification } from "../moteur/risque.js";
 import * as C from "../moteur/calculs.js";
+import * as H from "../moteur/couverture.js";
+import * as B from "../moteur/construction.js";
+import * as K from "../moteur/risque.js";
+import { SCENARIOS, applyScenario, lineShock, stressedVar } from "../moteur/scenarios.js";
+const { monteCarlo, simulatedLoss, kupiec, concentration, factorExposures } = K;
 
 const near = (a, b, eps = 1e-9, msg = "") => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} ≠ ${b}`);
 const m = createMarket(64);
@@ -341,4 +346,143 @@ test("réduire le risque : la VaR visée est atteinte sans tout vendre", () => {
     assert.ok(after <= s.risk.varEur * 0.8 && after > s.risk.varEur * 0.77, `${profile} : ${after / s.risk.varEur}`);
     assert.ok(Object.keys(targets).length < s.items.length);
   }
+});
+
+/* ---------- Couvertures, scénarios, construction ---------- */
+const hold = (profile, t = T, hedges = []) => { const pf = { ...createPortfolio(m, profile, T), hedges }, r = replay(m, pf, t), share = PROFILES[profile].equityShare; return { pf, r, share, s: snapshot(m, t, r.positions, r.cash, share, r.hedges) }; };
+const three = t => { const S = H.indexLevel(m, t); return [{ id: "a", kind: "terme", d: t, n: 4, group: "o1" }, { id: "b", kind: "change", ccy: "USD", d: t, n: 20000, group: "o1" }, { id: "c", kind: "put", d: t, n: 8, strike: 0.95 * S, expiry: t + 63, group: "o1" }]; };
+
+test("put : valeur connue, parité put-call et bornes", () => {
+  near(H.normCdf(0), 0.5); near(H.normCdf(1.96), 0.9750021048517795, 1e-13); near(H.normCdf(-6), 9.865876450376981e-10, 1e-16);
+  // S = K = 100, r = 5 %, σ = 20 %, un an : 5,5735 (cas d'école, recalculé avec SciPy plus bas).
+  near(H.putPrice(100, 100, 1, 0.05, 0.2).price, 5.573526022256971, 1e-9);
+  assert.equal(H.putPrice(90, 100, 0, 0.05, 0.2).price, 10);
+  const up = H.putPrice(100.01, 95, 0.5, 0.03, 0.2).price, down = H.putPrice(99.99, 95, 0.5, 0.03, 0.2).price;
+  near(H.putPrice(100, 95, 0.5, 0.03, 0.2).delta, (up - down) / 0.02, 1e-6);
+});
+
+test("couvertures : gains faits à la main, puis comptabilité identique", () => {
+  const [f, c, p] = three(T), a = H.indexLevel(m, T), b = H.indexLevel(m, T + 1);
+  near(H.hedgePnl(m, f, T + 1), -4 * 25 * (b - a * (1 + m.riskFree[T] / 252)), 1e-9);
+  near(H.hedgePnl(m, c, T + 1), -20000 * (m.fx.USD[T + 1] - m.fx.USD[T] * (1 + (m.riskFree[T] - H.foreignRate(m, "USD", T)) / 252)), 1e-9);
+  assert.equal(H.hedgeCost(m, f, T), 8);
+  near(H.openingCash(m, p, T), 1.02 * H.hedgeValue(m, p, T) + 16, 1e-9);
+  // Valeur avec couvertures = valeur sans + gains nets, aux intérêts près sur l'argent déplacé.
+  for (const t of [T, T + 1, T + 40, T + 63, T + 90]) {
+    const { r, s } = hold("equilibre", t, three(T)), bare = hold("equilibre", t).r;
+    near(s.value, r.values.at(-1), 1e-6, "photo et comptabilité");
+    near(r.values.at(-1) - bare.values.at(-1), Object.values(r.hedgeTotal).reduce((x, y) => x + y, 0) + r.interest - bare.interest, 1e-6);
+  }
+  // À l'échéance, le put vaut sa valeur intrinsèque et sort du portefeuille.
+  near(H.hedgeValue(m, p, p.expiry), 8 * 25 * Math.max(0, p.strike - H.indexLevel(m, p.expiry)), 1e-9);
+  assert.deepEqual(hold("equilibre", T + 63, three(T)).r.hedges.map(h => h.id), ["a", "b"]);
+  // Ouverte puis clôturée le même jour : seuls les frais restent.
+  const { r } = hold("equilibre", T, three(T).map(h => ({ ...h, end: T })));
+  near(r.values.at(-1), hold("equilibre").r.values.at(-1) - three(T).reduce((x, h) => x + 2 * H.hedgeCost(m, h, T), 0), 1e-6);
+});
+
+test("couvertures : attribution exacte, contributions au risque et « Et si ? » cohérents", () => {
+  const { pf, r, share, s } = hold("equilibre", T + 40, three(T));
+  const a = attribution(m, pf, r, T - 30, T + 40, share);
+  near(Object.values(a.allocation).reduce((x, y) => x + y, 0) + a.selection.actions + a.selection.obligations + a.fees + a.hedge, a.gap, 1e-6);
+  // Les liquidités portent le reste : leur part est négligeable, car leur rendement varie à peine.
+  near(s.items.reduce((x, l) => x + l.riskShare, 0) + s.hedgeShare, 1, 1e-3);
+  const base = hold("equilibre"), fresh = three(T).map(({ id, group, ...h }) => h), w = whatIf(m, T, base.r, { NVDA: 0.05 }, "liquidites", 0.6, fresh);
+  const pf2 = { ...base.pf, hedges: three(T), orders: [...base.pf.orders, ...w.orders.map(o => ({ d: T, id: o.id, side: o.side, qty: o.qty, group: "o1" }))] }, r2 = replay(m, pf2, T), s2 = snapshot(m, T, r2.positions, r2.cash, 0.6, r2.hedges);
+  near(w.snap.value, s2.value, 1e-6); near(w.snap.risk.varEur, s2.risk.varEur, 1e-6); near(w.cash, r2.cash, 1e-6);
+  const n = H.futuresFor(m, T, base.s.value, 0.62, 0), hedged = whatIf(m, T, base.r, {}, "liquidites", 0.6, [{ kind: "terme", n, d: T }]).snap;
+  assert.ok(Math.abs(hedged.risk.beta) < 0.15 && hedged.risk.vol < base.s.risk.vol, "vendre tout le bêta le ramène près de zéro");
+});
+
+test("scénarios : cas simples, somme des lignes et corrélations tendues", () => {
+  const zero = { equity: 0, rates: 0, spread: 0, fx: 0, gold: 0, corr: 0 }, { s } = hold("equilibre");
+  near(applyScenario(m, T, s, zero, 0.6).total, 0, 1e-9);
+  const r = applyScenario(m, T, s, SCENARIOS.krach, 0.6);
+  near(r.lines.reduce((x, l) => x + l.pnl, 0), r.total, 1e-9);
+  near(lineShock(m, T, "OR", { ...zero, gold: 0.1 }), 0.1);
+  near(lineShock(m, T, "MSFT", { ...zero, fx: -0.15 }), -0.15);
+  near(lineShock(m, T, "FMON", { ...zero, equity: -0.2 }), -0.2);
+  // Obligation d'État : même effet que la duration et la convexité du portefeuille.
+  near(lineShock(m, T, "G32", { ...zero, rates: 0.01 }), -0.01 * m.duration.G32[T] + 0.5 * m.convexity.G32[T] * 1e-4, 1e-12);
+  const calm = stressedVar(m, T, s, 0), tense = stressedVar(m, T, s, 0.6), one = stressedVar(m, T, s, 1);
+  assert.ok(calm < tense && tense < one);
+  near(one, 1.6448536269514722 * s.items.reduce((x, l) => x + l.weight * stdev(m.ret[l.id].subarray(T - WINDOW + 1, T + 1)), 0), 1e-12);
+});
+
+test("Monte-Carlo, Kupiec, concentration et facteurs", () => {
+  const { s } = hold("equilibre"), sim = monteCarlo(s.series, 1, 1, 60000);
+  near(stdev(sim), stdev(s.series), 0.03 * stdev(s.series));
+  const a = simulatedLoss(sim, 0.95), b = simulatedLoss(sim, 0.99);
+  assert.ok(a.es > a.var && b.var > a.var && b.es > b.var);
+  assert.deepEqual([...monteCarlo(s.series, 10, 3, 50)], [...monteCarlo(s.series, 10, 3, 50)]);
+  const k = kupiec(m, T, s, 0.95), p = 0.05, q = k.x / k.n;
+  near(k.lr, 2 * (k.x * Math.log(q / p) + (k.n - k.x) * Math.log((1 - q) / (1 - p))), 1e-9);
+  assert.equal(k.breaches.length, k.x);
+  near(concentration({ items: [{ weight: 0.2 }, { weight: 0.2 }, { weight: 0.2 }, { weight: 0.2 }] }).effective, 4, 1e-12);
+  // Un portefeuille égal à l'indice d'actions n'est sensible qu'à lui.
+  const f = factorExposures(m, T, m.index.monde.subarray(T - WINDOW + 1, T + 1));
+  near(f.beta.actions, 1, 1e-9); near(f.beta.taux, 0, 1e-7); near(f.beta.dollar, 0, 1e-9); near(f.r2, 1, 1e-9);
+  const x = K.solve([[2, 1], [1, 3]], [5, 10]); near(x[0], 1); near(x[1], 3);
+});
+
+test("construction : contraintes tenues, optimum vérifié et recettes exactes", () => {
+  const { s } = hold("equilibre"), ids = s.items.map(l => l.id), total = 1 - s.cashWeight, S = B.covarianceMatrix(m, T, ids), pi = B.equilibrium(m, T, ids, 0.6, 0.03);
+  const c = B.constraints(ids, total, { cap: 0.1, min: 0.45, max: 0.69 }), path = B.frontier(S, pi, c), best = B.maxSharpe(S, pi, c, path);
+  const fits = w => { near(w.reduce((x, y) => x + y, 0), total, 1e-6); w.forEach((x, i) => assert.ok(x >= -1e-9 && x <= c.cap[i] + 1e-9)); const e = w.reduce((x, y, i) => x + (c.equity[i] ? y : 0), 0); assert.ok(e >= 0.45 - 1e-6 && e <= 0.69 + 1e-6); };
+  for (const q of [...path, best]) fits(q.w);
+  path.slice(1).forEach((q, i) => assert.ok(q.vol >= path[i].vol - 1e-7 && q.excess >= path[i].excess - 1e-7, "la frontière monte"));
+  // Aucun petit échange entre deux titres, dans les contraintes, n'améliore le Sharpe ni ne baisse la variance.
+  const ratio = w => w.reduce((x, y, i) => x + y * pi[i], 0) / B.portfolioVol(w, S);
+  for (const [w, score, eps] of [[best.w, ratio, 2e-5], [path[0].w, x => -B.portfolioVol(x, S), 2e-6]]) for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) {
+    const d = Math.min(0.002, w[j], c.cap[i] - w[i]); if (i === j || d < 1e-5) continue;
+    const y = [...w]; y[i] += d; y[j] -= d;
+    const e = y.reduce((a, v, k) => a + (c.equity[k] ? v : 0), 0); if (e < 0.45 || e > 0.69) continue;
+    assert.ok(score(y) <= score(w) + eps, `${ids[i]} contre ${ids[j]} : ${score(y) - score(w)}`);
+  }
+  const rp = B.riskParity(S, total), part = rp.map((x, i) => x * S[i].reduce((a, v, j) => a + v * rp[j], 0));
+  part.forEach(x => near(x / part[0], 1, 1e-6)); near(rp.reduce((x, y) => x + y, 0), total, 1e-9);
+  // Black-Litterman : sans vue, l'équilibre ; une vue seule à 50 % fait la moitié du chemin.
+  assert.deepEqual(B.blackLitterman(pi, S, []), pi);
+  near(B.blackLitterman(pi, S, [{ index: 0, excess: pi[0] + 0.04, confidence: 0.5 }])[0], pi[0] + 0.02, 1e-12);
+  assert.equal(B.constraints(["NVDA", "MSFT"], 0.95, { cap: 0.1 }), null);
+  const range = B.sensitivity(S, pi, c, [ids.map(() => 0), ids.map((_, i) => (i ? 0 : 0.03))]); range.forEach(x => assert.ok(x.high >= x.low - 1e-12));
+});
+
+test("ratios : ceux de l'indice contre lui-même, et ratio de Sharpe glissant", () => {
+  const { pf, r } = hold("equilibre"), x = C.ratios(m, T, pf, r.values, 0.6), l = C.lived(m, T, pf, r.values, 0.6);
+  near(x.mine.sharpe, (l.rp - l.rf) / l.sigma); near(x.mine.calmar, l.rp / x.mine.mdd);
+  assert.equal(C.ratios(m, T, createPortfolio(m, "liquidites", T), new Float64Array([100000]), 0.6), null);
+  const a = [0.01, -0.01, 0.02, 0], f = [0, 0, 0, 0], roll = C.rollingSharpe(a, f, 3);
+  assert.equal(roll.length, 2); near(roll[0], ((0.02 / 3) / stdev([0.01, -0.01, 0.02])) * Math.sqrt(252), 1e-12);
+});
+
+test("mandat réglé par la personne : ses limites remplacent celles du profil", () => {
+  const { pf, s } = hold("equilibre"), mine = { ...pf, policy: { ...policyOf(pf), limits: { line: 0.2, foreign: 0.1 } } };
+  assert.deepEqual(checkMandate(mine, s).map(r => r.id), ["line", "foreign"]);
+  assert.deepEqual(checkMandate(mine, s).filter(r => !r.ok).map(r => r.id), ["foreign"]);
+  assert.deepEqual(checkMandate(pf, s), checkMandate("equilibre", s));
+});
+
+test("aucune information future dans les couvertures, les scénarios et la construction", () => {
+  const read = k => {
+    const pf = { ...createPortfolio(k, "equilibre", T), hedges: three(T - 20) }, r = replay(k, pf, T), s = snapshot(k, T, r.positions, r.cash, 0.6, r.hedges), ids = s.items.map(l => l.id);
+    return JSON.stringify([[...r.values], s, r.hedgeTotal, applyScenario(k, T, s, SCENARIOS.krach, 0.6), stressedVar(k, T, s, 0.5), kupiec(k, T, s, 0.95), factorExposures(k, T, s.series), B.covarianceMatrix(k, T, ids), B.equilibrium(k, T, ids, 0.6, 0.03), C.ratios(k, T, pf, r.values, 0.6)]);
+  };
+  const before = read(m), k = createMarket(64), spoil = a => { for (let t = T + 1; t < a.length; t++) a[t] = 1e3 * Math.sin(t); };
+  for (const group of [k.price, k.fx, k.flow, k.ret, k.duration, k.convexity, k.index]) Object.values(group).forEach(spoil);
+  Object.values(k.rates).forEach(c => { spoil(c.level); spoil(c.slope); });
+  spoil(k.riskFree);
+  assert.equal(read(k), before);
+});
+
+test("SciPy retrouve le put, la variance minimale et le Sharpe maximal", t => {
+  const py = [["python3", []], ["python", []], ["py", ["-3"]]].find(([c, a]) => spawnSync(c, [...a, "-c", "import numpy, scipy"]).status === 0);
+  if (!py) { t.skip("Python, NumPy ou SciPy absent"); return; }
+  const { s } = hold("equilibre"), ids = s.items.map(l => l.id), total = 1 - s.cashWeight, S = B.covarianceMatrix(m, T, ids), mu = B.equilibrium(m, T, ids, 0.6, 0.03), c = B.constraints(ids, total, { cap: 0.1, min: 0.45, max: 0.69 });
+  const out = spawnSync(py[0], [...py[1], path.join(path.dirname(fileURLToPath(import.meta.url)), "reference_construction.py")], { input: JSON.stringify({ S, mu, total, cap: c.cap, equity: c.equity, min: c.min, max: c.max }), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  const ref = JSON.parse(out.stdout), paths = B.frontier(S, mu, c);
+  near(H.putPrice(292, 277, 0.5, 0.021, 0.163).price, ref.put, 1e-9);
+  near(paths[0].vol, ref.minVol, 1e-6);
+  const best = B.maxSharpe(S, mu, c, paths); near(best.excess / best.vol, ref.maxSharpe, 1e-5);
 });

@@ -7,6 +7,7 @@
    - frais : ce qui reste, soit le coût des ordres.
    Les effets des jours passés grandissent ensuite avec l'indice : leur somme égale donc, au centime près,
    valeur du portefeuille − valeur de la même somme placée dans l'indice.
+   - couvertures : gain des contrats à terme, du change à terme et des puts, moins ce que la prime aurait rapporté dans l'indice.
    L'or et les liquidités, absents de l'indice, ont leur propre rendement pour référence : ils n'ont qu'un effet de répartition. */
 
 import { BY_ID } from "./univers.js";
@@ -16,7 +17,7 @@ import { TRADING_DAYS } from "./stats.js";
 const CLASS_KEYS = ["actions", "obligations", "or", "liquidites"];
 
 /** `fills` : opérations du portefeuille ; `values` : valeurs depuis `pf.start` ; `from` ≥ pf.start. */
-export function attribution(m, pf, { fills, values }, from, to, equityShare) {
+export function attribution(m, pf, { fills, values, hedgeGain, putValue }, from, to, equityShare) {
   const at = d => (d === pf.start ? pf.capital : values[d - pf.start]);
   const qty = new Map();
   const apply = f => {
@@ -28,7 +29,7 @@ export function attribution(m, pf, { fills, values }, from, to, equityShare) {
   for (const f of fills) if (f.t <= from) apply(f);
 
   const start = at(from);
-  const out = { start, fees: from === pf.start ? values[0] - pf.capital : 0, currency: 0, allocation: Object.fromEntries(CLASS_KEYS.map(k => [k, 0])), lines: {} };
+  const out = { start, fees: from === pf.start ? values[0] - pf.capital : 0, currency: 0, hedge: 0, allocation: Object.fromEntries(CLASS_KEYS.map(k => [k, 0])), lines: {} };
   const weightDays = {}; // poids moyen de chaque classe
   let bench = start, previous = from === pf.start ? values[0] : start;
   // Les frais du premier jour précèdent la première séance : l'indice, lui, part du capital entier.
@@ -37,6 +38,7 @@ export function attribution(m, pf, { fills, values }, from, to, equityShare) {
     const rb = equityShare * ref.actions + (1 - equityShare) * ref.obligations;
     const grow = 1 + rb;
     out.fees *= grow;
+    out.hedge *= grow;
     for (const k of CLASS_KEYS) out.allocation[k] *= grow;
     for (const id in out.lines) out.lines[id] *= grow;
 
@@ -51,7 +53,10 @@ export function attribution(m, pf, { fills, values }, from, to, equityShare) {
       const fx = m.fx[ccy][d] / m.fx[ccy][d - 1] - 1;
       out.currency += v * (1 + r) * (fx / (1 + fx));
     }
-    held.liquidites = previous - held.actions - held.obligations - held.or;
+    const put = putValue[d - 1 - pf.start], cover = hedgeGain[d - pf.start];
+    out.hedge += cover - put * rb;
+    known += cover;
+    held.liquidites = previous - put - held.actions - held.obligations - held.or;
     known += held.liquidites * ref.liquidites;
     const base = { actions: equityShare, obligations: 1 - equityShare, or: 0, liquidites: 0 };
     for (const k of CLASS_KEYS) {

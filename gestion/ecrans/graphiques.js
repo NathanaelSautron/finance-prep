@@ -143,3 +143,52 @@ export function rangeStart(days, t, key) {
   return i;
 }
 export const rangeButtons = current => `<div class="ge-seg" role="group" aria-label="Période">${RANGES.map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${k === current}">${l}</button>`).join("")}</div>`;
+
+/** Risque en abscisse, rendement en ordonnée : une courbe et des points nommés. `points` : [{ name, x, y, color, big }]. */
+export function riskReturn(el, { path, points, label }) {
+  el.className = "ge-plot";
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", `${label}. ${points.map(p => `${p.name} : volatilité ${pct(p.x)}, rendement attendu ${pct(p.y)}`).join(" ; ")}.`);
+  const draw = () => {
+    const W = el.clientWidth, h = 290, m = { l: 48, r: 14, t: 14, b: 40 };
+    if (!W) return;
+    const xs = [...path, ...points].map(p => p.x), ys = [...path, ...points].map(p => p.y);
+    const span = (v, k) => { const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo || 0.01) * k; return [lo - pad, hi + pad]; };
+    const [x0, x1] = span(xs, 0.12), [y0, y1] = span(ys, 0.14);
+    const x = v => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r), y = v => h - m.b - ((v - y0) / (y1 - y0)) * (h - m.t - m.b);
+    const digits = v => (v[1] - v[0] < 0.015 ? 2 : 1), tx = ticks(x0, x1).filter((_, i, a) => W > 480 || a.length < 5 || i % 2 === 0), ty = ticks(y0, y1);
+    // Étiquettes posées une à une ; chacune prend la première place libre autour de son point.
+    const boxes = points.map(p => ({ x: x(p.x) - 8, y: y(p.y) - 8, w: 16, h: 16 }));
+    const free = b => b.x > m.l && b.x + b.w < W - 4 && b.y > 2 && b.y + b.h < h - m.b && !boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+    const tags = [...points].sort((a, b) => !!b.big - !!a.big).map(p => {
+      const w = p.name.length * 6.7 + 4, X = x(p.x), Y = y(p.y);
+      const spots = [[X + 11, Y - 8], [X - 11 - w, Y - 8], [X - w / 2, Y - 27], [X - w / 2, Y + 11], [X + 9, Y - 25], [X + 9, Y + 9], [X - 9 - w, Y - 25], [X - 9 - w, Y + 9]].map(([a, b]) => ({ x: a, y: b, w, h: 16 }));
+      const b = spots.find(free);
+      if (b) boxes.push(b);
+      return b ? { p, b } : null;
+    }).filter(Boolean);
+    el.innerHTML = `<svg height="${h}" viewBox="0 0 ${W} ${h}" aria-hidden="true">
+      ${ty.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${m.l - 7}" y="${y(v) + 4}" text-anchor="end">${esc(pct(v, digits([y0, y1])))}</text>`).join("")}
+      ${tx.map(v => `<text x="${x(v)}" y="${h - m.b + 17}" text-anchor="middle">${esc(pct(v, tx.some(k => Math.abs(100 * k - Math.round(100 * k)) > 1e-6) ? 1 : 0))}</text>`).join("")}
+      <text x="${W - m.r}" y="${h - 4}" text-anchor="end">Volatilité →</text><text x="4" y="${h - 4}">↑ Rendement attendu par an</text>
+      <path d="${path.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)} ${y(p.y).toFixed(1)}`).join("")}" fill="none" stroke="var(--chart-1)" stroke-width="2"/>
+      ${points.map(p => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="${p.big ? 7 : 4.5}" fill="var(${p.color})" stroke="var(--card)" stroke-width="2"/>`).join("")}
+      ${tags.map(({ p, b }) => `<text class="${p.big ? "is-strong" : ""}" x="${b.x + 2}" y="${b.y + 12}">${esc(p.name)}</text>`).join("")}</svg><div class="ge-tip" hidden></div>`;
+    const tip = el.querySelector(".ge-tip");
+    el.onpointermove = el.onpointerdown = e => {
+      const r = el.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top;
+      const near = [...points, ...path].map(p => ({ p, d: Math.hypot(x(p.x) - X, y(p.y) - Y) - (p.name ? 8 : 0) })).sort((a, b) => a.d - b.d)[0];
+      tip.hidden = near.d > 40;
+      tip.innerHTML = `<strong>${esc(near.p.name || "Frontière")}</strong><br>volatilité ${esc(pct(near.p.x))}<br>rendement attendu ${esc(pct(near.p.y, 2))}`;
+      tip.style.left = `${Math.max(0, Math.min(W - tip.offsetWidth, x(near.p.x) + 12))}px`;
+      tip.style.top = `${Math.max(0, y(near.p.y) - 70)}px`;
+    };
+    el.onpointerleave = () => { tip.hidden = true; };
+  };
+  draw();
+  observers.get(el)?.disconnect();
+  let width = el.clientWidth;
+  const ro = new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; draw(); } });
+  ro.observe(el);
+  observers.set(el, ro);
+}

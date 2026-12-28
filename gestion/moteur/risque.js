@@ -5,29 +5,36 @@
    rendements simples quotidiens en euros, annualisation par √252, perte en montant positif.
    VaR historique : quantile empirique (interpolation linéaire) des rendements sur un jour. */
 
+import { mulberry32, normalSampler } from "../../shared/js/lab-engine.js";
 import { BY_ID } from "./univers.js";
 import { priceEur, benchmarkReturns } from "./marche.js";
+import { hedgeValue, hedgeSeries } from "./couverture.js";
 import { TRADING_DAYS, mean, stdev, variance, covariance, quantile, correlation } from "./stats.js";
 
 export const WINDOW = 504;
 
 /** `lines` : [{ id, qty }]. `equityShare` : part actions de l'indice de référence. */
-export function snapshot(m, t, lines, cash, equityShare) {
+export function snapshot(m, t, lines, cash, equityShare, hedges = []) {
   const items = lines.map(l => ({ ...l, value: l.qty * priceEur(m, l.id, t) }));
-  const value = cash + items.reduce((s, l) => s + l.value, 0);
+  const puts = hedges.reduce((s, h) => s + hedgeValue(m, h, t), 0);
+  const value = cash + puts + items.reduce((s, l) => s + l.value, 0);
   items.forEach(l => { l.weight = value ? l.value / value : 0; });
   const cashWeight = value ? cash / value : 1;
 
   const by = key => items.reduce((o, l) => { const k = BY_ID[l.id][key]; o[k] = (o[k] || 0) + l.weight; return o; }, {});
   const classes = { actions: 0, obligations: 0, or: 0, ...by("cls"), liquidites: cashWeight };
+  if (puts > 0) classes.couverture = puts / value;
   const currencies = by("ccy");
-  const foreign = 1 - cashWeight - (currencies.EUR || 0);
+  const foreign = Object.keys(currencies).reduce((s, k) => s + (k === "EUR" ? 0 : currencies[k]), 0);
 
   const from = t - WINDOW + 1;
-  if (from < 1) return { t, value, cash, cashWeight, items, classes, sectors: by("sector"), foreign, risk: null, ...bondStats(m, t, items) };
+  if (from < 1) return { t, value, cash, puts, hedges, cashWeight, items, classes, sectors: by("sector"), foreign, risk: null, ...bondStats(m, t, items) };
   const series = new Float64Array(WINDOW);
   for (let k = 0; k < WINDOW; k++) series[k] = (cashWeight * m.riskFree[from + k - 1]) / TRADING_DAYS;
   for (const l of items) { const r = m.ret[l.id]; for (let k = 0; k < WINDOW; k++) series[k] += l.weight * r[from + k]; }
+
+  const cover = hedges.map(h => hedgeSeries(m, h, t, from, value));
+  for (const c of cover) for (let k = 0; k < WINDOW; k++) series[k] += c[k];
 
   const vol = stdev(series);
   const bench = benchmarkReturns(m, equityShare, from, t);
@@ -37,7 +44,7 @@ export function snapshot(m, t, lines, cash, equityShare) {
   const tail = series.filter(r => r <= quantile(series, 0.05));
   const ann = Math.sqrt(TRADING_DAYS);
   return {
-    t, value, cash, cashWeight, items, classes, sectors: by("sector"), foreign,
+    t, value, cash, puts, hedges, hedgeShare: vol > 0 ? cover.reduce((s, c) => s + covariance(c, series), 0) / vol ** 2 : 0, cashWeight, items, classes, sectors: by("sector"), foreign,
     risk: {
       vol: vol * ann,
       benchVol: stdev(bench) * ann,
@@ -122,4 +129,79 @@ export function reduceRisk(snap, evaluate, goal) {
     return scaled(lo);
   }
   return Object.fromEntries(snap.items.map(l => [l.id, 0]));
+}
+
+/* ---------- Monte-Carlo, test de la VaR, concentration, facteurs ---------- */
+/**
+ * Pertes simulées sur `horizon` séances : à chaque séance, un choc de Student (6 degrés de liberté, queues épaisses)
+ * de même moyenne et de même volatilité que le portefeuille. Tous les titres subissant le même choc d'échelle,
+ * simuler le portefeuille entier revient au même que simuler chaque titre avec ses corrélations.
+ */
+export function monteCarlo(series, horizon, seed = 1, paths = 10000) {
+  const g = normalSampler(mulberry32(seed)), mu = mean(series), s = stdev(series) * Math.sqrt(4 / 6);
+  const out = new Float64Array(paths);
+  for (let i = 0; i < paths; i++) {
+    let v = 1;
+    for (let d = 0; d < horizon; d++) { let c = 0; for (let k = 0; k < 6; k++) c += g() ** 2; v *= 1 + mu + (s * g()) / Math.sqrt(c / 6); }
+    out[i] = v - 1;
+  }
+  return out.sort();
+}
+/** VaR et ES lues sur des résultats simulés déjà triés. */
+export function simulatedLoss(sorted, level) {
+  const q = quantile(sorted, 1 - level), n = sorted.findIndex(r => r > q);
+  return { var: Math.max(0, -q), es: Math.max(0, -mean(sorted.subarray(0, Math.max(1, n)))) };
+}
+
+/**
+ * Test de la VaR historique (Kupiec, 1995) sur les `n` dernières séances, avec les poids d'aujourd'hui :
+ * chaque jour, la VaR est estimée sur les 504 séances précédentes, puis comparée au rendement du jour.
+ * `lr` suit une loi du khi-deux à 1 degré de liberté : au-delà de 3,84, le modèle est rejeté au seuil de 5 %.
+ */
+export function kupiec(m, t, snap, level, n = 252) {
+  const first = t - n - WINDOW + 1;
+  if (first < 1) return null;
+  const all = new Float64Array(WINDOW + n);
+  for (let k = 0; k < all.length; k++) all[k] = (snap.cashWeight * m.riskFree[first + k - 1]) / TRADING_DAYS;
+  for (const l of snap.items) { const r = m.ret[l.id]; for (let k = 0; k < all.length; k++) all[k] += l.weight * r[first + k]; }
+  const p = 1 - level, breaches = [];
+  for (let k = 0; k < n; k++) { const v = -quantile(all.subarray(k, k + WINDOW), p); if (all[k + WINDOW] < -v) breaches.push(first + WINDOW + k); }
+  const x = breaches.length, log = (a, b) => (a ? a * Math.log(b) : 0);
+  const lr = -2 * (log(n - x, 1 - p) + log(x, p) - log(n - x, 1 - x / n) - log(x, x / n));
+  return { n, x, expected: n * p, lr, ok: lr <= 3.841, breaches };
+}
+
+/** Concentration : nombre de lignes équivalent (1 / somme des poids au carré), sur la partie investie. */
+export function concentration(snap) {
+  const s = snap.items.reduce((a, l) => a + l.weight, 0), w = snap.items.map(l => l.weight / s).sort((a, b) => b - a);
+  return { effective: s ? 1 / w.reduce((a, x) => a + x * x, 0) : 0, top5: w.slice(0, 5).reduce((a, x) => a + x, 0) * s };
+}
+
+/** Résout A x = b par élimination de Gauss avec pivot. */
+export function solve(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; }
+  return x;
+}
+
+/** Facteurs communs du marché simulé : ce qui bouge en même temps pour beaucoup de titres. */
+export const FACTORS = {
+  actions: { label: "les actions du monde montent de 1 %", unit: 0.01, of: (m, d) => m.index.monde[d] },
+  taux: { label: "les taux en euros montent de 0,10 point", unit: 0.001, of: (m, d) => m.rates.EUR.level[d] - m.rates.EUR.level[d - 1] },
+  dollar: { label: "le dollar monte de 1 %", unit: 0.01, of: (m, d) => m.fx.USD[d] / m.fx.USD[d - 1] - 1 },
+  or: { label: "l'or monte de 1 % en euros", unit: 0.01, of: (m, d) => m.ret.OR[d] }
+};
+/** Régression multiple du portefeuille sur les facteurs. `beta` : effet d'un facteur, les autres restant fixes. */
+export function factorExposures(m, t, series) {
+  const keys = Object.keys(FACTORS), X = keys.map(k => Float64Array.from({ length: WINDOW }, (_, i) => FACTORS[k].of(m, t - WINDOW + 1 + i)));
+  const beta = solve(X.map(a => X.map(b => covariance(a, b))), X.map(a => covariance(a, series)));
+  const fitted = series.map((_, i) => keys.reduce((s, _k, j) => s + beta[j] * X[j][i], 0));
+  return { beta: Object.fromEntries(keys.map((k, j) => [k, beta[j]])), r2: variance(series) > 0 ? variance(fitted) / variance(series) : 0 };
 }

@@ -738,6 +738,46 @@ async function checkGestionPage(page, vp, errs) {
   await page.click('[data-level="0.99"]');
   await page.click('[data-horizon="10"]');
   if (!(await page.locator("#view-risque [data-loss]").innerText()).includes("dix jours sur cent")) errs.push("risque : le seuil et l'horizon ne changent pas la perte affichée");
+  if ((await page.locator('[data-m="simulee"]').innerText()).includes("…")) { await page.waitForFunction(() => !document.querySelector('[data-m="simulee"]').innerText.includes("…"), null, { timeout: 8000 }).catch(() => errs.push("risque : la simulation ne rend pas de résultat")); }
+  // Causes, scénarios, couverture, construction, mandat : chaque chiffre s'explique.
+  const visit = async (hash, ready) => {
+    await page.evaluate(h => { location.hash = h; }, hash);
+    await page.waitForSelector(ready, { timeout: 15000 });
+    await width(hash);
+    const root = `#view-${hash.split("/")[0]}`, why = page.locator(`${root} :is([data-signed], [data-explain], [data-risk]):visible`);
+    for (let i = 0; i < await why.count(); i++) {
+      await why.nth(i).click();
+      const text = await page.locator("#ge-explain").innerText();
+      if (text.length < 150 || /NaN|undefined|Infinity/.test(text) || await page.locator("#ge-explain .katex-error").count()) errs.push(`${hash} : explication ${i + 1} incorrecte`);
+      await page.keyboard.press("Escape");
+    }
+    if (/NaN|undefined|Infinity/.test(await page.locator(root).innerText())) errs.push(`${hash} : valeur manquante`);
+  };
+  await visit("risque/causes", "#view-risque [data-said]");
+  await visit("risque/scenarios/krach", "#view-risque [data-lines] button");
+  const euros = async sel => (await page.locator(sel).first().innerText()).replace(/\s/g, "");
+  const before = await euros("#view-risque [data-out] .ge-kpi-value");
+  await visit("risque/couverture", '#view-risque [data-new="put"]');
+  await page.click('[data-new="put"]');
+  await width("essai d'une couverture");
+  await page.fill("[data-reason]", "Je veux dormir tranquille");
+  await page.click("#ge-whatif [data-send]");
+  if (!(await page.locator("#ge-strip").innerText()).includes("Couverture en place")) errs.push("la couverture n'est pas confirmée");
+  await visit("risque/scenarios/krach", "#view-risque [data-lines] button");
+  if (await euros("#view-risque [data-out] .ge-kpi-value") === before) errs.push("le put ne change pas l'effet d'un krach");
+  await visit("mandat/journal", "[data-entry]");
+  if (!(await page.locator("[data-note]").first().inputValue()).includes("dormir")) errs.push("la raison n'arrive pas dans le journal");
+  await visit("mandat/rapport", ".ge-report");
+  await visit("mandat", "#view-mandat [data-l-key]");
+  await page.click("[data-undo]");
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem("fp_gestion_v1")).portfolios[0].hedges.length)) errs.push("l'annulation laisse la couverture en place");
+  await visit("construction", "#view-construction [data-test]");
+  for (const r of ["variance", "parite", "egal", "bl"]) { await page.click(`[data-recipe="${r}"]`); await page.waitForSelector("#view-construction [data-test]", { timeout: 15000 }); await width(`construction, ${r}`); }
+  await page.selectOption("[data-add-view]", "NVDA");
+  await visit("construction", "#view-construction [data-test]");
+  await page.click("#view-construction [data-test]");
+  if (!(await page.locator("#ge-whatif").innerText()).includes("En clair")) errs.push("« Tester ces poids » n'ouvre pas « Et si ? »");
+  await page.click("#ge-whatif [data-cancel]");
   // Partie Calculs : chaque calcul donne un résultat, et chaque exercice une solution.
   await view("calculs");
   await width("calculs");
