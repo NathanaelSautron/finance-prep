@@ -20,6 +20,7 @@ import { renderDashboard } from "./ecrans/tableau.js";
 import { renderMarket, buyTarget } from "./ecrans/marche.js";
 import { renderPortfolio, showOrders } from "./ecrans/portefeuille.js";
 import { renderStart, renderGames } from "./ecrans/parties.js";
+import { renderCalcs, CALCS } from "./ecrans/calculs.js";
 import { createWhatIf } from "./ecrans/et-si.js";
 import { explanationHtml } from "./ecrans/explication.js";
 import { eventImpacts } from "./ecrans/attention.js";
@@ -27,9 +28,10 @@ import { date, shortDate, signedEur, signedPct, gain, num, pct, local } from "./
 
 initTheme("gestion");
 
-const VIEWS = { tableau: renderDashboard, marche: renderMarket, portefeuille: renderPortfolio };
+const VIEWS = { tableau: renderDashboard, marche: renderMarket, portefeuille: renderPortfolio, calculs: renderCalcs };
 /** `day` : séances écoulées depuis l'ouverture du jeu, commune à tous les portefeuilles. */
-const blank = () => ({ version: 1, seed: CONFIG.defaultSeed, day: 0, active: null, compare: null, portfolios: [] });
+const VERSION = 2; // 2 : les actions portent le nom de vraies sociétés
+const blank = () => ({ version: VERSION, seed: CONFIG.defaultSeed, day: 0, active: null, compare: null, portfolios: [] });
 const store = createStore(CONFIG.storageKey, blank);
 
 let market = null;
@@ -45,7 +47,7 @@ const getMarket = () => (market?.seed === store.get().seed ? market : (market = 
 /** Un état lu dans un fichier ou dans le navigateur est-il utilisable ? */
 function isValid(s) {
   const int = x => Number.isInteger(x) && x >= 0;
-  return !!s && int(s.seed) && int(s.day) && Array.isArray(s.portfolios) && s.portfolios.length > 0
+  return !!s && s.version === VERSION && int(s.seed) && int(s.day) && Array.isArray(s.portfolios) && s.portfolios.length > 0
     && s.portfolios.every(p => p && typeof p.id === "string" && typeof p.name === "string" && Object.hasOwn(PROFILES, p.profile) && p.capital > 0 && int(p.start)
       && p.targets && typeof p.targets === "object" && Object.entries(p.targets).every(([id, w]) => Object.hasOwn(BY_ID, id) && w >= 0 && w <= 1)
       && Array.isArray(p.orders) && p.orders.every(o => Object.hasOwn(BY_ID, o.id) && ["achat", "vente"].includes(o.side) && int(o.qty) && o.qty > 0 && int(o.d) && (o.limit === undefined || o.limit > 0)))
@@ -56,17 +58,17 @@ function isValid(s) {
 const shell = mountAppShell({
   rootEl: $("#app"),
   brand: CONFIG.brand,
-  navItems: [{ id: "tableau", label: "Tableau de bord" }, { id: "marche", label: "Marché" }, { id: "portefeuille", label: "Portefeuille" }],
-  views: ["tableau", "marche", "portefeuille", "depart"],
+  navItems: [{ id: "tableau", label: "Tableau de bord" }, { id: "marche", label: "Marché" }, { id: "portefeuille", label: "Portefeuille" }, { id: "calculs", label: "Calculs" }],
+  views: ["tableau", "marche", "portefeuille", "calculs", "depart"],
   shareConfig: { title: "Simulateur de gestion de portefeuille", text: "Gère un portefeuille fictif et vois l'effet de chaque décision.", url: CONFIG.canonicalUrl },
   searchSuggestions: CONFIG.searchSuggestions,
-  disclaimerHtml: "Outil pédagogique, sans conseil en investissement. Marché, titres et émetteurs sont fictifs ; toute ressemblance avec une société existante serait fortuite.",
+  disclaimerHtml: "Outil pédagogique, sans conseil en investissement. Les sociétés citées existent, mais leurs cours, résultats et événements sont simulés et sans lien avec la réalité. Aucune n'est partenaire du site.",
   onViewChange: (view, opts) => { if (!opts.routed) go(ctx ? view : "depart"); },
-  onSearchSelect: hit => ctx && (hit.explain ? explain(hit.explain) : ctx.openInstrument(hit.id))
+  onSearchSelect: hit => ctx && (hit.calc ? ctx.go("calculs", hit.calc) : hit.explain ? explain(hit.explain) : ctx.openInstrument(hit.id))
 });
 setFxEnabled(false, false); // le curseur dessiné cacherait les chiffres
 const NOTIONS = { valeur: "Valeur du portefeuille", performance: "Performance, TWR, écart avec l'indice", volatilite: "Volatilité, risque", var: "VaR, Expected Shortfall, perte possible", beta: "Bêta", te: "Écart de suivi (tracking error)", duration: "Duration, DV01, hausse des taux, convexité", mandat: "Mandat, limites, politique d'investissement", frais: "Frais, commission, écart achat-vente", latent: "Plus-value latente, PRU, prix de revient", realise: "Plus-value réalisée", revenus: "Coupons, intérêts, taux sans risque" };
-shell.setSearchIndex([...Object.entries(NOTIONS).map(([k, text]) => ({ explain: k, text, normText: norm(text), mapTitle: "", modName: "Explication", path: ["avec tes chiffres"] })), ...INSTRUMENTS.map(i => ({ id: i.id, text: i.name, normText: norm(i.name), mapTitle: SECTORS[i.sector], modName: regionOf(i), path: [SECTORS[i.sector]] }))]);
+shell.setSearchIndex([...CALCS.map(c => ({ calc: c.id, text: c.title, normText: norm(c.title), mapTitle: "", modName: "Calcul", path: ["avec tes chiffres ou en exercice"] })), ...Object.entries(NOTIONS).map(([k, text]) => ({ explain: k, text, normText: norm(text), mapTitle: "", modName: "Explication", path: ["avec tes chiffres"] })), ...INSTRUMENTS.map(i => ({ id: i.id, text: i.name, normText: norm(`${i.name} ${i.listing || ""}`), mapTitle: SECTORS[i.sector], modName: regionOf(i), path: [SECTORS[i.sector]] }))]);
 
 $(".fp-main-col").insertBefore(Object.assign(document.createElement("div"), { className: "ge-timebar", hidden: true }), $("#fp-main"));
 const bar = $(".ge-timebar");
@@ -134,6 +136,8 @@ function derive() {
     canUndo, undoText, undo: undoOrders, openOrders: () => { showOrders(); go("portefeuille"); },
     openWhatIf: (targets, mode) => { stop(); whatIfPanel.open(targets, mode); },
     openInstrument: id => go("marche", id),
+    cfaBase: CONFIG.cfaBase, calcs: () => state.calcs || {},
+    calcDone: id => { state.calcs = { ...state.calcs, [id]: true }; store.save(); },
     save: () => store.save()
   };
 }
@@ -177,7 +181,7 @@ function render() {
   const { m, t, pf } = ctx;
   VIEWS[route.view]($(`#view-${route.view}`), ctx, route.sub);
   const total = m.N - 1 - m.T0;
-  shell.updateProgress(Math.round((100 * (t - m.T0)) / total), shortDate(m.days[t]), `Marché fictif n° ${m.seed}, jusqu'à fin 2031`);
+  shell.updateProgress(Math.round((100 * (t - m.T0)) / total), shortDate(m.days[t]), `Marché simulé n° ${m.seed}, jusqu'à fin 2031`);
   $(".ge-date", bar).textContent = date(m.days[t]);
   $("[data-games]", bar).textContent = "";
   $("[data-games]", bar).setAttribute("aria-label", `Mes portefeuilles, affiché : ${pf.name}`);
@@ -334,6 +338,6 @@ function openGames() {
 $("[data-games]", bar).addEventListener("click", () => ($("#ge-games").hidden ? openGames() : hidePanel("#ge-games")));
 
 /* ---------- Démarrage ---------- */
-if (store.get().portfolios?.length && !isValid(store.get())) { store.reset(); showToast("La sauvegarde du navigateur était abîmée : on repart de zéro."); }
+if (store.get().portfolios?.length && !isValid(store.get())) { const old = store.get().version === 1; store.reset(); showToast(old ? "Le marché a changé de titres : on repart de zéro." : "La sauvegarde du navigateur était abîmée : on repart de zéro."); }
 derive();
 applyRoute();

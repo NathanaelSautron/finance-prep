@@ -711,17 +711,37 @@ async function checkGestionPage(page, vp, errs) {
   // Achat en trois actions, annulation, puis avance du temps.
   await view("marche");
   await width("marché");
-  await page.locator('tr[data-id="ASHQ"] [data-buy]').click();
+  await page.locator('tr[data-id="ANT"] [data-buy]').click();
   await page.click("#ge-whatif [data-send]");
   if (!(await page.locator("#ge-strip").innerText()).includes("Acheté")) errs.push("l'achat n'est pas confirmé");
   await page.click("[data-undo]");
   if (!(await page.locator("#ge-strip").innerText()).includes("annulé")) errs.push("l'annulation n'est pas confirmée");
   if (await page.locator("[data-undo]").count()) errs.push("le bandeau propose d'annuler encore un ordre après une annulation");
-  for (const sub of ["marche/NORV", "marche/G37", "marche/FMON", "marche/OR", "portefeuille/actions", "portefeuille/actions/technologie", "portefeuille/liquidites", "portefeuille"]) {
+  for (const sub of ["marche/ANT", "marche/G37", "marche/FMON", "marche/OR", "portefeuille/actions", "portefeuille/actions/technologie", "portefeuille/liquidites", "portefeuille"]) {
     await page.evaluate(h => { location.hash = h; }, sub);
     await page.waitForTimeout(80);
     await width(sub);
   }
+  // Partie Calculs : chaque calcul donne un résultat, et chaque exercice une solution.
+  await view("calculs");
+  await width("calculs");
+  const calcs = await page.$$eval("[data-calc]", a => a.map(b => b.dataset.calc));
+  if (calcs.length < 20) errs.push(`calculs : ${calcs.length} calcul(s) seulement`);
+  for (const id of calcs) {
+    await page.evaluate(h => { location.hash = h; }, `calculs/${id}`);
+    await page.waitForSelector("[data-result]", { timeout: 5000 });
+    await width(`calculs/${id}`);
+    const mine = await page.locator("#view-calculs").innerText();
+    await page.click('[data-mode="exercice"]');
+    await page.click("[data-reveal]");
+    if (/NaN|undefined|Infinity|n'a pas de résultat/.test(mine + await page.locator("#view-calculs").innerText())) errs.push(`calculs/${id} : résultat manquant`);
+    if (await page.locator("#view-calculs .katex-error").count()) errs.push(`calculs/${id} : formule KaTeX en erreur`);
+    await page.click('[data-mode="mien"]');
+  }
+  await page.evaluate(() => { location.hash = "calculs/hpr"; });
+  await page.fill('[data-in="start"]', "1000"); await page.fill('[data-in="end"]', "1 080"); await page.fill('[data-in="income"]', "30");
+  if (!(await page.locator("[data-result]").innerText()).includes("11,00")) errs.push("calculs/hpr : le résultat ne suit pas la saisie");
+  await view("portefeuille");
   for (const tab of ["cibles", "ordres"]) { await page.click(`[data-tab="${tab}"]`); await width(tab); }
   await page.click('[data-step="mois"]');
   const saved = await page.evaluate(() => localStorage.getItem("fp_gestion_v1"));

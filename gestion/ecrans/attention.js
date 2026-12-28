@@ -14,7 +14,7 @@ export function eventImpacts(m, pf, from, to) {
     const pnl = dayPnl(m, held, ev.t);
     const scope = { resultats: x => x.id === ev.id, taux: x => BY_ID[x.id].cls === "obligations", choc: () => true }[ev.type];
     const hit = pnl.filter(scope);
-    const text = ev.type === "resultats" ? `${BY_ID[ev.id].name} publie des résultats ${ev.good ? "meilleurs" : "moins bons"} que prévu : ${signedPct(ev.move)}`
+    const text = ev.type === "resultats" ? `Résultats simulés de ${BY_ID[ev.id].name}, ${ev.good ? "meilleurs" : "moins bons"} que prévu : ${signedPct(ev.move)}`
       : ev.type === "taux" ? `La banque centrale surprend : les taux euro ${ev.move > 0 ? "montent" : "baissent"} de ${num(Math.abs(100 * ev.move))} point`
         : `Choc de volatilité : les actions mondiales ${ev.move > 0 ? "bondissent" : "chutent"} (${signedPct(ev.move)})`;
     return { ...ev, text, touched: hit.length > 0, impact: hit.reduce((s, x) => s + x.pnl, 0) };

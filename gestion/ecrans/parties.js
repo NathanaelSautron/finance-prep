@@ -18,7 +18,7 @@ export function profileChoices() {
 
 export function renderStart(el, onPick) {
   el.innerHTML = `<div class="ge-start"><div><h1 class="fp-h1" style="font-size:clamp(27px,4vw,40px)">Prends les commandes d'un portefeuille</h1>
-    <p style="font-size:16.5px;max-width:62ch;margin-top:10px">Le marché est simulé : titres, cours et événements sont inventés. Tu essaies une décision, tu vois son effet, puis tu fais avancer le temps. Choisis ton point de départ.</p></div>
+    <p style="font-size:16.5px;max-width:62ch;margin-top:10px">Le marché est simulé : les sociétés existent, de Nvidia à LVMH, mais leurs cours et leurs résultats sont inventés. Tu essaies une décision, tu vois son effet, puis tu fais avancer le temps. Choisis ton point de départ.</p></div>
     ${profileChoices()}<p class="fp-sm fp-muted">Outil pédagogique, sans conseil en investissement. Tout reste dans ton navigateur.</p></div>`;
   $$("[data-profile]", el).forEach(b => b.addEventListener("click", () => onPick(b.dataset.profile)));
 }

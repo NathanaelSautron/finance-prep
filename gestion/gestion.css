@@ -101,6 +101,24 @@ button.ge-bar:hover { background: color-mix(in srgb, var(--primary) 8%, transpar
 .ge-panel h3 { font-size: 14.5px; }
 .ge-panel .katex-display { margin: 6px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 
+/* ---------- Calculs ---------- */
+.ge-calcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 6px; }
+.ge-calc-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 0; border-top: 1px solid var(--border); background: none; text-align: left; padding: 12px 6px; font-size: 14.5px; color: inherit; }
+.ge-calc-item:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.ge-calc-item strong { font-size: 16px; white-space: nowrap; color: var(--link); }
+.ge-two.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.ge-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14.5px; }
+.ge-field.is-list { flex-direction: column; align-items: stretch; gap: 6px; }
+.ge-box { display: flex; align-items: center; gap: 7px; }
+.ge-box > span { width: 12px; color: var(--muted); }
+.ge-box .fp-input { width: 128px; text-align: right; font-variant-numeric: tabular-nums; }
+.ge-box .fp-textarea { width: 100%; font-variant-numeric: tabular-nums; }
+.ge-formula { overflow-x: auto; overflow-y: hidden; font-size: 1.08em; }
+.ge-result-value { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.ge-given { margin: 0; display: grid; gap: 8px; font-size: 15px; }
+.ge-given div { display: flex; justify-content: space-between; gap: 14px; }
+.ge-given dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
 /* ---------- Choix du profil ---------- */
 .ge-start { min-height: 60vh; display: grid; align-content: center; gap: 22px; }
 .ge-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -124,7 +142,7 @@ body.ge-first .fp-nav, body.ge-first .fp-mobile-tabs, body.ge-first .fp-sidebar-
 @media (min-width: 1024px) { .ge-only-small { display: none !important; } }
 @media (max-width: 860px) {
   .ge-kpis, .ge-kpis.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ge-two { grid-template-columns: minmax(0, 1fr); }
+  .ge-two, .ge-two.is-even, .ge-calcs { grid-template-columns: minmax(0, 1fr); }
   .ge-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {

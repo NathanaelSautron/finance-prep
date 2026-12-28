@@ -11,23 +11,23 @@ export const PROFILES = {
   prudent: {
     name: "Prudent", equityShare: 0.25,
     pitch: "Surtout des obligations. Tu acceptes de gagner moins pour perdre moins.",
-    targets: { FETA: 0.27, G29: 0.12, E30: 0.09, E33: 0.07, FENT: 0.08, FMON: 0.1, SALV: 0.03, GRNV: 0.03, VOLT: 0.03, MEDO: 0.03, OR: 0.05 },
+    targets: { FETA: 0.27, G29: 0.12, E30: 0.09, E33: 0.07, FENT: 0.08, FMON: 0.1, SANOFI: 0.03, BN: 0.03, IBE: 0.03, JNJ: 0.03, OR: 0.05 },
     limits: { line: 0.1, equityMin: 0.1, equityMax: 0.35, vol: 0.07, foreign: 0.2, cash: 0.02 },
-    trades: [[130, "SALV", 0.5], [330, "H31", 0.03]]
+    trades: [[130, "SANOFI", 0.5], [330, "H31", 0.03]]
   },
   equilibre: {
     name: "Équilibré", equityShare: 0.6,
     pitch: "Autour de 60 % d'actions et 30 % d'obligations, le reste en or et en liquidités. Le compromis classique.",
-    targets: { NORV: 0.09, KELV: 0.05, SALV: 0.05, BQVA: 0.05, PETR: 0.05, FERR: 0.05, MAIS: 0.05, WICK: 0.05, FMON: 0.15, FETA: 0.13, G32: 0.08, E33: 0.07, OR: 0.05 },
+    targets: { NVDA: 0.09, MSFT: 0.05, SANOFI: 0.05, BNP: 0.05, TTE: 0.05, SU: 0.05, MC: 0.05, WMT: 0.05, FMON: 0.15, FETA: 0.13, G32: 0.08, E33: 0.07, OR: 0.05 },
     limits: { line: 0.1, equityMin: 0.45, equityMax: 0.7, vol: 0.13, foreign: 0.35, cash: 0.02 },
-    trades: [[150, "PETR", 0.4], [150, "VOLT", 0.03], [350, "AERO", 0.03]]
+    trades: [[150, "TTE", 0.4], [150, "IBE", 0.03], [350, "AIR", 0.03]]
   },
   offensif: {
     name: "Offensif", equityShare: 0.85,
     pitch: "Presque tout en actions. Les écarts seront larges, dans les deux sens.",
-    targets: { NORV: 0.09, ASHQ: 0.08, KELV: 0.08, BRIN: 0.05, HART: 0.07, BQVA: 0.06, EOLI: 0.04, AERO: 0.06, MAIS: 0.07, COPP: 0.05, TAKE: 0.04, FMON: 0.16, H31: 0.06 },
+    targets: { NVDA: 0.09, AAPL: 0.08, ASML: 0.08, LLY: 0.05, JPM: 0.07, BNP: 0.06, TSLA: 0.04, AIR: 0.06, MC: 0.07, RIO: 0.05, MHI: 0.04, FMON: 0.16, H31: 0.06 },
     limits: { line: 0.1, equityMin: 0.7, equityMax: 0.95, vol: 0.2, foreign: 0.55, cash: 0.01 },
-    trades: [[120, "BRIN", 0.5], [120, "GRAN", 0.04], [360, "TIDE", 0.03]]
+    trades: [[120, "LLY", 0.5], [120, "CAT", 0.04], [360, "SHEL", 0.03]]
   },
   liquidites: {
     name: "Liquidités", equityShare: 0.6,

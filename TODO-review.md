@@ -429,7 +429,9 @@ Défauts déjà présents dans le français, signalés par le relecteur, non cor
 
 ## 17. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
 
-- **Noms inventés** : les 48 titres ont été renommés quand ils rappelaient une société réelle connue, mais aucune recherche n'a été faite dans un registre ou sur le web. À faire avant une large diffusion.
+- **Vraies sociétés, cours simulés** : 94 noms réels, choisis à la main. Les cours, volatilités et événements sont tirés au hasard et ne décrivent pas ces sociétés. Les capitalisations sont des ordres de grandeur de décembre 2026 (classements en ligne), qui ne servent qu'aux poids de l'indice et au tri. Une partie des codes de cotation européens et britanniques est citée de mémoire.
+- **Historique simulé avant cotation** : Anthropic (cotée depuis le 19/11/2026) et SpaceX (juin 2026) ont un passé simulé depuis 2017, signalé sur leur fiche. Aucune société suisse ni coréenne : ni le franc suisse ni le won ne sont simulés.
+- **Calculs** : l'inflation (2 %), le rendement attendu du marché (6 %) et les hypothèses de frais sont des valeurs d'exemple, modifiables. Avec les chiffres du portefeuille, TWR et MWR utilisent un versement imaginaire de 50 000 €, car le simulateur n'a pas encore de versements.
 - **Téléphone réel** : essayé seulement dans Chromium à 390 px, avec tactile simulé.
 - **Marché** : trois régimes, queues épaisses, taux et spreads simulés. Paramètres choisis pour être plausibles, non estimés sur des données réelles. Aucun défaut d'émetteur ; dividendes supposés réinvestis dans le cours.
 - **Exécution** : au cours de clôture, plus un demi-écart et des frais ; aucun impact de marché, ni vente à découvert, ni levier.

@@ -87,7 +87,7 @@ export function createMarket(seed) {
   }
   const factor = (name, vol) => { const g = z(name), out = arr(); for (let t = 1; t < N; t++) out[t] = (vol / SQ) * commonMult[t] * g(); return out; };
   const regions = Object.fromEntries(Object.keys(REGIONS).map(k => [k, factor(`region-${k}`, VOL.region)]));
-  const sectors = Object.fromEntries(Object.keys(SECTORS).slice(0, 8).map(k => [k, factor(`secteur-${k}`, VOL.sector)]));
+  const sectors = Object.fromEntries([...new Set(INSTRUMENTS.filter(i => i.kind === "stock").map(i => i.sector))].map(k => [k, factor(`secteur-${k}`, VOL.sector)]));
   const styles = { value: factor("style-value", VOL.value), size: factor("style-size", VOL.size) };
 
   /* ---- Taux, spreads, change ---- */
@@ -143,7 +143,7 @@ export function createMarket(seed) {
       for (let t = 1; t < N; t++) {
         const surprise = t % 64 === offset ? 0.032 * gJ() : 0;
         const r = Math.max(0, zeroRate(short.level[t - 1], short.slope[t - 1], 0)) / TRADING_DAYS
-          + ins.beta * market[t] + regions[ins.ccy][t] + sectors[ins.sector][t] + ins.value * styles.value[t] + ins.size * styles.size[t]
+          + ins.beta * market[t] + regions[ins.zone][t] + sectors[ins.sector][t] + ins.value * styles.value[t] + ins.size * styles.size[t]
           + (ins.idio / SQ) * ownMult[t] * fatTail(scale) * g() + surprise;
         p[t] = p[t - 1] * (1 + Math.max(-0.6, r));
         if (Math.abs(surprise) > 0.025) events.push({ t, type: "resultats", id: ins.id, good: surprise > 0, move: p[t] / p[t - 1] - 1 });
@@ -202,7 +202,7 @@ export function createMarket(seed) {
   };
   index.monde = equityIndex(stocks);
   index.EUR = equityIndex(stocks.filter(i => i.ccy === "EUR"));
-  index.USD = equityIndex(stocks.filter(i => i.ccy === "USD"), true);
+  index.USD = equityIndex(stocks.filter(i => i.zone === "USD"), true);
   for (const [name, weights] of Object.entries(BOND_INDEX)) {
     const out = arr(), dur = arr(), cvx = arr();
     for (let t = 0; t < N; t++) {

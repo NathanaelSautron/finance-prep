@@ -1,7 +1,7 @@
 /* finance-prep · gestion/ecrans/marche.js : « Que puis-je acheter ? », puis la fiche d'un titre */
 
 import { $, $$, esc, norm } from "../../shared/js/utils.js";
-import { INSTRUMENTS, BY_ID, CLASSES, SECTORS, REGIONS, regionOf } from "../moteur/univers.js";
+import { INSTRUMENTS, BY_ID, CLASSES, SECTORS, REGIONS, RECENT_LISTING, regionOf } from "../moteur/univers.js";
 import { isAlive, compound, priceEur } from "../moteur/marche.js";
 import { instrumentStats } from "../moteur/risque.js";
 import { yieldToMaturity } from "../moteur/obligations.js";
@@ -14,10 +14,12 @@ import { kpi, wireExplain } from "./tableau.js";
 import { eventsBetween } from "../moteur/marche.js";
 
 const CHIPS = [["tous", "Tout"], ["actions", "Actions"], ["obligations", "Obligations"], ["fonds", "Fonds"], ["or", "Or"]];
+/** Tri par taille : les grandes sociétés d'abord, puis fonds, or et obligations. */
+const sizeOf = i => i.cap || { fund: 3, gold: 2, bond: 1 }[i.kind];
 const COLUMNS = [["name", "Titre"], ["price", "Cours"], ["day", "1 jour"], ["year", "1 an"], ["vol", "Volatilité"], ["weight", "Dans ton portefeuille"]];
 const MONEY = { EUR: "euros", USD: "dollars", GBP: "livres", JPY: "yens" };
 const plain = (label, value, sub) => `<div class="ge-kpi is-plain"><span class="ge-kpi-label">${label}</span><span class="ge-kpi-value">${value}</span>${sub ? `<span class="ge-kpi-sub">${sub}</span>` : ""}</div>`;
-const ui = { chip: "tous", sector: "", region: "", q: "", sort: "name", dir: 1, range: "1a" };
+const ui = { chip: "tous", sector: "", region: "", q: "", sort: "size", dir: -1, range: "1a" };
 
 /** Poids visé par le bouton « Acheter » : 2 points de plus, dans la limite des liquidités que le mandat laisse libres. */
 export function buyTarget(ctx, id) {
@@ -33,27 +35,28 @@ export function renderMarket(el, ctx, sub) {
   if (CHIPS.some(c => c[0] === sub)) { ui.chip = sub; ui.sector = ""; ui.q = ""; ui.region = ""; }
   const { m, t, snap } = ctx, yearAgo = rangeStart(m.days, t, "1a");
   const data = INSTRUMENTS.filter(i => isAlive(m, i.id, t)).map(i => ({
-    i, name: i.name, price: priceEur(m, i.id, t), day: m.ret[i.id][t], year: compound(m.ret[i.id], yearAgo, t),
+    i, name: i.name, size: sizeOf(i), price: priceEur(m, i.id, t), day: m.ret[i.id][t], year: compound(m.ret[i.id], yearAgo, t),
     vol: instrumentStats(m, t, i.id, null, 1).vol, weight: snap.items.find(l => l.id === i.id)?.weight || 0
   }));
 
   el.innerHTML = `
-    <div class="fp-page-head"><div><div class="fp-kicker">${data.length} titres fictifs · ${date(m.days[t])}</div><h1 class="fp-h1" style="margin-top:2px">Que puis-je acheter ?</h1></div></div>
+    <div class="fp-page-head"><div><div class="fp-kicker">${data.length} titres · cours simulés · ${date(m.days[t])}</div><h1 class="fp-h1" style="margin-top:2px">Que puis-je acheter ?</h1></div></div>
     <section class="fp-card">
       <div class="ge-filters">
         <input type="search" class="fp-input" placeholder="Chercher un titre" aria-label="Chercher un titre" value="${esc(ui.q)}">
         <div class="ge-seg" role="group" aria-label="Classe d'actifs">${CHIPS.map(([k, l]) => `<button type="button" data-chip="${k}" aria-pressed="${k === ui.chip}">${l}</button>`).join("")}</div>
-        <select class="fp-select" data-f="sector" aria-label="Secteur"><option value="">Tous les secteurs</option>${Object.entries(SECTORS).slice(0, 11).map(([k, l]) => `<option value="${k}" ${k === ui.sector ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <select class="fp-select" data-f="sector" aria-label="Secteur"><option value="">Tous les secteurs</option>${Object.entries(SECTORS).filter(([k]) => !k.startsWith("fonds") && k !== "or").map(([k, l]) => `<option value="${k}" ${k === ui.sector ? "selected" : ""}>${l}</option>`).join("")}</select>
         <select class="fp-select" data-f="region" aria-label="Région"><option value="">Toutes les régions</option>${Object.entries(REGIONS).map(([k, l]) => `<option value="${k}" ${k === ui.region ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <select class="fp-select ge-only-small" data-sort-select aria-label="Trier par">${COLUMNS.map(([k, l]) => `<option value="${k}" ${k === ui.sort ? "selected" : ""}>Trier : ${l.toLowerCase()}</option>`).join("")}</select>
+        <select class="fp-select ge-only-small" data-sort-select aria-label="Trier par">${[["size", "Taille"], ...COLUMNS].map(([k, l]) => `<option value="${k}" ${k === ui.sort ? "selected" : ""}>Trier : ${l.toLowerCase()}</option>`).join("")}</select>
       </div>
+      <p class="ge-note" style="margin-top:12px"><b>Vraies sociétés, cours inventés.</b> Les prix, résultats et événements sont simulés : ils ne disent rien des vraies actions.</p>
       <table class="ge-table ge-cards" style="margin-top:10px"><thead><tr>${COLUMNS.map(([k, l]) => `<th><button type="button" data-sort="${k}">${l}</button></th>`).join("")}<th><span class="sr-only">Action</span></th></tr></thead><tbody></tbody></table>
-      <p class="fp-sm fp-muted" style="margin-top:10px">Rendements en euros, change et coupons compris. Volatilité sur deux ans.</p>
+      <p class="fp-sm fp-muted" style="margin-top:10px">De la plus grande société à la plus petite. Rendements en euros, change et coupons compris. Volatilité sur deux ans.</p>
     </section>`;
   const body = $("tbody", el);
   const list = () => {
     const q = norm(ui.q).trim();
-    const rows = data.filter(({ i }) => (ui.chip === "tous" || (ui.chip === "fonds" ? i.kind === "fund" : i.cls === ui.chip && i.kind !== "fund")) && (!ui.sector || i.sector === ui.sector) && (!ui.region || regionOf(i) === REGIONS[ui.region]) && (!q || norm(`${i.name} ${SECTORS[i.sector]} ${regionOf(i)}`).includes(q)))
+    const rows = data.filter(({ i }) => (ui.chip === "tous" || (ui.chip === "fonds" ? i.kind === "fund" : i.cls === ui.chip && i.kind !== "fund")) && (!ui.sector || i.sector === ui.sector) && (!ui.region || regionOf(i) === REGIONS[ui.region]) && (!q || norm(`${i.name} ${i.listing || ""} ${SECTORS[i.sector]} ${regionOf(i)}`).includes(q)))
       .sort((a, b) => ui.dir * (ui.sort === "name" ? a.name.localeCompare(b.name, "fr") : a[ui.sort] - b[ui.sort]));
     $$("[data-sort]", el).forEach(b => { const on = b.dataset.sort === ui.sort; b.setAttribute("aria-pressed", on); b.textContent = COLUMNS.find(c => c[0] === b.dataset.sort)[1] + (on ? (ui.dir > 0 ? " ↑" : " ↓") : ""); });
     body.innerHTML = rows.map(({ i, day, year, vol, weight }) => `<tr class="is-link" data-id="${i.id}">
@@ -99,7 +102,8 @@ export function renderInstrument(el, ctx, id, from) {
   el.innerHTML = `
     <div>${back}</div>
     <div class="fp-page-head"><div><div class="fp-kicker">${esc(SECTORS[ins.sector])} · ${esc(regionOf(ins))}</div><h1 class="fp-h1" style="margin-top:2px">${esc(ins.name)}</h1>
-      <div style="margin-top:5px;font-size:15px" class="ge-num"><b>${local(m.price[id][t], ins.ccy)}</b>${ins.ccy === "EUR" ? "" : ` (${eur(priceEur(m, id, t), 2)})`} · ${gain(m.ret[id][t], signedPct(m.ret[id][t]))} aujourd'hui</div></div>
+      <div style="margin-top:5px;font-size:15px" class="ge-num"><b>${local(m.price[id][t], ins.ccy)}</b>${ins.ccy === "EUR" ? "" : ` (${eur(priceEur(m, id, t), 2)})`} · ${gain(m.ret[id][t], signedPct(m.ret[id][t]))} aujourd'hui</div>
+      ${ins.kind === "stock" ? `<p class="fp-sm fp-muted" style="margin-top:5px;max-width:68ch"><span class="fp-badge fp-badge-muted">Cours simulé</span> Vraie société (${esc(ins.listing)}), mais prix inventé, parti de ${local(ins.price, ins.ccy)} en janvier 2017.${RECENT_LISTING[id] ? ` En réalité, elle n'est cotée que depuis ${esc(RECENT_LISTING[id]).replace(/^en /, "")} : tout ce passé boursier est fictif.` : ""}</p>` : ""}</div>
       <div class="fp-row"><button type="button" class="fp-btn fp-btn-primary" data-buy>Acheter</button>${line ? `<button type="button" class="fp-btn" data-sell>Vendre</button>` : ""}</div></div>
     <div class="ge-kpis">
       ${bond ? kpi("rendement", "Rendement à l'échéance", pct(yieldToMaturity({ coupon: ins.coupon, maturity: ins.maturity, now: m.days[t], price: m.price[id][t] }), 2), `coupon ${pct(ins.coupon, 2)}, échéance ${date(ins.maturity)}`, id) : plain("Sur un an", signedPct(year), ins.ccy === "EUR" ? "en euros" : `en euros ; ${signedPct(m.price[id][t] / m.price[id][yearAgo] - 1)} en ${MONEY[ins.ccy]}`)}
@@ -125,7 +129,7 @@ export function renderInstrument(el, ctx, id, from) {
         <button class="fp-btn fp-btn-primary">Placer l'ordre</button></form>
       <p class="fp-sm" data-form-note style="margin-top:10px" role="status"></p>
       ${pending.map(o => `<div class="fp-row-between fp-sm" style="margin-top:8px">En attente : ${o.side === "achat" ? "acheter" : "vendre"} ${num(o.qty, 0)} à ${local(o.limit, ins.ccy)} ${o.side === "achat" ? "ou moins" : "ou plus"} <button type="button" class="ge-link" data-cancel="${o.index}">Annuler</button></div>`).join("")}</details>
-    ${ins.kind === "stock" ? `<section class="fp-card"><h2 class="fp-h3">Résultats marquants depuis un an</h2><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${news.length ? news.map(ev => `<li>${date(m.days[ev.t])} : résultats ${ev.good ? "meilleurs" : "moins bons"} que prévu, ${gain(ev.move, signedPct(ev.move))}</li>`).join("") : "<li>Aucune surprise.</li>"}</ul></section>` : ""}`;
+    ${ins.kind === "stock" ? `<section class="fp-card"><h2 class="fp-h3">Résultats simulés depuis un an</h2><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${news.length ? news.map(ev => `<li>${date(m.days[ev.t])} : résultats ${ev.good ? "meilleurs" : "moins bons"} que prévu, ${gain(ev.move, signedPct(ev.move))}</li>`).join("") : "<li>Aucune surprise.</li>"}</ul></section>` : ""}`;
 
   $("[data-back]", el).addEventListener("click", goBack);
   $$("[data-buy]", el).forEach(b => b.addEventListener("click", () => ctx.openWhatIf(targets, mode)));
