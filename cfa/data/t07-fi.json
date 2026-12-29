@@ -8,6 +8,7 @@
   "weightMid": 12.5,
   "tabs": [
     "synthesis",
+    "map",
     "calc",
     "formulas",
     "flashcards",
@@ -20,8 +21,1776 @@
     "Mesurer la sensibilité au risque de taux via Macaulay Duration, Modified Duration, Effective Duration et Convexity.",
     "Analyser le risque de crédit (PD, LGD, spreads) et les structures de titrisation (tranchage, prepayment risk)."
   ],
-  "maps": [],
+  "maps": [
+    {
+      "t": "51. Caractéristiques des obligations",
+      "group": "r51",
+      "r": [
+        "Caractéristiques des obligations",
+        [
+          [
+            "La fiche d'identité",
+            [
+              [
+                "Émetteur, nominal, échéance",
+                []
+              ],
+              [
+                "Coupon : taux × nominal",
+                []
+              ],
+              [
+                "Rang : senior, puis junior",
+                []
+              ]
+            ]
+          ],
+          [
+            "Le coupon",
+            [
+              [
+                "Fixe",
+                []
+              ],
+              [
+                "Variable : MRR + marge",
+                []
+              ],
+              [
+                "Zéro-coupon : tout à la fin",
+                []
+              ]
+            ]
+          ],
+          [
+            "Prix et rendement",
+            [
+              [
+                "Sens inverse",
+                []
+              ],
+              [
+                "Spread : écart avec l'État",
+                []
+              ],
+              [
+                "Courbe normale ou inversée",
+                []
+              ]
+            ]
+          ],
+          [
+            "Le contrat (indenture)",
+            [
+              [
+                "Affirmative : à faire",
+                []
+              ],
+              [
+                "Négative : limite ou interdiction",
+                []
+              ],
+              [
+                "Test préalable (incurrence test)",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "52. Flux et types d'obligations",
+      "group": "r52",
+      "r": [
+        "Flux et types d'obligations",
+        [
+          [
+            "Retour du nominal",
+            [
+              [
+                "Bullet : à la fin",
+                []
+              ],
+              [
+                "Amortissable : peu à peu",
+                []
+              ],
+              [
+                "Balloon : solde final",
+                []
+              ],
+              [
+                "Sinking fund : par morceaux",
+                []
+              ]
+            ]
+          ],
+          [
+            "Coupons variables",
+            [
+              [
+                "Step-up : calendrier",
+                []
+              ],
+              [
+                "Credit-linked : note de crédit",
+                []
+              ],
+              [
+                "PIK : payé en titres",
+                []
+              ]
+            ]
+          ],
+          [
+            "Indexation",
+            [
+              [
+                "Capital-indexed : nominal ajusté",
+                []
+              ],
+              [
+                "Interest-indexed : coupon ajusté",
+                []
+              ]
+            ]
+          ],
+          [
+            "Options",
+            [
+              [
+                "Call : à l'émetteur, prix plus bas",
+                []
+              ],
+              [
+                "Put : au porteur, prix plus haut",
+                []
+              ],
+              [
+                "Conversion : ratio × action",
+                []
+              ],
+              [
+                "CoCo : automatique",
+                []
+              ]
+            ]
+          ],
+          [
+            "Lieu d'émission",
+            [
+              [
+                "Domestic, foreign",
+                []
+              ],
+              [
+                "Eurobond : hors d'un pays unique",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "53. Émission et négociation",
+      "group": "r53",
+      "r": [
+        "Émission et négociation",
+        [
+          [
+            "Classer",
+            [
+              [
+                "Émetteur",
+                []
+              ],
+              [
+                "Note : seuil BBB− / Baa3",
+                []
+              ],
+              [
+                "Échéance d'origine",
+                []
+              ]
+            ]
+          ],
+          [
+            "Marché primaire",
+            [
+              [
+                "Prise ferme : prix garanti",
+                []
+              ],
+              [
+                "Meilleurs efforts : non garanti",
+                []
+              ],
+              [
+                "Shelf registration",
+                []
+              ],
+              [
+                "Placement privé",
+                []
+              ]
+            ]
+          ],
+          [
+            "Marché secondaire",
+            [
+              [
+                "De gré à gré, dealers",
+                []
+              ],
+              [
+                "On-the-run : le plus liquide",
+                []
+              ],
+              [
+                "Dette en difficulté",
+                []
+              ]
+            ]
+          ],
+          [
+            "Indices",
+            [
+              [
+                "Beaucoup de titres",
+                []
+              ],
+              [
+                "Forte rotation",
+                []
+              ],
+              [
+                "Poids élevé des États",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "54. Dette des entreprises et repo",
+      "group": "r54",
+      "r": [
+        "Dette des entreprises et repo",
+        [
+          [
+            "Banque",
+            [
+              [
+                "Uncommitted : peut refuser",
+                []
+              ],
+              [
+                "Committed : commission",
+                []
+              ],
+              [
+                "Revolving : plusieurs années",
+                []
+              ],
+              [
+                "Factoring : créances vendues",
+                []
+              ]
+            ]
+          ],
+          [
+            "Marché court",
+            [
+              [
+                "Commercial paper",
+                []
+              ],
+              [
+                "Rollover risk",
+                []
+              ],
+              [
+                "Ligne de secours",
+                []
+              ]
+            ]
+          ],
+          [
+            "Repo",
+            [
+              [
+                "Vendre = emprunter",
+                []
+              ],
+              [
+                "Prêt = titres / marge initiale",
+                []
+              ],
+              [
+                "Haircut : sur la valeur du titre",
+                []
+              ],
+              [
+                "Appel de marge",
+                []
+              ]
+            ]
+          ],
+          [
+            "Long terme",
+            [
+              [
+                "Bien noté : craint la baisse de note",
+                []
+              ],
+              [
+                "Mal noté : garanties et clauses",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "55. Dette des États",
+      "group": "r55",
+      "r": [
+        "Dette des États",
+        [
+          [
+            "L'emprunteur",
+            [
+              [
+                "Rembourse par l'impôt",
+                []
+              ],
+              [
+                "Développé ou émergent",
+                []
+              ],
+              [
+                "Dette en devise : risque indirect",
+                []
+              ]
+            ]
+          ],
+          [
+            "Quelle durée ?",
+            [
+              [
+                "Équivalence ricardienne : théorie",
+                []
+              ],
+              [
+                "En pratique : toutes les durées",
+                []
+              ]
+            ]
+          ],
+          [
+            "Adjudication",
+            [
+              [
+                "Non compétitive : toujours servie",
+                []
+              ],
+              [
+                "Cut-off yield : dernier accepté",
+                []
+              ],
+              [
+                "Prix unique ou multiples",
+                []
+              ]
+            ]
+          ],
+          [
+            "Autres émetteurs",
+            [
+              [
+                "GO : impôt",
+                []
+              ],
+              [
+                "Revenue bond : projet",
+                []
+              ],
+              [
+                "Agences, supranationaux",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "56. Valorisation : prix et rendement",
+      "group": "r56",
+      "r": [
+        "Valorisation : prix et rendement",
+        [
+          [
+            "Prix",
+            [
+              [
+                "Somme des valeurs actuelles",
+                []
+              ],
+              [
+                "Semestriel : ÷ 2, ÷ 2, × 2",
+                []
+              ],
+              [
+                "Coupon < YTM : décote",
+                []
+              ]
+            ]
+          ],
+          [
+            "Entre deux coupons",
+            [
+              [
+                "Prix plein : payé",
+                []
+              ],
+              [
+                "Prix coté = plein − courus",
+                []
+              ],
+              [
+                "Courus : prorata du coupon",
+                []
+              ]
+            ]
+          ],
+          [
+            "Sensibilité",
+            [
+              [
+                "Effet maturité",
+                []
+              ],
+              [
+                "Effet coupon",
+                []
+              ],
+              [
+                "Relation convexe",
+                []
+              ],
+              [
+                "Pull to par",
+                []
+              ]
+            ]
+          ],
+          [
+            "Sans prix de marché",
+            [
+              [
+                "Comparables",
+                []
+              ],
+              [
+                "Interpolation (matrix pricing)",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "57. Rendements et spreads à taux fixe",
+      "group": "r57",
+      "r": [
+        "Rendements et spreads à taux fixe",
+        [
+          [
+            "Périodicité",
+            [
+              [
+                "Même rendement effectif",
+                []
+              ],
+              [
+                "Convertir avant de comparer",
+                []
+              ]
+            ]
+          ],
+          [
+            "Mesures",
+            [
+              [
+                "Courant : coupon / prix",
+                []
+              ],
+              [
+                "Simple : + retour vers 100",
+                []
+              ],
+              [
+                "YTM : tout compris",
+                []
+              ]
+            ]
+          ],
+          [
+            "Callable",
+            [
+              [
+                "Yield to call : FV = prix de rappel",
+                []
+              ],
+              [
+                "Yield to worst : le plus faible",
+                []
+              ],
+              [
+                "Prix ajusté = prix + call",
+                []
+              ]
+            ]
+          ],
+          [
+            "Spreads",
+            [
+              [
+                "G : au-dessus de l'État",
+                []
+              ],
+              [
+                "I : au-dessus du swap",
+                []
+              ],
+              [
+                "Z : au-dessus de chaque spot",
+                []
+              ],
+              [
+                "OAS = Z − option",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "58. Taux variable et marché monétaire",
+      "group": "r58",
+      "r": [
+        "Taux variable et marché monétaire",
+        [
+          [
+            "FRN",
+            [
+              [
+                "Coupon : MRR + marge affichée",
+                []
+              ],
+              [
+                "Actualisation : MRR + marge exigée",
+                []
+              ],
+              [
+                "DM > QM : sous 100",
+                []
+              ]
+            ]
+          ],
+          [
+            "Escompte (discount)",
+            [
+              [
+                "Sur la valeur finale",
+                []
+              ],
+              [
+                "T-bill, commercial paper",
+                []
+              ],
+              [
+                "Base 360",
+                []
+              ]
+            ]
+          ],
+          [
+            "Add-on",
+            [
+              [
+                "Sur l'argent versé",
+                []
+              ],
+              [
+                "CD, repo, MRR",
+                []
+              ]
+            ]
+          ],
+          [
+            "Comparer",
+            [
+              [
+                "BEY : add-on sur 365 jours",
+                []
+              ],
+              [
+                "À taux égal, l'escompte rapporte plus",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "59. Courbes spot, par et forward",
+      "group": "r59",
+      "r": [
+        "Courbes spot, par et forward",
+        [
+          [
+            "Spot",
+            [
+              [
+                "Un paiement, une date",
+                []
+              ],
+              [
+                "Prix sans arbitrage",
+                []
+              ]
+            ]
+          ],
+          [
+            "Au pair (par)",
+            [
+              [
+                "Coupon pour un prix de 100",
+                []
+              ],
+              [
+                "(1 − DF final) / somme des DF",
+                []
+              ]
+            ]
+          ],
+          [
+            "Forward",
+            [
+              [
+                "2y3y : départ 2, durée 3",
+                []
+              ],
+              [
+                "Deux chemins, même résultat",
+                []
+              ],
+              [
+                "Pas forcément une prévision",
+                []
+              ]
+            ]
+          ],
+          [
+            "Ordre des courbes",
+            [
+              [
+                "Croissante : forward > spot > par",
+                []
+              ],
+              [
+                "Décroissante : l'inverse",
+                []
+              ],
+              [
+                "Plate : confondues",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "60. Risque de taux et rendement réalisé",
+      "group": "r60",
+      "r": [
+        "Risque de taux et rendement réalisé",
+        [
+          [
+            "Trois sources",
+            [
+              [
+                "Coupons et nominal",
+                []
+              ],
+              [
+                "Coupons replacés",
+                []
+              ],
+              [
+                "Plus ou moins-value",
+                []
+              ]
+            ]
+          ],
+          [
+            "Deux risques",
+            [
+              [
+                "Prix : craint la hausse des taux",
+                []
+              ],
+              [
+                "Réinvestissement : craint la baisse",
+                []
+              ]
+            ]
+          ],
+          [
+            "Duration de Macaulay",
+            [
+              [
+                "Date moyenne pondérée",
+                []
+              ],
+              [
+                "Horizon où les risques s'annulent",
+                []
+              ]
+            ]
+          ],
+          [
+            "Écart de duration",
+            [
+              [
+                "MacDur − horizon",
+                []
+              ],
+              [
+                "Positif : craint la hausse",
+                []
+              ],
+              [
+                "Négatif : craint la baisse",
+                []
+              ]
+            ]
+          ],
+          [
+            "Plus-value",
+            [
+              [
+                "Par rapport à la valeur comptable",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "61. Duration fondée sur le rendement",
+      "group": "r61",
+      "r": [
+        "Duration fondée sur le rendement",
+        [
+          [
+            "Mesures",
+            [
+              [
+                "ModDur = MacDur / (1 + r)",
+                []
+              ],
+              [
+                "Approchée : trois prix",
+                []
+              ],
+              [
+                "Money duration : euros",
+                []
+              ],
+              [
+                "PVBP : 1 point de base",
+                []
+              ]
+            ]
+          ],
+          [
+            "Fait monter la duration",
+            [
+              [
+                "Échéance plus longue, en général",
+                []
+              ],
+              [
+                "Coupon plus petit",
+                []
+              ],
+              [
+                "Rendement plus faible",
+                []
+              ]
+            ]
+          ],
+          [
+            "Cas à connaître",
+            [
+              [
+                "Zéro-coupon : échéance",
+                []
+              ],
+              [
+                "Perpétuité : (1 + r)/r",
+                []
+              ],
+              [
+                "FRN : prochaine révision",
+                []
+              ]
+            ]
+          ],
+          [
+            "Limites",
+            [
+              [
+                "Droite, pas courbe",
+                []
+              ],
+              [
+                "Petits chocs",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "62. Convexité et duration d'un portefeuille",
+      "group": "r62",
+      "r": [
+        "Convexité et duration d'un portefeuille",
+        [
+          [
+            "Idée",
+            [
+              [
+                "Courbure de la relation prix-taux",
+                []
+              ],
+              [
+                "Correction : ½ × C × (Δy)²",
+                []
+              ],
+              [
+                "Positive dans les deux sens",
+                []
+              ]
+            ]
+          ],
+          [
+            "Calcul",
+            [
+              [
+                "Par les flux : t(t + 1)",
+                []
+              ],
+              [
+                "Par trois prix",
+                []
+              ],
+              [
+                "Annualiser : ÷ m²",
+                []
+              ]
+            ]
+          ],
+          [
+            "Plus de convexité",
+            [
+              [
+                "Échéance longue",
+                []
+              ],
+              [
+                "Petit coupon",
+                []
+              ],
+              [
+                "Flux dispersés",
+                []
+              ]
+            ]
+          ],
+          [
+            "Portefeuille",
+            [
+              [
+                "Moyenne en valeur de marché",
+                []
+              ],
+              [
+                "Suppose un choc parallèle",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "63. Duration effective et par points de courbe",
+      "group": "r63",
+      "r": [
+        "Duration effective et par points de courbe",
+        [
+          [
+            "Pourquoi effective ?",
+            [
+              [
+                "Flux qui dépendent des taux",
+                []
+              ],
+              [
+                "Choc sur la courbe de référence",
+                []
+              ]
+            ]
+          ],
+          [
+            "Callable",
+            [
+              [
+                "Taux bas : hausse freinée",
+                []
+              ],
+              [
+                "Convexité parfois négative",
+                []
+              ]
+            ]
+          ],
+          [
+            "Putable",
+            [
+              [
+                "Taux hauts : baisse freinée",
+                []
+              ],
+              [
+                "Convexité toujours positive",
+                []
+              ]
+            ]
+          ],
+          [
+            "Key rate durations",
+            [
+              [
+                "Un point à la fois",
+                []
+              ],
+              [
+                "Somme = duration effective",
+                []
+              ],
+              [
+                "Pour une courbe qui se déforme",
+                []
+              ]
+            ]
+          ],
+          [
+            "Empirique",
+            [
+              [
+                "Observée sur le passé",
+                []
+              ],
+              [
+                "Plus faible pour le crédit",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "64. Risque de crédit",
+      "group": "r64",
+      "r": [
+        "Risque de crédit",
+        [
+          [
+            "Mesurer",
+            [
+              [
+                "Perte attendue = PD × LGD",
+                []
+              ],
+              [
+                "LGD = 1 − recouvrement",
+                []
+              ],
+              [
+                "Spread ≈ perte attendue + supplément",
+                []
+              ]
+            ]
+          ],
+          [
+            "Notes",
+            [
+              [
+                "BBB− / Baa3 : dernier cran",
+                []
+              ],
+              [
+                "En retard sur le marché",
+                []
+              ],
+              [
+                "Risque de migration",
+                []
+              ]
+            ]
+          ],
+          [
+            "Spreads",
+            [
+              [
+                "Récession : plus larges",
+                []
+              ],
+              [
+                "High yield : plus variables",
+                []
+              ],
+              [
+                "Liquidité : bid − offer",
+                []
+              ]
+            ]
+          ],
+          [
+            "Effet sur le prix",
+            [
+              [
+                "−ModDur × Δspread",
+                []
+              ],
+              [
+                "+ ½ × convexité × (Δspread)²",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "65. Crédit des États et collectivités",
+      "group": "r65",
+      "r": [
+        "Crédit des États et collectivités",
+        [
+          [
+            "Deux questions",
+            [
+              [
+                "Capacité de payer",
+                []
+              ],
+              [
+                "Volonté de payer",
+                []
+              ]
+            ]
+          ],
+          [
+            "Qualitatif",
+            [
+              [
+                "Institutions",
+                []
+              ],
+              [
+                "Budget et monnaie",
+                []
+              ],
+              [
+                "Économie",
+                []
+              ],
+              [
+                "Position extérieure",
+                []
+              ]
+            ]
+          ],
+          [
+            "Quantitatif",
+            [
+              [
+                "Burden : stock de dette",
+                []
+              ],
+              [
+                "Affordability : intérêts",
+                []
+              ],
+              [
+                "Réserves / dette extérieure",
+                []
+              ]
+            ]
+          ],
+          [
+            "Autres émetteurs",
+            [
+              [
+                "Agences : soutien implicite",
+                []
+              ],
+              [
+                "GO : impôt",
+                []
+              ],
+              [
+                "Revenue bond : DSCR",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "66. Crédit des entreprises",
+      "group": "r66",
+      "r": [
+        "Crédit des entreprises",
+        [
+          [
+            "Qualitatif",
+            [
+              [
+                "Modèle économique",
+                []
+              ],
+              [
+                "Concurrence",
+                []
+              ],
+              [
+                "Gouvernance",
+                []
+              ]
+            ]
+          ],
+          [
+            "Flux",
+            [
+              [
+                "EBITDA : pas du cash",
+                []
+              ],
+              [
+                "FFO : avant le BFR",
+                []
+              ],
+              [
+                "CFO : après le BFR",
+                []
+              ],
+              [
+                "RCF : après dividendes",
+                []
+              ]
+            ]
+          ],
+          [
+            "Ratios",
+            [
+              [
+                "EBIT/ventes : haut",
+                []
+              ],
+              [
+                "EBIT/intérêts : haut",
+                []
+              ],
+              [
+                "Dette/EBITDA : bas",
+                []
+              ],
+              [
+                "RCF/dette nette : haut",
+                []
+              ]
+            ]
+          ],
+          [
+            "Rang",
+            [
+              [
+                "Garanti, senior, subordonné",
+                []
+              ],
+              [
+                "Reste non couvert : senior unsecured",
+                []
+              ],
+              [
+                "Notching",
+                []
+              ],
+              [
+                "Subordination structurelle",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "67. Titrisation",
+      "group": "r67",
+      "r": [
+        "Titrisation",
+        [
+          [
+            "Le montage",
+            [
+              [
+                "Vente des prêts à une SPE",
+                []
+              ],
+              [
+                "La SPE émet les ABS",
+                []
+              ],
+              [
+                "Isolement en cas de faillite",
+                []
+              ]
+            ]
+          ],
+          [
+            "Les rôles",
+            [
+              [
+                "Originator : vend",
+                []
+              ],
+              [
+                "Servicer : encaisse",
+                []
+              ],
+              [
+                "Trustee : surveille",
+                []
+              ]
+            ]
+          ],
+          [
+            "Les gains",
+            [
+              [
+                "Banque : liquidité, commissions",
+                []
+              ],
+              [
+                "Investisseur : risque sur mesure",
+                []
+              ],
+              [
+                "Économie : crédit plus abondant",
+                []
+              ]
+            ]
+          ],
+          [
+            "Les risques",
+            [
+              [
+                "Crédit transféré, pas supprimé",
+                []
+              ],
+              [
+                "Dates de paiement incertaines",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "68. ABS : protections",
+      "group": "r68",
+      "r": [
+        "ABS : protections",
+        [
+          [
+            "Covered bond",
+            [
+              [
+                "Prêts au bilan",
+                []
+              ],
+              [
+                "Deux recours",
+                []
+              ],
+              [
+                "Pool renouvelé",
+                []
+              ]
+            ]
+          ],
+          [
+            "Protections internes",
+            [
+              [
+                "Surdimensionnement",
+                []
+              ],
+              [
+                "Marge excédentaire",
+                []
+              ],
+              [
+                "Tranches : equity d'abord",
+                []
+              ]
+            ]
+          ],
+          [
+            "Cartes de crédit",
+            [
+              [
+                "Lockout : intérêts seulement",
+                []
+              ],
+              [
+                "Puis amortissement",
+                []
+              ],
+              [
+                "Anticipé : signal d'alerte",
+                []
+              ]
+            ]
+          ],
+          [
+            "CDO",
+            [
+              [
+                "Gérant actif",
+                []
+              ],
+              [
+                "CLO : prêts à effet de levier",
+                []
+              ],
+              [
+                "Reste pour l'equity",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "69. MBS : prêts hypothécaires",
+      "group": "r69",
+      "r": [
+        "MBS : prêts hypothécaires",
+        [
+          [
+            "Remboursement anticipé",
+            [
+              [
+                "Taux en baisse : contraction",
+                []
+              ],
+              [
+                "Taux en hausse : extension",
+                []
+              ]
+            ]
+          ],
+          [
+            "Le prêt",
+            [
+              [
+                "LTV : bas, c'est mieux",
+                []
+              ],
+              [
+                "DTI : bas, c'est mieux",
+                []
+              ],
+              [
+                "Recourse ou nonrecourse",
+                []
+              ]
+            ]
+          ],
+          [
+            "Pass-through",
+            [
+              [
+                "WAC et WAM : soldes restants",
+                []
+              ],
+              [
+                "Taux versé = WAC − frais",
+                []
+              ]
+            ]
+          ],
+          [
+            "CMO",
+            [
+              [
+                "Séquentiel : A, puis B",
+                []
+              ],
+              [
+                "PAC et tranche de soutien",
+                []
+              ],
+              [
+                "PO et IO : sens opposés",
+                []
+              ]
+            ]
+          ],
+          [
+            "CMBS",
+            [
+              [
+                "DSCR = NOI / service de la dette",
+                []
+              ],
+              [
+                "Balloon risk",
+                []
+              ],
+              [
+                "Protections contre le rappel",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  ],
   "calculations": [
+    {
+      "id": "cfa-t07-calc4",
+      "group": "r51",
+      "category": "Contrat et flux",
+      "title": "Combien peut-elle encore emprunter ?",
+      "prompt": "Un exploitant de ports de plaisance (fictif) doit 84 M€. Son EBITDA est de 30 M€. Une clause l'autorise à emprunter davantage tant que dette/EBITDA ne dépasse pas 3,5 après l'opération. Combien peut-il encore emprunter ? Et si l'EBITDA baisse d'abord de 15 % ?",
+      "inputs": [
+        {
+          "label": "Dette actuelle",
+          "value": "84 M€"
+        },
+        {
+          "label": "EBITDA",
+          "value": "30 M€"
+        },
+        {
+          "label": "Plafond dette/EBITDA",
+          "value": "3,5"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Dette maximale",
+          "detail": "Le plafond porte sur la dette totale, pas sur la nouvelle dette.",
+          "latex": "3{,}5 \\times 30 = 105 \\text{ M€}"
+        },
+        {
+          "title": "Marge restante",
+          "detail": "On retire ce qui est déjà dû.",
+          "latex": "105 - 84 = 21 \\text{ M€}"
+        },
+        {
+          "title": "Après la baisse de l'EBITDA",
+          "detail": "L'EBITDA tombe à 25,5 M€. Le ratio monte sans aucun nouvel emprunt.",
+          "latex": "\\frac{84}{25{,}5} = 3{,}29 \\qquad 3{,}5 \\times 25{,}5 - 84 = 5{,}25 \\text{ M€}"
+        }
+      ],
+      "answer": "21 M€ aujourd'hui, seulement 5,25 M€ après la baisse de l'EBITDA",
+      "trap": "Oublier que l'EBITDA est au dénominateur : une mauvaise année réduit le droit d'emprunter, même si la dette n'a pas bougé."
+    },
+    {
+      "id": "cfa-t07-calc5",
+      "group": "r52",
+      "category": "Contrat et flux",
+      "title": "Un prêt avec un solde final",
+      "prompt": "Une cidrerie (fictive) emprunte 500 000 € sur 5 ans à 5,2 %, avec un paiement à la fin de chaque année. Il restera 150 000 € à rendre d'un coup à la fin. Calcule le paiement annuel, le capital remboursé la première année, puis la somme totale versée la cinquième année.",
+      "inputs": [
+        {
+          "label": "Montant emprunté",
+          "value": "500 000 €"
+        },
+        {
+          "label": "Taux annuel",
+          "value": "5,2 %"
+        },
+        {
+          "label": "Durée",
+          "value": "5 ans, un paiement par an"
+        },
+        {
+          "label": "Solde final (balloon)",
+          "value": "150 000 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ce que les paiements doivent amortir",
+          "detail": "On retire la valeur actuelle du solde final.",
+          "latex": "500\\,000 - \\frac{150\\,000}{1{,}052^5} = 383\\,584"
+        },
+        {
+          "title": "Paiement annuel",
+          "detail": "Formule de l'annuité, appliquée au reste.",
+          "latex": "A = 383\\,584 \\times \\frac{0{,}052}{1 - 1{,}052^{-5}} = 89\\,089"
+        },
+        {
+          "title": "Première année",
+          "detail": "Les intérêts portent sur toute la somme empruntée.",
+          "latex": "500\\,000 \\times 5{,}2\\% = 26\\,000 \\qquad 89\\,089 - 26\\,000 = 63\\,089"
+        },
+        {
+          "title": "Cinquième année",
+          "detail": "Le paiement habituel et le solde final tombent ensemble.",
+          "latex": "89\\,089 + 150\\,000 = 239\\,089"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 5 N, 5.2 I/Y, 500000 PV, 150000 +/− FV. CPT PMT donne −89 088,64."
+        }
+      ],
+      "answer": "Paiement annuel : 89 089 € · Capital remboursé la première année : 63 089 € · Dernière année : 239 089 €",
+      "trap": "Donner le même signe à PV et à FV : l'argent reçu et l'argent à rendre vont en sens contraire. Avec deux signes positifs, la réponse est fausse."
+    },
+    {
+      "id": "cfa-t07-calc6",
+      "group": "r52",
+      "category": "Contrat et flux",
+      "title": "Un titre indexé quand les prix montent puis baissent",
+      "prompt": "Une obligation de type TIPS a un nominal de 1 000 €, un coupon réel de 1,2 % payé par semestre et un indice de prix de départ de 250. L'indice vaut 255 après un semestre, puis 252,45 après deux. Calcule les deux coupons. Si l'indice vaut 245 à l'échéance, quel nominal reçois-tu ?",
+      "inputs": [
+        {
+          "label": "Nominal",
+          "value": "1 000 €"
+        },
+        {
+          "label": "Coupon réel",
+          "value": "1,2 % par an, semestriel"
+        },
+        {
+          "label": "Indice",
+          "value": "250, puis 255, puis 252,45"
+        },
+        {
+          "label": "Indice à l'échéance",
+          "value": "245"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Nominal ajusté",
+          "detail": "On suit toujours l'indice depuis le départ.",
+          "latex": "1\\,000 \\times \\frac{255}{250} = 1\\,020{,}00 \\qquad 1\\,000 \\times \\frac{252{,}45}{250} = 1\\,009{,}80"
+        },
+        {
+          "title": "Coupons",
+          "detail": "Le taux réel ne change pas ; le nominal, si.",
+          "latex": "1\\,020{,}00 \\times \\frac{1{,}2\\%}{2} = 6{,}12 \\qquad 1\\,009{,}80 \\times \\frac{1{,}2\\%}{2} = 6{,}06"
+        },
+        {
+          "title": "Échéance",
+          "detail": "L'indice est passé sous son niveau de départ. Le plancher du TIPS joue.",
+          "latex": "1\\,000 \\times \\frac{245}{250} = 980 \\qquad \\max(980 ; 1\\,000) = 1\\,000"
+        }
+      ],
+      "answer": "Coupons : 6,12 € puis 6,06 € · Nominal reçu à l'échéance : 1 000 €",
+      "trap": "Appliquer le plancher aux coupons. Il ne protège que le nominal, et seulement à l'échéance."
+    },
+    {
+      "id": "cfa-t07-calc7",
+      "group": "r52",
+      "category": "Contrat et flux",
+      "title": "Combien coûte le droit de convertir ?",
+      "prompt": "Une obligation convertible a un nominal de 1 000 € et un prix de conversion de 40 €. L'action cote 46 € et l'obligation 1 210 €. Calcule le ratio, la valeur et la prime de conversion. À quel cours de l'action la prime serait-elle nulle, à prix d'obligation inchangé ?",
+      "inputs": [
+        {
+          "label": "Nominal",
+          "value": "1 000 €"
+        },
+        {
+          "label": "Prix de conversion",
+          "value": "40 €"
+        },
+        {
+          "label": "Cours de l'action",
+          "value": "46 €"
+        },
+        {
+          "label": "Prix de l'obligation",
+          "value": "1 210 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ratio de conversion",
+          "detail": "Nombre d'actions reçues par obligation.",
+          "latex": "\\frac{1\\,000}{40} = 25"
+        },
+        {
+          "title": "Valeur de conversion",
+          "detail": "Ce que valent ces actions aujourd'hui.",
+          "latex": "25 \\times 46 = 1\\,150"
+        },
+        {
+          "title": "Prime de conversion",
+          "detail": "Ce que tu paies en plus des actions.",
+          "latex": "1\\,210 - 1\\,150 = 60 \\qquad \\frac{60}{1\\,150} = 5{,}2\\%"
+        },
+        {
+          "title": "Cours qui annule la prime",
+          "detail": "Il faut que 25 actions valent 1 210 €.",
+          "latex": "\\frac{1\\,210}{25} = 48{,}40"
+        }
+      ],
+      "answer": "25 actions · valeur de conversion de 1 150 € · prime de 60 €, soit 5,2 % · prime nulle à 48,40 €",
+      "trap": "Croire qu'il faut convertir dès que l'action dépasse 40 €. Ici, convertir ferait perdre 60 € par rapport à la vente de l'obligation."
+    },
+    {
+      "id": "cfa-t07-calc8",
+      "group": "r54",
+      "category": "Financement à court terme",
+      "title": "Un repo, du premier au dernier jour",
+      "prompt": "Une banque emprunte pendant 60 jours en donnant 20 M€ d'obligations en pension (repo). La décote (haircut) est de 4 %, le taux repo de 2,9 % sur 360 jours. Calcule le montant prêté, la marge initiale et le prix de rachat. Au jour 30, les titres ne valent plus que 19,5 M€ : quelle marge de variation faut-il livrer, en titres, pour couvrir aussi les intérêts courus ?",
+      "inputs": [
+        {
+          "label": "Valeur des titres",
+          "value": "20 M€"
+        },
+        {
+          "label": "Décote",
+          "value": "4 %"
+        },
+        {
+          "label": "Taux repo",
+          "value": "2,9 %, base 360"
+        },
+        {
+          "label": "Durée",
+          "value": "60 jours"
+        },
+        {
+          "label": "Valeur au jour 30",
+          "value": "19,5 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Montant prêté",
+          "detail": "La décote se calcule sur la valeur des titres.",
+          "latex": "20 \\times (1 - 0{,}04) = 19{,}20 \\text{ M€}"
+        },
+        {
+          "title": "Marge initiale",
+          "detail": "Même sécurité, rapportée cette fois au prêt.",
+          "latex": "\\frac{20}{19{,}20} = 104{,}17\\%"
+        },
+        {
+          "title": "Prix de rachat",
+          "detail": "Intérêt simple sur 60 jours.",
+          "latex": "19{,}20 \\times \\left(1 + 0{,}029 \\times \\frac{60}{360}\\right) = 19{,}2928 \\text{ M€}"
+        },
+        {
+          "title": "Titres exigés au jour 30",
+          "detail": "Le prêt a grossi des intérêts courus. La marge initiale s'applique à ce total.",
+          "latex": "19{,}20 \\times \\left(1 + 0{,}029 \\times \\frac{30}{360}\\right) = 19{,}2464 \\qquad 19{,}2464 \\times 1{,}041667 = 20{,}0483"
+        },
+        {
+          "title": "Marge de variation",
+          "detail": "Écart entre les titres exigés et les titres présents.",
+          "latex": "20{,}0483 - 19{,}5 = 0{,}5483 \\text{ M€}"
+        }
+      ],
+      "answer": "Prêt : 19,20 M€ · marge initiale : 104,17 % · rachat : 19,2928 M€ · titres à ajouter : environ 548 000 €",
+      "trap": "Demander seulement 500 000 €, la baisse des titres. Il faut aussi couvrir les intérêts courus."
+    },
+    {
+      "id": "cfa-t07-calc9",
+      "group": "r55",
+      "category": "Émission",
+      "title": "Une adjudication, deux façons de payer",
+      "prompt": "Un État vend 12 Md€ d'obligations. Les offres non compétitives demandent 2 Md€. Quatre banques font des offres compétitives : Aster, 4 Md€ à 3,10 % ; Bleuet, 3,5 Md€ à 3,12 % ; Cosmos, 4 Md€ à 3,15 % ; Dahlia, 5 Md€ à 3,17 %. Combien obtient chaque banque, et à quel rendement, en prix unique puis en prix multiples ?",
+      "inputs": [
+        {
+          "label": "Montant à placer",
+          "value": "12 Md€"
+        },
+        {
+          "label": "Offres non compétitives",
+          "value": "2 Md€"
+        },
+        {
+          "label": "Offres compétitives",
+          "value": "4 à 3,10 % ; 3,5 à 3,12 % ; 4 à 3,15 % ; 5 à 3,17 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Reste pour les offres compétitives",
+          "detail": "Les offres non compétitives sont servies en entier, et d'abord.",
+          "latex": "12 - 2 = 10 \\text{ Md€}"
+        },
+        {
+          "title": "Classer du rendement le plus bas au plus haut",
+          "detail": "Aster et Bleuet sont servies en entier. Cosmos prend le reste, Dahlia rien.",
+          "latex": "10 - 4 - 3{,}5 = 2{,}5 \\text{ Md€ pour Cosmos}"
+        },
+        {
+          "title": "Rendement limite (cut-off yield)",
+          "detail": "C'est le dernier rendement accepté : 3,15 %. En prix unique, tous le reçoivent."
+        },
+        {
+          "title": "Prix multiples",
+          "detail": "Chacun reçoit le rendement qu'il a demandé. Moyenne des offres compétitives servies :",
+          "latex": "\\frac{4 \\times 3{,}10 + 3{,}5 \\times 3{,}12 + 2{,}5 \\times 3{,}15}{10} = 3{,}12\\%"
+        }
+      ],
+      "answer": "Aster 4 Md€, Bleuet 3,5 Md€, Cosmos 2,5 Md€, Dahlia rien. Prix unique : 3,15 % pour tous. Prix multiples : 3,10 %, 3,12 % et 3,15 %, soit 3,12 % en moyenne.",
+      "trap": "Conclure que les prix multiples coûtent toujours moins cher à l'État. À offres égales, oui ; mais les banques changent leurs offres quand la règle change."
+    },
     {
       "id": "cfa-t07-calc1",
       "category": "Valorisation obligataire",
@@ -56,6 +1825,739 @@
       "answer": "Coupon couru = 10 € · Full Price = 990 € (montant réellement payé par l'acheteur)",
       "trap": "Les marchés cotent le Flat Price (clean) pour éviter un saut artificiel du prix le jour du détachement du coupon, mais l'acheteur règle le Full Price.",
       "group": "r56"
+    },
+    {
+      "id": "cfa-t07-calc10",
+      "group": "r56",
+      "category": "Valorisation obligataire",
+      "title": "Un prix semestriel, aujourd'hui et dans un an",
+      "prompt": "Une obligation de 5 ans verse un coupon de 4 % par an, en deux fois. Le marché exige 4,8 % (base semestrielle). Calcule son prix pour 100 de nominal. Quel sera son prix dans un an, juste après le coupon, si le rendement n'a pas bougé ?",
+      "inputs": [
+        {
+          "label": "Durée",
+          "value": "5 ans, coupon semestriel"
+        },
+        {
+          "label": "Coupon",
+          "value": "4 % par an"
+        },
+        {
+          "label": "Rendement (YTM)",
+          "value": "4,8 %, base semestrielle"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Passer en semestres",
+          "detail": "Trois changements : coupon, taux, nombre de périodes.",
+          "latex": "C = \\frac{4}{2} = 2 \\qquad r = \\frac{4{,}8\\%}{2} = 2{,}4\\% \\qquad N = 10"
+        },
+        {
+          "title": "Prix aujourd'hui",
+          "detail": "Coupon inférieur au rendement : le prix doit être sous 100.",
+          "latex": "P = \\sum_{t=1}^{10} \\frac{2}{1{,}024^t} + \\frac{100}{1{,}024^{10}} = 96{,}48"
+        },
+        {
+          "title": "Prix dans un an",
+          "detail": "Il reste 8 semestres.",
+          "latex": "P = \\sum_{t=1}^{8} \\frac{2}{1{,}024^t} + \\frac{100}{1{,}024^{8}} = 97{,}12"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 10 N, 2.4 I/Y, 2 PMT, 100 FV. CPT PV donne −96,48. Tape ensuite 8 N, puis CPT PV : −97,12."
+        }
+      ],
+      "answer": "96,48 aujourd'hui, 97,12 dans un an : le titre remonte vers 100 (pull to par)",
+      "trap": "Lire la hausse de 0,64 comme une baisse des taux. Le rendement n'a pas changé : seul le temps a passé."
+    },
+    {
+      "id": "cfa-t07-calc11",
+      "group": "r56",
+      "category": "Valorisation obligataire",
+      "title": "Le montant exact à verser entre deux coupons",
+      "prompt": "Une obligation verse 5,2 % par an, en deux fois. Il reste 10 coupons. Le rendement exigé est de 4,6 % (base semestrielle). Tu achètes 50 jours après le dernier coupon, en base 30/360. Calcule le prix plein (full price), les intérêts courus et le prix coté (flat price).",
+      "inputs": [
+        {
+          "label": "Coupon semestriel",
+          "value": "2,60"
+        },
+        {
+          "label": "Rendement par semestre",
+          "value": "2,3 %"
+        },
+        {
+          "label": "Coupons restants",
+          "value": "10"
+        },
+        {
+          "label": "Jours écoulés",
+          "value": "50 sur 180"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Valeur au dernier coupon",
+          "detail": "On fait comme si on achetait ce jour-là.",
+          "latex": "PV = \\sum_{t=1}^{10} \\frac{2{,}60}{1{,}023^t} + \\frac{100}{1{,}023^{10}} = 102{,}653"
+        },
+        {
+          "title": "Prix plein",
+          "detail": "On fait avancer cette valeur de 50 jours, en intérêts composés.",
+          "latex": "102{,}653 \\times 1{,}023^{50/180} = 103{,}303"
+        },
+        {
+          "title": "Intérêts courus",
+          "detail": "Simple prorata du coupon.",
+          "latex": "2{,}60 \\times \\frac{50}{180} = 0{,}722"
+        },
+        {
+          "title": "Prix coté",
+          "detail": "Ce que l'écran affiche.",
+          "latex": "103{,}303 - 0{,}722 = 102{,}581"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 10 N, 2.3 I/Y, 2.6 PMT, 100 FV. CPT PV, puis +/− STO 1 garde 102,653 en mémoire. Ensuite 1.023 yˣ ( 50 ÷ 180 ) × RCL 1 = donne 103,303."
+        }
+      ],
+      "answer": "Prix plein : 103,30 · intérêts courus : 0,72 · prix coté : 102,58",
+      "trap": "Verser le prix coté. L'acheteur paie toujours le prix plein, intérêts courus compris."
+    },
+    {
+      "id": "cfa-t07-calc12",
+      "group": "r56",
+      "category": "Valorisation obligataire",
+      "title": "Estimer un titre qui ne cote pas",
+      "prompt": "Une obligation de 6 ans, à coupon annuel de 3,5 %, ne s'échange jamais. Quatre titres de même qualité cotent : à 4 ans, ils rapportent 3,70 % et 3,90 % ; à 9 ans, 4,55 % et 4,65 %. Estime son rendement, puis son prix (matrix pricing).",
+      "inputs": [
+        {
+          "label": "Titre à estimer",
+          "value": "6 ans, coupon annuel de 3,5 %"
+        },
+        {
+          "label": "Comparables à 4 ans",
+          "value": "3,70 % et 3,90 %"
+        },
+        {
+          "label": "Comparables à 9 ans",
+          "value": "4,55 % et 4,65 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Moyenne par durée",
+          "detail": "Un seul rendement pour chaque échéance.",
+          "latex": "\\frac{3{,}70 + 3{,}90}{2} = 3{,}80\\% \\qquad \\frac{4{,}55 + 4{,}65}{2} = 4{,}60\\%"
+        },
+        {
+          "title": "Interpolation",
+          "detail": "6 ans est à 2 ans du premier point, sur 5 ans d'écart.",
+          "latex": "3{,}80 + \\frac{6 - 4}{9 - 4} \\times (4{,}60 - 3{,}80) = 4{,}12\\%"
+        },
+        {
+          "title": "Prix",
+          "detail": "On actualise au rendement estimé.",
+          "latex": "P = \\sum_{t=1}^{6} \\frac{3{,}5}{1{,}0412^t} + \\frac{100}{1{,}0412^6} = 96{,}76"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 6 N, 4.12 I/Y, 3.5 PMT, 100 FV. CPT PV donne −96,76."
+        }
+      ],
+      "answer": "Rendement estimé : 4,12 % · prix estimé : 96,76",
+      "trap": "Faire la moyenne des quatre rendements (4,20 %) : elle placerait le titre au milieu, à 6,5 ans, et non à 6 ans."
+    },
+    {
+      "id": "cfa-t07-calc13",
+      "group": "r57",
+      "category": "Rendements et spreads",
+      "title": "Trois rendements, trois périodicités",
+      "prompt": "Trois titres de même risque affichent : A, 4,85 % en base semestrielle ; B, 4,84 % en base mensuelle ; C, 4,90 % en base annuelle. Classe-les, puis exprime le rendement de B en base semestrielle.",
+      "inputs": [
+        {
+          "label": "A",
+          "value": "4,85 %, périodicité 2"
+        },
+        {
+          "label": "B",
+          "value": "4,84 %, périodicité 12"
+        },
+        {
+          "label": "C",
+          "value": "4,90 %, périodicité 1"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendement annuel effectif de A",
+          "detail": "On compose deux fois 2,425 %.",
+          "latex": "1{,}02425^2 - 1 = 4{,}909\\%"
+        },
+        {
+          "title": "Rendement annuel effectif de B",
+          "detail": "On compose douze fois le taux mensuel.",
+          "latex": "\\left(1 + \\frac{0{,}0484}{12}\\right)^{12} - 1 = 4{,}949\\%"
+        },
+        {
+          "title": "C",
+          "detail": "La périodicité est déjà annuelle : 4,900 %."
+        },
+        {
+          "title": "B en base semestrielle",
+          "detail": "Six mois composés, puis fois 2.",
+          "latex": "2 \\times \\left[\\left(1 + \\frac{0{,}0484}{12}\\right)^{6} - 1\\right] = 4{,}889\\%"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "2ND ICONV, puis 4.84 ENTER ↓ ↓ 12 ENTER ↑. CPT sur EFF donne 4,949. Garde ce taux effectif, puis ↓ 2 ENTER ↓, et CPT sur NOM donne 4,889."
+        }
+      ],
+      "answer": "B (4,949 %), puis A (4,909 %), puis C (4,900 %) · B en base semestrielle : 4,89 %",
+      "trap": "Classer sur les taux affichés : C semblait premier, il est dernier."
+    },
+    {
+      "id": "cfa-t07-calc14",
+      "group": "r57",
+      "category": "Rendements et spreads",
+      "title": "Rappelée ou non : quel est le pire cas ?",
+      "prompt": "Une obligation de 7 ans verse un coupon annuel de 6 % et cote 107. L'émetteur peut la rappeler à 102 dans 3 ans, ou à 101 dans 4 ans. Calcule son rendement courant, les trois rendements possibles et le rendement au pire (yield to worst).",
+      "inputs": [
+        {
+          "label": "Prix coté",
+          "value": "107"
+        },
+        {
+          "label": "Coupon annuel",
+          "value": "6"
+        },
+        {
+          "label": "Échéance",
+          "value": "7 ans, à 100"
+        },
+        {
+          "label": "Rappels",
+          "value": "102 dans 3 ans ; 101 dans 4 ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rendement courant",
+          "detail": "Coupon seul, sans la perte jusqu'au remboursement.",
+          "latex": "\\frac{6}{107} = 5{,}61\\%"
+        },
+        {
+          "title": "Jamais rappelée (YTM)",
+          "detail": "Sept coupons, puis 100.",
+          "latex": "107 = \\sum_{t=1}^{7} \\frac{6}{(1+y)^t} + \\frac{100}{(1+y)^7} \\Rightarrow y = 4{,}80\\%"
+        },
+        {
+          "title": "Rappel dans 3 ans",
+          "detail": "Trois coupons, puis 102.",
+          "latex": "107 = \\sum_{t=1}^{3} \\frac{6}{(1+y)^t} + \\frac{102}{(1+y)^3} \\Rightarrow y = 4{,}11\\%"
+        },
+        {
+          "title": "Rappel dans 4 ans",
+          "detail": "Quatre coupons, puis 101.",
+          "latex": "107 = \\sum_{t=1}^{4} \\frac{6}{(1+y)^t} + \\frac{101}{(1+y)^4} \\Rightarrow y = 4{,}29\\%"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 7 N, 107 +/− PV, 6 PMT, 100 FV, CPT I/Y. Ensuite 3 N, 102 FV, CPT I/Y. Enfin 4 N, 101 FV, CPT I/Y."
+        }
+      ],
+      "answer": "Rendement courant 5,61 % · YTM 4,80 % · rappel à 3 ans 4,11 % · rappel à 4 ans 4,29 % · rendement au pire 4,11 %",
+      "trap": "Laisser FV à 100 dans les scénarios de rappel : le dernier versement est le prix de rappel."
+    },
+    {
+      "id": "cfa-t07-calc15",
+      "group": "r57",
+      "category": "Rendements et spreads",
+      "title": "Une obligation, quatre écarts",
+      "prompt": "Une obligation rappelable de 6 ans rapporte 5,10 %. L'État rapporte 2,70 % à 5 ans et 3,15 % à 8 ans. Le swap à 6 ans est à 3,05 %. Le Z-spread du titre est de 215 pb, et l'option de rappel vaut 40 pb par an. Une obligation sans option, de même qualité et de même durée, a un Z-spread de 185 pb. Calcule le G-spread, l'I-spread et l'OAS. Laquelle paie le mieux son risque ?",
+      "inputs": [
+        {
+          "label": "Rendement du titre",
+          "value": "5,10 %"
+        },
+        {
+          "label": "État à 5 et 8 ans",
+          "value": "2,70 % et 3,15 %"
+        },
+        {
+          "label": "Swap à 6 ans",
+          "value": "3,05 %"
+        },
+        {
+          "label": "Z-spread et option",
+          "value": "215 pb et 40 pb"
+        },
+        {
+          "label": "Titre sans option",
+          "value": "Z-spread de 185 pb"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Taux de l'État à 6 ans",
+          "detail": "On interpole entre 5 et 8 ans.",
+          "latex": "2{,}70 + \\frac{6 - 5}{8 - 5} \\times 0{,}45 = 2{,}85\\%"
+        },
+        {
+          "title": "G-spread",
+          "detail": "Écart avec l'État.",
+          "latex": "5{,}10 - 2{,}85 = 2{,}25\\% = 225 \\text{ pb}"
+        },
+        {
+          "title": "I-spread",
+          "detail": "Écart avec le swap.",
+          "latex": "5{,}10 - 3{,}05 = 2{,}05\\% = 205 \\text{ pb}"
+        },
+        {
+          "title": "OAS",
+          "detail": "On retire ce qui rémunère l'option vendue à l'émetteur.",
+          "latex": "215 - 40 = 175 \\text{ pb}"
+        },
+        {
+          "title": "Comparer",
+          "detail": "Sans option, l'OAS est égal au Z-spread. Le titre simple offre 185 pb contre 175 pb."
+        }
+      ],
+      "answer": "G-spread 225 pb · I-spread 205 pb · OAS 175 pb. Le titre sans option paie mieux : 10 pb de plus à risque égal.",
+      "trap": "Comparer les Z-spreads (215 contre 185) : une partie des 215 pb paie seulement le risque de rappel."
+    },
+    {
+      "id": "cfa-t07-calc16",
+      "group": "r58",
+      "category": "Valorisation obligataire",
+      "title": "Une obligation à taux variable quand le crédit s'améliore",
+      "prompt": "Une FRN de 4 ans paie MRR + 1,50 %, par semestre. Le MRR est à 3,20 %. L'émetteur va mieux : le marché n'exige plus que 1,10 % de marge. Calcule le prix à une date de révision. Que devient-il si le MRR monte à 4,20 %, sans autre changement ?",
+      "inputs": [
+        {
+          "label": "MRR",
+          "value": "3,20 %"
+        },
+        {
+          "label": "Marge affichée (QM)",
+          "value": "1,50 %"
+        },
+        {
+          "label": "Marge exigée (DM)",
+          "value": "1,10 %"
+        },
+        {
+          "label": "Durée",
+          "value": "4 ans, 8 semestres"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Coupon par semestre",
+          "detail": "Il suit la marge affichée.",
+          "latex": "\\frac{(3{,}20\\% + 1{,}50\\%) \\times 100}{2} = 2{,}35"
+        },
+        {
+          "title": "Taux d'actualisation",
+          "detail": "Il suit la marge exigée.",
+          "latex": "\\frac{3{,}20\\% + 1{,}10\\%}{2} = 2{,}15\\%"
+        },
+        {
+          "title": "Prix",
+          "detail": "Le titre paie plus que demandé : on attend plus de 100.",
+          "latex": "P = \\sum_{t=1}^{8} \\frac{2{,}35}{1{,}0215^t} + \\frac{100}{1{,}0215^8} = 101{,}46"
+        },
+        {
+          "title": "MRR à 4,20 %",
+          "detail": "Coupon et taux montent ensemble : 2,85 et 2,65 %.",
+          "latex": "P = \\sum_{t=1}^{8} \\frac{2{,}85}{1{,}0265^t} + \\frac{100}{1{,}0265^8} = 101{,}42"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 8 N, 2.15 I/Y, 2.35 PMT, 100 FV. CPT PV donne −101,46."
+        }
+      ],
+      "answer": "101,46 aujourd'hui, 101,42 après la hausse du MRR : le prix ne bouge presque pas",
+      "trap": "Actualiser avec la marge affichée : on trouve toujours 100, et on ne voit plus que le crédit a changé."
+    },
+    {
+      "id": "cfa-t07-calc17",
+      "group": "r58",
+      "category": "Marché monétaire",
+      "title": "Trois taux qui ne parlent pas la même langue",
+      "prompt": "Tu places de l'argent pendant 120 jours. Trois choix : un billet de trésorerie à 4,10 % en escompte (discount rate), base 360 ; un certificat de dépôt à 4,10 % add-on, base 360 ; un dépôt à 4,16 % add-on, base 365. Classe-les en rendement équivalent obligataire (BEY), avec trois décimales.",
+      "inputs": [
+        {
+          "label": "Billet",
+          "value": "escompte de 4,10 %, base 360"
+        },
+        {
+          "label": "Certificat",
+          "value": "add-on de 4,10 %, base 360"
+        },
+        {
+          "label": "Dépôt",
+          "value": "add-on de 4,16 %, base 365"
+        },
+        {
+          "label": "Durée",
+          "value": "120 jours"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Prix du billet, pour 100",
+          "detail": "La décote se calcule sur la valeur finale.",
+          "latex": "100 \\times \\left(1 - 0{,}041 \\times \\frac{120}{360}\\right) = 98{,}6333"
+        },
+        {
+          "title": "Gain réel du billet",
+          "detail": "On rapporte la décote à l'argent versé.",
+          "latex": "\\frac{100 - 98{,}6333}{98{,}6333} = 1{,}3856\\%"
+        },
+        {
+          "title": "BEY du billet",
+          "detail": "On passe à une année de 365 jours.",
+          "latex": "1{,}3856\\% \\times \\frac{365}{120} = 4{,}215\\%"
+        },
+        {
+          "title": "BEY du certificat",
+          "detail": "Il est déjà en add-on : seule la base change.",
+          "latex": "4{,}10\\% \\times \\frac{365}{360} = 4{,}157\\%"
+        },
+        {
+          "title": "BEY du dépôt",
+          "detail": "Add-on sur 365 jours : c'est déjà un BEY, 4,16 %."
+        }
+      ],
+      "answer": "Billet : 4,215 % · dépôt : 4,160 % · certificat : 4,157 %. Le billet rapporte le plus, le certificat le moins, de très peu.",
+      "trap": "Croire que le billet et le certificat se valent parce qu'ils affichent tous deux 4,10 %."
+    },
+    {
+      "id": "cfa-t07-calc3",
+      "category": "Courbe des taux",
+      "title": "Taux forward 1y1y à partir des taux spot",
+      "prompt": "Le taux zéro-coupon (spot) à 1 an est S1 = 3,00 % et le taux spot à 2 ans est S2 = 4,00 %. Calculez le taux forward 1 an dans 1 an (1y1y).",
+      "inputs": [
+        {
+          "label": "Spot 1 an (S1)",
+          "value": "3,00 %"
+        },
+        {
+          "label": "Spot 2 ans (S2)",
+          "value": "4,00 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Condition d'absence d'arbitrage",
+          "detail": "(1 + S2)² = (1 + S1)(1 + f_1,1).",
+          "latex": "(1{,}04)^2 = (1{,}03)(1 + f_{1,1})"
+        },
+        {
+          "title": "Résolution",
+          "detail": "f_1,1 = (1,0816 / 1,03) − 1 = 5,01 %.",
+          "latex": "f_{1,1} = \\frac{1{,}04^2}{1{,}03} - 1 = 5{,}01\\%"
+        }
+      ],
+      "answer": "f(1,1) = 5,01 %",
+      "trap": "Quand la courbe spot est croissante (S2 > S1), la courbe forward se situe toujours AU-DESSUS de la courbe spot (f_1,1 > S2).",
+      "group": "r59"
+    },
+    {
+      "id": "cfa-t07-calc18",
+      "group": "r59",
+      "category": "Courbe des taux",
+      "title": "Prix et taux au pair tirés des taux spot",
+      "prompt": "Les taux spot sont de 2,0 % à 1 an, 2,6 % à 2 ans et 3,0 % à 3 ans. Calcule le prix d'une obligation de 3 ans à coupon annuel de 3,5 %. Quel coupon lui faudrait-il pour valoir exactement 100 ?",
+      "inputs": [
+        {
+          "label": "Taux spot",
+          "value": "2,0 %, 2,6 % et 3,0 %"
+        },
+        {
+          "label": "Coupon",
+          "value": "3,5 % annuel"
+        },
+        {
+          "label": "Durée",
+          "value": "3 ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Facteurs d'actualisation",
+          "detail": "Un taux par date.",
+          "latex": "\\frac{1}{1{,}02} = 0{,}98039 \\qquad \\frac{1}{1{,}026^2} = 0{,}94996 \\qquad \\frac{1}{1{,}03^3} = 0{,}91514"
+        },
+        {
+          "title": "Prix",
+          "detail": "Chaque paiement est multiplié par son facteur.",
+          "latex": "3{,}5 \\times 0{,}98039 + 3{,}5 \\times 0{,}94996 + 103{,}5 \\times 0{,}91514 = 101{,}47"
+        },
+        {
+          "title": "Taux au pair (par rate)",
+          "detail": "Le coupon qui ramène le prix à 100.",
+          "latex": "\\frac{1 - 0{,}91514}{0{,}98039 + 0{,}94996 + 0{,}91514} = 2{,}98\\%"
+        },
+        {
+          "title": "Contrôle",
+          "detail": "Le coupon de 3,5 % dépasse le taux au pair : le prix doit dépasser 100. C'est le cas."
+        }
+      ],
+      "answer": "Prix : 101,47 · taux au pair à 3 ans : 2,98 %",
+      "trap": "Prendre le taux spot à 3 ans comme taux au pair. Sur une courbe croissante, le taux au pair est un peu plus bas."
+    },
+    {
+      "id": "cfa-t07-calc19",
+      "group": "r59",
+      "category": "Courbe des taux",
+      "title": "Des taux spot aux forwards, puis au prix",
+      "prompt": "Les taux spot sont de 2,2 % à 1 an, 2,7 % à 2 ans et 3,3 % à 3 ans. Calcule les taux forward 1y1y, 2y1y et 1y2y. Retrouve ensuite, avec les forwards, le prix d'une obligation de 3 ans à coupon annuel de 4,5 %.",
+      "inputs": [
+        {
+          "label": "Spot 1 an",
+          "value": "2,2 %"
+        },
+        {
+          "label": "Spot 2 ans",
+          "value": "2,7 %"
+        },
+        {
+          "label": "Spot 3 ans",
+          "value": "3,3 %"
+        },
+        {
+          "label": "Coupon",
+          "value": "4,5 % annuel"
+        }
+      ],
+      "steps": [
+        {
+          "title": "1y1y",
+          "detail": "Un prêt d'un an qui commence dans un an.",
+          "latex": "\\frac{1{,}027^2}{1{,}022} - 1 = 3{,}20\\%"
+        },
+        {
+          "title": "2y1y",
+          "detail": "Un prêt d'un an qui commence dans deux ans.",
+          "latex": "\\frac{1{,}033^3}{1{,}027^2} - 1 = 4{,}51\\%"
+        },
+        {
+          "title": "1y2y",
+          "detail": "Un prêt de deux ans : il faut une racine carrée pour revenir à un taux annuel.",
+          "latex": "\\left(\\frac{1{,}033^3}{1{,}022}\\right)^{1/2} - 1 = 3{,}85\\%"
+        },
+        {
+          "title": "Prix avec les forwards",
+          "detail": "On multiplie les taux traversés jusqu'à chaque paiement.",
+          "latex": "\\frac{4{,}5}{1{,}022} + \\frac{4{,}5}{1{,}022 \\times 1{,}03202} + \\frac{104{,}5}{1{,}022 \\times 1{,}03202 \\times 1{,}04511} = 103{,}47"
+        }
+      ],
+      "answer": "1y1y : 3,20 % · 2y1y : 4,51 % · 1y2y : 3,85 % · prix : 103,47, comme avec les taux spot",
+      "trap": "Lire 1y2y comme « de l'année 1 à l'année 2 ». Le second chiffre est la durée : ce prêt finit dans 3 ans."
+    },
+    {
+      "id": "cfa-t07-calc20",
+      "group": "r60",
+      "category": "Risque de taux",
+      "title": "Vendre avant l'échéance après une hausse des taux",
+      "prompt": "Tu achètes à 100 une obligation de 10 ans, coupon annuel de 5 %. Juste après, le rendement du marché passe à 6 % et y reste : tes coupons sont replacés à ce taux. Tu vends dans 4 ans, juste après le coupon. Quel est ton rendement annuel (horizon yield) ? Quelle est ta moins-value ?",
+      "inputs": [
+        {
+          "label": "Prix d'achat",
+          "value": "100, soit un YTM de 5 %"
+        },
+        {
+          "label": "Coupon annuel",
+          "value": "5"
+        },
+        {
+          "label": "Nouveau taux",
+          "value": "6 %"
+        },
+        {
+          "label": "Horizon",
+          "value": "4 ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Coupons replacés",
+          "detail": "Ils travaillent au nouveau taux.",
+          "latex": "5 \\times \\frac{1{,}06^4 - 1}{0{,}06} = 21{,}873"
+        },
+        {
+          "title": "Prix de vente",
+          "detail": "Il reste 6 ans, actualisés au nouveau taux.",
+          "latex": "\\sum_{t=1}^{6} \\frac{5}{1{,}06^t} + \\frac{100}{1{,}06^6} = 95{,}083"
+        },
+        {
+          "title": "Rendement annuel",
+          "detail": "On compare tout ce que tu as reçu au prix payé.",
+          "latex": "\\left(\\frac{21{,}873 + 95{,}083}{100}\\right)^{1/4} - 1 = 3{,}99\\%"
+        },
+        {
+          "title": "Moins-value",
+          "detail": "Référence : la valeur comptable, calculée au YTM d'achat. Titre acheté au pair, donc 100.",
+          "latex": "95{,}08 - 100 = -4{,}92"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 4 N, 6 I/Y, 5 PMT, 0 PV, CPT FV : −21,873. Prix de vente : 2ND CLR TVM, puis 6 N, 6 I/Y, 5 PMT, 100 FV, CPT PV : −95,083."
+        }
+      ],
+      "answer": "Rendement annuel : 3,99 % · moins-value : −4,92 pour 100",
+      "trap": "Attendre plus de 5 % parce que les taux ont monté. À 4 ans, le risque de prix l'emporte encore sur le gain de réinvestissement."
+    },
+    {
+      "id": "cfa-t07-calc21",
+      "group": "r60",
+      "category": "Risque de taux",
+      "title": "La date moyenne des paiements",
+      "prompt": "Une obligation de 4 ans verse un coupon annuel de 5 % et rapporte 6 %. Calcule sa duration de Macaulay. Zoé veut son argent dans 3 ans, Yanis garde le titre jusqu'au bout. Quel est leur écart de duration (duration gap), et que craint chacun ?",
+      "inputs": [
+        {
+          "label": "Durée",
+          "value": "4 ans"
+        },
+        {
+          "label": "Coupon annuel",
+          "value": "5"
+        },
+        {
+          "label": "Rendement",
+          "value": "6 %"
+        },
+        {
+          "label": "Horizons",
+          "value": "3 ans et 4 ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Valeurs actuelles",
+          "detail": "Le total donne le prix.",
+          "latex": "4{,}717 + 4{,}450 + 4{,}198 + 83{,}170 = 96{,}535"
+        },
+        {
+          "title": "Poids",
+          "detail": "Chaque valeur actuelle est divisée par le prix. Total : 100 %, aux arrondis près.",
+          "latex": "4{,}89\\% \\quad 4{,}61\\% \\quad 4{,}35\\% \\quad 86{,}16\\%"
+        },
+        {
+          "title": "Duration de Macaulay",
+          "detail": "Moyenne des dates, pondérée par ces poids.",
+          "latex": "1 \\times 0{,}0489 + 2 \\times 0{,}0461 + 3 \\times 0{,}0435 + 4 \\times 0{,}8616 = 3{,}72 \\text{ ans}"
+        },
+        {
+          "title": "Écarts de duration",
+          "detail": "Duration moins horizon.",
+          "latex": "\\text{Zoé} : 3{,}72 - 3 = +0{,}72 \\qquad \\text{Yanis} : 3{,}72 - 4 = -0{,}28"
+        }
+      ],
+      "answer": "Duration : 3,72 ans. Zoé (+0,72) craint une hausse des taux ; Yanis (−0,28) craint une baisse.",
+      "trap": "Comparer l'horizon de Zoé à l'échéance de 4 ans. C'est la duration qui compte."
+    },
+    {
+      "id": "cfa-t07-calc22",
+      "group": "r61",
+      "category": "Risque de taux",
+      "title": "La duration à partir de trois prix",
+      "prompt": "Une obligation de 15 ans, coupon annuel de 3 %, rapporte 4 %. Elle vaut 88,8816. Son prix serait de 91,5135 à 3,75 % et de 86,3418 à 4,25 %. Calcule la duration modifiée approchée, puis la duration de Macaulay. Avec la duration seule, quelle variation de prix prévois-tu si le taux monte de 40 pb ?",
+      "inputs": [
+        {
+          "label": "Prix actuel",
+          "value": "88,8816"
+        },
+        {
+          "label": "Prix à 3,75 %",
+          "value": "91,5135"
+        },
+        {
+          "label": "Prix à 4,25 %",
+          "value": "86,3418"
+        },
+        {
+          "label": "Choc utilisé",
+          "value": "25 pb de chaque côté"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Duration modifiée approchée",
+          "detail": "Au numérateur, le prix le plus élevé vient en premier.",
+          "latex": "\\frac{91{,}5135 - 86{,}3418}{2 \\times 0{,}0025 \\times 88{,}8816} = 11{,}637"
+        },
+        {
+          "title": "Duration de Macaulay",
+          "detail": "On multiplie par 1 + taux de la période.",
+          "latex": "11{,}637 \\times 1{,}04 = 12{,}10 \\text{ ans}"
+        },
+        {
+          "title": "Hausse de 40 pb",
+          "detail": "40 pb s'écrivent 0,0040.",
+          "latex": "-11{,}637 \\times 0{,}0040 = -4{,}65\\%"
+        },
+        {
+          "title": "Contrôle",
+          "detail": "En recalculant le prix à 4,40 %, on trouve −4,52 %. La droite exagère un peu la baisse."
+        }
+      ],
+      "answer": "Duration modifiée : 11,64 · duration de Macaulay : 12,10 ans · variation prévue : −4,65 %",
+      "trap": "Diviser par 0,0025 au lieu de 2 × 0,0025 : la duration obtenue serait deux fois trop grande."
+    },
+    {
+      "id": "cfa-t07-calc23",
+      "group": "r61",
+      "category": "Risque de taux",
+      "title": "Traduire la duration en euros",
+      "prompt": "Tu détiens 4 M€ de nominal d'une obligation à coupon semestriel. Prix coté : 97,30 ; intérêts courus : 1,20. Duration de Macaulay : 6,9 ans ; rendement : 4,4 % (base semestrielle). Calcule la money duration et la PVBP de ta position, puis le gain si le rendement baisse de 35 pb.",
+      "inputs": [
+        {
+          "label": "Nominal",
+          "value": "4 000 000 €"
+        },
+        {
+          "label": "Prix coté et intérêts courus",
+          "value": "97,30 et 1,20"
+        },
+        {
+          "label": "Duration de Macaulay",
+          "value": "6,9 ans"
+        },
+        {
+          "label": "Rendement",
+          "value": "4,4 %, base semestrielle"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Valeur de la position",
+          "detail": "Toujours au prix plein.",
+          "latex": "4\\,000\\,000 \\times \\frac{97{,}30 + 1{,}20}{100} = 3\\,940\\,000"
+        },
+        {
+          "title": "Duration modifiée",
+          "detail": "On divise par 1 + taux du semestre.",
+          "latex": "\\frac{6{,}9}{1{,}022} = 6{,}751"
+        },
+        {
+          "title": "Money duration",
+          "detail": "Sensibilité en euros, pour une variation de taux égale à 1.",
+          "latex": "6{,}751 \\times 3\\,940\\,000 \\approx 26{,}60 \\text{ M€}"
+        },
+        {
+          "title": "PVBP",
+          "detail": "Un point de base vaut 0,0001.",
+          "latex": "26{,}60 \\text{ M€} \\times 0{,}0001 = 2\\,660"
+        },
+        {
+          "title": "Baisse de 35 pb",
+          "detail": "On multiplie la PVBP par 35. Taux en baisse : c'est un gain.",
+          "latex": "2\\,660 \\times 35 \\approx 93\\,100"
+        }
+      ],
+      "answer": "Money duration : 26,60 M€ · PVBP : environ 2 660 € · gain : environ 93 100 €",
+      "trap": "Diviser 6,9 par 1,044. Avec un coupon semestriel, la période est de six mois : on divise par 1,022."
     },
     {
       "id": "cfa-t07-calc2",
@@ -98,38 +2600,1949 @@
       "group": "r62"
     },
     {
-      "id": "cfa-t07-calc3",
-      "category": "Courbe des taux",
-      "title": "Taux forward 1y1y à partir des taux spot",
-      "prompt": "Le taux zéro-coupon (spot) à 1 an est S1 = 3,00 % et le taux spot à 2 ans est S2 = 4,00 %. Calculez le taux forward 1 an dans 1 an (1y1y).",
+      "id": "cfa-t07-calc24",
+      "group": "r62",
+      "category": "Risque de taux",
+      "title": "Un choc de 200 points de base",
+      "prompt": "Une obligation de 20 ans, coupon annuel de 4 %, rapporte 5 %. Sa duration modifiée est de 13,03 et sa convexité de 225,9. Le rendement passe à 7 %. Estime la variation du prix avec la duration seule, puis avec la convexité. Compare au vrai prix.",
       "inputs": [
         {
-          "label": "Spot 1 an (S1)",
-          "value": "3,00 %"
+          "label": "Duration modifiée",
+          "value": "13,03"
         },
         {
-          "label": "Spot 2 ans (S2)",
-          "value": "4,00 %"
+          "label": "Convexité",
+          "value": "225,9"
+        },
+        {
+          "label": "Variation du taux",
+          "value": "+200 pb, soit +0,02"
+        },
+        {
+          "label": "Titre",
+          "value": "20 ans, coupon annuel de 4 %"
         }
       ],
       "steps": [
         {
-          "title": "Condition d'absence d'arbitrage",
-          "detail": "(1 + S2)² = (1 + S1)(1 + f_1,1).",
-          "latex": "(1{,}04)^2 = (1{,}03)(1 + f_{1,1})"
+          "title": "Effet de duration",
+          "detail": "Il est négatif : le taux monte.",
+          "latex": "-13{,}03 \\times 0{,}02 = -26{,}06\\%"
         },
         {
-          "title": "Résolution",
-          "detail": "f_1,1 = (1,0816 / 1,03) − 1 = 5,01 %.",
-          "latex": "f_{1,1} = \\frac{1{,}04^2}{1{,}03} - 1 = 5{,}01\\%"
+          "title": "Correction de convexité",
+          "detail": "N'oublie ni le ½, ni le carré.",
+          "latex": "\\frac{1}{2} \\times 225{,}9 \\times 0{,}02^2 = +4{,}52\\%"
+        },
+        {
+          "title": "Estimation complète",
+          "detail": "On additionne les deux.",
+          "latex": "-26{,}06\\% + 4{,}52\\% = -21{,}54\\%"
+        },
+        {
+          "title": "Vraie variation",
+          "detail": "On recalcule les deux prix.",
+          "latex": "\\frac{68{,}22}{87{,}54} - 1 = -22{,}07\\%"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 20 N, 5 I/Y, 4 PMT, 100 FV. CPT PV donne −87,54. Tape 7 I/Y, puis CPT PV : −68,22."
         }
       ],
-      "answer": "f(1,1) = 5,01 %",
-      "trap": "Quand la courbe spot est croissante (S2 > S1), la courbe forward se situe toujours AU-DESSUS de la courbe spot (f_1,1 > S2).",
-      "group": "r59"
+      "answer": "Duration seule : −26,06 % · avec convexité : −21,54 % · réalité : −22,07 %",
+      "trap": "Mettre un signe moins devant la correction parce que le taux monte. Le choc est au carré : elle reste positive."
+    },
+    {
+      "id": "cfa-t07-calc25",
+      "group": "r62",
+      "category": "Risque de taux",
+      "title": "La duration d'un portefeuille de trois lignes",
+      "prompt": "Un fonds détient trois obligations. Courte : 5 M€ de nominal, prix 102, duration modifiée 1,9, convexité 5. Moyenne : 8 M€, prix 95, 5,6 et 40. Longue : 3 M€, prix 88, 13,2 et 230. Les prix sont pleins. Tous les rendements baissent de 75 pb. Quelle variation prévois-tu ?",
+      "inputs": [
+        {
+          "label": "Courte",
+          "value": "5 M€ à 102 ; duration 1,9 ; convexité 5"
+        },
+        {
+          "label": "Moyenne",
+          "value": "8 M€ à 95 ; duration 5,6 ; convexité 40"
+        },
+        {
+          "label": "Longue",
+          "value": "3 M€ à 88 ; duration 13,2 ; convexité 230"
+        },
+        {
+          "label": "Choc",
+          "value": "−75 pb, parallèle"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Valeurs de marché",
+          "detail": "Le nominal ne suffit pas : on multiplie par le prix.",
+          "latex": "5{,}10 + 7{,}60 + 2{,}64 = 15{,}34 \\text{ M€}"
+        },
+        {
+          "title": "Poids",
+          "detail": "Chaque valeur est divisée par le total.",
+          "latex": "33{,}25\\% \\quad 49{,}54\\% \\quad 17{,}21\\%"
+        },
+        {
+          "title": "Duration et convexité",
+          "detail": "Deux moyennes, avec les mêmes poids.",
+          "latex": "D = 5{,}68 \\qquad \\text{Convexité} = 61{,}1"
+        },
+        {
+          "title": "Variation prévue",
+          "detail": "Taux en baisse : les deux termes sont positifs.",
+          "latex": "5{,}68 \\times 0{,}0075 + \\frac{1}{2} \\times 61{,}1 \\times 0{,}0075^2 = 4{,}26\\% + 0{,}17\\% = 4{,}43\\%"
+        }
+      ],
+      "answer": "Duration 5,68, convexité 61,1, hausse prévue de 4,43 %, soit environ 680 000 €",
+      "trap": "Pondérer par les nominaux (5, 8 et 3) : la ligne longue, qui cote 88, prendrait trop de poids."
+    },
+    {
+      "id": "cfa-t07-calc26",
+      "group": "r63",
+      "category": "Risque de taux",
+      "title": "Quand le rappel freine la hausse",
+      "prompt": "Un modèle donne trois prix pour une obligation rappelable : 101,50 aujourd'hui ; 102,60 si la courbe de référence baisse de 40 pb ; 99,90 si elle monte de 40 pb. Calcule la duration et la convexité effectives. Estime l'effet d'une hausse, puis d'une baisse, de 80 pb.",
+      "inputs": [
+        {
+          "label": "Prix actuel",
+          "value": "101,50"
+        },
+        {
+          "label": "Courbe à −40 pb",
+          "value": "102,60"
+        },
+        {
+          "label": "Courbe à +40 pb",
+          "value": "99,90"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Duration effective",
+          "detail": "Même formule que la duration approchée, mais on déplace la courbe.",
+          "latex": "\\frac{102{,}60 - 99{,}90}{2 \\times 0{,}004 \\times 101{,}50} = 3{,}325"
+        },
+        {
+          "title": "Convexité effective",
+          "detail": "Le gain (1,10) est plus petit que la perte (1,60) : le signe sera négatif.",
+          "latex": "\\frac{102{,}60 + 99{,}90 - 2 \\times 101{,}50}{0{,}004^2 \\times 101{,}50} = -307{,}9"
+        },
+        {
+          "title": "Hausse de 80 pb",
+          "detail": "Les deux termes sont négatifs.",
+          "latex": "-3{,}325 \\times 0{,}008 + \\frac{1}{2} \\times (-307{,}9) \\times 0{,}008^2 = -2{,}66\\% -0{,}99\\% = -3{,}65\\%"
+        },
+        {
+          "title": "Baisse de 80 pb",
+          "detail": "La correction retire encore quelque chose.",
+          "latex": "+2{,}66\\% -0{,}99\\% = +1{,}67\\%"
+        }
+      ],
+      "answer": "Duration effective 3,33 · convexité effective −308 · hausse des taux : −3,65 % · baisse : +1,67 %",
+      "trap": "Donner un signe positif à la correction par réflexe. Avec une convexité négative, elle joue contre toi dans les deux sens."
+    },
+    {
+      "id": "cfa-t07-calc27",
+      "group": "r63",
+      "category": "Risque de taux",
+      "title": "Une courbe qui s'aplatit",
+      "prompt": "Un portefeuille a quatre durations par point de courbe (key rate durations) : 0,6 à 2 ans, 1,8 à 5 ans, 2,4 à 10 ans et 1,2 à 20 ans. Le taux à 2 ans monte de 40 pb, celui à 5 ans de 20 pb, celui à 10 ans ne bouge pas et celui à 20 ans baisse de 25 pb. Quel est l'effet sur la valeur ? Compare à une hausse parallèle de 20 pb.",
+      "inputs": [
+        {
+          "label": "Key rate durations",
+          "value": "0,6 ; 1,8 ; 2,4 ; 1,2"
+        },
+        {
+          "label": "Variations",
+          "value": "+40, +20, 0 et −25 pb"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Duration effective totale",
+          "detail": "C'est la somme des durations partielles.",
+          "latex": "0{,}6 + 1{,}8 + 2{,}4 + 1{,}2 = 6{,}0"
+        },
+        {
+          "title": "Effet de chaque point",
+          "detail": "Moins la duration partielle, fois la variation de ce point.",
+          "latex": "-0{,}6 \\times 0{,}0040 = -0{,}24\\% \\qquad -1{,}8 \\times 0{,}0020 = -0{,}36\\% \\qquad -1{,}2 \\times (-0{,}0025) = +0{,}30\\%"
+        },
+        {
+          "title": "Total",
+          "detail": "Le point à 10 ans n'apporte rien.",
+          "latex": "-0{,}24\\% -0{,}36\\% + 0{,}30\\% = -0{,}30\\%"
+        },
+        {
+          "title": "Hausse parallèle de 20 pb",
+          "detail": "Ici, la duration totale suffit.",
+          "latex": "-6{,}0 \\times 0{,}0020 = -1{,}20\\%"
+        }
+      ],
+      "answer": "Aplatissement : −0,30 % · hausse parallèle de 20 pb : −1,20 %",
+      "trap": "Multiplier la duration totale par la moyenne des variations. Chaque point de la courbe a son propre poids."
+    },
+    {
+      "id": "cfa-t07-calc28",
+      "group": "r64",
+      "category": "Risque de crédit",
+      "title": "Quel spread paie vraiment le risque ?",
+      "prompt": "Deux obligations à un an. Orme : probabilité de défaut de 1,5 %, recouvrement de 30 %, spread de 140 pb. Pin : probabilité de défaut de 3,2 %, recouvrement de 55 %, spread de 175 pb. Calcule la perte attendue de chacune et ce qui reste du spread.",
+      "inputs": [
+        {
+          "label": "Orme",
+          "value": "PD 1,5 % ; recouvrement 30 % ; spread 140 pb"
+        },
+        {
+          "label": "Pin",
+          "value": "PD 3,2 % ; recouvrement 55 % ; spread 175 pb"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Pertes en cas de défaut (LGD)",
+          "detail": "Un moins le taux de recouvrement.",
+          "latex": "\\text{Orme} : 1 - 0{,}30 = 70\\% \\qquad \\text{Pin} : 1 - 0{,}55 = 45\\%"
+        },
+        {
+          "title": "Pertes attendues",
+          "detail": "Probabilité fois perte.",
+          "latex": "1{,}5\\% \\times 70\\% = 1{,}05\\% \\qquad 3{,}2\\% \\times 45\\% = 1{,}44\\%"
+        },
+        {
+          "title": "Reste du spread",
+          "detail": "Il paie l'incertitude, la liquidité et la fiscalité.",
+          "latex": "140 - 105 = 35 \\text{ pb} \\qquad 175 - 144 = 31 \\text{ pb}"
+        }
+      ],
+      "answer": "Orme : perte attendue de 105 pb, reste 35 pb · Pin : 144 pb, reste 31 pb. Orme laisse un peu plus, malgré un spread plus faible.",
+      "trap": "Multiplier la probabilité de défaut par le taux de recouvrement au lieu de la perte (1 − recouvrement)."
+    },
+    {
+      "id": "cfa-t07-calc29",
+      "group": "r64",
+      "category": "Risque de crédit",
+      "title": "Découper un spread, puis l'élargir",
+      "prompt": "Une obligation d'entreprise rapporte 5,62 % au prix bid, 5,44 % au prix offer et 5,53 % au prix milieu. L'État de même durée rapporte 3,10 %. Mesure le spread total au prix milieu, puis sépare-le en liquidité et en crédit. Puis le spread s'élargit de 120 pb : avec une duration modifiée de 5,4 et une convexité de 36, quelle est la variation du prix ?",
+      "inputs": [
+        {
+          "label": "Rendements bid, milieu, offer",
+          "value": "5,62 %, 5,53 %, 5,44 %"
+        },
+        {
+          "label": "État",
+          "value": "3,10 %"
+        },
+        {
+          "label": "Duration modifiée et convexité",
+          "value": "5,4 et 36"
+        },
+        {
+          "label": "Hausse du spread",
+          "value": "120 pb"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Spread total",
+          "detail": "On part du rendement au prix milieu.",
+          "latex": "5{,}53 - 3{,}10 = 2{,}43\\%"
+        },
+        {
+          "title": "Part de la liquidité",
+          "detail": "Le prix bid est le plus bas, donc son rendement est le plus haut.",
+          "latex": "5{,}62 - 5{,}44 = 0{,}18\\%"
+        },
+        {
+          "title": "Part du crédit",
+          "detail": "Le reste.",
+          "latex": "2{,}43 - 0{,}18 = 2{,}25\\%"
+        },
+        {
+          "title": "Effet de l'élargissement",
+          "detail": "Une hausse du spread agit comme une hausse du taux.",
+          "latex": "-5{,}4 \\times 0{,}012 + \\frac{1}{2} \\times 36 \\times 0{,}012^2 = -6{,}48\\% + 0{,}26\\% = -6{,}22\\%"
+        }
+      ],
+      "answer": "Spread total de 243 pb : 18 pb de liquidité, 225 pb de crédit · variation du prix : −6,22 %",
+      "trap": "Attendre une hausse du taux de l'État pour prévoir une perte. Le spread seul suffit à faire baisser le prix."
+    },
+    {
+      "id": "cfa-t07-calc30",
+      "group": "r65",
+      "category": "Risque de crédit",
+      "title": "Le pays le moins endetté est-il le plus sûr ?",
+      "prompt": "Deux pays fictifs, en milliards. Lorvanie : PIB 600, dette publique 480, recettes 240, intérêts 12, réserves de change 90, dette extérieure 100. Brélande : PIB 150, dette 75, recettes 24, intérêts 6, réserves 9, dette extérieure 45. Compare le poids de leur dette, la charge de leurs intérêts et leurs réserves. Lequel paraît le plus solide ?",
+      "inputs": [
+        {
+          "label": "Lorvanie",
+          "value": "600 ; 480 ; 240 ; 12 ; 90 ; 100"
+        },
+        {
+          "label": "Brélande",
+          "value": "150 ; 75 ; 24 ; 6 ; 9 ; 45"
+        },
+        {
+          "label": "Ordre",
+          "value": "PIB, dette, recettes, intérêts, réserves, dette extérieure"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Poids de la dette (debt burden)",
+          "detail": "Dette/PIB, puis dette/recettes. Lorvanie, puis Brélande.",
+          "latex": "\\frac{480}{600} = 80\\% \\;;\\; \\frac{75}{150} = 50\\% \\qquad \\frac{480}{240} = 200\\% \\;;\\; \\frac{75}{24} = 312{,}5\\%"
+        },
+        {
+          "title": "Charge des intérêts (debt affordability)",
+          "detail": "Intérêts/PIB, puis intérêts/recettes.",
+          "latex": "\\frac{12}{600} = 2\\% \\;;\\; \\frac{6}{150} = 4\\% \\qquad \\frac{12}{240} = 5\\% \\;;\\; \\frac{6}{24} = 25\\%"
+        },
+        {
+          "title": "Position extérieure",
+          "detail": "Réserves/dette extérieure.",
+          "latex": "\\frac{90}{100} = 90\\% \\;;\\; \\frac{9}{45} = 20\\%"
+        },
+        {
+          "title": "Taux moyen payé sur la dette",
+          "detail": "Intérêts/dette : un signe de la confiance des prêteurs.",
+          "latex": "\\frac{12}{480} = 2{,}5\\% \\;;\\; \\frac{6}{75} = 8\\%"
+        }
+      ],
+      "answer": "La Lorvanie paraît plus solide : elle perd sur dette/PIB (80 % contre 50 %), mais gagne sur dette/recettes, sur les deux ratios d'intérêts et sur les réserves",
+      "trap": "S'arrêter à dette/PIB. Un pays rembourse avec ses recettes, pas avec son PIB."
+    },
+    {
+      "id": "cfa-t07-calc31",
+      "group": "r66",
+      "category": "Risque de crédit",
+      "title": "Un rachat d'actions financé par la dette",
+      "prompt": "Une entreprise fictive publie, en M€ : ventes 640, EBIT 80, amortissements 40, intérêts 20, dette 300, trésorerie 60, flux d'exploitation (CFO) 88, dividendes 28. Calcule EBIT/ventes, EBIT/intérêts, dette/EBITDA et RCF/dette nette (RCF = CFO − dividendes). Elle emprunte ensuite 120 M€ à 5 % pour racheter ses actions. Impôt : 25 %. Le CFO baisse des nouveaux intérêts, nets d'impôt, sur une année pleine. L'EBITDA, la trésorerie et le total des dividendes ne changent pas. Que deviennent les ratios ?",
+      "inputs": [
+        {
+          "label": "Résultat",
+          "value": "ventes 640 ; EBIT 80 ; amortissements 40 ; intérêts 20"
+        },
+        {
+          "label": "Bilan",
+          "value": "dette 300 ; trésorerie 60"
+        },
+        {
+          "label": "Flux",
+          "value": "CFO 88 ; dividendes 28"
+        },
+        {
+          "label": "Nouvelle dette",
+          "value": "120 M€ à 5 % ; impôt de 25 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rentabilité et couverture",
+          "detail": "L'EBIT au numérateur dans les deux cas.",
+          "latex": "\\frac{80}{640} = 12{,}5\\% \\qquad \\frac{80}{20} = 4{,}0"
+        },
+        {
+          "title": "Endettement",
+          "detail": "EBITDA = 80 + 40 = 120. RCF = 88 − 28 = 60. Dette nette = 300 − 60 = 240.",
+          "latex": "\\frac{300}{120} = 2{,}5 \\qquad \\frac{60}{240} = 25\\%"
+        },
+        {
+          "title": "Après l'emprunt : intérêts",
+          "detail": "Ils montent de 6 M€. Après impôt, le flux perd 4,5 M€.",
+          "latex": "120 \\times 5\\% = 6 \\qquad 6 \\times (1 - 0{,}25) = 4{,}5"
+        },
+        {
+          "title": "Après l'emprunt : ratios",
+          "detail": "La marge d'EBIT ne bouge pas. Les trois autres se dégradent.",
+          "latex": "\\frac{80}{26} = 3{,}1 \\qquad \\frac{420}{120} = 3{,}5 \\qquad \\frac{60 - 4{,}5}{420 - 60} = 15{,}4\\%"
+        }
+      ],
+      "answer": "Avant : 12,5 % ; 4,0 ; 2,5 ; 25 %. Après : 12,5 % ; 3,1 ; 3,5 ; 15,4 %. Le crédit s'affaiblit alors que l'activité n'a pas changé.",
+      "trap": "Se rassurer parce que la marge d'EBIT est stable. Elle mesure l'activité, pas le poids de la dette."
+    },
+    {
+      "id": "cfa-t07-calc32",
+      "group": "r66",
+      "category": "Risque de crédit",
+      "title": "Partager une liquidation",
+      "prompt": "Une société fictive est liquidée. Elle doit 80 M€ en first lien, 96 M€ en senior unsecured et 50 M€ en subordinated. L'actif donné en garantie est vendu 56 M€. Les autres actifs rapportent 72 M€. Calcule le taux de recouvrement de chaque rang, avec priorité absolue. La part du first lien non couverte par la garantie rejoint le rang senior unsecured.",
+      "inputs": [
+        {
+          "label": "First lien",
+          "value": "80 M€, garantie vendue 56 M€"
+        },
+        {
+          "label": "Senior unsecured",
+          "value": "96 M€"
+        },
+        {
+          "label": "Subordinated",
+          "value": "50 M€"
+        },
+        {
+          "label": "Autres actifs",
+          "value": "72 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Garantie",
+          "detail": "Elle va d'abord au first lien. Il lui manque une partie.",
+          "latex": "80 - 56 = 24 \\text{ M€}"
+        },
+        {
+          "title": "Reste au rang senior unsecured",
+          "detail": "Ces 24 M€ rejoignent les 96 M€.",
+          "latex": "24 + 96 = 120 \\qquad \\frac{72}{120} = 60\\%"
+        },
+        {
+          "title": "First lien",
+          "detail": "La garantie, plus sa part des autres actifs.",
+          "latex": "56 + 24 \\times 60\\% = 70{,}4 \\qquad \\frac{70{,}4}{80} = 88\\%"
+        },
+        {
+          "title": "Senior unsecured et subordinated",
+          "detail": "Le premier reçoit 60 %. Il ne reste rien pour le second.",
+          "latex": "96 \\times 60\\% = 57{,}6 \\qquad 72 - 14{,}4 - 57{,}6 = 0"
+        }
+      ],
+      "answer": "First lien : 88 % · senior unsecured : 60 % · subordinated : 0 %",
+      "trap": "Donner 72/96 = 75 % au rang senior unsecured. Il partage avec le reste non couvert du first lien."
+    },
+    {
+      "id": "cfa-t07-calc33",
+      "group": "r68",
+      "category": "Titrisation",
+      "title": "Qui absorbe 35 M€ de pertes ?",
+      "prompt": "Une SPE détient 300 M€ de prêts et a émis 288 M€ de titres : senior 240 M€, mezzanine 33 M€, equity 15 M€. Le pool perd 35 M€. Combien perd chaque tranche ? À partir de quelle perte la senior est-elle touchée ? Après la perte de 35 M€, combien rapporte par an la mezzanine, au taux de 6,5 % sur son capital restant ?",
+      "inputs": [
+        {
+          "label": "Prêts",
+          "value": "300 M€"
+        },
+        {
+          "label": "Titres",
+          "value": "senior 240 ; mezzanine 33 ; equity 15 (M€)"
+        },
+        {
+          "label": "Pertes",
+          "value": "35 M€"
+        },
+        {
+          "label": "Taux de la mezzanine",
+          "value": "6,5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Surdimensionnement",
+          "detail": "Il y a plus de prêts que de titres. Ce coussin perd en premier.",
+          "latex": "300 - 288 = 12 \\text{ M€}"
+        },
+        {
+          "title": "Equity",
+          "detail": "Elle absorbe la suite, jusqu'à disparaître.",
+          "latex": "35 - 12 = 23 \\qquad 23 - 15 = 8 \\text{ M€}"
+        },
+        {
+          "title": "Mezzanine",
+          "detail": "Elle perd le reste.",
+          "latex": "33 - 8 = 25 \\text{ M€} \\qquad \\frac{8}{33} = 24{,}2\\%"
+        },
+        {
+          "title": "Seuil de la senior",
+          "detail": "Il faut épuiser les trois protections.",
+          "latex": "12 + 15 + 33 = 60 \\text{ M€} \\qquad \\frac{60}{300} = 20\\% \\text{ du pool}"
+        },
+        {
+          "title": "Intérêts de la mezzanine",
+          "detail": "Ils portent sur le capital restant.",
+          "latex": "25 \\times 6{,}5\\% = 1{,}625 \\text{ M€, contre } 33 \\times 6{,}5\\% = 2{,}145 \\text{ M€}"
+        }
+      ],
+      "answer": "Equity : 15 M€, tout est perdu · mezzanine : 8 M€ · senior : 0, touchée au-delà de 60 M€ · intérêts de la mezzanine : 1,625 M€ par an",
+      "trap": "Oublier les 12 M€ de prêts en trop : on ferait perdre 20 M€ à la mezzanine au lieu de 8."
+    },
+    {
+      "id": "cfa-t07-calc34",
+      "group": "r69",
+      "category": "Titrisation",
+      "title": "Moyennes d'un pool de prêts immobiliers",
+      "prompt": "Un pool contient trois groupes de prêts. Soldes restants : 80, 200 et 120 M€. Taux : 3,6 %, 4,2 % et 5,0 %. Durées restantes : 180, 300 et 340 mois. Les frais de gestion et de garantie sont de 0,45 % par an. Calcule le WAC, le WAM, le taux versé aux porteurs et leurs intérêts du premier mois.",
+      "inputs": [
+        {
+          "label": "Soldes",
+          "value": "80, 200 et 120 M€"
+        },
+        {
+          "label": "Taux",
+          "value": "3,6 %, 4,2 % et 5,0 %"
+        },
+        {
+          "label": "Mois restants",
+          "value": "180, 300 et 340"
+        },
+        {
+          "label": "Frais",
+          "value": "0,45 % par an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Poids",
+          "detail": "On utilise les soldes restants, pas les montants d'origine.",
+          "latex": "\\frac{80}{400} = 20\\% \\qquad \\frac{200}{400} = 50\\% \\qquad \\frac{120}{400} = 30\\%"
+        },
+        {
+          "title": "WAC",
+          "detail": "Moyenne des taux.",
+          "latex": "0{,}2 \\times 3{,}6 + 0{,}5 \\times 4{,}2 + 0{,}3 \\times 5{,}0 = 4{,}32\\%"
+        },
+        {
+          "title": "WAM",
+          "detail": "Moyenne des durées restantes.",
+          "latex": "0{,}2 \\times 180 + 0{,}5 \\times 300 + 0{,}3 \\times 340 = 288 \\text{ mois}"
+        },
+        {
+          "title": "Taux versé (pass-through rate)",
+          "detail": "On retire les frais.",
+          "latex": "4{,}32\\% - 0{,}45\\% = 3{,}87\\%"
+        },
+        {
+          "title": "Intérêts du premier mois",
+          "detail": "Un douzième du taux annuel.",
+          "latex": "400 \\times \\frac{3{,}87\\%}{12} = 1{,}29 \\text{ M€}"
+        }
+      ],
+      "answer": "WAC 4,32 % · WAM 288 mois · taux versé 3,87 % · 1,29 M€ d'intérêts le premier mois",
+      "trap": "Faire la moyenne simple des trois taux (4,27 %) ou verser le WAC entier aux porteurs."
+    },
+    {
+      "id": "cfa-t07-calc35",
+      "group": "r69",
+      "category": "Titrisation",
+      "title": "Un mois dans la vie d'un CMO",
+      "prompt": "Un pool de prêts identiques a un solde de 100 M€, un taux de 4,8 % par an et 300 mois restants. Il est financé par un CMO séquentiel : tranche A de 30 M€, tranche B de 70 M€. Ce mois-ci, les ménages remboursent en plus 0,9 M€ en avance. Calcule la mensualité, le principal prévu et le principal reçu par chaque tranche. Si les taux baissent et que les remboursements anticipés doublent, que devient la tranche A ?",
+      "inputs": [
+        {
+          "label": "Solde",
+          "value": "100 M€"
+        },
+        {
+          "label": "Taux",
+          "value": "4,8 % par an, soit 0,4 % par mois"
+        },
+        {
+          "label": "Durée restante",
+          "value": "300 mois"
+        },
+        {
+          "label": "Remboursement anticipé",
+          "value": "0,9 M€"
+        },
+        {
+          "label": "Tranches",
+          "value": "A : 30 M€ ; B : 70 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Mensualité du pool",
+          "detail": "Taux et durée en mois.",
+          "latex": "100 \\times \\frac{0{,}004}{1 - 1{,}004^{-300}} = 0{,}573 \\text{ M€}"
+        },
+        {
+          "title": "Principal prévu",
+          "detail": "On retire les intérêts du mois.",
+          "latex": "100 \\times 0{,}4\\% = 0{,}400 \\qquad 0{,}573 - 0{,}400 = 0{,}173 \\text{ M€}"
+        },
+        {
+          "title": "Principal total",
+          "detail": "Prévu, plus anticipé. Il va entièrement à la tranche A.",
+          "latex": "0{,}173 + 0{,}900 = 1{,}073 \\text{ M€} \\qquad 30 - 1{,}073 = 28{,}927 \\text{ M€}"
+        },
+        {
+          "title": "Remboursements anticipés doublés",
+          "detail": "La tranche A reçoit 1,973 M€ : elle disparaîtra plus tôt (contraction risk).",
+          "latex": "0{,}173 + 1{,}800 = 1{,}973 \\text{ M€}"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Avec P/Y = 1. 2ND CLR TVM, puis 300 N, 0.4 I/Y, 100 PV, 0 FV. CPT PMT donne −0,5730."
+        }
+      ],
+      "answer": "Mensualité 0,573 M€ · principal prévu 0,173 M€ · tranche A : 1,073 M€ · tranche B : 0, elle ne touche que ses intérêts. Si les remboursements doublent, A reçoit 1,973 M€ et finit plus tôt.",
+      "trap": "Partager le principal à 30 % et 70 %. Dans une structure séquentielle, B attend que A soit entièrement remboursée."
+    },
+    {
+      "id": "cfa-t07-calc36",
+      "group": "r69",
+      "category": "Titrisation",
+      "title": "Quelle marge avant le seuil du prêteur ?",
+      "prompt": "Un immeuble de bureaux rapporte 5,2 M€ de loyers par an. Charges : 1,9 M€ ; réserve de remplacement : 0,3 M€. Le service de la dette est de 2,4 M€. Le prêt restant est de 36 M€ et l'immeuble vaut 48 M€. Calcule le DSCR et le LTV. De combien les loyers peuvent-ils baisser avant que le DSCR passe sous 1,20, le minimum fixé par le contrat de prêt, à charges et réserve inchangées ?",
+      "inputs": [
+        {
+          "label": "Loyers",
+          "value": "5,2 M€"
+        },
+        {
+          "label": "Charges et réserve",
+          "value": "1,9 M€ et 0,3 M€"
+        },
+        {
+          "label": "Service de la dette",
+          "value": "2,4 M€"
+        },
+        {
+          "label": "Prêt et valeur",
+          "value": "36 M€ et 48 M€"
+        },
+        {
+          "label": "DSCR minimal",
+          "value": "1,20"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Revenu net (NOI)",
+          "detail": "La réserve compte, même si elle n'est pas encore dépensée.",
+          "latex": "5{,}2 - 1{,}9 - 0{,}3 = 3{,}0 \\text{ M€}"
+        },
+        {
+          "title": "DSCR et LTV",
+          "detail": "Deux mesures de l'immeuble, pas de l'emprunteur.",
+          "latex": "\\frac{3{,}0}{2{,}4} = 1{,}25 \\qquad \\frac{36}{48} = 75\\%"
+        },
+        {
+          "title": "NOI minimal",
+          "detail": "Le ratio plancher fois la dette à payer.",
+          "latex": "1{,}20 \\times 2{,}4 = 2{,}88 \\text{ M€}"
+        },
+        {
+          "title": "Baisse possible des loyers",
+          "detail": "Charges fixes : chaque euro de loyer perdu réduit le NOI d'un euro.",
+          "latex": "3{,}0 - 2{,}88 = 0{,}12 \\text{ M€} \\qquad \\frac{0{,}12}{5{,}2} = 2{,}3\\%"
+        }
+      ],
+      "answer": "DSCR 1,25 · LTV 75 % · les loyers ne peuvent baisser que de 0,12 M€, soit 2,3 %",
+      "trap": "Appliquer la baisse de 4 % du NOI aux loyers. Comme les charges ne bougent pas, une petite baisse des loyers pèse plus lourd sur le NOI."
     }
   ],
   "flashcards": [
+    {
+      "id": "cfa-t07-r51-fc1",
+      "group": "r51",
+      "question": "Un titre à coupon de 4 % est acheté 95. Son rendement est-il de 4 % ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le coupon ne dépend pas du prix payé."
+      ],
+      "bullets": [
+        {
+          "text": "Non, il est plus élevé : tu paies 95, tu touches 4 par an et tu récupères 100.",
+          "depth": 0
+        },
+        {
+          "text": "Le coupon se calcule sur le nominal. Le rendement (yield) dépend du prix payé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r51-fc2",
+      "group": "r51",
+      "question": "Quelle différence entre l'indenture et les covenants ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le tout et une partie."
+      ],
+      "bullets": [
+        {
+          "text": "L'indenture (ou trust deed) est le contrat entre l'émetteur et les porteurs.",
+          "depth": 0
+        },
+        {
+          "text": "Les covenants sont des clauses de ce contrat : ce que l'émetteur doit faire, ou ne peut pas faire librement.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r51-fc3",
+      "group": "r51",
+      "question": "Clause affirmative (affirmative covenant) ou négative (negative covenant) : comment les reconnaître ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Faire, ou ne pas faire."
+      ],
+      "bullets": [
+        {
+          "text": "Affirmative : une action à faire, comme publier ses comptes ou entretenir ses actifs.",
+          "depth": 0
+        },
+        {
+          "text": "Négative : une limite, comme un plafond de dette ou de dividendes.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r51-fc4",
+      "group": "r51",
+      "question": "À quoi sert une clause de negative pledge ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une garantie donnée à d'autres."
+      ],
+      "bullets": [
+        {
+          "text": "Elle empêche l'émetteur de donner à de nouveaux créanciers de meilleures garanties qu'aux porteurs.",
+          "depth": 0
+        },
+        {
+          "text": "C'est une clause négative : elle protège le porteur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r51-fc5",
+      "group": "r51",
+      "question": "Que devient le porteur d'une dette non garantie (unsecured) en cas de défaut ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Sans garantie ne veut pas dire sans droits."
+      ],
+      "bullets": [
+        {
+          "text": "Il garde un droit sur l'entreprise en général, mais sur aucun actif en particulier.",
+          "depth": 0
+        },
+        {
+          "text": "Il passe après les créanciers garantis pour les actifs qui leur sont réservés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r51-fc6",
+      "group": "r51",
+      "question": "Une obligation émise pour 10 ans échoit dans 3 mois. Est-ce un titre du marché monétaire ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Regarde la durée à la naissance."
+      ],
+      "bullets": [
+        {
+          "text": "Non : la catégorie dépend de la durée d'origine. Elle reste un titre du marché des capitaux (capital market).",
+          "depth": 0
+        },
+        {
+          "text": "Son tenor, c'est-à-dire le temps restant, est bien de 3 mois.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc1",
+      "group": "r52",
+      "question": "Bullet, amortissable, partiellement amortissable : quand le nominal revient-il ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "À la fin, peu à peu, ou les deux."
+      ],
+      "bullets": [
+        {
+          "text": "Bullet : tout à l'échéance.",
+          "depth": 0
+        },
+        {
+          "text": "Totalement amortissable : une part à chaque paiement, solde nul à la fin.",
+          "depth": 0
+        },
+        {
+          "text": "Partiellement amortissable : une part peu à peu, puis un solde final (balloon payment).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc2",
+      "group": "r52",
+      "question": "Quel avantage et quel risque un fonds d'amortissement (sinking fund) apporte-t-il au porteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un remboursement par morceaux."
+      ],
+      "bullets": [
+        {
+          "text": "Avantage : moins de nominal reste dû à la fin, donc moins de risque de crédit.",
+          "depth": 0
+        },
+        {
+          "text": "Risque : être remboursé tôt et devoir replacer l'argent à un taux plus bas (reinvestment risk).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc3",
+      "group": "r52",
+      "question": "Step-up et credit-linked note : pourquoi le coupon change-t-il ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un calendrier ou une note."
+      ],
+      "bullets": [
+        {
+          "text": "Step-up : il monte à des dates fixées dès le départ.",
+          "depth": 0
+        },
+        {
+          "text": "Credit-linked : il monte si la note de crédit baisse, et descend si elle s'améliore.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc4",
+      "group": "r52",
+      "question": "Capital-indexed ou interest-indexed : qu'est-ce qui suit l'inflation ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le nominal ou seulement le coupon."
+      ],
+      "bullets": [
+        {
+          "text": "Capital-indexed, comme les TIPS : le nominal est ajusté, et le taux de coupon s'applique à ce nominal.",
+          "depth": 0
+        },
+        {
+          "text": "Interest-indexed : seul le coupon suit l'inflation. Le nominal reste fixe.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc5",
+      "group": "r52",
+      "question": "Callable, putable : qui décide, et quel effet sur le prix ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'option a de la valeur pour celui qui la détient."
+      ],
+      "bullets": [
+        {
+          "text": "Callable : l'émetteur décide. Le titre vaut moins que le même titre sans option.",
+          "depth": 0
+        },
+        {
+          "text": "Putable : le porteur décide. Le titre vaut plus que le même titre sans option.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc6",
+      "group": "r52",
+      "question": "Quand un émetteur a-t-il intérêt à rappeler (call) sa dette ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il compare l'ancien taux au nouveau."
+      ],
+      "bullets": [
+        {
+          "text": "Quand il peut réemprunter nettement moins cher : les taux ont baissé ou son crédit s'est amélioré.",
+          "depth": 0
+        },
+        {
+          "text": "L'économie d'intérêts doit dépasser la prime de rappel et les frais. La période de protection doit aussi être finie.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc7",
+      "group": "r52",
+      "question": "Convertible, warrant, CoCo : qui déclenche l'échange contre des actions ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Droit attaché, droit détachable, seuil automatique."
+      ],
+      "bullets": [
+        {
+          "text": "Convertible : le porteur, avec un droit attaché au titre.",
+          "depth": 0
+        },
+        {
+          "text": "Warrant : son détenteur, qui achète des actions à prix fixe. Il se vend séparément de l'obligation.",
+          "depth": 0
+        },
+        {
+          "text": "CoCo : en général personne. La conversion est automatique si un seuil est franchi, par exemple sur les fonds propres d'une banque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r52-fc8",
+      "group": "r52",
+      "question": "Foreign bond ou Eurobond : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Ce n'est pas une question de devise européenne."
+      ],
+      "bullets": [
+        {
+          "text": "Foreign bond : un émetteur étranger émet sur le marché d'un pays, sous les règles de ce pays.",
+          "depth": 0
+        },
+        {
+          "text": "Eurobond : émission hors de la juridiction d'un pays unique, dans n'importe quelle devise.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r53-fc1",
+      "group": "r53",
+      "question": "Où passe la frontière entre investment grade et high yield ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un cran sépare BBB− de la suite."
+      ],
+      "bullets": [
+        {
+          "text": "Dernier cran investment grade : BBB− (S&P, Fitch) ou Baa3 (Moody's).",
+          "depth": 0
+        },
+        {
+          "text": "Premier cran high yield : BB+ ou Ba1. Un titre qui franchit la ligne vers le bas est un fallen angel.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r53-fc2",
+      "group": "r53",
+      "question": "Prise ferme (underwritten) ou meilleurs efforts (best efforts) : qui porte le risque de vente ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui garde les titres invendus ?"
+      ],
+      "bullets": [
+        {
+          "text": "Prise ferme : les banques, car elles garantissent le prix à l'émetteur.",
+          "depth": 0
+        },
+        {
+          "text": "Meilleurs efforts : l'émetteur. Les banques touchent une commission, sans garantie.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r53-fc3",
+      "group": "r53",
+      "question": "Pourquoi un indice obligataire est-il plus dur à répliquer qu'un indice d'actions ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense au nombre de titres et à leur durée de vie."
+      ],
+      "bullets": [
+        {
+          "text": "Il contient beaucoup plus de titres, dont beaucoup s'échangent rarement.",
+          "depth": 0
+        },
+        {
+          "text": "Il change souvent : des titres arrivent à échéance, d'autres naissent. Les fonds achètent donc un échantillon (sampling).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r53-fc4",
+      "group": "r53",
+      "question": "Qu'est-ce qu'un titre on-the-run ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le plus récent de sa catégorie."
+      ],
+      "bullets": [
+        {
+          "text": "C'est la dernière obligation d'État émise pour une durée donnée.",
+          "depth": 0
+        },
+        {
+          "text": "C'est la plus échangée : l'écart bid-ask est très faible et son prix sert de référence.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r53-fc5",
+      "group": "r53",
+      "question": "À quoi sert un shelf registration ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un seul dossier, plusieurs ventes."
+      ],
+      "bullets": [
+        {
+          "text": "L'émetteur enregistre un montant total dans un seul prospectus cadre.",
+          "depth": 0
+        },
+        {
+          "text": "Il vend ensuite par morceaux, vite, quand il a besoin d'argent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r53-fc6",
+      "group": "r53",
+      "question": "Marché primaire ou secondaire : qui reçoit l'argent ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Suis l'argent, pas le titre."
+      ],
+      "bullets": [
+        {
+          "text": "Primaire : l'émetteur, qui vend des titres neufs.",
+          "depth": 0
+        },
+        {
+          "text": "Secondaire : l'investisseur qui revend. Pour les obligations, cela se passe surtout de gré à gré (OTC).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc1",
+      "group": "r54",
+      "question": "Uncommitted, committed, revolving : classe ces lignes de crédit de la moins à la plus fiable.",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Jusqu'où la banque s'engage-t-elle ?"
+      ],
+      "bullets": [
+        {
+          "text": "Uncommitted : la banque peut refuser. Pas de commission d'engagement.",
+          "depth": 0
+        },
+        {
+          "text": "Committed : elle s'engage, souvent pour moins d'un an, contre une commission.",
+          "depth": 0
+        },
+        {
+          "text": "Revolving : elle s'engage sur plusieurs années, avec des clauses.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc2",
+      "group": "r54",
+      "question": "Rollover risk ou renewal risk : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un titre de marché ou une ligne bancaire."
+      ],
+      "bullets": [
+        {
+          "text": "Rollover risk : ne pas trouver d'acheteurs pour remplacer un titre qui échoit, comme du commercial paper.",
+          "depth": 0
+        },
+        {
+          "text": "Renewal risk : la banque ne reconduit pas la ligne de crédit.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc3",
+      "group": "r54",
+      "question": "Dans un repo, qui emprunte l'argent ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Commence par chercher qui a besoin de cash."
+      ],
+      "bullets": [
+        {
+          "text": "Celui qui vend le titre et promet de le racheter plus cher.",
+          "depth": 0
+        },
+        {
+          "text": "Celui qui l'achète prête l'argent. De son point de vue, c'est un reverse repo.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc4",
+      "group": "r54",
+      "question": "Pourquoi une marge initiale de 125 % correspond-elle à une décote (haircut) de 20 % ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Même coussin, deux dénominateurs."
+      ],
+      "bullets": [
+        {
+          "text": "Pour 125 de titres, on prête 100. Marge initiale : 125/100 = 125 %.",
+          "depth": 0
+        },
+        {
+          "text": "Décote : (125 − 100)/125 = 20 %.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc5",
+      "group": "r54",
+      "question": "Qu'est-ce qui fait baisser un taux repo ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "La qualité et la rareté du titre."
+      ],
+      "bullets": [
+        {
+          "text": "Une garantie de meilleure qualité, livrée au prêteur.",
+          "depth": 0
+        },
+        {
+          "text": "Un titre très demandé (special) : le prêteur accepte un taux faible pour l'obtenir.",
+          "depth": 0
+        },
+        {
+          "text": "Des taux courts plus bas en général.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc6",
+      "group": "r54",
+      "question": "Factoring ou assignment of receivables : que deviennent les créances clients ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Vendre ou donner en garantie."
+      ],
+      "bullets": [
+        {
+          "text": "Factoring : elles sont vendues à un factor, qui gère aussi le recouvrement.",
+          "depth": 0
+        },
+        {
+          "text": "Assignment : elles restent à l'entreprise et garantissent un prêt.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r54-fc7",
+      "group": "r54",
+      "question": "Que craint surtout le prêteur long terme, selon la note de l'émetteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une étiquette qui change, ou un paiement qui manque."
+      ],
+      "bullets": [
+        {
+          "text": "Investment grade : une baisse de la note, donc un spread plus large.",
+          "depth": 0
+        },
+        {
+          "text": "High yield : le défaut et la perte qui suivrait. D'où des garanties et des clauses plus nombreuses.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r55-fc1",
+      "group": "r55",
+      "question": "Offre compétitive ou non compétitive : que risque chaque acheteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un choisit le prix, l'autre la quantité."
+      ],
+      "bullets": [
+        {
+          "text": "Non compétitive : il est servi en entier, mais accepte le rendement fixé par l'enchère.",
+          "depth": 0
+        },
+        {
+          "text": "Compétitive : il fixe son rendement minimal, mais peut ne rien recevoir.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r55-fc2",
+      "group": "r55",
+      "question": "Dans une adjudication, comment se fixe le cut-off yield ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "On sert d'abord ceux qui demandent le moins."
+      ],
+      "bullets": [
+        {
+          "text": "On sert les offres non compétitives, puis les autres, du rendement le plus bas au plus haut.",
+          "depth": 0
+        },
+        {
+          "text": "Le cut-off yield est le dernier rendement accepté : le plus élevé, donc le prix le plus bas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r55-fc3",
+      "group": "r55",
+      "question": "Prix unique (single-price) ou prix multiples (multiple-price) : que reçoit une banque qui a demandé moins que le cut-off yield ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le rendement de tous, ou le sien."
+      ],
+      "bullets": [
+        {
+          "text": "Prix unique : le cut-off yield, comme tout le monde.",
+          "depth": 0
+        },
+        {
+          "text": "Prix multiples : seulement le rendement qu'elle a demandé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r55-fc4",
+      "group": "r55",
+      "question": "Un pays emprunte dans la monnaie du prêteur. Quel risque de change reste-t-il au prêteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Direct, non ; mais l'emprunteur, lui..."
+      ],
+      "bullets": [
+        {
+          "text": "Aucun risque direct : il est remboursé dans sa monnaie.",
+          "depth": 0
+        },
+        {
+          "text": "Un risque indirect : si la monnaie du pays chute, sa dette s'alourdit et le défaut devient plus probable.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r55-fc5",
+      "group": "r55",
+      "question": "Que dit l'équivalence ricardienne (Ricardian equivalence) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'impôt d'aujourd'hui ou celui de demain."
+      ],
+      "bullets": [
+        {
+          "text": "Financer une dépense par l'impôt ou par la dette aurait le même effet : les ménages épargnent en prévision des impôts futurs.",
+          "depth": 0
+        },
+        {
+          "text": "Ses hypothèses sont fortes. En pratique, les États étalent leur dette sur toutes les durées.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r55-fc6",
+      "group": "r55",
+      "question": "Pourquoi le rendement d'un État peut-il baisser sans que ses comptes s'améliorent ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Certains acheteurs ne cherchent pas le rendement."
+      ],
+      "bullets": [
+        {
+          "text": "Certains achètent pour d'autres raisons : politique monétaire, réserves de change, réglementation.",
+          "depth": 0
+        },
+        {
+          "text": "Cette demande fait monter les prix, donc baisser les rendements.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-fc6",
+      "question": "À quel prix cote une obligation lorsque son taux de coupon est inférieur à son YTM ?",
+      "expectation": "Pair / Décote / Prime",
+      "clues": [
+        "Coupon < YTM"
+      ],
+      "bullets": [
+        {
+          "text": "Sous le pair (at a discount) : le coupon, trop faible, est complété par le gain jusqu'à 100. Le YTM comprend les deux.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false,
+      "group": "r56"
+    },
+    {
+      "id": "cfa-t07-r56-fc1",
+      "group": "r56",
+      "question": "Que supposer pour toucher vraiment le YTM annoncé ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "La plus oubliée concerne les coupons."
+      ],
+      "bullets": [
+        {
+          "text": "Garder le titre jusqu'à l'échéance.",
+          "depth": 0
+        },
+        {
+          "text": "Recevoir tous les paiements à la date prévue.",
+          "depth": 0
+        },
+        {
+          "text": "Replacer chaque coupon au même taux que le YTM.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r56-fc2",
+      "group": "r56",
+      "question": "Pourquoi cote-t-on une obligation sans les intérêts courus ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que se passe-t-il le jour du coupon ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le prix plein monte entre deux coupons, puis chute le jour du paiement, même si le taux ne bouge pas.",
+          "depth": 0
+        },
+        {
+          "text": "Le prix coté (flat price) évite ce faux signal. Mais l'acheteur paie le prix plein (full price).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r56-fc3",
+      "group": "r56",
+      "question": "Effet maturité et effet coupon : quels titres réagissent le plus au taux ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Les paiements lointains sont les plus sensibles."
+      ],
+      "bullets": [
+        {
+          "text": "À coupon égal, le titre le plus long, en général.",
+          "depth": 0
+        },
+        {
+          "text": "À échéance égale, le titre au plus petit coupon.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r56-fc4",
+      "group": "r56",
+      "question": "Le rendement ne bouge pas. Comment évolue le prix d'un titre au-dessus du pair ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Où doit-il finir ?"
+      ],
+      "bullets": [
+        {
+          "text": "Il descend peu à peu vers 100, sa valeur à l'échéance (pull to par).",
+          "depth": 0
+        },
+        {
+          "text": "Un titre sous le pair fait le chemin inverse. Ce n'est pas un signe de variation des taux.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r56-fc5",
+      "group": "r56",
+      "question": "Comment estimer une obligation qui ne s'échange pas ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Des voisins, puis une ligne droite."
+      ],
+      "bullets": [
+        {
+          "text": "On prend des titres de même qualité et de durées proches, puis on interpole leur rendement selon la durée (matrix pricing).",
+          "depth": 0
+        },
+        {
+          "text": "On actualise ensuite les paiements à ce rendement. Pour une nouvelle émission, on interpole plutôt l'écart avec l'État.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-fc7",
+      "question": "Quelle différence entre G-spread, I-spread et Z-spread ?",
+      "expectation": "Référence utilisée par chaque spread",
+      "clues": [
+        "Souverain · Swap · Courbe zéro-coupon complète"
+      ],
+      "bullets": [
+        {
+          "text": "G-spread : écart de YTM vs obligation souveraine de même maturité.",
+          "depth": 0
+        },
+        {
+          "text": "I-spread : écart de YTM vs taux swap.",
+          "depth": 0
+        },
+        {
+          "text": "Z-spread : écart constant ajouté à chaque taux spot de la courbe zéro-coupon pour retrouver le prix de marché.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false,
+      "group": "r57"
+    },
+    {
+      "id": "cfa-t07-r57-fc1",
+      "group": "r57",
+      "question": "Peut-on comparer directement 5 % semestriel et 5 % mensuel ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Combien de fois l'intérêt est-il composé ?"
+      ],
+      "bullets": [
+        {
+          "text": "Non : à taux affiché égal, plus de périodes donnent un rendement effectif plus élevé.",
+          "depth": 0
+        },
+        {
+          "text": "On convertit les deux dans la même périodicité, en gardant le rendement effectif.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r57-fc2",
+      "group": "r57",
+      "question": "Que mesurent le rendement courant (current yield) et le rendement simple (simple yield) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un oublie le chemin vers 100."
+      ],
+      "bullets": [
+        {
+          "text": "Courant : coupon annuel divisé par le prix coté, rien d'autre.",
+          "depth": 0
+        },
+        {
+          "text": "Simple : il ajoute une part égale, chaque année, du gain ou de la perte jusqu'au pair. Il ignore les intérêts composés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r57-fc3",
+      "group": "r57",
+      "question": "Comment trouver le rendement au pire (yield to worst) d'une obligation rappelable ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Ne t'arrête pas au premier rappel."
+      ],
+      "bullets": [
+        {
+          "text": "Calcule le rendement pour chaque date de rappel, avec le prix de rappel comme dernier versement.",
+          "depth": 0
+        },
+        {
+          "text": "Ajoute le YTM, puis garde le plus faible de tous.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r57-fc4",
+      "group": "r57",
+      "question": "Pourquoi l'OAS d'une callable est-il inférieur à son Z-spread ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une partie du Z-spread paie autre chose que le crédit."
+      ],
+      "bullets": [
+        {
+          "text": "Le Z-spread rémunère aussi l'option de rappel que tu as vendue à l'émetteur.",
+          "depth": 0
+        },
+        {
+          "text": "OAS = Z-spread − valeur de l'option, en points de base. Pour une putable, l'OAS est supérieur au Z-spread.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r57-fc5",
+      "group": "r57",
+      "question": "Le rendement d'un titre monte de 60 pb, celui de l'État de 20 pb. Que conclure ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Sépare la référence et l'écart."
+      ],
+      "bullets": [
+        {
+          "text": "20 pb viennent de causes générales : inflation, taux réels.",
+          "depth": 0
+        },
+        {
+          "text": "40 pb viennent de l'écart : crédit ou liquidité du titre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r57-fc6",
+      "group": "r57",
+      "question": "Option-adjusted price d'une callable : ajoute-t-on ou retire-t-on l'option ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que vaudrait le titre sans le droit de l'émetteur ?"
+      ],
+      "bullets": [
+        {
+          "text": "On l'ajoute : prix de la callable + valeur du call.",
+          "depth": 0
+        },
+        {
+          "text": "Le prix obtenu est plus haut, donc le rendement ajusté est plus bas que le YTM.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r58-fc1",
+      "group": "r58",
+      "question": "Quoted margin ou discount margin : laquelle change avec le marché ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'une est écrite dans le contrat."
+      ],
+      "bullets": [
+        {
+          "text": "La quoted margin est la marge payée : elle est fixée au contrat.",
+          "depth": 0
+        },
+        {
+          "text": "La discount margin est la marge exigée par le marché : elle suit le crédit et la liquidité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r58-fc2",
+      "group": "r58",
+      "question": "À une date de révision, quand une FRN vaut-elle moins de 100 ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare ce qu'elle paie à ce qu'on exige."
+      ],
+      "bullets": [
+        {
+          "text": "Quand la discount margin dépasse la quoted margin : elle paie trop peu.",
+          "depth": 0
+        },
+        {
+          "text": "Si les deux marges sont égales, elle vaut 100.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r58-fc3",
+      "group": "r58",
+      "question": "Pourquoi une hausse du MRR fait-elle à peine bouger le prix d'une FRN ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il apparaît à deux endroits."
+      ],
+      "bullets": [
+        {
+          "text": "Le MRR est dans le coupon et dans le taux d'actualisation.",
+          "depth": 0
+        },
+        {
+          "text": "Les deux montent ensemble. Entre deux révisions, le prix peut quand même bouger un peu.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r58-fc4",
+      "group": "r58",
+      "question": "Taux d'escompte (discount rate) ou taux add-on : rapporté à quoi ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Valeur finale ou argent versé."
+      ],
+      "bullets": [
+        {
+          "text": "Escompte : rapporté à la valeur finale. Exemple : T-bill et commercial paper américains.",
+          "depth": 0
+        },
+        {
+          "text": "Add-on : rapporté à l'argent versé. Exemple : certificat de dépôt, repo, MRR.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r58-fc5",
+      "group": "r58",
+      "question": "À taux affiché et base de jours identiques, lequel rapporte le plus : escompte ou add-on ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Dans un cas, tu as versé moins."
+      ],
+      "bullets": [
+        {
+          "text": "Le taux d'escompte : le même pourcentage est gagné sur une somme versée plus petite.",
+          "depth": 0
+        },
+        {
+          "text": "L'écart grandit avec le taux et avec la durée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r58-fc6",
+      "group": "r58",
+      "question": "Comment ramener deux taux monétaires au rendement équivalent obligataire (BEY) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une base commune : add-on, 365 jours."
+      ],
+      "bullets": [
+        {
+          "text": "Calcule le gain rapporté à l'argent versé, sur la durée du titre.",
+          "depth": 0
+        },
+        {
+          "text": "Multiplie-le par 365 et divise par le nombre de jours.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r59-fc1",
+      "group": "r59",
+      "question": "Taux spot, au pair, forward : à quelle question répond chacun ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Un paiement, un coupon, un prêt futur."
+      ],
+      "bullets": [
+        {
+          "text": "Spot : quel taux pour un seul paiement à cette date ?",
+          "depth": 0
+        },
+        {
+          "text": "Au pair (par rate) : quel coupon donne un prix de 100 ?",
+          "depth": 0
+        },
+        {
+          "text": "Forward : quel taux, fixé aujourd'hui, pour un prêt qui commence plus tard ?",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r59-fc2",
+      "group": "r59",
+      "question": "Que veut dire 3y2y ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Départ, puis durée."
+      ],
+      "bullets": [
+        {
+          "text": "Un taux forward pour un prêt qui commence dans 3 ans et dure 2 ans.",
+          "depth": 0
+        },
+        {
+          "text": "Il finit donc dans 5 ans. Le taux est annuel.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r59-fc3",
+      "group": "r59",
+      "question": "La courbe spot monte. Dans quel ordre se rangent les trois courbes ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pour relever une moyenne, il faut une note plus haute."
+      ],
+      "bullets": [
+        {
+          "text": "Forward au-dessus, spot au milieu, taux au pair en bas.",
+          "depth": 0
+        },
+        {
+          "text": "Si la courbe descend, l'ordre s'inverse. Si elle est plate, elles sont confondues.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r59-fc4",
+      "group": "r59",
+      "question": "Quelle égalité relie deux taux spot et un forward ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Deux chemins, un seul résultat."
+      ],
+      "bullets": [
+        {
+          "text": "Placer deux ans d'un coup doit rapporter autant que placer un an, puis un an au taux forward.",
+          "depth": 0
+        },
+        {
+          "text": "(1 + z₂)² = (1 + z₁)(1 + 1y1y). Sinon, un arbitrage serait possible.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r59-fc5",
+      "group": "r59",
+      "question": "Un taux forward est-il une prévision du taux futur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un point d'indifférence."
+      ],
+      "bullets": [
+        {
+          "text": "Pas forcément : c'est le taux qui rend les deux placements équivalents.",
+          "depth": 0
+        },
+        {
+          "text": "Il peut contenir ce que les investisseurs exigent pour prêter longtemps.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r59-fc6",
+      "group": "r59",
+      "question": "Pourquoi actualiser avec des taux spot plutôt qu'avec le YTM ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un coupon proche et un nominal lointain."
+      ],
+      "bullets": [
+        {
+          "text": "Chaque paiement est actualisé au taux de sa propre date.",
+          "depth": 0
+        },
+        {
+          "text": "On obtient le prix d'absence d'arbitrage (no-arbitrage price). Le YTM n'est qu'un taux unique qui redonne ce prix.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-fc4",
+      "question": "Qu'est-ce que le Duration Gap et comment relie-t-il risque de prix et risque de réinvestissement ?",
+      "expectation": "Formule Macaulay Duration − Horizon d'investissement",
+      "clues": [
+        "Gap > 0 : risque de hausse des taux domine"
+      ],
+      "bullets": [
+        {
+          "text": "Duration Gap = Macaulay Duration − Horizon d'investissement.",
+          "depth": 0
+        },
+        {
+          "text": "Si Gap > 0 (horizon < MacDur) : risque de prix domine (sensible à une hausse des taux). Si Gap < 0 : risque de réinvestissement domine (sensible à une baisse des taux).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false,
+      "group": "r60"
+    },
+    {
+      "id": "cfa-t07-r60-fc1",
+      "group": "r60",
+      "question": "Quelles sont les trois sources de rendement d'une obligation ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Promis, replacé, revendu."
+      ],
+      "bullets": [
+        {
+          "text": "Les coupons et le nominal promis.",
+          "depth": 0
+        },
+        {
+          "text": "Les intérêts gagnés en replaçant les coupons (reinvestment income).",
+          "depth": 0
+        },
+        {
+          "text": "La plus-value ou la moins-value en cas de vente avant l'échéance.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r60-fc2",
+      "group": "r60",
+      "question": "Les taux montent juste après l'achat. Est-ce toujours une mauvaise nouvelle ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Quand vends-tu ?"
+      ],
+      "bullets": [
+        {
+          "text": "Oui si tu vends tôt : le prix a baissé.",
+          "depth": 0
+        },
+        {
+          "text": "Non si tu gardes au-delà de la duration de Macaulay : les coupons replacés rapportent plus et l'emportent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r60-fc3",
+      "group": "r60",
+      "question": "Que veut dire une duration de Macaulay de 6 ans ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une date moyenne, et un point d'équilibre."
+      ],
+      "bullets": [
+        {
+          "text": "C'est la date moyenne des paiements, pondérée par leur valeur actuelle.",
+          "depth": 0
+        },
+        {
+          "text": "À cet horizon, risque de prix et risque de réinvestissement se compensent à peu près.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r60-fc4",
+      "group": "r60",
+      "question": "Quelles sont les limites d'une immunisation (immunization) par la duration ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un seul choc, puis le temps passe."
+      ],
+      "bullets": [
+        {
+          "text": "Elle suppose un seul changement de taux, modéré, juste après l'achat et parallèle.",
+          "depth": 0
+        },
+        {
+          "text": "La duration change ensuite avec le temps et les taux : il faut réajuster.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r60-fc5",
+      "group": "r60",
+      "question": "Tu achètes à 106 et tu revends 104, au même rendement. As-tu une moins-value ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare à la valeur comptable."
+      ],
+      "bullets": [
+        {
+          "text": "Non : à rendement inchangé, le titre devait redescendre vers 100.",
+          "depth": 0
+        },
+        {
+          "text": "La plus-value se mesure depuis la valeur comptable (carrying value), calculée au YTM d'achat.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
     {
       "id": "cfa-t07-fc1",
       "question": "Comment varie la Duration d'une obligation lorsque (1) le coupon baisse, (2) la maturité augmente, (3) le YTM baisse ?",
@@ -153,6 +4566,226 @@
       ],
       "hasNum": false,
       "group": "r61"
+    },
+    {
+      "id": "cfa-t07-r61-fc1",
+      "group": "r61",
+      "question": "Comment passer de la duration de Macaulay à la duration modifiée ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Attention au taux du diviseur."
+      ],
+      "bullets": [
+        {
+          "text": "On divise par 1 + taux de la période, c'est-à-dire YTM divisé par le nombre de coupons par an.",
+          "depth": 0
+        },
+        {
+          "text": "La première est une durée. La seconde donne la variation du prix en % pour 1 point de taux.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r61-fc2",
+      "group": "r61",
+      "question": "Money duration ou PVBP : que mesure chacune ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Des euros, pour deux tailles de choc."
+      ],
+      "bullets": [
+        {
+          "text": "Money duration : duration modifiée × valeur au prix plein. On la multiplie par la variation du taux.",
+          "depth": 0
+        },
+        {
+          "text": "PVBP : la variation de valeur pour un seul point de base.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r61-fc3",
+      "group": "r61",
+      "question": "Quelle est la duration de Macaulay d'un zéro-coupon, puis d'une perpétuité au taux r ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une seule date, ou une infinité."
+      ],
+      "bullets": [
+        {
+          "text": "Zéro-coupon : son échéance.",
+          "depth": 0
+        },
+        {
+          "text": "Perpétuité : (1 + r)/r. Elle est finie, même sans échéance.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r61-fc4",
+      "group": "r61",
+      "question": "Quelle est la duration de Macaulay d'une obligation à taux variable ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Quand son prix revient-il à peu près à 100 ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le temps qui reste jusqu'à la prochaine révision du coupon, même si l'échéance est lointaine.",
+          "depth": 0
+        },
+        {
+          "text": "Cela suppose que la marge exigée par le marché ne change pas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r61-fc5",
+      "group": "r61",
+      "question": "Une échéance plus longue augmente-t-elle toujours la duration ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il existe une exception à deux conditions."
+      ],
+      "bullets": [
+        {
+          "text": "En général, oui.",
+          "depth": 0
+        },
+        {
+          "text": "Non pour un titre à forte décote et à très longue échéance : sa duration peut redescendre vers celle d'une perpétuité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r61-fc6",
+      "group": "r61",
+      "question": "Pourquoi la duration seule se trompe-t-elle sur un grand choc ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une droite contre une courbe."
+      ],
+      "bullets": [
+        {
+          "text": "Elle suit la tangente, alors que la vraie relation entre prix et taux est courbe.",
+          "depth": 0
+        },
+        {
+          "text": "Pour un titre sans option, elle surestime les baisses de prix et sous-estime les hausses.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r62-fc1",
+      "group": "r62",
+      "question": "La correction de convexité change-t-elle de signe quand les taux baissent ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Regarde la puissance du choc."
+      ],
+      "bullets": [
+        {
+          "text": "Non : le choc est au carré.",
+          "depth": 0
+        },
+        {
+          "text": "Avec une convexité positive, elle s'ajoute dans les deux sens.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r62-fc2",
+      "group": "r62",
+      "question": "Comment annualiser une convexité calculée par semestre ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "La duration se divise par 2. Et la convexité ?"
+      ],
+      "bullets": [
+        {
+          "text": "On la divise par 4, le carré du nombre de coupons par an.",
+          "depth": 0
+        },
+        {
+          "text": "En trimestriel, on divise par 16.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r62-fc3",
+      "group": "r62",
+      "question": "Deux titres ont la même duration et le même rendement. Lequel choisir ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "La courbure aide dans les deux sens."
+      ],
+      "bullets": [
+        {
+          "text": "Le plus convexe : il gagne plus si les taux baissent et perd moins s'ils montent.",
+          "depth": 0
+        },
+        {
+          "text": "En pratique, cet avantage se paie souvent par un rendement un peu plus faible.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r62-fc4",
+      "group": "r62",
+      "question": "Qu'est-ce qui augmente la convexité d'une obligation sans option ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Donner du poids aux dates lointaines."
+      ],
+      "bullets": [
+        {
+          "text": "Une échéance plus longue, un coupon plus petit, un rendement plus faible.",
+          "depth": 0
+        },
+        {
+          "text": "À duration égale, des paiements plus dispersés dans le temps.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r62-fc5",
+      "group": "r62",
+      "question": "Comment calcule-t-on en pratique la duration d'un portefeuille, et que suppose-t-elle ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une moyenne et une hypothèse cachée."
+      ],
+      "bullets": [
+        {
+          "text": "C'est la moyenne des durations, pondérée par les valeurs de marché au prix plein.",
+          "depth": 0
+        },
+        {
+          "text": "Elle suppose un déplacement parallèle : tous les rendements bougent du même montant.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
     },
     {
       "id": "cfa-t07-fc2",
@@ -187,24 +4820,84 @@
       "group": "r63"
     },
     {
-      "id": "cfa-t07-fc4",
-      "question": "Qu'est-ce que le Duration Gap et comment relie-t-il risque de prix et risque de réinvestissement ?",
-      "expectation": "Formule Macaulay Duration − Horizon d'investissement",
+      "id": "cfa-t07-r63-fc1",
+      "group": "r63",
+      "question": "Une obligation putable peut-elle avoir une convexité négative ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Gap > 0 : risque de hausse des taux domine"
+        "Le put amortit la chute."
       ],
       "bullets": [
         {
-          "text": "Duration Gap = Macaulay Duration − Horizon d'investissement.",
+          "text": "Non : sa convexité reste positive.",
           "depth": 0
         },
         {
-          "text": "Si Gap > 0 (horizon < MacDur) : risque de prix domine (sensible à une hausse des taux). Si Gap < 0 : risque de réinvestissement domine (sensible à une baisse des taux).",
+          "text": "Quand les taux montent, le droit de revendre freine la baisse du prix, et la duration effective diminue.",
           "depth": 0
         }
       ],
-      "hasNum": false,
-      "group": "r60"
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r63-fc2",
+      "group": "r63",
+      "question": "Quel choc applique-t-on pour calculer une duration effective ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Ce n'est pas le YTM du titre."
+      ],
+      "bullets": [
+        {
+          "text": "On déplace toute la courbe de référence (benchmark yield curve), pas le YTM.",
+          "depth": 0
+        },
+        {
+          "text": "Un modèle recalcule ensuite le prix, option comprise.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r63-fc3",
+      "group": "r63",
+      "question": "À quoi servent les key rate durations ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Et si la courbe se déforme ?"
+      ],
+      "bullets": [
+        {
+          "text": "Elles mesurent la sensibilité à un seul point de la courbe, les autres ne bougeant pas.",
+          "depth": 0
+        },
+        {
+          "text": "Leur somme donne la duration effective. Elles servent quand la courbe se pentifie, s'aplatit ou se tord.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r63-fc4",
+      "group": "r63",
+      "question": "Pourquoi la duration empirique d'une dette d'entreprise est-elle souvent plus faible que l'analytique ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que fait le spread quand l'État baisse ?"
+      ],
+      "bullets": [
+        {
+          "text": "En période de tension, les taux de l'État baissent alors que les spreads montent : les deux effets se compensent en partie.",
+          "depth": 0
+        },
+        {
+          "text": "La duration analytique suppose que le spread ne bouge pas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
     },
     {
       "id": "cfa-t07-fc5",
@@ -227,44 +4920,516 @@
       "group": "r64"
     },
     {
-      "id": "cfa-t07-fc6",
-      "question": "À quel prix cote une obligation lorsque son taux de coupon est inférieur à son YTM ?",
-      "expectation": "Pair / Décote / Prime",
+      "id": "cfa-t07-r64-fc1",
+      "group": "r64",
+      "question": "Illiquide ou insolvable : quelle différence ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Coupon < YTM"
+        "Pas de cash, ou pas assez d'actifs."
       ],
       "bullets": [
         {
-          "text": "Sous le pair (at a discount) : le rendement actuariel est complété par le gain en capital jusqu'au remboursement au pair.",
+          "text": "Illiquide : l'entreprise manque d'argent disponible, même si ses actifs dépassent ses dettes.",
+          "depth": 0
+        },
+        {
+          "text": "Insolvable : ses dettes dépassent la valeur de ses actifs.",
           "depth": 0
         }
       ],
-      "hasNum": false,
-      "group": "r56"
+      "hasNum": false
     },
     {
-      "id": "cfa-t07-fc7",
-      "question": "Quelle différence entre G-spread, I-spread et Z-spread ?",
-      "expectation": "Référence utilisée par chaque spread",
+      "id": "cfa-t07-r64-fc2",
+      "group": "r64",
+      "question": "Que change un meilleur rang de la dette : la PD ou la LGD ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Souverain · Swap · Courbe zéro-coupon complète"
+        "L'émetteur reste le même."
       ],
       "bullets": [
         {
-          "text": "G-spread : écart de YTM vs obligation souveraine de même maturité.",
+          "text": "Surtout la LGD : un rang élevé ou une garantie augmente le recouvrement.",
           "depth": 0
         },
         {
-          "text": "I-spread : écart de YTM vs taux swap.",
-          "depth": 0
-        },
-        {
-          "text": "Z-spread : écart constant ajouté à chaque taux spot de la courbe zéro-coupon pour retrouver le prix de marché.",
+          "text": "La PD dépend de l'émetteur, pas du rang du titre.",
           "depth": 0
         }
       ],
-      "hasNum": false,
-      "group": "r57"
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r64-fc3",
+      "group": "r64",
+      "question": "Quelles sont les principales limites des notes de crédit ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Le marché bouge souvent avant."
+      ],
+      "bullets": [
+        {
+          "text": "Elles réagissent en général après les prix de marché.",
+          "depth": 0
+        },
+        {
+          "text": "Elles prévoient mal certains événements, comme un procès ou un rachat financé par la dette.",
+          "depth": 0
+        },
+        {
+          "text": "Deux agences peuvent donner des notes différentes (split rating).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r64-fc4",
+      "group": "r64",
+      "question": "Que deviennent les spreads en récession ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le niveau, puis la pente."
+      ],
+      "bullets": [
+        {
+          "text": "Ils s'élargissent, surtout en high yield.",
+          "depth": 0
+        },
+        {
+          "text": "La courbe des spreads s'aplatit. En high yield, elle peut s'inverser, car le défaut paraît proche.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r64-fc5",
+      "group": "r64",
+      "question": "Pourquoi le rendement au prix bid est-il supérieur au rendement au prix offer ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le prix et le rendement vont en sens inverse."
+      ],
+      "bullets": [
+        {
+          "text": "Le prix bid est le plus bas, donc son rendement est le plus haut.",
+          "depth": 0
+        },
+        {
+          "text": "La différence entre les deux rendements mesure le spread de liquidité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r64-fc6",
+      "group": "r64",
+      "question": "Qu'est-ce que le risque de migration (credit migration risk) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Perdre sans défaut."
+      ],
+      "bullets": [
+        {
+          "text": "Le risque qu'une baisse de la note élargisse le spread et fasse baisser le prix.",
+          "depth": 0
+        },
+        {
+          "text": "Pour un titre investment grade, c'est souvent plus réaliste qu'un défaut soudain.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r65-fc1",
+      "group": "r65",
+      "question": "Pourquoi analyser la volonté de payer (willingness) d'un État ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Peut-on le traîner au tribunal ?"
+      ],
+      "bullets": [
+        {
+          "text": "À cause de l'immunité souveraine, ses créanciers ont peu de recours.",
+          "depth": 0
+        },
+        {
+          "text": "Un État capable de payer peut donc choisir de ne pas le faire.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r65-fc2",
+      "group": "r65",
+      "question": "Debt burden ou debt affordability : que mesure chacun ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le stock ou le coût."
+      ],
+      "bullets": [
+        {
+          "text": "Burden : le poids de la dette, par exemple dette/PIB ou dette/recettes.",
+          "depth": 0
+        },
+        {
+          "text": "Affordability : le poids des intérêts, par exemple intérêts/PIB ou intérêts/recettes.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r65-fc3",
+      "group": "r65",
+      "question": "Quels sont les cinq critères qualitatifs du crédit d'un État ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Gouverner, dépenser, émettre, produire, échanger."
+      ],
+      "bullets": [
+        {
+          "text": "Institutions et politiques publiques ; flexibilité budgétaire (fiscal flexibility).",
+          "depth": 0
+        },
+        {
+          "text": "Efficacité monétaire (monetary effectiveness) ; flexibilité économique.",
+          "depth": 0
+        },
+        {
+          "text": "Position extérieure (external status).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r65-fc4",
+      "group": "r65",
+      "question": "Pourquoi une monnaie de réserve (reserve currency) aide-t-elle l'État qui l'émet ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui veut détenir sa dette ?"
+      ],
+      "bullets": [
+        {
+          "text": "Les banques centrales étrangères veulent détenir cette monnaie : il trouve plus facilement des prêteurs.",
+          "depth": 0
+        },
+        {
+          "text": "Il peut souvent porter une dette ou un déficit plus élevé. C'est un critère de position extérieure.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r65-fc5",
+      "group": "r65",
+      "question": "Quelle source rembourse une GO, et quelle source un revenue bond ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'impôt ou les usagers."
+      ],
+      "bullets": [
+        {
+          "text": "General obligation : les ressources générales de la collectivité, surtout l'impôt local.",
+          "depth": 0
+        },
+        {
+          "text": "Revenue bond : les recettes du projet financé. Il est souvent plus risqué, et s'analyse avec le DSCR.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r65-fc6",
+      "group": "r65",
+      "question": "Soutien implicite ou garantie explicite d'une agence : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Attendu ou écrit."
+      ],
+      "bullets": [
+        {
+          "text": "Implicite : le marché s'attend à l'aide de l'État, mais rien ne l'y oblige.",
+          "depth": 0
+        },
+        {
+          "text": "Explicite : la garantie est écrite. La note peut alors suivre celle de l'État.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc1",
+      "group": "r66",
+      "question": "FFO ou CFO : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense aux stocks et aux délais de paiement."
+      ],
+      "bullets": [
+        {
+          "text": "FFO : avant la variation du besoin en fonds de roulement.",
+          "depth": 0
+        },
+        {
+          "text": "CFO : après cette variation.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc2",
+      "group": "r66",
+      "question": "Pourquoi une hausse de l'EBITDA ne suffit-elle pas à rassurer un prêteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que faut-il encore payer ?"
+      ],
+      "bullets": [
+        {
+          "text": "L'EBITDA ignore les investissements, le besoin en fonds de roulement, les intérêts et les impôts.",
+          "depth": 0
+        },
+        {
+          "text": "La dette a pu monter plus vite : regarde dette/EBITDA et la couverture des intérêts.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc3",
+      "group": "r66",
+      "question": "RCF et FCF : que retire-t-on du flux d'exploitation ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Les actionnaires, ou les machines."
+      ],
+      "bullets": [
+        {
+          "text": "RCF (retained cash flow) : on retire les dividendes.",
+          "depth": 0
+        },
+        {
+          "text": "FCF : on retire les investissements. Dans ce chapitre, on rajoute les intérêts nets. Suis la définition de l'énoncé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc4",
+      "group": "r66",
+      "question": "Dans quel sens un prêteur veut-il voir chaque ratio ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un seul doit être bas."
+      ],
+      "bullets": [
+        {
+          "text": "Haut : EBIT/ventes, EBIT/intérêts, RCF/dette nette.",
+          "depth": 0
+        },
+        {
+          "text": "Bas : dette/EBITDA.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc5",
+      "group": "r66",
+      "question": "Un prêt garanti n'est couvert qu'à 70 %. Que devient le reste en cas de défaut ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "La créance se coupe en deux."
+      ],
+      "bullets": [
+        {
+          "text": "Les 70 % sont payés par la garantie.",
+          "depth": 0
+        },
+        {
+          "text": "Les 30 % restants rejoignent les créances senior unsecured et partagent avec elles.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc6",
+      "group": "r66",
+      "question": "Qu'est-ce que le notching, et chez qui est-il le plus fréquent ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "La note du titre et celle de l'émetteur."
+      ],
+      "bullets": [
+        {
+          "text": "C'est l'écart entre la note d'un titre et celle de son émetteur, selon le rang, les clauses et la garantie.",
+          "depth": 0
+        },
+        {
+          "text": "Il est surtout fréquent chez les émetteurs mal notés : le défaut y est plus probable, donc le rang compte davantage.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r66-fc7",
+      "group": "r66",
+      "question": "Pourquoi la dette d'une holding est-elle souvent subordonnée sans que le contrat le dise ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Où se trouvent les actifs et les flux ?"
+      ],
+      "bullets": [
+        {
+          "text": "Les prêteurs de la filiale sont payés d'abord, avec ses actifs et ses flux.",
+          "depth": 0
+        },
+        {
+          "text": "La holding ne touche que le reste : c'est la subordination structurelle (structural subordination).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r67-fc1",
+      "group": "r67",
+      "question": "Qui émet les ABS : la banque qui a accordé les prêts ou la SPE ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui possède les prêts après la vente ?"
+      ],
+      "bullets": [
+        {
+          "text": "La SPE : elle achète les prêts et émet les titres pour les payer.",
+          "depth": 0
+        },
+        {
+          "text": "La banque est le vendeur (originator ou depositor).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r67-fc2",
+      "group": "r67",
+      "question": "Servicer ou trustee : qui fait quoi ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Encaisser ou surveiller."
+      ],
+      "bullets": [
+        {
+          "text": "Servicer : il encaisse les paiements, relance les retards et saisit les garanties.",
+          "depth": 0
+        },
+        {
+          "text": "Trustee : il garde les intérêts des porteurs et vérifie que l'argent suit les règles.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r67-fc3",
+      "group": "r67",
+      "question": "Que veut dire bankruptcy remoteness ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un mur entre la banque et les prêts."
+      ],
+      "bullets": [
+        {
+          "text": "Les prêts vendus n'appartiennent plus au prêteur d'origine.",
+          "depth": 0
+        },
+        {
+          "text": "S'il fait faillite, ses créanciers ne peuvent en principe pas les prendre : les porteurs d'ABS sont isolés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r67-fc4",
+      "group": "r67",
+      "question": "Que gagne une banque à titriser ses prêts ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Son bilan, ses revenus, sa liquidité."
+      ],
+      "bullets": [
+        {
+          "text": "Elle transforme des prêts peu liquides en argent et peut prêter à nouveau.",
+          "depth": 0
+        },
+        {
+          "text": "Elle touche des commissions.",
+          "depth": 0
+        },
+        {
+          "text": "Elle immobilise moins de capital réglementaire si le risque est vraiment transféré.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r67-fc5",
+      "group": "r67",
+      "question": "Que gagne un investisseur à acheter des ABS plutôt que des prêts ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Sur mesure, et revendable."
+      ],
+      "bullets": [
+        {
+          "text": "Il choisit un niveau de risque et une durée adaptés à ses besoins.",
+          "depth": 0
+        },
+        {
+          "text": "Il accède à un type de prêt sans l'accorder ni le gérer, avec un titre en général plus facile à revendre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r67-fc6",
+      "group": "r67",
+      "question": "La titrisation supprime-t-elle le risque de crédit ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il change d'adresse."
+      ],
+      "bullets": [
+        {
+          "text": "Non : elle le transfère aux porteurs des titres.",
+          "depth": 0
+        },
+        {
+          "text": "Danger pour le système : un prêteur qui revend tout peut devenir moins exigeant.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
     },
     {
       "id": "cfa-t07-fc8",
@@ -281,6 +5446,294 @@
       ],
       "hasNum": false,
       "group": "r68"
+    },
+    {
+      "id": "cfa-t07-r68-fc1",
+      "group": "r68",
+      "question": "Covered bond ou ABS : quelles différences pour le porteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Où sont les prêts, et combien de recours ?"
+      ],
+      "bullets": [
+        {
+          "text": "Covered bond : les prêts restent au bilan de la banque. Deux recours : le pool, puis les actifs libres de la banque.",
+          "depth": 0
+        },
+        {
+          "text": "ABS : les prêts sont vendus à une SPE. Seul le pool rembourse.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r68-fc2",
+      "group": "r68",
+      "question": "Quelles sont les trois protections internes (internal credit enhancement) d'une titrisation ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Plus de prêts, plus d'intérêts, un ordre."
+      ],
+      "bullets": [
+        {
+          "text": "Surdimensionnement (overcollateralization) : plus de prêts que de titres.",
+          "depth": 0
+        },
+        {
+          "text": "Marge excédentaire (excess spread) : les prêts rapportent plus que les titres et les frais.",
+          "depth": 0
+        },
+        {
+          "text": "Subordination : les tranches basses perdent d'abord.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r68-fc3",
+      "group": "r68",
+      "question": "Que reçoit le porteur d'un ABS de cartes de crédit pendant la lockout period ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le principal part ailleurs."
+      ],
+      "bullets": [
+        {
+          "text": "Seulement les intérêts, et les frais payés par les titulaires de cartes.",
+          "depth": 0
+        },
+        {
+          "text": "Le principal remboursé par les clients sert à acheter de nouvelles créances.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r68-fc4",
+      "group": "r68",
+      "question": "Que signale un amortissement anticipé (early amortization) sur un ABS de cartes ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le principal arrive trop tôt."
+      ],
+      "bullets": [
+        {
+          "text": "La qualité des créances s'est dégradée au-delà d'un seuil prévu.",
+          "depth": 0
+        },
+        {
+          "text": "Le principal va alors aux porteurs plus tôt, pour les protéger.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r68-fc5",
+      "group": "r68",
+      "question": "En quoi un CDO diffère-t-il d'un ABS classique ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Quelqu'un choisit les actifs."
+      ],
+      "bullets": [
+        {
+          "text": "Un gérant (collateral manager) achète et vend les dettes du pool.",
+          "depth": 0
+        },
+        {
+          "text": "Le pool doit rapporter plus que le coût des tranches de dette. Le reste va à la tranche equity.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r68-fc6",
+      "group": "r68",
+      "question": "Hard-bullet, soft-bullet, conditional pass-through : que se passe-t-il si un covered bond n'est pas payé à temps ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Tout de suite, plus tard, ou autrement."
+      ],
+      "bullets": [
+        {
+          "text": "Hard-bullet : défaut immédiat.",
+          "depth": 0
+        },
+        {
+          "text": "Soft-bullet : un délai avant de déclarer le défaut.",
+          "depth": 0
+        },
+        {
+          "text": "Conditional pass-through : le titre se transforme et verse l'argent du pool au fur et à mesure.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc1",
+      "group": "r69",
+      "question": "Contraction risk ou extension risk : quel mouvement de taux provoque chacun ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Taux, puis vitesse de remboursement, puis durée."
+      ],
+      "bullets": [
+        {
+          "text": "Contraction : les taux baissent, les ménages remboursent vite, tu replaces à un taux plus bas.",
+          "depth": 0
+        },
+        {
+          "text": "Extension : les taux montent, ils remboursent lentement, ton argent reste bloqué à un taux trop faible.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc2",
+      "group": "r69",
+      "question": "Que fait une structure séquentielle (sequential pay) du risque de remboursement anticipé ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui reçoit le principal en premier ?"
+      ],
+      "bullets": [
+        {
+          "text": "La tranche courte reçoit tout le principal d'abord : elle est la plus exposée à la contraction et mieux protégée contre l'extension.",
+          "depth": 0
+        },
+        {
+          "text": "La tranche longue est mieux protégée contre la contraction. Le risque total ne change pas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc3",
+      "group": "r69",
+      "question": "Comment une tranche PAC est-elle protégée ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une autre tranche absorbe les écarts."
+      ],
+      "bullets": [
+        {
+          "text": "Elle reçoit un montant prévu tant que la vitesse de remboursement reste dans une fourchette.",
+          "depth": 0
+        },
+        {
+          "text": "La tranche de soutien (support tranche) absorbe le trop et le pas assez. Hors de la fourchette, la protection peut cesser.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc4",
+      "group": "r69",
+      "question": "Les taux baissent. Que deviennent un PO et un IO ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un attend le principal, l'autre vit des intérêts."
+      ],
+      "bullets": [
+        {
+          "text": "PO (principal-only) : il gagne, car le principal revient plus vite.",
+          "depth": 0
+        },
+        {
+          "text": "IO (interest-only) : il perd en général, car les intérêts s'arrêtent avec les prêts remboursés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc5",
+      "group": "r69",
+      "question": "Agency ou non-agency RMBS : d'où vient la protection contre le défaut ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une garantie publique, ou des coussins."
+      ],
+      "bullets": [
+        {
+          "text": "Agency : garantie d'un organisme public ou d'une entreprise parrainée par l'État (GSE).",
+          "depth": 0
+        },
+        {
+          "text": "Non-agency : pas de garantie de ce type. Elle vient de tranches, de surdimensionnement ou d'assurances.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc6",
+      "group": "r69",
+      "question": "Prêt nonrecourse : que risque le prêteur si le logement vaut moins que la dette ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il ne peut prendre que les clés."
+      ],
+      "bullets": [
+        {
+          "text": "En cas de défaut, il ne récupère que le logement, sans recours sur les autres biens.",
+          "depth": 0
+        },
+        {
+          "text": "L'emprunteur peut avoir intérêt à cesser de payer : c'est le défaut stratégique (strategic default).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc7",
+      "group": "r69",
+      "question": "Que regarde-t-on pour un CMBS : l'emprunteur ou l'immeuble ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Deux ratios suffisent pour commencer."
+      ],
+      "bullets": [
+        {
+          "text": "L'immeuble : ce sont les loyers qui remboursent la dette.",
+          "depth": 0
+        },
+        {
+          "text": "DSCR élevé : bon signe. LTV élevé : mauvais signe.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t07-r69-fc8",
+      "group": "r69",
+      "question": "Qu'est-ce que le balloon risk d'un CMBS ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un gros paiement à la fin."
+      ],
+      "bullets": [
+        {
+          "text": "L'emprunteur doit refinancer le solde final et peut ne pas y arriver.",
+          "depth": 0
+        },
+        {
+          "text": "Le prêteur accorde souvent un délai : pour le porteur, c'est de l'extension risk.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
     }
   ],
   "qcm": [],

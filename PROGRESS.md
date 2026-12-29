@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 29 décembre 2026, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
+Dernière mise à jour : 29 décembre 2026, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
 
 ## Où en est-on
 
@@ -35,7 +35,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (formules T5 déjà fusionnées, PR #28) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T4 Financial Statement Analysis | **synthèses refaites**, fusionnées (PR #30) : 13 synthèses (R27 à R38, plus R26b hors programme 2027) ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T6 Equity Investments | **synthèses refaites**, fusionnées (PR #31) : 12 synthèses (R39 à R50), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T7 Fixed Income | **synthèses refaites**, branche `claude/project-thread-uonc0y` (formules T7 déjà fusionnées) : 19 synthèses (R51 à R69), 12 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T7 Fixed Income | **synthèses refaites**, branche `claude/project-thread-uonc0y` (formules T7 déjà fusionnées) : 19 synthèses (R51 à R69), 12 figures ; QCM inchangés. **Entraînement complété** le 29/12/2026, branche `claude/project-thread-zhcba9` : 123 flashcards, 36 calculs, 19 cartes mentales |
 | T8 Derivatives | **synthèses refaites**, branche `claude/project-thread-dpe1gb` (formules T8 déjà fusionnées) : 10 synthèses (R70 à R79), 3 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T9 Alternative Investments | **synthèses refaites**, branche `claude/project-thread-0zu02s` (part de celle de T8 ; formules T9 déjà fusionnées) : 7 synthèses (R80 à R86), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T10 Portfolio | **synthèses refaites**, branche `claude/project-thread-52xsdm` (part de celle de T9 ; formules T10 déjà fusionnées) : 6 synthèses (R87 à R92), 6 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
@@ -65,7 +65,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T4 Financial Statement Analysis | 11–14 % | 13 | 8 | 3 | 4 | 1071 | 31 |
 | T5 Corporate Finance | 6–9 % | 7 | 6 | 2 | 3 | 636 | 30 |
 | T6 Equities | 11–14 % | 12 | 8 | 3 | 4 | 1087 | 122 |
-| T7 Fixed Income | 11–14 % | 19 | 8 | 3 | 4 | 1701 | 124 |
+| T7 Fixed Income | 11–14 % | 19 | 123 | 36 | 66 | 1701 | 124 |
 | T8 Derivatives and Risk Management | 6–9 % | 10 | 6 | 3 | 3 | 908 | 290 |
 | T9 Alternative Investments | 6–9 % | 7 | 6 | 0 | 2 | 638 | 18 |
 | T10 Portfolio Construction | 8–12 % | 6 | 8 | 2 | 4 | 547 | 56 |
@@ -150,7 +150,9 @@ Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024
 - **Complétude et originalité** (lecteur-sources) : premier passage, une douzaine de reprises graves, réécrites, et quelques oublis, comblés. Second passage : aucune grave, 12 moyennes, réécrites. Fiches 2024 comparées à part : 2 puces trop proches, réécrites.
 - **Formule corrigée** : l'exemple de `cfa-fm-ficorpcf` (FCF) ajoute maintenant les intérêts nets, comme la définition des notes.
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T7. Les 19 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
-- **Prochaine étape** : relecture par l'utilisateur.
+- **Entraînement T7** (29/12/2026, branche `claude/project-thread-zhcba9`, plan validé par l'utilisateur) : 33 calculs guidés (calc4 à calc36), 115 flashcards et 19 cartes mentales ajoutés, onglet « Carte mentale » ouvert. Les 3 calculs et 8 flashcards d'origine gardent leur identifiant ; seule la réponse de `cfa-t07-fc6`, inexacte, est corrigée. QCM non modifiés.
+- **Vérification de l'entraînement** : `verificateur-cfa` a résolu les 33 calculs sans les réponses, 33 sur 33 concordent. Douze énoncés précisés (dont la marge de variation de calc8, le BEY à trois décimales de calc17, le spread au prix milieu de calc29, l'effet sur le CFO de calc31). Relecture du texte : 2 remarques moyennes et 11 mineures, appliquées ; retouches relues, un indice corrigé ensuite sans nouvelle relecture. Onglets ouverts à 1280 et 390 px, clair et sombre : aucun débordement, aucune erreur KaTeX. Doutes : `TODO-review.md`, section 9 bis.
+- **Prochaine étape** : T1 Ethics (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### T6 Equity Investments (25/12/2026)
 
@@ -636,6 +638,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **29/12/2026, CFA T7** : entraînement Fixed Income (33 calculs, 115 flashcards, 19 cartes mentales), plan validé, une seule pull request. Prochaine étape : fusion par l'utilisateur, puis T1 Ethics avec son accord.
 - **29/12/2026, FRM** : plan de Financial Markets and Products validé (20 chapitres, 100 QCM originaux, une seule pull request). La Part I est complète. Prochaine étape : fusion de la pull request, puis choix de l'utilisateur (entraînement CFA T7 en attente).
 - **29/12/2026, FRM** : plan de Quantitative Analysis validé (15 chapitres, 75 QCM originaux, une seule pull request), avant Financial Markets and Products, dont le plan est prêt mais pas validé. Prochaine étape : fusion de la pull request, puis accord de l'utilisateur.
 - **29/12/2026, FRM** : plan de Foundations of Risk Management validé (11 chapitres, 66 QCM originaux), avant Financial Markets and Products, dont le plan est prêt mais pas validé. Prochaine étape : fusion de la pull request, puis accord de l'utilisateur.
