@@ -92,7 +92,7 @@ export function checkMandate(profile, snap) {
   const out = [];
   const add = (id, label, value, limit, kind, line) => out.push({ id, label, value, limit, kind, line, ok: kind === "max" ? value <= limit + 1e-9 : value >= limit - 1e-9 });
   const singles = snap.items.filter(isSingle).sort((a, b) => b.weight - a.weight);
-  add("line", "Plus gros titre, hors fonds et États", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
+  add("line", "Plus gros titre, hors fonds, États et or", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
   // Chaque autre ligne trop grosse compte pour un dépassement de plus.
   for (const l of singles.slice(1).filter(x => x.weight > L.line + 1e-9)) add(`line-${l.id}`, "Autre titre trop gros", l.weight, L.line, "max", l.id);
   if (L.equityMax) add("equityMax", "Part d'actions, maximum", snap.classes.actions, L.equityMax, "max");

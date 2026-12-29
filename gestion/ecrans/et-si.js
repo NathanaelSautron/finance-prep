@@ -158,7 +158,7 @@ export function createWhatIf(panel, getCtx) {
       ${w.short ? `<div class="ge-note">Pas assez de liquidités pour aller aussi loin : ${Object.keys(draft.targets).filter(id => draft.targets[id].w > (b.items.find(l => l.id === id)?.weight || 0) + 0.002).slice(0, 2).map(id => `${esc(BY_ID[id].name)} s'arrêterait à ${pct(b.items.find(l => l.id === id)?.weight || 0)}`).join(", ")}.${draft.mode === "liquidites" && a.items.length ? ` <button type="button" class="ge-link" data-prorata>Prendre sur les autres lignes</button>` : ""}</div>` : ""}
       <p style="font-size:14.5px"><b>En clair :</b> ${sentence(c, a, b, broken, w.orders.length + covers.length, broke)}</p>
       <table class="ge-table ge-ba"><thead><tr><th></th><th>Avant</th><th>Après</th><th>Écart</th></tr></thead><tbody>
-        ${row("volatilite", "Volatilité", pct(a.risk.vol), pct(b.risk.vol), gap(a.risk.vol, b.risk.vol))}
+        ${row("volatilite", `Volatilité${covers.length || a.hedges.length ? `<span class="ge-small">couvertures comprises</span>` : ""}`, pct(a.risk.vol), pct(b.risk.vol), gap(a.risk.vol, b.risk.vol))}
         ${row("var", "VaR 95 %, 1 jour", eur(a.risk.varEur), eur(b.risk.varEur), signedEur(Math.round(b.risk.varEur) - Math.round(a.risk.varEur)))}
         ${row("beta", "Bêta", num(a.risk.beta), num(b.risk.beta), same(shownGap(a.risk.beta, b.risk.beta, 1, 2), signedNum(shownGap(a.risk.beta, b.risk.beta, 1, 2))))}
         ${row("te", "Écart de suivi (tracking error)", pct(a.risk.te), pct(b.risk.te), gap(a.risk.te, b.risk.te))}
@@ -185,6 +185,8 @@ export function createWhatIf(panel, getCtx) {
     const d = b.risk.varEur - a.risk.varEur;
     if (Math.abs(d) < Math.max(5, 0.01 * a.risk.varEur)) parts.push("ton risque ne bouge presque pas.");
     else parts.push(`un mauvais jour sur vingt te coûterait au moins ${eur(b.risk.varEur)}, au lieu de ${eur(a.risk.varEur)}${a.risk.varEur > 50 ? ` (${d > 0 ? "+" : "−"}${num(Math.abs(100 * d) / a.risk.varEur, 0)} %)` : ""}.`);
+    const fall = s => Math.round(applyScenario(c.m, c.t, s, SCENARIOS.krach, c.profile.equityShare).total);
+    if (b.hedges.length > a.hedges.length && fall(b) > fall(a) + 100) parts.push(`Dans un krach, ${fall(b) < 0 ? `tu perdrais ${eur(-fall(b))}` : `tu gagnerais ${eur(fall(b))}`} au lieu de ${fall(a) < 0 ? `perdre ${eur(-fall(a))}` : `gagner ${eur(fall(a))}`}.`);
     const before = new Set(c.broken.map(r => r.id)), after = new Set(broken.map(r => r.id));
     const fixed = c.broken.filter(r => !after.has(r.id)), added = broken.filter(r => !before.has(r.id));
     if (added.length) parts.push(`Attention, ${before.size ? "une limite de plus serait dépassée" : "tu sortirais du mandat"} : ${added.map(ruleText).join(" ; ")}.`);

@@ -14,7 +14,7 @@ const DIALS = [
   ["spread", "Écart de taux des entreprises (spread)", -0.01, 0.04, 0.001, v => points(v, 1)],
   ["fx", "Devises étrangères face à l'euro", -0.3, 0.3, 0.01, v => signedPct(v, 0)],
   ["gold", "Or, en euros", -0.3, 0.4, 0.01, v => signedPct(v, 0)],
-  ["corr", "Titres qui bougent ensemble (corrélations)", 0, 1, 0.05, v => (v ? `+${pct(v, 0)} vers 1` : "+0\u00a0% vers 1")]
+  ["corr", "Titres qui bougent ensemble (corrélations)", 0, 1, 0.05, v => `${pct(v, 0)} du chemin vers 1`]
 ];
 export const current = { key: "krach", ...SCENARIOS.krach };
 let all = false;
@@ -46,7 +46,7 @@ export function renderScenarios(el, ctx, option) {
     const loss = r.total < 0;
     $("[data-live]", el).innerHTML = `${gain(r.total, signedEur(r.total))} (${signedPct(r.rate)})`;
     $("[data-out]", el).innerHTML = `<p style="font-size:17px;line-height:1.5">Ton portefeuille ${loss ? "perdrait" : "gagnerait"} <b>${eur(Math.abs(r.total))}</b>, soit ${signedPct(r.rate)}. Ton indice ferait ${signedPct(r.bench)}.${loss ? ` Pour effacer cette perte, il faudrait ensuite gagner <b>${pct(1 / (1 + r.rate) - 1)}</b>.` : ""}</p>
-      <div class="ge-kpis is-three" style="margin-top:12px">${kpi("scenario", "Effet total", signedEur(r.total), `il te resterait ${eur(snap.value + r.total)}`)}${kpi("scenario", "Effet de tes couvertures", snap.hedges.length ? signedEur(r.hedges) : "–", snap.hedges.length ? "déjà compris dans le total" : "tu n'en as aucune")}${kpi("varTendue", "VaR 95 %, 1 jour, si les titres bougent ainsi ensemble", eur(tense * snap.value), `contre ${eur(normal * snap.value)} aujourd'hui, par la loi normale`)}</div>`;
+      <div class="ge-kpis is-three" style="margin-top:12px">${kpi("scenario", "Effet total", signedEur(r.total), `il te resterait ${eur(snap.value + r.total)}`)}${kpi("scenario", "Effet de tes couvertures", snap.hedges.length ? signedEur(r.hedges) : "–", snap.hedges.length ? "déjà compris dans le total" : "tu n'en as aucune")}${kpi("varTendue", "VaR 95 %, 1 jour, avec ces corrélations", eur(tense * snap.value), s.corr ? `contre ${eur(normal * snap.value)} aujourd'hui, par la loi normale` : "inchangée : ce scénario ne touche pas aux corrélations")}</div>`;
     const rows = [...r.lines, ...(snap.hedges.length ? [{ id: "couvertures", pnl: r.hedges }] : [])].sort((a, b) => a.pnl - b.pnl), few = rows.length > 9 && !all ? [...rows.slice(0, 6), ...rows.slice(-3)] : rows;
     $("[data-lines]", el).innerHTML = signedBars(few.map(l => ({ key: l.id, label: BY_ID[l.id]?.name || "Tes couvertures", value: l.pnl })), v => signedEur(v)) + (rows.length > 9 ? `<button type="button" class="ge-link" data-all style="margin-top:10px">${all ? "Voir moins" : `Voir les ${rows.length} lignes`}</button>` : "");
     $("[data-all]", el)?.addEventListener("click", () => { all = !all; draw(); });

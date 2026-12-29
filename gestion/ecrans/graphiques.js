@@ -159,11 +159,12 @@ export function riskReturn(el, { path, points, label }) {
     const digits = v => (v[1] - v[0] < 0.015 ? 2 : 1), tx = ticks(x0, x1).filter((_, i, a) => W > 480 || a.length < 5 || i % 2 === 0), ty = ticks(y0, y1);
     // Étiquettes posées une à une ; chacune prend la première place libre autour de son point.
     const boxes = points.map(p => ({ x: x(p.x) - 8, y: y(p.y) - 8, w: 16, h: 16 }));
+    const line = path.map(p => [x(p.x), y(p.y)]), clear = b => !line.some(([u, v]) => u > b.x - 2 && u < b.x + b.w + 2 && v > b.y - 2 && v < b.y + b.h + 2);
     const free = b => b.x > m.l && b.x + b.w < W - 4 && b.y > 2 && b.y + b.h < h - m.b && !boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
     const tags = [...points].sort((a, b) => !!b.big - !!a.big).map(p => {
       const w = p.name.length * 6.7 + 4, X = x(p.x), Y = y(p.y);
       const spots = [[X + 11, Y - 8], [X - 11 - w, Y - 8], [X - w / 2, Y - 27], [X - w / 2, Y + 11], [X + 9, Y - 25], [X + 9, Y + 9], [X - 9 - w, Y - 25], [X - 9 - w, Y + 9]].map(([a, b]) => ({ x: a, y: b, w, h: 16 }));
-      const b = spots.find(free);
+      const b = spots.find(s => free(s) && clear(s)) || spots.find(free);
       if (b) boxes.push(b);
       return b ? { p, b } : null;
     }).filter(Boolean);

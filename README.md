@@ -69,8 +69,9 @@ finance-prep/
 │   └── projets/                # Code des projets, téléchargeable : backtest-factoriel/, moteur-pricing/ (C++), signal-nlp/
 ├── gestion/
 │   ├── index.html, config.js, app.js, gestion.css
-│   ├── moteur/                 # Calculs purs, sans page : marché, obligations, ordres, risque, mandat, « Et si ? »
-│   ├── ecrans/                 # Tableau de bord, marché, portefeuille, calculs, explications
+│   ├── moteur/                 # Calculs purs, sans page : marché, obligations, ordres, risque, attribution, couvertures, scénarios,
+│   │                           # construction, mandat, « Et si ? » ; calculs longs dans un Web Worker (ouvrier.js)
+│   ├── ecrans/                 # Tableau de bord, marché, portefeuille, performance, risque, construction, mandat, calculs
 │   └── tests/                  # node --test gestion/tests/moteur.test.mjs (comparé à NumPy et SciPy)
 ├── frm/index.html              # Redirection vers quant/ (ancienne section retirée)
 ├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation

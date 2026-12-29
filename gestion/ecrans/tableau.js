@@ -39,7 +39,7 @@ export function renderDashboard(el, ctx) {
         <h3 class="fp-h3" style="margin-top:14px;font-size:14.5px">Si demain…</h3><table class="ge-table" style="margin-top:2px"><tbody>
           <tr><td><button type="button" class="ge-why" data-explain="duration">les taux montaient de 1 point</button></td><td>${snap.dv01 ? gain(rateImpact(snap, 0.01), signedEur(rateImpact(snap, 0.01))) : "aucun effet direct"}</td></tr>
           <tr><td><button type="button" class="ge-why" data-explain="beta">ton indice perdait 5 %</button></td><td>${gain(-0.05 * snap.risk.beta, signedEur(-0.05 * snap.risk.beta * snap.value))}</td></tr>
-          <tr><td><button type="button" class="ge-why" data-crash>un krach survenait</button></td><td>${gain(crash, signedEur(crash))}</td></tr></tbody></table></section>
+          <tr><td><button type="button" class="ge-why" data-crash>un krach survenait</button></td><td>${gain(crash, signedEur(crash))}</td></tr></tbody></table>${snap.hedges.some(h => h.kind === "put") ? `<p class="fp-sm fp-muted" style="margin-top:6px">Un put protège surtout des grandes baisses : un krach peut te coûter moins qu'une baisse de 5 %.</p>` : ""}</section>
     </div>
     <section class="fp-card"><h2 class="fp-h3" style="margin-bottom:4px">À regarder maintenant</h2>
       ${points3.map((p, i) => `<div class="ge-todo"><div><b>${esc(p.title)}</b><div class="fp-muted">${esc(p.text)}</div></div><button type="button" class="fp-btn fp-btn-sm fp-btn-subtle" data-todo="${i}">${esc(p.action)}</button></div>`).join("")}</section>`;

@@ -440,4 +440,10 @@ Défauts déjà présents dans le français, signalés par le relecteur, non cor
 - **Risque** : calculé avec les poids d'aujourd'hui sur les 504 dernières séances, pas avec le portefeuille réellement détenu. VaR historique à un jour, seuil 95 %.
 - **Indice** : rééquilibré chaque jour, sans frais ni liquidités.
 - **Mandat** : « hors euro » regarde la devise de cotation, donc le fonds Actions monde n'y entre pas ; deux titres d'un même émetteur comptent séparément.
+- **Couvertures** : la volatilité du put vaut 1,1 fois celle des 60 derniers jours, sans sourire de volatilité ; elle ne monte pas dans un scénario. Taux court de la livre et du yen pris égal à celui de l'euro. Une perte sur contrat à terme peut rendre les liquidités négatives, sans appel de marge.
+- **Scénarios** : chocs inventés, bêtas et durations constants. La VaR tendue rapproche toutes les corrélations de 1, y compris celles des obligations refuges.
+- **Construction** : covariances historiques sur 504 séances, sans réduction du bruit (shrinkage). τ = 0,05 et confiance convertie en variance : choix usuels, cités de mémoire. « Respecter mon mandat » couvre le poids d'un titre et la part d'actions, pas les titres hors euro ni la perte dans un krach : « Et si ? » les contrôle ensuite.
+- **« Réduire mon risque de 20 % »** peut faire passer la part d'actions sous le minimum du mandat ; « Et si ? » le signale, sans le corriger.
+- **Monte-Carlo** : 40 000 tirages, loi de Student à 6 degrés de liberté choisie, non estimée. Tous les titres subissent des chocs de même forme.
+- **Rapport** : mise en page vue dans un PDF produit par Chromium, jamais imprimée ni essayée sur un autre navigateur.
 - **Taux** : l'effet d'une hausse de 1 point est une approximation (duration et convexité), courbes déplacées en parallèle, spreads inchangés, actions non touchées.

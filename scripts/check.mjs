@@ -737,7 +737,7 @@ async function checkGestionPage(page, vp, errs) {
   }
   await page.click('[data-level="0.99"]');
   await page.click('[data-horizon="10"]');
-  if (!(await page.locator("#view-risque [data-loss]").innerText()).includes("dix jours sur cent")) errs.push("risque : le seuil et l'horizon ne changent pas la perte affichée");
+  if (!(await page.locator("#view-risque [data-loss]").innerText()).includes("cent périodes de dix jours")) errs.push("risque : le seuil et l'horizon ne changent pas la perte affichée");
   if ((await page.locator('[data-m="simulee"]').innerText()).includes("…")) { await page.waitForFunction(() => !document.querySelector('[data-m="simulee"]').innerText.includes("…"), null, { timeout: 8000 }).catch(() => errs.push("risque : la simulation ne rend pas de résultat")); }
   // Causes, scénarios, couverture, construction, mandat : chaque chiffre s'explique.
   const visit = async (hash, ready) => {
