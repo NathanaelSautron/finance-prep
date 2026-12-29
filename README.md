@@ -1,11 +1,12 @@
 # finance-prep
 
-Plateforme web gratuite et sans compte pour réviser la Certification AMF et le CFA® Level I, et pour approfondir la finance quantitative.
+Plateforme web gratuite et sans compte pour réviser la Certification AMF, le CFA® Level I et le FRM® Part I, et pour approfondir la finance quantitative.
 
 > **⚠️ Contenu non original.** Une partie importante du contenu des sections **AMF** et **CFA®** n'est **pas une création originale** : elle provient de supports existants dont les droits appartiennent à leurs titulaires. Voir [Origine du contenu](#origine-du-contenu) ci-dessous.
 
 - **Certification AMF** — 12 modules, 38 cartes mentales interactives (SVG + Active Recall), **Banque Excel complète (1 830 QCM & réponses par module)** + 1 336 QCM vérifiés, examen blanc officiel 120 QCM (2 h), 8 fiches formules KaTeX et simulateur double seuil (`≥ 27/33` A & `≥ 70/87` C).
 - **CFA® Level I** *(programme officiel 2027)* — 10 topics en grille épurée avec onglets adaptés par matière (**103 synthèses, une page chacune, en français et en anglais**, cartes mentales, études de cas d'éthique, comparatif IFRS vs US GAAP, 34 exercices de calcul pas à pas), 187 flashcards, **11 353 QCM** (9 220 Easy/Medium/Hard + **2 133 QCM 2027 avec 341 annexes et 380 visuels HD**, support choix multiples & auto-évaluation) + Examen blanc 180 QCM (4 h 30), 70 fiches formules KaTeX imprimables en PDF et simulateur pondéré `/180`.
+- **FRM® Part I** *(programme 2027, en construction)* — premier domaine publié : **Valuation and Risk Models**, en dix chapitres (10 synthèses, 10 cartes mentales, 80 flashcards, 30 calculs guidés, 38 formules, 40 QCM originaux en anglais). Contenu rédigé pour ce projet, données fictives. Projet indépendant, non affilié à GARP.
 - **Finance quantitative** *(en construction)* — guide académique en 21 modules et 3 parcours (gestion d'actifs, dérivés, data et ML). Premier module publié : **économétrie** (cours par étapes, labos interactifs, exercices Python exécutés dans le navigateur, formules, QCM corrigés, questions d'entretien). Contenu rédigé pour ce projet, données simulées.
 - **Gestion de portefeuille** *(simulateur, étape 1)* : un portefeuille fictif de 100 000 € sur un marché simulé : 94 grandes sociétés réelles (Nvidia, Anthropic, LVMH…), obligations et fonds, aux **cours entièrement simulés**. Tableau de bord, marché, portefeuille, performance expliquée, risque, 22 calculs essentiels (HPR, Sharpe, alpha…) avec ses chiffres ou en exercice, essai « Et si ? » avant chaque ordre, avance du temps. Outil pédagogique, sans conseil en investissement
 - **Expérience interactive unifiée** — Curseur pixel-art personnalisé, effet score façon casino (rouleaux mécaniques + étincelles) en fin de QCM, effets légers au clic (désactivables via `✦`), QCM universel (pilules `1–4`, rayure `X`, doute `⚐`, 1-clic/2-clics) et mode clair/sombre synchronisé.
@@ -20,7 +21,7 @@ Le code applicatif (`shared/`) est totalement séparé des données pédagogique
 
 ```text
 finance-prep/
-├── index.html                  # Hub d'accueil : AMF, CFA® Level I, Finance quantitative, Gestion de portefeuille
+├── index.html                  # Hub d'accueil : AMF, CFA® Level I, FRM® Part I, Finance quantitative, Gestion de portefeuille
 ├── README.md                   # Documentation du projet
 ├── TODO-review.md              # Points de programme / formules / QCM à relire
 ├── shared/
@@ -44,7 +45,7 @@ finance-prep/
 │       ├── mindmap-engine.js   # Cartes mentales SVG (pan/zoom, pliage, Active Recall, arbre mobile)
 │       ├── quiz-engine.js      # Moteur QCM universel + score casino animé + compartiments personnalisés
 │       ├── simulator-engine.js # Simulateurs pondérés (AMF 33A/87C, CFA® 180 Q) + JSON
-│       ├── storage.js          # localStorage isolé par section (fp_amf_v2, fp_cfa_v1, fp_quant_v1, fp_gestion_v1)
+│       ├── storage.js          # localStorage isolé par section (fp_amf_v2, fp_cfa_v1, fp_quant_v1, fp_frm_v2, fp_gestion_v1)
 │       ├── theme.js            # Mode clair/sombre synchronisé entre plateformes
 │       └── utils.js            # Utilitaires communs, sanitization, chargement JSON
 ├── amf/
@@ -67,13 +68,15 @@ finance-prep/
 │       ├── m00-….json … m20-….json  # 21 modules (schéma : schemas/quant-module.schema.json)
 │       └── projets/            # Texte des projets de synthèse (schemas/quant-project.schema.json)
 │   └── projets/                # Code des projets, téléchargeable : backtest-factoriel/, moteur-pricing/ (C++), signal-nlp/
+├── frm/
+│   ├── index.html, config.js, app.js
+│   └── data/vrm.json           # Domaine Valuation and Risk Models, QCM compris
 ├── gestion/
 │   ├── index.html, config.js, app.js, gestion.css
 │   ├── moteur/                 # Calculs purs, sans page : marché, obligations, ordres, risque, attribution, couvertures, scénarios,
 │   │                           # construction, mandat, « Et si ? » ; calculs longs dans un Web Worker (ouvrier.js)
 │   ├── ecrans/                 # Tableau de bord, marché, portefeuille, performance, risque, construction, mandat, calculs
 │   └── tests/                  # node --test gestion/tests/moteur.test.mjs (comparé à NumPy et SciPy)
-├── frm/index.html              # Redirection vers quant/ (ancienne section retirée)
 ├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation
 └── scripts/                    # serve.mjs, check.mjs (npm run check)
 ```
