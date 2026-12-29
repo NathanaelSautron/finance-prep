@@ -465,3 +465,11 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Cités de mémoire** : ratios et dates de Bâle I à III, Dodd-Frank et règle Volcker, seuils relevés en 2018, conservation de 5 %, CCAR sur neuf trimestres, chronologie fine de 2007 à 2009, Niederhoffer, Sachsen, Bankers Trust et Procter & Gamble, AIG, levier de LTCM (25 à 30), environ 11 millions de véhicules Volkswagen dans le monde.
 - **Stress tests américains** : le *stress capital buffer* et DFAST ne sont pas traités.
 - **Exemples** : les banques, sociétés et portefeuilles des calculs et des QCM sont fictifs.
+
+## 20. FRM Part I, Quantitative Analysis : doutes (29/12/2026)
+
+- **Programme** : découpage en quinze chapitres selon le guide officiel 2026 de GARP. Celui de 2027 n'a pas été lu.
+- **Cités de mémoire** : valeurs critiques du test ADF (−2,86 et −3,41 à 5 %, grand échantillon), seuil de 10 pour le VIF, seuil de 1 pour la distance de Cook, repère de 10 pour l'approximation normale de la binomiale, taille de bloc proche de la racine de n pour le bootstrap.
+- **Conventions à confronter aux livres de GARP** : racines du polynôme AR (à l'extérieur du cercle unité avec l'écriture choisie), entropie en base 2, Jarque-Bera avec n ou n − 1, sigles ESS et RSS.
+- **Non traités** : score de silhouette, détail du calcul d'un gradient.
+- Aucun livre n'a été ouvert pour ce domaine.

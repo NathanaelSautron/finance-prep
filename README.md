@@ -6,7 +6,7 @@ Plateforme web gratuite et sans compte pour réviser la Certification AMF, le CF
 
 - **Certification AMF** — 12 modules, 38 cartes mentales interactives (SVG + Active Recall), **Banque Excel complète (1 830 QCM & réponses par module)** + 1 336 QCM vérifiés, examen blanc officiel 120 QCM (2 h), 8 fiches formules KaTeX et simulateur double seuil (`≥ 27/33` A & `≥ 70/87` C).
 - **CFA® Level I** *(programme officiel 2027)* — 10 topics en grille épurée avec onglets adaptés par matière (**103 synthèses, une page chacune, en français et en anglais**, cartes mentales, études de cas d'éthique, comparatif IFRS vs US GAAP, 34 exercices de calcul pas à pas), 187 flashcards, **11 353 QCM** (9 220 Easy/Medium/Hard + **2 133 QCM 2027 avec 341 annexes et 380 visuels HD**, support choix multiples & auto-évaluation) + Examen blanc 180 QCM (4 h 30), 70 fiches formules KaTeX imprimables en PDF et simulateur pondéré `/180`.
-- **FRM® Part I** *(programme 2027, en construction)* — deux domaines publiés, soit la moitié de l'examen : **Foundations of Risk Management** (11 chapitres) et **Valuation and Risk Models** (10 chapitres). Au total : 21 synthèses, 21 cartes mentales, 169 flashcards, 54 calculs guidés, 62 formules, 106 QCM originaux en anglais. Contenu rédigé pour ce projet, données fictives. Projet indépendant, non affilié à GARP.
+- **FRM® Part I** *(programme 2027, en construction)* — trois domaines publiés, soit 70 % de l'examen : **Foundations of Risk Management** (11 chapitres), **Quantitative Analysis** (15 chapitres) et **Valuation and Risk Models** (10 chapitres). Au total : 36 synthèses, 36 cartes mentales, 289 flashcards, 103 calculs guidés, 126 formules, 181 QCM originaux en anglais. Contenu rédigé pour ce projet, données fictives. Projet indépendant, non affilié à GARP.
 - **Finance quantitative** *(en construction)* — guide académique en 21 modules et 3 parcours (gestion d'actifs, dérivés, data et ML). Premier module publié : **économétrie** (cours par étapes, labos interactifs, exercices Python exécutés dans le navigateur, formules, QCM corrigés, questions d'entretien). Contenu rédigé pour ce projet, données simulées.
 - **Gestion de portefeuille** *(simulateur, étape 1)* : un portefeuille fictif de 100 000 € sur un marché simulé : 94 grandes sociétés réelles (Nvidia, Anthropic, LVMH…), obligations et fonds, aux **cours entièrement simulés**. Tableau de bord, marché, portefeuille, performance expliquée, risque, 22 calculs essentiels (HPR, Sharpe, alpha…) avec ses chiffres ou en exercice, essai « Et si ? » avant chaque ordre, avance du temps. Outil pédagogique, sans conseil en investissement
 - **Expérience interactive unifiée** — Curseur pixel-art personnalisé, effet score façon casino (rouleaux mécaniques + étincelles) en fin de QCM, effets légers au clic (désactivables via `✦`), QCM universel (pilules `1–4`, rayure `X`, doute `⚐`, 1-clic/2-clics) et mode clair/sombre synchronisé.
@@ -76,7 +76,7 @@ finance-prep/
 │   └── tests/                  # node --test gestion/tests/moteur.test.mjs (comparé à NumPy et SciPy)
 ├── frm/
 │   ├── index.html, config.js, app.js
-│   └── data/                   # Un fichier par domaine (fnd.json, vrm.json), QCM compris
+│   └── data/                   # Un fichier par domaine (fnd.json, qua.json, vrm.json), QCM compris
 ├── schemas/, docs/             # Schéma JSON des modules quant et sa documentation
 └── scripts/                    # serve.mjs, check.mjs (npm run check)
 ```

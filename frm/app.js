@@ -100,7 +100,7 @@ async function bootstrap() {
     },
     cardsConfig: ({ qcmBank }) => [{
       badge: "Calculs", badgeClass: "fp-badge-warning", countText: `${qcmBank.filter(q => q.num).length} QCM`,
-      title: "Questions de calcul", desc: "VaR, perte attendue, CAPM, DV01, options : les questions où il faut poser le calcul.",
+      title: "Questions de calcul", desc: "VaR, tests, régression, CAPM, DV01, options : les questions où il faut poser le calcul.",
       buttons: [{ mode: "nums", label: "Lancer", primary: true, flex: true }]
     }],
     buildPool: (mode, { allIdx, qcmBank, prioritizeIndices }) => {
@@ -131,7 +131,7 @@ async function bootstrap() {
         <div>
           <div class="fp-kicker">Part I · 100 questions · 4 heures</div>
           <h1 class="fp-h1" style="margin-top:3px">FRM® Part I</h1>
-          <p class="fp-sm fp-muted" style="margin:6px 0 0;max-width:68ch;line-height:1.6">Mesurer un risque, en connaître les limites, puis décider. Deux domaines sur quatre sont publiés, soit la moitié de l'examen.</p>
+          <p class="fp-sm fp-muted" style="margin:6px 0 0;max-width:68ch;line-height:1.6">Mesurer un risque, en connaître les limites, puis décider. Trois domaines sur quatre sont publiés, soit 70 % de l'examen.</p>
         </div>
         <div class="fp-row fp-wrap" style="gap:8px">
           <button type="button" class="ov-quiz fp-btn fp-btn-primary fp-btn-sm">20 Q chronométrées</button>
