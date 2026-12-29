@@ -20,7 +20,7 @@ Chaque synthèse a sa propre page et son adresse : `cfa/#synthese/<topic>/<chapi
 | `table` | `head[]`, `rows[][]` | tableau |
 | `box` | `v` (`ex` ou `piege`), `title`, `blocks[]` | encadré |
 | `fig` | `id`, `title`, `caption`, `x`, `y`, `series[]`, et au choix `marks`, `vlines`, `ghosts` | graphique SVG avec survol et tableau des données |
-| `link` | `x`, `href` | lien vers un module Quant : `../quant/#module/<id>` |
+| `link` | `x`, `href` | lien interne contrôlé : `../quant/#module/<id>`, `../cfa/#synthese/<topic>/<chapitre>` ou `#synthese/<domaine>/<chapitre>` ; seul lien externe admis : le code de conduite de GARP |
 
 Texte riche : `$…$`, `$$…$$`, `**gras**`, `*italique*`. Le gras ne contient pas de formule. Dans une formule, la virgule décimale s'écrit `{,}`.
 

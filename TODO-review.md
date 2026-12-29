@@ -429,7 +429,7 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 
 ## 17. FRM Part I, Valuation and Risk Models : doutes (28/12/2026)
 
-- **Poids des domaines 2027** : lus chez un organisme de préparation, pas dans le document officiel de GARP (non ouvert). Domaines, nombre de questions, durée et dates lus sur garp.org.
+- **Poids des domaines** : 20/20/30/30, lus le 29/12/2026 dans le guide officiel 2026 de GARP. Le guide 2027 est derrière un formulaire : non lu, à confronter.
 - **Quatre propositions par QCM** : nombre non trouvé sur garp.org.
 - **Périmètre** : découpage en dix chapitres fait de mémoire, à confronter aux *Learning Objectives* 2027.
 - **Faits réglementaires cités de mémoire** : barème et multiplicateur de l'approche standard du risque opérationnel, ES à 97,5 %, IRB à 99,9 % et ajustement de maturité, définition du risque opérationnel.
@@ -457,3 +457,11 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Monte-Carlo** : 40 000 tirages, loi de Student à 6 degrés de liberté choisie, non estimée. Tous les titres subissent des chocs de même forme.
 - **Rapport** : mise en page vue dans un PDF produit par Chromium, jamais imprimée ni essayée sur un autre navigateur.
 - **Taux** : l'effet d'une hausse de 1 point est une approximation (duration et convexité), courbes déplacées en parallèle, spreads inchangés, actions non touchées.
+
+## 19. FRM Part I, Foundations of Risk Management : doutes (29/12/2026)
+
+- **Programme** : découpage en onze chapitres selon le guide officiel 2026 de GARP. Celui de 2027 n'a pas été lu.
+- **Lus en ligne** : code de conduite de GARP ; caisses d'épargne américaines, LTCM, Barings, Enron, Volkswagen (590 000 véhicules aux États-Unis), London Whale, Banque du Bangladesh, dates de Northern Rock ; BCBS 239. Enron, Bangladesh et BCBS 239 seulement sur Wikipédia.
+- **Cités de mémoire** : ratios et dates de Bâle I à III, Dodd-Frank et règle Volcker, seuils relevés en 2018, conservation de 5 %, CCAR sur neuf trimestres, chronologie fine de 2007 à 2009, Niederhoffer, Sachsen, Bankers Trust et Procter & Gamble, AIG, levier de LTCM (25 à 30), environ 11 millions de véhicules Volkswagen dans le monde.
+- **Stress tests américains** : le *stress capital buffer* et DFAST ne sont pas traités.
+- **Exemples** : les banques, sociétés et portefeuilles des calculs et des QCM sont fictifs.
