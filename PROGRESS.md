@@ -78,7 +78,7 @@ Branche `claude/project-thread-t4xsve`, à la demande de l'utilisateur.
 
 - **Fait** : les 92 QCM encore en français (q1 à q8 ou q10 de chaque topic) sont traduits : énoncés, options, explications. Identifiants, ordre des options, bonnes réponses et nombre de questions inchangés (contrôle par script). `cfa-t03-q5` : énoncé et options reformulés, l'option C étant incohérente.
 - **verificateur-cfa** (feuille sans réponses, options mélangées) : 92/92 bonnes réponses, 28 questions chiffrées recalculées, aucun contresens. 15 retouches de mots appliquées.
-- **Reste** : deux questions défectueuses dès l'origine (`cfa-t06-q4`, `cfa-t07-q10`), voir `TODO-review.md`, section 17.
+- **Correction du 29/12/2026** : `cfa-t06-q4` et `cfa-t07-q10`, défectueuses dès l'origine, sont réécrites (identifiants conservés ; bonne réponse de `cfa-t06-q4` changée). verificateur-cfa : 2/2 sans le corrigé, aucune autre option défendable. Voir `TODO-review.md`, section 16.
 
 ### Compléments 2024 (26/12/2026)
 
