@@ -496,3 +496,12 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Cités de mémoire** : marge de 99 % sur cinq jours aux États-Unis, MCR de 25 à 45 % du SCR, Metallgesellschaft, ajustement de convexité, usage de l'EURIBOR dans les swaps en euros.
 - **À confronter aux livres de GARP** : ordre de la cascade, seuils de marge d'une vente à découvert, règlement d'un FRA (en début ou en fin de période), sens des mots *backwardation* et *normal backwardation*.
 - **Approximations assumées** : rendement attendu d'une obligation sur un an, coût de l'option égal au Z-spread moins l'OAS.
+
+## 22. FRM Part I, compléments à Valuation and Risk Models : doutes (29/12/2026)
+
+- **Programme** : chapitres choisis d'après le guide GARP 2026 et les fiches de l'utilisateur (notions seulement). Celui de 2027 n'a pas été lu.
+- **Lus en ligne le 29/12/2026** : principes de stress test de Bâle (2018, remplacent ceux de 2009), 32 banques et neuf trimestres pour le test 2026 de la Réserve fédérale, coefficients de l'approche standardisée de Bâle II (12, 15 et 18 %). La Fed a gardé en 2026 les coussins de capital de stress existants jusqu'en 2027 et revoit ses règles : à relire l'an prochain.
+- **CDS souverains à découvert** : règlement 236/2012, article 14. Seul l'intitulé de l'article a pu être lu, sur la version britannique ; l'interdiction et l'exception des teneurs de marché sont citées de mémoire.
+- **Cités de mémoire** : coussin de capital de stress d'au moins 2,5 %, SA-CCR (facteur 1,4), indicateur de base de 15 %, AMA à 99,9 %, projet de 2016, IFRS 9, seuils du Z-score d'Altman, échelles à court terme, seuil de défaut de KMV, probabilité de défaut de 0,03 % pour AA, perte de la Société Générale (4,9 Md€), défauts de l'Argentine, du Liban et du Sri Lanka, assurance de portefeuille en 1987.
+- **À confronter aux livres de GARP** : ES d'une simulation pondérée (queue remplie exactement, ou moyenne des pertes strictement pires), erreur type d'une volatilité (m ou m − 1), hypothèse par défaut du carry roll-down, base du theta (252 ou 365 jours).
+- **Approximations assumées** : intensité de défaut égale au spread divisé par la LGD, chargements de l'ACP arrondis.
