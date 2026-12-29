@@ -113,35 +113,55 @@ export function createCalcEngine({ store, onProgressChange }) {
     }));
   }
 
-  function renderCases(containerEl, mod) {
-    const list = (mod && mod.cases) || [];
+  function verdictColor(verdict = "") {
+    if (verdict.startsWith("Violation")) return "var(--error)";
+    return verdict.startsWith("Conforme") ? "var(--success)" : "var(--primary)";
+  }
+
+  // Le Standard en cause fait partie de la réponse : il n'apparaît qu'avec le verdict.
+  function renderCases(containerEl, mod, group = "") {
+    const all = (mod && mod.cases) || [];
+    const chapters = ((mod && mod.syntheses) || []).filter(s => s.id && all.some(c => c.group === s.id));
+    const active = chapters.some(s => s.id === group) ? group : "";
+    const list = active ? all.filter(c => c.group === active) : all;
     if (!list.length) {
       containerEl.innerHTML = `<div class="fp-card fp-sm fp-muted">Aucune étude de cas disponible pour ce topic.</div>`;
       return;
     }
     containerEl.innerHTML = `
       <div class="fp-stack">
+        ${chapters.length ? `
+          <div class="fp-row-between fp-wrap" style="gap:8px">
+            <select class="cases-chapter fp-select" aria-label="Chapitre" style="max-width:100%">
+              <option value="">Tous les chapitres (${all.length} cas)</option>
+              ${chapters.map(s => `<option value="${esc(s.id)}" ${s.id === active ? "selected" : ""}>${mod.syntheses.indexOf(s) + 1}. ${esc(s.title)} (${all.filter(c => c.group === s.id).length})</option>`).join("")}
+            </select>
+            <span class="fp-xs fp-muted">Décide d'abord, puis ouvre l'analyse. Sauf mention contraire, les personnes sont membres du CFA Institute ou candidates.</span>
+          </div>` : ""}
         ${list.map(c => `
           <article class="fp-card fp-stack-sm">
-            <div class="fp-row-between fp-wrap">
-              <span class="fp-badge fp-badge-accent">${esc(c.standard || "Cas pratique")}</span>
-              <span class="fp-xs fp-muted">${esc(c.theme || "")}</span>
-            </div>
+            <span class="fp-xs fp-muted">${esc(c.theme || "")}</span>
             <h3 class="fp-h3">${esc(c.title)}</h3>
-            <p class="fp-sm" style="line-height:1.6">${esc(c.scenario)}</p>
-            <div class="fp-xs" style="font-weight:700;color:var(--primary)">Question : ${esc(c.question)}</div>
+            <p class="fp-sm" style="line-height:1.6;margin:0">${esc(c.scenario)}</p>
+            <div class="fp-sm" style="font-weight:700;color:var(--primary)">${esc(c.question)}</div>
             <details class="fp-card fp-card-sm surf-primary" style="margin-top:4px">
-              <summary style="cursor:pointer;font-size:13px;font-weight:700;user-select:none">Voir l'analyse éthique &amp; la conclusion</summary>
+              <summary style="cursor:pointer;font-size:13px;font-weight:700;user-select:none">Voir le verdict et l'analyse</summary>
               <div class="fp-stack-sm" style="margin-top:10px">
-                <div class="fp-xs" style="font-weight:700;color:${c.verdict === "Violation" ? "var(--error)" : "var(--success)"}">Verdict : ${esc(c.verdict)}</div>
-                <div class="fp-xs" style="line-height:1.55">${esc(c.analysis)}</div>
-                ${c.recommended ? `<div class="fp-xs fp-muted"><strong>Conduite recommandée :</strong> ${esc(c.recommended)}</div>` : ""}
+                <div class="fp-sm" style="font-weight:700;color:${verdictColor(c.verdict)}">Verdict : ${esc(c.verdict)}</div>
+                <div class="fp-xs" style="font-weight:700">${esc(c.standard || "")}</div>
+                <div class="fp-sm" style="line-height:1.6">${esc(c.analysis)}</div>
+                ${c.recommended ? `<div class="fp-sm fp-muted" style="line-height:1.6"><strong>Conduite recommandée :</strong> ${esc(c.recommended)}</div>` : ""}
               </div>
             </details>
           </article>
         `).join("")}
       </div>
     `;
+    const sel = $(".cases-chapter", containerEl);
+    if (sel) sel.addEventListener("change", () => {
+      renderCases(containerEl, mod, sel.value);
+      $(".cases-chapter", containerEl).focus();
+    });
   }
 
   function renderComparison(containerEl, mod) {

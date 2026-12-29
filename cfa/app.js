@@ -298,7 +298,7 @@ async function bootstrap() {
     } else if (activeTopicTab === "map") {
       mindMapEngine.render(panel, { m: activeTopicIdx, i: opts.i || 0, highlightId: opts.highlightId || null, embedded: true });
     } else if (activeTopicTab === "cases") {
-      calcEngine.renderCases(panel, mod);
+      calcEngine.renderCases(panel, mod, opts.group);
     } else if (activeTopicTab === "comparison") {
       calcEngine.renderComparison(panel, mod);
     } else if (activeTopicTab === "calc") {

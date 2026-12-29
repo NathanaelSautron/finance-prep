@@ -441,10 +441,16 @@ async function checkSyntheses({ name, folder, pattern, english, inlineQcm }) {
     const fmChapters = new Set([...chapters, ...(mod.formulaChapters || []).map(c => c.id)]);
     if (mod.formulaChapters) (mod.formulas || []).forEach(x => { if (!fmChapters.has(x.group)) fail(where, `formule ${x.id} sans chapitre valide (${x.group})`); });
     if (chapters.size) {
-      for (const k of ["flashcards", "calculations", "formulas", "maps"]) {
+      for (const k of ["flashcards", "calculations", "cases", "formulas", "maps"]) {
         // Une carte mentale sans « group » couvre tout le topic : elle n'est liée à aucune page.
         (mod[k] || []).filter(x => k !== "maps" || x.group).forEach(x => { if (!chapters.has(x.group)) fail(where, `${k} : ${x.id || x.t} sans chapitre valide (${x.group})`); });
       }
+      (mod.cases || []).forEach(c => {
+        const w = `${where} ${c.id}`;
+        if (ids.has(c.id)) fail(w, "identifiant en double");
+        ids.add(c.id);
+        for (const k of ["standard", "theme", "title", "scenario", "question", "verdict", "analysis", "recommended"]) if (!c[k]) fail(w, `champ « ${k} » vide`);
+      });
       const subs = new Set(inlineQcm ? mod.qcm.map(q => q.topicSub) : (await readJson(path.join(dir, "qcm", f))).map(r => r[1]));
       rich.forEach(s => { if (s.qcmSub && !subs.has(s.qcmSub)) fail(`${where} ${s.id}`, `aucun QCM pour « ${s.qcmSub} »`); });
     }
