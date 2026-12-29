@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 28 décembre 2026, section FRM Part I, domaine Valuation and Risk Models.
+Dernière mise à jour : 29 décembre 2026, section FRM Part I (Valuation and Risk Models) et simulateur de gestion de portefeuille (étape 1, vraies sociétés, écran Calculs).
 
 ## Où en est-on
 
@@ -13,6 +13,12 @@ Dernière mise à jour : 28 décembre 2026, section FRM Part I, domaine Valuatio
 
 - **Identités visuelles** (28/12/2026, branche `claude/project-thread-xd65uq`) : chaque formation a sa couleur, sa police de titre, ses angles et son motif. CFA inchangé (vert sapin et or, Libre Baskerville, filets, hexagone). AMF : cobalt en aplat, formes rondes, Figtree, écusson. Quant : plaques d'encre violette, signal orange, IBM Plex Sans Condensed ; éventail de trajectoires réglable en tête du programme (`quant/hero.js`) et une figure par module (`quant/glyphs.js`, à compléter pour tout nouveau module). FRM : rouge carmin, angles vifs, Zilla Slab, hachure ; `shared/css/theme-frm.css` est prêt, la section se construit dans une autre branche. Dans ce thème, les erreurs sont en orange pour ne pas se confondre avec la couleur de la section. Accueil : une plaque illustrée par formation, et chiffres des cartes CFA et Quant remis à jour.
 - **Section FRM Part I** (28/12/2026, branche `claude/project-thread-hxlrod`) : nouvelle section `frm/`, reconstruite de zéro. Premier domaine : Valuation and Risk Models, dix chapitres. Les autres domaines (Financial Markets and Products, Quantitative Analysis, Foundations of Risk Management) attendent l'accord de l'utilisateur. Le contrôle des « traces FRM » est supprimé.
+- **Simulateur `gestion/`** (28/12/2026, branche `claude/project-thread-d3lqql`) : quatrième section, demandée par l'utilisateur, avec sa propre identité (bleu pétrole et ocre). **Étape 1 validée par l'utilisateur le 28/12/2026, avec deux ajouts à sa demande : 94 vraies sociétés aux cours simulés, et l'écran Calculs (22 calculs, avec ses chiffres ou en exercice)** : marché simulé, tableau de bord, Marché, Portefeuille, « Et si ? », avance du temps. Suite : 2 (Performance, Risque), 3 (Construction, scénarios, couverture), 4 (Mandat, journal, rapport, prise en main), un commit par étape.
+  - Écran Calculs : `gestion/moteur/calculs.js` (fonctions pures) et `gestion/ecrans/calculs.js` (liste `CALCS`, à compléter pour ajouter un calcul). `verificateur-quant` a recalculé sans le code les 21 résultats du portefeuille Équilibré : aucun écart ; ses remarques de texte sont appliquées.
+  - Vérifié : 25 tests du moteur, dont NumPy et SciPy ; `verificateur-quant` a recalculé sans le code ni les résultats 147 valeurs (comptabilité, risque, duration, mandat, essai), puis 21 (gains par ligne, effet d'une hausse des taux) : aucun écart, une fois ajoutée la convexité du fonds obligataire, absente de ses données. Sa fenêtre de gains par ligne ne contenait ni vente ni coupon : ce cas n'est couvert que par le test d'identité.
+  - Essais à l'aveugle : quatre sur l'étape 1, puis quatre sur les vraies sociétés et l'écran Calculs (deux à 1280 px, deux à 390 px), 7 missions sur 7 réussies à chaque fois. Les petites corrections du dernier essai (étiquettes de la liste, énoncés plus plausibles) n'ont pas été rejouées par un testeur.
+  - `npm run check` vert, lancé en deux parties (pages, puis Python et projets).
+  - Simplifications et doutes : `TODO-review.md`, section 18.
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 
@@ -68,7 +74,7 @@ Branche `claude/project-thread-t4xsve`, à la demande de l'utilisateur.
 
 - **Fait** : les 92 QCM encore en français (q1 à q8 ou q10 de chaque topic) sont traduits : énoncés, options, explications. Identifiants, ordre des options, bonnes réponses et nombre de questions inchangés (contrôle par script). `cfa-t03-q5` : énoncé et options reformulés, l'option C étant incohérente.
 - **verificateur-cfa** (feuille sans réponses, options mélangées) : 92/92 bonnes réponses, 28 questions chiffrées recalculées, aucun contresens. 15 retouches de mots appliquées.
-- **Reste** : deux questions défectueuses dès l'origine (`cfa-t06-q4`, `cfa-t07-q10`), voir `TODO-review.md`, section 16.
+- **Reste** : deux questions défectueuses dès l'origine (`cfa-t06-q4`, `cfa-t07-q10`), voir `TODO-review.md`, section 17.
 
 ### Compléments 2024 (26/12/2026)
 

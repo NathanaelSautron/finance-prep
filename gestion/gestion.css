@@ -1,0 +1,183 @@
+/* finance-prep · gestion/gestion.css : composants propres au simulateur */
+
+.ge-num, .ge-table td, .ge-kpi { font-variant-numeric: tabular-nums; }
+.ge-up { color: var(--success); }
+.ge-down { color: var(--error); }
+.ge-result { display: flex; flex-direction: column; gap: 14px; }
+[data-platform="gestion"] [data-fx-toggle] { display: none; }
+[data-platform="gestion"] .fp-btn:disabled { opacity: 0.5; }
+[data-platform="gestion"] .fp-btn-subtle { border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+[aria-invalid="true"] { border-color: var(--error) !important; }
+
+.ge-short { display: none; }
+
+/* ---------- Barre du temps ---------- */
+.ge-timebar {
+  position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 32px 15px; background: var(--card); border-bottom: 1px solid var(--border);
+}
+.ge-timebar[hidden] { display: none; }
+.ge-date { font-weight: 700; font-size: 14px; margin-right: 4px; white-space: nowrap; }
+.ge-timebar .ge-push { margin-left: auto; }
+.ge-whatif-btn { font-weight: 700; }
+
+/* ---------- Bandeau : ce qui vient de se passer ---------- */
+.ge-strip { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 13px 16px; border-radius: 8px; border: 1px solid var(--border); background: color-mix(in srgb, var(--chart-2) 9%, var(--card)); font-size: 14px; }
+.ge-strip ul { margin: 5px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.ge-strip button { flex: none; }
+
+/* ---------- Indicateurs cliquables ---------- */
+.ge-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ge-kpi { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; box-shadow: var(--card-shadow); }
+button.ge-kpi:hover, .ge-why:hover { border-color: var(--primary); }
+.ge-kpi-label { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--muted); }
+.ge-kpi:not(.is-plain) .ge-kpi-label::after { content: "?"; font-size: 11px; font-weight: 700; width: 17px; height: 17px; line-height: 16px; text-align: center; border-radius: 50%; border: 1px solid var(--border); flex: none; }
+.ge-kpi-value { display: block; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; }
+.ge-kpi-sub { display: block; font-size: 13px; margin-top: 2px; }
+.ge-kpis.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ge-kpis.is-five .ge-kpi-value { font-size: 19px; }
+
+.ge-two { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; }
+.ge-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Graphiques ---------- */
+.ge-plot { position: relative; outline-offset: 4px; }
+.ge-plot svg { display: block; width: 100%; }
+.ge-plot text { font-size: 12px; fill: var(--muted); }
+.ge-plot text.is-strong { fill: var(--fg); font-weight: 700; }
+.ge-tip { position: absolute; top: 0; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 6px 9px; border-radius: 6px; white-space: nowrap; }
+.ge-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.ge-seg button { border: 0; background: var(--card); padding: 6px 11px; font-size: 13px; }
+.ge-seg button + button { border-left: 1px solid var(--border); }
+.ge-seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+
+.ge-bars { display: grid; gap: 2px; margin: 10px -8px 0; }
+.ge-bar { display: grid; grid-template-columns: minmax(84px, 34%) 1fr 58px; gap: 10px; align-items: center; width: 100%; border: 0; background: none; text-align: left; font-size: 14px; padding: 8px; border-radius: 6px; }
+button.ge-bar:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.ge-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.ge-bar i { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--chart-1); }
+
+/* ---------- Points d'attention ---------- */
+.ge-todo { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+.ge-todo:first-of-type { border-top: 0; }
+
+/* ---------- Tableaux ---------- */
+.ge-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ge-table th { font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: right; padding: 7px 8px; white-space: nowrap; }
+.ge-table td { text-align: right; padding: 9px 8px; border-top: 1px solid var(--border); }
+.ge-table th:first-child, .ge-table td:first-child { text-align: left; padding-left: 0; }
+.ge-table th:last-child, .ge-table td:last-child { padding-right: 0; }
+.ge-table th button { border: 0; background: none; font: inherit; color: inherit; padding: 4px 0; }
+.ge-table th button[aria-pressed="true"] { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.ge-table tr.is-link { cursor: pointer; }
+.ge-table tr.is-link:hover td { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.ge-name { border: 0; background: none; padding: 0; text-align: left; font-weight: 650; color: var(--fg); }
+.ge-name:hover { text-decoration: underline; }
+.ge-small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.ge-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ge-filters .fp-input { flex: 1 1 190px; }
+.ge-link { border: 0; background: none; padding: 0; color: var(--link); font-weight: 600; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ge-crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; }
+.ge-weight-input { width: 78px; text-align: right; padding: 6px 8px; }
+
+/* ---------- Panneaux ---------- */
+.ge-panel { position: fixed; inset: 0 0 0 auto; width: 440px; max-width: 100%; z-index: 60; background: var(--card); border-left: 1px solid var(--border); box-shadow: -14px 0 40px rgba(10, 25, 30, 0.18); display: flex; flex-direction: column; }
+.ge-panel[hidden] { display: none; }
+.ge-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
+.ge-panel-body { flex: 1; overflow-y: auto; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ge-panel-foot { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); display: flex; gap: 8px; }
+#ge-explain { z-index: 70; }
+#ge-games { z-index: 65; }
+.ge-line { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 8px; align-items: center; font-size: 14.5px; }
+.ge-line input[type="range"] { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--primary); touch-action: pan-y; }
+.ge-line .fp-input { width: 76px; text-align: right; padding: 6px 8px; font-weight: 700; }
+.ge-x { border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); width: 30px; height: 30px; }
+.ge-ba { table-layout: auto; }
+.ge-ba td { padding: 7px 6px; white-space: nowrap; }
+.ge-ba td:first-child { white-space: normal; }
+.ge-why { border: 0; background: none; padding: 0; text-align: left; font-size: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+.ge-note { font-size: 13.5px; padding: 9px 12px; border-radius: 7px; background: color-mix(in srgb, var(--chart-2) 13%, transparent); }
+.ge-calc { font-size: 14px; line-height: 1.6; padding: 11px 13px; border-radius: 7px; background: color-mix(in srgb, var(--primary) 7%, transparent); font-variant-numeric: tabular-nums; }
+.ge-panel h3 { font-size: 14.5px; }
+.ge-panel .katex-display { margin: 6px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* ---------- Calculs ---------- */
+.ge-calcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 6px; }
+.ge-calc-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 0; border-top: 1px solid var(--border); background: none; text-align: left; padding: 12px 6px; font-size: 14.5px; color: inherit; }
+.ge-calc-item:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.ge-calc-item strong .ge-small { font-size: 12px; }
+.ge-calc-item strong { text-align: right; font-size: 16px; white-space: nowrap; color: var(--link); }
+.ge-two.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.ge-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14.5px; }
+.ge-field.is-list { flex-direction: column; align-items: stretch; gap: 6px; }
+.ge-box { display: flex; align-items: center; gap: 7px; }
+.ge-box > span { width: 12px; color: var(--muted); }
+.ge-box .fp-input { width: 128px; text-align: right; font-variant-numeric: tabular-nums; }
+.ge-box .fp-textarea { width: 100%; font-variant-numeric: tabular-nums; }
+.ge-sym { color: var(--muted); white-space: nowrap; margin-left: 3px; }
+#view-calculs [data-left] { scroll-margin-top: 110px; }
+.ge-formula { overflow-x: auto; overflow-y: hidden; font-size: 1.08em; }
+.ge-result-value { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.ge-given { margin: 0; display: grid; gap: 8px; font-size: 15px; }
+.ge-given div { display: flex; justify-content: space-between; gap: 14px; }
+.ge-given dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Choix du profil ---------- */
+.ge-start { min-height: 60vh; display: grid; align-content: center; gap: 22px; }
+.ge-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ge-choice { text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; }
+.ge-choice:hover { border-color: var(--primary); box-shadow: inset 0 -3px 0 var(--chart-2); }
+.ge-choice strong { font-size: 19px; }
+.ge-mix { display: flex; gap: 2px; height: 12px; }
+.ge-mix i { border-radius: 2px; }
+body.ge-first .fp-nav, body.ge-first .fp-mobile-tabs, body.ge-first .fp-sidebar-foot .fp-progress-card { visibility: hidden; }
+
+@media (min-width: 1500px) { body.ge-side .fp-main-col { padding-right: 440px; } }
+
+@media (max-width: 1023px) {
+  .ge-timebar { position: fixed; top: auto; bottom: 0; left: 0; right: 0; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); gap: 6px; border-top: 1px solid var(--border); border-bottom: 0; flex-wrap: nowrap; }
+  .ge-timebar::after { bottom: auto !important; top: 0; transform: scaleY(-1); }
+  .ge-timebar .fp-btn { padding: 10px 9px; font-size: 13px; }
+  .ge-date { display: none; }
+  .ge-timebar .fp-btn { white-space: nowrap; }
+  .fp-main-col { padding-bottom: 66px; }
+}
+@media (min-width: 1024px) { .ge-only-small { display: none !important; } }
+@media (max-width: 860px) {
+  .ge-kpis, .ge-kpis.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ge-two, .ge-two.is-even, .ge-calcs { grid-template-columns: minmax(0, 1fr); }
+  .ge-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .ge-games-btn { flex: 1 1 60px; min-width: 0; display: block; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ge-timebar .ge-games-btn { padding: 10px 3px; }
+  .ge-timebar .ge-long { display: none; }
+  .ge-short { display: inline; }
+  .ge-seg button { min-height: 40px; }
+  .ge-x { width: 40px; height: 40px; }
+  .ge-panel .ge-link, .ge-card-head .ge-link { padding: 9px 0; }
+  .ge-strip { min-height: 96px; }
+  body.ge-modal { overflow: hidden; }
+  .ge-panel { width: 100%; border-left: 0; }
+  .fp-mobile-tab { padding: 10px 13px; }
+  #ge-whatif { top: 8px; border-radius: 14px 14px 0 0; }
+  .ge-panel-head, .ge-panel-body, .ge-panel-foot { padding-left: 16px; padding-right: 16px; }
+  .ge-kpi { padding: 11px 12px; }
+  .ge-kpi-value { font-size: 20px; }
+  .ge-choices { grid-template-columns: minmax(0, 1fr); }
+  .ge-strip { flex-direction: column; position: relative; padding-right: 42px; }
+  .ge-strip .ge-x { position: absolute; top: 6px; right: 6px; }
+  /* Une ligne de tableau devient une carte de deux colonnes ; chaque valeur garde son nom. */
+  .ge-cards thead { display: none; }
+  .ge-cards tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .ge-cards td, .ge-cards td:first-child, .ge-cards td:last-child { border: 0; padding: 0; text-align: left; }
+  .ge-cards td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--muted); }
+  .ge-cards td.is-wide { grid-column: 1 / -1; }
+  .ge-cards td.is-name { grid-column: 1 / 3; }
+  .ge-cards td.is-act { grid-column: 3; grid-row: 1; }
+  .ge-cards td.ge-hide-s { display: none; }
+  .ge-cards .fp-btn { width: 100%; padding: 10px 6px; }
+  .ge-cards tbody tr:first-child { border-top: 0; }
+}
+@media (max-width: 480px) { .ge-todo { grid-template-columns: 1fr; gap: 8px; } .ge-todo .fp-btn { justify-self: start; } }
+@media print { .ge-timebar, .ge-panel { display: none; } }

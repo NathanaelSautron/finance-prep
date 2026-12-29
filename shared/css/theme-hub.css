@@ -32,6 +32,7 @@ html[data-platform="hub"][data-theme="light"] {
   --cfa-gold: #b4832c;
   --quant-accent: #3b2a8c;
   --frm-accent: #a8102a;
+  --gestion-accent: #0b5563;
 }
 
 html[data-platform="hub"][data-theme="dark"] {
@@ -54,6 +55,7 @@ html[data-platform="hub"][data-theme="dark"] {
   --cfa-gold: #e2b659;
   --quant-accent: #ff9a52;
   --frm-accent: #ff7486;
+  --gestion-accent: #58c1d4;
 }
 
 /* Hub specific layout */
@@ -218,6 +220,26 @@ html[data-platform="hub"][data-theme="dark"] {
 }
 .hub-cert-card--frm h2 { font-size: clamp(20px, 2.3vw, 26px); }
 .hub-cert-card--frm .is-hatch { fill: var(--c-line); stroke: none; }
+/* Simulateur de gestion : bleu pétrole, ocre et réglette */
+.hub-cert-card--gestion {
+  --c-plate: #0b4552;
+  --c-line: rgba(255, 255, 255, 0.4);
+  --c-emblem: #ffffff;
+  --c-emblem-fg: #0b4552;
+  --c-cta: var(--gestion-accent);
+  --c-radius: 8px;
+  --c-font: "Archivo", system-ui, sans-serif;
+}
+.hub-cert-card--gestion .is-lead { stroke: #d9a441; stroke-width: 2.4; }
+.hub-cert-card--gestion .hub-plate::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, #d9a441 0 2px, transparent 2px 60px) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, rgba(217, 164, 65, 0.6) 0 1px, transparent 1px 12px) 0 100% / 100% 6px no-repeat;
+}
 html[data-platform="hub"][data-theme="dark"] .hub-cert-card { --c-cta-fg: #0c0e12; }
 
 .hub-stat-list {

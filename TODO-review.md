@@ -436,3 +436,16 @@ Défauts déjà présents dans le français, signalés par le relecteur, non cor
 - **Exposant 0,23** (taille des banques et pertes opérationnelles) : cité de mémoire, sans l'étude d'origine.
 - **ES en simulation historique** : la convention attendue à l'examen reste à vérifier dans les livres de GARP.
 - Aucun livre n'a été ouvert pour ce domaine.
+
+## 18. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
+
+- **Vraies sociétés, cours simulés** : 94 noms réels, choisis à la main. Les cours, volatilités et événements sont tirés au hasard et ne décrivent pas ces sociétés. Les capitalisations sont des ordres de grandeur de décembre 2026 (classements en ligne), qui ne servent qu'aux poids de l'indice et au tri. Une partie des codes de cotation européens et britanniques est citée de mémoire.
+- **Historique simulé avant cotation** : Anthropic (cotée depuis le 19/11/2026) et SpaceX (juin 2026) ont un passé simulé depuis 2017, signalé sur leur fiche. Aucune société suisse ni coréenne : ni le franc suisse ni le won ne sont simulés.
+- **Calculs** : l'inflation (2 %), le rendement attendu du marché (6 %) et les hypothèses de frais sont des valeurs d'exemple, modifiables. Avec les chiffres du portefeuille, TWR et MWR utilisent un versement imaginaire de 50 000 €, car le simulateur n'a pas encore de versements.
+- **Téléphone réel** : essayé seulement dans Chromium à 390 px, avec tactile simulé.
+- **Marché** : trois régimes, queues épaisses, taux et spreads simulés. Paramètres choisis pour être plausibles, non estimés sur des données réelles. Aucun défaut d'émetteur ; dividendes supposés réinvestis dans le cours.
+- **Exécution** : au cours de clôture, plus un demi-écart et des frais ; aucun impact de marché, ni vente à découvert, ni levier.
+- **Risque** : calculé avec les poids d'aujourd'hui sur les 504 dernières séances, pas avec le portefeuille réellement détenu. VaR historique à un jour, seuil 95 %.
+- **Indice** : rééquilibré chaque jour, sans frais ni liquidités.
+- **Mandat** : « hors euro » regarde la devise de cotation, donc le fonds Actions monde n'y entre pas ; deux titres d'un même émetteur comptent séparément.
+- **Taux** : l'effet d'une hausse de 1 point est une approximation (duration et convexité), courbes déplacées en parallèle, spreads inchangés, actions non touchées.
