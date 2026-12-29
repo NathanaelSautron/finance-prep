@@ -5,7 +5,7 @@
    Deux formats acceptés :
    - riche  : { id, title, summary, minutes, key[], sections[{ id, title, blocks[] }], qcmSub }
    - simple : { title, summary, points[], example } (topics pas encore refondus)
-   Blocs : p, h, ul, table, box (ex | piege), fig.
+   Blocs : p, h, ul, table, box (ex | piege), fig, link.
    Version anglaise : même adresse suivie de /en ; textes chargés à la
    demande par loadEnglish(mod) et superposés à la synthèse française.
    ============================================================ */
@@ -183,6 +183,7 @@ function renderBlock(b) {
     return `<div class="syn-box is-${esc(b.v)}"><div class="syn-box-title"><span class="syn-box-tag">${b.v === "ex" || b.v === "piege" ? ui[b.v] : "Note"}</span>${inline(b.title)}</div>${b.blocks.map(renderBlock).join("")}</div>`;
   }
   if (b.k === "fig") return renderFigure(b);
+  if (b.k === "link") return `<p><a href="${esc(b.href)}">${esc(b.x)} →</a></p>`;
   return "";
 }
 
@@ -196,7 +197,7 @@ function renderSimpleBody(s) {
     </section>`;
 }
 
-export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, countQcm, loadEnglish }) {
+export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, countQcm, loadEnglish, qcmLabel }) {
   const english = new Map(); // topic → { syntheses, formulas }
   const getLang = () => (loadEnglish && store.get().synthLang === "en" ? "en" : "fr");
   const setLang = lang => { if (store.get().synthLang !== lang) { store.get().synthLang = lang; store.save(); } };
@@ -323,7 +324,7 @@ export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, 
                 ${ui.practiceNote && (nFc || nCalc || mapIdx >= 0) ? `<p class="fp-xs fp-muted" style="margin:0">${ui.practiceNote}</p>` : ""}
                 <div class="fp-row fp-wrap" style="gap:8px">
                   ${nFc ? `<button type="button" class="syn-go fp-btn fp-btn-primary" data-tab="flashcards">${nFc} flashcards</button>` : ""}
-                  ${nQcm ? `<button type="button" class="syn-qcm fp-btn">${ui.qcm(nQcm)}</button>` : ""}
+                  ${nQcm ? `<button type="button" class="syn-qcm fp-btn">${(qcmLabel || ui.qcm)(nQcm)}</button>` : ""}
                   ${nCalc ? `<button type="button" class="syn-go fp-btn" data-tab="calc">${ui.calc}</button>` : ""}
                   ${mapIdx >= 0 ? `<button type="button" class="syn-go fp-btn" data-tab="map">${ui.map}</button>` : ""}
                 </div>

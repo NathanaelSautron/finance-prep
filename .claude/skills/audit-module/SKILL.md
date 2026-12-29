@@ -33,6 +33,6 @@ Coche chaque point. Un point non vérifié s'écrit « non vérifié », jamais 
 
 ## Interface
 
-- [ ] `npm run check` vert (schéma, identifiants, KaTeX strict, traces FRM, fichiers interdits, Python, pages).
+- [ ] `npm run check` vert (schéma, identifiants, KaTeX strict, fichiers interdits, Python, pages).
 - [ ] Page du module à 1280 et 390 px : pas de débordement horizontal, onglets accessibles au clavier, mode sombre lisible.
 - [ ] Console sans erreur ; AMF et CFA se chargent toujours.
