@@ -11,7 +11,7 @@ export const FRM_CONFIG = {
   dataBasePath: "./data",
   // Ajoute un domaine À LA FIN : les scores par domaine sont enregistrés selon cette position.
   // L'ordre d'affichage suit le champ `number` de chaque domaine.
-  moduleFiles: ["vrm.json", "fnd.json"],
+  moduleFiles: ["vrm.json", "fnd.json", "qua.json"],
   brand: {
     title: "FRM® Part I",
     subtitle: "Programme 2027",
@@ -26,5 +26,5 @@ export const FRM_CONFIG = {
     flashcards: "Flashcards",
     qcm: "QCM du domaine"
   },
-  searchSuggestions: ["VaR", "Expected Shortfall", "EWMA", "GARCH", "Stress test", "PD, LGD, EAD", "DV01", "Convexité", "Arbre binomial", "Delta", "RAROC", "CAPM", "Fama-French", "Bâle III", "CDS", "LTCM"]
+  searchSuggestions: ["VaR", "Expected Shortfall", "EWMA", "GARCH", "Stress test", "PD, LGD, EAD", "DV01", "Convexité", "Arbre binomial", "Delta", "RAROC", "CAPM", "Fama-French", "Bâle III", "CDS", "LTCM", "Bayes", "Régression", "ADF", "Bootstrap", "LASSO"]
 };
