@@ -358,6 +358,12 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement. Les réécritures du second passage n'ont pas été recomparées à toutes les notes.
 - **Dernières retouches** (R54, R56, R57, R59, R60, R63, R66, R68, R69) : non relues par un second vérificateur.
 
+## 9 bis. CFA T7, entraînement : doutes (29/12/2026)
+- **Touches BA II Plus** : suivies à la main par un relecteur, jamais essayées sur une vraie calculatrice (cfa-t07-calc5, 10, 11, 12, 13, 14, 16, 20, 24 et 35).
+- **À confronter au programme** : marge de variation d'un repo calculée sur le prêt et ses intérêts courus (calc8) ; définition du FCF avec intérêts nets rajoutés (r66-fc3) ; hard-bullet, soft-bullet et conditional pass-through (r68-fc6). Ces points viennent des synthèses du site.
+- **Sources** : écrit à partir des synthèses et des formules du site, sans rouvrir les fiches de l'utilisateur. Seuls les chiffres des énoncés ont été comparés à ses fiches Fixed Income, par script ; aucun énoncé commun trouvé.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 10. CFA T8 Derivatives, synthèses : doutes (26/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée. La valeur d'un swap en cours de vie (R76) relève peut-être du niveau 2.
