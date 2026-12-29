@@ -164,7 +164,7 @@ test("hausse des taux de 1 point : l'approximation colle à la réévaluation co
 
 test("mandat : chaque ligne trop grosse est comptée", () => {
   const items = [["NVDA", 0.13], ["AAPL", 0.112], ["FMON", 0.3], ["G29", 0.2]].map(([id, weight]) => ({ id, weight }));
-  const snap = { items, classes: { actions: 0.6 }, foreign: 0.1, cashWeight: 0.1, risk: { vol: 0.1 } };
+  const snap = { items, classes: { actions: 0.6 }, foreign: 0.1, cashWeight: 0.1, risk: { vol: 0.1 }, crash: -0.1 };
   assert.deepEqual(checkMandate("equilibre", snap).filter(r => !r.ok).map(r => r.line), ["NVDA", "AAPL"]);
 });
 
@@ -406,7 +406,9 @@ test("scénarios : cas simples, somme des lignes et corrélations tendues", () =
   near(lineShock(m, T, "G32", { ...zero, rates: 0.01 }), -0.01 * m.duration.G32[T] + 0.5 * m.convexity.G32[T] * 1e-4, 1e-12);
   const calm = stressedVar(m, T, s, 0), tense = stressedVar(m, T, s, 0.6), one = stressedVar(m, T, s, 1);
   assert.ok(calm < tense && tense < one);
-  near(one, 1.6448536269514722 * s.items.reduce((x, l) => x + l.weight * stdev(m.ret[l.id].subarray(T - WINDOW + 1, T + 1)), 0), 1e-12);
+  near(one, 1.6448536269514722 * s.items.reduce((x, l) => x + l.weight * stdev(m.ret[l.id].subarray(T - WINDOW + 1, T + 1)), 0) - s.series.reduce((x, r) => x + r, 0) / WINDOW, 1e-12);
+  // Sans rapprochement ni couverture, c'est la VaR par la loi normale.
+  near(calm, lossEstimates(s.series, 0.95, 1).normale.var, 1e-6);
 });
 
 test("Monte-Carlo, Kupiec, concentration et facteurs", () => {
@@ -458,7 +460,7 @@ test("ratios : ceux de l'indice contre lui-même, et ratio de Sharpe glissant", 
 
 test("mandat réglé par la personne : ses limites remplacent celles du profil", () => {
   const { pf, s } = hold("equilibre"), mine = { ...pf, policy: { ...policyOf(pf), limits: { line: 0.2, foreign: 0.1 } } };
-  assert.deepEqual(checkMandate(mine, s).map(r => r.id), ["line", "foreign"]);
+  assert.deepEqual(checkMandate(mine, s).map(r => r.id), ["line", "foreign", "crash"]);
   assert.deepEqual(checkMandate(mine, s).filter(r => !r.ok).map(r => r.id), ["foreign"]);
   assert.deepEqual(checkMandate(pf, s), checkMandate("equilibre", s));
 });
@@ -485,4 +487,12 @@ test("SciPy retrouve le put, la variance minimale et le Sharpe maximal", t => {
   near(H.putPrice(292, 277, 0.5, 0.021, 0.163).price, ref.put, 1e-9);
   near(paths[0].vol, ref.minVol, 1e-6);
   const best = B.maxSharpe(S, mu, c, paths); near(best.excess / best.vol, ref.maxSharpe, 1e-5);
+});
+
+test("mandat : la perte dans un krach compte les couvertures, et la correction la ramène dans la limite", () => {
+  const { pf, s } = hold("equilibre"), strict = { ...pf, policy: { ...policyOf(pf), loss: 0.05 } }, rule = checkMandate(strict, s).find(r => r.id === "crash");
+  near(rule.value, -applyScenario(m, T, s, SCENARIOS.krach, 0.6).rate, 1e-12);
+  assert.equal(rule.ok, false);
+  const now = replay(m, pf, T), evaluate = (targets, mode) => whatIf(m, T, now, targets, mode, 0.6).snap, f = fixRule(rule, s, evaluate, strict);
+  assert.ok(evaluate(f.targets, f.mode).crash >= -0.05);
 });

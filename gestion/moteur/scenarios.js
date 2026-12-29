@@ -11,12 +11,13 @@
 
 import { BY_ID, INSTRUMENTS, BOND_INDEX } from "./univers.js";
 import { WINDOW } from "./risque.js";
-import { covariance, variance, stdev, correlation } from "./stats.js";
+import { covariance, mean, variance, stdev, correlation } from "./stats.js";
 import { hedgeShock, hedgeSeries } from "./couverture.js";
 
 export const SCENARIOS = {
   krach: { name: "Krach boursier", text: "Les actions s'effondrent, les investisseurs se réfugient dans les obligations d'État.", equity: -0.35, rates: -0.01, spread: 0.02, fx: 0.05, gold: 0.08, corr: 0.6 },
-  taux: { name: "Choc de taux", text: "Les banques centrales relèvent leurs taux d'un coup. Tout baisse en même temps.", equity: -0.15, rates: 0.02, spread: 0.006, fx: 0.03, gold: -0.05, corr: 0.3 },
+  taux: { name: "Choc de taux", text: "Les banques centrales relèvent leurs taux d'un coup, et les actions baissent avec les obligations.", equity: -0.15, rates: 0.02, spread: 0.006, fx: 0.03, gold: -0.05, corr: 0.3 },
+  taux1: { name: "Taux +1 point, seuls", text: "Rien d'autre ne bouge : tu vois l'effet des taux sur tes obligations.", equity: 0, rates: 0.01, spread: 0, fx: 0, gold: 0, corr: 0 },
   recession: { name: "Récession", text: "Les bénéfices baissent, les émetteurs fragiles inquiètent.", equity: -0.22, rates: -0.008, spread: 0.025, fx: 0, gold: 0.05, corr: 0.4 },
   dollar: { name: "Chute du dollar", text: "Les devises étrangères perdent du terrain face à l'euro.", equity: -0.04, rates: 0, spread: 0.002, fx: -0.15, gold: 0, corr: 0.1 },
   inflation: { name: "Retour de l'inflation", text: "Les prix repartent, les taux montent, l'or sert de refuge.", equity: -0.1, rates: 0.015, spread: 0.004, fx: 0.02, gold: 0.15, corr: 0.2 }
@@ -30,7 +31,8 @@ export function foreignShare(m, t) {
   return out / all;
 }
 const IG = 0.012; // spread de référence d'une bonne entreprise
-const spreadBeta = id => { const i = BY_ID[id]; if (i.kind === "bond") return i.spread / IG; const mix = BOND_INDEX[i.index]; return mix ? Object.entries(mix).reduce((s, [k, w]) => s + (w * BY_ID[k].spread) / IG, 0) : 0; };
+/** Réaction d'un émetteur au choc de spread : 1 pour une bonne entreprise, 0 pour un État sans spread. */
+export const spreadBeta = id => { const i = BY_ID[id]; if (i.kind === "bond") return i.spread / IG; const mix = BOND_INDEX[i.index]; return mix ? Object.entries(mix).reduce((s, [k, w]) => s + (w * BY_ID[k].spread) / IG, 0) : 0; };
 
 export function localBeta(m, t, id) {
   const x = m.fx[BY_ID[id].ccy], from = t - WINDOW + 1;
@@ -57,11 +59,11 @@ export function applyScenario(m, t, snap, s, equityShare) {
   return { total, rate: total / snap.value, lines, hedges, bench: equityShare * equityEur + (1 - equityShare) * bond };
 }
 
-/** VaR normale 95 % à un jour, en fraction, si toutes les corrélations se rapprochent de 1 : ρ' = ρ + c (1 − ρ). */
+/** VaR normale 95 % à un jour, rendement moyen déduit, en fraction, si toutes les corrélations se rapprochent de 1 : ρ' = ρ + c (1 − ρ). */
 export function stressedVar(m, t, snap, c) {
   const from = t - WINDOW + 1, r = snap.items.map(l => m.ret[l.id].subarray(from, t + 1)), x = snap.items.map((l, i) => l.weight * stdev(r[i]));
   for (const h of snap.hedges) { const k = hedgeSeries(m, h, t, from, snap.value), base = h.kind === "change" ? m.fx[h.ccy].subarray(from, t + 1).map((v, i) => v / m.fx[h.ccy][from + i - 1] - 1) : m.index.monde.subarray(from, t + 1); r.push(base); x.push(-stdev(k)); }
   let v = 0;
   for (let i = 0; i < x.length; i++) for (let j = 0; j < x.length; j++) { const rho = i === j ? 1 : correlation(r[i], r[j]); v += x[i] * x[j] * (rho + c * (1 - rho)); }
-  return 1.6448536269514722 * Math.sqrt(Math.max(0, v));
+  return Math.max(0, 1.6448536269514722 * Math.sqrt(Math.max(0, v)) - mean(snap.series));
 }

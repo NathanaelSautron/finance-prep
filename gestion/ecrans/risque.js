@@ -80,8 +80,8 @@ function renderLoss(el, ctx) {
     });
     histogram($("[data-hist]", el), { values: snap.series, cut: -lossEstimates(snap.series, level, 1).historique.var, cutLabel: `VaR ${pct(level, 0)}`, euros: snap.value });
     const k = kupiec(m, t, snap, level);
-    $("[data-test]", el).innerHTML = !k ? "<b>Historique insuffisant</b> pour ce test." : `<p>On rejoue l'année passée : chaque matin, on estime la VaR ${pct(level, 0)} à un jour avec les deux années d'avant, puis on regarde si la journée l'a dépassée.</p>
-      <p style="margin-top:8px"><b>${k.x} dépassement${k.x > 1 ? "s" : ""} en ${k.n} jours, pour ${num(k.expected, 1)} attendu${k.expected >= 2 ? "s" : ""}.</b> ${k.ok ? "L'écart peut venir du hasard : la méthode tient." : k.x > k.expected ? "C'est trop : la méthode sous-estime ton risque." : "C'est trop peu : la méthode surestime ton risque."}</p>
+    $("[data-test]", el).innerHTML = !k ? "<b>Historique insuffisant</b> pour ce test." : `<p>On rejoue l'année passée : chaque matin, on estime la VaR ${pct(level, 0)} à un jour avec les deux années d'avant, puis on regarde si la journée l'a dépassée. Tout est calculé avec tes poids d'aujourd'hui, pas ceux de l'époque.</p>
+      <p style="margin-top:8px"><b>${k.x} dépassement${k.x > 1 ? "s" : ""} en ${k.n} jours, pour ${num(k.expected, 1)} attendu${k.expected >= 2 ? "s" : ""}.</b> ${k.ok ? "Un tel écart peut venir du hasard : rien ne permet de rejeter la méthode." : k.x > k.expected ? "C'est trop : la méthode sous-estime ton risque." : "C'est trop peu : la méthode surestime ton risque."}</p>
       <button type="button" class="ge-link" data-explain="kupiec" style="margin-top:8px">Voir le test de Kupiec</button>`;
     wireExplain($("[data-test]", el), ctx);
   };
@@ -111,10 +111,10 @@ function renderCauses(el, ctx) {
       <div class="fp-stack" style="gap:16px">
         <section class="fp-card"><h2 class="fp-h3">À quoi es-tu sensible</h2><p class="fp-sm fp-muted" style="margin-top:6px">Effet probable d'un petit mouvement, les trois autres facteurs ne bougeant pas.</p>
           ${signedBars(Object.entries(FACTORS).map(([k, x]) => ({ key: k, label: x.label.replace(/^./, a => a.toUpperCase()).replace(/ (?=[%\d])/g, "\u00a0"), value: f.beta[k] * x.unit * snap.value })), v => signedEur(v))}
-          <p class="fp-sm fp-muted" style="margin-top:8px">Ces quatre facteurs expliquent ${pct(f.r2, 0)} de tes variations. Le reste vient de tes titres eux-mêmes.</p></section>
+          <p class="fp-sm fp-muted" style="margin-top:8px">Ces quatre facteurs expliquent ${pct(f.r2, 0)} de la variance de tes rendements. Le reste vient surtout de tes titres eux-mêmes. L'effet du dollar est mesuré à indice d'actions inchangé, et cet indice contient déjà beaucoup de dollars : un signe négatif ne dit pas que tes titres en dollars perdent.</p></section>
         <section class="fp-card"><h2 class="fp-h3">Es-tu bien réparti\u00a0?</h2>
-          <div class="ge-kpis is-two" style="margin-top:10px">${kpi("concentration", "Lignes équivalentes", num(dense.effective, 1), `pour ${items.length} lignes ; les cinq premières pèsent ${pct(dense.top5, 0)}`)}${kpi("diversification", "Diversification", `${num(Math.max(0, 100 * (spread.alone - risk.vol)), 1)} pt`, "de volatilité en moins, grâce au mélange")}</div>
-          <p style="margin-top:12px">Vendre toutes tes lignes aujourd'hui coûterait <button type="button" class="ge-why" data-explain="liquidite"><b>${eur(cost)}</b></button>, soit ${pct(cost / snap.value, 2)}. La plus chère à vendre : ${esc(BY_ID[[...exit].sort((a, b) => b.cost / b.value - a.cost / a.value)[0].id].name)}.</p></section>
+          <div class="ge-kpis is-two" style="margin-top:10px">${kpi("concentration", "Lignes équivalentes", num(dense.effective, 1), `pour ${items.length} lignes ; les cinq premières pèsent ${pct(dense.top5, 0)}`)}${kpi("diversification", "Diversification", `${num(Math.max(0, 100 * (spread.alone - spread.vol)), 1)} pt`, `de volatilité en moins, grâce au mélange${snap.hedges.length ? ", hors couvertures" : ""}`)}</div>
+          <p style="margin-top:12px">Vendre toutes tes lignes aujourd'hui coûterait <button type="button" class="ge-why" data-explain="liquidite"><b>${eur(cost)}</b></button>, soit ${pct(cost / snap.value, 2)}. La plus chère à vendre, en proportion : ${esc(BY_ID[[...exit].sort((a, b) => b.cost / b.value - a.cost / a.value)[0].id].name)}.</p></section>
       </div>
     </div>
     <section class="fp-card"><h2 class="fp-h3">Qui bouge avec qui</h2><p class="fp-sm fp-muted" style="margin-top:6px">Corrélation de tes ${ids.length} plus grosses lignes. 1 : elles bougent ensemble ; 0 : sans lien ; négatif : en sens opposé.</p>

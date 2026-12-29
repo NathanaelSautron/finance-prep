@@ -20,7 +20,7 @@ export const RECIPES = {
   bl: { name: "Black-Litterman", text: "Le marché comme point de départ, corrigé par tes propres vues." }
 };
 const NOISE = 0.01, FUNDS = ["FMON", "FEUR", "FETA", "FENT", "OR"];
-export const plan = { recipe: "sharpe", cap: 0.1, premium: 0.03, source: "marche", funds: false, mandate: true, views: [] };
+export const plan = { recipe: "sharpe", cap: null, premium: 0.03, source: "marche", funds: false, mandate: true, views: [] };
 /** Dernier résultat affiché, relu par les explications. */
 export const result = {};
 
@@ -34,7 +34,9 @@ export function renderConstruction(el, ctx) {
   const now = ids.map(id => snap.items.find(l => l.id === id)?.weight || 0), invested = now.reduce((a, b) => a + b, 0);
   const total = invested > 0.5 ? invested : 1 - Math.max(0.03, cashFloor(pf));
   plan.views = plan.views.filter(v => ids.includes(v.id));
-  const c = constraints(ids, total, { cap: plan.cap, ...(plan.mandate ? { min: (L.equityMin || 0) * 1.02, max: (L.equityMax || 1) * 0.98 } : {}) });
+  // Avec « Respecter mon mandat », le plafond ne dépasse jamais celui de la règle.
+  const top = plan.mandate ? Math.min(0.4, L.line) : 0.4, cap = Math.min(plan.cap ?? L.line, top);
+  const c = constraints(ids, total, { cap, ...(plan.mandate ? { min: (L.equityMin || 0) * 1.02, max: (L.equityMax || 1) * 0.98 } : {}) });
   const S = covarianceMatrix(m, t, ids), rf = m.riskFree[t], free = INSTRUMENTS.filter(i => ids.includes(i.id));
   const pi = equilibrium(m, t, ids, eq, plan.premium);
   const views = plan.views.map(v => ({ index: ids.indexOf(v.id), excess: v.value - rf, confidence: v.confidence }));
@@ -48,10 +50,10 @@ export function renderConstruction(el, ctx) {
     <div class="ge-two is-even ge-build">
       <div class="fp-stack" style="gap:16px"><section class="fp-card"><h2 class="fp-h3">Risque et rendement attendu</h2><p class="fp-sm fp-muted" style="margin-top:4px">La courbe est la <button type="button" class="ge-why" data-explain="frontiere">frontière efficiente</button> : le meilleur rendement attendu pour chaque niveau de risque, avec tes lignes et tes contraintes.</p><div data-chart style="margin-top:8px;min-height:290px"></div></section>
     <section class="fp-card is-last"><h2 class="fp-h3">Tes réglages</h2><div class="ge-settings">
-      <label class="ge-dial"><span>Poids maximal d'un titre</span><b>${pct(plan.cap, 0)}</b><input type="range" data-cap min="0.03" max="0.4" step="0.01" value="${plan.cap}"></label>
-      <label class="ge-dial"><span>Prime de ton indice, au-dessus du taux sans risque</span><b>${pct(plan.premium)}</b><input type="range" data-premium min="0.005" max="0.07" step="0.005" value="${plan.premium}"></label>
-      <div><div class="fp-sm">Rendements attendus</div><div class="ge-seg" role="group" aria-label="Rendements attendus" style="margin-top:4px"><button type="button" data-source="marche" aria-pressed="${plan.source === "marche"}" ${plan.recipe === "bl" ? "disabled" : ""}>Ceux du marché</button><button type="button" data-source="passe" aria-pressed="${plan.source === "passe" && plan.recipe !== "bl"}" ${plan.recipe === "bl" ? "disabled" : ""}>Les deux ans passés</button></div><button type="button" class="ge-link fp-sm" data-explain="attendus" style="margin-top:6px">Quelle différence ?</button></div>
-      <div class="fp-stack-sm"><label class="ge-check"><input type="checkbox" data-mandate ${plan.mandate ? "checked" : ""}> Respecter la part d'actions de mon mandat</label>${empty ? "" : `<label class="ge-check"><input type="checkbox" data-funds ${plan.funds ? "checked" : ""}> Ajouter les fonds et l'or au choix</label>`}</div></div>
+      <label class="ge-dial"><span>Poids maximal d'un titre</span><b>${pct(cap, Math.abs(100 * cap - Math.round(100 * cap)) > 1e-6 ? 1 : 0)}</b><input type="range" data-cap min="${Math.min(0.03, top)}" max="${top}" step="0.01" value="${cap}"></label>
+      <label class="ge-dial"><span>Ce que ton indice rapporterait en plus du taux sans risque</span><b>${pct(plan.premium)}</b><input type="range" data-premium min="0.005" max="0.07" step="0.005" value="${plan.premium}"></label>
+      <div><div class="fp-sm">Rendements attendus</div><div class="ge-seg" role="group" aria-label="Rendements attendus" style="margin-top:4px"><button type="button" data-source="marche" aria-pressed="${plan.source === "marche"}" ${plan.recipe === "bl" ? "disabled" : ""}>Ceux du marché</button><button type="button" data-source="passe" aria-pressed="${plan.source === "passe" && plan.recipe !== "bl"}" ${plan.recipe === "bl" ? "disabled" : ""}>Les deux ans passés</button></div><button type="button" class="ge-link fp-sm" data-explain="attendus" style="display:block;margin-top:12px">Quelle différence entre les deux ?</button></div>
+      <div class="fp-stack-sm"><label class="ge-check"><input type="checkbox" data-mandate ${plan.mandate ? "checked" : ""}> Respecter mon mandat : poids maximal d'un titre et part d'actions</label>${empty ? "" : `<label class="ge-check"><input type="checkbox" data-funds ${plan.funds ? "checked" : ""}> Ajouter les fonds et l'or au choix</label>`}</div></div>
       <p class="fp-sm fp-muted" style="margin-top:10px">Le plafond vise les actions et les obligations d'entreprise. ${invested > 0.5 ? "Tes liquidités ne changent pas." : `Tu détiens peu de titres : on suppose que tu investis ${pct(total, 0)} de ton portefeuille.`}${snap.hedges.length ? " Tes couvertures ne sont pas comptées ici." : ""} Pas de vente à découvert.</p></section></div>
       <section class="fp-card"><h2 class="fp-h3">${RECIPES[plan.recipe].name}</h2><p class="fp-sm fp-muted" style="margin-top:4px">${RECIPES[plan.recipe].text} <button type="button" class="ge-link" data-explain="recette">Comment c'est calculé</button></p><div data-out aria-live="polite" style="margin-top:10px">Calcul en cours…</div></section>
     </div>
@@ -71,7 +73,7 @@ export function renderConstruction(el, ctx) {
 
   if (!c) {
     $("[data-chart]", el).innerHTML = "";
-    $("[data-out]", el).innerHTML = `<p><b>Tes réglages sont impossibles à respecter ensemble</b> avec ces ${ids.length} titres. Relève le poids maximal, ajoute les fonds, ou décoche la part d'actions du mandat.</p>`;
+    $("[data-out]", el).innerHTML = `<p><b>Tes réglages sont impossibles à respecter ensemble</b> avec ces ${ids.length} titres. Relève le poids maximal, ajoute les fonds, ou décoche le respect du mandat.</p>`;
     $("[data-sens]", el).hidden = true;
     return;
   }
@@ -82,12 +84,12 @@ export function renderConstruction(el, ctx) {
     const mine = point(now), goal = point(w), bench = { x: stdev(benchmarkReturns(m, eq, t - WINDOW + 1, t)) * Math.sqrt(TRADING_DAYS), y: rf + (plan.source === "passe" && plan.recipe !== "bl" ? TRADING_DAYS * (mean(benchmarkReturns(m, eq, t - WINDOW + 1, t)) - mean(m.riskFree.subarray(t - WINDOW, t)) / TRADING_DAYS) : plan.premium) };
     Object.assign(result, { t, ids, S, mu, pi, rf, w, now, mine, goal, total, recipe: plan.recipe, source: plan.source, premium: plan.premium, views: plan.views.map(v => ({ ...v })) });
     riskReturn($("[data-chart]", el), { path: path.map(p => ({ x: p.vol, y: rf + p.excess })), points: [...(invested > 0.02 ? [{ name: "Toi", ...mine, color: "--chart-2", big: true }] : []), { name: RECIPES[plan.recipe].name, ...goal, color: "--chart-1", big: true }, { name: "Indice", ...bench, color: "--chart-3" }], label: "Frontière efficiente" });
-    const ratio = p => (p.x > 1e-6 ? (p.y - rf) / p.x : 0), over = plan.recipe === "parite" || plan.recipe === "egal" ? ids.filter((id, i) => single(id) && w[i] > plan.cap + 1e-6) : [];
+    const ratio = p => (p.x > 1e-6 ? (p.y - rf) / p.x : 0), over = plan.recipe === "parite" || plan.recipe === "egal" ? ids.filter((id, i) => single(id) && w[i] > cap + 1e-6) : [];
     const rows = ids.map((id, i) => ({ id, a: now[i], b: w[i] })).sort((x, y) => y.b - x.b || y.a - x.a), max = Math.max(...rows.map(r => Math.max(r.a, r.b)));
     const turn = rows.reduce((s, r) => s + Math.abs(r.b - r.a), 0) / 2;
     $("[data-out]", el).innerHTML = `<table class="ge-table"><thead><tr><th></th><th>Toi</th><th>Proposé</th></tr></thead><tbody>
-        <tr><td>Volatilité</td><td>${pct(mine.x)}</td><td><b>${pct(goal.x)}</b></td></tr><tr><td>Rendement attendu</td><td>${pct(mine.y)}</td><td><b>${pct(goal.y)}</b></td></tr><tr><td>Sharpe attendu</td><td>${num(ratio(mine))}</td><td><b>${num(ratio(goal))}</b></td></tr></tbody></table>
-      <button type="button" class="fp-btn fp-btn-primary" data-test style="margin-top:12px">Tester ces poids</button>
+        <tr><td>Volatilité${snap.hedges.length ? `<span class="ge-small">sans tes couvertures</span>` : ""}</td><td>${pct(mine.x)}</td><td><b>${pct(goal.x)}</b></td></tr><tr><td>Rendement attendu</td><td>${pct(mine.y)}</td><td><b>${pct(goal.y)}</b></td></tr><tr><td>Sharpe attendu</td><td>${num(ratio(mine))}</td><td><b>${num(ratio(goal))}</b></td></tr></tbody></table>
+      <button type="button" class="fp-btn fp-btn-primary" data-test style="margin-top:12px">Tester ces poids</button><p class="fp-sm" data-doubt style="margin-top:8px"></p>
       <p class="fp-sm fp-muted" style="margin-top:8px">${invested > 0.02 ? `Il faudrait déplacer ${pct(turn, 0)} de ton portefeuille. ` : ""}Un rendement attendu est une hypothèse, pas une promesse.${over.length ? ` Cette méthode fixe seule tous les poids : ${over.length} titre${over.length > 1 ? "s dépassent" : " dépasse"} ton plafond.` : ""}</p>
       <div class="ge-legend"><span><i style="background:var(--chart-1)"></i>Proposé</span><span><i style="background:var(--chart-2)"></i>Toi</span></div>
       <div class="ge-pairs is-flat">${rows.map(r => `<div><span>${esc(BY_ID[r.id].name)}</span><span class="ge-pair"><i style="width:${(100 * r.b) / max}%${r.b < 5e-4 ? ";min-width:0" : ""}"></i><i style="width:${(100 * r.a) / max}%${r.a < 5e-4 ? ";min-width:0" : ""}"></i></span><span class="ge-num"><b>${pct(r.b)}</b><br>${pct(r.a)}</span></div>`).join("")}</div>`;
@@ -96,7 +98,8 @@ export function renderConstruction(el, ctx) {
     run("sensibilite", { S, mu, c, noise: NOISE, seed: 7 }).then(all => {
       if (el.dataset.run !== mark) return;
       const wide = ids.map((id, i) => ({ id, w: w[i], ...all[i] })).sort((a, b) => b.high - b.low - (a.high - a.low)), top = wide[0], hi = Math.max(...wide.map(r => r.high));
-      $("[data-range]", el).innerHTML = `<p style="margin-top:6px">On ajoute vingt fois au hasard une petite erreur, d'environ ${num(100 * NOISE, 0)} point, à chaque rendement attendu, puis on refait le calcul. <b>${esc(BY_ID[top.id].name)} passe alors de ${pct(top.low, 0)} à ${pct(top.high, 0)}.</b> ${top.high - top.low > 0.1 ? "De si grands écarts pour de si petites erreurs : prends ces poids comme une direction, pas comme une cible exacte." : "Tes contraintes stabilisent les poids."}</p>
+      if (top.high - top.low > 0.1) $("[data-doubt]", el).innerHTML = `<b>Une direction, pas une cible :</b> avec une erreur d'un point sur les hypothèses, ${esc(BY_ID[top.id].name)} irait de ${pct(top.low, 0)} à ${pct(top.high, 0)}. Détail plus bas.`;
+      $("[data-range]", el).innerHTML = `<p style="margin-top:6px">On ajoute vingt fois au hasard une erreur d'environ ${num(100 * NOISE, 0)} point à chaque rendement attendu, ce qui est courant, puis on refait le calcul. <b>Selon le tirage, ${esc(BY_ID[top.id].name)} varie entre ${pct(top.low, 0)} et ${pct(top.high, 0)}.</b> ${top.high - top.low > 0.1 ? "De si grands écarts pour une erreur si banale : prends ces poids comme une direction, pas comme une cible exacte." : "Tes contraintes stabilisent les poids."}</p>
         <div class="ge-ranges">${wide.filter(r => r.high > 0.001).slice(0, 10).map(r => `<div><span>${esc(BY_ID[r.id].name)}</span><span class="ge-span"><i style="left:${(100 * r.low) / hi}%;width:${(100 * (r.high - r.low)) / hi}%"></i><u style="left:${(100 * r.w) / hi}%"></u></span><span class="ge-num">${pct(r.low, 0)} à ${pct(r.high, 0)}</span></div>`).join("")}</div><p class="fp-sm fp-muted" style="margin-top:6px">Barre : poids possibles. Trait : poids proposé.</p>`;
     });
   }).catch(() => { $("[data-out]", el).textContent = "Le calcul a échoué. Change un réglage pour le relancer."; });

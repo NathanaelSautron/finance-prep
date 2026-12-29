@@ -278,3 +278,13 @@ body.ge-first .fp-nav, body.ge-first .fp-mobile-tabs, body.ge-first .fp-sidebar-
   .ge-report .ge-table td { padding: 4px 6px; }
   .ge-report section { break-inside: avoid; }
 }
+
+/* ---------- Retouches après les essais ---------- */
+.ge-live { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--chart-2) 9%, var(--card)); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.ge-live .ge-link { margin-left: auto; }
+.ge-why { line-height: 1.5; text-underline-offset: 3px; }
+.fp-page-head > .ge-seg { width: fit-content; max-width: 100%; }
+.ge-strip.is-compact { min-height: 0; padding-top: 8px; padding-bottom: 8px; }
+.ge-strip.is-compact .fp-muted, .ge-strip.is-compact ul { display: none; }
+.ge-strip a { color: var(--link); font-weight: 600; }
+@media (max-width: 760px) { .ge-live { position: sticky; top: 96px; z-index: 2; } }

@@ -44,6 +44,7 @@ let market = null;
 let ctx = null;
 let route = { view: "tableau", sub: "" };
 let newsGroup = null; // ordres que le bandeau permet d'annuler
+let newsView = "", shown = null; // écran où le bandeau est né, et message déjà vu
 let news = null;    // bandeau : texte HTML de la dernière avance ou du dernier ordre
 let timer = null;
 let lastBefore = null; // état au début de la période racontée par le bandeau
@@ -221,9 +222,11 @@ function render() {
   $("[data-play]", bar).setAttribute("aria-label", timer ? "Mettre en pause" : "Lecture continue");
   $$("[data-step], [data-play]", bar).forEach(b => { b.disabled = t >= m.N - 1; });
   drawCoach();
+  if (news !== shown) { shown = news; newsView = route.view; }
   if (news) {
     const group = lastGroup();
     strip.innerHTML = `<div class="ge-strip" style="margin-bottom:18px"><div>${news}</div><div class="fp-row" style="gap:8px">${stripUndo() ? `<button type="button" class="fp-btn fp-btn-sm" data-undo>Annuler ${(n => (n > 1 ? "ces ordres" : n ? "cet ordre" : "cette couverture"))(pf.orders.filter(o => o.group === group).length)}</button>` : ""}<button type="button" class="ge-x" data-hide aria-label="Masquer ce message">×</button></div></div>`;
+    if (newsView !== route.view) $(".ge-strip", strip).classList.add("is-compact"); // ailleurs, une seule ligne
     $("[data-undo]", strip)?.addEventListener("click", undoOrders);
     $("[data-hide]", strip).addEventListener("click", () => { news = null; render(); });
   }
@@ -257,11 +260,10 @@ function tellPeriod(before) {
   const lineGains = periodPnl(ctx.m, before.now, ctx.now, before.t, t1).filter(x => Math.abs(x.pnl) > 0.5).sort((a, b) => Math.abs(b.pnl) - Math.abs(a.pnl));
   const hedged = ctx.now.hedgeGain.reduce((s, x, k) => s + (ctx.pf.start + k > before.t ? x : 0), 0);
   const ended = (ctx.pf.hedges || []).filter(h => h.kind === "put" && h.end === undefined && h.expiry > before.t && h.expiry <= t1);
-  const main = lineGains.slice(0, 4), rest = Math.round(gainEur) - main.reduce((s, x) => s + Math.round(x.pnl), 0);
+  const main = lineGains.slice(0, 4), covered = Math.abs(hedged) > 0.5 ? Math.round(hedged) : 0, rest = Math.round(gainEur) - covered - main.reduce((s, x) => s + Math.round(x.pnl), 0);
   const tell = list => list.map(x => `${esc(BY_ID[x.id].name)} ${gain(x.pnl, signedEur(x.pnl))}`).join(", ");
   const lines = [
-    ...(main.length ? [`<li><b>D'où ça vient :</b> ${tell(main)}${lineGains.length > 4 ? `, le reste ${gain(rest, signedEur(rest))}` : ""}</li>`] : []),
-    ...(Math.abs(hedged) > 0.5 ? [`<li>Tes couvertures : ${gain(hedged, signedEur(hedged))}</li>`] : []),
+    ...(main.length ? [`<li><b>D'où ça vient :</b> ${tell(main)}${covered ? `, tes couvertures ${gain(covered, signedEur(covered))}` : ""}${lineGains.length > 4 ? `, le reste ${gain(rest, signedEur(rest))}` : ""}</li>`] : []),
     ...ended.map(h => { const v = hedgeValue(ctx.m, h, h.expiry); return `<li>Ton put est arrivé à échéance : ${v > 0.5 ? `il t'a versé ${eur(v)}` : "l'indice est resté au-dessus du plancher, il ne vaut plus rien"}</li>`; }),
     ...touched.slice(0, 3).map(e => `<li>${esc(e.text)}. Effet sur toi : ${gain(e.impact, signedEur(e.impact))}</li>`),
     ...executed.slice(0, 3).map(f => `<li>${{ coupon: "Coupon reçu de", remboursement: "Remboursement de", achat: "Ordre limité passé : acheté", vente: "Ordre limité passé : vendu" }[f.side]} ${f.local ? `${num(f.qty, 0)} ` : ""}${esc(BY_ID[f.id].name)}${f.local ? ` à ${local(f.local, BY_ID[f.id].ccy)}` : ` : ${signedEur(f.cash)}`}</li>`),
@@ -271,7 +273,7 @@ function tellPeriod(before) {
   news = `<b>Du ${date(ctx.m.days[before.t])} au ${date(ctx.m.days[t1])} : ${gain(gainEur, `${signedEur(gainEur)} (${signedPct(gainEur / before.snap.value)})`)}</b>${lines.length ? `<ul>${lines.join("")}</ul>` : `<div class="fp-muted">Aucun événement marquant.</div>`}`;
 }
 function stop() { if (timer) { clearInterval(timer); timer = null; if (ctx) { if (news && lastBefore) tellPeriod(lastBefore); render(); } } }
-$$("[data-step]", bar).forEach(b => b.addEventListener("click", () => { stop(); advance(b.dataset.step === "mois" ? nextMonth() : Number(b.dataset.step)); }));
+$$("[data-step]", bar).forEach(b => b.addEventListener("click", () => { stop(); advance(b.dataset.step === "mois" ? nextMonth() : Number(b.dataset.step)); if (b.dataset.step !== "1") window.scrollTo({ top: 0, behavior: "smooth" }); }));
 /** Séances jusqu'au même jour du mois suivant (ou la première séance après lui). */
 function nextMonth() {
   const { m, t } = ctx, d = new Date(m.days[t]);
@@ -350,8 +352,8 @@ const coachHtml = (n, text, action) => `<div class="ge-coach"><span class="ge-co
 function drawCoach() {
   const step = tour(), top = [...ctx.snap.items].sort((a, b) => b.riskShare - a.riskShare)[0];
   coach.innerHTML = step === "debut" && route.view === "tableau" ? coachHtml(1, top ? `<b>Fais ton premier arbitrage.</b> ${esc(BY_ID[top.id].name)} porte ${pct(top.riskShare, 0)} de ton risque. Regarde ce que changerait un allègement.` : "<b>Fais ton premier achat.</b> Regarde ce que changerait un fonds d'actions du monde entier.", "Ouvrir « Et si ? »")
-    : step === "avance" ? coachHtml(4, "<b>Ton ordre est passé.</b> Avance d'un mois pour voir ce que ta décision a changé.", "Avancer d'un mois") : "";
-  $("[data-next]", coach)?.addEventListener("click", () => { if (step === "debut") ctx.openWhatIf(top ? { [top.id]: top.weight } : { FMON: 0 }, "liquidites"); else { store.get().tour = "fini"; ctx.nextMonth(); } });
+    : step === "avance" ? coachHtml(4, "<b>Ton ordre est passé.</b> Avance d'un mois : tu verras ce que tu as gagné ou perdu, et d'où ça vient.", "Avancer d'un mois") : "";
+  $("[data-next]", coach)?.addEventListener("click", () => { if (step === "debut") ctx.openWhatIf(top ? { [top.id]: top.weight } : { FMON: 0 }, "liquidites"); else { store.get().tour = "fini"; ctx.nextMonth(); news += `<div>La prise en main est finie. Ta décision est notée dans ton <a href="#mandat/journal">journal</a>, et <a href="#performance">Performance</a> explique ton écart avec l'indice.</div>`; render(); } });
   $("[data-skip]", coach)?.addEventListener("click", endTour);
 }
 /** Étapes 2 et 3, dans le panneau « Et si ? ». */

@@ -7,7 +7,7 @@ import { SCENARIOS, applyScenario } from "../moteur/scenarios.js";
 import { ratios } from "../moteur/calculs.js";
 import { period, causes } from "./performance.js";
 import { hedgeName } from "./couverture.js";
-import { eur, pct, num, points, signedEur, signedPct, shownGap, gain, date, shortDate, parsePct } from "./format.js";
+import { eur, pct, num, points, signedEur, signedPct, gain, date, shortDate, parsePct } from "./format.js";
 
 export const TABS = { regles: "Mes règles", journal: "Journal", rapport: "Rapport" };
 const FIELDS = [["line", "Poids maximal d'un titre", 0], ["equityMin", "Part d'actions, minimum", 0], ["equityMax", "Part d'actions, maximum", 0], ["vol", "Volatilité maximale", 0], ["foreign", "Titres cotés hors euro, maximum", 0], ["cash", "Liquidités, minimum", 0]];
@@ -22,7 +22,7 @@ export function decisions(pf) {
 const verb = o => `${o.side === "achat" ? "Achat" : "Vente"} de ${num(o.qty, 0)} ${BY_ID[o.id].name}${o.limit ? " à cours limité" : ""}`;
 export function told(m, x) {
   const all = [...x.orders.map(verb), ...x.hedges.map(h => `Couverture : ${hedgeName(m, h)}`), ...x.closed.map(h => `Clôture : ${hedgeName(m, h)}`)];
-  return all.slice(0, 3).join(", ") + (all.length > 3 ? ` et ${all.length - 3} autres` : "");
+  return all.slice(0, 3).map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x)).join(", ") + (all.length > 3 ? ` et ${all.length - 3} autres` : "");
 }
 const crash = ctx => applyScenario(ctx.m, ctx.t, ctx.snap, SCENARIOS.krach, ctx.profile.equityShare).rate;
 
@@ -37,11 +37,10 @@ export function renderMandate(el, ctx, sub = "") {
 
 /* ---------- Règles ---------- */
 function renderRules(el, ctx, broken) {
-  const { pf, snap, rules } = ctx, policy = policyOf(pf), fall = -crash(ctx), brave = fall <= policy.loss;
+  const { pf, snap, rules } = ctx, policy = policyOf(pf), thick = rules.filter(r => !r.ok && r.id.startsWith("line")).length;
   el.innerHTML = `
     <section class="fp-card"><p style="font-size:17px"><b>${broken.length ? `Non : ${broken.length} limite${broken.length > 1 ? "s sont dépassées" : " est dépassée"}.` : "Oui, toutes tes limites sont respectées."}</b></p>
-      <table class="ge-table ge-cards" style="margin-top:8px"><thead><tr><th>Règle</th><th>Toi</th><th>Limite</th><th></th></tr></thead><tbody>${rules.map((r, i) => `<tr><td class="is-wide">${esc(r.label)}${r.line && r.value ? `<span class="ge-small">${esc(BY_ID[r.line].name)}</span>` : ""}</td><td data-l="Toi"><b>${pct(r.value)}</b></td><td data-l="Limite">${r.kind === "max" ? "au plus" : "au moins"} ${pct(r.limit, 0)}</td><td>${r.ok ? `<span class="ge-up">✓ respectée</span>` : `<button type="button" class="fp-btn fp-btn-sm fp-btn-primary" data-fix="${i}">Corriger</button>`}</td></tr>`).join("")}
-      <tr><td class="is-wide">Perte dans un krach<span class="ge-small">scénario inventé, actions −35 %</span></td><td data-l="Toi"><b>${pct(Math.max(0, fall))}</b></td><td data-l="Limite">au plus ${pct(policy.loss, 0)}</td><td>${brave ? `<span class="ge-up">✓ respectée</span>` : `<button type="button" class="fp-btn fp-btn-sm" data-crash>Voir le scénario</button>`}</td></tr></tbody></table>
+      <table class="ge-table ge-cards" style="margin-top:8px"><thead><tr><th>Règle</th><th>Toi</th><th>Limite</th><th></th></tr></thead><tbody>${rules.map((r, i) => `<tr><td class="is-wide">${esc(r.label)}${r.line && r.value ? `<span class="ge-small">${esc(BY_ID[r.line].name)}</span>` : { crash: `<span class="ge-small">scénario inventé, actions −35 %. <button type="button" class="ge-link" data-crash>Voir le calcul</button></span>`, foreign: `<span class="ge-small">sans regarder ce que contiennent les fonds</span>` }[r.id] || ""}</td><td data-l="Toi"><b>${pct(r.value)}</b></td><td data-l="Limite">${r.kind === "max" ? "au plus" : "au moins"} ${pct(r.limit, 0)}</td><td>${r.ok ? `<span class="ge-up">✓ respectée</span>` : r.id.startsWith("line-") ? `<span class="ge-down">✕ dépassée</span>` : `<button type="button" class="fp-btn fp-btn-sm fp-btn-primary" data-fix="${i}">${r.id === "line" && thick > 1 ? `Corriger ces ${thick} titres` : "Corriger"}</button>`}</td></tr>`).join("")}</tbody></table>
       <p class="fp-sm fp-muted" style="margin-top:8px">« Et si ? » refait ce contrôle avant chaque ordre, et le journal garde le résultat d'avant et d'après.</p></section>
     <section class="fp-card"><h2 class="fp-h3">Ma politique d'investissement</h2><p class="fp-sm fp-muted" style="margin-top:4px">En anglais, investment policy statement (IPS). Écris tes règles à froid : elles servent les jours de panique.</p>
       <div class="ge-settings" style="margin-top:12px">
@@ -50,7 +49,7 @@ function renderRules(el, ctx, broken) {
         <label class="ge-field"><span>Perte que j'accepte dans un krach</span><span class="ge-nowrap"><input class="fp-input ge-weight-input" inputmode="decimal" data-p="loss" value="${num(100 * policy.loss, 0)}"> %</span></label>
         ${FIELDS.map(([k, l]) => `<label class="ge-field"><span>${l}</span><span class="ge-nowrap"><input class="fp-input ge-weight-input" inputmode="decimal" data-l-key="${k}" placeholder="aucune" value="${policy.limits[k] === undefined ? "" : num(100 * policy.limits[k], Number.isInteger(Math.round(1e4 * policy.limits[k]) / 100) ? 0 : 1)}"> %</span></label>`).join("")}
       </div>
-      <p data-word class="fp-sm" style="margin-top:12px">${advice(policy)}</p>
+      <p data-word class="fp-sm" style="margin-top:12px">${broken.length ? `<b class="ge-down">✕ Avec ces règles, ${broken.length > 1 ? `${broken.length} limites sont dépassées` : "une limite est dépassée"}.</b> ` : `<span class="ge-up">✓ Ton portefeuille respecte ces règles.</span> `}${advice(policy)}</p>
       <p data-wrong class="ge-down fp-sm" role="alert"></p>
       ${pf.policy ? `<button type="button" class="ge-link" data-default style="margin-top:8px">Revenir aux règles du profil ${esc(PROFILES[pf.profile].name)}</button>` : ""}</section>`;
   $$("[data-fix]", el).forEach(b => b.addEventListener("click", () => { const f = fixRule(rules[b.dataset.fix], snap, ctx.evaluate, pf); ctx.openWhatIf(f.targets, f.mode); }));
@@ -75,7 +74,7 @@ function advice(p) {
   if (p.horizon <= 3 && top > 0.4) return `<b>À vérifier :</b> avec un horizon de ${p.horizon} an${p.horizon > 1 ? "s" : ""}, ${pct(top, 0)} d'actions laisse peu de temps pour se remettre d'un krach.`;
   if (0.35 * (p.limits.equityMin ?? 0) > p.loss) return `<b>À vérifier :</b> ta part minimale d'actions suffit à perdre plus que ${pct(p.loss, 0)} dans un krach de 35 %.`;
   if (p.objective === "preservation" && top > 0.5) return "<b>À vérifier :</b> préserver ton capital et accepter plus de la moitié en actions vont mal ensemble.";
-  return "Ton horizon, ta tolérance et tes limites vont dans le même sens.";
+  return "Tes règles ne se contredisent pas entre elles.";
 }
 
 /* ---------- Journal ---------- */
@@ -85,9 +84,15 @@ function renderJournal(el, ctx) {
     const k = x.mark, fine = n => (n ? `✕ ${num(n, 0)} écart${n > 1 ? "s" : ""}` : "✓ conforme"), since = ctx.now.values[x.d - pf.start];
     return `<section class="fp-card" data-entry="${esc(x.group)}"><div class="ge-card-head"><div><b>${esc(told(m, x))}</b><div class="fp-sm fp-muted">${date(m.days[x.d])}</div></div>${ctx.t > x.d ? `<span class="fp-sm">Ton portefeuille depuis : ${gain(ctx.snap.value / since - 1, signedPct(ctx.snap.value / since - 1))}</span>` : ""}</div>
       ${k ? `<p class="fp-sm" style="margin-top:6px">VaR 95 %, 1 jour : ${eur(k.v0)} → ${eur(k.v1)}. Mandat : ${fine(k.b0)} → ${fine(k.b1)}.</p>` : ""}
-      <label class="fp-sm" style="display:block;margin-top:10px">Ma raison<textarea class="fp-textarea fp-textarea-full" rows="2" maxlength="600" placeholder="Pourquoi ai-je fait ça ?" data-note="${esc(x.group)}">${esc(x.note)}</textarea></label></section>`; }).join("")}`
+      <label class="fp-sm" style="display:block;margin-top:10px">Ma raison<textarea class="fp-textarea fp-textarea-full" rows="2" maxlength="600" placeholder="Pourquoi ai-je fait ça ?" data-note="${esc(x.group)}">${esc(x.note)}</textarea></label><p class="fp-sm ge-up" data-kept role="status" style="min-height:1.4em"></p></section>`; }).join("")}`
     : `<section class="fp-card"><p>Aucune décision pour l'instant. Chaque ordre que tu passes arrive ici, avec ton risque avant et après, et la raison que tu notes.</p><button type="button" class="fp-btn fp-btn-primary" data-first style="margin-top:12px">Essayer une décision</button></section>`;
-  $$("[data-note]", el).forEach(a => a.addEventListener("change", () => { pf.notes = { ...pf.notes, [a.dataset.note]: a.value.trim() }; ctx.save(); }));
+  $$("[data-note]", el).forEach(a => {
+    const said = $("[data-kept]", a.closest("section"));
+    const keep = () => { clearTimeout(wait); pf.notes = { ...pf.notes, [a.dataset.note]: a.value.trim() }; ctx.save(); said.textContent = "✓ Enregistré, repris dans ton rapport"; };
+    let wait = 0;
+    a.addEventListener("input", () => { said.textContent = ""; clearTimeout(wait); wait = setTimeout(keep, 500); });
+    a.addEventListener("change", keep);
+  });
   $("[data-first]", el)?.addEventListener("click", () => ctx.openWhatIf());
 }
 
@@ -100,7 +105,7 @@ function renderReport(el, ctx) {
     $("[data-ahead]", el).addEventListener("click", ctx.nextMonth);
     return;
   }
-  const a = period(ctx, span), mine = a.end / a.start - 1, bench = a.bench / a.start - 1, gap = shownGap(bench, mine, 100, 1), list = causes(a, profile.equityShare), x = ratios(m, t, pf, ctx.now.values, profile.equityShare);
+  const a = period(ctx, span), mine = a.end / a.start - 1, bench = a.bench / a.start - 1, gap = mine - bench, list = causes(a, profile.equityShare), x = ratios(m, t, pf, ctx.now.values, profile.equityShare);
   const done = decisions(pf).filter(d => d.d > a.from || a.from === pf.start), risky = [...snap.items].sort((p, q) => q.riskShare - p.riskShare).slice(0, 5), k = snap.risk;
   const table = (head, rows) => `<table class="ge-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   el.innerHTML = `

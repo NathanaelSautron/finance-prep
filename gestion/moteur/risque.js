@@ -5,6 +5,7 @@
    rendements simples quotidiens en euros, annualisation par √252, perte en montant positif.
    VaR historique : quantile empirique (interpolation linéaire) des rendements sur un jour. */
 
+import { SCENARIOS, applyScenario } from "./scenarios.js";
 import { mulberry32, normalSampler } from "../../shared/js/lab-engine.js";
 import { BY_ID } from "./univers.js";
 import { priceEur, benchmarkReturns } from "./marche.js";
@@ -43,7 +44,7 @@ export function snapshot(m, t, lines, cash, equityShare, hedges = []) {
   const varRate = Math.max(0, -quantile(series, 0.05));
   const tail = series.filter(r => r <= quantile(series, 0.05));
   const ann = Math.sqrt(TRADING_DAYS);
-  return {
+  const photo = {
     t, value, cash, puts, hedges, hedgeShare: vol > 0 ? cover.reduce((s, c) => s + covariance(c, series), 0) / vol ** 2 : 0, cashWeight, items, classes, sectors: by("sector"), foreign,
     risk: {
       vol: vol * ann,
@@ -56,6 +57,9 @@ export function snapshot(m, t, lines, cash, equityShare, hedges = []) {
     series,
     ...bondStats(m, t, items)
   };
+  // Règle « perte dans un krach » du mandat : effet du scénario, couvertures comprises, en fraction de la valeur.
+  photo.crash = applyScenario(m, t, photo, SCENARIOS.krach, equityShare).rate;
+  return photo;
 }
 
 /** Sensibilité aux taux : duration, convexité de la poche obligataire et DV01 (perte en euros pour +0,01 point de taux). */
@@ -109,10 +113,15 @@ export function correlationMatrix(m, t, ids) {
   return r.map((a, i) => r.map((b, j) => (i === j ? 1 : correlation(a, b))));
 }
 
-/** Ratio de diversification : moyenne pondérée des volatilités divisée par la volatilité du portefeuille. */
+/** Diversification : moyenne pondérée des volatilités, comparée à la volatilité des titres et liquidités, sans les couvertures. */
 export function diversification(m, t, snap) {
   const alone = snap.items.reduce((s, l) => s + l.weight * stdev(m.ret[l.id].subarray(t - WINDOW + 1, t + 1)), 0) * Math.sqrt(TRADING_DAYS);
-  return { alone, ratio: snap.risk.vol > 0 ? alone / snap.risk.vol : 1 };
+  let vol = snap.risk.vol;
+  if (snap.hedges.length) {
+    const from = t - WINDOW + 1, cover = snap.hedges.map(h => hedgeSeries(m, h, t, from, snap.value));
+    vol = stdev(snap.series.map((r, k) => r - cover.reduce((s, c) => s + c[k], 0))) * Math.sqrt(TRADING_DAYS);
+  }
+  return { alone, vol, ratio: vol > 0 ? alone / vol : 1 };
 }
 
 /**
@@ -137,7 +146,7 @@ export function reduceRisk(snap, evaluate, goal) {
  * de même moyenne et de même volatilité que le portefeuille. Tous les titres subissant le même choc d'échelle,
  * simuler le portefeuille entier revient au même que simuler chaque titre avec ses corrélations.
  */
-export function monteCarlo(series, horizon, seed = 1, paths = 10000) {
+export function monteCarlo(series, horizon, seed = 1, paths = 40000) {
   const g = normalSampler(mulberry32(seed)), mu = mean(series), s = stdev(series) * Math.sqrt(4 / 6);
   const out = new Float64Array(paths);
   for (let i = 0; i < paths; i++) {

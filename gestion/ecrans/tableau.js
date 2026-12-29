@@ -2,7 +2,7 @@
 
 import { $, $$, esc } from "../../shared/js/utils.js";
 import { CLASSES } from "../moteur/univers.js";
-import { num, eur, pct, signedPct, signedEur, points, shownGap, shortDate, date, gain } from "./format.js";
+import { num, eur, pct, signedPct, signedEur, points, shortDate, date, gain } from "./format.js";
 import { lineChart, weightBars, rangeButtons, rangeStart } from "./graphiques.js";
 import { attentionPoints, ruleText } from "./attention.js";
 import { rateImpact } from "../moteur/risque.js";
@@ -19,7 +19,7 @@ export function renderDashboard(el, ctx) {
   const { snap, m, t, pf, perf, benchPerf } = ctx;
   const started = t > pf.start;
   const points3 = attentionPoints(ctx);
-  const gap = shownGap(benchPerf, perf, 100, 1);
+  const gap = perf - benchPerf;
   const headline = g => (Math.abs(g) < 0.0005 ? "Tu fais jeu égal avec l'indice" : `${g > 0 ? "Tu devances l'indice" : "L'indice te devance"} de ${num(Math.abs(100 * g), 1)} point${Math.abs(g) >= 0.02 ? "s" : ""}`);
   const crash = snap.items.length ? applyScenario(m, t, snap, SCENARIOS.krach, ctx.profile.equityShare).total : 0;
   el.innerHTML = `
@@ -70,7 +70,7 @@ export function renderDashboard(el, ctx) {
     for (let d = from + 1; d <= t; d++) bench.push((1 + bench.at(-1)) * (1 + ctx.benchReturn(d)) - 1);
     const series = [{ name: "Toi", color: "--chart-1", values: rebased(ctx.now.values, pf.start, pf.capital) }, { name: "Indice", color: "--chart-2", values: bench }];
     if (ctx.compare) series.push({ name: ctx.compare.pf.name, color: "--chart-3", dash: true, values: rebased(ctx.compare.now.values, ctx.compare.pf.start, ctx.compare.pf.capital) });
-    const g = shownGap(bench.at(-1), series[0].values.at(-1), 100, 1);
+    const g = series[0].values.at(-1) - bench.at(-1);
     $("[data-headline]", el).textContent = headline(g);
     $("[data-period]", el).textContent = `Du ${date(m.days[from])} au ${date(m.days[t])} : ${signedPct(series[0].values.at(-1))} contre ${signedPct(bench.at(-1))}`;
     if (ctx.compare) $("[data-table]", el).innerHTML = compareTable(series[0].values.at(-1), series[2].values.at(-1), from);

@@ -8,7 +8,7 @@ import { replay, periodPnl } from "../moteur/portefeuille.js";
 import { attribution, monthlyReturns, drawdowns } from "../moteur/attribution.js";
 import { lineChart, rangeButtons, rangeStart, signedBars } from "./graphiques.js";
 import { kpi, wireExplain } from "./tableau.js";
-import { signedEur, signedPct, pct, num, points, shownGap, date, gain } from "./format.js";
+import { signedEur, signedPct, pct, num, points, date, gain } from "./format.js";
 
 let everyLine = false, lineMode = "indice";
 const ROLL = 126;
@@ -30,8 +30,9 @@ export function causes(a, equityShare) {
 
 /** « grâce au choix des actions », « à cause du choix des actions ». */
 const because = (c, good) => {
-  const [to, of] = c.key.startsWith("choix") ? ["au ", "du "] : ["frais", "couvertures"].includes(c.key) ? ["aux ", "des "] : ["au fait d'avoir ", "du fait d'avoir "];
-  return `${good ? `grâce ${to}` : `à cause ${of}`}${c.label.replace(/^Avoir /, "").replace(/^./, x => x.toLowerCase())}`;
+  const [to, of] = c.key.startsWith("choix") ? ["au ", "du "] : ["aux ", "des "];
+  if (c.cls) return `${good ? "grâce à" : "à cause de"} ${{ liquidites: "tes liquidités", or: "ton or", actions: `ta part d'actions plus ${c.share > 0 ? "forte" : "faible"} que la sienne`, obligations: `ta part d'obligations plus ${c.share > 0 ? "forte" : "faible"} que la sienne` }[c.cls]}`;
+  return `${good ? `grâce ${to}` : `à cause ${of}`}${c.label.replace(/^./, x => x.toLowerCase())}`;
 };
 
 /** Période affichée et sa décomposition : partagée avec les explications. */
@@ -60,11 +61,11 @@ function ratioTable(ctx) {
     ["calculs/information", "Ratio d'information", `ton avance par point d'écart de suivi (${pct(x.te)})`, r2(x.information), none],
     ["calmar", "Calmar", "rendement annuel divisé par la pire baisse", r2(a.calmar), r2(b.calmar)],
     ["calculs/volatilite", "Volatilité", "telle que tu l'as vécue", pct(a.sigma), pct(b.sigma)],
-    ["calculs/drawdown", "Perte maximale", "du sommet au creux, jour par jour", pct(a.mdd), pct(b.mdd)],
+    ["calculs/drawdown", "Pire baisse", "du sommet au creux, jour par jour", pct(-a.mdd), pct(-b.mdd)],
     ["calculs/twr", "TWR et MWR", "égaux ici : tu n'as rien versé ni retiré", signedPct(a.total), signedPct(b.total)]
   ];
-  const better = a.sharpe > b.sharpe;
-  return `<p style="margin-top:6px"><b>${better ? "Oui, tu as été mieux payé que l'indice pour chaque point de risque." : "Non, l'indice a mieux payé chaque point de risque."}</b> Ton Sharpe est de ${num(a.sharpe)}, le sien de ${num(b.sharpe)}.</p>
+  const better = a.sharpe > b.sharpe, near = Math.abs(a.sharpe - b.sharpe) < 0.15;
+  return `<p style="margin-top:6px"><b>${near ? "À peu près autant que l'indice : l'écart est trop petit pour conclure." : better ? "Oui, tu as été mieux payé que l'indice pour chaque point de risque." : "Non, l'indice a mieux payé chaque point de risque."}</b> Ton Sharpe est de ${num(a.sharpe)}, le sien de ${num(b.sharpe)}.</p>
     <table class="ge-table ge-ratios" style="margin-top:8px"><thead><tr><th>${x.n === TRADING_DAYS ? "Sur un an (252 séances)" : `Sur ${x.n} séances, annualisé`}</th><th>Toi</th><th>Indice</th></tr></thead><tbody>${rows.map(([k, l, w, p, q]) => `<tr><td><button type="button" class="ge-why" data-ratio="${k}">${l}</button><span class="ge-small">${w}</span></td><td><b>${p}</b></td><td>${q}</td></tr>`).join("")}</tbody></table>
     ${x.n < TRADING_DAYS ? `<p class="fp-sm fp-muted" style="margin-top:8px">Moins d'un an d'historique : ces chiffres annualisés peuvent encore beaucoup bouger.</p>` : ""}`;
 }
@@ -78,7 +79,7 @@ export function renderPerformance(el, ctx) {
     return;
   }
   const a = period(ctx), pts = x => x / a.start;
-  const mine = a.end / a.start - 1, bench = a.bench / a.start - 1, gap = shownGap(bench, mine, 100, 1);
+  const mine = a.end / a.start - 1, bench = a.bench / a.start - 1, gap = mine - bench;
   const list = causes(a, ctx.profile.equityShare);
   const up = list.filter(c => c.value > 0)[0], down = list.filter(c => c.value < 0)[0];
   const versus = lineMode === "indice";
@@ -93,7 +94,7 @@ export function renderPerformance(el, ctx) {
   el.innerHTML = `
     ${head}${rangeButtons(range)}</div>
     <div class="ge-kpis">
-      ${kpi("periode", "Toi", signedPct(mine), `depuis le ${date(m.days[a.from])}`)}
+      ${kpi("periode", "Toi", signedPct(mine), `depuis le ${date(m.days[a.from])}${range === "1a" && t - a.from === TRADING_DAYS ? ", soit 252 séances" : ""}`)}
       ${kpi("periode", "Ton indice", signedPct(bench), `${pct(ctx.profile.equityShare, 0)} actions, ${pct(1 - ctx.profile.equityShare, 0)} obligations`)}
       ${kpi("periode", "Écart", points(gap), gain(a.gap, signedEur(a.gap)))}
       ${kpi("baisse", "Pire baisse", pct(worstFall), `l'indice : ${pct(Math.min(...benchFall))}`)}
@@ -142,13 +143,13 @@ export function renderPerformance(el, ctx) {
   const months = monthlyReturns(m, pf, ctx.now.values, t, ctx.benchReturn);
   const drawMonths = () => {
     $$("[data-months]", el).forEach(b => b.setAttribute("aria-pressed", b.dataset.months === table));
-    const of = x => (table === "ecart" ? shownGap(x.bench, x.mine, 100, 1) : x.mine);
+    const of = x => (table === "ecart" ? x.mine - x.bench : x.mine);
     const won = months.filter(x => x.mine > x.bench).length, top = Math.max(...months.map(x => Math.abs(of(x))), 1e-6);
     $("[data-count]", el).textContent = table === "ecart" ? `Tu as battu l'indice ${won} mois sur ${months.length}.` : `${months.filter(x => x.mine > 0).length} mois gagnants sur ${months.length}.`;
     $("[data-count]", el).textContent += " Les rendements se composent : l'année n'est pas la somme des mois.";
     $("[data-grid]", el).innerHTML = [...new Set(months.map(x => x.year))].reverse().map(y => {
       const mine = months.filter(x => x.year === y), all = k => mine.reduce((v, x) => v * (1 + x[k]), 1) - 1;
-      const total = table === "ecart" ? shownGap(all("bench"), all("mine"), 100, 1) : all("mine");
+      const total = table === "ecart" ? all("mine") - all("bench") : all("mine");
       return `<div class="ge-year"><div><b>${y}</b> <span class="${total > 0 ? "ge-up" : total < 0 ? "ge-down" : ""}">${table === "ecart" ? points(total) : signedPct(total)}</span></div><div class="ge-months">${MONTHS.map((label, k) => {
         const x = mine.find(z => z.month === k);
         if (!x) return `<span class="is-empty">${label}</span>`;

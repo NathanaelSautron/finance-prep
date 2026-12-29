@@ -92,14 +92,15 @@ export function checkMandate(profile, snap) {
   const out = [];
   const add = (id, label, value, limit, kind, line) => out.push({ id, label, value, limit, kind, line, ok: kind === "max" ? value <= limit + 1e-9 : value >= limit - 1e-9 });
   const singles = snap.items.filter(isSingle).sort((a, b) => b.weight - a.weight);
-  add("line", "Plus grosse ligne", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
+  add("line", "Plus gros titre, hors fonds et États", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
   // Chaque autre ligne trop grosse compte pour un dépassement de plus.
-  for (const l of singles.slice(1).filter(x => x.weight > L.line + 1e-9)) add(`line-${l.id}`, "Autre ligne trop grosse", l.weight, L.line, "max", l.id);
+  for (const l of singles.slice(1).filter(x => x.weight > L.line + 1e-9)) add(`line-${l.id}`, "Autre titre trop gros", l.weight, L.line, "max", l.id);
   if (L.equityMax) add("equityMax", "Part d'actions, maximum", snap.classes.actions, L.equityMax, "max");
   if (L.equityMin) add("equityMin", "Part d'actions, minimum", snap.classes.actions, L.equityMin, "min");
   if (L.vol && snap.risk) add("vol", "Volatilité", snap.risk.vol, L.vol, "max");
   add("foreign", "Titres cotés hors euro", snap.foreign, L.foreign, "max");
   if (L.cash) add("cash", "Liquidités", snap.cashWeight, L.cash, "min");
+  if (snap.risk) add("crash", "Perte dans un krach", Math.max(0, -snap.crash), typeof profile === "string" ? POLICY[profile][2] : policyOf(profile).loss, "max");
   return out;
 }
 
@@ -118,7 +119,7 @@ export function fixRule(rule, snap, evaluate, profile) {
     const need = goal - snap.classes.actions;
     return { targets: { FMON: now + need }, mode: need < snap.cashWeight - 0.02 ? "liquidites" : "prorata" };
   }
-  const scope = { equityMax: isEquity, vol: isEquity, foreign: l => BY_ID[l.id].ccy !== "EUR", cash: () => true }[rule.id];
+  const scope = { equityMax: isEquity, vol: isEquity, crash: isEquity, foreign: l => BY_ID[l.id].ccy !== "EUR", cash: () => true }[rule.id];
   const lines = snap.items.filter(scope);
   const scaled = f => Object.fromEntries(lines.map(l => [l.id, l.weight * f]));
   const read = f => checkMandate(profile, evaluate(scaled(f), "liquidites")).find(r => r.id === rule.id).value;

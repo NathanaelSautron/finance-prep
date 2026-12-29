@@ -27,11 +27,12 @@ const FIX_LABEL = {
   equityMin: r => [`Tes actions ne pèsent que ${pct(r.value)}`, `Ton mandat en demande au moins ${pct(r.limit, 0)}.`],
   vol: r => [`Ta volatilité atteint ${pct(r.value)}`, `La limite de ton mandat est de ${pct(r.limit, 0)}.`],
   foreign: r => [`Tes titres cotés hors euro pèsent ${pct(r.value)}`, `La limite de ton mandat est de ${pct(r.limit, 0)}.`],
+  crash: r => [`Un krach te ferait perdre ${pct(r.value)}`, `Tu as écrit que tu acceptais ${pct(r.limit, 0)} au plus.`],
   cash: r => [`Il te reste ${pct(r.value)} de liquidités`, `Ton mandat demande d'en garder au moins ${pct(r.limit, 0)}.`]
 };
 
 /** Une règle dépassée, en peu de mots. */
-export const ruleText = r => `${r.line ? BY_ID[r.line].name : { equityMax: "actions", equityMin: "actions", vol: "volatilité", foreign: "titres cotés hors euro", cash: "liquidités" }[r.id]} à ${pct(r.value, pct(r.value) === pct(r.limit) ? 2 : 1)}, ${r.kind === "max" ? "maximum" : "minimum"} ${pct(r.limit, 0)}`;
+export const ruleText = r => `${r.line ? BY_ID[r.line].name : { equityMax: "actions", equityMin: "actions", vol: "volatilité", foreign: "titres cotés hors euro", cash: "liquidités", crash: "perte dans un krach" }[r.id]} à ${pct(r.value, pct(r.value) === pct(r.limit) ? 2 : 1)}, ${r.kind === "max" ? "maximum" : "minimum"} ${pct(r.limit, 0)}`;
 
 /** Trois points, du plus urgent au moins urgent. `act` reçoit ctx au clic. */
 export function attentionPoints(ctx) {

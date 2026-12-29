@@ -86,7 +86,7 @@ export function createWhatIf(panel, getCtx) {
         </div>`).join("")}
         <select class="fp-select fp-select-full" data-add aria-label="Ajouter un titre à l'essai"><option value="">+ Ajouter un autre titre…</option>
           ${optgroup("Mes lignes", free.filter(i => mine.has(i.id)))}${Object.entries(CLASSES).map(([k, l]) => optgroup(l, free.filter(i => i.cls === k && !mine.has(i.id)))).join("")}</select>
-        <div class="fp-row fp-wrap fp-sm" style="gap:8px" ${ids.length ? "" : "hidden"}><span>Compenser avec :</span><div class="ge-seg" role="group" aria-label="Contrepartie">
+        <div class="fp-wrap fp-sm" style="gap:8px;align-items:center;display:${ids.length ? "flex" : "none"}"><span>Compenser avec :</span><div class="ge-seg" role="group" aria-label="Contrepartie">
           <button type="button" data-mode="liquidites" aria-pressed="${draft.mode === "liquidites"}">Liquidités</button><button type="button" data-mode="prorata" aria-pressed="${draft.mode === "prorata"}">Autres lignes</button></div></div>
         ${ids.length > 3 ? "</div></details>" : `<div data-result aria-live="polite" class="ge-result"></div>`}
         <label class="fp-sm">Pourquoi cette décision ? <span class="fp-muted">(facultatif, gardé dans ton journal)</span><input class="fp-input" style="width:100%;margin-top:4px" maxlength="200" data-reason value="${esc(draft.reason)}"></label>
@@ -165,7 +165,7 @@ export function createWhatIf(panel, getCtx) {
         ${row("duration", "Duration des obligations", a.duration === null ? none : num(a.duration, 1), b.duration === null ? none : num(b.duration, 1), a.duration === null || b.duration === null ? "" : same(shownGap(a.duration, b.duration, 1, 1), signedNum(shownGap(a.duration, b.duration, 1, 1), 1)))}
         <tr><td>Liquidités</td><td>${pct(a.cashWeight)}</td><td><b>${pct(b.cashWeight)}</b></td><td>${gap(a.cashWeight, b.cashWeight)}</td></tr>
         ${row("frais", "Frais", none, eur(w.cost, w.cost < 10 ? 2 : 0), "")}
-        ${covers.length || c.snap.hedges.length ? (() => { const k = s => applyScenario(c.m, c.t, s, SCENARIOS.krach, c.profile.equityShare).total, x = k(a), y = k(b); return row("krach", "Effet d'un krach", signedEur(x), signedEur(y), signedEur(Math.round(y) - Math.round(x))); })() : ""}
+        ${(() => { const k = s => applyScenario(c.m, c.t, s, SCENARIOS.krach, c.profile.equityShare).total, x = k(a), y = k(b); return row("krach", "Effet d'un krach", signedEur(x), signedEur(y), signedEur(Math.round(y) - Math.round(x))); })()}
         ${row("mandat", "Mandat", word(c.broken), word(broken), "")}
       </tbody></table>
       ${w.orders.length ? `<details><summary style="cursor:pointer;font-weight:600;font-size:14px">Voir ${w.orders.length > 1 ? `les ${w.orders.length} ordres` : `l'ordre : ${eur(quoteOrder(c.m, c.t, w.orders[0].id, w.orders[0].side, w.orders[0].qty).gross)}`}</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14px">${w.orders.map(o => `<li>${o.side === "achat" ? "Acheter" : "Vendre"} ${num(o.qty, 0)} ${esc(BY_ID[o.id].name)}, pour ${eur(quoteOrder(c.m, c.t, o.id, o.side, o.qty).gross)}</li>`).join("")}</ul></details>` : ""}`;
