@@ -34,7 +34,7 @@ Pour une petite retouche, corrige les deux fichiers à la main, puis mets `src` 
 
 ## Rattachement aux chapitres
 
-Dans un topic riche, chaque flashcard, calcul, formule et carte mentale porte `group`, égal à l'`id` d'une synthèse. La page affiche alors ses formules et ses boutons d'entraînement.
+Dans un topic riche, chaque flashcard, calcul, étude de cas (`cases`), formule et carte mentale porte `group`, égal à l'`id` d'une synthèse. La page affiche alors ses formules et ses boutons d'entraînement.
 
 `npm run check` contrôle ces règles, compile les formules et ouvre chaque synthèse de T2 dans un navigateur.
 

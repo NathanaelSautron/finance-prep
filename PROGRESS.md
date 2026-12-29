@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 29 décembre 2026, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
+Dernière mise à jour : 29 décembre 2026, entraînement CFA T1 Ethics ; auparavant, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
 
 ## Où en est-on
 
@@ -39,7 +39,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | T8 Derivatives | **synthèses refaites**, branche `claude/project-thread-dpe1gb` (formules T8 déjà fusionnées) : 10 synthèses (R70 à R79), 3 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T9 Alternative Investments | **synthèses refaites**, branche `claude/project-thread-0zu02s` (part de celle de T8 ; formules T9 déjà fusionnées) : 7 synthèses (R80 à R86), 5 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T10 Portfolio | **synthèses refaites**, branche `claude/project-thread-52xsdm` (part de celle de T9 ; formules T10 déjà fusionnées) : 6 synthèses (R87 à R92), 6 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
-| T1 Ethics | **synthèses refaites**, branche `claude/project-thread-unyy9w` (part de celle de T10) : 10 synthèses (R93 à R102) ; sans carte mentale ni flashcard nouvelle, cas pratiques et QCM inchangés |
+| T1 Ethics | **synthèses refaites**, branche `claude/project-thread-unyy9w` (part de celle de T10) : 10 synthèses (R93 à R102) ; QCM inchangés. **Entraînement complété** le 29/12/2026, branche `claude/project-thread-armtc8` : 98 flashcards, 33 études de cas, 10 cartes mentales |
 
 - **Versions anglaises** (26/12/2026, branche `claude/project-thread-dtjrlt`) : les 103 synthèses et les 484 formules de leurs pages (nom et équation) existent en anglais, dans `cfa/data/en/`, avec un choix FR / EN sur chaque page et sur la liste. Traduites depuis notre français, sans ouvrir de source. Relues par d'autres agents que les traducteurs : 225 entrées corrigées, dont 6 contresens. `npm run check` vert. Flashcards, calculs guidés, cartes mentales et formulaire restent en français. Doutes : `TODO-review.md`, section 15.
 - **Sources** : 11 fiches de révision fournies par l'utilisateur. Elles restent hors dépôt et ont seulement servi à fixer le périmètre, l'ordre et les pièges. Textes, exemples et chiffres sont originaux ; les données sont fictives ou simulées.
@@ -51,7 +51,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **Filtres des flashcards** (25/12/2026, branche `claude/project-thread-na9iqj`) : quatre filtres, À revoir, Chiffres & formules, Par topic (menu déroulant avec le nombre de cartes), Toutes. Le filtre Ethics (T1) est retiré, ses cartes sont dans le menu. « À revoir » vide affiche un message au lieu d'ouvrir un autre paquet. Moteur commun : options `menu` (paquet) et `reviewFallback`, utilisées par CFA seulement ; quant est inchangé.
 - **Entraînement T2** (27/12/2026, branche `claude/project-thread-j8fniv`) : 24 calculs guidés et 34 flashcards ajoutés, 6 cartes mentales complétées (R1, R4, R6 à R9), touches BA II Plus sur 10 calculs, dont 7 anciens. `verificateur-cfa` a résolu les 24 calculs sans les réponses : 24 sur 24 concordent. Cinq énoncés ambigus précisés (calc24, 25, 30, 34, 37). Relecture du texte : 21 remarques, aucune grave, presque toutes appliquées ; retouches relues. Doutes : `TODO-review.md`, section 3 ter.
 - **Reste sur T2** : QCM originaux, seulement sur demande de l'utilisateur.
-- **Prochaine étape** : T7 Fixed Income (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
+- **Prochaine étape** : T6 Equities (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### État mesuré de la partie CFA (25/12/2026)
 
@@ -59,7 +59,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 
 | Topic | Poids | Synthèses | Flashcards | Calculs | Formules | QCM | Suspects |
 |---|---|---|---|---|---|---|---|
-| T1 Ethical and Professional Standards | 10–15 % | 10 | 8 | 0 | 0 | 907 | 0 |
+| T1 Ethical and Professional Standards | 10–15 % | 10 | 98 | 0 | 0 | 907 | 0 |
 | T2 Quantitative Methods | 11–14 % | 11 | 157 | 40 | 113 | 998 | 217 |
 | T3 Economics | 6–9 % | 8 | 6 | 2 | 3 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 13 | 8 | 3 | 4 | 1071 | 31 |
@@ -110,6 +110,9 @@ Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024
 - **Complétude et originalité** (lecteur-sources) : premier passage, une trentaine de cas trop proches, surtout dans R102, réécrite en entier. Second passage : 1 grave et 4 moyennes, réécrites, sans troisième passage. Leçons manquantes rétablies avec des faits nouveaux.
 - **Écarts tranchés** : I(D) limité à la vie professionnelle (confirmé sur le site du CFA Institute) ; « sciemment » inclut ce qu'on aurait dû savoir ; l'arrêt du compte propre est la règle, sauf s'il alerterait le marché.
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T1 ; le test de lien direct vise `t01-ethics/r101`, car les identifiants `s01` à `s03` n'existent plus.
+- **Entraînement T1** (29/12/2026, branche `claude/project-thread-armtc8`, plan validé par l'utilisateur) : 30 études de cas (case4 à case33, au moins un cas par règle), 90 flashcards et 9 cartes mentales. Ni calcul ni formule : le programme n'en demande pas. L'onglet « Études de cas » a un filtre par chapitre et un lien depuis chaque synthèse ; le Standard ne s'affiche plus qu'avec le verdict. Identifiants conservés, QCM non modifiés.
+- **Contenu ancien corrigé** : cadeau d'un émetteur (fc7), condition des sept ans (fc4 et carte 94), règle I(E) absente de la carte 94, questions des cas 1 à 3 qui nommaient le Standard, trois formulations des cas 1 à 3.
+- **Vérification de l'entraînement** : `verificateur-cfa` a tranché les 30 cas sans les verdicts, puis les 10 cas réécrits ; aucun verdict contredit, calculs retrouvés. `lecteur-sources` : aucune reprise grave des notes ; 2 cas proches d'exemples officiels (case7, case20) et 3 proches des notes (case26, 27, 30) remplacés ou transformés. Points de fond confrontés au site du CFA Institute : I(B), III(C), IV(B), V(A), VII(B), usage de la marque. Les dernières retouches (case5, 12, 22, 25, 29, 31, 32 et cas 1 à 3) n'ont pas été relues par un tiers. Doutes : `TODO-review.md`, section 13 bis.
 - **Prochaine étape** : compléments des topics déjà en ligne avec les fiches 2024.
 
 ### T10 Portfolio (26/12/2026)
@@ -638,6 +641,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **29/12/2026, CFA T1** : entraînement Ethics (30 études de cas, 90 flashcards, 9 cartes mentales), plan validé, une seule pull request. Prochaine étape : fusion par l'utilisateur, puis T6 Equities avec son accord.
 - **29/12/2026, CFA T7** : entraînement Fixed Income (33 calculs, 115 flashcards, 19 cartes mentales), plan validé, une seule pull request. Prochaine étape : fusion par l'utilisateur, puis T1 Ethics avec son accord.
 - **29/12/2026, FRM** : plan de Financial Markets and Products validé (20 chapitres, 100 QCM originaux, une seule pull request). La Part I est complète. Prochaine étape : fusion de la pull request, puis choix de l'utilisateur (entraînement CFA T7 en attente).
 - **29/12/2026, FRM** : plan de Quantitative Analysis validé (15 chapitres, 75 QCM originaux, une seule pull request), avant Financial Markets and Products, dont le plan est prêt mais pas validé. Prochaine étape : fusion de la pull request, puis accord de l'utilisateur.

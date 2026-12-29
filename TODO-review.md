@@ -402,6 +402,14 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Dernières retouches** (R93, R95 à R100, R102) : non relues par un second vérificateur.
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
 
+## 13 bis. CFA T1, entraînement : doutes (29/12/2026)
+
+- **Programme** : le plan officiel 2027 du niveau I (cfainstitute.org) liste les dix chapitres et ne cite pas les GIPS ; la page de l'examen les cite encore. Aucune flashcard sur les GIPS. Poids de 10 à 15 % confirmé sur cette page.
+- **Non confronté au guide officiel** : II(B) et le produit à barrière (case12), III(D) et la pondération du composite (case17), VI(B) et l'ordre familial groupé (case26), VI(C) et l'échange de clients (case27). Verdicts retrouvés à l'aveugle, de mémoire.
+- **Proximité avec le guide officiel** : case29 (cotisation impayée) et case28 (contenu de l'examen) traitent des situations courantes, sans doute proches d'exemples officiels ; rédaction propre au site.
+- **Équilibre** : 7 cas sur 33 sont entièrement conformes et un est mixte.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 14. CFA, compléments 2024 aux synthèses T2, T4 et T6 : doutes (26/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée. Les notions reprises de l'édition 2024 (moyenne harmonique, Roy, espérance totale, vente à découvert, ordres stop, organisation des marchés, anomalies) sont peut-être hors programme 2027 ; la plupart des ajouts le signalent sur la page.

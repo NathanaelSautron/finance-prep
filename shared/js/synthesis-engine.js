@@ -25,7 +25,7 @@ const UI = {
     position: (i, n) => `synthèse ${i} sur ${n}`, minutes: n => `${n} min de lecture`,
     count: (n, done) => `${n} synthèse${n > 1 ? "s" : ""}, une page chacune${done ? ` · <strong>${done}</strong> lue${done > 1 ? "s" : ""}` : ""}`,
     toc: "Sommaire", essentials: "L'essentiel", formulas: "Formules du chapitre", practice: "S'entraîner sur ce chapitre",
-    qcm: n => `20 QCM (sur ${n})`, calc: "Calculs guidés", map: "Carte mentale", practiceNote: "",
+    qcm: n => `20 QCM (sur ${n})`, calc: "Calculs guidés", cases: "Études de cas", map: "Carte mentale", practiceNote: "",
     others: "Autres synthèses", prev: "← Précédente", next: "Suivante →", loading: "Chargement…",
     missing: "La version anglaise n'a pas pu être chargée. Voici la version française."
   },
@@ -35,7 +35,7 @@ const UI = {
     position: (i, n) => `summary ${i} of ${n}`, minutes: n => `${n} min read`,
     count: (n, done) => `${n} ${n > 1 ? "summaries" : "summary"}, one page each${done ? ` · <strong>${done}</strong> read` : ""}`,
     toc: "Contents", essentials: "Key takeaways", formulas: "Chapter formulas", practice: "Practice this chapter",
-    qcm: n => `20 questions (of ${n})`, calc: "Guided calculations", map: "Mind map", practiceNote: "Flashcards, calculations and mind maps are in French.",
+    qcm: n => `20 questions (of ${n})`, calc: "Guided calculations", cases: "Case studies", map: "Mind map", practiceNote: "Flashcards, exercises and mind maps are in French.",
     others: "Other summaries", prev: "← Previous", next: "Next →", loading: "Loading…"
   }
 };
@@ -280,6 +280,7 @@ export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, 
     const formulas = group ? (mod.formulas || []).filter(f => f.group === group).map(f => ({ ...f, ...(data && data.formulas[f.id]) })) : [];
     const nFc = has(mod.flashcards);
     const nCalc = has(mod.calculations);
+    const nCases = has(mod.cases);
     const mapIdx = group ? (mod.maps || []).findIndex(x => x.group === group) : -1;
     const nQcm = s.qcmSub ? countQcm(mIdx, s.qcmSub) : 0;
     const toc = rich ? [...s.sections.map(x => ({ id: x.id, title: x.title })), ...(formulas.length ? [{ id: "formules", title: ui.formulas }] : [])] : [];
@@ -318,14 +319,15 @@ export function createSynthesisEngine({ modules, store, onOpenTab, onLaunchQcm, 
                 </section>` : ""}
             ` : renderSimpleBody(s)}
 
-            ${nFc || nCalc || nQcm || mapIdx >= 0 ? `
+            ${nFc || nCalc || nCases || nQcm || mapIdx >= 0 ? `
               <section class="fp-card fp-stack-sm no-print">
                 <h2 class="fp-h3">${ui.practice}</h2>
-                ${ui.practiceNote && (nFc || nCalc || mapIdx >= 0) ? `<p class="fp-xs fp-muted" style="margin:0">${ui.practiceNote}</p>` : ""}
+                ${ui.practiceNote && (nFc || nCalc || nCases || mapIdx >= 0) ? `<p class="fp-xs fp-muted" style="margin:0">${ui.practiceNote}</p>` : ""}
                 <div class="fp-row fp-wrap" style="gap:8px">
                   ${nFc ? `<button type="button" class="syn-go fp-btn fp-btn-primary" data-tab="flashcards">${nFc} flashcards</button>` : ""}
                   ${nQcm ? `<button type="button" class="syn-qcm fp-btn">${(qcmLabel || ui.qcm)(nQcm)}</button>` : ""}
                   ${nCalc ? `<button type="button" class="syn-go fp-btn" data-tab="calc">${ui.calc}</button>` : ""}
+                  ${nCases ? `<button type="button" class="syn-go fp-btn" data-tab="cases">${ui.cases} (${nCases})</button>` : ""}
                   ${mapIdx >= 0 ? `<button type="button" class="syn-go fp-btn" data-tab="map">${ui.map}</button>` : ""}
                 </div>
               </section>` : ""}
