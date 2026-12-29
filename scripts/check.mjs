@@ -384,6 +384,18 @@ async function checkSyntheses({ name, folder, pattern, english, inlineQcm }) {
   let exprs = 0;
   let translated = 0;
   const stale = [];
+  // Synthèses que l'on peut viser : celles de cette section (#synthese/…) et celles du CFA.
+  const targets = new Set();
+  for (const [d, re, prefix] of [[dir, pattern, ""], [path.join(ROOT, "cfa/data"), /^t\d+.*\.json$/, "../cfa/"]]) {
+    for (const f of (await readdir(d)).filter(n => re.test(n))) {
+      const m = await readJson(path.join(d, f));
+      (m.syntheses || []).forEach(s => targets.add(`${prefix}#synthese/${m.id}/${s.id}`));
+    }
+  }
+  const linkOk = href => {
+    const id = (href.match(/^\.\.\/quant\/#module\/([\w-]+)$/) || [])[1];
+    return id ? mods.some(m => m.data.id === id) : targets.has(href) || href === "https://www.garp.org/about/code-of-conduct";
+  };
   for (const f of (await readdir(dir)).filter(n => pattern.test(n)).sort()) {
     const mod = await readJson(path.join(dir, f));
     const where = `${folder}/${f}`;
@@ -410,8 +422,7 @@ async function checkSyntheses({ name, folder, pattern, english, inlineQcm }) {
         const pts = [...b.series.flatMap(x => x.points), ...(b.ghosts || []).flat()];
         if (pts.some(([x, y]) => x < b.x.min || x > b.x.max || y < b.y.min || y > b.y.max)) fail(`${where} ${ctx}`, `figure ${b.id} : point hors des axes`);
       } else if (b.k === "link") {
-        const id = (b.href.match(/^\.\.\/quant\/#module\/([\w-]+)$/) || [])[1];
-        if (!b.x || !mods.some(m => m.data.id === id)) fail(`${where} ${ctx}`, `lien invalide ${b.href}`);
+        if (!b.x || !linkOk(b.href)) fail(`${where} ${ctx}`, `lien invalide ${b.href}`);
       } else fail(`${where} ${ctx}`, `bloc inconnu ${b.k}`);
     };
     for (const x of [...(mod.flashcards || []), ...(mod.calculations || []), ...(mod.formulas || [])]) {
@@ -539,10 +550,15 @@ async function browseFrm(page, vp, errs) {
     await look(".syn-body", href);
   }
   await page.locator(".syn-back").click();
-  for (const t of ["map", "calc", "formulas", "flashcards", "qcm", "synthesis"]) {
-    await page.click(`.frm-tab-btn[data-tab="${t}"]`);
-    await page.waitForTimeout(80);
-    await look("#frm-tab-panel", `onglet ${t}`);
+  // Chaque domaine, avec chacun de ses onglets.
+  const domains = await page.locator(".frm-domain-sel option").evaluateAll(xs => xs.map(x => x.value));
+  for (const d of domains.length ? domains : [null]) {
+    if (d !== null) await page.selectOption(".frm-domain-sel", d);
+    for (const t of ["map", "calc", "formulas", "flashcards", "qcm", "synthesis"]) {
+      await page.click(`.frm-tab-btn[data-tab="${t}"]`);
+      await page.waitForTimeout(80);
+      await look("#frm-tab-panel", `domaine ${d ?? 0}, onglet ${t}`);
+    }
   }
   for (const v of ["flashcards", "formulas", "quiz"]) {
     await page.evaluate(id => document.querySelector(`[data-view="${id}"]`).click(), v);
