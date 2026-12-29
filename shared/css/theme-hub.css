@@ -236,3 +236,7 @@ html[data-platform="hub"][data-theme="dark"] .hub-cert-card { --c-cta-fg: #0c0e1
   margin-right: 7px;
   color: var(--fg);
 }
+
+/* Quatre sections : deux par ligne dès la tablette. */
+.hub-sections { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .hub-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -426,3 +426,13 @@ Défauts déjà présents dans le français, signalés par le relecteur, non cor
 - **`cfa-t04-q2`** : intérêts payés en CFO ou CFF, juste sous IAS 7 actuel ; à revoir selon la place d'IFRS 18 au programme 2027.
 - **Vocabulaire du CFA Institute** : relu de mémoire, sans consulter le texte officiel.
 - Les 15 retouches faites après la relecture (mots seulement) n'ont pas été relues une seconde fois.
+
+## 17. FRM Part I, Valuation and Risk Models : doutes (28/12/2026)
+
+- **Poids des domaines 2027** : lus chez un organisme de préparation, pas dans le document officiel de GARP (non ouvert). Domaines, nombre de questions, durée et dates lus sur garp.org.
+- **Quatre propositions par QCM** : nombre non trouvé sur garp.org.
+- **Périmètre** : découpage en dix chapitres fait de mémoire, à confronter aux *Learning Objectives* 2027.
+- **Faits réglementaires cités de mémoire** : barème et multiplicateur de l'approche standard du risque opérationnel, ES à 97,5 %, IRB à 99,9 % et ajustement de maturité, définition du risque opérationnel.
+- **Exposant 0,23** (taille des banques et pertes opérationnelles) : cité de mémoire, sans l'étude d'origine.
+- **ES en simulation historique** : la convention attendue à l'examen reste à vérifier dans les livres de GARP.
+- Aucun livre n'a été ouvert pour ce domaine.
