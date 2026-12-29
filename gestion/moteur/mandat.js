@@ -69,26 +69,38 @@ export function createPortfolio(m, profile, today, name) {
   return { id: `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name: name || p.name, profile, capital: CAPITAL, start, orders, targets: goals };
 }
 
+/** Limites en vigueur : celles que la personne a réglées dans son mandat, sinon celles du profil. Accepte aussi un nom de profil. */
+export const limitsOf = p => (typeof p === "string" ? PROFILES[p].limits : p.policy?.limits || PROFILES[p.profile].limits);
+
+/** Politique d'investissement : objectif, horizon en années, perte acceptée dans un krach, limites. */
+const POLICY = { prudent: ["preservation", 4, 0.12], equilibre: ["croissance", 8, 0.25], offensif: ["croissance", 15, 0.4], liquidites: ["croissance", 8, 0.25] };
+export const OBJECTIVES = { preservation: "Préserver mon capital", revenu: "Toucher un revenu régulier", croissance: "Faire grandir mon capital" };
+export function policyOf(pf) {
+  const [objective, horizon, loss] = POLICY[pf.profile];
+  return { objective, horizon, loss, ...pf.policy, limits: { ...limitsOf(pf) } };
+}
+
 /** Liquidités que le mandat demande de garder, avec une petite marge. */
-export const cashFloor = profile => (PROFILES[profile].limits.cash || 0) * 1.05;
+export const cashFloor = profile => (limitsOf(profile).cash || 0) * 1.05;
 
 const isEquity = l => BY_ID[l.id].cls === "actions";
 const isSingle = l => BY_ID[l.id].kind === "stock" || ["entreprises", "haut-rendement"].includes(BY_ID[l.id].sector);
 
 /** Contrôle du mandat sur une photo. Rend une ligne par règle : { id, label, value, limit, kind, ok, line? }. */
 export function checkMandate(profile, snap) {
-  const L = PROFILES[profile].limits;
+  const L = limitsOf(profile);
   const out = [];
   const add = (id, label, value, limit, kind, line) => out.push({ id, label, value, limit, kind, line, ok: kind === "max" ? value <= limit + 1e-9 : value >= limit - 1e-9 });
   const singles = snap.items.filter(isSingle).sort((a, b) => b.weight - a.weight);
-  add("line", "Plus grosse ligne", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
+  add("line", "Plus gros titre, hors fonds, États et or", singles[0]?.weight || 0, L.line, "max", singles[0]?.id);
   // Chaque autre ligne trop grosse compte pour un dépassement de plus.
-  for (const l of singles.slice(1).filter(x => x.weight > L.line + 1e-9)) add(`line-${l.id}`, "Autre ligne trop grosse", l.weight, L.line, "max", l.id);
+  for (const l of singles.slice(1).filter(x => x.weight > L.line + 1e-9)) add(`line-${l.id}`, "Autre titre trop gros", l.weight, L.line, "max", l.id);
   if (L.equityMax) add("equityMax", "Part d'actions, maximum", snap.classes.actions, L.equityMax, "max");
   if (L.equityMin) add("equityMin", "Part d'actions, minimum", snap.classes.actions, L.equityMin, "min");
   if (L.vol && snap.risk) add("vol", "Volatilité", snap.risk.vol, L.vol, "max");
   add("foreign", "Titres cotés hors euro", snap.foreign, L.foreign, "max");
   if (L.cash) add("cash", "Liquidités", snap.cashWeight, L.cash, "min");
+  if (snap.risk) add("crash", "Perte dans un krach", Math.max(0, -snap.crash), typeof profile === "string" ? POLICY[profile][2] : policyOf(profile).loss, "max");
   return out;
 }
 
@@ -107,7 +119,7 @@ export function fixRule(rule, snap, evaluate, profile) {
     const need = goal - snap.classes.actions;
     return { targets: { FMON: now + need }, mode: need < snap.cashWeight - 0.02 ? "liquidites" : "prorata" };
   }
-  const scope = { equityMax: isEquity, vol: isEquity, foreign: l => BY_ID[l.id].ccy !== "EUR", cash: () => true }[rule.id];
+  const scope = { equityMax: isEquity, vol: isEquity, crash: isEquity, foreign: l => BY_ID[l.id].ccy !== "EUR", cash: () => true }[rule.id];
   const lines = snap.items.filter(scope);
   const scaled = f => Object.fromEntries(lines.map(l => [l.id, l.weight * f]));
   const read = f => checkMandate(profile, evaluate(scaled(f), "liquidites")).find(r => r.id === rule.id).value;

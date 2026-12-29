@@ -17,7 +17,7 @@ export function eventImpacts(m, pf, from, to) {
     const text = ev.type === "resultats" ? `Résultats simulés de ${BY_ID[ev.id].name}, ${ev.good ? "meilleurs" : "moins bons"} que prévu : ${signedPct(ev.move)}`
       : ev.type === "taux" ? `La banque centrale surprend : les taux euro ${ev.move > 0 ? "montent" : "baissent"} de ${num(Math.abs(100 * ev.move))} point`
         : `Choc de volatilité : les actions mondiales ${ev.move > 0 ? "bondissent" : "chutent"} (${signedPct(ev.move)})`;
-    return { ...ev, text, touched: hit.length > 0, impact: hit.reduce((s, x) => s + x.pnl, 0) };
+    return { ...ev, text: text.replace(/ :/g, "\u00a0:"), touched: hit.length > 0, impact: hit.reduce((s, x) => s + x.pnl, 0) };
   });
 }
 
@@ -27,11 +27,12 @@ const FIX_LABEL = {
   equityMin: r => [`Tes actions ne pèsent que ${pct(r.value)}`, `Ton mandat en demande au moins ${pct(r.limit, 0)}.`],
   vol: r => [`Ta volatilité atteint ${pct(r.value)}`, `La limite de ton mandat est de ${pct(r.limit, 0)}.`],
   foreign: r => [`Tes titres cotés hors euro pèsent ${pct(r.value)}`, `La limite de ton mandat est de ${pct(r.limit, 0)}.`],
+  crash: r => [`Un krach te ferait perdre ${pct(r.value)}`, `Tu as écrit que tu acceptais ${pct(r.limit, 0)} au plus.`],
   cash: r => [`Il te reste ${pct(r.value)} de liquidités`, `Ton mandat demande d'en garder au moins ${pct(r.limit, 0)}.`]
 };
 
 /** Une règle dépassée, en peu de mots. */
-export const ruleText = r => `${r.line ? BY_ID[r.line].name : { equityMax: "actions", equityMin: "actions", vol: "volatilité", foreign: "titres cotés hors euro", cash: "liquidités" }[r.id]} à ${pct(r.value, pct(r.value) === pct(r.limit) ? 2 : 1)}, ${r.kind === "max" ? "maximum" : "minimum"} ${pct(r.limit, 0)}`;
+export const ruleText = r => `${r.line ? BY_ID[r.line].name : { equityMax: "actions", equityMin: "actions", vol: "volatilité", foreign: "titres cotés hors euro", cash: "liquidités", crash: "perte dans un krach" }[r.id]} à ${pct(r.value, pct(r.value) === pct(r.limit) ? 2 : 1)}, ${r.kind === "max" ? "maximum" : "minimum"} ${pct(r.limit, 0)}`;
 
 /** Trois points, du plus urgent au moins urgent. `act` reçoit ctx au clic. */
 export function attentionPoints(ctx) {
@@ -39,7 +40,7 @@ export function attentionPoints(ctx) {
   const out = [];
   for (const r of broken) {
     const [title, text] = FIX_LABEL[r.id.split("-")[0]](r);
-    out.push({ title, text, action: "Voir une correction", act: () => { const f = fixRule(r, snap, ctx.evaluate, pf.profile); ctx.openWhatIf(f.targets, f.mode); } });
+    out.push({ title, text, action: "Voir une correction", act: () => { const f = fixRule(r, snap, ctx.evaluate, pf); ctx.openWhatIf(f.targets, f.mode); } });
   }
   const held = [...snap.items].sort((a, b) => (b.riskShare || 0) - (a.riskShare || 0));
   if (snap.cashWeight > 0.3) out.push({ title: `${pct(snap.cashWeight, 0)} de ton argent dort en liquidités`, text: `Il rapporte ${pct(m.riskFree[t], 2)} par an, le taux court du moment.`, action: "Voir quoi acheter", act: () => ctx.go("marche", "fonds") });
