@@ -473,3 +473,12 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Conventions à confronter aux livres de GARP** : racines du polynôme AR (à l'extérieur du cercle unité avec l'écriture choisie), entropie en base 2, Jarque-Bera avec n ou n − 1, sigles ESS et RSS.
 - **Non traités** : score de silhouette, détail du calcul d'un gradient.
 - Aucun livre n'a été ouvert pour ce domaine.
+
+## 21. FRM Part I, Financial Markets and Products : doutes (29/12/2026)
+
+- **Programme** : découpage en vingt chapitres selon le guide officiel 2026 de GARP. Celui de 2027 n'a pas été lu. Aucun livre n'a été ouvert pour ce domaine.
+- **Vérifiés en ligne le 29/12/2026** : ordre de la cascade d'une chambre de compensation (EMIR, article 45), marge initiale de 99,5 % pour les dérivés de gré à gré (règlement 153/2013, article 24), volume des changes (BRI, avril 2025), FRTB dans l'Union européenne au 1er janvier 2027 (date déjà repoussée plusieurs fois : à revoir), marges FINRA 4210, cotation du future SOFR, Equitable Life.
+- **Lus seulement dans des résultats de recherche** : échéance livrable du contrat T-bond du CME (15 à 25 ans), calendrier 2016-2022 des marges non compensées.
+- **Cités de mémoire** : marge de 99 % sur cinq jours aux États-Unis, MCR de 25 à 45 % du SCR, Metallgesellschaft, ajustement de convexité, usage de l'EURIBOR dans les swaps en euros.
+- **À confronter aux livres de GARP** : ordre de la cascade, seuils de marge d'une vente à découvert, règlement d'un FRA (en début ou en fin de période), sens des mots *backwardation* et *normal backwardation*.
+- **Approximations assumées** : rendement attendu d'une obligation sur un an, coût de l'option égal au Z-spread moins l'OAS.

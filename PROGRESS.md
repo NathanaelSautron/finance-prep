@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 29 décembre 2026, section FRM Part I (Quantitative Analysis, troisième domaine sur quatre) et simulateur de gestion de portefeuille, étapes 1 à 4.
+Dernière mise à jour : 29 décembre 2026, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
 
 ## Où en est-on
 
@@ -12,7 +12,7 @@ Dernière mise à jour : 29 décembre 2026, section FRM Part I (Quantitative Ana
 - **Ordre d'affichage par difficulté** (27/12/2026, branche `claude/project-thread-k7fjnj`) : le programme et les menus suivent `order` dans `programme.json` (M0, M1, M2, M14, M10, M6, M3, M13, M5, M4, M11, M15, M18, M12, M19, M16, M7, M8, M9, M17). Numéros, identifiants et position dans `modules` inchangés, donc la progression aussi. `npm run check` contrôle niveaux et prérequis. Les trois parcours gardent leur ordre ; M10, oublié dans Gestion d'actifs, y est ajouté après M14.
 
 - **Identités visuelles** (28/12/2026, branche `claude/project-thread-xd65uq`) : chaque formation a sa couleur, sa police de titre, ses angles et son motif. CFA inchangé (vert sapin et or, Libre Baskerville, filets, hexagone). AMF : cobalt en aplat, formes rondes, Figtree, écusson. Quant : plaques d'encre violette, signal orange, IBM Plex Sans Condensed ; éventail de trajectoires réglable en tête du programme (`quant/hero.js`) et une figure par module (`quant/glyphs.js`, à compléter pour tout nouveau module). FRM : rouge carmin, angles vifs, Zilla Slab, hachure ; `shared/css/theme-frm.css` est prêt, la section se construit dans une autre branche. Dans ce thème, les erreurs sont en orange pour ne pas se confondre avec la couleur de la section. Accueil : une plaque illustrée par formation, et chiffres des cartes CFA et Quant remis à jour.
-- **Section FRM Part I** (28/12/2026, branche `claude/project-thread-hxlrod`) : nouvelle section `frm/`, reconstruite de zéro. Premier domaine : Valuation and Risk Models, dix chapitres (PR #56, fusionnée). **Foundations of Risk Management** (29/12/2026, même nom de branche) : onze chapitres, `frm/data/fnd.json` (PR #60, fusionnée). **Quantitative Analysis** (29/12/2026, même nom de branche) : quinze chapitres rédigés et vérifiés, `frm/data/qua.json`. Financial Markets and Products attend l'accord de l'utilisateur. Le contrôle des « traces FRM » est supprimé.
+- **Section FRM Part I** (28/12/2026, branche `claude/project-thread-hxlrod`) : nouvelle section `frm/`, reconstruite de zéro. Premier domaine : Valuation and Risk Models, dix chapitres (PR #56, fusionnée). **Foundations of Risk Management** (29/12/2026, même nom de branche) : onze chapitres, `frm/data/fnd.json` (PR #60, fusionnée). **Quantitative Analysis** (29/12/2026, même nom de branche) : quinze chapitres rédigés et vérifiés, `frm/data/qua.json` (PR #61, fusionnée). **Financial Markets and Products** (29/12/2026, même nom de branche) : vingt chapitres rédigés et vérifiés, `frm/data/fmp.json`. Les quatre domaines de la Part I sont écrits. Le contrôle des « traces FRM » est supprimé.
 - **Simulateur `gestion/`** (28/12/2026, branche `claude/project-thread-d3lqql`) : cinquième section, demandée par l'utilisateur, avec sa propre identité (bleu pétrole et ocre). **Étape 1 validée par l'utilisateur le 28/12/2026, avec deux ajouts à sa demande : 94 vraies sociétés aux cours simulés, et l'écran Calculs (22 calculs, avec ses chiffres ou en exercice)** : marché simulé, tableau de bord, Marché, Portefeuille, « Et si ? », avance du temps. Suite : 2 (Performance, Risque), 3 (Construction, scénarios, couverture), 4 (Mandat, journal, rapport, prise en main), un commit par étape.
   - **Étape 2** (branche `claude/project-thread-d3lqql-etape2`, partie de celle de la PR #57) : écran Performance (`moteur/attribution.js`, décomposition exacte de l'écart avec l'indice, au centime) et écran Risque (VaR et ES par trois méthodes, contributions, corrélations, réduction guidée du risque). `verificateur-quant` a recalculé sans le code l'attribution (22 valeurs), les pertes, les corrélations et les parts de risque : aucun écart ; ses remarques de texte sont appliquées. Deux essais à l'aveugle : 16 missions réussies sur 17, une partielle.
   - **Étapes 3 et 4** (29/12/2026, même branche) : scénarios de crise, couvertures (contrat à terme, put, change à terme), Construction (frontière efficiente, cinq méthodes dont Black-Litterman), Monte-Carlo, test de Kupiec, facteurs, ratios ; puis politique d'investissement modifiable, journal, rapport imprimable et prise en main en quatre étapes. Les compléments de l'étape 2 et les étapes 3 et 4 sont dans un même commit, faute de pouvoir séparer proprement des fichiers communs. Huit entrées de navigation : les sept prévues, plus Calculs, demandé ensuite.
@@ -484,6 +484,14 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : captures à 1280 et 390 px, en clair et en sombre, regardées par sondage ; aucun débordement. Pas de test sur un vrai téléphone.
 - **Ajouts communs** : lien direct `quant/#module/<id>`, bloc `link` des synthèses.
 
+## Vérification du FRM, Financial Markets and Products
+
+- **Contenu** : 20 synthèses, 20 cartes mentales, 160 flashcards, 64 calculs, 74 formules, 100 QCM (56 calculatoires, 44 conceptuels). Exemples et données fictifs.
+- **À l'aveugle** : 238 résultats sur 238 retrouvés (100 QCM, 64 calculs, 74 exemples de formules). Une quinzaine d'énoncés précisés ensuite (composition des taux, niveau de marge, sens du paiement).
+- **Relecture de fond** par un second agent : 3 erreurs graves (sens de la couverture d'une exotique, taux variable des swaps en euros, obligation non livrable dans un exemple), une vingtaine de corrections moyennes ou mineures ; appliquées. Les nombres modifiés ont été recalculés à l'aveugle et les passages modifiés relus ; cinq retouches de mots ajoutées ensuite, sans troisième relecture.
+- **QCM** : réponses réparties 24/31/25/20 ; la bonne réponse est la plus longue dans 12 des 44 questions conceptuelles.
+- **Interface** : les vingt et une pages ouvertes à 1280 et 390 px, en clair et en sombre, sans débordement ni erreur ; captures regardées par sondage. Pas de test sur un vrai téléphone.
+
 ## Vérification du FRM, Quantitative Analysis
 
 - **Contenu** : 15 synthèses, 15 cartes mentales, 120 flashcards, 49 calculs, 64 formules, 75 QCM (40 calculatoires, 35 conceptuels). Exemples et données fictifs ou simulés.
@@ -628,6 +636,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **29/12/2026, FRM** : plan de Financial Markets and Products validé (20 chapitres, 100 QCM originaux, une seule pull request). La Part I est complète. Prochaine étape : fusion de la pull request, puis choix de l'utilisateur (entraînement CFA T7 en attente).
 - **29/12/2026, FRM** : plan de Quantitative Analysis validé (15 chapitres, 75 QCM originaux, une seule pull request), avant Financial Markets and Products, dont le plan est prêt mais pas validé. Prochaine étape : fusion de la pull request, puis accord de l'utilisateur.
 - **29/12/2026, FRM** : plan de Foundations of Risk Management validé (11 chapitres, 66 QCM originaux), avant Financial Markets and Products, dont le plan est prêt mais pas validé. Prochaine étape : fusion de la pull request, puis accord de l'utilisateur.
 - **28/12/2026, FRM** : plan validé par l'utilisateur (Part I, Valuation and Risk Models d'abord, avec 40 QCM originaux). Prochaine étape : fusion de la pull request, avis de l'utilisateur, puis, avec son accord, Financial Markets and Products.
