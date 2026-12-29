@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 28 décembre 2026, simulateur de gestion de portefeuille, étape 1 validée, vraies sociétés et écran Calculs.
+Dernière mise à jour : 28 décembre 2026, simulateur de gestion de portefeuille, étape 1 validée, vraies sociétés et écran Calculs ; section FRM Part I, domaine Valuation and Risk Models.
 
 ## Où en est-on
 
@@ -12,12 +12,13 @@ Dernière mise à jour : 28 décembre 2026, simulateur de gestion de portefeuill
 - **Ordre d'affichage par difficulté** (27/12/2026, branche `claude/project-thread-k7fjnj`) : le programme et les menus suivent `order` dans `programme.json` (M0, M1, M2, M14, M10, M6, M3, M13, M5, M4, M11, M15, M18, M12, M19, M16, M7, M8, M9, M17). Numéros, identifiants et position dans `modules` inchangés, donc la progression aussi. `npm run check` contrôle niveaux et prérequis. Les trois parcours gardent leur ordre ; M10, oublié dans Gestion d'actifs, y est ajouté après M14.
 
 - **Identités visuelles** (28/12/2026, branche `claude/project-thread-xd65uq`) : chaque formation a sa couleur, sa police de titre, ses angles et son motif. CFA inchangé (vert sapin et or, Libre Baskerville, filets, hexagone). AMF : cobalt en aplat, formes rondes, Figtree, écusson. Quant : plaques d'encre violette, signal orange, IBM Plex Sans Condensed ; éventail de trajectoires réglable en tête du programme (`quant/hero.js`) et une figure par module (`quant/glyphs.js`, à compléter pour tout nouveau module). FRM : rouge carmin, angles vifs, Zilla Slab, hachure ; `shared/css/theme-frm.css` est prêt, la section se construit dans une autre branche. Dans ce thème, les erreurs sont en orange pour ne pas se confondre avec la couleur de la section. Accueil : une plaque illustrée par formation, et chiffres des cartes CFA et Quant remis à jour.
-- **Simulateur `gestion/`** (28/12/2026, branche `claude/project-thread-d3lqql`) : quatrième section, demandée par l'utilisateur, avec sa propre identité (bleu pétrole et ocre). **Étape 1 validée par l'utilisateur le 28/12/2026, avec deux ajouts à sa demande : 94 vraies sociétés aux cours simulés, et l'écran Calculs (22 calculs, avec ses chiffres ou en exercice)** : marché simulé, tableau de bord, Marché, Portefeuille, « Et si ? », avance du temps. Suite : 2 (Performance, Risque), 3 (Construction, scénarios, couverture), 4 (Mandat, journal, rapport, prise en main), un commit par étape.
+- **Section FRM Part I** (28/12/2026, branche `claude/project-thread-hxlrod`) : nouvelle section `frm/`, reconstruite de zéro. Premier domaine : Valuation and Risk Models, dix chapitres. Les autres domaines (Financial Markets and Products, Quantitative Analysis, Foundations of Risk Management) attendent l'accord de l'utilisateur. Le contrôle des « traces FRM » est supprimé.
+- **Simulateur `gestion/`** (28/12/2026, branche `claude/project-thread-d3lqql`) : cinquième section, demandée par l'utilisateur, avec sa propre identité (bleu pétrole et ocre). **Étape 1 validée par l'utilisateur le 28/12/2026, avec deux ajouts à sa demande : 94 vraies sociétés aux cours simulés, et l'écran Calculs (22 calculs, avec ses chiffres ou en exercice)** : marché simulé, tableau de bord, Marché, Portefeuille, « Et si ? », avance du temps. Suite : 2 (Performance, Risque), 3 (Construction, scénarios, couverture), 4 (Mandat, journal, rapport, prise en main), un commit par étape.
   - Écran Calculs : `gestion/moteur/calculs.js` (fonctions pures) et `gestion/ecrans/calculs.js` (liste `CALCS`, à compléter pour ajouter un calcul). `verificateur-quant` a recalculé sans le code les 21 résultats du portefeuille Équilibré : aucun écart ; ses remarques de texte sont appliquées.
   - Vérifié : 25 tests du moteur, dont NumPy et SciPy ; `verificateur-quant` a recalculé sans le code ni les résultats 147 valeurs (comptabilité, risque, duration, mandat, essai), puis 21 (gains par ligne, effet d'une hausse des taux) : aucun écart, une fois ajoutée la convexité du fonds obligataire, absente de ses données. Sa fenêtre de gains par ligne ne contenait ni vente ni coupon : ce cas n'est couvert que par le test d'identité.
   - Essais à l'aveugle : quatre sur l'étape 1, puis quatre sur les vraies sociétés et l'écran Calculs (deux à 1280 px, deux à 390 px), 7 missions sur 7 réussies à chaque fois. Les petites corrections du dernier essai (étiquettes de la liste, énoncés plus plausibles) n'ont pas été rejouées par un testeur.
   - `npm run check` vert, lancé en deux parties (pages, puis Python et projets).
-  - Simplifications et doutes : `TODO-review.md`, section 17.
+  - Simplifications et doutes : `TODO-review.md`, section 18.
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
 
@@ -471,6 +472,14 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 - **Interface** : Chromium à 1280 et 390 px, les 9 onglets de M11, curseurs des deux labos (`turnover-decay`, `kelly-growth`) poussés aux bornes, mode sombre activé, aucun NaN, aucune erreur KaTeX, aucun débordement, console vide.
 - `npm run check` : vert (11 modules, 825 identifiants, 4 490 expressions KaTeX, 0 trace FRM/GARP, 33/33 exercices Python, 10/10 pages Chromium, AMF et CFA compris).
 
+## Vérification du FRM, Valuation and Risk Models
+
+- **À l'aveugle** : 121 résultats sur 121 retrouvés (40 QCM, 30 calculs, 38 exemples de formules, 13 nombres du cours).
+- **Relecture de fond** par un second agent : 0 erreur grave, 8 moyennes, 17 mineures ; toutes corrigées. Les passages modifiés ont été relus : deux arrondis restants, corrigés.
+- **Convention tranchée** : en simulation historique à 500 scénarios et 99 %, la VaR est la 5e pire perte et l'ES la moyenne des quatre pires. L'autre convention est expliquée dans la page.
+- **Interface** : captures à 1280 et 390 px, en clair et en sombre, regardées par sondage ; aucun débordement. Pas de test sur un vrai téléphone.
+- **Ajouts communs** : lien direct `quant/#module/<id>`, bloc `link` des synthèses.
+
 ## Vérification du projet P3 Signal NLP à validation temporelle
 
 - **Contenu** : 6 étapes, 6 exercices Python, 5 graphiques, 4 questions d'entretien, dossier `quant/projets/signal-nlp/` (8 fichiers Python et 32 tests). Dépêches et cours simulés, aucun LLM appelé. Branche `claude/project-thread-gqdwxh`, qui part de celle de P2 (PR #53).
@@ -598,6 +607,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **28/12/2026, FRM** : plan validé par l'utilisateur (Part I, Valuation and Risk Models d'abord, avec 40 QCM originaux). Prochaine étape : fusion de la pull request, avis de l'utilisateur, puis, avec son accord, Financial Markets and Products.
 - **28/12/2026, projets de synthèse (P3)** : projet Signal NLP à validation temporelle construit sur `claude/project-thread-gqdwxh`, plan validé tel quel par l'utilisateur. C'est le dernier projet de synthèse du brief. Prochaine étape : fusion de sa pull request (PR #54 ; la #53 est fusionnée) ; ensuite, au choix de l'utilisateur (entraînement CFA T7 en attente).
 - **27/12/2026, projets de synthèse (P1)** : projet Backtest factoriel avec coûts construit sur `claude/project-thread-hcdgq6`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #49 et #50. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, plan de P2 Moteur de pricing.
 - **27/12/2026, phase 3 (M20)** : module M20 Gestion alternative rédigé sur `claude/project-thread-k7ew65`, plan validé par l'utilisateur ; part de `main` après la fusion des PR #46 à #48. C'est le dernier module du brief. Prochaine étape : fusion de sa pull request, puis, avec l'accord de l'utilisateur, les trois projets de synthèse.

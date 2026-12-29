@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // finance-prep · npm run check
 // Vérifications : schéma JSON, identifiants uniques, liens formules ↔ QCM,
-// compilation KaTeX stricte, traces FRM, fichiers PDF/EPUB, exécution des exercices (Python, SQL, R, C, C++),
+// compilation KaTeX stricte, synthèses CFA et FRM, fichiers PDF/EPUB, exécution des exercices (Python, SQL, R, C, C++),
 // moteur du simulateur de gestion, chargement réel des pages dans Chromium.
 // Options : --no-browser, --no-python, --file <chemin> (valide un seul module quant).
 
@@ -265,7 +265,7 @@ function checkKatex(mods) {
   console.log(`  ${n} expressions compilées`);
 }
 
-/* ---------- 4. Traces FRM ---------- */
+/* ---------- 4. Fichiers du dépôt ---------- */
 async function walk(dir, out = []) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     if ([".git", "node_modules"].includes(e.name)) continue;
@@ -273,20 +273,6 @@ async function walk(dir, out = []) {
     if (e.isDirectory()) await walk(p, out); else out.push(p);
   }
   return out;
-}
-
-async function checkFrmTraces(allFiles) {
-  section(`Traces FRM / GARP (périmètre : ${config.frmTraces})`);
-  const scope = config.frmTraces === "all"
-    ? allFiles.filter(f => !rel(f).startsWith("frm/") && !/\.(webp|png|jpg|xlsx)$/i.test(f) && !rel(f).startsWith("scripts/") && !rel(f).startsWith(".claude/") && !["PROGRESS.md", "CLAUDE.md", "TODO-review.md", "README.md", "shared/css/theme-frm.css", "shared/css/theme-hub.css"].includes(rel(f)))
-    : allFiles.filter(f => /^(quant\/|shared\/js\/(course|lab|python)-engine\.js|shared\/css\/(theme-quant|course)\.css|schemas\/)/.test(rel(f)));
-  const re = /\bFRM\b|\bGARP\b|fp_frm_v1|theme-frm/;
-  let hits = 0;
-  for (const f of scope) {
-    const lines = (await readFile(f, "utf8")).split("\n");
-    lines.forEach((l, i) => { if (re.test(l)) { hits++; fail(`${rel(f)}:${i + 1}`, `trace FRM : ${l.trim().slice(0, 80)}`); } });
-  }
-  console.log(`  ${scope.length} fichiers, ${hits} trace(s)`);
 }
 
 /* ---------- 5. PDF / EPUB / sources ---------- */
@@ -387,19 +373,20 @@ async function checkCode(mods) {
   }
 }
 
-/* ---------- 6 bis. Contenu CFA (synthèses par chapitre) ---------- */
-async function checkCfa() {
-  section("CFA : synthèses, chapitres et formules");
+/* ---------- 6 bis. Contenu CFA et FRM (synthèses par chapitre) ---------- */
+// `inlineQcm` : les QCM sont dans le fichier du domaine, avec quatre propositions et une explication par erreur.
+async function checkSyntheses({ name, folder, pattern, english, inlineQcm }) {
+  section(`${name} : synthèses, chapitres et formules`);
   const katex = require("katex");
-  const dir = path.join(ROOT, "cfa/data");
+  const dir = path.join(ROOT, folder);
   const ids = new Set();
   let pages = 0;
   let exprs = 0;
   let translated = 0;
   const stale = [];
-  for (const f of (await readdir(dir)).filter(n => /^t\d+.*\.json$/.test(n)).sort()) {
+  for (const f of (await readdir(dir)).filter(n => pattern.test(n)).sort()) {
     const mod = await readJson(path.join(dir, f));
-    const where = `cfa/data/${f}`;
+    const where = `${folder}/${f}`;
     const tex = (src, displayMode, ctx) => {
       exprs++;
       // « € » s'affiche bien : seul ce symbole hors LaTeX est toléré.
@@ -422,6 +409,9 @@ async function checkCfa() {
         if (!b.title || !b.caption) fail(`${where} ${ctx}`, `figure ${b.id} sans titre ou légende`);
         const pts = [...b.series.flatMap(x => x.points), ...(b.ghosts || []).flat()];
         if (pts.some(([x, y]) => x < b.x.min || x > b.x.max || y < b.y.min || y > b.y.max)) fail(`${where} ${ctx}`, `figure ${b.id} : point hors des axes`);
+      } else if (b.k === "link") {
+        const id = (b.href.match(/^\.\.\/quant\/#module\/([\w-]+)$/) || [])[1];
+        if (!b.x || !mods.some(m => m.data.id === id)) fail(`${where} ${ctx}`, `lien invalide ${b.href}`);
       } else fail(`${where} ${ctx}`, `bloc inconnu ${b.k}`);
     };
     for (const x of [...(mod.flashcards || []), ...(mod.calculations || []), ...(mod.formulas || [])]) {
@@ -444,12 +434,28 @@ async function checkCfa() {
         // Une carte mentale sans « group » couvre tout le topic : elle n'est liée à aucune page.
         (mod[k] || []).filter(x => k !== "maps" || x.group).forEach(x => { if (!chapters.has(x.group)) fail(where, `${k} : ${x.id || x.t} sans chapitre valide (${x.group})`); });
       }
-      const subs = new Set((await readJson(path.join(dir, "qcm", f))).map(r => r[1]));
+      const subs = new Set(inlineQcm ? mod.qcm.map(q => q.topicSub) : (await readJson(path.join(dir, "qcm", f))).map(r => r[1]));
       rich.forEach(s => { if (s.qcmSub && !subs.has(s.qcmSub)) fail(`${where} ${s.id}`, `aucun QCM pour « ${s.qcmSub} »`); });
+    }
+    if (inlineQcm) {
+      const subs = new Set(rich.map(s => s.qcmSub));
+      const linked = new Set((mod.formulas || []).flatMap(x => x.qcmIds || []));
+      mod.qcm.forEach(q => {
+        const w = `${where} ${q.id}`;
+        if (ids.has(q.id)) fail(w, "identifiant en double");
+        ids.add(q.id);
+        linked.delete(q.id);
+        if (!subs.has(q.topicSub)) fail(w, `chapitre inconnu « ${q.topicSub} »`);
+        if (q.o.length !== 4 || new Set(q.o).size !== 4) fail(w, "il faut quatre propositions différentes");
+        if (!q.o[q.a] || !q.e) fail(w, "réponse ou explication absente");
+        if (q.oe.length !== 4 || q.oe.some((t, i) => !t !== (i === q.a))) fail(w, "chaque mauvaise réponse, et elle seule, porte une explication");
+      });
+      linked.forEach(id => fail(where, `formule liée à un QCM inconnu ${id}`));
     }
     // Version anglaise : même structure, mêmes figures que le français.
     const enFile = path.join(dir, "en", f);
-    if (!existsSync(enFile)) fail(where, `version anglaise absente (cfa/data/en/${f})`);
+    if (!english) { /* pas de traduction dans cette section */ }
+    else if (!existsSync(enFile)) fail(where, `version anglaise absente (${folder}/en/${f})`);
     else {
       const en = await readJson(enFile);
       const shape = (a, b, ctx) => {
@@ -493,7 +499,7 @@ async function checkCfa() {
     });
     (mod.calculations || []).forEach(x => x.steps.forEach(st => { if (st.latex) tex(st.latex, true, x.id); }));
   }
-  console.log(`  ${pages} synthèses, dont ${translated} traduites en anglais, ${exprs} expressions compilées`);
+  console.log(`  ${pages} synthèses${english ? `, dont ${translated} traduites en anglais` : ""}, ${exprs} expressions compilées`);
   if (stale.length) console.log(`  ! français modifié depuis la traduction, version anglaise à revoir : ${stale.join(", ")}`);
 }
 
@@ -515,6 +521,34 @@ async function openProject(page, id) {
   await page.locator('[data-view="projects"]:visible').first().click();
   if (await page.locator(".pj-back").count()) await page.click(".pj-back");
   await page.click(`.pj-open[data-id="${id}"]`);
+}
+
+/** FRM : chaque synthèse par son lien, puis chaque onglet et chaque vue. */
+async function browseFrm(page, vp, errs) {
+  const look = async (sel, where) => {
+    if ((await page.locator(sel).innerText()).trim().length < 100) errs.push(`${where} : presque vide`);
+    if (await page.locator(`${sel} .katex-error`).count()) errs.push(`${where} : formule KaTeX en erreur`);
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`);
+  };
+  const hrefs = await page.locator("a[data-syn]").evaluateAll(xs => xs.map(x => x.getAttribute("href")));
+  if (!hrefs.length) errs.push("aucune synthèse listée");
+  for (const href of hrefs) {
+    await page.evaluate(h => { window.location.hash = h; }, href);
+    await page.waitForSelector(".syn-body", { timeout: 5000 });
+    await look(".syn-body", href);
+  }
+  await page.locator(".syn-back").click();
+  for (const t of ["map", "calc", "formulas", "flashcards", "qcm", "synthesis"]) {
+    await page.click(`.frm-tab-btn[data-tab="${t}"]`);
+    await page.waitForTimeout(80);
+    await look("#frm-tab-panel", `onglet ${t}`);
+  }
+  for (const v of ["flashcards", "formulas", "quiz"]) {
+    await page.evaluate(id => document.querySelector(`[data-view="${id}"]`).click(), v);
+    await page.waitForTimeout(80);
+    await look(`#view-${v}`, v);
+  }
 }
 
 // Même essai pour les exercices C++ des projets, qui incluent les fichiers du projet.
@@ -619,6 +653,7 @@ async function checkPages() {
           }
           if (opt.python && vp.width === 1280) { await runInPage(page, errs); await runProjectsInPage(page, errs); }
         }
+        if (p === "frm/") await browseFrm(page, vp, errs);
         if (p === "gestion/") await checkGestionPage(page, vp, errs);
         if (p === "cfa/") {
           // Une page par synthèse : ouverture par lien, contenu, retour du navigateur.
@@ -759,10 +794,10 @@ checkIdsAndLinks(programme, mods);
 const projects = opt.file ? [] : await loadProjects(programme, mods);
 checkKatex([...mods, ...projects]);
 if (!opt.file) {
-  await checkCfa();
+  await checkSyntheses({ name: "CFA", folder: "cfa/data", pattern: /^t\d+.*\.json$/, english: true });
+  await checkSyntheses({ name: "FRM", folder: "frm/data", pattern: /\.json$/, inlineQcm: true });
   checkGestion();
   const allFiles = await walk(ROOT);
-  await checkFrmTraces(allFiles);
   checkForbiddenFiles(allFiles);
 }
 if (opt.python) { await checkCode([...mods, ...projects]); await checkProjectCode(projects); }

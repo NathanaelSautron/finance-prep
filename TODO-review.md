@@ -427,7 +427,17 @@ Défauts déjà présents dans le français, signalés par le relecteur, non cor
 - **Vocabulaire du CFA Institute** : relu de mémoire, sans consulter le texte officiel.
 - Les 15 retouches faites après la relecture (mots seulement) n'ont pas été relues une seconde fois.
 
-## 17. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
+## 17. FRM Part I, Valuation and Risk Models : doutes (28/12/2026)
+
+- **Poids des domaines 2027** : lus chez un organisme de préparation, pas dans le document officiel de GARP (non ouvert). Domaines, nombre de questions, durée et dates lus sur garp.org.
+- **Quatre propositions par QCM** : nombre non trouvé sur garp.org.
+- **Périmètre** : découpage en dix chapitres fait de mémoire, à confronter aux *Learning Objectives* 2027.
+- **Faits réglementaires cités de mémoire** : barème et multiplicateur de l'approche standard du risque opérationnel, ES à 97,5 %, IRB à 99,9 % et ajustement de maturité, définition du risque opérationnel.
+- **Exposant 0,23** (taille des banques et pertes opérationnelles) : cité de mémoire, sans l'étude d'origine.
+- **ES en simulation historique** : la convention attendue à l'examen reste à vérifier dans les livres de GARP.
+- Aucun livre n'a été ouvert pour ce domaine.
+
+## 18. Simulateur de gestion de portefeuille : simplifications et doutes (28/12/2026)
 
 - **Vraies sociétés, cours simulés** : 94 noms réels, choisis à la main. Les cours, volatilités et événements sont tirés au hasard et ne décrivent pas ces sociétés. Les capitalisations sont des ordres de grandeur de décembre 2026 (classements en ligne), qui ne servent qu'aux poids de l'indice et au tri. Une partie des codes de cotation européens et britanniques est citée de mémoire.
 - **Historique simulé avant cotation** : Anthropic (cotée depuis le 19/11/2026) et SpaceX (juin 2026) ont un passé simulé depuis 2017, signalé sur leur fiche. Aucune société suisse ni coréenne : ni le franc suisse ni le won ne sont simulés.

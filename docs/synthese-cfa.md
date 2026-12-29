@@ -1,4 +1,6 @@
-# Synthèses CFA : une page par chapitre
+# Synthèses CFA et FRM : une page par chapitre
+
+La section FRM (`frm/data/*.json`) utilise le même format, sans version anglaise et avec ses QCM dans le même fichier (`qcm[]`).
 
 Chaque synthèse a sa propre page et son adresse : `cfa/#synthese/<topic>/<chapitre>`, par exemple `cfa/#synthese/t02-quant/r05`. Moteur : `shared/js/synthesis-engine.js`. Styles et couleurs des figures : `shared/css/synthesis.css`.
 
@@ -18,6 +20,7 @@ Chaque synthèse a sa propre page et son adresse : `cfa/#synthese/<topic>/<chapi
 | `table` | `head[]`, `rows[][]` | tableau |
 | `box` | `v` (`ex` ou `piege`), `title`, `blocks[]` | encadré |
 | `fig` | `id`, `title`, `caption`, `x`, `y`, `series[]`, et au choix `marks`, `vlines`, `ghosts` | graphique SVG avec survol et tableau des données |
+| `link` | `x`, `href` | lien vers un module Quant : `../quant/#module/<id>` |
 
 Texte riche : `$…$`, `$$…$$`, `**gras**`, `*italique*`. Le gras ne contient pas de formule. Dans une formule, la virgule décimale s'écrit `{,}`.
 
