@@ -419,10 +419,10 @@ Restent citées **de mémoire**, à confronter à l'original :
 
 ## 16. CFA, 92 QCM traduits en anglais : doutes (28/12/2026)
 
-Défauts déjà présents dans le français, signalés par le relecteur, non corrigés (ils changent la question ou sa réponse) :
+Défauts déjà présents dans le français, signalés par le relecteur ; les deux premiers sont corrigés depuis :
 
-- **`cfa-t06-q4`** : deux options se défendent. Sur un marché efficient au sens semi-fort, la gestion indicielle passive ne donne pas non plus un rendement ajusté du risque supérieur.
-- **`cfa-t07-q10`** : l'énoncé porte sur la fréquence des coupons, la réponse sur un taux de coupon supérieur au YTM.
+- **`cfa-t06-q4`** (réécrite le 29/12/2026, bonne réponse changée) : deux options se défendent. Sur un marché efficient au sens semi-fort, la gestion indicielle passive ne donne pas non plus un rendement ajusté du risque supérieur.
+- **`cfa-t07-q10`** (réécrite le 29/12/2026) : l'énoncé porte sur la fréquence des coupons, la réponse sur un taux de coupon supérieur au YTM.
 - **`cfa-t04-q2`** : intérêts payés en CFO ou CFF, juste sous IAS 7 actuel ; à revoir selon la place d'IFRS 18 au programme 2027.
 - **Vocabulaire du CFA Institute** : relu de mémoire, sans consulter le texte officiel.
 - Les 15 retouches faites après la relecture (mots seulement) n'ont pas été relues une seconde fois.
