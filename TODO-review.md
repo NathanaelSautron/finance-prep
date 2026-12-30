@@ -339,6 +339,16 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** (R28, R29, R31, R32, R35, R36) : non relues par un second vérificateur ; les réécritures du second passage n'ont pas été recomparées aux notes.
 
+## 7 bis. CFA T4, entraînement : doutes (30/12/2026)
+
+- **IAS 7 ou IFRS 18** : IFRS 18 s'applique à partir du 1er janvier 2027 (dividendes et intérêts versés en financement, reçus en investissement, pour la plupart des sociétés). Ni le plan officiel 2027 ni l'errata 2027 ne la citent ; le texte du cours officiel n'a pas pu être lu. Les calculs suivent IAS 7.
+- **Programme, détail non confirmé** : coûts des régimes à prestations définies (calc28), modèle de réévaluation (r33-fc9), FCFF en IFRS (calc17).
+- **Simplification** : méthode du rachat avec le seul prix d'exercice, sans la charge restant à étaler (calc29).
+- **Touches BA II Plus** : calc10 et calc26, relues à la main, jamais essayées sur une vraie calculatrice.
+- **Dernières retouches non relues par un second vérificateur** : fc5, fc7, r33-fc9, carte R27 (titre d'une branche), mise en forme d'une étape de calc23 et de calc30.
+- **Sources** : écrit à partir des synthèses et des formules du site, et du plan des notes de l'utilisateur. Les chiffres des énoncés ont été comparés à ses notes par script : aucun énoncé commun trouvé.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 8. CFA T6 Equity Investments, synthèses : doutes (25/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée. Résultat résiduel (R43), multiples justifiés et régression (R45), PVGO (R45) relèvent peut-être plutôt du niveau 2.
