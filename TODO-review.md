@@ -411,6 +411,16 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** (R87, R88, R90 à R92) : non relues par un second vérificateur.
 
+## 12 bis. CFA T10, entraînement : doutes (30/12/2026)
+
+- **Programme, détail non confirmé** : rangement fiscal chiffré sur dix ans (calc26) et combinaison de VaR par la corrélation (calc37), peut-être au-delà du niveau 1 ; les énoncés donnent toutes les règles utiles. Le texte du cours officiel n'a pas été lu, seulement la liste officielle des objectifs 2027.
+- **Classements suivis « selon le programme »** : surconfiance parmi les biais émotionnels, solvabilité et règlement-livraison parmi les risques non financiers, smart beta avec le passif. Repris des synthèses du site.
+- **Conventions choisies** : CVaR historique, moyenne des pires mois avec celui de la VaR (calc36) ; sélection mesurée avec les poids réels (calc25) ; volatilité en euros sans le terme croisé (calc10).
+- **Touches BA II Plus** : calc17, jamais essayées sur une vraie calculatrice.
+- **Dernières retouches non relues par un second vérificateur** : calc26, 35, 36 et 39 (quelques phrases), r87-fc5, r88-fc5, carte générale (biais émotionnels).
+- **Sources** : écrit à partir des synthèses et des formules du site, et du plan des notes de l'utilisateur. Comparaison par script avec ses notes : aucune suite de huit mots commune.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 13. CFA T1 Ethics, synthèses : doutes (26/12/2026)
 
 - **Programme** : liste officielle 2027 des chapitres non consultée. Poids de 10 à 15 % repris d'un site tiers. Présence des GIPS au programme 2027 non confirmée (complément dans R97).
