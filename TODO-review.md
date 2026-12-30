@@ -431,6 +431,17 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Cité de mémoire** : règles sur les stablecoins (UE, États-Unis), régime fiscal des REIT, premier hedge fund dans les années 1940. Passage d'Ethereum au proof of stake (septembre 2022) et produits Bitcoin au comptant (janvier 2024) : confirmés seulement par des titres de résultats de recherche.
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
 
+## 11 bis. CFA T9, entraînement : doutes (30/12/2026)
+
+- **Programme** : seule la liste officielle des objectifs 2027 a été lue (version résumée par l'outil), pas le texte du cours. Seul R81 demande explicitement de calculer. Signalés « pour aller plus loin » : probabilité de succès d'une fusion (calc35), arbitrage de convertible (calc36), rendement exigé d'une cryptomonnaie (calc42). Peut-être aussi au-dessus du niveau 1, sans mention : bons de souscription (calc18), coupe de bois (calc31), couverture en bêta (calc34).
+- **Infrastructures** (calc27) : classement par stade. Un projet à construire payé à la disponibilité (C) peut être jugé plus sûr qu'un actif existant à agrandir (E).
+- **Immobilier** (calc26) : la limite entre value-add et opportunistic dépend de l'ampleur des travaux.
+- **Biais des indices** (calc39) : la part de chaque biais dépend de l'ordre des corrections, donné dans l'énoncé.
+- **Proof of stake** (calc44) : « une part dominante des garanties » ; le seuil exact varie selon les protocoles.
+- **Dernières retouches non relues par un second vérificateur** : calc24, 26, 27, 28, 29 et 42, r82-fc14, r85-fc3, carte 83.
+- **Sources** : écrit à partir des synthèses et des formules du site. Comparaison par script avec les notes de l'utilisateur : trois suites de sept mots communes (calc7, calc43, carte 85), toutes des expressions courantes ou des listes de termes imposés.
+- **Calculatrice et téléphone** : touches BA II Plus jamais essayées sur l'appareil ; affichage testé dans Chromium à 390 px, pas sur un téléphone réel.
+
 ## 12. CFA T10 Portfolio, synthèses : doutes (26/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée.
