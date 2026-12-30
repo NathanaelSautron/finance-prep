@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 30 décembre 2026, entraînement CFA T8 Derivatives ; auparavant, entraînement CFA T10 Portfolio Management ; auparavant, entraînement CFA T4 Financial Statement Analysis ; auparavant, entraînement CFA T6 Equities ; auparavant, section FRM Part I (Valuation and Risk Models complété) ; auparavant, entraînement CFA T1 Ethics ; auparavant, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
+Dernière mise à jour : 30 décembre 2026, entraînement CFA T3 Economics ; auparavant, entraînement CFA T8 Derivatives ; auparavant, entraînement CFA T10 Portfolio Management ; auparavant, entraînement CFA T4 Financial Statement Analysis ; auparavant, entraînement CFA T6 Equities ; auparavant, section FRM Part I (Valuation and Risk Models complété) ; auparavant, entraînement CFA T1 Ethics ; auparavant, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
 
 ## Où en est-on
 
@@ -31,7 +31,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 | Topic | État |
 |---|---|
 | T2 Quantitative Methods | **refondu et fusionné** (PR #14) : 11 synthèses, 11 cartes mentales, 113 formules, 9 figures. **Entraînement complété** le 27/12/2026, branche `claude/project-thread-j8fniv` : 157 flashcards, 40 calculs |
-| T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
+| T3 Economics | **synthèses refaites et fusionnées** (PR #19) : 8 synthèses (R12 à R19), 9 figures ; QCM inchangés. **Entraînement complété** le 30/12/2026, branche `claude/project-thread-bytzbg` : 100 flashcards, 46 exercices (31 calculs, 15 mini-cas), 9 cartes mentales |
 | T5 Corporate Finance | **synthèses refaites**, branche `claude/project-thread-d1dsm1` (formules T5 déjà fusionnées, PR #28) : 7 synthèses (R20 à R26), 7 figures ; sans carte mentale ni flashcard nouvelle, QCM inchangés |
 | T4 Financial Statement Analysis | **synthèses refaites**, fusionnées (PR #30) : 13 synthèses (R27 à R38, plus R26b hors programme 2027) ; QCM inchangés. **Entraînement complété** le 30/12/2026, branche `claude/project-thread-2xqujz` : 118 flashcards, 42 calculs, 12 cartes mentales |
 | T6 Equity Investments | **synthèses refaites**, fusionnées (PR #31) : 12 synthèses (R39 à R50), 5 figures ; QCM inchangés. **Entraînement complété** le 30/12/2026, branche `claude/project-thread-swoh0s` : 102 flashcards, 40 calculs, 12 cartes mentales |
@@ -51,7 +51,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 - **Filtres des flashcards** (25/12/2026, branche `claude/project-thread-na9iqj`) : quatre filtres, À revoir, Chiffres & formules, Par topic (menu déroulant avec le nombre de cartes), Toutes. Le filtre Ethics (T1) est retiré, ses cartes sont dans le menu. « À revoir » vide affiche un message au lieu d'ouvrir un autre paquet. Moteur commun : options `menu` (paquet) et `reviewFallback`, utilisées par CFA seulement ; quant est inchangé.
 - **Entraînement T2** (27/12/2026, branche `claude/project-thread-j8fniv`) : 24 calculs guidés et 34 flashcards ajoutés, 6 cartes mentales complétées (R1, R4, R6 à R9), touches BA II Plus sur 10 calculs, dont 7 anciens. `verificateur-cfa` a résolu les 24 calculs sans les réponses : 24 sur 24 concordent. Cinq énoncés ambigus précisés (calc24, 25, 30, 34, 37). Relecture du texte : 21 remarques, aucune grave, presque toutes appliquées ; retouches relues. Doutes : `TODO-review.md`, section 3 ter.
 - **Reste sur T2** : QCM originaux, seulement sur demande de l'utilisateur.
-- **Prochaine étape** : T3 Economics (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
+- **Prochaine étape** : T5 Corporate Finance (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### État mesuré de la partie CFA (25/12/2026)
 
@@ -61,7 +61,7 @@ L'utilisateur fournit ses fiches ; on refait un topic à la fois : synthèses, c
 |---|---|---|---|---|---|---|---|
 | T1 Ethical and Professional Standards | 10–15 % | 10 | 98 | 0 | 0 | 907 | 0 |
 | T2 Quantitative Methods | 11–14 % | 11 | 157 | 40 | 113 | 998 | 217 |
-| T3 Economics | 6–9 % | 8 | 6 | 2 | 3 | 727 | 37 |
+| T3 Economics | 6–9 % | 8 | 100 | 46 | 39 | 727 | 37 |
 | T4 Financial Statement Analysis | 11–14 % | 13 | 118 | 42 | 89 | 1071 | 31 |
 | T5 Corporate Finance | 6–9 % | 7 | 6 | 2 | 3 | 636 | 30 |
 | T6 Equities | 11–14 % | 12 | 102 | 40 | 61 | 1087 | 122 |
@@ -100,7 +100,9 @@ Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024
 - **Originalité** : premier passage, 2 reprises graves et plusieurs moyennes, réécrites. Second passage : une moyenne, réécrite ensuite.
 - **Écarts assumés avec les notes** : Cournot et Stackelberg présentés en quantités (la version en prix est signalée) ; cibles de la Fed et de la Banque du Japon à 2 % ; réserves obligatoires américaines à 0 % depuis mars 2020.
 - **Technique** : `scripts/check.mjs` ouvre chaque synthèse de T2 et de T3 et accepte une carte mentale sans `group` (elle couvre tout le topic). Débordement sur téléphone corrigé dans `shared/css/synthesis.css` : la copie MathML d'une formule sortait des tableaux larges.
-- **Prochaine étape** : relecture par l'utilisateur, puis refonte des formules.
+- **Entraînement T3** (30/12/2026, branche `claude/project-thread-bytzbg`, qui part de celle de T8 ; plan validé par l'utilisateur) : 44 exercices guidés (calc3 à calc46 : 29 calculs et 15 mini-cas), 94 flashcards et 8 cartes mentales ajoutés. Les 2 calculs, 6 flashcards et la carte générale d'origine gardent leur identifiant et leur place ; tous sont retouchés (tutoiement, vocabulaire, indices). La condition de Marshall-Lerner quitte la carte générale : elle n'est ni dans les objectifs officiels 2027, ni dans les synthèses. QCM non modifiés.
+- **Vérification de l'entraînement** : `verificateur-cfa` a résolu les 44 exercices sans les réponses, 44 sur 44 concordent (dans calc12, il nomme les phases autrement ; les deux vocabulaires sont donnés). Six énoncés précisés ensuite (calc19, 20, 29, 32, 39, 44). Relecture du texte : aucune remarque grave, 11 moyennes et 24 mineures, presque toutes appliquées ; retouches relues, trois phrases corrigées ensuite sans nouvelle relecture (`TODO-review.md`, section 5 bis). Onglets ouverts à 1280 et 390 px, clair et sombre : aucun débordement, aucune erreur KaTeX.
+- **Prochaine étape** : T5 Corporate Finance (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### T1 Ethics (26/12/2026)
 
@@ -125,7 +127,7 @@ Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T10. Les 6 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
 - **Entraînement T10** (30/12/2026, branche `claude/project-thread-sqb3st`, qui part de celle de T4 ; plan validé par l'utilisateur) : 37 exercices guidés (calc3 à calc39 : 28 calculs et 9 mini-cas sur R90 à R92, dans l'onglet « Calculs pas à pas »), 92 flashcards et 6 cartes mentales ajoutés. Les 2 calculs, 8 flashcards et la carte générale d'origine gardent leur identifiant ; sont retouchés : calc1 et calc2 (tutoiement), les indices de fc1 à fc3 et fc5 à fc8 (ils donnaient la réponse), fc2 (SML : titres bien évalués), la carte générale (corrélation, familles de biais). QCM non modifiés.
 - **Vérification de l'entraînement** : `verificateur-cfa` a résolu les 37 exercices sans les réponses, 37 sur 37 concordent. Énoncés précisés ensuite : calc10, 18, 21, 29, 34, 35, 36, 39. Relecture du texte : aucune remarque grave, 6 moyennes et 15 mineures, appliquées ; retouches relues, 1 moyenne et quelques détails corrigés ensuite sans nouvelle relecture (`TODO-review.md`, section 12 bis). Onglets ouverts à 1280 et 390 px, clair et sombre : aucun débordement, aucune erreur KaTeX.
-- **Prochaine étape** : T3 Economics (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
+- **Prochaine étape** : T5 Corporate Finance (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### T9 Alternative Investments (26/12/2026)
 
@@ -171,7 +173,7 @@ Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T6. Les 12 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
 - **Entraînement T6** (30/12/2026, branche `claude/project-thread-swoh0s`, plan validé par l'utilisateur) : 37 calculs guidés (calc4 à calc40), 94 flashcards et 12 cartes mentales ajoutés, onglet « Carte mentale » ouvert. Les 3 calculs et 8 flashcards d'origine gardent leur identifiant ; six sont retouchés : calc1 (tutoiement), calc3 (hypothèse et piège), fc2, fc4, fc5 et fc6 (formulations trop fortes ou incomplètes). QCM non modifiés.
 - **Vérification de l'entraînement** : `verificateur-cfa` a résolu les 37 calculs sans les réponses, 37 sur 37 concordent. Six énoncés précisés (calc7, 11, 22, 25, 36, 39). Relecture du texte : aucune remarque grave, 6 moyennes et 17 mineures, appliquées ; retouches relues, deux détails corrigés ensuite sans nouvelle relecture (calc3, carte R40). Onglets ouverts à 1280 et 390 px, clair et sombre : aucun débordement, aucune erreur KaTeX. Doutes : `TODO-review.md`, section 8 bis.
-- **Prochaine étape** : T3 Economics (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
+- **Prochaine étape** : T5 Corporate Finance (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### T4 Financial Statement Analysis (25/12/2026)
 
@@ -183,7 +185,7 @@ Branche `claude/project-thread-7g2oy7`, qui part de celle de T1. Les fiches 2024
 - **Technique** : `scripts/check.mjs` ouvre aussi chaque synthèse de T4. Les 13 fiches ouvertes à 1280 px (clair) et 390 px (sombre) : aucun débordement, aucune erreur KaTeX.
 - **Entraînement T4** (30/12/2026, branche `claude/project-thread-2xqujz`, qui part de celle de T6 ; plan validé par l'utilisateur) : 39 calculs guidés (calc4 à calc42), 110 flashcards et 12 cartes mentales ajoutés (R27 à R38), onglet « Carte mentale » ouvert. Rien pour R26b, hors programme 2027. Flux présentés selon IAS 7, classement des intérêts et dividendes donné dans l'énoncé, une flashcard sur IFRS 18. Les 3 calculs et 8 flashcards d'origine gardent leur identifiant ; huit sont retouchés : calc2 et calc3 (tutoiement), fc1, fc3, fc5, fc6, fc7 et fc8 (formulations). QCM non modifiés.
 - **Vérification de l'entraînement** : `verificateur-cfa` a résolu les 39 calculs sans les réponses, 39 sur 39 concordent. Dix-sept énoncés précisés ensuite. Relecture du texte : aucune remarque grave, 9 moyennes et 22 mineures, presque toutes appliquées ; retouches relues, quelques détails corrigés ensuite sans nouvelle relecture (`TODO-review.md`, section 7 bis). Onglets ouverts à 1280 et 390 px, clair et sombre : aucun débordement, aucune erreur KaTeX.
-- **Prochaine étape** : T3 Economics (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
+- **Prochaine étape** : T5 Corporate Finance (flashcards, calculs, cartes mentales), avec l'accord de l'utilisateur.
 
 ### T5 Corporate Finance (25/12/2026)
 
@@ -658,6 +660,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
+- **30/12/2026, CFA T3** : entraînement Economics (29 calculs, 15 mini-cas, 94 flashcards, 8 cartes mentales), plan validé, une seule pull request, à fusionner après celle de T8 (PR #69). Prochaine étape : fusion par l'utilisateur, puis T5 Corporate Finance avec son accord.
 - **30/12/2026, CFA T8** : entraînement Derivatives (36 calculs, 7 mini-cas, 96 flashcards, 10 cartes mentales), plan validé, une seule pull request. PR #68 (T10) fusionnée. Prochaine étape : fusion par l'utilisateur, puis T3 Economics avec son accord.
 - **30/12/2026, CFA T10** : entraînement Portfolio Management (28 calculs, 9 mini-cas, 92 flashcards, 6 cartes mentales), plan validé, une seule pull request (PR #68) ; celles de T6 et T4 (PR #66 et #67) sont fusionnées. Prochaine étape : fusion par l'utilisateur, puis T8 Derivatives avec son accord.
 - **30/12/2026, CFA T4** : entraînement Financial Statement Analysis (39 calculs, 110 flashcards, 12 cartes mentales), plan validé, une seule pull request, à fusionner après celle de T6. Prochaine étape : fusion par l'utilisateur, puis T10 Portfolio avec son accord.
