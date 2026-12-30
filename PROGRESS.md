@@ -656,7 +656,7 @@ Auteurs, éditeurs et années ont été relevés sur les pages de titre et de co
 
 ## Journal
 
-- **30/12/2026, CFA T10** : entraînement Portfolio Management (28 calculs, 9 mini-cas, 92 flashcards, 6 cartes mentales), plan validé, une seule pull request, à fusionner après celles de T6 et T4. Prochaine étape : fusion par l'utilisateur, puis T8 Derivatives avec son accord.
+- **30/12/2026, CFA T10** : entraînement Portfolio Management (28 calculs, 9 mini-cas, 92 flashcards, 6 cartes mentales), plan validé, une seule pull request (PR #68) ; celles de T6 et T4 (PR #66 et #67) sont fusionnées. Prochaine étape : fusion par l'utilisateur, puis T8 Derivatives avec son accord.
 - **30/12/2026, CFA T4** : entraînement Financial Statement Analysis (39 calculs, 110 flashcards, 12 cartes mentales), plan validé, une seule pull request, à fusionner après celle de T6. Prochaine étape : fusion par l'utilisateur, puis T10 Portfolio avec son accord.
 - **30/12/2026, CFA T6** : entraînement Equities (37 calculs, 94 flashcards, 12 cartes mentales), plan validé, une seule pull request. Prochaine étape : fusion par l'utilisateur, puis T4 Financial Statement Analysis avec son accord.
 - **29/12/2026, FRM** : fiches de l'utilisateur comparées à Valuation and Risk Models ; plan de compléments validé (6 chapitres, ajouts aux 10 existants, 40 QCM, une seule pull request). Prochaine étape : fusion par l'utilisateur.
