@@ -340,6 +340,16 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** de texte (R20 à R26) : non relues par un second vérificateur.
 
+## 6 bis. CFA T5, entraînement : doutes (30/12/2026)
+
+- **Programme** : seule la liste officielle des objectifs 2027 a été lue (version résumée par l'outil), pas le texte du cours. Signalés « pour aller plus loin » : pilule empoisonnée chiffrée (calc15), option d'abandon (calc33), coût d'acquisition d'un client (calc45), vente ou location (calc46). À confirmer : amortissement et fonds de roulement dans les flux d'un projet (calc30), flux réels et nominaux (calc32).
+- **SPAC** (calc7) : « apporte de l'argent neuf, en partie » ; l'énoncé d'examen peut simplifier.
+- **Frein ou ponction** (calc25, r23-fc10) : une ligne de crédit réduite est une ponction, comme dans la synthèse R23 ; un resserrement général du crédit est parfois rangé parmi les freins.
+- **LLP** (r20-fc5) : l'étendue de la protection varie selon les pays, citée de mémoire.
+- **Dernières retouches non relues par un second vérificateur** : calc33 (étape 4 et réponse), calc43 et calc46 (énoncés).
+- **Sources** : écrit à partir des synthèses et des formules du site. Comparaison par script avec les notes de l'utilisateur : quelques suites de sept mots communes dans trois éléments (calc3, calc42, r20-fc6), toutes des expressions courantes ou des termes imposés.
+- **Calculatrice et téléphone** : touches BA II Plus jamais essayées sur l'appareil ; affichage testé dans Chromium à 390 px, pas sur un téléphone réel.
+
 ## 7. CFA T4 Financial Statement Analysis, synthèses : doutes (25/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée. À confirmer : IAS 7 ou IFRS 18 pour le classement des intérêts et dividendes ; dettes de location exclues de la dette totale (R37) ; niveau de détail attendu sur les retraites, le bailleur et les notes annexes (R34).
