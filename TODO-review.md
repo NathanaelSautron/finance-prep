@@ -391,6 +391,16 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** (R70 à R72, R74 à R77, R79) : non relues par un second vérificateur.
 
+## 10 bis. CFA T8, entraînement : doutes (30/12/2026)
+
+- **Programme, détail non confirmé** : valeur chiffrée d'un swap en cours de vie (calc33), arbitrage dans le modèle binomial (calc44) et put américain (calc37), signalés « pour aller plus loin » ; couverture croisée chiffrée (calc14), peut-être au-delà du niveau 1. Le texte du cours officiel n'a pas été lu, seulement la liste officielle des objectifs 2027.
+- **Conventions choisies** : valeur d'exercice avec X actualisé, comme dans la synthèse R77 (calc35, fc4) ; plafond d'un put européen égal à X actualisé, le plus serré, X restant un plafond moins précis (calc36) ; change à terme entièrement actualisé (calc24).
+- **Comptabilité de couverture** (calc16, r72-fc10) : couverture d'une dette à taux fixe classée en juste valeur, sans détail des normes.
+- **Touches BA II Plus** : calc21 et calc39, jamais essayées sur une vraie calculatrice.
+- **Dernières retouches non relues par un second vérificateur** : calc3 (étape 3) et calc31 (étape 5), une phrase chacun.
+- **Sources** : écrit à partir des synthèses et des formules du site, et du plan des notes de l'utilisateur. Comparaison par script avec la partie française de ses notes : quatre suites de huit mots communes, toutes des expressions courantes (« la plupart des swaps sont des engagements fermes »…).
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 11. CFA T9 Alternative Investments, synthèses : doutes (26/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée.

@@ -8,6 +8,7 @@
   "weightMid": 7.5,
   "tabs": [
     "synthesis",
+    "map",
     "calc",
     "formulas",
     "flashcards",
@@ -20,126 +21,2997 @@
     "Appliquer la Put-Call Parity pour détecter des arbitrages ou construire des positions synthétiques.",
     "Valoriser une option européenne dans un arbre binomial à une période (probabilités risque-neutres)."
   ],
-  "maps": [],
+  "maps": [
+    {
+      "t": "70. Dérivés et marchés",
+      "group": "r70",
+      "r": [
+        "Les dérivés",
+        [
+          [
+            "Le contrat",
+            [
+              [
+                "Sous-jacent, taille, prix, date",
+                []
+              ],
+              [
+                "Contrat à terme : valeur nulle au départ",
+                []
+              ],
+              [
+                "Ce que l'un gagne, l'autre le perd",
+                []
+              ]
+            ]
+          ],
+          [
+            "La fin",
+            [
+              [
+                "Livraison physique",
+                []
+              ],
+              [
+                "Espèces : la différence seule",
+                []
+              ]
+            ]
+          ],
+          [
+            "L'usage",
+            [
+              [
+                "Couvrir : réduire un risque",
+                []
+              ],
+              [
+                "Spéculer : en créer un",
+                []
+              ]
+            ]
+          ],
+          [
+            "Bourse",
+            [
+              [
+                "Contrats standard, liquides",
+                []
+              ],
+              [
+                "Chambre de compensation : novation",
+                []
+              ]
+            ]
+          ],
+          [
+            "Gré à gré",
+            [
+              [
+                "Sur mesure, moins transparent",
+                []
+              ],
+              [
+                "CCP : risque réduit, mais concentré",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "71. Engagements fermes et options",
+      "group": "r71",
+      "r": [
+        "Deux familles",
+        [
+          [
+            "Engagements fermes",
+            [
+              [
+                "Forward : gré à gré",
+                []
+              ],
+              [
+                "Future : coté, réglé chaque jour",
+                []
+              ],
+              [
+                "Swap : série d'échanges nets",
+                []
+              ]
+            ]
+          ],
+          [
+            "Marge d'un future",
+            [
+              [
+                "Dépôt, pas un prêt",
+                []
+              ],
+              [
+                "Sous le maintien : revenir à l'initiale",
+                []
+              ]
+            ]
+          ],
+          [
+            "Créances conditionnelles",
+            [
+              [
+                "Option : un droit, contre une prime",
+                []
+              ],
+              [
+                "CDS : paie en cas de défaut",
+                []
+              ]
+            ]
+          ],
+          [
+            "Call",
+            [
+              [
+                "Payoff : max(0, S − X)",
+                []
+              ],
+              [
+                "Point mort : X + prime",
+                []
+              ],
+              [
+                "Vendeur nu : perte sans plafond",
+                []
+              ]
+            ]
+          ],
+          [
+            "Put",
+            [
+              [
+                "Payoff : max(0, X − S)",
+                []
+              ],
+              [
+                "Point mort : X − prime",
+                []
+              ],
+              [
+                "Vendeur : perte max X − prime",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "72. Avantages, risques et usages",
+      "group": "r72",
+      "r": [
+        "Pourquoi des dérivés",
+        [
+          [
+            "Avantages",
+            [
+              [
+                "Transférer un risque",
+                []
+              ],
+              [
+                "Créer un profil sur mesure",
+                []
+              ],
+              [
+                "Lire la volatilité implicite",
+                []
+              ],
+              [
+                "Moins d'argent, moins de frais",
+                []
+              ]
+            ]
+          ],
+          [
+            "Risques",
+            [
+              [
+                "Levier ≈ 1 / taux de marge",
+                []
+              ],
+              [
+                "Base : le contrat suit mal",
+                []
+              ],
+              [
+                "Liquidité : appels de marge",
+                []
+              ],
+              [
+                "Contrepartie, systémique",
+                []
+              ]
+            ]
+          ],
+          [
+            "Émetteurs",
+            [
+              [
+                "Flux : cash flow hedge",
+                []
+              ],
+              [
+                "Bilan : fair value hedge",
+                []
+              ],
+              [
+                "Filiale : net investment hedge",
+                []
+              ]
+            ]
+          ],
+          [
+            "Investisseurs",
+            [
+              [
+                "Gagner une exposition",
+                []
+              ],
+              [
+                "Changer la duration ou le bêta",
+                []
+              ],
+              [
+                "Protéger avec des puts",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "73. Arbitrage et coût de portage",
+      "group": "r73",
+      "r": [
+        "Prix sans arbitrage",
+        [
+          [
+            "Principe",
+            [
+              [
+                "Mêmes flux futurs, même prix",
+                []
+              ],
+              [
+                "Actualiser au taux sans risque",
+                []
+              ],
+              [
+                "Pas une prévision",
+                []
+              ]
+            ]
+          ],
+          [
+            "Prix à terme",
+            [
+              [
+                "(S + PV coûts − PV avantages)(1 + r)^T",
+                []
+              ],
+              [
+                "En continu : S × e^((r + c − i)T)",
+                []
+              ]
+            ]
+          ],
+          [
+            "Trop haut",
+            [
+              [
+                "Vendre à terme",
+                []
+              ],
+              [
+                "Emprunter, acheter l'actif",
+                []
+              ]
+            ]
+          ],
+          [
+            "Trop bas",
+            [
+              [
+                "Acheter à terme",
+                []
+              ],
+              [
+                "Vendre à découvert, placer",
+                []
+              ]
+            ]
+          ],
+          [
+            "Portage",
+            [
+              [
+                "Coûts : le prix monte",
+                []
+              ],
+              [
+                "Dividendes, convenience yield : il baisse",
+                []
+              ],
+              [
+                "Devise au taux élevé : moins chère à terme",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "74. Forwards et FRA",
+      "group": "r74",
+      "r": [
+        "Forwards",
+        [
+          [
+            "Prix",
+            [
+              [
+                "Fixé à la signature",
+                []
+              ],
+              [
+                "Ne change plus",
+                []
+              ]
+            ]
+          ],
+          [
+            "Valeur, pour l'acheteur",
+            [
+              [
+                "Départ : 0",
+                []
+              ],
+              [
+                "En cours, sans revenu ni coût : S − F actualisé",
+                []
+              ],
+              [
+                "Échéance : S − F",
+                []
+              ],
+              [
+                "Vendeur : signe opposé",
+                []
+              ]
+            ]
+          ],
+          [
+            "Revenus et coûts",
+            [
+              [
+                "Seulement ceux à venir",
+                []
+              ]
+            ]
+          ],
+          [
+            "Taux à terme",
+            [
+              [
+                "2y3y : dans 2 ans, pour 3 ans",
+                []
+              ],
+              [
+                "Long = court, puis replacé",
+                []
+              ]
+            ]
+          ],
+          [
+            "FRA",
+            [
+              [
+                "L'acheteur paie le fixe",
+                []
+              ],
+              [
+                "Il gagne si le taux monte",
+                []
+              ],
+              [
+                "Réglé au début, donc actualisé",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "75. Futures",
+      "group": "r75",
+      "r": [
+        "Futures",
+        [
+          [
+            "Vie du contrat",
+            [
+              [
+                "Prix : change chaque jour",
+                []
+              ],
+              [
+                "Valeur : zéro chaque soir",
+                []
+              ],
+              [
+                "Forward : l'inverse",
+                []
+              ]
+            ]
+          ],
+          [
+            "Futures de taux",
+            [
+              [
+                "Cours = 100 − taux",
+                []
+              ],
+              [
+                "Taux en baisse : l'acheteur gagne",
+                []
+              ],
+              [
+                "BPV = notionnel × 0,01 % × période",
+                []
+              ]
+            ]
+          ],
+          [
+            "Future ou forward ?",
+            [
+              [
+                "Corrélation positive : future préféré",
+                []
+              ],
+              [
+                "Corrélation négative : forward",
+                []
+              ],
+              [
+                "Taux constants : égalité",
+                []
+              ]
+            ]
+          ],
+          [
+            "Biais de convexité",
+            [
+              [
+                "FRA actualisé : asymétrique",
+                []
+              ],
+              [
+                "Future : symétrique",
+                []
+              ],
+              [
+                "Compte surtout à long terme",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "76. Swaps",
+      "group": "r76",
+      "r": [
+        "Swaps de taux",
+        [
+          [
+            "Prix",
+            [
+              [
+                "C'est le taux fixe",
+                []
+              ],
+              [
+                "(1 − dernier DF) / somme des DF",
+                []
+              ]
+            ]
+          ],
+          [
+            "Valeur",
+            [
+              [
+                "Départ : zéro",
+                []
+              ],
+              [
+                "Payeur du fixe : variable − fixe",
+                []
+              ],
+              [
+                "Taux en hausse : il gagne",
+                []
+              ]
+            ]
+          ],
+          [
+            "Comme des FRA",
+            [
+              [
+                "Même taux fixe partout",
+                []
+              ],
+              [
+                "Un par un : pas zéro, en général",
+                []
+              ],
+              [
+                "Somme : zéro",
+                []
+              ]
+            ]
+          ],
+          [
+            "Comme deux obligations",
+            [
+              [
+                "Payeur du fixe : émet à taux fixe",
+                []
+              ],
+              [
+                "et achète à taux variable",
+                []
+              ]
+            ]
+          ],
+          [
+            "Usages",
+            [
+              [
+                "Dette variable rendue fixe",
+                []
+              ],
+              [
+                "Recevoir le fixe : plus de duration",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "77. Options",
+      "group": "r77",
+      "r": [
+        "Prix d'une option",
+        [
+          [
+            "Prime",
+            [
+              [
+                "Valeur d'exercice + valeur temps",
+                []
+              ],
+              [
+                "Nettement hors de la monnaie : temps seul",
+                []
+              ],
+              [
+                "Échéance : valeur temps nulle",
+                []
+              ]
+            ]
+          ],
+          [
+            "Bornes du call",
+            [
+              [
+                "Plafond : S",
+                []
+              ],
+              [
+                "Plancher : S − PV(X), ou 0",
+                []
+              ]
+            ]
+          ],
+          [
+            "Bornes du put",
+            [
+              [
+                "Plafond : PV(X)",
+                []
+              ],
+              [
+                "Plancher : PV(X) − S, ou 0",
+                []
+              ]
+            ]
+          ],
+          [
+            "Effets opposés",
+            [
+              [
+                "S, taux, stockage : call +, put −",
+                []
+              ],
+              [
+                "X, dividendes : call −, put +",
+                []
+              ]
+            ]
+          ],
+          [
+            "Effets communs",
+            [
+              [
+                "Volatilité : les deux +",
+                []
+              ],
+              [
+                "Durée, sans dividende : les deux +, sauf certains puts européens",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "78. Parité put-call",
+      "group": "r78",
+      "r": [
+        "Parité put-call",
+        [
+          [
+            "Égalité",
+            [
+              [
+                "Protective put : action + put",
+                []
+              ],
+              [
+                "Fiduciary call : call + placement",
+                []
+              ],
+              [
+                "Fin : le plus grand de S et X",
+                []
+              ]
+            ]
+          ],
+          [
+            "Conditions",
+            [
+              [
+                "Options européennes",
+                []
+              ],
+              [
+                "Mêmes sous-jacent, X et échéance",
+                []
+              ]
+            ]
+          ],
+          [
+            "Fabriquer",
+            [
+              [
+                "Call = action + put − placement",
+                []
+              ],
+              [
+                "Put = call − action + placement",
+                []
+              ],
+              [
+                "Signe moins : vendre ou emprunter",
+                []
+              ]
+            ]
+          ],
+          [
+            "Avec un forward",
+            [
+              [
+                "Action = achat à terme + placement",
+                []
+              ],
+              [
+                "c − p = PV(F − X)",
+                []
+              ]
+            ]
+          ],
+          [
+            "Entreprise endettée",
+            [
+              [
+                "Actions : call sur les actifs",
+                []
+              ],
+              [
+                "Dette : sans risque − put",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "79. Modèle binomial",
+      "group": "r79",
+      "r": [
+        "Une période, deux cours",
+        [
+          [
+            "Par la couverture",
+            [
+              [
+                "h = écart option / écart action",
+                []
+              ],
+              [
+                "Valeur finale certaine",
+                []
+              ],
+              [
+                "Actualiser au taux sans risque",
+                []
+              ]
+            ]
+          ],
+          [
+            "Signe de h",
+            [
+              [
+                "Call : positif",
+                []
+              ],
+              [
+                "Put : négatif, actions achetées",
+                []
+              ]
+            ]
+          ],
+          [
+            "Risque-neutre",
+            [
+              [
+                "π = (1 + r − d) / (u − d)",
+                []
+              ],
+              [
+                "Moyenne pondérée, puis actualisée",
+                []
+              ]
+            ]
+          ],
+          [
+            "À retenir",
+            [
+              [
+                "Probabilité réelle inutile",
+                []
+              ],
+              [
+                "d < 1 + r < u",
+                []
+              ],
+              [
+                "Plus d'écart : call et put montent",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  ],
   "calculations": [
     {
       "id": "cfa-t08-calc1",
-      "category": "Forwards & Carry",
-      "title": "Prix à terme sans arbitrage d'une action versant un dividende",
-      "prompt": "Une action cote S0 = 100 €. La valeur actuelle des dividendes attendus sur l'année est PV(I) = 2 € et le taux sans risque annuel est r = 5 %. Calculez le prix forward à 1 an F0(T).",
+      "category": "Coût de portage",
+      "title": "Prix à terme d'une action qui verse un dividende",
+      "prompt": "Une action cote 100 €. La valeur actuelle des dividendes attendus sur l'année est de 2 €. Le taux sans risque est de 5 % (annuel effectif). Calcule le prix à terme (forward price) à un an, sans arbitrage.",
       "inputs": [
         {
-          "label": "Spot S0",
-          "value": "100 €"
+          "label": "Comptant",
+          "value": "100 €"
         },
         {
-          "label": "PV(dividendes)",
-          "value": "2 €"
+          "label": "Dividendes, en valeur actuelle",
+          "value": "2 €"
         },
         {
-          "label": "Taux sans risque r",
-          "value": "5 % (1 an)"
+          "label": "Taux sans risque",
+          "value": "5 % annuel effectif"
         }
       ],
       "steps": [
         {
-          "title": "Ajustement du spot par les revenus connus",
-          "detail": "On soustrait la valeur actuelle des dividendes (avantages de détention) : S0 − PV(I) = 100 − 2 = 98 €.",
+          "title": "Retirer les dividendes",
+          "detail": "L'acheteur à terme ne les recevra pas.",
           "latex": "S_0 - \\text{PV}(I) = 100 - 2 = 98\\text{ €}"
         },
         {
-          "title": "Capitalisation au taux sans risque",
-          "detail": "F0(T) = 98 × 1,05 = 102,90 €.",
+          "title": "Capitaliser au taux sans risque",
+          "detail": "Sur un an.",
           "latex": "F_0(T) = (100 - 2) \\times 1{,}05 = 102{,}90\\text{ €}"
         }
       ],
-      "answer": "F0(T) = 102,90 €",
-      "trap": "Les avantages/revenus (dividendes, convenience yield) RÉDUISENT le prix forward, tandis que les coûts de stockage (storage costs) l'AUGMENTENT.",
+      "answer": "102,90 €",
+      "trap": "Ajouter les dividendes au lieu de les retrancher. Les avantages de détention font baisser le prix à terme ; les coûts de stockage le font monter.",
       "group": "r73"
     },
     {
       "id": "cfa-t08-calc2",
-      "category": "Options · Put-Call Parity",
-      "title": "Détermination du prix d'un Put via la Put-Call Parity",
-      "prompt": "Une action (sans dividende) cote S0 = 50 €. Un Call européen à 1 an de strike X = 50 € vaut c0 = 4,50 € et r = 5 %. Quelle est la valeur théorique du Put européen de même strike et même échéance ?",
+      "category": "Parité put-call",
+      "title": "Le prix d'un put par la parité put-call",
+      "prompt": "Une action sans dividende cote 50 €. Un call européen à un an, de prix d'exercice (exercise price) 50 €, vaut 4,50 €. Le taux sans risque est de 5 % (annuel effectif). Combien vaut le put européen de même prix d'exercice et de même échéance ?",
       "inputs": [
         {
-          "label": "S0 / X",
-          "value": "50 € / 50 €"
+          "label": "Action et prix d'exercice",
+          "value": "50 € et 50 €"
         },
         {
-          "label": "c0",
-          "value": "4,50 €"
+          "label": "Call",
+          "value": "4,50 €"
         },
         {
-          "label": "r (1 an)",
-          "value": "5 %"
+          "label": "Taux sans risque",
+          "value": "5 % annuel effectif"
         }
       ],
       "steps": [
         {
-          "title": "Relation Put-Call Parity",
-          "detail": "S0 + p0 = c0 + X / (1 + r)^T (Protective Put = Fiduciary Call).",
+          "title": "La parité put-call (put-call parity)",
+          "detail": "Action + put = call + prix d'exercice actualisé. On isole le put.",
           "latex": "p_0 = c_0 + \\frac{X}{1 + r} - S_0"
         },
         {
-          "title": "Application numérique",
-          "detail": "X / (1 + r) = 50 / 1,05 = 47,62 € → p0 = 4,50 + 47,62 − 50 = 2,12 €.",
+          "title": "L'application",
+          "detail": "Le prix d'exercice actualisé vaut 50 / 1,05 = 47,62 €.",
           "latex": "p_0 = 4{,}50 + 47{,}62 - 50 = 2{,}12\\text{ €}"
         }
       ],
-      "answer": "p0 = 2,12 €",
-      "trap": "La Put-Call Parity ne s'applique strictement qu'aux options EUROPÉENNES de même sous-jacent, même strike et même échéance.",
+      "answer": "2,12 €",
+      "trap": "Appliquer la parité à des options américaines, ou à deux options de prix d'exercice ou d'échéance différents.",
       "group": "r78"
     },
     {
       "id": "cfa-t08-calc3",
       "category": "Modèle binomial",
-      "title": "Valorisation d'un Call dans un arbre binomial à 1 période",
-      "prompt": "S0 = 100 €, facteur hausse u = 1,20 (S+ = 120 €), facteur baisse d = 0,85 (S− = 85 €), taux sans risque r = 5 %. Valorisez un Call européen à 1 période de strike X = 105 €.",
+      "title": "Un call dans un arbre à une période",
+      "prompt": "Une action sans dividende cote 100 €. Dans une période, son cours sera multiplié par 1,20 ou par 0,85. Le taux sans risque est de 5 % sur la période. Calcule le prix d'un call européen de prix d'exercice 105 €.",
       "inputs": [
         {
-          "label": "S0 / u / d",
-          "value": "100 € / 1,20 / 0,85"
+          "label": "Action",
+          "value": "100 €, puis 120 € ou 85 €"
         },
         {
-          "label": "Strike X / r",
-          "value": "105 € / 5 %"
+          "label": "Facteurs u et d",
+          "value": "1,20 et 0,85"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "105 €"
+        },
+        {
+          "label": "Taux de la période",
+          "value": "5 %"
         }
       ],
       "steps": [
         {
-          "title": "Payoffs à l'échéance",
-          "detail": "En hausse : c+ = max(0, 120 − 105) = 15 €. En baisse : c− = max(0, 85 − 105) = 0 €.",
+          "title": "Les valeurs finales du call",
+          "detail": "Hausse : 120 − 105 = 15 €. Baisse : l'action finit sous 105 €, le call vaut 0 €.",
           "latex": "c^+ = 15\\text{ €},\\quad c^- = 0\\text{ €}"
         },
         {
-          "title": "Probabilité risque-neutre π",
-          "detail": "π = (1 + r − d) / (u − d) = (1,05 − 0,85) / (1,20 − 0,85) = 0,20 / 0,35 = 57,14 %.",
+          "title": "La probabilité risque-neutre (risk-neutral probability)",
+          "detail": "Elle ne dépend que du taux et des deux facteurs.",
           "latex": "\\pi = \\frac{1{,}05 - 0{,}85}{1{,}20 - 0{,}85} = 0{,}5714"
         },
         {
-          "title": "Actualisation au taux sans risque",
-          "detail": "c0 = (0,5714 × 15 + 0,4286 × 0) / 1,05 = 8,5714 / 1,05 = 8,16 €.",
+          "title": "L'actualisation",
+          "detail": "Moyenne pondérée des deux valeurs, actualisée au taux sans risque.",
           "latex": "c_0 = \\frac{0{,}5714 \\times 15}{1{,}05} = 8{,}16\\text{ €}"
         }
       ],
-      "answer": "c0 = 8,16 €",
-      "trap": "Les probabilités réelles subjectives de hausse/baisse n'entrent JAMAIS dans le prix d'une option par arbitrage : seule la probabilité risque-neutre π intervient.",
+      "answer": "8,16 €",
+      "trap": "Utiliser la probabilité réelle d'une hausse. Elle n'entre pas dans le prix : seule la probabilité risque-neutre sert.",
       "group": "r79"
+    },
+    {
+      "id": "cfa-t08-calc4",
+      "group": "r70",
+      "category": "Contrats à terme",
+      "title": "Trente tonnes couvertes sur quarante-cinq",
+      "prompt": "Une brasserie (fictive) aura besoin de 45 tonnes de malt dans quatre mois. Elle achète à terme (forward) 30 tonnes à 380 € la tonne. À l'échéance, le malt vaut 425 € la tonne. Combien lui coûtent en tout ses 45 tonnes si le contrat est livré ? Et s'il est réglé en espèces (cash-settled) ? Quel est son prix moyen ? Refais le calcul du prix moyen pour un cours final de 350 €.",
+      "inputs": [
+        {
+          "label": "Besoin",
+          "value": "45 t"
+        },
+        {
+          "label": "Achat à terme",
+          "value": "30 t à 380 €"
+        },
+        {
+          "label": "Cours final",
+          "value": "425 €, puis 350 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Avec livraison",
+          "detail": "30 tonnes au prix convenu, 15 tonnes au marché.",
+          "latex": "30 \\times 380 + 15 \\times 425 = 17\\,775"
+        },
+        {
+          "title": "En espèces",
+          "detail": "Elle reçoit la différence, puis achète tout au marché.",
+          "latex": "45 \\times 425 - 30 \\times (425 - 380) = 19\\,125 - 1\\,350 = 17\\,775"
+        },
+        {
+          "title": "Prix moyen",
+          "detail": "Les deux modes de règlement donnent le même coût.",
+          "latex": "\\frac{17\\,775}{45} = 395"
+        },
+        {
+          "title": "Si le malt finit à 350 €",
+          "detail": "Le contrat fait perdre 30 € par tonne couverte.",
+          "latex": "\\frac{30 \\times 380 + 15 \\times 350}{45} = \\frac{16\\,650}{45} = 370"
+        },
+        {
+          "title": "Ce que fait la couverture partielle",
+          "detail": "Le cours final varie de 75 €, le prix moyen de 25 € seulement : un tiers du besoin reste exposé."
+        }
+      ],
+      "answer": "17 775 € dans les deux cas · 395 € la tonne en moyenne · 370 € si le malt finit à 350 €",
+      "trap": "Croire que la couverture a échoué quand le prix baisse. Elle sert à réduire l'incertitude, pas à obtenir le meilleur prix."
+    },
+    {
+      "id": "cfa-t08-calc5",
+      "group": "r70",
+      "category": "Mini-cas",
+      "title": "Acheter ou vendre à terme ?",
+      "prompt": "Cinq situations fictives. (1) Un verger vendra ses pommes dans cinq mois. (2) Une compagnie de ferries achètera du carburant tout l'hiver. (3) Un exportateur français sera payé en dollars canadiens dans trois mois. (4) Une ville empruntera dans six mois, au taux du moment ; elle peut utiliser un accord de taux futur (forward rate agreement, FRA). (5) Un fonds sans aucun lien avec le cuivre pense que son prix va monter. Pour chacune : faut-il acheter ou vendre à terme, et quoi ? Laquelle n'est pas une couverture ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Quelle opération t'attend au comptant ? Fais la même, dès maintenant, à terme."
+        },
+        {
+          "title": "Les ventes à venir",
+          "detail": "(1) Vendre des pommes à terme. (3) Vendre des dollars canadiens à terme : il devra les échanger contre des euros."
+        },
+        {
+          "title": "Les achats à venir",
+          "detail": "(2) Acheter du carburant à terme, avec plusieurs échéances."
+        },
+        {
+          "title": "L'emprunt",
+          "detail": "(4) La ville craint une hausse des taux. Elle achète le FRA, où elle paie le taux fixe : c'est l'équivalent d'un emprunt à terme. Autre voie : vendre un future de taux, car son cours baisse quand le taux monte."
+        },
+        {
+          "title": "Le fonds",
+          "detail": "(5) Il achète du cuivre à terme. Il n'avait aucun risque au départ, il en crée un : c'est de la spéculation."
+        }
+      ],
+      "answer": "1 vendre des pommes · 2 acheter du carburant · 3 vendre des dollars canadiens · 4 acheter un FRA (ou vendre un future de taux) · 5 acheter du cuivre, seule spéculation",
+      "trap": "Pour un emprunteur, acheter un future de taux. Son cours est 100 moins le taux : il perdrait justement quand son emprunt coûte plus cher."
+    },
+    {
+      "id": "cfa-t08-calc6",
+      "group": "r70",
+      "category": "Mini-cas",
+      "title": "Trois contrats, trois circuits",
+      "prompt": "Trois contrats fictifs. (A) Une option sur indice, achetée en bourse, avec une taille et une date fixées par la bourse. (B) Un contrat à terme entre une banque et une PME, sur 1 370 000 couronnes, pour le 17 mars, sans dépôt de garantie. (C) Un swap de taux négocié entre deux banques, puis remplacé par deux contrats avec une contrepartie centrale (central counterparty, CCP). Pour chacun : de quel marché s'agit-il, qui porte le risque que l'autre partie ne paie pas, et quel est, selon toi, un inconvénient important ?",
+      "steps": [
+        {
+          "title": "Le contrat A",
+          "detail": "Marché organisé (exchange-traded). La chambre de compensation s'interpose et garantit les paiements. Inconvénient : des clauses standard, qui peuvent mal convenir."
+        },
+        {
+          "title": "Le contrat B",
+          "detail": "Gré à gré (over-the-counter, OTC). Montant et date sur mesure. Inconvénient : chacun supporte le risque de défaut de l'autre."
+        },
+        {
+          "title": "Le contrat C",
+          "detail": "Gré à gré, avec compensation centrale (central clearing). Le swap reste négocié entre banques. La CCP devient la contrepartie de chacune : c'est la novation."
+        },
+        {
+          "title": "L'inconvénient du C",
+          "detail": "Le risque ne disparaît pas. Il est concentré dans la CCP au lieu d'être réparti entre les banques."
+        }
+      ],
+      "answer": "A bourse : risque pris par la chambre, clauses rigides · B gré à gré : risque porté par les deux parties · C gré à gré compensé : risque porté et concentré par la CCP",
+      "trap": "Classer le contrat C parmi les contrats de bourse. La compensation centrale change qui porte le risque, pas la façon dont le contrat est négocié."
+    },
+    {
+      "id": "cfa-t08-calc7",
+      "group": "r71",
+      "category": "Futures",
+      "title": "Un vendeur de blé et son compte de marge",
+      "prompt": "Karim vend 4 contrats futures de 50 tonnes de blé à 218 € la tonne. Par contrat, la marge initiale (initial margin) est de 900 € et la marge de maintien (maintenance margin) de 700 €. Au-dessus de quel cours, le premier soir, reçoit-il un appel de marge ? Un appel ramène le compte à la marge initiale. Le contrat finit ensuite les trois soirées à 220,50 €, 223 €, puis 219 €. Suis son compte et retrouve son résultat total.",
+      "inputs": [
+        {
+          "label": "Position",
+          "value": "4 contrats vendus × 50 t, à 218 €"
+        },
+        {
+          "label": "Marge initiale / de maintien",
+          "value": "900 € / 700 € par contrat"
+        },
+        {
+          "label": "Cours du soir",
+          "value": "220,50 €, 223 €, 219 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le cours qui déclenche l'appel",
+          "detail": "Un vendeur perd quand le cours monte. Il peut perdre 200 € par contrat sans appel.",
+          "latex": "218 + \\frac{900 - 700}{50} = 222"
+        },
+        {
+          "title": "Premier soir : 220,50 €",
+          "detail": "Le compte part de 3 600 €. Le minimum est de 2 800 € : pas d'appel.",
+          "latex": "3\\,600 - 2{,}50 \\times 200 = 3\\,100"
+        },
+        {
+          "title": "Deuxième soir : 223 €",
+          "detail": "Le solde passe sous le minimum. Karim remonte jusqu'à la marge initiale : il verse 1 000 €.",
+          "latex": "3\\,100 - 2{,}50 \\times 200 = 2\\,600 < 2\\,800"
+        },
+        {
+          "title": "Troisième soir : 219 €",
+          "detail": "Le cours baisse, il gagne.",
+          "latex": "3\\,600 + 4 \\times 200 = 4\\,400"
+        },
+        {
+          "title": "Contrôle",
+          "detail": "Il a versé 4 600 € et il lui reste 4 400 €.",
+          "latex": "(218 - 219) \\times 200 = -200"
+        }
+      ],
+      "answer": "Appel si le cours dépasse 222 € · versement de 1 000 € le deuxième soir · solde final de 4 400 € · perte totale de 200 €",
+      "trap": "Verser 200 € pour revenir à la marge de maintien. Sur un compte de futures, on remonte jusqu'à la marge initiale."
+    },
+    {
+      "id": "cfa-t08-calc8",
+      "group": "r71",
+      "category": "Swaps",
+      "title": "Un an de paiements nets",
+      "prompt": "Une entreprise fictive paie le taux fixe d'un swap de 24 M€ : 3,4 % par an, avec un paiement par trimestre pendant un an. Le taux de référence (market reference rate, MRR) à trois mois est fixé au début de chaque trimestre et payé à la fin. Il vaut successivement 3,0 %, 3,3 %, 3,6 % et 3,8 %. Compte chaque trimestre pour un quart d'année. Calcule les quatre paiements nets et leur total. Lequel était connu dès la signature ?",
+      "inputs": [
+        {
+          "label": "Notionnel",
+          "value": "24 M€"
+        },
+        {
+          "label": "Taux fixe payé",
+          "value": "3,4 % par an"
+        },
+        {
+          "label": "MRR au début de chaque trimestre",
+          "value": "3,0 % · 3,3 % · 3,6 % · 3,8 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La jambe fixe",
+          "detail": "Toujours la même.",
+          "latex": "24\\,000\\,000 \\times 3{,}4\\% \\times \\frac{1}{4} = 204\\,000"
+        },
+        {
+          "title": "La jambe variable",
+          "detail": "Avec les quatre MRR successifs : 180 000 €, 198 000 €, 216 000 € et 228 000 €.",
+          "latex": "24\\,000\\,000 \\times 3{,}0\\% \\times \\frac{1}{4} = 180\\,000"
+        },
+        {
+          "title": "Les paiements nets",
+          "detail": "Variable reçu moins fixe payé : −24 000 €, −6 000 €, +12 000 € et +24 000 €. Un seul paiement par date."
+        },
+        {
+          "title": "Le total",
+          "detail": "Sans actualiser.",
+          "latex": "-24\\,000 - 6\\,000 + 12\\,000 + 24\\,000 = +6\\,000"
+        },
+        {
+          "title": "Le paiement connu",
+          "detail": "Le premier : le MRR du premier trimestre est déjà fixé le jour de la signature."
+        }
+      ],
+      "answer": "Elle paie 24 000 €, paie 6 000 €, reçoit 12 000 €, reçoit 24 000 € · total : +6 000 € · le premier est connu dès la signature",
+      "trap": "Utiliser le MRR observé le jour du paiement. Le taux du trimestre a été fixé à son début."
+    },
+    {
+      "id": "cfa-t08-calc9",
+      "group": "r71",
+      "category": "Dérivés de crédit",
+      "title": "Une protection qui sert",
+      "prompt": "Un fonds détient 8 M€ d'une obligation. Il achète une protection (credit default swap, CDS) de cinq ans sur le même montant, pour 1,5 % par an, payé chaque trimestre à terme échu. L'émetteur fait défaut juste après le septième paiement. Le taux de recouvrement (recovery rate) est de 40 %. On ignore les primes courues, les coupons reçus et l'actualisation. Que verse le vendeur de protection ? Quel est le résultat du CDS pour chaque partie ? Que reste-t-il au fonds, obligation comprise ?",
+      "inputs": [
+        {
+          "label": "Notionnel",
+          "value": "8 M€"
+        },
+        {
+          "label": "Prime",
+          "value": "1,5 % par an, chaque trimestre"
+        },
+        {
+          "label": "Primes déjà payées",
+          "value": "7"
+        },
+        {
+          "label": "Recouvrement",
+          "value": "40 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les primes payées",
+          "detail": "Chaque trimestre coûte 30 000 €.",
+          "latex": "7 \\times 8\\,000\\,000 \\times 1{,}5\\% \\times \\frac{1}{4} = 210\\,000"
+        },
+        {
+          "title": "L'indemnité",
+          "detail": "Le vendeur compense la perte de valeur.",
+          "latex": "8\\,000\\,000 \\times (1 - 0{,}40) = 4\\,800\\,000"
+        },
+        {
+          "title": "Le résultat du CDS",
+          "detail": "Gain pour le fonds, perte égale pour le vendeur.",
+          "latex": "4\\,800\\,000 - 210\\,000 = 4\\,590\\,000"
+        },
+        {
+          "title": "Avec l'obligation",
+          "detail": "L'obligation vaut encore 3,2 M€. Avec l'indemnité, le fonds retrouve son nominal, moins les primes.",
+          "latex": "3\\,200\\,000 + 4\\,800\\,000 - 210\\,000 = 7\\,790\\,000"
+        }
+      ],
+      "answer": "Indemnité : 4,8 M€ · CDS : +4,59 M€ pour le fonds, −4,59 M€ pour le vendeur · il reste 7,79 M€ au fonds (hors coupons)",
+      "trap": "Verser tout le notionnel. Le vendeur ne paie que la part perdue : le notionnel multiplié par 1 moins le taux de recouvrement."
+    },
+    {
+      "id": "cfa-t08-calc10",
+      "group": "r71",
+      "category": "Options",
+      "title": "Quatre positions, deux cours finals",
+      "prompt": "Un call et un put sur la même action ont le même prix d'exercice (exercise price) de 32 € et la même échéance. Le call coûte 1,80 € et le put 2,40 €. Calcule, par action, le profit de l'acheteur et du vendeur de chaque option si l'action finit à 27 €, puis à 35 €. Donne les deux points morts (breakeven) et la perte maximale de chaque vendeur, s'il n'a pas d'autre position.",
+      "inputs": [
+        {
+          "label": "Prix d'exercice",
+          "value": "32 €"
+        },
+        {
+          "label": "Prime du call",
+          "value": "1,80 €"
+        },
+        {
+          "label": "Prime du put",
+          "value": "2,40 €"
+        },
+        {
+          "label": "Cours final",
+          "value": "27 €, puis 35 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Action à 27 €",
+          "detail": "Le call ne vaut rien, le put vaut 5 €. Acheteur du call : −1,80 €. Acheteur du put : 5 − 2,40 = +2,60 €."
+        },
+        {
+          "title": "Action à 35 €",
+          "detail": "Le call vaut 3 €, le put ne vaut rien. Acheteur du call : 3 − 1,80 = +1,20 €. Acheteur du put : −2,40 €."
+        },
+        {
+          "title": "Les vendeurs",
+          "detail": "On change le signe. Call vendu : +1,80 €, puis −1,20 €. Put vendu : −2,60 €, puis +2,40 €."
+        },
+        {
+          "title": "Les points morts",
+          "detail": "L'acheteur doit d'abord récupérer sa prime.",
+          "latex": "32 + 1{,}80 = 33{,}80 \\qquad 32 - 2{,}40 = 29{,}60"
+        },
+        {
+          "title": "Les pertes maximales",
+          "detail": "Vendeur du call : sans plafond, car l'action peut toujours monter. Vendeur du put : 29,60 €, si l'action tombe à zéro."
+        }
+      ],
+      "answer": "À 27 € : call −1,80 / +1,80, put +2,60 / −2,60 (acheteur / vendeur) · à 35 € : call +1,20 / −1,20, put −2,40 / +2,40 · points morts 33,80 € et 29,60 € · perte sans plafond (call), 29,60 € (put)",
+      "trap": "Oublier la prime du vendeur. Sa perte maximale sur le put est 32 − 2,40, pas 32."
+    },
+    {
+      "id": "cfa-t08-calc11",
+      "group": "r71",
+      "category": "Options",
+      "title": "Trois façons de parier sur une hausse",
+      "prompt": "Nora pense qu'une action va monter. Le prix à terme (forward price) et le prix d'exercice des options valent 64 €. Le call et le put coûtent 3,20 € chacun. Elle hésite : acheter à terme, acheter le call ou vendre le put. Calcule le profit de chaque choix pour un cours final de 50 €, 62 € et 75 €. À partir de quel cours final le contrat à terme devient-il le meilleur des trois ? En dessous de quel cours final le call est-il le meilleur ? On ignore l'intérêt sur les primes.",
+      "inputs": [
+        {
+          "label": "Prix à terme et prix d'exercice",
+          "value": "64 €"
+        },
+        {
+          "label": "Primes",
+          "value": "3,20 € pour le call et pour le put"
+        },
+        {
+          "label": "Cours finals",
+          "value": "50 €, 62 €, 75 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Acheter à terme",
+          "detail": "Le cours final moins 64 : −14 €, −2 €, +11 €."
+        },
+        {
+          "title": "Acheter le call",
+          "detail": "Au pire, elle perd la prime : −3,20 €, −3,20 €, puis 11 − 3,20 = +7,80 €."
+        },
+        {
+          "title": "Vendre le put",
+          "detail": "Au mieux, elle garde la prime : 3,20 − 14 = −10,80 €, puis 3,20 − 2 = +1,20 €, puis +3,20 €."
+        },
+        {
+          "title": "Le terme passe en tête",
+          "detail": "Il bat toujours le call au-dessus de 60,80 €. Il lui reste à battre la prime gardée par le vendeur du put.",
+          "latex": "S_T - 64 = 3{,}20 \\;\\Rightarrow\\; S_T = 67{,}20"
+        },
+        {
+          "title": "Le call passe en tête",
+          "detail": "Sous 64 €, on cherche où la perte du vendeur du put atteint la prime du call.",
+          "latex": "3{,}20 - (64 - S_T) = -3{,}20 \\;\\Rightarrow\\; S_T = 57{,}60"
+        }
+      ],
+      "answer": "À 50 € : terme −14, call −3,20, put vendu −10,80 · à 62 € : −2, −3,20, +1,20 · à 75 € : +11, +7,80, +3,20 · terme le meilleur au-dessus de 67,20 €, call en dessous de 57,60 €, put vendu entre les deux",
+      "trap": "Choisir sur le seul sens du marché. Les trois positions sont haussières : c'est l'ampleur du mouvement qui les départage."
+    },
+    {
+      "id": "cfa-t08-calc12",
+      "group": "r71",
+      "category": "Mini-cas",
+      "title": "Promesse ferme ou paiement sous condition ?",
+      "prompt": "Six contrats fictifs, décrits sans leur nom. (1) Deux entreprises échangent chaque semestre un taux fixe contre un taux variable. (2) Un fonds verse une prime régulière et sera indemnisé si un émetteur fait défaut. (3) Un meunier s'engage en bourse à acheter du blé en mars, avec un compte de marge. (4) Un investisseur paie aujourd'hui pour pouvoir vendre des actions à 40 €, s'il le souhaite. (5) Une société s'engage auprès de sa banque à vendre un million de dollars dans deux mois. (6) Une station de ski paie une prime et touchera une somme fixe si l'hiver est trop doux. Nomme chaque contrat, puis classe-le : engagement ferme (forward commitment) ou créance conditionnelle (contingent claim) ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Les deux parties doivent-elles s'exécuter quoi qu'il arrive, ou le paiement dépend-il d'un événement ?"
+        },
+        {
+          "title": "Les engagements fermes",
+          "detail": "(1) Swap de taux. (3) Future, acheté. (5) Contrat à terme (forward) de change, vendu."
+        },
+        {
+          "title": "Les créances conditionnelles",
+          "detail": "(2) Credit default swap (CDS) : l'événement est le défaut. (4) Put, acheté : l'événement est un cours sous 40 €. (6) Dérivé météo : l'événement est un hiver doux."
+        },
+        {
+          "title": "Un indice utile",
+          "detail": "Dans les trois créances conditionnelles, l'un des deux paie une prime. Un engagement ferme ne coûte en général rien au départ. Un dépôt de marge n'est pas un prix."
+        }
+      ],
+      "answer": "Fermes : 1 swap de taux, 3 future, 5 forward de change · conditionnelles : 2 CDS, 4 put, 6 dérivé météo",
+      "trap": "Se fier au mot swap. La plupart des swaps sont des engagements fermes, mais le CDS est une créance conditionnelle."
+    },
+    {
+      "id": "cfa-t08-calc13",
+      "group": "r72",
+      "category": "Risques",
+      "title": "La même baisse, deux douleurs",
+      "prompt": "Un contrat future sur indice vaut 25 € par point et cote 3 600 points. La marge initiale représente 7 % du notionnel. Ali achète un contrat et ne dépose que la marge. Bea achète pour 90 000 €, le notionnel du contrat, un fonds qui suit l'indice, sans emprunter. L'indice et le future perdent 2,4 %. Calcule la perte de chacun, en euros et en pourcentage de l'argent engagé. Quelle baisse efface toute la marge d'Ali ?",
+      "inputs": [
+        {
+          "label": "Contrat",
+          "value": "25 € × 3 600 points"
+        },
+        {
+          "label": "Marge initiale",
+          "value": "7 %"
+        },
+        {
+          "label": "Mouvement",
+          "value": "−2,4 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le notionnel et la marge",
+          "detail": "",
+          "latex": "25 \\times 3\\,600 = 90\\,000 \\qquad 7\\% \\times 90\\,000 = 6\\,300"
+        },
+        {
+          "title": "La perte en euros",
+          "detail": "La même pour les deux.",
+          "latex": "2{,}4\\% \\times 90\\,000 = 2\\,160"
+        },
+        {
+          "title": "En part de l'argent engagé",
+          "detail": "Ali, puis Bea.",
+          "latex": "\\frac{2\\,160}{6\\,300} = 34{,}3\\% \\qquad \\frac{2\\,160}{90\\,000} = 2{,}4\\%"
+        },
+        {
+          "title": "Le levier (leverage)",
+          "detail": "Une marge de 7 % multiplie les mouvements par environ 14.",
+          "latex": "\\frac{1}{0{,}07} = 14{,}3"
+        },
+        {
+          "title": "La marge effacée",
+          "detail": "Il suffit que l'indice perde le taux de marge : 7 %. L'appel de marge arrive bien avant."
+        }
+      ],
+      "answer": "2 160 € de perte chacun : 34,3 % de la marge d'Ali, 2,4 % de la mise de Bea · une baisse de 7 % efface la marge",
+      "trap": "Croire que le future est plus risqué en soi. Si Ali gardait les 83 700 € restants de côté, sa perte serait aussi de 2,4 % de son argent."
+    },
+    {
+      "id": "cfa-t08-calc14",
+      "group": "r72",
+      "category": "Risques",
+      "title": "Du kérosène couvert avec du gazole",
+      "prompt": "Une compagnie aérienne fictive achètera 5 000 tonnes de kérosène dans trois mois. Aucun contrat ne porte sur le kérosène : elle achète 50 futures de 100 tonnes sur le gazole. Aujourd'hui, le kérosène vaut 760 € la tonne et le future 690 €. Trois mois plus tard, le kérosène vaut 842 € et le future 758 €. Quel est le coût réel d'une tonne de kérosène ? Quel aurait été ce coût sans couverture, puis avec une base (basis) inchangée ? La base est ici le prix du kérosène moins celui du future.",
+      "inputs": [
+        {
+          "label": "Besoin",
+          "value": "5 000 t"
+        },
+        {
+          "label": "Couverture",
+          "value": "50 futures de 100 t, achetés à 690 €"
+        },
+        {
+          "label": "Kérosène",
+          "value": "760 €, puis 842 €"
+        },
+        {
+          "label": "Future gazole",
+          "value": "690 €, puis 758 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le gain sur les futures",
+          "detail": "",
+          "latex": "(758 - 690) \\times 5\\,000 = 340\\,000"
+        },
+        {
+          "title": "Le coût réel",
+          "detail": "La facture, moins ce gain.",
+          "latex": "\\frac{842 \\times 5\\,000 - 340\\,000}{5\\,000} = 774"
+        },
+        {
+          "title": "La base",
+          "detail": "Elle s'élargit de 14 €.",
+          "latex": "760 - 690 = 70 \\qquad 842 - 758 = 84"
+        },
+        {
+          "title": "Avec une base inchangée",
+          "detail": "Le coût aurait été celui d'aujourd'hui.",
+          "latex": "690 + 70 = 760"
+        },
+        {
+          "title": "La lecture",
+          "detail": "La couverture a absorbé 68 € de hausse sur 82 €. Les 14 € restants viennent du risque de base (basis risk) : la base a bougé.",
+          "latex": "690 + 84 = 774"
+        }
+      ],
+      "answer": "774 € la tonne · sans couverture : 842 € · avec une base inchangée : 760 €",
+      "trap": "Penser qu'une bonne quantité couverte suffit. Si le contrat porte sur un autre produit, l'écart entre les deux prix peut bouger."
+    },
+    {
+      "id": "cfa-t08-calc15",
+      "group": "r72",
+      "category": "Mini-cas",
+      "title": "Qui peut perdre si l'autre ne paie pas ?",
+      "prompt": "Quatre positions fictives. (A) Hugo a vendu un put de gré à gré et a déjà encaissé toute la prime. (B) Inès a acheté un call de gré à gré, sans garantie, et payé la prime. (C) Une PME et une banque ont signé un forward sur mesure, sans dépôt ni règlement avant l'échéance. (D) Jade a acheté un future en bourse. Pour chacune, qui supporte un risque de contrepartie (counterparty risk) ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "L'autre partie pourrait-elle me devoir de l'argent un jour ?"
+        },
+        {
+          "title": "Le vendeur du put (A)",
+          "detail": "Non. Hugo a déjà tout reçu : personne ne lui devra rien. C'est lui qui pourra devoir de l'argent."
+        },
+        {
+          "title": "L'acheteuse du call (B)",
+          "detail": "Oui. Si l'action monte, le vendeur devra payer Inès."
+        },
+        {
+          "title": "Le forward (C)",
+          "detail": "Oui, pour les deux. Le contrat peut devenir positif d'un côté comme de l'autre."
+        },
+        {
+          "title": "Le future (D)",
+          "detail": "Très peu. La marge, le règlement quotidien et la chambre de compensation (clearinghouse) réduisent ce risque."
+        }
+      ],
+      "answer": "A : l'acheteur du put seulement · B : Inès seulement · C : les deux · D : risque très réduit pour les deux",
+      "trap": "Confondre perdre de l'argent et subir un défaut. Hugo peut perdre beaucoup si l'action chute, mais pas à cause de sa contrepartie."
+    },
+    {
+      "id": "cfa-t08-calc16",
+      "group": "r72",
+      "category": "Mini-cas",
+      "title": "Entreprise ou gérant, et quelle couverture ?",
+      "prompt": "Cinq situations fictives. (1) Une société a un emprunt à taux variable : elle entre dans un swap où elle paie le fixe. (2) Une société veut stabiliser la juste valeur (fair value) de sa dette à taux fixe : elle entre dans un swap où elle reçoit le fixe et paie le variable. (3) Un groupe français possède une filiale au Canada : il vend des dollars canadiens à terme pour stabiliser la valeur, en euros, de son investissement dans cette filiale. (4) Un fonds d'actions vend des futures sur indice avant une élection. (5) Une société vend à terme les dollars d'une vente prévue pour juin, pas encore facturée. Pour chacune : usage d'émetteur (issuer) ou d'investisseur (investor) ? Pour les émetteurs, quel type de couverture comptable (hedge accounting) ?",
+      "steps": [
+        {
+          "title": "Séparer les deux usages",
+          "detail": "Une entreprise protège ses flux, son résultat ou son bilan : c'est un usage d'émetteur. Un gérant règle le risque d'un portefeuille : c'est un usage d'investisseur. Seul le cas (4) est un usage d'investisseur."
+        },
+        {
+          "title": "Des flux futurs incertains",
+          "detail": "(1) Les intérêts deviennent fixes. (5) Le montant en euros devient certain. C'est une couverture de flux de trésorerie (cash flow hedge)."
+        },
+        {
+          "title": "Une valeur au bilan",
+          "detail": "(2) La dette à taux fixe change de valeur avec les taux. Le swap compense ces variations : couverture de juste valeur (fair value hedge)."
+        },
+        {
+          "title": "Une filiale étrangère",
+          "detail": "(3) On protège la valeur en euros des capitaux propres de la filiale : couverture d'investissement net (net investment hedge)."
+        }
+      ],
+      "answer": "1 émetteur, flux · 2 émetteur, juste valeur · 3 émetteur, investissement net · 4 investisseur · 5 émetteur, flux",
+      "trap": "Classer selon l'instrument. Les cas (1) et (2) utilisent tous deux un swap de taux, mais l'un fixe des flux et l'autre stabilise une valeur."
+    },
+    {
+      "id": "cfa-t08-calc17",
+      "group": "r73",
+      "category": "Arbitrage",
+      "title": "Un forward trop cher, malgré le dividende",
+      "prompt": "Une action cote 75 €. Elle versera un dividende de 2 € dans six mois. Le taux sans risque est de 4 % (taux annuel effectif), pour toutes les durées. Une banque accepte d'acheter l'action à terme dans un an à 77,50 €. Tu peux emprunter et placer au taux sans risque. Quel est le prix à terme sans arbitrage ? Que fais-tu, et combien gagnes-tu sur 1 000 actions ?",
+      "inputs": [
+        {
+          "label": "Comptant",
+          "value": "75 €"
+        },
+        {
+          "label": "Dividende",
+          "value": "2 € dans six mois"
+        },
+        {
+          "label": "Taux",
+          "value": "4 % annuel effectif"
+        },
+        {
+          "label": "Prix à terme proposé",
+          "value": "77,50 € à un an"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La valeur actuelle du dividende",
+          "detail": "L'acheteur à terme ne le recevra pas : on le retire.",
+          "latex": "\\frac{2}{1{,}04^{0{,}5}} = 1{,}96"
+        },
+        {
+          "title": "Le prix sans arbitrage",
+          "detail": "Garde les décimales jusqu'au bout.",
+          "latex": "F_0(1) = (75 - 1{,}9612) \\times 1{,}04 = 75{,}96"
+        },
+        {
+          "title": "Aujourd'hui",
+          "detail": "77,50 € est trop haut : vends à terme. Emprunte 75 € et achète l'action. Mise de départ : zéro."
+        },
+        {
+          "title": "Dans six mois",
+          "detail": "Tu reçois 2 € et tu les places à 4 %. Dans un an, ils vaudront 2,04 €."
+        },
+        {
+          "title": "Dans un an",
+          "detail": "Tu livres l'action contre 77,50 € et tu rembourses 78 €.",
+          "latex": "77{,}50 + 2{,}04 - 75 \\times 1{,}04 = 1{,}54"
+        }
+      ],
+      "answer": "Prix sans arbitrage : 75,96 € · vendre à terme, emprunter, acheter l'action · 1,54 € par action, soit environ 1 540 €",
+      "trap": "Oublier le dividende. On trouverait 78 €, et l'offre à 77,50 € paraîtrait trop basse : l'arbitrage serait fait à l'envers."
+    },
+    {
+      "id": "cfa-t08-calc18",
+      "group": "r73",
+      "category": "Arbitrage",
+      "title": "Un arbitrage qui a un coût",
+      "prompt": "Une action sans dividende cote 120 €. Le taux sans risque est de 3 % (annuel effectif). Un contrat à terme à huit mois se négocie à 121,20 €. Tu peux emprunter et placer à ce taux, et vendre l'action à découvert (short sale). Un arbitrage coûte au total 0,90 € par action, payé à l'échéance, dans un sens comme dans l'autre. Y a-t-il un gain à prendre ? Et si le contrat cotait 121,80 € ? Entre quels prix à terme aucun arbitrage n'est-il rentable ?",
+      "inputs": [
+        {
+          "label": "Comptant",
+          "value": "120 €"
+        },
+        {
+          "label": "Taux",
+          "value": "3 % annuel effectif"
+        },
+        {
+          "label": "Échéance",
+          "value": "8 mois"
+        },
+        {
+          "label": "Prix à terme",
+          "value": "121,20 €, puis 121,80 €"
+        },
+        {
+          "label": "Frais",
+          "value": "0,90 € à l'échéance"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le prix sans arbitrage",
+          "detail": "",
+          "latex": "F_0 = 120 \\times 1{,}03^{8/12} = 122{,}39"
+        },
+        {
+          "title": "L'opération",
+          "detail": "Le terme est trop bas : achète à terme, vends l'action à découvert et place 120 €."
+        },
+        {
+          "title": "À 121,20 €",
+          "detail": "Ton placement vaut 122,39 €. Tu paies 121,20 €, tu rends l'action et tu règles les frais.",
+          "latex": "122{,}39 - 121{,}20 - 0{,}90 = 0{,}29"
+        },
+        {
+          "title": "À 121,80 €",
+          "detail": "L'écart ne couvre plus les frais.",
+          "latex": "122{,}39 - 121{,}80 = 0{,}59 < 0{,}90"
+        },
+        {
+          "title": "La zone sans arbitrage",
+          "detail": "",
+          "latex": "122{,}39 - 0{,}90 = 121{,}49 \\qquad 122{,}39 + 0{,}90 = 123{,}29"
+        }
+      ],
+      "answer": "À 121,20 € : oui, 0,29 € par action · à 121,80 € : non · aucun arbitrage rentable entre 121,49 € et 123,29 €",
+      "trap": "Conclure qu'un petit écart de prix prouve que le marché se trompe. Il peut durer s'il coûte plus à corriger qu'il ne rapporte."
+    },
+    {
+      "id": "cfa-t08-calc19",
+      "group": "r73",
+      "category": "Réplication",
+      "title": "Fabriquer un forward avec un emprunt",
+      "prompt": "Une action sans dividende cote 54 €. Le taux sans risque est de 3,5 % (annuel effectif). Tu veux la même chose qu'un achat à terme à neuf mois, sans signer de contrat à terme. Que fais-tu aujourd'hui ? Calcule ton résultat si l'action finit à 48 €, puis à 61 €, et compare-le à celui du forward. Comment fabriquer une vente à terme ?",
+      "inputs": [
+        {
+          "label": "Comptant",
+          "value": "54 €"
+        },
+        {
+          "label": "Taux",
+          "value": "3,5 % annuel effectif"
+        },
+        {
+          "label": "Durée",
+          "value": "9 mois"
+        },
+        {
+          "label": "Cours finals",
+          "value": "48 € et 61 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Aujourd'hui",
+          "detail": "Emprunte 54 € et achète l'action. Tu n'as rien déboursé, comme avec un forward."
+        },
+        {
+          "title": "La dette à neuf mois",
+          "detail": "C'est exactement le prix à terme sans arbitrage.",
+          "latex": "54 \\times 1{,}035^{0{,}75} = 55{,}41"
+        },
+        {
+          "title": "Les deux résultats",
+          "detail": "Valeur de l'action, moins la dette.",
+          "latex": "48 - 55{,}41 = -7{,}41 \\qquad 61 - 55{,}41 = +5{,}59"
+        },
+        {
+          "title": "La comparaison",
+          "detail": "Un achat à terme à 55,41 € donne les mêmes résultats, quel que soit le cours. C'est une réplication (replication)."
+        },
+        {
+          "title": "Dans l'autre sens",
+          "detail": "Pour une vente à terme : vends l'action à découvert et place les 54 €."
+        }
+      ],
+      "answer": "Emprunter 54 € et acheter l'action · −7,41 € à 48 €, +5,59 € à 61 €, comme le forward à 55,41 € · vente à terme : vente à découvert et placement",
+      "trap": "Acheter l'action avec ton propre argent et comparer. Sans l'emprunt, tu as avancé 54 € : ce n'est plus la même position."
+    },
+    {
+      "id": "cfa-t08-calc20",
+      "group": "r73",
+      "category": "Coût de portage",
+      "title": "Ce que vaut le fait d'avoir le métal",
+      "prompt": "Un métal cote 1 250 € la tonne au comptant et 1 270 € à terme, à six mois. Le taux sans risque est de 4,5 % (annuel effectif). Le stockage et l'assurance coûtent 35 € en valeur actuelle. Quel serait le prix à terme sans aucun avantage à détenir le métal ? Quelle valeur actuelle le marché donne-t-il à cet avantage (convenience yield) ?",
+      "inputs": [
+        {
+          "label": "Comptant",
+          "value": "1 250 €"
+        },
+        {
+          "label": "Prix à terme à six mois",
+          "value": "1 270 €"
+        },
+        {
+          "label": "Taux",
+          "value": "4,5 % annuel effectif"
+        },
+        {
+          "label": "Coûts, en valeur actuelle",
+          "value": "35 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sans avantage",
+          "detail": "Les coûts de détention font monter le prix à terme.",
+          "latex": "(1\\,250 + 35) \\times 1{,}045^{0{,}5} = 1\\,313{,}59"
+        },
+        {
+          "title": "Le constat",
+          "detail": "Le marché cote 1 270 € seulement. Quelque chose retient le prix : un avantage à avoir le métal tout de suite."
+        },
+        {
+          "title": "Isoler cet avantage",
+          "detail": "On part du prix à terme actualisé.",
+          "latex": "\\frac{1\\,270}{1{,}045^{0{,}5}} = 1\\,242{,}35"
+        },
+        {
+          "title": "Sa valeur actuelle",
+          "detail": "",
+          "latex": "1\\,285 - 1\\,242{,}35 = 42{,}65"
+        },
+        {
+          "title": "Le sens",
+          "detail": "Une usine qui a du stock ne s'arrête pas si le métal vient à manquer. Cet avantage ne donne pas d'argent, mais il a un prix."
+        }
+      ],
+      "answer": "Sans avantage : 1 313,59 € · avantage de détention : 42,65 € la tonne en valeur actuelle",
+      "trap": "Prendre l'écart 1 313,59 − 1 270 = 43,59 €. C'est la valeur dans six mois : il faut l'actualiser."
+    },
+    {
+      "id": "cfa-t08-calc21",
+      "group": "r73",
+      "category": "Coût de portage",
+      "title": "Un indice qui vaut moins cher à terme",
+      "prompt": "Un indice d'actions cote 7 300 points. Le taux sans risque est de 2,8 % et le rendement du dividende (dividend yield) de 3,6 %, tous deux annuels et en temps continu. Quel est le prix à terme à neuf mois ? Un collègue conclut : « Le marché prévoit une baisse. » A-t-il raison ? Pour quel taux sans risque le prix à terme serait-il égal au comptant ?",
+      "inputs": [
+        {
+          "label": "Indice",
+          "value": "7 300 points"
+        },
+        {
+          "label": "Taux sans risque continu",
+          "value": "2,8 %"
+        },
+        {
+          "label": "Rendement du dividende continu",
+          "value": "3,6 %"
+        },
+        {
+          "label": "Durée",
+          "value": "9 mois"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le portage net",
+          "detail": "Le taux coûte, le dividende rapporte.",
+          "latex": "2{,}8\\% - 3{,}6\\% = -0{,}8\\%"
+        },
+        {
+          "title": "Le prix à terme",
+          "detail": "Neuf mois font 0,75 an.",
+          "latex": "7\\,300 \\times e^{-0{,}008 \\times 0{,}75} = 7\\,300 \\times e^{-0{,}006} = 7\\,256{,}33"
+        },
+        {
+          "title": "Le collègue",
+          "detail": "Il se trompe. Ce prix vient du taux et du dividende, sans aucune prévision. L'acheteur à terme paie moins parce qu'il ne reçoit pas les dividendes."
+        },
+        {
+          "title": "L'égalité",
+          "detail": "Quand le taux compense exactement le dividende : 3,6 %."
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Saisis 0.006, puis +/−, puis 2ND e^x : tu obtiens 0,99402. Multiplie par 7300."
+        }
+      ],
+      "answer": "7 256,33 points · non : c'est le portage, pas une prévision · égalité pour un taux de 3,6 %",
+      "trap": "Ajouter le dividende au taux. Un avantage de détention se retranche."
+    },
+    {
+      "id": "cfa-t08-calc22",
+      "group": "r74",
+      "category": "Forwards",
+      "title": "Le contrat du vendeur, cinq mois après",
+      "prompt": "Un investisseur vend à terme, pour dans un an, une action sans dividende qui cote 88 €. Le taux sans risque est de 4 % (annuel effectif). Cinq mois plus tard, l'action cote 84 € et le taux est tombé à 3,5 % pour toutes les durées. Quel est le prix à terme fixé au départ ? Quelle est la valeur du contrat pour le vendeur aujourd'hui ? Et à l'échéance, si l'action finit à 93 € ?",
+      "inputs": [
+        {
+          "label": "Au départ",
+          "value": "88 €, taux de 4 %, un an"
+        },
+        {
+          "label": "Après cinq mois",
+          "value": "84 €, taux de 3,5 %"
+        },
+        {
+          "label": "À l'échéance",
+          "value": "93 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le prix convenu",
+          "detail": "Il donne au contrat une valeur nulle au départ.",
+          "latex": "F_0(1) = 88 \\times 1{,}04 = 91{,}52"
+        },
+        {
+          "title": "Actualiser sur le temps restant",
+          "detail": "Il reste sept mois, au taux d'aujourd'hui.",
+          "latex": "\\frac{91{,}52}{1{,}035^{7/12}} = 89{,}70"
+        },
+        {
+          "title": "La valeur pour l'acheteur",
+          "detail": "",
+          "latex": "84 - 89{,}70 = -5{,}70"
+        },
+        {
+          "title": "La valeur pour le vendeur",
+          "detail": "L'opposé : +5,70 € par action."
+        },
+        {
+          "title": "À l'échéance",
+          "detail": "Il n'y a plus rien à actualiser.",
+          "latex": "91{,}52 - 93 = -1{,}48"
+        }
+      ],
+      "answer": "Prix à terme : 91,52 € · valeur pour le vendeur : +5,70 € après cinq mois, −1,48 € à l'échéance",
+      "trap": "Actualiser sur un an ou sur les cinq mois écoulés. C'est le temps restant qui compte."
+    },
+    {
+      "id": "cfa-t08-calc23",
+      "group": "r74",
+      "category": "Forwards",
+      "title": "Un dividende passé, un dividende à venir",
+      "prompt": "Tu as acheté une action à terme à 66 €. Il reste six mois. L'action cote 68,50 €. Elle a versé 1,20 € le mois dernier et versera encore 1,30 € dans trois mois. Le taux sans risque est de 4 % (annuel effectif). Combien vaut ton contrat ? Combien trouverais-tu, à tort, sans tenir compte du dividende à venir ?",
+      "inputs": [
+        {
+          "label": "Prix à terme convenu",
+          "value": "66 €"
+        },
+        {
+          "label": "Action aujourd'hui",
+          "value": "68,50 €"
+        },
+        {
+          "label": "Dividendes",
+          "value": "1,20 € déjà versé · 1,30 € dans trois mois"
+        },
+        {
+          "label": "Taux",
+          "value": "4 % annuel effectif"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Trier les dividendes",
+          "detail": "Celui du mois dernier est sorti du cours : on l'oublie. Celui de dans trois mois compte, car tu ne le recevras pas."
+        },
+        {
+          "title": "Le dividende à venir",
+          "detail": "",
+          "latex": "\\frac{1{,}30}{1{,}04^{0{,}25}} = 1{,}29"
+        },
+        {
+          "title": "Le prix à payer, actualisé",
+          "detail": "",
+          "latex": "\\frac{66}{1{,}04^{0{,}5}} = 64{,}72"
+        },
+        {
+          "title": "La valeur du contrat",
+          "detail": "",
+          "latex": "68{,}50 - 1{,}29 - 64{,}72 = 2{,}49"
+        },
+        {
+          "title": "Sans ce dividende",
+          "detail": "La valeur serait surestimée.",
+          "latex": "68{,}50 - 64{,}72 = 3{,}78"
+        }
+      ],
+      "answer": "2,49 € par action · 3,78 € en oubliant le dividende à venir",
+      "trap": "Retirer aussi le dividende déjà versé. Le cours d'aujourd'hui en tient déjà compte."
+    },
+    {
+      "id": "cfa-t08-calc24",
+      "group": "r74",
+      "category": "Forwards",
+      "title": "Des livres achetées à terme",
+      "prompt": "Une entreprise de la zone euro a acheté 3 M£ à terme à 1,1500 € la livre. Il reste six mois. La livre vaut 1,1720 € au comptant. Les taux sans risque continus sont de 2,4 % en euros et de 4,0 % en livres. Quel serait le prix à terme d'un nouveau contrat à six mois ? Que vaut le contrat de l'entreprise, en euros d'aujourd'hui ? Garde au moins cinq décimales.",
+      "inputs": [
+        {
+          "label": "Contrat",
+          "value": "achat de 3 M£ à 1,1500 €"
+        },
+        {
+          "label": "Comptant",
+          "value": "1,1720 € pour 1 £"
+        },
+        {
+          "label": "Taux continus",
+          "value": "2,4 % en euros · 4,0 % en livres"
+        },
+        {
+          "label": "Temps restant",
+          "value": "6 mois"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Un nouveau contrat",
+          "detail": "Le cours est en euros par livre : taux de l'euro moins taux de la livre.",
+          "latex": "1{,}1720 \\times e^{(0{,}024 - 0{,}040) \\times 0{,}5} = 1{,}1720 \\times e^{-0{,}008} = 1{,}16266"
+        },
+        {
+          "title": "L'avantage par livre",
+          "detail": "Dans six mois, l'entreprise paiera moins que ce nouveau prix.",
+          "latex": "1{,}16266 - 1{,}15 = 0{,}01266"
+        },
+        {
+          "title": "En euros d'aujourd'hui",
+          "detail": "On actualise au taux de l'euro.",
+          "latex": "0{,}01266 \\times e^{-0{,}024 \\times 0{,}5} = 0{,}01251"
+        },
+        {
+          "title": "Sur 3 M£",
+          "detail": "",
+          "latex": "3\\,000\\,000 \\times 0{,}01251 \\approx 37\\,530"
+        }
+      ],
+      "answer": "Nouveau prix à terme : 1,1627 € · valeur du contrat : environ 37 530 €",
+      "trap": "Comparer le comptant au prix convenu : 1,1720 − 1,1500 donnerait 66 000 €. La livre rapporte plus que l'euro, donc elle vaut moins cher à terme."
+    },
+    {
+      "id": "cfa-t08-calc25",
+      "group": "r74",
+      "category": "Taux à terme",
+      "title": "Le taux caché entre trois et neuf mois",
+      "prompt": "Le MRR est de 2,8 % à trois mois et de 3,2 % à neuf mois. Ce sont des taux monétaires : intérêt simple, mois de 30 jours, année de 360 jours. Quel est le taux à terme implicite (implied forward rate) 3m6m, en taux annuel ? Une banque te propose déjà un prêt de six mois, dans trois mois, à 3,6 %. Peux-tu obtenir mieux avec ces deux taux, si tu empruntes et places au MRR ?",
+      "inputs": [
+        {
+          "label": "MRR à trois mois",
+          "value": "2,8 %"
+        },
+        {
+          "label": "MRR à neuf mois",
+          "value": "3,2 %"
+        },
+        {
+          "label": "Convention",
+          "value": "intérêt simple, base 30/360"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Placer neuf mois",
+          "detail": "",
+          "latex": "1 + 3{,}2\\% \\times \\frac{9}{12} = 1{,}0240"
+        },
+        {
+          "title": "Placer trois mois",
+          "detail": "",
+          "latex": "1 + 2{,}8\\% \\times \\frac{3}{12} = 1{,}0070"
+        },
+        {
+          "title": "Les six mois du milieu",
+          "detail": "Il manque ce facteur entre les deux placements.",
+          "latex": "\\frac{1{,}0240}{1{,}0070} = 1{,}016882"
+        },
+        {
+          "title": "En taux annuel",
+          "detail": "Six mois : on multiplie par deux.",
+          "latex": "0{,}016882 \\times 2 = 3{,}38\\%"
+        },
+        {
+          "title": "Le prêt fabriqué",
+          "detail": "Emprunte sur neuf mois et place l'argent trois mois. Tu disposes des fonds dans trois mois, pour six mois, à 3,38 % : mieux que 3,6 %."
+        }
+      ],
+      "answer": "3m6m = 3,38 % · oui : emprunter neuf mois et placer trois mois revient à 3,38 %, moins que 3,6 %",
+      "trap": "Utiliser des puissances, comme pour des taux annuels composés. Sur le marché monétaire, l'intérêt est simple."
+    },
+    {
+      "id": "cfa-t08-calc26",
+      "group": "r74",
+      "category": "FRA",
+      "title": "Un emprunt verrouillé, dans les deux sens",
+      "prompt": "Une entreprise empruntera 12 M€ dans trois mois, pour six mois, au MRR à six mois plus 0,5 %. Elle achète un FRA (forward rate agreement) 3m6m à 3,4 % sur 12 M€. Compte six mois pour une demi-année, en intérêt simple. Dans trois mois, le MRR à six mois est de 4,1 %. Quel règlement reçoit-elle ce jour-là ? Quel est son coût total, en taux annuel, si elle place ou emprunte ce règlement au MRR ? Même question si le MRR est de 2,9 %.",
+      "inputs": [
+        {
+          "label": "Montant",
+          "value": "12 M€"
+        },
+        {
+          "label": "Taux du FRA",
+          "value": "3,4 %"
+        },
+        {
+          "label": "Prêt",
+          "value": "MRR + 0,5 %, six mois"
+        },
+        {
+          "label": "MRR constaté",
+          "value": "4,1 %, puis 2,9 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "L'écart en fin de période",
+          "detail": "L'acheteur du FRA gagne quand le taux monte.",
+          "latex": "12\\,000\\,000 \\times (4{,}1\\% - 3{,}4\\%) \\times 0{,}5 = 42\\,000"
+        },
+        {
+          "title": "Le règlement au début",
+          "detail": "Il est versé dans trois mois : on l'actualise sur six mois au MRR constaté.",
+          "latex": "\\frac{42\\,000}{1 + 4{,}1\\% \\times 0{,}5} = 41\\,156"
+        },
+        {
+          "title": "Le coût à 4,1 %",
+          "detail": "Le règlement, placé six mois, redevient 42 000 €.",
+          "latex": "12\\,000\\,000 \\times 4{,}6\\% \\times 0{,}5 - 42\\,000 = 234\\,000"
+        },
+        {
+          "title": "Le cas à 2,9 %",
+          "detail": "Elle paie 30 000 €, actualisés.",
+          "latex": "\\frac{30\\,000}{1 + 2{,}9\\% \\times 0{,}5} = 29\\,571"
+        },
+        {
+          "title": "Le coût à 2,9 %",
+          "detail": "Le même total.",
+          "latex": "12\\,000\\,000 \\times 3{,}4\\% \\times 0{,}5 + 30\\,000 = 234\\,000"
+        },
+        {
+          "title": "En taux annuel",
+          "detail": "Le taux du FRA, plus sa marge de crédit.",
+          "latex": "\\frac{234\\,000}{12\\,000\\,000} \\times 2 = 3{,}9\\%"
+        }
+      ],
+      "answer": "À 4,1 % : elle reçoit 41 156 € · à 2,9 % : elle paie 29 571 € · dans les deux cas, l'emprunt lui coûte 3,9 % par an",
+      "trap": "Oublier d'actualiser le règlement. Il est versé au début du prêt, alors que l'intérêt se paie à la fin."
+    },
+    {
+      "id": "cfa-t08-calc27",
+      "group": "r75",
+      "category": "Futures",
+      "title": "Le même chemin, deux rythmes",
+      "prompt": "Tu achètes 2 contrats de 1 000 onces d'argent à 29,40 € l'once, qui se terminent dans trois jours. Les cours du soir, les mêmes pour les deux contrats, sont 29,85 €, 29,10 €, puis 29,60 € à l'échéance. Compare un achat en futures et un achat en forward sans règlement quotidien : pour chaque soir, donne l'argent versé ou reçu, puis la valeur du contrat juste après. L'actualisation sur trois jours est négligée.",
+      "inputs": [
+        {
+          "label": "Quantité",
+          "value": "2 × 1 000 onces"
+        },
+        {
+          "label": "Prix de départ",
+          "value": "29,40 €"
+        },
+        {
+          "label": "Cours du soir",
+          "value": "29,85 €, 29,10 €, 29,60 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le future : les versements",
+          "detail": "Chaque soir, la variation du jour multipliée par 2 000 : +900 €, −1 500 €, +1 000 €."
+        },
+        {
+          "title": "Le future : la valeur",
+          "detail": "Après chaque versement, elle revient à zéro. Le contrat porte alors sur le nouveau cours : 29,85 €, puis 29,10 €."
+        },
+        {
+          "title": "Le forward : les versements",
+          "detail": "Rien les deux premiers soirs, puis tout à l'échéance.",
+          "latex": "(29{,}60 - 29{,}40) \\times 2\\,000 = 400"
+        },
+        {
+          "title": "Le forward : la valeur",
+          "detail": "Le prix convenu reste 29,40 €. La valeur est de +900 €, puis −600 €, puis +400 € juste avant le règlement."
+        },
+        {
+          "title": "Le total",
+          "detail": "Le même des deux côtés.",
+          "latex": "900 - 1\\,500 + 1\\,000 = 400"
+        }
+      ],
+      "answer": "Future : +900, −1 500, +1 000 €, valeur ramenée à 0 chaque soir · forward : 0, 0, +400 €, valeur de +900, −600, puis +400 € · total identique : 400 €",
+      "trap": "Croire que le future ne vaut jamais rien, donc ne rapporte rien. Sa valeur est nulle parce que le gain vient d'être versé."
+    },
+    {
+      "id": "cfa-t08-calc28",
+      "group": "r75",
+      "category": "Futures de taux",
+      "title": "Vingt contrats pour fixer un taux",
+      "prompt": "Une entreprise empruntera 20 M€ pendant trois mois, dans cinq mois, au MRR à trois mois. Un future sur ce taux cote 96,60, pour un notionnel de 1 M€ et trois mois comptés comme un quart d'année. Doit-elle acheter ou vendre, et combien de contrats ? Le jour de l'emprunt, le MRR est de 3,95 % et le future cote 96,05. Quel est le gain sur les futures, et le coût final de l'emprunt en taux annuel ? On ignore l'intérêt gagné sur le compte de marge.",
+      "inputs": [
+        {
+          "label": "Emprunt",
+          "value": "20 M€, trois mois"
+        },
+        {
+          "label": "Future au départ",
+          "value": "96,60"
+        },
+        {
+          "label": "Notionnel d'un contrat",
+          "value": "1 M€"
+        },
+        {
+          "label": "Le jour de l'emprunt",
+          "value": "96,05"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le taux inscrit dans le cours",
+          "detail": "",
+          "latex": "100 - 96{,}60 = 3{,}40\\%"
+        },
+        {
+          "title": "Le sens",
+          "detail": "Elle craint une hausse du taux, donc une baisse du cours : elle vend 20 contrats."
+        },
+        {
+          "title": "La valeur d'un point de base (BPV)",
+          "detail": "Pour un contrat.",
+          "latex": "1\\,000\\,000 \\times 0{,}0001 \\times 0{,}25 = 25"
+        },
+        {
+          "title": "Le gain",
+          "detail": "Le cours a perdu 0,55, soit 55 points de base.",
+          "latex": "55 \\times 25 \\times 20 = 27\\,500"
+        },
+        {
+          "title": "Le coût de l'emprunt",
+          "detail": "Intérêts, moins le gain.",
+          "latex": "20\\,000\\,000 \\times 3{,}95\\% \\times 0{,}25 - 27\\,500 = 170\\,000"
+        },
+        {
+          "title": "En taux annuel",
+          "detail": "Elle a bien fixé le taux de départ.",
+          "latex": "\\frac{170\\,000}{20\\,000\\,000} \\times 4 = 3{,}40\\%"
+        }
+      ],
+      "answer": "Vendre 20 contrats · gain de 27 500 € · l'emprunt coûte 3,40 % par an",
+      "trap": "Acheter le future, comme on achèterait un FRA. Le FRA suit le taux, le future suit 100 moins le taux : les sens sont opposés."
+    },
+    {
+      "id": "cfa-t08-calc29",
+      "group": "r75",
+      "category": "Futures de taux",
+      "title": "Un point de hausse, un point de baisse",
+      "prompt": "Le MRR à six mois est attendu à 3,0 %. Tu as acheté un FRA à 3,0 % sur 50 M€, pour six mois comptés comme une demi-année. Il est réglé au début de cette période : l'écart est donc actualisé au MRR constaté. Un autre trader a vendu des futures de taux pour le même montant, au même taux. Compare les règlements si le MRR finit à 4,0 %, puis à 2,0 %. Lequel a un résultat symétrique ? Le biais de convexité (convexity bias) joue-t-il pour ou contre toi ?",
+      "inputs": [
+        {
+          "label": "Notionnel",
+          "value": "50 M€"
+        },
+        {
+          "label": "Taux de départ",
+          "value": "3,0 %"
+        },
+        {
+          "label": "MRR final",
+          "value": "4,0 % ou 2,0 %"
+        },
+        {
+          "label": "Période",
+          "value": "une demi-année"
+        }
+      ],
+      "steps": [
+        {
+          "title": "L'écart d'intérêts",
+          "detail": "Un point sur six mois.",
+          "latex": "50\\,000\\,000 \\times 1\\% \\times 0{,}5 = 250\\,000"
+        },
+        {
+          "title": "Les futures vendus",
+          "detail": "Les règlements quotidiens ne sont pas actualisés : +250 000 € ou −250 000 €."
+        },
+        {
+          "title": "Le FRA à 4,0 %",
+          "detail": "Tu reçois l'écart, actualisé au taux constaté.",
+          "latex": "\\frac{250\\,000}{1 + 4\\% \\times 0{,}5} = 245\\,098"
+        },
+        {
+          "title": "Le FRA à 2,0 %",
+          "detail": "Tu paies l'écart, moins actualisé car le taux est bas.",
+          "latex": "\\frac{250\\,000}{1 + 2\\% \\times 0{,}5} = 247\\,525"
+        },
+        {
+          "title": "Le biais",
+          "detail": "Pour un même mouvement, tu gagnes 2 427 € de moins que tu ne perds. L'asymétrie favorise le vendeur du FRA."
+        }
+      ],
+      "answer": "Futures : ±250 000 €, symétrique · FRA : +245 098 € ou −247 525 € · le biais joue contre l'acheteur du FRA",
+      "trap": "Chercher ce biais dans la corrélation entre taux et cours. Dans le programme, il vient d'autre chose : le taux constaté sert aussi à actualiser le règlement du FRA."
+    },
+    {
+      "id": "cfa-t08-calc30",
+      "group": "r75",
+      "category": "Mini-cas",
+      "title": "Forward ou future : lequel préférer ?",
+      "prompt": "Quatre situations fictives, pour un investisseur qui veut acheter. (1) Le cours du sous-jacent monte en général quand les taux montent. (2) Le sous-jacent est une obligation d'État : son prix baisse quand les taux montent. (3) Les taux ne bougent pas pendant la vie du contrat. (4) Le sous-jacent est celui du cas (1), mais le forward est compensé, avec un règlement chaque jour, aux mêmes conditions que le future. Dans chaque cas, préfère-t-il un future, un forward, ou est-ce égal ? Que devient la réponse (1) s'il veut vendre ?",
+      "steps": [
+        {
+          "title": "Le mécanisme",
+          "detail": "Le future verse les gains et prend les pertes chaque jour. Tout dépend du taux au moment où l'argent entre ou sort."
+        },
+        {
+          "title": "Cas 1 : corrélation positive",
+          "detail": "Il reçoit de l'argent quand les taux sont hauts et le place bien. Il en verse quand les taux sont bas, et cela lui coûte peu. Il préfère le future."
+        },
+        {
+          "title": "Cas 2 : corrélation négative",
+          "detail": "C'est l'inverse : il reçoit de l'argent quand les taux sont bas. Il préfère le forward."
+        },
+        {
+          "title": "Cas 3 et 4",
+          "detail": "Sans variation des taux, le calendrier ne change rien. Avec le même règlement quotidien, les deux contrats se valent."
+        },
+        {
+          "title": "Pour un vendeur",
+          "detail": "Ses gains arrivent quand le cours baisse, donc quand les taux sont bas : il préfère le forward dans le cas (1)."
+        }
+      ],
+      "answer": "1 future · 2 forward · 3 égal · 4 égal · un vendeur préfère le forward dans le cas 1",
+      "trap": "Retenir « future = mieux ». En pratique, sur des contrats courts, l'écart est très faible."
+    },
+    {
+      "id": "cfa-t08-calc31",
+      "group": "r76",
+      "category": "Swaps",
+      "title": "Le taux d'un swap quand la courbe descend",
+      "prompt": "Les taux zéro-coupon annuels effectifs sont de 4,0 % à un an, 3,5 % à deux ans et 3,2 % à trois ans. Quel est le taux fixe d'équilibre (par swap rate) d'un swap de trois ans, avec un paiement par an ? Au premier paiement, qui verse de l'argent à l'autre ? Le taux variable de la première année est le taux à un an d'aujourd'hui.",
+      "inputs": [
+        {
+          "label": "Taux à un an",
+          "value": "4,0 %"
+        },
+        {
+          "label": "Taux à deux ans",
+          "value": "3,5 %"
+        },
+        {
+          "label": "Taux à trois ans",
+          "value": "3,2 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les facteurs d'actualisation",
+          "detail": "",
+          "latex": "\\frac{1}{1{,}04} = 0{,}961538 \\qquad \\frac{1}{1{,}035^2} = 0{,}933511 \\qquad \\frac{1}{1{,}032^3} = 0{,}909831"
+        },
+        {
+          "title": "Leur somme",
+          "detail": "",
+          "latex": "0{,}961538 + 0{,}933511 + 0{,}909831 = 2{,}804880"
+        },
+        {
+          "title": "Le taux d'équilibre",
+          "detail": "",
+          "latex": "s = \\frac{1 - 0{,}909831}{2{,}804880} = 3{,}21\\%"
+        },
+        {
+          "title": "Le premier paiement",
+          "detail": "Le variable vaut 4,0 %, le fixe 3,21 %. Le payeur du fixe reçoit 0,79 % du notionnel."
+        },
+        {
+          "title": "La lecture",
+          "detail": "Ce n'est pas un cadeau. La courbe descend : ensuite, les taux à terme passent sous 3,21 %, et c'est le payeur du fixe qui devrait verser la différence."
+        }
+      ],
+      "answer": "Taux d'équilibre : 3,21 % · au premier paiement, le payeur du fixe reçoit 0,79 % du notionnel",
+      "trap": "Prendre la moyenne des trois taux, 3,57 %. Le taux du swap est proche du taux zéro-coupon le plus long."
+    },
+    {
+      "id": "cfa-t08-calc32",
+      "group": "r76",
+      "category": "Swaps",
+      "title": "Trois FRA cachés dans un swap",
+      "prompt": "Un swap de trois ans, sur 10 M€, a un taux fixe d'équilibre de 3,2147 %. Les facteurs d'actualisation à un, deux et trois ans sont 0,961538, 0,933511 et 0,909831. Le taux de la première année est de 4,0 %. Calcule les taux à terme 1y1y et 2y1y. Donne la valeur actuelle de chaque échange pour le payeur du fixe, puis leur somme. Qu'est-ce que cela dit des FRA qui composent le swap ?",
+      "inputs": [
+        {
+          "label": "Notionnel",
+          "value": "10 M€"
+        },
+        {
+          "label": "Taux fixe",
+          "value": "3,2147 %"
+        },
+        {
+          "label": "Facteurs d'actualisation",
+          "value": "0,961538 · 0,933511 · 0,909831"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les taux à terme",
+          "detail": "Le rapport de deux facteurs qui se suivent, moins 1.",
+          "latex": "\\frac{0{,}961538}{0{,}933511} - 1 = 3{,}0023\\% \\qquad \\frac{0{,}933511}{0{,}909831} - 1 = 2{,}6027\\%"
+        },
+        {
+          "title": "Première année",
+          "detail": "",
+          "latex": "(4{,}0\\% - 3{,}2147\\%) \\times 10\\,000\\,000 \\times 0{,}961538 \\approx +75\\,510"
+        },
+        {
+          "title": "Deuxième année",
+          "detail": "",
+          "latex": "(3{,}0023\\% - 3{,}2147\\%) \\times 10\\,000\\,000 \\times 0{,}933511 \\approx -19\\,830"
+        },
+        {
+          "title": "Troisième année",
+          "detail": "",
+          "latex": "(2{,}6027\\% - 3{,}2147\\%) \\times 10\\,000\\,000 \\times 0{,}909831 \\approx -55\\,680"
+        },
+        {
+          "title": "La somme",
+          "detail": "Zéro, aux arrondis près. Les FRA ont tous le même taux fixe. Pris un par un, ils ne valent pas zéro, sauf si la courbe est plate."
+        }
+      ],
+      "answer": "1y1y = 3,00 %, 2y1y = 2,60 % · environ +75 510 €, −19 830 € et −55 680 € · somme nulle",
+      "trap": "Dire que chaque FRA vaut zéro au départ. C'est vrai pour un FRA signé au taux à terme, mais en général pas pour ceux d'un swap."
+    },
+    {
+      "id": "cfa-t08-calc33",
+      "group": "r76",
+      "category": "Swaps",
+      "title": "Un swap après une hausse des taux",
+      "prompt": "Pour aller plus loin : le programme demande surtout de comprendre le sens de la variation. Tu paies 3,2 % fixe sur 15 M€, une fois par an. Le paiement du jour vient d'être fait et il reste deux ans. Les taux zéro-coupon annuels effectifs sont maintenant de 3,9 % à un an et de 4,1 % à deux ans. Ton swap vaut-il plus ou moins de zéro ? Combien ?",
+      "inputs": [
+        {
+          "label": "Notionnel",
+          "value": "15 M€"
+        },
+        {
+          "label": "Taux fixe payé",
+          "value": "3,2 %"
+        },
+        {
+          "label": "Temps restant",
+          "value": "deux paiements annuels"
+        },
+        {
+          "label": "Taux zéro-coupon",
+          "value": "3,9 % et 4,1 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le sens",
+          "detail": "Les taux ont monté. Tu paies toujours 3,2 %, moins que le marché : la valeur est positive pour toi."
+        },
+        {
+          "title": "Les facteurs d'actualisation",
+          "detail": "",
+          "latex": "\\frac{1}{1{,}039} = 0{,}962464 \\qquad \\frac{1}{1{,}041^2} = 0{,}922781"
+        },
+        {
+          "title": "Le taux d'un swap neuf",
+          "detail": "",
+          "latex": "\\frac{1 - 0{,}922781}{0{,}962464 + 0{,}922781} = 4{,}096\\%"
+        },
+        {
+          "title": "La valeur",
+          "detail": "L'écart de taux, reçu deux fois et actualisé.",
+          "latex": "(4{,}096\\% - 3{,}2\\%) \\times 15\\,000\\,000 \\times 1{,}885245 \\approx 253\\,400"
+        },
+        {
+          "title": "Contrôle par deux obligations",
+          "detail": "L'obligation à taux variable vaut 100 juste après un paiement. Celle à 3,2 % vaut 98,311.",
+          "latex": "(100 - 98{,}311)\\% \\times 15\\,000\\,000 \\approx 253\\,400"
+        }
+      ],
+      "answer": "Valeur positive pour le payeur du fixe : environ 253 400 €",
+      "trap": "Dire que le prix du swap a monté. Son prix, le taux de 3,2 %, est écrit dans le contrat. C'est sa valeur qui change."
+    },
+    {
+      "id": "cfa-t08-calc34",
+      "group": "r76",
+      "category": "Swaps",
+      "title": "Transformer un emprunt variable en emprunt fixe",
+      "prompt": "Une société a emprunté 18 M€ au MRR plus 1,4 %, avec des intérêts semestriels. Elle entre dans un swap de même montant et de mêmes dates : elle paie 2,9 % fixe et reçoit le MRR. Chaque semestre compte pour une demi-année. Calcule son coût semestriel total si le MRR vaut 2,2 %, puis 4,0 %. Une banque lui proposait un emprunt direct à 4,6 % fixe : combien le swap lui fait-il économiser par an ?",
+      "inputs": [
+        {
+          "label": "Emprunt",
+          "value": "18 M€ au MRR + 1,4 %"
+        },
+        {
+          "label": "Swap",
+          "value": "paie 2,9 %, reçoit le MRR"
+        },
+        {
+          "label": "MRR",
+          "value": "2,2 %, puis 4,0 %"
+        },
+        {
+          "label": "Offre à taux fixe",
+          "value": "4,6 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "MRR à 2,2 % : le prêt",
+          "detail": "",
+          "latex": "18\\,000\\,000 \\times (2{,}2\\% + 1{,}4\\%) \\times 0{,}5 = 324\\,000"
+        },
+        {
+          "title": "MRR à 2,2 % : le swap",
+          "detail": "Elle paie la différence.",
+          "latex": "18\\,000\\,000 \\times (2{,}9\\% - 2{,}2\\%) \\times 0{,}5 = 63\\,000"
+        },
+        {
+          "title": "MRR à 4,0 %",
+          "detail": "Le prêt coûte 486 000 €, le swap lui rapporte 99 000 €.",
+          "latex": "486\\,000 - 99\\,000 = 387\\,000"
+        },
+        {
+          "title": "Le coût fixe",
+          "detail": "Le même dans les deux cas : 324 000 + 63 000 = 387 000 €.",
+          "latex": "2{,}9\\% + 1{,}4\\% = 4{,}3\\%"
+        },
+        {
+          "title": "L'économie",
+          "detail": "",
+          "latex": "(4{,}6\\% - 4{,}3\\%) \\times 18\\,000\\,000 = 54\\,000"
+        }
+      ],
+      "answer": "387 000 € par semestre dans les deux cas, soit 4,3 % par an · 54 000 € d'économie par an",
+      "trap": "Oublier la marge de 1,4 %. Le swap fixe le MRR, pas la marge de crédit. Et la société garde le risque que sa contrepartie fasse défaut."
+    },
+    {
+      "id": "cfa-t08-calc35",
+      "group": "r77",
+      "category": "Options",
+      "title": "Quatre primes coupées en deux",
+      "prompt": "Une action sans dividende cote 47 €. Quatre options européennes ont quatre mois à courir. Au prix d'exercice de 44 €, le call vaut 5,10 € et le put 1,67 €. Au prix d'exercice de 50 €, le call vaut 1,95 € et le put 4,46 €. Le taux sans risque est de 3 % (annuel effectif). Calcule la valeur d'exercice (exercise value) et la valeur temps (time value) de chacune, avec le prix d'exercice actualisé. Que remarques-tu ?",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "47 €"
+        },
+        {
+          "label": "Prix d'exercice 44 €",
+          "value": "call 5,10 € · put 1,67 €"
+        },
+        {
+          "label": "Prix d'exercice 50 €",
+          "value": "call 1,95 € · put 4,46 €"
+        },
+        {
+          "label": "Durée et taux",
+          "value": "4 mois, 3 % annuel effectif"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les prix d'exercice actualisés",
+          "detail": "",
+          "latex": "\\frac{44}{1{,}03^{4/12}} = 43{,}57 \\qquad \\frac{50}{1{,}03^{4/12}} = 49{,}51"
+        },
+        {
+          "title": "À 44 €",
+          "detail": "Le call est dans la monnaie, le put en dehors. Valeur temps du call : 5,10 − 3,43 = 1,67 €. Celle du put : toute la prime, 1,67 €.",
+          "latex": "47 - 43{,}57 = 3{,}43"
+        },
+        {
+          "title": "À 50 €",
+          "detail": "Le put est dans la monnaie, le call en dehors. Valeur temps du put : 4,46 − 2,51 = 1,95 €. Celle du call : toute la prime, 1,95 €.",
+          "latex": "49{,}51 - 47 = 2{,}51"
+        },
+        {
+          "title": "La remarque",
+          "detail": "Au même prix d'exercice, le call et le put ont la même valeur temps. C'est la parité put-call vue autrement."
+        }
+      ],
+      "answer": "44 € : call 3,43 + 1,67, put 0 + 1,67 · 50 € : call 0 + 1,95, put 2,51 + 1,95 · même valeur temps pour le call et le put d'un même prix d'exercice",
+      "trap": "Comparer 47 € à 44 € sans actualiser. On trouverait 3 € de valeur d'exercice, et la remarque ne serait plus vraie."
+    },
+    {
+      "id": "cfa-t08-calc36",
+      "group": "r77",
+      "category": "Options",
+      "title": "Un put sous son plancher",
+      "prompt": "Une action sans dividende cote 57 €. Un put européen de prix d'exercice 65 €, à neuf mois, cote 5,60 €. Le taux sans risque est de 4 % (annuel effectif). Quels sont le plancher et le plafond le plus serré du prix de ce put ? Tu peux emprunter et placer à ce taux : que fais-tu ? Vérifie ton résultat si l'action finit à 50 €, puis à 72 €.",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "57 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "65 €"
+        },
+        {
+          "label": "Durée et taux",
+          "value": "9 mois, 4 % annuel effectif"
+        },
+        {
+          "label": "Put coté",
+          "value": "5,60 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les bornes",
+          "detail": "Le plafond le plus serré est le prix d'exercice actualisé (65 € en est un aussi, moins précis). Le plancher est ce plafond moins le cours.",
+          "latex": "\\frac{65}{1{,}04^{0{,}75}} = 63{,}12 \\qquad 63{,}12 - 57 = 6{,}12"
+        },
+        {
+          "title": "Le constat",
+          "detail": "5,60 € est sous le plancher : le put est trop bon marché. Il faut l'acheter."
+        },
+        {
+          "title": "Aujourd'hui",
+          "detail": "Emprunte 63,12 €, achète l'action et le put. Il te reste de l'argent.",
+          "latex": "63{,}12 - 57 - 5{,}60 = 0{,}52"
+        },
+        {
+          "title": "Action à 50 €",
+          "detail": "Tu exerces le put : tu vends l'action 65 € et tu rembourses 65 €. Reste : 0 €."
+        },
+        {
+          "title": "Action à 72 €",
+          "detail": "Le put ne sert pas. Tu vends l'action et tu rembourses 65 €. Reste : 7 €."
+        }
+      ],
+      "answer": "Entre 6,12 € et 63,12 € · emprunter, acheter l'action et le put · 0,52 € tout de suite, puis 0 € à 50 € et +7 € à 72 €",
+      "trap": "Utiliser X − S = 8 € comme plancher. Un put européen ne s'exerce qu'à la fin : on actualise le prix d'exercice."
+    },
+    {
+      "id": "cfa-t08-calc37",
+      "group": "r77",
+      "category": "Options",
+      "title": "Quand attendre coûte de l'argent",
+      "prompt": "Une action sans dividende est tombée à 30 €. Un put européen de prix d'exercice 90 €, à deux ans, cote 52,40 €. Le taux sans risque est de 5 % (annuel effectif). Un collègue s'étonne : « L'exercer rapporterait 60 €, ce prix est une erreur. » Est-ce le cas ? Le plancher d'un même put à trois ans est-il plus haut ou plus bas ? Pour aller plus loin : combien vaudrait au minimum un put américain ?",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "30 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "90 €"
+        },
+        {
+          "label": "Durée",
+          "value": "2 ans, puis 3 ans"
+        },
+        {
+          "label": "Taux",
+          "value": "5 % annuel effectif"
+        },
+        {
+          "label": "Put européen coté",
+          "value": "52,40 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le plancher à deux ans",
+          "detail": "",
+          "latex": "\\frac{90}{1{,}05^2} - 30 = 81{,}63 - 30 = 51{,}63"
+        },
+        {
+          "title": "Le prix coté",
+          "detail": "52,40 € est au-dessus du plancher : pas d'erreur. Ce put ne peut pas être exercé aujourd'hui, et les 90 € n'arriveront que dans deux ans."
+        },
+        {
+          "title": "Le plancher à trois ans",
+          "detail": "Attendre plus longtemps fait baisser la valeur actuelle des 90 €.",
+          "latex": "\\frac{90}{1{,}05^3} - 30 = 77{,}75 - 30 = 47{,}75"
+        },
+        {
+          "title": "Le put américain",
+          "detail": "Il s'exerce tout de suite : il vaut au moins 60 €."
+        },
+        {
+          "title": "La leçon",
+          "detail": "Un put européen très dans la monnaie peut perdre de la valeur quand sa durée augmente, surtout si le taux est élevé."
+        }
+      ],
+      "answer": "Non, le prix respecte le plancher de 51,63 € · à trois ans, le plancher est plus bas : 47,75 € · put américain : au moins 60 €",
+      "trap": "Appliquer « plus de temps = plus de valeur » sans exception. La règle vaut pour les calls européens sans dividende, pas pour tous les puts européens."
+    },
+    {
+      "id": "cfa-t08-calc38",
+      "group": "r77",
+      "category": "Mini-cas",
+      "title": "Six nouvelles du jour",
+      "prompt": "Tu suis un call et un put européens sur la même action, sauf dans le cas (5). Chaque nouvelle arrive seule : tout le reste, y compris le cours si on n'en dit rien, ne bouge pas. (1) L'action perd 6 %. (2) Le taux sans risque monte. (3) Un procès à l'issue incertaine augmente la volatilité attendue. (4) La société annonce, avant l'échéance, un dividende plus élevé que prévu. (5) Pour des options sur du blé, le stockage devient plus cher. (6) Tu compares avec deux options identiques, mais au prix d'exercice plus élevé. Dans chaque cas, le call vaut-il plus ou moins ? Et le put ?",
+      "steps": [
+        {
+          "title": "Cours et prix d'exercice",
+          "detail": "(1) Cours plus bas : call en baisse, put en hausse. (6) Prix d'exercice plus haut : on achète plus cher et on vend plus cher. Call plus bas, put plus haut."
+        },
+        {
+          "title": "Le taux",
+          "detail": "(2) L'acheteur du call paiera plus tard : cette somme pèse moins aujourd'hui, le call monte. L'acheteur du put recevra plus tard : le put baisse."
+        },
+        {
+          "title": "La volatilité",
+          "detail": "(3) Les deux montent. Les grands mouvements augmentent les gains possibles, et la perte reste limitée à la prime."
+        },
+        {
+          "title": "Dividende et stockage",
+          "detail": "(4) Un dividende fait baisser le cours le jour du détachement : call en baisse, put en hausse. (5) Avec un call, on profite du blé sans payer le stockage : call en hausse, put en baisse."
+        },
+        {
+          "title": "Le repère",
+          "detail": "Seule la volatilité pousse toujours les deux dans le même sens. Sans dividende, la durée le fait aussi, sauf pour certains puts européens."
+        }
+      ],
+      "answer": "Call puis put : 1 moins, plus · 2 plus, moins · 3 plus, plus · 4 moins, plus · 5 plus, moins · 6 moins, plus",
+      "trap": "Croire que les coûts et les avantages de détention jouent dans le même sens. Le stockage agit comme le taux, le dividende agit à l'inverse."
+    },
+    {
+      "id": "cfa-t08-calc39",
+      "group": "r78",
+      "category": "Parité put-call",
+      "title": "Un call sans cotation",
+      "prompt": "Une action sans dividende cote 38 €. Un put européen de prix d'exercice 40 €, à trois mois, vaut 3,10 €. Le call de mêmes caractéristiques ne se négocie pas. Le taux sans risque est de 4,2 % (annuel effectif). Combien devrait valoir ce call ? Avec quelles positions peux-tu le fabriquer ?",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "38 €"
+        },
+        {
+          "label": "Put",
+          "value": "3,10 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "40 €"
+        },
+        {
+          "label": "Durée et taux",
+          "value": "3 mois, 4,2 % annuel effectif"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La parité",
+          "detail": "Action plus put, d'un côté ; call plus placement, de l'autre.",
+          "latex": "S_0 + p_0 = c_0 + \\frac{X}{(1 + r)^T}"
+        },
+        {
+          "title": "Le placement",
+          "detail": "Trois mois font 0,25 an.",
+          "latex": "\\frac{40}{1{,}042^{0{,}25}} = 39{,}59"
+        },
+        {
+          "title": "Isoler le call",
+          "detail": "",
+          "latex": "c_0 = 38 + 3{,}10 - 39{,}59 = 1{,}51"
+        },
+        {
+          "title": "Lire les signes",
+          "detail": "Plus : acheter l'action et le put. Moins : emprunter 39,59 €."
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "Saisis 1.042, puis y^x, puis 0.25, puis = : tu obtiens 1,01034. Touche 1/x, puis × 40 = : 39,59."
+        }
+      ],
+      "answer": "1,51 € · acheter l'action, acheter le put, emprunter 39,59 €",
+      "trap": "Oublier de convertir la durée. Avec un an au lieu de trois mois, on trouverait 2,71 €."
+    },
+    {
+      "id": "cfa-t08-calc40",
+      "group": "r78",
+      "category": "Parité put-call",
+      "title": "Quand la parité ne tient pas",
+      "prompt": "Une action sans dividende cote 95 €. Un call et un put européens à un an, de prix d'exercice 100 €, valent 7,80 € et 8,50 €. Le taux sans risque est de 5 % (annuel effectif). Tu peux emprunter, placer et vendre à découvert sans frais. La parité est-elle respectée ? Quelles positions prends-tu, et combien gagnes-tu ? Vérifie si l'action finit à 110 €, puis à 85 €.",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "95 €"
+        },
+        {
+          "label": "Call / put",
+          "value": "7,80 € / 8,50 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "100 €"
+        },
+        {
+          "label": "Durée et taux",
+          "value": "1 an, 5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les deux côtés",
+          "detail": "Le côté gauche est trop cher.",
+          "latex": "95 + 8{,}50 = 103{,}50 \\qquad 7{,}80 + \\frac{100}{1{,}05} = 103{,}04"
+        },
+        {
+          "title": "Aujourd'hui",
+          "detail": "Vends ce qui est cher : le put et l'action (à découvert). Achète ce qui est bon marché : le call et un placement de 95,24 €.",
+          "latex": "103{,}50 - 103{,}04 = 0{,}46"
+        },
+        {
+          "title": "Action à 110 €",
+          "detail": "Placement : 100 €. Call : +10 €. Racheter l'action : −110 €. Total : 0 €."
+        },
+        {
+          "title": "Action à 85 €",
+          "detail": "Placement : 100 €. Put vendu : −15 €. Racheter l'action : −85 €. Total : 0 €."
+        },
+        {
+          "title": "Le put cohérent",
+          "detail": "Au prix du call, il devrait valoir 0,46 € de moins, soit 8,04 €."
+        }
+      ],
+      "answer": "Non : 103,50 € contre 103,04 € · vendre le put et l'action, acheter le call et placer 95,24 € · 0,46 € tout de suite, rien ensuite",
+      "trap": "Vendre seulement le put, parce qu'il paraît cher. Sans les trois autres positions, on garde un gros risque."
+    },
+    {
+      "id": "cfa-t08-calc41",
+      "group": "r78",
+      "category": "Parité put-call",
+      "title": "La parité sans acheter l'indice",
+      "prompt": "Le prix à terme d'un indice, à six mois, est de 2 060 points. Un call européen de même échéance, au prix d'exercice de 2 000 points, vaut 118 points. Le taux sans risque est de 3,6 % (annuel effectif). Combien vaut le put de mêmes caractéristiques ? Pour quel prix d'exercice le call et le put auraient-ils la même valeur ? Que donne alors l'achat du call avec la vente du put ?",
+      "inputs": [
+        {
+          "label": "Prix à terme",
+          "value": "2 060"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "2 000"
+        },
+        {
+          "label": "Call",
+          "value": "118"
+        },
+        {
+          "label": "Durée et taux",
+          "value": "6 mois, 3,6 % annuel effectif"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La parité avec un forward (put-call forward parity)",
+          "detail": "L'indice est remplacé par son prix à terme actualisé.",
+          "latex": "p_0 = c_0 - \\frac{F_0(T) - X}{(1 + r)^T}"
+        },
+        {
+          "title": "Le put",
+          "detail": "",
+          "latex": "118 - \\frac{2\\,060 - 2\\,000}{1{,}036^{0{,}5}} = 118 - 58{,}95 = 59{,}05"
+        },
+        {
+          "title": "Le prix d'exercice d'égalité",
+          "detail": "Le call et le put se valent quand le prix d'exercice est égal au prix à terme : 2 060 points."
+        },
+        {
+          "title": "Call acheté, put vendu",
+          "detail": "À 2 060, cette position ne coûte rien et rapporte le cours final moins 2 060. C'est un achat à terme fabriqué avec deux options."
+        }
+      ],
+      "answer": "Put : 59,05 points · égalité pour un prix d'exercice de 2 060 · acheter le call et vendre le put revient alors à acheter à terme",
+      "trap": "Oublier d'actualiser l'écart de 60 points. Il n'est touché qu'à l'échéance."
+    },
+    {
+      "id": "cfa-t08-calc42",
+      "group": "r78",
+      "category": "Parité put-call",
+      "title": "Ce que détiennent vraiment les créanciers",
+      "prompt": "Les actifs d'une société fictive valent 150 M€. Elle doit rembourser 120 M€ dans deux ans, en une fois, sans coupon. Ses actions valent 46 M€. Le taux sans risque est de 3,5 % (annuel effectif). Combien vaut sa dette aujourd'hui ? Combien vaut le put que les créanciers ont, de fait, vendu ? Quel rendement annuel la dette promet-elle ? Qui reçoit quoi si les actifs valent 100 M€ à l'échéance, puis 160 M€ ?",
+      "inputs": [
+        {
+          "label": "Actifs",
+          "value": "150 M€"
+        },
+        {
+          "label": "Dette à rembourser",
+          "value": "120 M€ dans deux ans"
+        },
+        {
+          "label": "Actions",
+          "value": "46 M€"
+        },
+        {
+          "label": "Taux",
+          "value": "3,5 % annuel effectif"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La dette",
+          "detail": "Ce qui reste une fois les actions retirées.",
+          "latex": "150 - 46 = 104"
+        },
+        {
+          "title": "Le put",
+          "detail": "La même dette, sans risque de défaut, vaudrait plus. L'écart est le prix du put.",
+          "latex": "\\frac{120}{1{,}035^2} - 104 = 112{,}02 - 104 = 8{,}02"
+        },
+        {
+          "title": "Le rendement promis",
+          "detail": "Il dépasse le taux sans risque de 3,9 points environ : c'est le prix du risque.",
+          "latex": "\\left(\\frac{120}{104}\\right)^{1/2} - 1 = 7{,}42\\%"
+        },
+        {
+          "title": "Actifs à 100 M€",
+          "detail": "Les actionnaires laissent la société aux créanciers : 0 pour eux, 100 M€ pour les créanciers. Le put est exercé et coûte 20 M€ à ces derniers."
+        },
+        {
+          "title": "Actifs à 160 M€",
+          "detail": "La dette est remboursée : 120 M€ pour les créanciers, 40 M€ pour les actionnaires."
+        }
+      ],
+      "answer": "Dette : 104 M€ · put : environ 8,02 M€ · rendement promis : 7,42 % · à 100 M€ : 0 et 100 · à 160 M€ : 40 et 120 (actionnaires, créanciers)",
+      "trap": "Calculer la valeur des actions par 150 − 120 = 30 M€. Les 120 M€ ne sont dus que dans deux ans, et les actionnaires ne peuvent pas perdre plus que leur mise : ils ont un call sur les actifs."
+    },
+    {
+      "id": "cfa-t08-calc43",
+      "group": "r79",
+      "category": "Modèle binomial",
+      "title": "Un put, une position sans risque",
+      "prompt": "Une action sans dividende cote 60 €. Dans une période, elle vaudra 69 € ou 54 €. Le taux sans risque est de 2 % sur la période. Combien d'actions faut-il associer à l'achat d'un put européen de prix d'exercice 63 € pour ne plus avoir de risque ? Combien vaut ce put ?",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "60 €, puis 69 € ou 54 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "63 €"
+        },
+        {
+          "label": "Taux de la période",
+          "value": "2 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les valeurs finales du put",
+          "detail": "0 € si l'action monte, 63 − 54 = 9 € si elle baisse."
+        },
+        {
+          "title": "Le ratio de couverture (hedge ratio)",
+          "detail": "Il est négatif : le put perd quand l'action gagne. On achète donc 0,6 action pour un put acheté.",
+          "latex": "h = \\frac{0 - 9}{69 - 54} = -0{,}6"
+        },
+        {
+          "title": "La valeur finale",
+          "detail": "La même dans les deux cas.",
+          "latex": "0{,}6 \\times 69 + 0 = 41{,}40 \\qquad 0{,}6 \\times 54 + 9 = 41{,}40"
+        },
+        {
+          "title": "Sa valeur aujourd'hui",
+          "detail": "Elle est certaine : on l'actualise au taux sans risque.",
+          "latex": "\\frac{41{,}40}{1{,}02} = 40{,}59"
+        },
+        {
+          "title": "Le put",
+          "detail": "On retire le prix des actions.",
+          "latex": "40{,}59 - 0{,}6 \\times 60 = 4{,}59"
+        }
+      ],
+      "answer": "Acheter 0,6 action par put acheté · put : 4,59 €",
+      "trap": "Lire le signe moins comme une vente d'actions. Le put acheté gagne à la baisse : il faut acheter des actions pour le couvrir."
+    },
+    {
+      "id": "cfa-t08-calc44",
+      "group": "r79",
+      "category": "Modèle binomial",
+      "title": "Un call coté trop bas",
+      "prompt": "Pour aller plus loin. Une action sans dividende cote 150 €. Dans une période, elle vaudra 180 € ou 135 €. Le taux sans risque est de 3 % sur la période. Un call européen de prix d'exercice 156 € cote 9,20 €. Quel est son juste prix dans ce modèle ? Tu places à ce taux et tu vends à découvert sans frais. Tu achètes 1 500 calls : combien d'actions vends-tu à découvert, et quel est ton gain certain à la fin ?",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "150 €, puis 180 € ou 135 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "156 €"
+        },
+        {
+          "label": "Taux de la période",
+          "value": "3 %"
+        },
+        {
+          "label": "Call coté",
+          "value": "9,20 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le ratio de couverture",
+          "detail": "Le call finit à 24 € ou à 0 €.",
+          "latex": "h = \\frac{24 - 0}{180 - 135} = \\frac{8}{15} = 0{,}5333"
+        },
+        {
+          "title": "Le juste prix",
+          "detail": "La position couverte vaut 72 € dans les deux cas.",
+          "latex": "\\frac{8}{15} \\times 150 - \\frac{72}{1{,}03} = 80 - 69{,}90 = 10{,}10"
+        },
+        {
+          "title": "Aujourd'hui",
+          "detail": "Le call est trop bon marché. Achète 1 500 calls et vends 800 actions à découvert. Place le reste.",
+          "latex": "800 \\times 150 - 1\\,500 \\times 9{,}20 = 106\\,200"
+        },
+        {
+          "title": "À la fin, action à 180 €",
+          "detail": "Racheter 800 actions coûte 144 000 €, les calls rapportent 36 000 €. Il faut 108 000 €."
+        },
+        {
+          "title": "À la fin, action à 135 €",
+          "detail": "Racheter 800 actions coûte 108 000 €, les calls ne valent rien. Il faut aussi 108 000 €."
+        },
+        {
+          "title": "Le gain",
+          "detail": "Ton placement a grandi de 3 %.",
+          "latex": "106\\,200 \\times 1{,}03 - 108\\,000 = 1\\,386"
+        }
+      ],
+      "answer": "Juste prix : 10,10 € · vendre 800 actions à découvert · gain certain : 1 386 € à la fin de la période",
+      "trap": "Multiplier l'écart de prix par 1 500 et s'arrêter là. On obtient environ 1 346 € : c'est le gain en valeur d'aujourd'hui, pas à la fin."
+    },
+    {
+      "id": "cfa-t08-calc45",
+      "group": "r79",
+      "category": "Modèle binomial",
+      "title": "La vraie probabilité ne sert pas",
+      "prompt": "Une action sans dividende cote 25 €. Dans un an, elle vaudra 29 € ou 23 €. Le taux sans risque est de 4 %. Un analyste estime à 70 % la probabilité d'une hausse. Calcule, avec les probabilités risque-neutres, le prix d'un call et d'un put européens de prix d'exercice 26 €. Contrôle avec la parité put-call. Que fais-tu des 70 % ?",
+      "inputs": [
+        {
+          "label": "Action",
+          "value": "25 €, puis 29 € ou 23 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "26 €"
+        },
+        {
+          "label": "Taux",
+          "value": "4 % sur un an"
+        },
+        {
+          "label": "Probabilité de l'analyste",
+          "value": "70 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les facteurs",
+          "detail": "",
+          "latex": "u = \\frac{29}{25} = 1{,}16 \\qquad d = \\frac{23}{25} = 0{,}92"
+        },
+        {
+          "title": "La probabilité risque-neutre (risk-neutral probability)",
+          "detail": "",
+          "latex": "\\pi = \\frac{1{,}04 - 0{,}92}{1{,}16 - 0{,}92} = 0{,}50"
+        },
+        {
+          "title": "Le call",
+          "detail": "Il finit à 3 € ou à 0 €.",
+          "latex": "\\frac{0{,}50 \\times 3}{1{,}04} = 1{,}44"
+        },
+        {
+          "title": "Le put",
+          "detail": "Il finit à 0 € ou à 3 €.",
+          "latex": "\\frac{0{,}50 \\times 3}{1{,}04} = 1{,}44"
+        },
+        {
+          "title": "Le contrôle",
+          "detail": "Le call et le put se valent, et la parité donne aussi un écart nul.",
+          "latex": "25 - \\frac{26}{1{,}04} = 0"
+        },
+        {
+          "title": "Les 70 %",
+          "detail": "Ils ne servent pas. Le prix vient d'une couverture qui marche dans les deux cas, quelle que soit leur probabilité."
+        }
+      ],
+      "answer": "Call : 1,44 € · put : 1,44 € · la parité est respectée · les 70 % n'entrent pas dans le calcul",
+      "trap": "Pondérer par 70 % : on trouverait un call à 2,02 €. Le cours de 25 € reflète déjà l'avis du marché, et l'avis de l'analyste ne change pas le coût de la couverture."
+    },
+    {
+      "id": "cfa-t08-calc46",
+      "group": "r79",
+      "category": "Modèle binomial",
+      "title": "Deux actions, une calme et une agitée",
+      "prompt": "Deux actions sans dividende cotent 50 €. Dans une période, l'action A vaudra 55 € ou 46 €, l'action B 62 € ou 40 €. Le taux sans risque est de 3 % sur la période. Pour chacune, calcule le prix d'un call et d'un put européens de prix d'exercice 50 €. De combien chaque option augmente-t-elle de A à B ? Pourquoi est-ce le même montant ?",
+      "inputs": [
+        {
+          "label": "Action A",
+          "value": "50 €, puis 55 € ou 46 €"
+        },
+        {
+          "label": "Action B",
+          "value": "50 €, puis 62 € ou 40 €"
+        },
+        {
+          "label": "Prix d'exercice",
+          "value": "50 €"
+        },
+        {
+          "label": "Taux de la période",
+          "value": "3 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les probabilités risque-neutres",
+          "detail": "",
+          "latex": "\\pi_A = \\frac{1{,}03 - 0{,}92}{1{,}10 - 0{,}92} = 0{,}6111 \\qquad \\pi_B = \\frac{1{,}03 - 0{,}80}{1{,}24 - 0{,}80} = 0{,}5227"
+        },
+        {
+          "title": "Les options sur A",
+          "detail": "",
+          "latex": "c = \\frac{0{,}6111 \\times 5}{1{,}03} = 2{,}97 \\qquad p = \\frac{0{,}3889 \\times 4}{1{,}03} = 1{,}51"
+        },
+        {
+          "title": "Les options sur B",
+          "detail": "",
+          "latex": "c = \\frac{0{,}5227 \\times 12}{1{,}03} = 6{,}09 \\qquad p = \\frac{0{,}4773 \\times 10}{1{,}03} = 4{,}63"
+        },
+        {
+          "title": "Les hausses",
+          "detail": "Le call et le put gagnent chacun 3,12 €."
+        },
+        {
+          "title": "La raison",
+          "detail": "Par la parité, l'écart entre call et put ne dépend pas de la volatilité.",
+          "latex": "c - p = 50 - \\frac{50}{1{,}03} = 1{,}46"
+        }
+      ],
+      "answer": "A : call 2,97 €, put 1,51 € · B : call 6,09 €, put 4,63 € · +3,12 € pour chacun, car la parité fixe leur écart à 1,46 €",
+      "trap": "Croire qu'une action plus agitée fait baisser le put parce qu'elle peut monter plus haut. Le put ne perd rien de plus à la hausse et gagne plus à la baisse."
     }
   ],
   "flashcards": [
     {
       "id": "cfa-t08-fc1",
-      "question": "Quelle est la valeur initiale (V0) d'un contrat Forward ou d'un Swap standard à son initiation ?",
-      "expectation": "Distinction Prix vs Valeur",
+      "question": "Que vaut un forward ou un swap de taux le jour de sa signature ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Pas d'échange de cash au départ"
+        "Que paie-t-on à la signature ?"
       ],
       "bullets": [
         {
-          "text": "La VALEUR initiale V0 est nulle (0 €) ; le PRIX forward F0(T) est justement fixé pour que V0 = 0.",
+          "text": "Zéro, pour les deux parties.",
+          "depth": 0
+        },
+        {
+          "text": "Le prix à terme, ou le taux fixe du swap, est choisi pour cela.",
           "depth": 0
         }
       ],
@@ -148,18 +3020,18 @@
     },
     {
       "id": "cfa-t08-fc2",
-      "question": "Citez 3 différences majeures entre un contrat Forward et un contrat Futures.",
-      "expectation": "Standardisation, chambre de compensation, appels de marge",
+      "question": "Cite trois différences entre un forward et un future.",
+      "expectation": "Deux points attendus",
       "clues": [
-        "OTC vs Bourse · Mark-to-market"
+        "Où se négocie-t-il, qui garantit, quand paie-t-on ?"
       ],
       "bullets": [
         {
-          "text": "Futures : négociés en bourse, standardisés, garantis par une chambre de compensation (CCP) avec appels de marge quotidiens (mark-to-market).",
+          "text": "Future : coté en bourse et standard, garanti par une chambre de compensation (clearinghouse), réglé chaque jour (mark-to-market).",
           "depth": 0
         },
         {
-          "text": "Forwards : de gré à gré (OTC), sur mesure, risque de contrepartie, règlement uniquement à l'échéance.",
+          "text": "Forward : de gré à gré et sur mesure. Sans compensation centrale, il expose au risque de contrepartie et se règle à l'échéance.",
           "depth": 0
         }
       ],
@@ -168,50 +3040,58 @@
     },
     {
       "id": "cfa-t08-fc3",
-      "question": "Comment s'écrit la Put-Call Parity en termes de portefeuilles équivalents ?",
-      "expectation": "Protective Put = Fiduciary Call",
+      "question": "Écris la parité put-call (put-call parity).",
+      "expectation": "Une idée attendue",
       "clues": [
-        "S0 + p0 = ?"
+        "Action et put d'un côté. Et de l'autre ?"
       ],
       "bullets": [
         {
-          "text": "S0 + p0 = c0 + X / (1 + r)^T (Protective Put = Fiduciary Call).",
+          "text": "S + put = call + X / (1 + r)^T, avec X le prix d'exercice.",
           "depth": 0
         }
       ],
-      "hasNum": false,
+      "hasNum": true,
       "group": "r78"
     },
     {
       "id": "cfa-t08-fc4",
-      "question": "Quelle est la différence entre valeur intrinsèque (exercise value) et valeur temps (time value) d'une option ?",
-      "expectation": "Décomposition de la prime",
+      "question": "Valeur d'exercice (exercise value) et valeur temps (time value) d'une option : quelle différence ?",
+      "expectation": "Trois points attendus",
       "clues": [
-        "Prime = Valeur intrinsèque + Valeur temps"
+        "La prime se coupe en deux morceaux."
       ],
       "bullets": [
         {
-          "text": "Valeur intrinsèque = max(0, S − X) pour un Call ; max(0, X − S) pour un Put.",
+          "text": "Valeur d'exercice d'un call : max(0, S − X actualisé). D'un put : max(0, X actualisé − S). C'est la définition de la synthèse R77, pour une option européenne.",
           "depth": 0
         },
         {
-          "text": "Valeur temps = Prime − Valeur intrinsèque (maximale à la monnaie / ATM, décroît jusqu'à 0 à l'échéance).",
+          "text": "Valeur temps : prime − valeur d'exercice. Elle est nulle à l'échéance.",
+          "depth": 0
+        },
+        {
+          "text": "Beaucoup de textes comparent S à X sans actualiser (valeur intrinsèque, intrinsic value) : lis bien l'énoncé.",
           "depth": 0
         }
       ],
-      "hasNum": false,
+      "hasNum": true,
       "group": "r77"
     },
     {
       "id": "cfa-t08-fc5",
-      "question": "Quel est l'effet d'une hausse de la volatilité du sous-jacent sur la valeur d'un Call et d'un Put ?",
-      "expectation": "Sens pour les deux options",
+      "question": "La volatilité du sous-jacent augmente. Effet sur un call et sur un put ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Asymétrie du payoff des options"
+        "Que risque l'acheteur, au pire ?"
       ],
       "bullets": [
         {
-          "text": "Une hausse de la volatilité AUGMENTE la valeur des Calls ET des Puts (le gain potentiel s'élargit tandis que la perte maximale reste plafonnée à la prime).",
+          "text": "Les deux valent plus cher.",
+          "depth": 0
+        },
+        {
+          "text": "Les gains possibles s'élargissent, la perte reste limitée à la prime.",
           "depth": 0
         }
       ],
@@ -220,19 +3100,1847 @@
     },
     {
       "id": "cfa-t08-fc6",
-      "question": "Comment répliquer un emprunt sans risque synthétique à partir de la Put-Call Parity ?",
-      "expectation": "Isoler −PV(X)",
+      "question": "Comment fabriquer un emprunt sans risque avec la parité put-call ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Long Put + Short Call + Long Action = ?"
+        "Isole le placement, puis change tous les signes."
       ],
       "bullets": [
         {
-          "text": "Long Action (S0) + Long Put (p0) + Short Call (−c0) = Prêt sans risque (+PV(X)). L'inverse (Short S0 + Short p0 + Long c0) = Emprunt sans risque.",
+          "text": "Emprunt : vendre l'action à découvert, vendre le put, acheter le call. Tu reçois PV(X) aujourd'hui et tu paies X à l'échéance.",
+          "depth": 0
+        },
+        {
+          "text": "Dans l'autre sens, action achetée, put acheté et call vendu forment un placement.",
           "depth": 0
         }
       ],
       "hasNum": false,
       "group": "r78"
+    },
+    {
+      "id": "cfa-t08-r70-fc1",
+      "group": "r70",
+      "question": "Qu'est-ce qu'un dérivé (derivative) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "D'où tire-t-il sa valeur ?"
+      ],
+      "bullets": [
+        {
+          "text": "Un contrat dont la valeur dépend d'autre chose : le sous-jacent (underlying).",
+          "depth": 0
+        },
+        {
+          "text": "Ce peut être un actif, un taux, un indice, ou même la météo.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc2",
+      "group": "r70",
+      "question": "Quels éléments un contrat à terme (forward) fixe-t-il dès la signature ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Que faut-il savoir pour faire l'échange plus tard ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le sous-jacent et la taille du contrat (contract size).",
+          "depth": 0
+        },
+        {
+          "text": "Le prix à terme (forward price).",
+          "depth": 0
+        },
+        {
+          "text": "La date de règlement (settlement date).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc3",
+      "group": "r70",
+      "question": "À l'échéance, qui gagne si le cours dépasse le prix à terme ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui a verrouillé le prix d'achat ?"
+      ],
+      "bullets": [
+        {
+          "text": "L'acheteur, en position longue (long).",
+          "depth": 0
+        },
+        {
+          "text": "Le vendeur (short) perd exactement le même montant : c'est un jeu à somme nulle (zero-sum game).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc4",
+      "group": "r70",
+      "question": "Livraison physique ou règlement en espèces (cash-settled) : qu'est-ce qui change ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Que se passe-t-il à l'échéance ?"
+      ],
+      "bullets": [
+        {
+          "text": "Livraison : le bien contre le prix convenu.",
+          "depth": 0
+        },
+        {
+          "text": "Espèces : seule la différence est versée.",
+          "depth": 0
+        },
+        {
+          "text": "Sans frais, le résultat économique est le même.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc5",
+      "group": "r70",
+      "question": "Couverture (hedge) ou spéculation : comment les distinguer ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Regarde la situation avant le contrat."
+      ],
+      "bullets": [
+        {
+          "text": "Couverture : le contrat réduit un risque que tu avais déjà.",
+          "depth": 0
+        },
+        {
+          "text": "Spéculation : il crée un risque nouveau.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc6",
+      "group": "r70",
+      "question": "Pourquoi prendre un dérivé plutôt que l'actif au comptant ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Pense à l'argent, aux frais et au marché."
+      ],
+      "bullets": [
+        {
+          "text": "Peu d'argent à avancer, donc un effet de levier (leverage).",
+          "depth": 0
+        },
+        {
+          "text": "Des frais de transaction souvent plus faibles.",
+          "depth": 0
+        },
+        {
+          "text": "Moins d'effet sur le prix du sous-jacent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc7",
+      "group": "r70",
+      "question": "Qu'est-ce que la novation (novation) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que devient le contrat entre l'acheteur et le vendeur ?"
+      ],
+      "bullets": [
+        {
+          "text": "La chambre de compensation (clearinghouse) s'interpose et devient la contrepartie de chacun.",
+          "depth": 0
+        },
+        {
+          "text": "Elle garantit ainsi les paiements promis.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc8",
+      "group": "r70",
+      "question": "Bourse ou gré à gré (over-the-counter, OTC) : quelles différences ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare les clauses, la transparence et le risque."
+      ],
+      "bullets": [
+        {
+          "text": "Bourse : contrats standard, plus liquides et plus transparents, garantis par une chambre.",
+          "depth": 0
+        },
+        {
+          "text": "Gré à gré : contrats sur mesure, moins transparents, avec un risque de contrepartie s'ils ne sont pas compensés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r70-fc9",
+      "group": "r70",
+      "question": "Quelle est la limite de la compensation centrale (central clearing) des swaps ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Où se trouve le risque, ensuite ?"
+      ],
+      "bullets": [
+        {
+          "text": "Elle réduit le risque de contrepartie de chacun, mais elle le concentre dans la contrepartie centrale (CCP).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc1",
+      "group": "r71",
+      "question": "Engagement ferme (forward commitment) ou créance conditionnelle (contingent claim) : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Les deux parties sont-elles obligées d'agir ?"
+      ],
+      "bullets": [
+        {
+          "text": "Ferme : les deux parties doivent s'exécuter.",
+          "depth": 0
+        },
+        {
+          "text": "Conditionnelle : le paiement dépend d'un événement.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc2",
+      "group": "r71",
+      "question": "Range ces contrats en deux familles : forward, future, swap de taux, option, CDS.",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un seul des deux swaps est une promesse sans condition."
+      ],
+      "bullets": [
+        {
+          "text": "Fermes : forward, future, swap de taux.",
+          "depth": 0
+        },
+        {
+          "text": "Conditionnels : option et credit default swap (CDS).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc3",
+      "group": "r71",
+      "question": "Qu'est-ce que le règlement quotidien (mark-to-market) d'un future ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que se passe-t-il chaque soir ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le gain ou la perte du jour est versé sur le compte de marge.",
+          "depth": 0
+        },
+        {
+          "text": "Le contrat repart ensuite du nouveau cours de règlement (settlement price).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc4",
+      "group": "r71",
+      "question": "La marge d'un future est-elle un prêt ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare avec un achat d'actions à crédit."
+      ],
+      "bullets": [
+        {
+          "text": "Non. C'est un dépôt de garantie, versé par l'acheteur et par le vendeur.",
+          "depth": 0
+        },
+        {
+          "text": "Personne n'emprunte, donc aucun intérêt n'est facturé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc5",
+      "group": "r71",
+      "question": "Le compte passe sous la marge de maintien (maintenance margin). Jusqu'où faut-il le remonter ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Le niveau n'est pas le même que pour un compte d'actions."
+      ],
+      "bullets": [
+        {
+          "text": "Jusqu'à la marge initiale (initial margin), sinon la position est fermée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r71-fc6",
+      "group": "r71",
+      "question": "À quoi servent les limites de cours (price limits) et les coupe-circuits (circuit breakers) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que se passe-t-il un jour de forte variation ?"
+      ],
+      "bullets": [
+        {
+          "text": "Limites : aucune transaction au-delà d'un écart fixé avec le règlement précédent.",
+          "depth": 0
+        },
+        {
+          "text": "Coupe-circuit : la cotation s'arrête un court moment.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc7",
+      "group": "r71",
+      "question": "Dans un swap de taux, que paie chaque partie et combien de paiements y a-t-il par date ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que fait-on de deux sommes dues le même jour ?"
+      ],
+      "bullets": [
+        {
+          "text": "L'une doit le taux fixe, l'autre le taux variable (MRR), sur un même notionnel.",
+          "depth": 0
+        },
+        {
+          "text": "Un seul paiement net est versé à chaque date.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r71-fc8",
+      "group": "r71",
+      "question": "Que paie chaque partie d'un credit default swap (CDS) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense à une assurance."
+      ],
+      "bullets": [
+        {
+          "text": "L'acheteur de protection paie une prime régulière.",
+          "depth": 0
+        },
+        {
+          "text": "Le vendeur ne paie qu'en cas d'événement de crédit (credit event).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc9",
+      "group": "r71",
+      "question": "Le vendeur d'une protection CDS a un risque proche de celui d'un autre investisseur. Lequel ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Qui perd aussi en cas de défaut ?"
+      ],
+      "bullets": [
+        {
+          "text": "Celui qui détient l'obligation : il touche une prime et subit la perte en cas de défaut.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r71-fc10",
+      "group": "r71",
+      "question": "Payoff et profit d'un call acheté, à l'échéance ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Commence par ce que le droit rapporte, puis retire son coût."
+      ],
+      "bullets": [
+        {
+          "text": "Payoff : max(0, cours final − prix d'exercice).",
+          "depth": 0
+        },
+        {
+          "text": "Profit : payoff − prime.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r71-fc11",
+      "group": "r71",
+      "question": "Points morts (breakeven) d'un call et d'un put ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'acheteur doit récupérer sa prime."
+      ],
+      "bullets": [
+        {
+          "text": "Call : prix d'exercice + prime.",
+          "depth": 0
+        },
+        {
+          "text": "Put : prix d'exercice − prime.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r71-fc12",
+      "group": "r71",
+      "question": "Perte maximale de l'acheteur, du vendeur de call et du vendeur de put, sans autre position ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Jusqu'où le cours peut-il aller, dans chaque sens ?"
+      ],
+      "bullets": [
+        {
+          "text": "Acheteur : la prime.",
+          "depth": 0
+        },
+        {
+          "text": "Vendeur de call : sans plafond.",
+          "depth": 0
+        },
+        {
+          "text": "Vendeur de put : prix d'exercice − prime.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r71-fc13",
+      "group": "r71",
+      "question": "Quelles positions simples sur options gagnent quand le sous-jacent monte ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il y en a une chez les acheteurs et une chez les vendeurs."
+      ],
+      "bullets": [
+        {
+          "text": "Acheter un call.",
+          "depth": 0
+        },
+        {
+          "text": "Vendre un put.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc1",
+      "group": "r72",
+      "question": "Quels sont les grands avantages des dérivés ?",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "Que permettent-ils que l'achat au comptant ne permet pas ?"
+      ],
+      "bullets": [
+        {
+          "text": "Transférer un risque sans vendre l'actif.",
+          "depth": 0
+        },
+        {
+          "text": "Créer un profil impossible au comptant.",
+          "depth": 0
+        },
+        {
+          "text": "Tirer une information des prix.",
+          "depth": 0
+        },
+        {
+          "text": "Agir plus facilement et à moindre coût.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc2",
+      "group": "r72",
+      "question": "Quelle information tire-t-on du prix d'une option ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Une seule donnée du calcul ne s'observe pas."
+      ],
+      "bullets": [
+        {
+          "text": "La volatilité implicite (implied volatility) : celle qui explique le prix coté.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc3",
+      "group": "r72",
+      "question": "Pourquoi est-il plus simple de parier à la baisse avec un future ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que faut-il faire pour vendre une action que l'on n'a pas ?"
+      ],
+      "bullets": [
+        {
+          "text": "On vend le contrat, sans avoir à emprunter l'actif.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc4",
+      "group": "r72",
+      "question": "Comment estimer vite le levier d'un future ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Combien de fois la marge tient-elle dans le notionnel ?"
+      ],
+      "bullets": [
+        {
+          "text": "Environ 1 / taux de marge : une marge de 5 % donne un levier de 20.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r72-fc5",
+      "group": "r72",
+      "question": "Qu'est-ce que le risque de base (basis risk) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le contrat suit-il exactement ce que tu couvres ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le risque que le contrat et la position couverte n'évoluent pas pareil.",
+          "depth": 0
+        },
+        {
+          "text": "Il vient d'un sous-jacent différent ou d'une date différente.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc6",
+      "group": "r72",
+      "question": "Comment une bonne couverture peut-elle échouer par manque de liquidité ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare les dates des flux."
+      ],
+      "bullets": [
+        {
+          "text": "Les appels de marge tombent maintenant, le gain sur l'actif couvert viendra plus tard.",
+          "depth": 0
+        },
+        {
+          "text": "Sans argent pour payer, la position est fermée et la couverture disparaît.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc7",
+      "group": "r72",
+      "question": "Qui supporte le risque de contrepartie dans une option déjà payée ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui pourrait encore attendre un paiement ?"
+      ],
+      "bullets": [
+        {
+          "text": "L'acheteur : le vendeur peut lui devoir de l'argent.",
+          "depth": 0
+        },
+        {
+          "text": "Le vendeur n'attend plus rien : il n'a pas ce risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc8",
+      "group": "r72",
+      "question": "Comment les dérivés peuvent-ils créer un risque systémique (systemic risk) ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que se passe-t-il si beaucoup de positions perdent ensemble ?"
+      ],
+      "bullets": [
+        {
+          "text": "Une spéculation excessive, avec trop de levier, peut propager des pertes d'une institution à l'autre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc9",
+      "group": "r72",
+      "question": "Quels sont les trois types de comptabilité de couverture (hedge accounting) ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Que veut stabiliser l'entreprise ?"
+      ],
+      "bullets": [
+        {
+          "text": "Flux de trésorerie (cash flow hedge).",
+          "depth": 0
+        },
+        {
+          "text": "Juste valeur (fair value hedge).",
+          "depth": 0
+        },
+        {
+          "text": "Investissement net à l'étranger (net investment hedge).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc10",
+      "group": "r72",
+      "question": "Quel swap pour une couverture de flux, et lequel pour une couverture de juste valeur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pars de la dette : variable ou fixe ?"
+      ],
+      "bullets": [
+        {
+          "text": "Dette variable : payer le fixe. Les flux deviennent certains.",
+          "depth": 0
+        },
+        {
+          "text": "Dette fixe dont on protège la juste valeur : recevoir le fixe et payer le variable. La valeur bouge moins.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r72-fc11",
+      "group": "r72",
+      "question": "Émetteur (issuer) ou investisseur (investor) : que cherche chacun avec un dérivé ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un pense à son bilan."
+      ],
+      "bullets": [
+        {
+          "text": "Émetteur : protéger ses flux, son résultat ou son bilan.",
+          "depth": 0
+        },
+        {
+          "text": "Investisseur : modifier le risque ou le rendement d'un portefeuille.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc1",
+      "group": "r73",
+      "question": "Que dit la loi du prix unique (law of one price) ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Compare deux actifs aux mêmes paiements."
+      ],
+      "bullets": [
+        {
+          "text": "Deux positions aux mêmes flux futurs, dans tous les cas, ont le même prix aujourd'hui.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc2",
+      "group": "r73",
+      "question": "Prix à terme sans arbitrage, avec coûts et avantages ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que coûte l'achat aujourd'hui, puis la conservation ?"
+      ],
+      "bullets": [
+        {
+          "text": "[Comptant + PV(coûts) − PV(avantages)] × (1 + r)^T.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r73-fc3",
+      "group": "r73",
+      "question": "Le prix à terme coté est trop haut. Quel arbitrage ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Vends ce qui est cher."
+      ],
+      "bullets": [
+        {
+          "text": "Vendre à terme, emprunter et acheter l'actif au comptant (cash-and-carry).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc4",
+      "group": "r73",
+      "question": "Le prix à terme coté est trop bas. Quel arbitrage ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Achète ce qui est bon marché."
+      ],
+      "bullets": [
+        {
+          "text": "Acheter à terme, vendre l'actif à découvert et placer l'argent (reverse cash-and-carry).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc5",
+      "group": "r73",
+      "question": "Comment répliquer un achat à terme sans contrat à terme ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il faut partir de zéro euro."
+      ],
+      "bullets": [
+        {
+          "text": "Emprunter au taux sans risque.",
+          "depth": 0
+        },
+        {
+          "text": "Acheter l'actif avec cet argent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc6",
+      "group": "r73",
+      "question": "Pourquoi actualiser au taux sans risque quand on évalue un dérivé ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que vaut la position une fois couverte ?"
+      ],
+      "bullets": [
+        {
+          "text": "L'actif et le dérivé ensemble donnent un résultat certain.",
+          "depth": 0
+        },
+        {
+          "text": "Ce n'est pas parce que les investisseurs ignorent le risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc7",
+      "group": "r73",
+      "question": "Le prix à terme est-il une prévision du cours futur ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "De quoi est-il fait ?"
+      ],
+      "bullets": [
+        {
+          "text": "Non. Il vient du comptant et du coût de portage (cost of carry), pas d'une opinion.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc8",
+      "group": "r73",
+      "question": "Qu'est-ce que le convenience yield ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il ne rapporte pas d'argent."
+      ],
+      "bullets": [
+        {
+          "text": "L'avantage non monétaire d'avoir le bien sous la main, par exemple en cas de pénurie.",
+          "depth": 0
+        },
+        {
+          "text": "Il fait baisser le prix à terme.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc9",
+      "group": "r73",
+      "question": "Quand le prix à terme est-il plus bas que le comptant ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Compare ce que la détention coûte et ce qu'elle rapporte."
+      ],
+      "bullets": [
+        {
+          "text": "Quand les avantages de détention dépassent le taux sans risque et les coûts réunis.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r73-fc10",
+      "group": "r73",
+      "question": "Change à terme : quelle devise vaut moins cher à terme qu'au comptant ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Sinon, on gagnerait sans risque."
+      ],
+      "bullets": [
+        {
+          "text": "Celle dont le taux d'intérêt est le plus élevé.",
+          "depth": 0
+        },
+        {
+          "text": "La baisse à terme compense exactement l'écart de taux.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r74-fc1",
+      "group": "r74",
+      "question": "Prix ou valeur d'un forward : lequel change après la signature ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un des deux est écrit dans le contrat."
+      ],
+      "bullets": [
+        {
+          "text": "Le prix est figé.",
+          "depth": 0
+        },
+        {
+          "text": "La valeur part de zéro, puis change avec le sous-jacent, le taux et le temps.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r74-fc2",
+      "group": "r74",
+      "question": "Valeur d'un forward en cours de vie, pour l'acheteur, sans revenu ni coût ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Ce que vaut l'actif, moins ce que tu paieras."
+      ],
+      "bullets": [
+        {
+          "text": "Cours du jour − prix convenu / (1 + r)^(temps restant).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r74-fc3",
+      "group": "r74",
+      "question": "Valeur d'un forward à l'échéance, pour l'acheteur puis pour le vendeur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il n'y a plus rien à actualiser."
+      ],
+      "bullets": [
+        {
+          "text": "Acheteur : cours final − prix convenu.",
+          "depth": 0
+        },
+        {
+          "text": "Vendeur : l'opposé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r74-fc4",
+      "group": "r74",
+      "question": "Quels dividendes comptent pour évaluer un forward en cours de vie ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Regarde le calendrier."
+      ],
+      "bullets": [
+        {
+          "text": "Seulement ceux qui tomberont avant l'échéance.",
+          "depth": 0
+        },
+        {
+          "text": "Les dividendes déjà versés sont sortis du cours.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r74-fc5",
+      "group": "r74",
+      "question": "Comment lire le taux à terme 3y2y ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le second chiffre n'est pas une date."
+      ],
+      "bullets": [
+        {
+          "text": "Il commence dans trois ans.",
+          "depth": 0
+        },
+        {
+          "text": "Il dure deux ans, donc il finit dans cinq ans.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r74-fc6",
+      "group": "r74",
+      "question": "Que signifie un taux à terme implicite (implied forward rate) ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Compare deux façons de placer."
+      ],
+      "bullets": [
+        {
+          "text": "Le taux qui rend égaux un placement long et un placement court, puis replacé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r74-fc7",
+      "group": "r74",
+      "question": "Dans un FRA (forward rate agreement), que paie et que reçoit l'acheteur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il craint une hausse des taux."
+      ],
+      "bullets": [
+        {
+          "text": "Il paie le taux fixe et reçoit le MRR.",
+          "depth": 0
+        },
+        {
+          "text": "Seule la différence est versée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r74-fc8",
+      "group": "r74",
+      "question": "Pourquoi le règlement d'un FRA est-il actualisé ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare la date du paiement et celle des intérêts."
+      ],
+      "bullets": [
+        {
+          "text": "Il est versé au début de la période, alors que l'intérêt se paie à la fin.",
+          "depth": 0
+        },
+        {
+          "text": "On actualise au MRR constaté.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r74-fc9",
+      "group": "r74",
+      "question": "Quel lien y a-t-il entre un FRA et un swap de taux ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compte les périodes."
+      ],
+      "bullets": [
+        {
+          "text": "Un FRA équivaut à un swap d'une seule période.",
+          "depth": 0
+        },
+        {
+          "text": "Un swap ressemble à une série de FRA au même taux fixe.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r75-fc1",
+      "group": "r75",
+      "question": "Forward et future : que deviennent le prix et la valeur pendant la vie du contrat ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Lequel est réglé chaque soir ?"
+      ],
+      "bullets": [
+        {
+          "text": "Forward sans règlement quotidien : prix fixe, valeur qui bouge.",
+          "depth": 0
+        },
+        {
+          "text": "Future : le prix bouge et la valeur revient à zéro chaque soir.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r75-fc2",
+      "group": "r75",
+      "question": "Comment est coté un future de taux d'intérêt à court terme ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Ce n'est pas le taux lui-même."
+      ],
+      "bullets": [
+        {
+          "text": "100 − taux annuel en pourcentage. À 97, le taux est de 3 %.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r75-fc3",
+      "group": "r75",
+      "question": "Valeur d'un point de base (basis point value, BPV) d'un future de taux ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Le taux est annuel, la période est plus courte."
+      ],
+      "bullets": [
+        {
+          "text": "Notionnel × 0,01 % × fraction d'année.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r75-fc4",
+      "group": "r75",
+      "question": "Tu crains une hausse des taux. FRA et future de taux : dans quel sens les prendre ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que fait chacun quand le taux monte ?"
+      ],
+      "bullets": [
+        {
+          "text": "Acheter le FRA.",
+          "depth": 0
+        },
+        {
+          "text": "Vendre le future, car son cours baisse.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r75-fc5",
+      "group": "r75",
+      "question": "Quand un future vaut-il exactement un forward de mêmes termes ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Demande-toi si le calendrier des gains compte."
+      ],
+      "bullets": [
+        {
+          "text": "Quand les taux sont constants, ou sans corrélation avec le cours du future.",
+          "depth": 0
+        },
+        {
+          "text": "Ou quand le forward est réglé chaque jour, aux mêmes conditions.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r75-fc6",
+      "group": "r75",
+      "question": "Cours du future et taux corrélés positivement : que préfère l'acheteur, et pourquoi ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "À quel moment reçoit-il de l'argent ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le future : ses gains arrivent quand les taux sont hauts, et il les place mieux.",
+          "depth": 0
+        },
+        {
+          "text": "Il verse ses pertes quand les taux sont bas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r75-fc7",
+      "group": "r75",
+      "question": "Qu'est-ce que le biais de convexité (convexity bias) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Quel taux sert à actualiser le règlement d'un FRA ?"
+      ],
+      "bullets": [
+        {
+          "text": "Pour un même mouvement de taux, le règlement d'un FRA est plus petit à la hausse qu'à la baisse.",
+          "depth": 0
+        },
+        {
+          "text": "Le future, réglé chaque jour sans actualisation, reste symétrique.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r75-fc8",
+      "group": "r75",
+      "question": "Pour quelles échéances le biais de convexité compte-t-il vraiment ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Pense à l'effet de l'actualisation."
+      ],
+      "bullets": [
+        {
+          "text": "Pour les longues périodes. Sur quelques mois, il est négligeable.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc1",
+      "group": "r76",
+      "question": "Quel est le prix d'un swap de taux ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Ce n'est pas une somme d'argent."
+      ],
+      "bullets": [
+        {
+          "text": "Son taux fixe, le par swap rate, écrit dans le contrat.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc2",
+      "group": "r76",
+      "question": "Pourquoi un swap ne coûte-t-il rien au départ ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Compare les deux jambes."
+      ],
+      "bullets": [
+        {
+          "text": "Le taux fixe est choisi pour que la valeur actuelle des paiements fixes égale celle des paiements variables attendus.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc3",
+      "group": "r76",
+      "question": "Comment trouver le taux d'équilibre d'un swap avec les facteurs d'actualisation ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Pense à une obligation qui vaut son nominal."
+      ],
+      "bullets": [
+        {
+          "text": "(1 − dernier facteur) / somme des facteurs. C'est un taux par période.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r76-fc4",
+      "group": "r76",
+      "question": "En quoi un swap diffère-t-il d'une série de FRA signés aujourd'hui au taux du marché ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Regarde les taux fixes."
+      ],
+      "bullets": [
+        {
+          "text": "Dans le swap, tous les échanges ont le même taux fixe.",
+          "depth": 0
+        },
+        {
+          "text": "Pris un par un, ils ne valent en général pas zéro ; leur somme, si.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc5",
+      "group": "r76",
+      "question": "Quel paiement d'un swap est déjà connu à la signature ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Quand le taux variable est-il fixé ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le premier : le taux variable de la première période est fixé au départ.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc6",
+      "group": "r76",
+      "question": "Avec quelles obligations répliquer la position du payeur du fixe ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "On émet ce que l'on paie."
+      ],
+      "bullets": [
+        {
+          "text": "Émettre une obligation à taux fixe.",
+          "depth": 0
+        },
+        {
+          "text": "Acheter une obligation à taux variable (floating-rate note).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc7",
+      "group": "r76",
+      "question": "Les taux attendus montent. Qui gagne dans un swap déjà signé ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Qui a verrouillé son coût ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le payeur du fixe : il paie toujours le même taux et recevra plus.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r76-fc8",
+      "group": "r76",
+      "question": "Quel effet a un swap où l'on reçoit le fixe sur la duration d'un portefeuille obligataire ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "À quelle obligation cette position ressemble-t-elle ?"
+      ],
+      "bullets": [
+        {
+          "text": "Il l'augmente, comme l'achat d'une obligation à taux fixe financé à taux variable.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc1",
+      "group": "r77",
+      "question": "Dans la monnaie (in the money) : à quelle condition pour un call, puis pour un put ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'exercer maintenant rapporterait-il quelque chose ?"
+      ],
+      "bullets": [
+        {
+          "text": "Call : cours au-dessus du prix d'exercice.",
+          "depth": 0
+        },
+        {
+          "text": "Put : cours en dessous.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r77-fc2",
+      "group": "r77",
+      "question": "Une option dans la monnaie est-elle forcément gagnante ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Qu'as-tu payé au départ ?"
+      ],
+      "bullets": [
+        {
+          "text": "Non : sa valeur doit encore dépasser la prime payée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc3",
+      "group": "r77",
+      "question": "Que vaut la prime d'une option hors de la monnaie ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "De quels deux morceaux est-elle faite ?"
+      ],
+      "bullets": [
+        {
+          "text": "De la valeur temps (time value) seulement, si l'option est nettement hors de la monnaie.",
+          "depth": 0
+        },
+        {
+          "text": "Un call tout juste hors de la monnaie peut garder une petite valeur d'exercice (exercise value), si on la calcule avec X actualisé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc4",
+      "group": "r77",
+      "question": "Pourquoi la valeur temps est-elle nulle à l'échéance ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que peut-il encore arriver ?"
+      ],
+      "bullets": [
+        {
+          "text": "Plus aucun mouvement du cours n'est possible : seule reste la valeur d'exercice.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc5",
+      "group": "r77",
+      "question": "Bornes du prix d'un call européen, sans dividende ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui paierait un droit plus cher que l'actif ?"
+      ],
+      "bullets": [
+        {
+          "text": "Plafond : le cours de l'action.",
+          "depth": 0
+        },
+        {
+          "text": "Plancher : max(0, cours − prix d'exercice actualisé).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r77-fc6",
+      "group": "r77",
+      "question": "Bornes du prix d'un put européen, sans dividende ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Quand recevra-t-on le prix d'exercice, au plus tôt ?"
+      ],
+      "bullets": [
+        {
+          "text": "Plafond : le prix d'exercice actualisé.",
+          "depth": 0
+        },
+        {
+          "text": "Plancher : max(0, prix d'exercice actualisé − cours).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r77-fc7",
+      "group": "r77",
+      "question": "Le taux sans risque monte. Effet sur un call et sur un put ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui paiera plus tard ? Qui recevra plus tard ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le call monte : le paiement futur pèse moins aujourd'hui.",
+          "depth": 0
+        },
+        {
+          "text": "Le put baisse : l'argent à recevoir vaut moins aujourd'hui.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc8",
+      "group": "r77",
+      "question": "Dividendes plus élevés : effet sur un call et sur un put ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que fait le cours quand l'argent sort de la société ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le call baisse.",
+          "depth": 0
+        },
+        {
+          "text": "Le put monte.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc9",
+      "group": "r77",
+      "question": "Coûts de stockage plus élevés : effet sur un call et sur un put ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui profite du bien sans avoir à le garder ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le call monte.",
+          "depth": 0
+        },
+        {
+          "text": "Le put baisse.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc10",
+      "group": "r77",
+      "question": "Prix d'exercice plus élevé : effet sur un call et sur un put ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Tu achètes ou tu vends à ce prix."
+      ],
+      "bullets": [
+        {
+          "text": "Le call vaut moins.",
+          "depth": 0
+        },
+        {
+          "text": "Le put vaut plus.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc11",
+      "group": "r77",
+      "question": "Quand un put européen peut-il perdre de la valeur si on allonge sa durée ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que coûte l'attente du paiement ?"
+      ],
+      "bullets": [
+        {
+          "text": "Quand il est très dans la monnaie, avec un taux élevé et une durée déjà longue.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r77-fc12",
+      "group": "r77",
+      "question": "Pourquoi ne pas évaluer une option comme un forward ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare le départ, puis la forme des gains."
+      ],
+      "bullets": [
+        {
+          "text": "Elle a déjà une valeur au départ : la prime.",
+          "depth": 0
+        },
+        {
+          "text": "Son profil est asymétrique, avec une perte limitée pour l'acheteur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r78-fc1",
+      "group": "r78",
+      "question": "De quoi se composent un protective put et un fiduciary call ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un contient l'action, l'autre un placement."
+      ],
+      "bullets": [
+        {
+          "text": "Protective put : l'action et un put.",
+          "depth": 0
+        },
+        {
+          "text": "Fiduciary call : un call et un placement sans risque qui paiera le prix d'exercice.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r78-fc2",
+      "group": "r78",
+      "question": "Que vaut un protective put à l'échéance ? Et un fiduciary call ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Teste un cours très bas, puis très haut."
+      ],
+      "bullets": [
+        {
+          "text": "La même chose : le plus grand du cours final et du prix d'exercice.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r78-fc3",
+      "group": "r78",
+      "question": "Quelles conditions faut-il pour appliquer la parité put-call ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le style, puis ce que les deux options partagent."
+      ],
+      "bullets": [
+        {
+          "text": "Des options européennes.",
+          "depth": 0
+        },
+        {
+          "text": "Le même sous-jacent, le même prix d'exercice et la même échéance.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r78-fc4",
+      "group": "r78",
+      "question": "Comment fabriquer un call avec les trois autres éléments ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Isole-le dans la parité et lis les signes."
+      ],
+      "bullets": [
+        {
+          "text": "Acheter l'action et le put.",
+          "depth": 0
+        },
+        {
+          "text": "Emprunter le prix d'exercice actualisé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r78-fc5",
+      "group": "r78",
+      "question": "Comment fabriquer un put avec les trois autres éléments ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il doit gagner quand l'action baisse."
+      ],
+      "bullets": [
+        {
+          "text": "Acheter le call et vendre l'action à découvert.",
+          "depth": 0
+        },
+        {
+          "text": "Placer le prix d'exercice actualisé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r78-fc6",
+      "group": "r78",
+      "question": "Dans la parité avec un forward (put-call forward parity), qu'est-ce qui remplace l'action ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Comment avoir l'action plus tard sans l'acheter aujourd'hui ?"
+      ],
+      "bullets": [
+        {
+          "text": "Un achat à terme.",
+          "depth": 0
+        },
+        {
+          "text": "Un placement égal au prix à terme actualisé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r78-fc7",
+      "group": "r78",
+      "question": "À quelle option ressemble la position des actionnaires d'une société endettée ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que gardent-ils si les actifs dépassent la dette ?"
+      ],
+      "bullets": [
+        {
+          "text": "Un call sur les actifs de la société.",
+          "depth": 0
+        },
+        {
+          "text": "Son prix d'exercice est le montant de la dette à rembourser.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r78-fc8",
+      "group": "r78",
+      "question": "À quoi ressemble la position des créanciers d'une société risquée ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que leur manque-t-il si la société fait défaut ?"
+      ],
+      "bullets": [
+        {
+          "text": "Une dette sans risque, moins un put vendu sur les actifs.",
+          "depth": 0
+        },
+        {
+          "text": "Ce put représente le risque de défaut, donc l'écart de crédit (credit spread).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r79-fc1",
+      "group": "r79",
+      "question": "De quoi a-t-on besoin pour un modèle binomial à une période ?",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "Compte le départ, l'option, les scénarios et le taux."
+      ],
+      "bullets": [
+        {
+          "text": "Le cours aujourd'hui.",
+          "depth": 0
+        },
+        {
+          "text": "Le prix d'exercice.",
+          "depth": 0
+        },
+        {
+          "text": "Les deux cours possibles à la fin.",
+          "depth": 0
+        },
+        {
+          "text": "Le taux sans risque de la période.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r79-fc2",
+      "group": "r79",
+      "question": "Comment se calcule le ratio de couverture (hedge ratio) ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Deux écarts, l'un sur l'autre."
+      ],
+      "bullets": [
+        {
+          "text": "Écart entre les deux valeurs finales de l'option / écart entre les deux cours finals.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r79-fc3",
+      "group": "r79",
+      "question": "Quelle position couvre un call vendu, puis un put acheté ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Dans les deux cas, on traite l'action dans le même sens."
+      ],
+      "bullets": [
+        {
+          "text": "Call vendu : acheter h actions.",
+          "depth": 0
+        },
+        {
+          "text": "Put acheté : acheter aussi des actions, autant que |h|.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r79-fc4",
+      "group": "r79",
+      "question": "Pourquoi actualise-t-on la position couverte au taux sans risque ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que vaut-elle à la hausse, puis à la baisse ?"
+      ],
+      "bullets": [
+        {
+          "text": "Elle vaut la même chose dans les deux cas : il n'y a plus de risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r79-fc5",
+      "group": "r79",
+      "question": "Formule de la probabilité risque-neutre (risk-neutral probability) d'une hausse ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Où se situe le taux entre les deux facteurs ?"
+      ],
+      "bullets": [
+        {
+          "text": "π = (1 + r − d) / (u − d).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r79-fc6",
+      "group": "r79",
+      "question": "La probabilité réelle d'une hausse change-t-elle le prix de l'option ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "De quoi la couverture a-t-elle besoin ?"
+      ],
+      "bullets": [
+        {
+          "text": "Non : pour un cours donné aujourd'hui, seuls comptent l'ampleur des mouvements, le prix d'exercice et le taux sans risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t08-r79-fc7",
+      "group": "r79",
+      "question": "Comment passer des probabilités risque-neutres au prix d'une option ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une moyenne, puis une actualisation."
+      ],
+      "bullets": [
+        {
+          "text": "Moyenne des deux valeurs finales, pondérée par ces probabilités.",
+          "depth": 0
+        },
+        {
+          "text": "Actualisation au taux sans risque.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t08-r79-fc8",
+      "group": "r79",
+      "question": "Pourquoi faut-il d < 1 + r < u ?",
+      "expectation": "Une idée attendue",
+      "clues": [
+        "Que ferais-tu si l'action battait toujours le placement sûr ?"
+      ],
+      "bullets": [
+        {
+          "text": "Sinon, l'action ou le placement serait toujours meilleur : il y aurait un arbitrage.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
     }
   ],
   "qcm": [],
