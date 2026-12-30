@@ -26,5 +26,5 @@ export const FRM_CONFIG = {
     flashcards: "Flashcards",
     qcm: "QCM du domaine"
   },
-  searchSuggestions: ["VaR", "Expected Shortfall", "EWMA", "GARCH", "Stress test", "PD, LGD, EAD", "DV01", "Convexité", "Arbre binomial", "Delta", "RAROC", "CAPM", "Fama-French", "Bâle III", "CDS", "LTCM", "Bayes", "Régression", "ADF", "Bootstrap", "LASSO", "Parité put-call", "Margin call", "Forward", "Contango", "Duration", "CPR", "OAS", "CTD", "SOFR", "Swap"]
+  searchSuggestions: ["VaR", "Expected Shortfall", "EWMA", "GARCH", "Stress test", "PD, LGD, EAD", "DV01", "KR01", "Convexité", "Arbre binomial", "Delta", "Vega", "Merton", "Risque pays", "RAROC", "CAPM", "Fama-French", "Bâle III", "CDS", "LTCM", "Bayes", "Régression", "ADF", "Bootstrap", "LASSO", "Parité put-call", "Margin call", "Forward", "Contango", "Duration", "CPR", "OAS", "CTD", "SOFR", "Swap"]
 };
