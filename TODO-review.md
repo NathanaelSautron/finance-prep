@@ -348,6 +348,15 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement. Les réécritures du second passage n'ont pas été recomparées aux notes.
 - **Dernières retouches** (R43, R46 à R49) : non relues par un second vérificateur.
 
+## 8 bis. CFA T6, entraînement : doutes (30/12/2026)
+
+- **Programme** : le plan officiel 2027 (cfainstitute.org) liste les douze chapitres et cite, entre autres, le résultat résiduel, les multiples justifiés et les modèles à plusieurs facteurs. Le détail (méthode du capital-risque, prime de risque pays, bénéfice normalisé) vient des notes de l'utilisateur, non du plan officiel.
+- **Touches BA II Plus** : calc12, calc15 et calc21, relues à la main, jamais essayées sur une vraie calculatrice.
+- **Conventions** : EV sans les minoritaires (calc13, fc6) ; prime de risque pays multipliée par le bêta (calc39, autre convention signalée) ; dette supposée de bêta nul (calc38) ; levier opérationnel (DOL) nommé dans calc32 mais pas dans la synthèse R48.
+- **Compléments** hors des notes 2027 : achat sur marge (calc9), pondération des indices (calc8), vente à découvert (r41-fc9).
+- **Sources** : écrit à partir des synthèses et des formules du site, et du plan des notes de l'utilisateur. Les chiffres des énoncés ont été comparés à ses notes par script : aucun énoncé commun trouvé.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 9. CFA T7 Fixed Income, synthèses : doutes (25/12/2026)
 
 - **Programme** : liste officielle 2027 non consultée.
