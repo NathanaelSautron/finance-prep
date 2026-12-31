@@ -1,7 +1,7 @@
 /* ============================================================
    finance-prep · entretiens/app.js
-   Onglet Entretiens : adresses (#oral, #metier/…, #question/…), état enregistré, écrans.
-   Enregistré dans fp_entretiens_v1 : la langue et les auto-évaluations. Rien d'autre.
+   Onglet Entretiens : adresses (#oral, #calcul, #metier/…, #question/…), état enregistré, écrans.
+   Enregistré dans fp_entretiens_v1 : la langue, les auto-évaluations et les essais de calcul mental. Rien d'autre.
    ============================================================ */
 
 import { ENTRETIENS_CONFIG as CONFIG } from "./config.js";
@@ -12,6 +12,8 @@ import { setFxEnabled } from "../shared/js/fx.js";
 import { $, $$, esc, norm } from "../shared/js/utils.js";
 import * as pages from "./ecrans/pages.js";
 import { creerOral } from "./ecrans/oral.js";
+import { creerCalcul } from "./ecrans/calcul.js";
+import { ajouterEssai } from "./moteur/calcul.js";
 
 initTheme("entretiens");
 const store = createStore(CONFIG.storageKey, () => ({ version: 1, langue: "fr", evals: {} }));
@@ -28,7 +30,7 @@ async function demarrer() {
     return;
   }
 
-  const VUES = ["accueil", "metiers", "questions", "oral"];
+  const VUES = ["accueil", "metiers", "questions", "oral", "calcul"];
   const vide = () => ({ metier: "", theme: "", niveau: "", certif: "" });
   let filtres = vide();
   let route = ["accueil"], ouvert = false;
@@ -38,7 +40,7 @@ async function demarrer() {
   const shell = mountAppShell({
     rootEl: $("#app"),
     brand: { ...CONFIG.brand, emblemHtml: `<svg viewBox="0 0 36 36" width="24" height="24" fill="none"><path d="M5 7h26v17H17l-7 6v-6H5z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 13h14M11 18h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>` },
-    navItems: [{ id: "accueil", label: "Accueil" }, { id: "metiers", label: "Métiers" }, { id: "questions", label: "Questions" }, { id: "oral", label: "Mode oral" }],
+    navItems: [{ id: "accueil", label: "Accueil" }, { id: "metiers", label: "Métiers" }, { id: "questions", label: "Questions" }, { id: "oral", label: "Mode oral" }, { id: "calcul", label: "Calcul mental" }],
     views: VUES,
     shareConfig: { title: "Entretiens de finance · finance-prep", text: "Questions d'entretien en finance, à répondre à voix haute.", url: CONFIG.canonicalUrl },
     searchSuggestions: CONFIG.searchSuggestions,
@@ -55,6 +57,13 @@ async function demarrer() {
     enregistrer(id, e) { const s = store.get(); (s.evals[id] ||= []).push(e); store.save(); progression(); }
   });
 
+  const essais = () => (store.get().calcul ||= { essais: {}, sprints: [] });
+  const calcul = creerCalcul({
+    el: $("#view-calcul"), contexte,
+    enregistrer(theme, essai) { ajouterEssai(essais().essais, theme, essai); store.save(); },
+    enregistrerSprint(x) { const c = essais(); c.sprints = [...c.sprints, x].slice(-30); store.save(); }
+  });
+
   function progression() {
     const vues = questions.filter(q => store.get().evals[q.id]?.length).length;
     shell.updateProgress(Math.round(vues / questions.length * 100), `${vues}/${questions.length}`, "Notées au moins une fois en mode oral");
@@ -65,12 +74,15 @@ async function demarrer() {
     let html = null;
     if (nom === "metier") html = pages.metier(contexte(), id);
     else if (nom === "question") html = pages.question(contexte(), id);
-    else if (nom !== "oral") html = pages[VUES.includes(nom) ? nom : "accueil"](contexte());
-    if (html === null && nom !== "oral") { nom = "accueil"; html = pages.accueil(contexte()); }
+    else if (nom !== "oral" && nom !== "calcul") html = pages[VUES.includes(nom) ? nom : "accueil"](contexte());
+    if (html === null && nom !== "oral" && nom !== "calcul") { nom = "accueil"; html = pages.accueil(contexte()); }
     const vue = { metier: "metiers", question: "questions" }[nom] || (VUES.includes(nom) ? nom : "accueil");
     if (vue !== "oral") oral.suspendre();
+    if (vue !== "calcul") calcul.suspendre();
     shell.setView(vue, { routed: true });
-    if (vue === "oral") oral.afficher(); else $(`#view-${vue}`).innerHTML = html;
+    const onglet = $(".fp-mobile-tab.is-active"), barre = onglet?.parentElement;
+    if (barre) barre.scrollLeft = onglet.offsetLeft - barre.offsetLeft - 60;
+    if (vue === "oral") oral.afficher(); else if (vue === "calcul") calcul.afficher(); else $(`#view-${vue}`).innerHTML = html;
     if (focus) { const h = $("h1", $(`#view-${vue}`)); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   }
 

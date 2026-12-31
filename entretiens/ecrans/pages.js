@@ -23,7 +23,7 @@ export function accueil(c) {
     <section class="en-modules" aria-label="Les trois modules">
       <article class="fp-card fp-stack"><h2 class="fp-h3">Technique par métier</h2><p class="fp-sm">Un tronc commun et sept métiers. Asset management est ouvert, avec ${n(c.questions.length, "question")}.</p><a href="#metiers">Choisir un métier</a></article>
       <article class="fp-card fp-stack en-soon"><h2 class="fp-h3">Brain teasers</h2><p class="fp-sm">Logique, pesées, probabilités, estimation de marché, avec des indices gradués.</p><span class="fp-sm">En préparation</span></article>
-      <article class="fp-card fp-stack en-soon"><h2 class="fp-h3">Calcul mental</h2><p class="fp-sm">Exercices tirés au hasard : pourcentages, points de base, change, ordres de grandeur.</p><span class="fp-sm">En préparation</span></article>
+      <article class="fp-card fp-stack"><h2 class="fp-h3">Calcul mental</h2><p class="fp-sm">Exercices tirés au hasard : pourcentages, points de base, change, ordres de grandeur.</p><a href="#calcul">Choisir un mode</a></article>
     </section>`;
 }
 

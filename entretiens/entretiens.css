@@ -62,3 +62,26 @@ button.en-job:hover strong { text-decoration: underline; text-decoration-color: 
 .en-kbd { font-size: 13px; color: var(--muted); }
 @media (hover: none) { .en-kbd { display: none; } }
 @media (max-width: 480px) { .en-rate-row .en-seg { width: 100%; } .en-rate-row .en-seg button { flex: 1; padding: 0 6px; } .en-field { flex: 1 1 140px; } .en-field .fp-select { width: 100%; } }
+
+/* Calcul mental */
+.en-seg-large { max-width: 100%; align-self: flex-start; }
+.cm-form { display: grid; gap: 12px; }
+.cm-q { min-height: 2.64em; }
+.cm-saisie { display: flex; align-items: center; gap: 10px; }
+.cm-input { width: min(260px, 52vw); min-height: 60px; padding: 0 16px; font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--fg); background: var(--card); border: 2px solid var(--fg); border-radius: var(--btn-radius); }
+.cm-signe { min-width: 52px; min-height: 60px; font-size: 22px; }
+.cm-unite { font-size: 20px; font-weight: 600; }
+.cm-msg { min-height: 1.5em; font-size: 15px; font-weight: 600; margin: 0; }
+.cm-ok { color: var(--success); }
+.cm-fige [data-actions] { display: none; }
+.cm-fige .cm-input { opacity: 0.65; }
+.cm-correction { max-width: 720px; }
+.cm-calcul { font-size: 17px; }
+.cm-track::after { background: none; }
+.cm-astuces { border-bottom: 1px solid var(--border); }
+.cm-astuces summary { cursor: pointer; padding: 12px 4px; font-weight: 600; }
+.cm-astuces ul { padding: 0 0 14px 1.3em; }
+.cm-rates { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); max-width: 760px; }
+.cm-rates li { display: grid; gap: 3px; padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 15px; }
+@media (max-width: 480px) { .en-seg-large { display: flex; } .en-seg-large button { flex: 1 1 auto; padding: 0 8px; line-height: 1.2; } }
+.en-field.cm-mode { flex: none; }

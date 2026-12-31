@@ -76,9 +76,9 @@ finance-prep/
 │   └── tests/                  # node --test gestion/tests/moteur.test.mjs (comparé à NumPy et SciPy)
 ├── entretiens/
 │   ├── index.html, config.js, app.js, entretiens.css
-│   ├── ecrans/, moteur/        # Mode oral chronométré ; bilans, sans page
+│   ├── ecrans/, moteur/        # Mode oral, calcul mental ; calculs sans page
 │   ├── data/                   # Fiches métiers et questions, en français et en anglais
-│   └── tests/                  # node --test entretiens/tests/moteur.test.mjs
+│   └── tests/                  # node --test entretiens/tests/*.test.mjs
 ├── frm/
 │   ├── index.html, config.js, app.js
 │   └── data/                   # Un fichier par domaine (fnd.json, qua.json, vrm.json), QCM compris
