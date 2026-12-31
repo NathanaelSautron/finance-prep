@@ -323,6 +323,16 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Dernières retouches** de texte (R12 à R19) : non relues par un second vérificateur.
 - **KaTeX par CDN** : testé avec une copie locale seulement ; à regarder en ligne.
 
+## 5 bis. CFA T3, entraînement : doutes (30/12/2026)
+
+- **Programme** : seule la liste officielle des objectifs 2027 a été lue (version résumée par l'outil), pas le texte du cours. À confirmer : duopole de Cournot chiffré (calc7) et arbitrage triangulaire (calc42), signalés « pour aller plus loin » ; avantage comparatif chiffré (calc30) ; excédent hors intérêts (calc17).
+- **Phases du cycle** : creux, expansion, sommet, contraction, comme dans la synthèse R13. Le découpage reprise, expansion, ralentissement, contraction est cité de mémoire (calc12, r13-fc1).
+- **Mélange de politiques** (calc25) : production en hausse avec un budget expansionniste et une monnaie restrictive, selon le tableau de la synthèse R15 ; la théorie est moins nette.
+- **Real money accounts** (r18-fc6) : « en général » sans dérivés, plus prudent que la synthèse R18.
+- **Dernières retouches non relues par un second vérificateur** : fc1 (question), r12-fc2 (réponse), r16-fc5 (indice).
+- **Sources** : écrit à partir des synthèses et des formules du site, et du plan des notes de l'utilisateur. Comparaison par script avec ses notes : quelques suites de huit mots communes dans sept éléments, toutes des expressions ou définitions courantes.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 6. CFA T5 Corporate Finance, synthèses : doutes (25/12/2026)
 
 - **Programme** : liste officielle non consultée. À confirmer : nombre de types d'options réelles (quatre ou cinq), capital investi du ROIC (dette courte ou non), découpage des activités de Porter attendu à l'examen.
