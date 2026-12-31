@@ -33,6 +33,7 @@ html[data-platform="hub"][data-theme="light"] {
   --quant-accent: #3b2a8c;
   --frm-accent: #a8102a;
   --gestion-accent: #0b5563;
+  --entretiens-accent: #24272b;
 }
 
 html[data-platform="hub"][data-theme="dark"] {
@@ -56,6 +57,7 @@ html[data-platform="hub"][data-theme="dark"] {
   --quant-accent: #ff9a52;
   --frm-accent: #ff7486;
   --gestion-accent: #58c1d4;
+  --entretiens-accent: #ffd02e;
 }
 
 /* Hub specific layout */
@@ -240,6 +242,19 @@ html[data-platform="hub"][data-theme="dark"] {
     repeating-linear-gradient(90deg, #d9a441 0 2px, transparent 2px 60px) 0 0 / 100% 12px no-repeat,
     repeating-linear-gradient(90deg, rgba(217, 164, 65, 0.6) 0 1px, transparent 1px 12px) 0 100% / 100% 6px no-repeat;
 }
+/* Entretiens : graphite, jaune surligneur et réglette de parole */
+.hub-cert-card--entretiens {
+  --c-plate: #24272b;
+  --c-line: rgba(255, 255, 255, 0.45);
+  --c-emblem: #ffd02e;
+  --c-emblem-fg: #24272b;
+  --c-cta: var(--entretiens-accent);
+  --c-radius: 12px;
+  --c-cta-radius: 8px;
+  --c-font: "Bricolage Grotesque", system-ui, sans-serif;
+}
+.hub-cert-card--entretiens .is-lead { fill: #ffd02e; stroke: none; }
+.hub-cert-card--entretiens .is-mark { stroke: #ffffff; stroke-width: 2; }
 html[data-platform="hub"][data-theme="dark"] .hub-cert-card { --c-cta-fg: #0c0e12; }
 
 .hub-stat-list {
@@ -259,6 +274,6 @@ html[data-platform="hub"][data-theme="dark"] .hub-cert-card { --c-cta-fg: #0c0e1
   color: var(--fg);
 }
 
-/* Quatre sections : deux par ligne dès la tablette. */
+/* Deux sections par ligne dès la tablette. */
 .hub-sections { grid-template-columns: 1fr; }
 @media (min-width: 640px) { .hub-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

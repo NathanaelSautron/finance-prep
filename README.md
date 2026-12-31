@@ -45,7 +45,7 @@ finance-prep/
 │       ├── mindmap-engine.js   # Cartes mentales SVG (pan/zoom, pliage, Active Recall, arbre mobile)
 │       ├── quiz-engine.js      # Moteur QCM universel + score casino animé + compartiments personnalisés
 │       ├── simulator-engine.js # Simulateurs pondérés (AMF 33A/87C, CFA® 180 Q) + JSON
-│       ├── storage.js          # localStorage isolé par section (fp_amf_v2, fp_cfa_v1, fp_quant_v1, fp_frm_v2, fp_gestion_v1)
+│       ├── storage.js          # localStorage isolé par section (fp_amf_v2, fp_cfa_v1, fp_quant_v1, fp_frm_v2, fp_gestion_v1, fp_entretiens_v1)
 │       ├── theme.js            # Mode clair/sombre synchronisé entre plateformes
 │       └── utils.js            # Utilitaires communs, sanitization, chargement JSON
 ├── amf/
@@ -74,6 +74,11 @@ finance-prep/
 │   │                           # construction, mandat, « Et si ? » ; calculs longs dans un Web Worker (ouvrier.js)
 │   ├── ecrans/                 # Tableau de bord, marché, portefeuille, performance, risque, construction, mandat, calculs
 │   └── tests/                  # node --test gestion/tests/moteur.test.mjs (comparé à NumPy et SciPy)
+├── entretiens/
+│   ├── index.html, config.js, app.js, entretiens.css
+│   ├── ecrans/, moteur/        # Mode oral chronométré ; bilans, sans page
+│   ├── data/                   # Fiches métiers et questions, en français et en anglais
+│   └── tests/                  # node --test entretiens/tests/moteur.test.mjs
 ├── frm/
 │   ├── index.html, config.js, app.js
 │   └── data/                   # Un fichier par domaine (fnd.json, qua.json, vrm.json), QCM compris
@@ -99,6 +104,7 @@ Puis ouvrez :
 - CFA® Level I : `http://localhost:8000/cfa/`
 - Finance quantitative : `http://localhost:8000/quant/`
 - Gestion de portefeuille : `http://localhost:8000/gestion/`
+- Entretiens : `http://localhost:8000/entretiens/`
 
 ---
 

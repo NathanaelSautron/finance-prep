@@ -1,6 +1,6 @@
 # finance-prep : consignes pour Claude Code
 
-Site statique publié sur GitHub Pages depuis `main`. Quatre sections de cours : `amf/`, `cfa/`, `frm/` (FRM Part I, reconstruite de zéro en 12/2026), `quant/` (finance quantitative), et un simulateur de portefeuille, `gestion/`. Le contenu de l'ancienne section FRM (branche `archive-frm`) ne se recycle pas : erreurs connues, origine incertaine. Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
+Site statique publié sur GitHub Pages depuis `main`. Quatre sections de cours : `amf/`, `cfa/`, `frm/` (FRM Part I, reconstruite de zéro en 12/2026), `quant/` (finance quantitative), un simulateur de portefeuille, `gestion/`, et la préparation aux entretiens, `entretiens/`. Le contenu de l'ancienne section FRM (branche `archive-frm`) ne se recycle pas : erreurs connues, origine incertaine. Langue du contenu : français, terme anglais entre parenthèses à la première occurrence.
 
 **Au début de chaque session : lis `PROGRESS.md`. À la fin : mets-le à jour et termine par un bilan de cinq lignes maximum.**
 
@@ -26,7 +26,8 @@ Reprise par un autre agent : voir `HANDOFF.md` (et `AGENTS.md`).
   - propres à quant : `course-engine` (cours par étapes, texte riche `$…$`, `**gras**`, `*italique*`), `lab-engine` (labos SVG natifs, données simulées à graine), `python-engine` (exercices de code) et `runtimes` (Pyodide, webR et Clang, chargés au premier clic sur « Exécuter »), `py-harness` (exercices SQL, pytest et projets), `project-engine`, `report-charts` et `zip` (projets de synthèse).
 - Styles : `shared/css/base.css`, `course.css` (composants quant), un thème par section `theme-*.css`.
 - Simulateur `gestion/` : calculs purs sans DOM dans `gestion/moteur/`, écrans dans `gestion/ecrans/`, tests dans `gestion/tests/` (`node --test gestion/tests/moteur.test.mjs`). Vraies sociétés mais cours simulés, tirés d'une graine : l'écran doit toujours le dire ; tout calcul reçoit une date `t` et ne lit rien au-delà. Conventions de calcul en tête de chaque fichier du moteur. Un calcul long passe par `ecrans/long.js` (Web Worker). Toute proposition (correction, couverture, poids) ouvre « Et si ? », jamais un ordre direct.
-- Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`, `fp_gestion_v1` (graine, date, ordres et réglages, jamais les cours), `fp_frm_v2` (`fp_frm_v1` appartient à l'ancienne section : ni lue ni effacée). **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
+- Section `entretiens/` : questions dans `entretiens/data/questions/<thème>.json` (schéma : `schemas/entretien-question.schema.json`), chacune complète en français et en anglais ; chaque chiffre affiché figure dans `calculs`, que `npm run check` recalcule. Fiches métiers : `data/metiers.json`. Calculs de bilan sans DOM dans `moteur/`, tests : `node --test entretiens/tests/moteur.test.mjs`. Un taux ou un niveau de marché réel exige `verifieLe` et `sourceOfficielle`. Ressources de l'utilisateur : dossier `ressources/` ignoré par Git, jamais publié. Lots et validation : `PROGRESS.md`.
+- Progression dans `localStorage` : `fp_amf_v2`, `fp_cfa_v1`, `fp_quant_v1`, `fp_gestion_v1` (graine, date, ordres et réglages, jamais les cours), `fp_entretiens_v1` (langue et auto-évaluations), `fp_frm_v2` (`fp_frm_v1` appartient à l'ancienne section : ni lue ni effacée). **Ne jamais renommer ni vider `fp_amf_v2` et `fp_cfa_v1`.**
 - Section quant : `quant/data/programme.json` (21 modules, M0 à M20, 3 parcours) et un fichier par module publié, `quant/data/mNN-<slug>.json`. Schéma : `schemas/quant-module.schema.json`, documenté dans `docs/schema-quant.md`.
 - Section FRM : un fichier par domaine dans `frm/data/` (format des synthèses : `docs/synthese-cfa.md`), QCM compris (quatre propositions, `oe` obligatoire). Un nouveau domaine s'ajoute **à la fin** de `moduleFiles` : les scores sont enregistrés selon cette position.
 - Projets de synthèse : texte dans `quant/data/projets/pN-<slug>.json`, code téléchargeable et testé dans `quant/projets/<dossier>/` (P1 et P3 en Python, P2 en C++).
@@ -40,6 +41,7 @@ npm run serve        # http://localhost:8000/
 npm run check        # tout : schéma, identifiants, liens, KaTeX strict, synthèses CFA et FRM, PDF/EPUB, Python, pages
 npm run check:fast   # sans navigateur ni Python
 node scripts/check.mjs --file quant/data/m03-econometrie.json --no-python   # un seul module
+node scripts/check.mjs --no-python --page entretiens/   # une seule page
 ```
 
 Python 3 avec `numpy scipy statsmodels pandas pytest` est requis pour `npm run check` (exécution réelle des exercices).

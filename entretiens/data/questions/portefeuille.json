@@ -1,0 +1,745 @@
+[
+  {
+    "id": "am-sharpe",
+    "module": "technique",
+    "theme": "portefeuille",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r88",
+        "libelle": "Rendement et risque d'un portefeuille (II)"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Sharpe du fonds, par différence",
+        "expression": "(9.2-2.6)/12",
+        "decimales": 2,
+        "fr": "0,55",
+        "en": "0.55"
+      },
+      {
+        "libelle": "Sharpe de l'indice, par différence",
+        "expression": "(8.0-2.6)/14",
+        "decimales": 2,
+        "fr": "0,39",
+        "en": "0.39"
+      },
+      {
+        "libelle": "Excès de rendement géométrique (%)",
+        "expression": "(1.092/1.026-1)*100",
+        "decimales": 2,
+        "fr": "6,43",
+        "en": "6.43"
+      },
+      {
+        "libelle": "Sharpe du fonds, excès géométrique",
+        "expression": "(1.092/1.026-1)/0.12",
+        "decimales": 2,
+        "fr": "0,54",
+        "en": "0.54"
+      },
+      {
+        "libelle": "Sharpe mensuel de 0,16 annualisé",
+        "expression": "0.16*Math.sqrt(12)",
+        "decimales": 2,
+        "fr": "0,55",
+        "en": "0.55"
+      },
+      {
+        "libelle": "Seuil d'ajout au portefeuille",
+        "expression": "0.8*0.5",
+        "decimales": 2,
+        "fr": "0,40",
+        "en": "0.40"
+      }
+    ],
+    "fr": {
+      "titre": "Ratio de Sharpe",
+      "enonce": "Un fonds a rapporté 9,2 % l'an dernier avec une volatilité de 12 %. Son indice a rapporté 8,0 % avec une volatilité de 14 %. Calcule les deux ratios de Sharpe. Le fonds est-il bon ?",
+      "donnees": [
+        "Taux sans risque : 2,6 % sur l'année.",
+        "Excès de rendement calculé par simple différence (rendement moins taux sans risque).",
+        "Rendements et volatilités annuels, dans la même devise."
+      ],
+      "reponse30": "Le ratio de Sharpe rapporte l'excès de rendement à la volatilité. Pour le fonds, 9,2 moins 2,6 font 6,6 %, divisés par 12 % : 0,55. Pour l'indice, 5,4 % divisés par 14 % donnent 0,39. Le fonds a donc mieux rémunéré chaque unité de risque, et il a aussi rapporté plus. Mais un an ne suffit pas pour conclure : je demanderais au moins cinq ans d'historique, et même là je resterais prudent.",
+      "reponse90": "Je commence par la définition : le ratio de Sharpe mesure l'excès de rendement obtenu par unité de volatilité totale. Le fonds gagne 6,6 % au-dessus du taux sans risque pour 12 % de volatilité, soit 0,55. L'indice gagne 5,4 % pour 14 %, soit 0,39. À risque égal, le fonds a donc fait mieux.\n\nUn Sharpe se lit toujours par comparaison : avec l'indice, avec des fonds de même style, et sur la même période. Dans une année très favorable, un fonds médiocre peut afficher un Sharpe élevé.\n\nJ'ajoute trois réserves. D'abord, la durée : sur un an, l'erreur d'estimation d'un Sharpe annuel est proche de 1 : l'écart entre 0,55 et 0,39 ne prouve rien, même si fonds et indice évoluent ensemble. Ensuite, la volatilité traite les hausses comme les baisses et cache les pertes extrêmes : un fonds qui vend des options peut avoir un très beau Sharpe jusqu'au jour du krach. Enfin, les actifs rarement valorisés, comme le non coté, affichent une volatilité trop basse.\n\nMa conclusion : le résultat est encourageant, pas décisif. Je regarderais ensuite un historique plus long, la perte maximale, et le ratio d'information, qui juge le gérant face à son indice.",
+      "etapes": [
+        "Excès de rendement du fonds : $9{,}2\\,\\% - 2{,}6\\,\\% = 6{,}6\\,\\%$.",
+        "Sharpe du fonds : $$\\frac{6{,}6}{12} = 0{,}55$$",
+        "Sharpe de l'indice : $$\\frac{8{,}0 - 2{,}6}{14} = \\frac{5{,}4}{14} \\approx 0{,}39$$",
+        "Avec l'excès géométrique, on obtient $\\frac{1{,}092}{1{,}026} - 1 \\approx 6{,}43\\,\\%$, puis $\\frac{6{,}43}{12} \\approx 0{,}54$. L'écart avec 0,55 vient de la méthode, pas d'une erreur."
+      ],
+      "piege": "Diviser 9,2 % par 12 %, sans retirer le taux sans risque. Autre erreur : mélanger un rendement annuel et une volatilité mensuelle.",
+      "relances": [
+        {
+          "q": "Et si tu calcules l'excès de rendement par le rapport des deux facteurs de croissance (1 + rendement) ?",
+          "r": "J'obtiens 1,092 divisé par 1,026, moins 1, soit 6,43 %, et un Sharpe de 0,54. Les deux méthodes existent ; l'important est d'annoncer la sienne et de garder la même pour tous les fonds comparés."
+        },
+        {
+          "q": "On te donne un Sharpe mensuel de 0,16. Que vaut-il en annuel ?",
+          "r": "Je multiplie par la racine de 12 : environ 0,55. Cela suppose des rendements mensuels indépendants. S'ils sont lissés, comme dans l'immobilier non coté, ce calcul surestime le Sharpe."
+        },
+        {
+          "q": "Un fonds au Sharpe de 0,45 mérite-t-il une place dans un portefeuille au Sharpe de 0,80 ?",
+          "r": "Peut-être. Un petit ajout améliore le Sharpe si celui du fonds dépasse celui du portefeuille multiplié par leur corrélation. Avec une corrélation de 0,5, le seuil est de 0,40 : à 0,45, le fonds est utile, malgré un Sharpe plus faible."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Sharpe ratio",
+      "enonce": "A fund returned 9.2% last year with 12% volatility. Its benchmark returned 8.0% with 14% volatility. Work out both Sharpe ratios. Is the fund any good?",
+      "donnees": [
+        "Risk-free rate: 2.6% over the year.",
+        "Excess return measured as a simple difference (return minus risk-free rate).",
+        "Annual returns and volatilities, in the same currency."
+      ],
+      "reponse30": "The Sharpe ratio is excess return divided by volatility. For the fund, 9.2 minus 2.6 is 6.6%, divided by 12%, so 0.55. For the benchmark, 5.4% divided by 14% gives 0.39. So the fund was better paid for each unit of risk, and it also returned more. But one year is not enough to draw a conclusion: I would ask for at least a five-year track record, and even then I would stay cautious.",
+      "reponse90": "Let me start with the definition: the Sharpe ratio measures the excess return earned per unit of total volatility. The fund earns 6.6% over the risk-free rate for 12% volatility, which is 0.55. The benchmark earns 5.4% for 14%, which is 0.39. So on a risk-adjusted basis, the fund did better.\n\nA Sharpe ratio only means something in comparison: against the benchmark, against funds with the same style, and over the same period. In a very strong year, a mediocre fund can show a high Sharpe.\n\nI would add three caveats. First, the time span: over one year, the estimation error on an annual Sharpe is close to 1: the gap between 0.55 and 0.39 proves nothing, even if fund and benchmark move together. Second, volatility treats gains and losses alike and hides extreme losses: a fund that sells options can show a beautiful Sharpe until the day of the crash. Third, assets that are rarely repriced, such as private assets, show a volatility that is too low.\n\nMy conclusion: the result is encouraging, not decisive. Next I would look at a longer track record, the maximum drawdown, and the information ratio, which judges the manager against the benchmark.",
+      "etapes": [
+        "Fund excess return: $9.2\\% - 2.6\\% = 6.6\\%$.",
+        "Fund Sharpe ratio: $$\\frac{6.6}{12} = 0.55$$",
+        "Benchmark Sharpe ratio: $$\\frac{8.0 - 2.6}{14} = \\frac{5.4}{14} \\approx 0.39$$",
+        "With the geometric excess return, we get $\\frac{1.092}{1.026} - 1 \\approx 6.43\\%$, then $\\frac{6.43}{12} \\approx 0.54$. The gap with 0.55 comes from the method, not from a mistake."
+      ],
+      "piege": "Dividing 9.2% by 12% without subtracting the risk-free rate. Another mistake: mixing an annual return with a monthly volatility.",
+      "relances": [
+        {
+          "q": "What if you measure the excess return as a ratio of the two growth factors?",
+          "r": "I get 1.092 divided by 1.026, minus 1, which is 6.43%, and a Sharpe of 0.54. Both methods exist; what matters is to say which one you use and to keep it for every fund you compare."
+        },
+        {
+          "q": "You are given a monthly Sharpe of 0.16. What is the annual figure?",
+          "r": "I multiply by the square root of 12: about 0.55. This assumes independent monthly returns. If they are smoothed, as in unlisted property, this overstates the Sharpe ratio."
+        },
+        {
+          "q": "Does a fund with a Sharpe of 0.45 deserve a place in a portfolio with a Sharpe of 0.80?",
+          "r": "Possibly. A small addition improves the Sharpe if the fund's own Sharpe is higher than the portfolio's Sharpe times their correlation. With a correlation of 0.5, the hurdle is 0.40: at 0.45 the fund helps, even though its Sharpe is lower."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-ratio-information",
+    "module": "technique",
+    "theme": "portefeuille",
+    "metiers": [
+      "asset-management",
+      "risques"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r88",
+        "libelle": "Rendement et risque d'un portefeuille (II)"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r07",
+        "libelle": "Estimation et tests d'hypothèses"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Ratio d'information",
+        "expression": "1.8/4.5",
+        "decimales": 2,
+        "fr": "0,40",
+        "en": "0.40"
+      },
+      {
+        "libelle": "Statistique t sur cinq ans",
+        "expression": "1.8/4.5*Math.sqrt(5)",
+        "decimales": 2,
+        "fr": "0,89",
+        "en": "0.89"
+      },
+      {
+        "libelle": "Années pour atteindre t = 2",
+        "expression": "(2/(1.8/4.5))**2",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Ratio avec −17 % contre −20 %",
+        "expression": "(-17+20)/5",
+        "decimales": 2,
+        "fr": "0,60",
+        "en": "0.60"
+      },
+      {
+        "libelle": "Loi fondamentale",
+        "expression": "0.05*Math.sqrt(64)",
+        "decimales": 2,
+        "fr": "0,40",
+        "en": "0.40"
+      }
+    ],
+    "fr": {
+      "titre": "Ratio d'information et talent",
+      "enonce": "Ton fonds a battu son indice de 1,8 % par an pendant cinq ans, avec un écart de suivi (tracking error) de 4,5 % par an. Quel est son ratio d'information ? Est-ce du talent ?",
+      "donnees": [
+        "Surperformance moyenne annuelle, arithmétique et après frais.",
+        "Écart de suivi annualisé : écart-type de la différence de rendement entre le fonds et l'indice.",
+        "Écarts annuels supposés indépendants."
+      ],
+      "reponse30": "Le ratio d'information divise la surperformance moyenne par l'écart de suivi : 1,8 divisé par 4,5, soit 0,40. C'est un résultat correct pour un fonds actif. Mais je ne peux pas encore parler de talent : sur cinq ans, la statistique t vaut 0,40 fois racine de 5, soit environ 0,89, loin du seuil habituel de 2. La chance pourrait suffire à expliquer ce résultat.",
+      "reponse90": "L'écart de suivi mesure à quel point le fonds s'éloigne de son indice : c'est la volatilité de la différence de rendement. Le ratio d'information dit combien ce risque actif a rapporté : 1,8 divisé par 4,5, soit 0,40.\n\nPour parler de talent, il faut distinguer le résultat et sa fiabilité. La statistique t vaut le ratio multiplié par la racine du nombre d'années : 0,40 fois 2,24, environ 0,89. Je ne peux donc pas exclure le hasard. Si le ratio restait à 0,40, il faudrait vingt-cinq ans pour atteindre un t de 2. C'est long, et c'est la vraie difficulté du métier : la performance passée seule tranche rarement.\n\nJe complète donc avec d'autres preuves. La surperformance vient-elle d'un pari unique ou de nombreuses décisions ? S'explique-t-elle par un biais de style, petites valeurs ou valeurs décotées, qu'un fonds indiciel offrirait à moindres frais ? Le processus est-il resté le même, avec la même équipe ? L'indice est-il le bon ?\n\nMa conclusion devant un client : le fonds a été payé pour son risque actif, le résultat est honorable, mais cinq ans ne prouvent pas le talent. C'est la qualité et la constance du processus qui emportent la décision.",
+      "etapes": [
+        "Ratio d'information : $$\\text{RI} = \\frac{\\text{surperformance moyenne}}{\\text{écart de suivi}} = \\frac{1{,}8}{4{,}5} = 0{,}40$$",
+        "Statistique t sur cinq ans : $$t = 0{,}40 \\times \\sqrt{5} \\approx 0{,}89$$",
+        "Durée nécessaire pour $t = 2$ : $$T = \\left(\\frac{2}{0{,}40}\\right)^2 = 25 \\text{ ans}$$",
+        "Le seuil de 2 est un repère pour de longs historiques. Avec cinq observations annuelles, la loi de Student exige environ 2,78 au seuil bilatéral de 5 % : la conclusion en sort renforcée."
+      ],
+      "piege": "Prendre l'écart de suivi pour l'écart de performance, ou pour la différence entre les deux volatilités. C'est la volatilité de la différence de rendement.",
+      "relances": [
+        {
+          "q": "Un fonds vendu comme actif a un écart de suivi de 0,6 %. Qu'en penses-tu ?",
+          "r": "Il colle à son indice. Je soupçonne une gestion indicielle déguisée : le client paie des frais de gestion active pour un résultat presque indiciel. Je vérifierais la part active, c'est-à-dire la part du portefeuille qui diffère de l'indice, et je comparerais les frais à ceux d'un ETF."
+        },
+        {
+          "q": "Peut-on avoir un bon ratio d'information et perdre de l'argent ?",
+          "r": "Oui. Le ratio est relatif à l'indice. Si l'indice perd 20 % et le fonds 17 %, la surperformance est de 3 points. Avec un écart de suivi de 5 %, le ratio vaut 0,60, mais le client a quand même perdu 17 %."
+        },
+        {
+          "q": "Comment augmenter ce ratio ?",
+          "r": "La loi fondamentale de la gestion active donne une approximation : qualité des prévisions multipliée par la racine du nombre de paris indépendants. Avec une corrélation de 0,05 entre prévisions et résultats, et 64 paris indépendants par an, on obtient 0,40. On peut donc mieux prévoir, ou prendre plus de paris vraiment différents, si les contraintes et les frais le permettent."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Information ratio and skill",
+      "enonce": "Your fund beat its benchmark by 1.8% a year over five years, with a tracking error of 4.5% a year. What is its information ratio? Is it skill?",
+      "donnees": [
+        "Average annual outperformance, arithmetic and net of fees.",
+        "Annualised tracking error: standard deviation of the return difference between fund and benchmark.",
+        "Annual differences assumed independent."
+      ],
+      "reponse30": "The information ratio divides average outperformance by tracking error: 1.8 over 4.5, so 0.40. That is a decent result for an active fund. But I cannot call it skill yet: over five years, the t-statistic is 0.40 times the square root of 5, about 0.89, well short of the usual threshold of 2. Luck alone could explain this result.",
+      "reponse90": "Tracking error tells us how far the fund strays from its benchmark: it is the volatility of the return difference. The information ratio tells us how well that active risk was paid: 1.8 over 4.5, so 0.40.\n\nTo talk about skill, I need to separate the result from its reliability. The t-statistic is the ratio times the square root of the number of years: 0.40 times 2.24, about 0.89. So I cannot rule out chance. If the ratio stayed at 0.40, it would take twenty-five years to reach a t-statistic of 2. That is a long time, and it is the real difficulty of this job: past performance alone rarely settles the question.\n\nSo I look for other evidence. Does the outperformance come from one single bet or from many decisions? Is it explained by a style bias, such as small caps or cheap stocks, that an index fund would deliver for less? Has the process stayed the same, with the same team? Is it the right benchmark?\n\nMy conclusion to a client: the fund was paid for its active risk, the result is respectable, but five years do not prove skill. The quality and consistency of the process are what should drive the decision.",
+      "etapes": [
+        "Information ratio: $$\\text{IR} = \\frac{\\text{average outperformance}}{\\text{tracking error}} = \\frac{1.8}{4.5} = 0.40$$",
+        "t-statistic over five years: $$t = 0.40 \\times \\sqrt{5} \\approx 0.89$$",
+        "Time needed for $t = 2$: $$T = \\left(\\frac{2}{0.40}\\right)^2 = 25 \\text{ years}$$",
+        "The threshold of 2 is a guide for long track records. With five annual observations, Student's t distribution requires about 2.78 at the 5% two-sided level, which makes the conclusion stronger."
+      ],
+      "piege": "Confusing tracking error with the performance gap, or with the difference between the two volatilities. It is the volatility of the return difference.",
+      "relances": [
+        {
+          "q": "A fund sold as active has a tracking error of 0.6%. What do you make of it?",
+          "r": "It hugs its benchmark. I would suspect closet indexing: the client pays active fees for a result that is almost passive. I would check the active share, meaning the part of the portfolio that differs from the index, and compare the fees with those of an ETF."
+        },
+        {
+          "q": "Can a fund have a good information ratio and still lose money?",
+          "r": "Yes. The ratio is relative to the benchmark. If the benchmark loses 20% and the fund loses 17%, it outperforms by 3 percentage points. With a tracking error of 5%, the ratio is 0.60, but the client is still down 17%."
+        },
+        {
+          "q": "How can you raise this ratio?",
+          "r": "The fundamental law of active management gives an approximation: forecasting skill times the square root of the number of independent bets. With a correlation of 0.05 between forecasts and outcomes, and 64 independent bets a year, you get 0.40. So you can forecast better, or take more bets that are truly different, if constraints and costs allow it."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-attribution",
+    "module": "technique",
+    "theme": "portefeuille",
+    "metiers": [
+      "asset-management",
+      "risques"
+    ],
+    "certifs": [
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "gestion",
+        "cible": "",
+        "libelle": "Écran Performance du simulateur : l'attribution sur ton portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Rendement du fonds (%)",
+        "expression": "0.4*10+0.6*3",
+        "decimales": 1,
+        "fr": "5,8",
+        "en": "5.8"
+      },
+      {
+        "libelle": "Rendement de l'indice (%)",
+        "expression": "0.25*8+0.75*4",
+        "decimales": 1,
+        "fr": "5,0",
+        "en": "5.0"
+      },
+      {
+        "libelle": "Allocation (points)",
+        "expression": "(0.4-0.25)*(8-5)+(0.6-0.75)*(4-5)",
+        "decimales": 2,
+        "fr": "0,60",
+        "en": "0.60"
+      },
+      {
+        "libelle": "Sélection, interaction comprise (points)",
+        "expression": "0.4*(10-8)+0.6*(3-4)",
+        "decimales": 2,
+        "fr": "0,20",
+        "en": "0.20"
+      },
+      {
+        "libelle": "Sélection seule, au poids de l'indice (points)",
+        "expression": "0.25*(10-8)+0.75*(3-4)",
+        "decimales": 2,
+        "fr": "−0,25",
+        "en": "−0.25"
+      },
+      {
+        "libelle": "Interaction (points)",
+        "expression": "(0.4-0.25)*(10-8)+(0.6-0.75)*(3-4)",
+        "decimales": 2,
+        "fr": "0,45",
+        "en": "0.45"
+      }
+    ],
+    "fr": {
+      "titre": "Attribution de performance",
+      "enonce": "Ton fonds a fait 5,8 % ce trimestre, contre 5,0 % pour son indice. Explique cet écart de 0,8 point : d'où vient-il, du choix des secteurs ou du choix des titres ?",
+      "donnees": [
+        "Technologie : 40 % du fonds et 25 % de l'indice ; rendement de 10 % dans le fonds, 8 % dans l'indice.",
+        "Santé : 60 % du fonds et 75 % de l'indice ; rendement de 3 % dans le fonds, 4 % dans l'indice.",
+        "Méthode de Brinson et Fachler ; l'interaction est rattachée à la sélection.",
+        "Une seule période, poids de début de période, sans frais ni flux."
+      ],
+      "reponse30": "L'écart vient surtout du choix des secteurs. L'allocation rapporte 0,60 point : j'ai surpondéré la technologie, qui a battu l'indice, et sous-pondéré la santé, qui a fait moins bien. La sélection, interaction comprise, apporte 0,20 point : mes titres technologiques ont battu leur secteur, mais mes titres de santé ont déçu. Au total, 0,80 point, exactement l'écart constaté.",
+      "reponse90": "Je sépare deux décisions. L'allocation : ai-je mis plus de poids là où il fallait ? La sélection : ai-je choisi les bons titres dans chaque secteur ?\n\nPour l'allocation, je compare chaque secteur au rendement total de l'indice, 5 %. La technologie a fait 8 % et j'avais 15 points de plus que l'indice : gain de 0,45. La santé a fait 4 % et j'avais 15 points de moins : gain de 0,15. L'allocation rapporte donc 0,60 point.\n\nPour la sélection, je compare mes titres à leur secteur, avec mes poids. En technologie, 2 points de mieux sur 40 % du fonds : plus 0,80. En santé, 1 point de moins sur 60 % : moins 0,60. La sélection, interaction comprise, apporte donc 0,20 point.\n\nLa somme fait 0,80 point, soit l'écart entre 5,8 % et 5,0 %. Une attribution doit toujours retomber sur ce total.\n\nCe que je dirais au comité : le trimestre repose sur un seul pari sectoriel et sur les titres technologiques. En santé, le choix des titres a coûté, alors que c'est la plus grosse poche du fonds : c'est là que je dois m'expliquer. Et un seul trimestre décrit ce qui s'est passé ; il ne prouve pas que mes choix étaient bons.",
+      "etapes": [
+        "Rendement du fonds : $0{,}40 \\times 10 + 0{,}60 \\times 3 = 5{,}8\\,\\%$. Rendement de l'indice : $0{,}25 \\times 8 + 0{,}75 \\times 4 = 5{,}0\\,\\%$.",
+        "Allocation, avec $w$ le poids dans le fonds, $W$ celui de l'indice et $B$ les rendements de l'indice : $$\\begin{aligned}&\\sum_i (w_i - W_i)(B_i - B) \\\\ &= 0{,}15 \\times 3 + (-0{,}15) \\times (-1) \\\\ &= 0{,}60\\end{aligned}$$",
+        "Sélection, interaction comprise, avec $R$ les rendements du fonds : $$\\begin{aligned}&\\sum_i w_i (R_i - B_i) \\\\ &= 0{,}40 \\times 2 + 0{,}60 \\times (-1) \\\\ &= 0{,}20\\end{aligned}$$",
+        "Contrôle : $0{,}60 + 0{,}20 = 0{,}80$ point."
+      ],
+      "piege": "Comparer chaque secteur à zéro au lieu du rendement total de l'indice. Sous-pondérer un secteur qui monte de 4 % quand l'indice fait 5 % donne un effet d'allocation positif.",
+      "relances": [
+        {
+          "q": "Et si tu isoles l'interaction ?",
+          "r": "La sélection se calcule alors avec les poids de l'indice : 0,25 fois 2, moins 0,75 fois 1, soit −0,25 point. L'interaction vaut 0,45 point : j'ai surpondéré le secteur où mes titres étaient bons. Le total ne change pas, mais la sélection passe de positive à négative. Il faut donc toujours annoncer la convention."
+        },
+        {
+          "q": "Peux-tu additionner les effets de quatre trimestres ?",
+          "r": "Pas directement. Les rendements se composent, donc la somme des effets trimestriels ne retombe pas sur l'écart annuel. On utilise une méthode de chaînage, qui ajuste les effets de chaque période pour retrouver le total."
+        },
+        {
+          "q": "Ton allocation a gagné 0,60 point. Était-ce une bonne décision ?",
+          "r": "L'attribution ne le dit pas : elle répartit un résultat. Pour juger la décision, je relis la thèse écrite au départ, le risque pris et la fréquence des paris gagnants sur une longue période."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Performance attribution",
+      "enonce": "Your fund returned 5.8% this quarter against 5.0% for its benchmark. Explain this 0.8-point gap: does it come from sector choices or from stock choices?",
+      "donnees": [
+        "Technology: 40% of the fund and 25% of the benchmark; return of 10% in the fund, 8% in the benchmark.",
+        "Healthcare: 60% of the fund and 75% of the benchmark; return of 3% in the fund, 4% in the benchmark.",
+        "Brinson-Fachler method; interaction is included in selection.",
+        "A single period, start-of-period weights, with no fees or cash flows."
+      ],
+      "reponse30": "The gap comes mostly from sector choices. Allocation adds 0.60 percentage points: I was overweight technology, which beat the benchmark, and underweight healthcare, which lagged. Selection, including interaction, adds 0.20 points: my technology stocks beat their sector, but my healthcare stocks disappointed. The total is 0.80 points, exactly the gap we observe.",
+      "reponse90": "I separate two decisions. Allocation: did I put more weight in the right place? Selection: did I pick the right stocks within each sector?\n\nFor allocation, I compare each sector with the total benchmark return, 5%. Technology returned 8% and I held 15 points more than the benchmark: a gain of 0.45. Healthcare returned 4% and I held 15 points less: a gain of 0.15. So allocation adds 0.60 points.\n\nFor selection, I compare my stocks with their sector, using my own weights. In technology, 2 points better on 40% of the fund: plus 0.80. In healthcare, 1 point worse on 60%: minus 0.60. So selection, including interaction, adds 0.20 points.\n\nThe sum is 0.80 points, which is the gap between 5.8% and 5.0%. An attribution must always add up to that total.\n\nWhat I would tell the committee: the quarter rests on one sector bet and on the technology stocks. In healthcare, stock picking cost us, even though it is the largest part of the fund: that is where I owe an explanation. And a single quarter describes what happened; it does not prove that my choices were good.",
+      "etapes": [
+        "Fund return: $0.40 \\times 10 + 0.60 \\times 3 = 5.8\\%$. Benchmark return: $0.25 \\times 8 + 0.75 \\times 4 = 5.0\\%$.",
+        "Allocation, with $w$ the fund weight, $W$ the benchmark weight and $B$ the benchmark returns: $$\\begin{aligned}&\\sum_i (w_i - W_i)(B_i - B) \\\\ &= 0.15 \\times 3 + (-0.15) \\times (-1) \\\\ &= 0.60\\end{aligned}$$",
+        "Selection, including interaction, with $R$ the fund returns: $$\\begin{aligned}&\\sum_i w_i (R_i - B_i) \\\\ &= 0.40 \\times 2 + 0.60 \\times (-1) \\\\ &= 0.20\\end{aligned}$$",
+        "Check: $0.60 + 0.20 = 0.80$ points."
+      ],
+      "piege": "Comparing each sector with zero instead of the total benchmark return. Being underweight a sector that rises 4% when the benchmark returns 5% produces a positive allocation effect.",
+      "relances": [
+        {
+          "q": "What if you isolate interaction?",
+          "r": "Selection is then computed with benchmark weights: 0.25 times 2, minus 0.75 times 1, which is −0.25 points. Interaction is 0.45 points: I was overweight the sector where my stocks did well. The total does not change, but selection turns from positive to negative. So always state the convention."
+        },
+        {
+          "q": "Can you add up the effects of four quarters?",
+          "r": "Not directly. Returns compound, so the sum of quarterly effects does not match the annual gap. You use a linking method, which adjusts each period's effects so that they add up to the total."
+        },
+        {
+          "q": "Your allocation added 0.60 points. Was it a good decision?",
+          "r": "Attribution does not say so: it splits a result. To judge the decision, I go back to the thesis written at the start, the risk taken, and how often such bets pay off over a long period."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-twr-mwr",
+    "module": "technique",
+    "theme": "portefeuille",
+    "metiers": [
+      "asset-management",
+      "banque-privee"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r03",
+        "libelle": "Mesurer la performance : TWR, MWR et indices"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Rendement pondéré par le temps, deux ans (%)",
+        "expression": "(1.2*0.9-1)*100",
+        "decimales": 1,
+        "fr": "8,0",
+        "en": "8.0"
+      },
+      {
+        "libelle": "Le même, annualisé (%)",
+        "expression": "(Math.sqrt(1.2*0.9)-1)*100",
+        "decimales": 2,
+        "fr": "3,92",
+        "en": "3.92"
+      },
+      {
+        "libelle": "Valeur finale (€)",
+        "expression": "(100000*1.2+300000)*0.9",
+        "decimales": 0,
+        "fr": "378 000",
+        "en": "378,000"
+      },
+      {
+        "libelle": "Rendement pondéré par les capitaux (%)",
+        "expression": "((-300+Math.sqrt(300**2+4*100*378))/200-1)*100",
+        "decimales": 2,
+        "fr": "−4,44",
+        "en": "−4.44"
+      }
+    ],
+    "fr": {
+      "titre": "Performance du gérant, performance du client",
+      "enonce": "Le gérant annonce +8 % sur deux ans. Le client a perdu 22 000 €. Les deux chiffres sont exacts. Explique-le au client.",
+      "donnees": [
+        "Versements du client : 100 000 € au début de l'année 1, puis 300 000 € au début de l'année 2.",
+        "Rendements du fonds : +20 % l'année 1, −10 % l'année 2.",
+        "Sans frais ni retrait ; les 22 000 € comparent la valeur finale aux 400 000 € versés."
+      ],
+      "reponse30": "Le gérant mesure le fonds, le client mesure son argent. Le fonds gagne 20 % puis perd 10 %, soit 8 % sur deux ans. Mais le client avait 100 000 € investis pendant la bonne année et 420 000 € pendant la mauvaise. Il finit avec 378 000 € pour 400 000 € versés. Le premier chiffre juge le gérant, le second raconte l'expérience du client.",
+      "reponse90": "Je dirais au client : les deux chiffres sont justes, mais ils ne répondent pas à la même question.\n\nLa question du gérant est : comment le fonds a-t-il travaillé ? Un euro placé au départ devient 1,20 €, puis 1,08 €. C'est le rendement pondéré par le temps (time-weighted return) : 8 % sur deux ans, soit 3,92 % par an. Il ignore vos versements, parce que le gérant ne les décide pas.\n\nVotre question est : combien mon argent a-t-il rapporté ? Vos 100 000 € sont devenus 120 000 €. Vous avez ajouté 300 000 €, donc 420 000 € ont subi la baisse de 10 %. Il reste 378 000 € pour 400 000 € versés, soit 22 000 € de perte. Le rendement pondéré par les capitaux (money-weighted return) est de −4,44 % par an.\n\nL'écart vient du calendrier : trois quarts de vos versements sont arrivés juste avant la baisse. Personne n'a mal calculé.\n\nJe terminerais par une piste concrète : étaler les prochains versements réduit le risque de tout investir au mauvais moment. Cela réduit un peu le rendement attendu, car l'argent attend hors du marché, mais limite le regret. Et je montrerais désormais les deux chiffres sur chaque relevé.",
+      "etapes": [
+        "Pondéré par le temps : $1{,}20 \\times 0{,}90 - 1 = 8{,}0\\,\\%$ sur deux ans, puis $\\sqrt{1{,}08} - 1 \\approx 3{,}92\\,\\%$ par an.",
+        "Valeur finale : $(100\\,000 \\times 1{,}20 + 300\\,000) \\times 0{,}90 = 378\\,000$ €, soit $378\\,000 - 400\\,000 = -22\\,000$ €.",
+        "Pondéré par les capitaux, en milliers d'euros : $$100(1+r)^2 + 300(1+r) = 378$$",
+        "On résout le second degré : $$\\begin{aligned}1 + r &= \\frac{-300 + \\sqrt{300^2 + 4 \\times 100 \\times 378}}{200} \\\\ &\\approx 0{,}9556\\end{aligned}$$ donc $r \\approx -4{,}44\\,\\%$ par an."
+      ],
+      "piege": "Diviser la perte par le total versé : 22 000 divisé par 400 000 donne 5,5 %, sans tenir compte du temps passé par chaque versement dans le fonds.",
+      "relances": [
+        {
+          "q": "Lequel des deux chiffres utilises-tu pour comparer deux gérants ?",
+          "r": "Le rendement pondéré par le temps, car un gérant de fonds ne choisit pas les dates de souscription et de rachat. Je le compare ensuite à l'indice sur la même période."
+        },
+        {
+          "q": "Quand le rendement pondéré par les capitaux juge-t-il bien le gérant ?",
+          "r": "Quand le gérant décide lui-même des appels et des retours d'argent, comme en capital-investissement. Le calendrier fait alors partie de son travail, et le taux de rendement interne le prend en compte."
+        },
+        {
+          "q": "Le client te dit : « Vous auriez dû me prévenir de la baisse. »",
+          "r": "Je ne promets pas de prévoir le marché. Je peux en revanche répondre de l'adéquation : ce fonds correspondait-il à son horizon et à la perte qu'il pouvait supporter ? Si oui, on garde le plan. Sinon, c'est l'allocation qu'il faut corriger."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Manager's return, client's return",
+      "enonce": "The manager reports +8% over two years. The client has lost €22,000. Both figures are correct. Explain it to the client.",
+      "donnees": [
+        "Client contributions: €100,000 at the start of year 1, then €300,000 at the start of year 2.",
+        "Fund returns: +20% in year 1, −10% in year 2.",
+        "No fees or withdrawals; the €22,000 compares the final value with the €400,000 paid in."
+      ],
+      "reponse30": "The manager measures the fund; the client measures their money. The fund gains 20%, then loses 10%, which makes 8% over two years. But the client had €100,000 invested in the good year and €420,000 in the bad one. They end up with €378,000 for €400,000 paid in. The first figure judges the manager; the second describes the client's experience.",
+      "reponse90": "I would tell the client: both figures are right, but they do not answer the same question.\n\nThe manager's question is: how did the fund perform? One euro invested at the start becomes €1.20, then €1.08. That is the time-weighted return: 8% over two years, or 3.92% a year. It ignores your contributions, because the manager does not decide them.\n\nYour question is: what did my money earn? Your €100,000 became €120,000. You then added €300,000, so €420,000 went through the 10% fall. That leaves €378,000 for €400,000 paid in, a loss of €22,000. The money-weighted return is −4.44% a year.\n\nThe gap comes from timing: three quarters of your contributions arrived just before the fall. Nobody made a calculation error.\n\nI would finish with something practical: spreading future contributions reduces the risk of investing everything at a bad moment. It slightly lowers the expected return, because cash waits on the sidelines, but it limits regret. And from now on I would show both figures on every statement.",
+      "etapes": [
+        "Time-weighted: $1.20 \\times 0.90 - 1 = 8.0\\%$ over two years, then $\\sqrt{1.08} - 1 \\approx 3.92\\%$ a year.",
+        "Final value: $(100{,}000 \\times 1.20 + 300{,}000) \\times 0.90 = 378{,}000$ euros, so $378{,}000 - 400{,}000 = -22{,}000$ euros.",
+        "Money-weighted, in thousands of euros: $$100(1+r)^2 + 300(1+r) = 378$$",
+        "Solve the quadratic: $$\\begin{aligned}1 + r &= \\frac{-300 + \\sqrt{300^2 + 4 \\times 100 \\times 378}}{200} \\\\ &\\approx 0.9556\\end{aligned}$$ so $r \\approx -4.44\\%$ a year."
+      ],
+      "piege": "Dividing the loss by the total paid in: 22,000 over 400,000 gives 5.5%, which ignores how long each contribution stayed in the fund.",
+      "relances": [
+        {
+          "q": "Which figure do you use to compare two managers?",
+          "r": "The time-weighted return, because a fund manager does not choose when investors subscribe or redeem. I then compare it with the benchmark over the same period."
+        },
+        {
+          "q": "When is the money-weighted return a fair way to judge the manager?",
+          "r": "When the manager decides when money is called and returned, as in private equity. Timing is then part of the job, and the internal rate of return captures it."
+        },
+        {
+          "q": "The client says: “You should have warned me about the fall.”",
+          "r": "I do not promise to forecast the market. What I can answer for is suitability: did this fund match the client's horizon and the loss they could bear? If so, we keep to the plan. If not, the allocation is what we need to fix."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-actif-passif",
+    "module": "technique",
+    "theme": "portefeuille",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r89",
+        "libelle": "Vue d'ensemble de la gestion de portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur finale de l'ETF (€)",
+        "expression": "50000*1.058**20",
+        "decimales": 0,
+        "fr": "154 413",
+        "en": "154,413"
+      },
+      {
+        "libelle": "Valeur finale du fonds actif (€)",
+        "expression": "50000*1.046**20",
+        "decimales": 0,
+        "fr": "122 915",
+        "en": "122,915"
+      },
+      {
+        "libelle": "Écart (€)",
+        "expression": "50000*(1.058**20-1.046**20)",
+        "decimales": 0,
+        "fr": "31 498",
+        "en": "31,498"
+      }
+    ],
+    "fr": {
+      "titre": "Gestion active ou ETF",
+      "enonce": "Un fonds actif coûte 1,4 % par an, un ETF sur le même indice 0,2 %. Pourquoi un client te confierait-il son argent plutôt que d'acheter l'ETF ?",
+      "donnees": [
+        "Placement de 50 000 € pendant 20 ans.",
+        "Même rendement brut de 6 % par an pour les deux.",
+        "Frais retirés du rendement chaque année par simple soustraction ; ni impôt ni frais d'entrée."
+      ],
+      "reponse30": "L'ETF part avec 1,2 point d'avance chaque année. À rendement brut égal, 50 000 € deviennent en vingt ans environ 154 000 € avec l'ETF, et 123 000 € avec le fonds actif. Je dois donc battre l'indice d'au moins 1,2 point par an avant frais. Je le défends là où l'indice est mal construit ou le marché moins suivi, ou quand le client a un besoin que l'indice ignore.",
+      "reponse90": "Je pars du coût, parce que c'est la seule certitude. L'écart de frais est de 1,2 point par an. Sur vingt ans, avec 6 % de rendement brut, l'ETF mène 50 000 € à environ 154 000 €, le fonds actif à 123 000 €. L'écart dépasse 31 000 €.\n\nDe plus, avant frais, tous les investisseurs actifs réunis, pondérés par leurs montants, obtiennent le rendement du marché, puisqu'ensemble ils détiennent ce que les fonds indiciels ne détiennent pas. Après frais, l'euro moyen géré activement fait donc moins bien. Je ne vends pas la moyenne : je dois expliquer pourquoi je serais au-dessus.\n\nJe vois trois raisons sérieuses. Un marché moins suivi, comme les petites sociétés, où la recherche peut trouver une erreur de prix. Un indice mal adapté, comme un indice obligataire qui donne le plus de poids à ceux qui empruntent le plus. Un besoin précis du client : exclusions, revenu régulier, budget de risque, contraintes fiscales.\n\nEt j'accepte une solution mixte : un cœur indiciel peu coûteux, et une gestion active limitée aux domaines où j'ai un avantage démontrable. Le client paie alors pour une compétence, pas pour le rendement du marché. Si je ne peux pas nommer cet avantage, je dois lui conseiller l'ETF.",
+      "etapes": [
+        "Rendements nets : $6 - 0{,}2 = 5{,}8\\,\\%$ pour l'ETF, $6 - 1{,}4 = 4{,}6\\,\\%$ pour le fonds actif.",
+        "ETF : $50\\,000 \\times 1{,}058^{20} \\approx 154\\,413$ €.",
+        "Fonds actif : $50\\,000 \\times 1{,}046^{20} \\approx 122\\,915$ €.",
+        "Écart : environ $31\\,498$ €, soit plus de 60 % du capital de départ."
+      ],
+      "piege": "Multiplier 1,2 % par 20 ans et annoncer 24 % d'écart sur le capital de départ, soit 12 000 €. Les frais se composent : l'écart réel dépasse 31 000 €.",
+      "relances": [
+        {
+          "q": "Alors pourquoi veux-tu travailler en gestion active ?",
+          "r": "Parce que quelqu'un doit analyser les sociétés pour que les prix aient un sens, et que ce travail me plaît. Je suis lucide : un avantage est rare et coûte cher à construire. Je veux apprendre dans une équipe qui sait dire d'où vient le sien."
+        },
+        {
+          "q": "Un ETF donne-t-il exactement le rendement de son indice ?",
+          "r": "Non. L'écart de performance (tracking difference) dépend des frais, de la réplication, de la fiscalité des dividendes et des revenus du prêt de titres. Je regarde aussi l'écart entre prix d'achat et de vente, qui peut s'élargir quand les marchés sous-jacents sont fermés ou tendus."
+        },
+        {
+          "q": "Si tout le monde passe à la gestion indicielle, que se passe-t-il ?",
+          "r": "Moins d'investisseurs cherchent la juste valeur, donc les erreurs de prix peuvent augmenter et l'analyse redevient mieux payée. Personne ne connaît le seuil exact. Ce mécanisme laisse une place à la gestion active, sans la garantir à chaque gérant."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Active management or an ETF",
+      "enonce": "An active fund costs 1.4% a year; an ETF on the same index costs 0.2%. Why would a client give you their money instead of buying the ETF?",
+      "donnees": [
+        "€50,000 invested for 20 years.",
+        "Same gross return of 6% a year for both.",
+        "Fees deducted from the return each year by simple subtraction; no tax or entry fee."
+      ],
+      "reponse30": "The ETF starts 1.2 percentage points ahead every year. With the same gross return, €50,000 grows over twenty years to about €154,000 in the ETF and €123,000 in the active fund. So I must beat the index by at least 1.2 points a year before fees. I can defend that where the index is badly built or the market less researched, or when the client has a need the index ignores.",
+      "reponse90": "I start with cost, because it is the only certainty. The fee gap is 1.2 points a year. Over twenty years, with a 6% gross return, the ETF takes €50,000 to about €154,000 and the active fund to €123,000. The gap is more than €31,000.\n\nBesides, before fees, all active investors together, weighted by assets, earn the market's return, because between them they hold whatever index funds do not. After fees, the average actively managed euro therefore lags. I am not selling the average: I have to explain why I would be above it.\n\nI see three serious reasons. A less researched market, such as small companies, where research can find a pricing error. A poorly suited index, such as a bond index that gives the most weight to those who borrow the most. A specific client need: exclusions, regular income, a risk budget, tax constraints.\n\nI am also comfortable with a mix: a low-cost index core, and active management only where I have an edge I can demonstrate. The client then pays for skill, not for the market return. If I cannot name that edge, I should recommend the ETF.",
+      "etapes": [
+        "Net returns: $6 - 0.2 = 5.8\\%$ for the ETF, $6 - 1.4 = 4.6\\%$ for the active fund.",
+        "ETF: $50{,}000 \\times 1.058^{20} \\approx 154{,}413$ euros.",
+        "Active fund: $50{,}000 \\times 1.046^{20} \\approx 122{,}915$ euros.",
+        "Gap: about $31{,}498$ euros, more than 60% of the initial capital."
+      ],
+      "piege": "Multiplying 1.2% by 20 years and quoting a gap of 24% of the initial capital, or €12,000. Fees compound: the real gap is more than €31,000.",
+      "relances": [
+        {
+          "q": "So why do you want to work in active management?",
+          "r": "Because someone has to analyse companies for prices to mean anything, and I enjoy that work. I am clear-eyed: an edge is rare and expensive to build. I want to learn in a team that can say where its own edge comes from."
+        },
+        {
+          "q": "Does an ETF deliver exactly the return of its index?",
+          "r": "No. The tracking difference depends on fees, replication, the tax on dividends and securities lending income. I also look at the bid-ask spread, which can widen when the underlying markets are closed or stressed."
+        },
+        {
+          "q": "What happens if everyone switches to index funds?",
+          "r": "Fewer investors look for fair value, so pricing errors can grow and analysis pays better again. Nobody knows the exact tipping point. This leaves room for active management, without guaranteeing it to any single manager."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-facteurs",
+    "module": "technique",
+    "theme": "portefeuille",
+    "metiers": [
+      "asset-management"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r50",
+        "libelle": "CAPM et modèles à facteurs"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r08",
+        "libelle": "Rendement et risque d'un portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Volatilité de la combinaison (%)",
+        "expression": "Math.sqrt(0.25*100+0.25*100+2*0.25*(-0.3)*100)",
+        "decimales": 2,
+        "fr": "5,92",
+        "en": "5.92"
+      },
+      {
+        "libelle": "Ratio d'un facteur seul",
+        "expression": "4/10",
+        "decimales": 2,
+        "fr": "0,40",
+        "en": "0.40"
+      },
+      {
+        "libelle": "Ratio de la combinaison",
+        "expression": "4/Math.sqrt(35)",
+        "decimales": 2,
+        "fr": "0,68",
+        "en": "0.68"
+      },
+      {
+        "libelle": "Volatilité si la corrélation vaut 0,5 (%)",
+        "expression": "Math.sqrt(0.25*100+0.25*100+2*0.25*0.5*100)",
+        "decimales": 2,
+        "fr": "8,66",
+        "en": "8.66"
+      },
+      {
+        "libelle": "Ratio si la corrélation vaut 0,5",
+        "expression": "4/Math.sqrt(75)",
+        "decimales": 2,
+        "fr": "0,46",
+        "en": "0.46"
+      }
+    ],
+    "fr": {
+      "titre": "Valeur, qualité, momentum",
+      "enonce": "Explique les facteurs valeur (value), qualité (quality) et momentum. Puis montre, avec des chiffres, ce que tu gagnes à combiner valeur et momentum à parts égales.",
+      "donnees": [
+        "Valeur et momentum : portefeuilles acheteurs et vendeurs, sans capital net investi.",
+        "Chacun a une prime attendue de 4 % par an et une volatilité de 10 %.",
+        "Corrélation entre les deux : −0,3.",
+        "Rééquilibrage à 50/50, coûts ignorés."
+      ],
+      "reponse30": "La valeur achète des actions bon marché par rapport à leurs fondamentaux. La qualité, des sociétés rentables, stables et peu endettées. Le momentum, les gagnantes des derniers mois. Chaque portefeuille vend les titres opposés. En combinant valeur et momentum, la prime attendue reste de 4 %, mais la volatilité tombe de 10 % à 5,92 %, grâce à la corrélation négative. Le ratio rendement sur risque passe de 0,40 à 0,68. Le gain dépend de cette corrélation, qui peut changer.",
+      "reponse90": "Un facteur est une caractéristique commune à beaucoup de titres, qui explique une partie de leurs rendements. La valeur achète un prix faible par rapport aux bénéfices ou à l'actif net. La qualité préfère les sociétés rentables, aux résultats stables et peu endettées. Le momentum achète les titres qui ont le mieux monté récemment, souvent sur douze mois en ignorant le dernier. Chaque portefeuille vend à découvert les titres opposés : les chers, les fragiles, les perdants.\n\nPourquoi une prime ? Deux explications, qui peuvent se cumuler. Elle paie un risque : les sociétés décotées souffrent davantage en récession. Ou elle vient de comportements : on réagit trop lentement aux nouvelles, ce qui nourrit le momentum ; on sous-estime la durée des bons bénéfices, ce qui nourrit la qualité.\n\nValeur et momentum se complètent, car un titre bon marché a souvent baissé. Avec 4 % de prime, 10 % de volatilité chacun et une corrélation de −0,3, la moitié de chaque garde 4 % de prime attendue pour 5,92 % de volatilité. Le ratio passe de 0,40 à 0,68.\n\nTrois limites. La corrélation n'est pas stable : si elle monte à 0,5, le ratio retombe à 0,46. Les coûts pèsent, surtout sur le momentum, qui tourne beaucoup. Enfin, un portefeuille uniquement acheteur ne capte qu'une partie de ces primes, et reste surtout exposé au marché.\n\nC'est une diversification, pas une garantie.",
+      "etapes": [
+        "Prime attendue de la combinaison : $0{,}5 \\times 4 + 0{,}5 \\times 4 = 4\\,\\%$.",
+        "Volatilité : $$\\begin{aligned}\\sigma^2 &= 0{,}5^2 \\times 10^2 + 0{,}5^2 \\times 10^2 \\\\ &\\quad + 2 \\times 0{,}5 \\times 0{,}5 \\times (-0{,}3) \\times 10 \\times 10 \\\\ &= 35 \\\\ \\sigma &= \\sqrt{35} \\approx 5{,}92\\,\\%\\end{aligned}$$",
+        "Ratio rendement sur risque : $\\frac{4}{10} = 0{,}40$ pour un facteur seul, $\\frac{4}{5{,}92} \\approx 0{,}68$ pour la combinaison.",
+        "Avec une corrélation de 0,5 : volatilité $\\sqrt{75} \\approx 8{,}66\\,\\%$ et ratio $\\frac{4}{8{,}66} \\approx 0{,}46$."
+      ],
+      "piege": "Dire que la combinaison augmente la prime attendue. Elle reste à 4 % : c'est la baisse du risque qui améliore le ratio.",
+      "relances": [
+        {
+          "q": "Le facteur valeur déçoit depuis des années. Le gardes-tu ?",
+          "r": "Oui, tant que sa raison économique tient. Une longue période décevante est compatible avec une vraie prime : c'est ce qui la rend difficile à garder. Si l'écart de valorisation entre actions chères et bon marché s'est creusé, cela plaide pour garder, sans donner de date. Et si la définition est dépassée, par exemple un actif net qui ignore les actifs immatériels, je la corrige avant de réduire."
+        },
+        {
+          "q": "Quel est le risque propre au momentum ?",
+          "r": "Le retournement brutal. Après une forte baisse, le portefeuille est vendeur des titres les plus massacrés, et ce sont eux qui rebondissent le plus. La stratégie peut alors perdre très vite. On limite ce risque en réduisant l'exposition quand la volatilité monte."
+        },
+        {
+          "q": "Comment savoir si ton fonds est vraiment exposé à la valeur ?",
+          "r": "Je régresse ses rendements sur ceux des facteurs et je lis le coefficient de valeur avec son incertitude. Je le recoupe avec les titres détenus : leur ratio cours sur bénéfices est-il inférieur à celui de l'indice ?"
+        }
+      ]
+    },
+    "en": {
+      "titre": "Value, quality, momentum",
+      "enonce": "Explain the value, quality and momentum factors. Then show, with numbers, what you gain by combining value and momentum in equal parts.",
+      "donnees": [
+        "Value and momentum: long-short portfolios with no net capital invested.",
+        "Each has an expected premium of 4% a year and a volatility of 10%.",
+        "Correlation between the two: −0.3.",
+        "Rebalanced to 50/50, costs ignored."
+      ],
+      "reponse30": "Value buys stocks that are cheap relative to their fundamentals. Quality buys profitable, stable companies with little debt. Momentum buys the winners of recent months. Each portfolio sells the opposite stocks. If I combine value and momentum, the expected premium stays at 4%, but volatility falls from 10% to 5.92%, thanks to the negative correlation. The return-to-risk ratio goes from 0.40 to 0.68. The gain depends on that correlation, which can change.",
+      "reponse90": "A factor is a characteristic shared by many stocks that explains part of their returns. Value buys what is cheap: a low price relative to earnings or book value. Quality favours profitable companies with stable earnings and little debt. Momentum buys the stocks that have risen most in recent months, often measured over twelve months, skipping the latest month. Each portfolio shorts the opposite: expensive, fragile or losing stocks.\n\nWhy would there be a premium? There are two explanations, which can add up. It pays for a risk: cheap companies suffer more in a recession. Or it comes from behaviour: investors react too slowly to news, which feeds momentum, and underestimate how long good earnings last, which feeds quality.\n\nValue and momentum complement each other, because a cheap stock has often fallen. With a 4% premium, 10% volatility each and a correlation of −0.3, half of each keeps the expected premium at 4% for a volatility of 5.92%. The ratio goes from 0.40 to 0.68.\n\nThere are three limitations. The correlation is not stable: if it rises to 0.5, the ratio drops back to 0.46. Costs matter, especially for momentum, which trades a lot. Finally, a long-only portfolio captures only part of these premiums, and remains mainly exposed to the market.\n\nIt is diversification, not a guarantee.",
+      "etapes": [
+        "Expected premium of the combination: $0.5 \\times 4 + 0.5 \\times 4 = 4\\%$.",
+        "Volatility: $$\\begin{aligned}\\sigma^2 &= 0.5^2 \\times 10^2 + 0.5^2 \\times 10^2 \\\\ &\\quad + 2 \\times 0.5 \\times 0.5 \\times (-0.3) \\times 10 \\times 10 \\\\ &= 35 \\\\ \\sigma &= \\sqrt{35} \\approx 5.92\\%\\end{aligned}$$",
+        "Return-to-risk ratio: $\\frac{4}{10} = 0.40$ for a single factor, $\\frac{4}{5.92} \\approx 0.68$ for the combination.",
+        "With a correlation of 0.5: volatility $\\sqrt{75} \\approx 8.66\\%$ and ratio $\\frac{4}{8.66} \\approx 0.46$."
+      ],
+      "piege": "Saying that the combination raises the expected premium. It stays at 4%: lower risk is what improves the ratio.",
+      "relances": [
+        {
+          "q": "Value has disappointed for years. Do you keep it?",
+          "r": "Yes, as long as its economic rationale holds. A long disappointing stretch is compatible with a real premium: that is what makes it hard to hold. If the valuation gap between expensive and cheap stocks has widened, that argues for keeping it, without telling me when it will pay. And if the definition is outdated, for example a book value that ignores intangible assets, I fix it before I cut."
+        },
+        {
+          "q": "What is the specific risk of momentum?",
+          "r": "A sharp reversal. After a steep fall, the portfolio is short the most battered stocks, and those are the ones that bounce the most. The strategy can then lose money very fast. You limit this risk by cutting exposure when volatility rises."
+        },
+        {
+          "q": "How do you know whether your fund is really exposed to value?",
+          "r": "I regress its returns on factor returns and read the value coefficient along with its uncertainty. I cross-check with the holdings: is their price-to-earnings ratio lower than that of the index?"
+        }
+      ]
+    }
+  }
+]

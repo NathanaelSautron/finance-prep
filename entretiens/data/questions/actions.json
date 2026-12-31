@@ -1,0 +1,315 @@
+[
+  {
+    "id": "am-stock-pitch",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r49",
+        "libelle": "Rapports d'analystes"
+      },
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r45",
+        "libelle": "Valorisation par les multiples"
+      }
+    ],
+    "source": "Rédaction originale, société et données fictives.",
+    "calculs": [
+      {
+        "libelle": "Recettes supplémentaires (%)",
+        "expression": "0.6*2.7",
+        "decimales": 1,
+        "fr": "1,6",
+        "en": "1.6"
+      },
+      {
+        "libelle": "Hausse du bénéfice (%)",
+        "expression": "0.6*2.7/0.10",
+        "decimales": 0,
+        "fr": "16",
+        "en": "16"
+      },
+      {
+        "libelle": "BPA obtenu (€)",
+        "expression": "2.5*(1+0.16)",
+        "decimales": 2,
+        "fr": "2,90",
+        "en": "2.90"
+      },
+      {
+        "libelle": "Cours cible (€)",
+        "expression": "2.90*17",
+        "decimales": 2,
+        "fr": "49,30",
+        "en": "49.30"
+      },
+      {
+        "libelle": "Hausse attendue (%)",
+        "expression": "(2.90*17/40-1)*100",
+        "decimales": 0,
+        "fr": "23",
+        "en": "23"
+      },
+      {
+        "libelle": "Cours défavorable (€)",
+        "expression": "2.30*14.5",
+        "decimales": 2,
+        "fr": "33,35",
+        "en": "33.35"
+      },
+      {
+        "libelle": "Baisse possible (%)",
+        "expression": "(1-2.30*14.5/40)*100",
+        "decimales": 0,
+        "fr": "17",
+        "en": "17"
+      },
+      {
+        "libelle": "Rapport gain sur perte",
+        "expression": "(2.90*17-40)/(40-2.30*14.5)",
+        "decimales": 1,
+        "fr": "1,4",
+        "en": "1.4"
+      },
+      {
+        "libelle": "Probabilité d'équilibre (%)",
+        "expression": "(40-2.30*14.5)/(2.90*17-2.30*14.5)*100",
+        "decimales": 0,
+        "fr": "42",
+        "en": "42"
+      },
+      {
+        "libelle": "PER actuel",
+        "expression": "40/2.5",
+        "decimales": 0,
+        "fr": "16",
+        "en": "16"
+      },
+      {
+        "libelle": "Taille de position (%)",
+        "expression": "0.5/((40-2.30*14.5)/40)",
+        "decimales": 1,
+        "fr": "3,0",
+        "en": "3.0"
+      }
+    ],
+    "fr": {
+      "titre": "Présenter une action",
+      "enonce": "Présente-moi une action en deux minutes, comme devant un gérant. Utilise le cas fictif ci-dessous.",
+      "donnees": [
+        "Société de maintenance d'ascenseurs, cours de 40 €.",
+        "Consensus : bénéfice par action (BPA) de 2,50 € l'an prochain. Ton estimation : 2,90 €.",
+        "Raison : 60 % du chiffre d'affaires se renouvelle cette année, avec une clause de hausse de prix unique de 2,7 % au renouvellement, écrite dans une note du rapport annuel. Marge opérationnelle de 10 % ; salaires, premier poste de coûts, déjà négociés.",
+        "Contrats de plusieurs années, dont beaucoup arrivent à échéance ensemble cette année. Titre peu suivi par les analystes ; prochaine publication : les résultats semestriels.",
+        "Scénario central : ratio cours sur bénéfices (PER) de 17. Scénario défavorable : BPA de 2,30 € et PER de 14,5.",
+        "Dividendes ignorés."
+      ],
+      "reponse30": "Je recommande l'achat à 40 €, avec un objectif de 49 €, soit 23 % de hausse. Le marché attend 2,50 € de bénéfice par action, j'attends 2,90 € : il n'intègre pas une hausse de prix sur 60 % du chiffre d'affaires, alors que les salaires sont déjà fixés. Le déclencheur est la publication semestrielle. Si je me trompe, je vois 33 €, soit 17 % de baisse. Je gagne 1,4 fois ce que je risque.",
+      "reponse90": "Je recommande l'achat à 40 €, avec un objectif de 49 € à douze mois, soit 23 % de hausse.\n\nLa société entretient des ascenseurs. C'est une activité récurrente, avec des contrats de plusieurs années.\n\nMon désaccord avec le marché est précis. Le consensus attend 2,50 € de bénéfice par action, j'attends 2,90 €. Cette année, 60 % du chiffre d'affaires se renouvelle avec une hausse de prix de 2,7 %, soit 1,6 % de recettes en plus. Les salaires sont déjà négociés, donc cette hausse va au résultat. Avec une marge de 10 %, le bénéfice monte d'environ 16 %.\n\nLa valorisation : l'action se paie 16 fois le bénéfice attendu. J'applique 17 fois à mon estimation, une revalorisation modeste, et j'obtiens 49 €. L'essentiel du gain vient du bénéfice, pas du multiple.\n\nLe déclencheur est la publication semestrielle : la marge doit déjà progresser.\n\nLe risque principal est la perte de clients au renouvellement. Dans ce cas, je vois 2,30 € de bénéfice et 14,5 fois, soit 33 € : 17 % de baisse. Je gagne 1,4 fois ce que je risque, donc, avec ces deux seuls scénarios, il me suffit d'avoir raison environ 42 % du temps.\n\nJe vends si le taux de renouvellement baisse nettement au premier semestre : ma thèse serait fausse.",
+      "etapes": [
+        "Du prix au bénéfice : $60\\,\\% \\times 2{,}7\\,\\% \\approx 1{,}6\\,\\%$ de recettes en plus. Rapporté à une marge de 10 %, cela fait environ 16 % de résultat en plus, d'où $2{,}50 \\times 1{,}16 = 2{,}90$ €. Hypothèses : volumes, autres coûts, taux d'impôt et nombre d'actions comme dans le consensus, dette négligeable.",
+        "Cours cible : $2{,}90 \\times 17 = 49{,}30$ €, soit $\\frac{49{,}30}{40} - 1 \\approx 23\\,\\%$.",
+        "Cours défavorable : $2{,}30 \\times 14{,}5 = 33{,}35$ €, soit une baisse de $1 - \\frac{33{,}35}{40} \\approx 17\\,\\%$.",
+        "Rapport gain sur perte : $$\\frac{49{,}30 - 40}{40 - 33{,}35} = \\frac{9{,}30}{6{,}65} \\approx 1{,}4$$",
+        "Probabilité de succès à l'équilibre, avec deux issues seulement : $$\\frac{6{,}65}{9{,}30 + 6{,}65} \\approx 42\\,\\%$$"
+      ],
+      "piege": "Raconter la société pendant une minute trente avant de donner sa recommandation. Le gérant attend d'abord trois choses : acheter ou vendre, combien à gagner, et pourquoi le marché se trompe.",
+      "relances": [
+        {
+          "q": "Pourquoi le marché n'aurait-il pas vu cette clause ?",
+          "r": "Le titre est peu suivi et l'information est dans une note du rapport annuel. Mais elle est publique : le marché l'a peut-être vue et doute que les clients restent. Je vérifierais donc ma lecture de la clause auprès de la société, et le taux de renouvellement des années passées, en restant sur l'information publique."
+        },
+        {
+          "q": "Quelle taille de position proposes-tu ?",
+          "r": "Je pars de la perte acceptable. Si je ne veux pas perdre plus de 0,5 % du fonds sur cette idée, et que le scénario défavorable est à −17 %, la ligne pèse environ 3,0 %. Ce scénario n'est pas la perte maximale, donc je garde une marge. Je vérifie ensuite la liquidité : combien de jours pour en sortir ?"
+        },
+        {
+          "q": "L'action monte à 49 € en deux mois, sans nouvelle. Que fais-tu ?",
+          "r": "Mon objectif est atteint sans que ma thèse soit confirmée. Je refais le calcul : si mon estimation de bénéfice n'a pas changé, il ne reste plus de potentiel, donc j'allège ou je vends. Garder exigerait une nouvelle raison, écrite noir sur blanc."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Stock pitch",
+      "enonce": "Pitch me a stock in two minutes, as you would to a portfolio manager. Use the fictitious case below.",
+      "donnees": [
+        "A lift maintenance company, share price €40.",
+        "Consensus: earnings per share (EPS) of €2.50 next year. Your estimate: €2.90.",
+        "Reason: 60% of revenue renews this year, with a one-off 2.7% price increase on renewal, set out in a note to the annual report. Operating margin of 10%; wages, the largest cost, already negotiated.",
+        "Contracts run for several years, and many of them expire together this year. Few analysts cover the stock; next announcement: half-year results.",
+        "Base case: price-to-earnings ratio (P/E) of 17. Bear case: EPS of €2.30 and P/E of 14.5.",
+        "Dividends ignored."
+      ],
+      "reponse30": "I recommend buying at €40, with a target of €49, which is 23% upside. The market expects earnings per share of €2.50; I expect €2.90. It is missing a price increase on 60% of revenue, while wages are already fixed. The catalyst is the half-year report. If I am wrong, I see €33, which is 17% downside. I stand to gain 1.4 times what I risk.",
+      "reponse90": "I recommend buying at €40, with a twelve-month target of €49, which is 23% upside.\n\nThe company maintains lifts. It is a recurring business, with contracts that run for several years.\n\nMy disagreement with the market is specific. Consensus expects earnings per share of €2.50; I expect €2.90. This year, 60% of revenue renews with a 2.7% price increase, which adds 1.6% to sales. Wages are already negotiated, so that increase flows to profit. With a 10% margin, earnings rise by about 16%.\n\nOn valuation, the stock trades at 16 times expected earnings. I apply 17 times to my estimate, a modest re-rating, and I get €49. Most of the upside comes from earnings, not from the multiple.\n\nThe catalyst is the half-year report: the margin should already be improving.\n\nThe main risk is losing clients at renewal. In that case, I see earnings of €2.30 and 14.5 times, so €33: 17% downside. I stand to gain 1.4 times what I risk, so, with only these two scenarios, I only need to be right about 42% of the time.\n\nI would sell if the renewal rate drops clearly in the first half: my thesis would be wrong.",
+      "etapes": [
+        "From price to earnings: $60\\% \\times 2.7\\% \\approx 1.6\\%$ of extra revenue. On a 10% margin, that is about 16% more profit, hence $2.50 \\times 1.16 = 2.90$ euros. Assumptions: volumes, other costs, tax rate and share count as in the consensus, negligible debt.",
+        "Target price: $2.90 \\times 17 = 49.30$ euros, so $\\frac{49.30}{40} - 1 \\approx 23\\%$.",
+        "Bear case price: $2.30 \\times 14.5 = 33.35$ euros, a fall of $1 - \\frac{33.35}{40} \\approx 17\\%$.",
+        "Gain-to-loss ratio: $$\\frac{49.30 - 40}{40 - 33.35} = \\frac{9.30}{6.65} \\approx 1.4$$",
+        "Break-even probability of success, with only two outcomes: $$\\frac{6.65}{9.30 + 6.65} \\approx 42\\%$$"
+      ],
+      "piege": "Describing the company for ninety seconds before giving your recommendation. The manager wants three things first: buy or sell, how much there is to gain, and why the market is wrong.",
+      "relances": [
+        {
+          "q": "Why would the market have missed this clause?",
+          "r": "Few analysts cover the stock and the information sits in a note to the annual report. But it is public: the market may have seen it and doubt that clients will stay. So I would check my reading of the clause with the company, along with past renewal rates, using public information only."
+        },
+        {
+          "q": "What position size do you suggest?",
+          "r": "I start from the loss I can accept. If I do not want to lose more than 0.5% of the fund on this idea, and the bear case is −17%, the position is about 3.0%. The bear case is not the maximum loss, so I keep some margin. Then I check liquidity: how many days would it take to get out?"
+        },
+        {
+          "q": "The stock hits €49 in two months, with no news. What do you do?",
+          "r": "My target is reached without my thesis being confirmed. I redo the maths: if my earnings estimate has not changed, there is no upside left, so I trim or sell. Holding on would need a new reason, written down in black and white."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-comite-perte",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r91",
+        "libelle": "Biais comportementaux"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Perte sur la ligne (%)",
+        "expression": "(40/50-1)*100",
+        "decimales": 0,
+        "fr": "−20",
+        "en": "−20"
+      },
+      {
+        "libelle": "Contribution au fonds (points)",
+        "expression": "3*(40/50-1)",
+        "decimales": 1,
+        "fr": "−0,6",
+        "en": "−0.6"
+      },
+      {
+        "libelle": "Hausse pour revenir au prix d'achat (%)",
+        "expression": "(50/40-1)*100",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Potentiel depuis le cours actuel (%)",
+        "expression": "(46/40-1)*100",
+        "decimales": 0,
+        "fr": "15",
+        "en": "15"
+      },
+      {
+        "libelle": "Potentiel au départ (%)",
+        "expression": "(60/50-1)*100",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Baisse de la valeur estimée (%)",
+        "expression": "(1-46/60)*100",
+        "decimales": 0,
+        "fr": "23",
+        "en": "23"
+      },
+      {
+        "libelle": "Poids actuel (%)",
+        "expression": "3*0.8/(100-0.6)*100",
+        "decimales": 1,
+        "fr": "2,4",
+        "en": "2.4"
+      }
+    ],
+    "fr": {
+      "titre": "Une ligne à −20 % devant le comité",
+      "enonce": "Tu as acheté une action à 50 €. Elle vaut 40 €. Le comité te demande : tu gardes, tu renforces ou tu vends ? Défends ta position.",
+      "donnees": [
+        "La ligne pesait 3 % du fonds à l'achat ; les autres lignes n'ont pas bougé.",
+        "Le secteur a baissé de 15 % sur la période ; aucune nouvelle propre à la société.",
+        "Ta valeur estimée était de 60 € à l'achat. Après mise à jour des taux et des marges du secteur, elle est de 46 €.",
+        "Règle du fonds : pas de ligne sous 15 % de potentiel, pas de renforcement sous 20 %."
+      ],
+      "reponse30": "Je garde, sans renforcer. Le prix d'achat n'entre pas dans ma décision : la question est de savoir si, à 40 €, le titre mérite encore sa place. Le secteur a perdu 15 % : il explique sans doute l'essentiel de la baisse. Mais ma valeur est passée de 60 à 46 €, donc le potentiel est de 15 %, juste au seuil du fonds. C'est assez pour garder, pas pour renforcer. À la prochaine déception, je sors.",
+      "reponse90": "Je commence par les faits. La ligne perd 20 %, ce qui a coûté 0,6 point au fonds. Le secteur a baissé de 15 % : si le titre réagit comme son secteur, l'essentiel de la baisse est commun. Il reste 5 points que je n'explique pas encore : c'est ce que je vérifie en premier.\n\nEnsuite, j'oublie mon prix d'achat. Attendre de se refaire serait un biais : il faudrait 25 % de hausse, sans raison qu'elle arrive. La seule question est : à 40 €, est-ce que je le détiendrais ? Oui, mais pas davantage.\n\nJ'ai donc refait ma valorisation. Avec des taux plus élevés et des marges plus basses dans le secteur, ma valeur passe de 60 à 46 €. Je le dis clairement : mes hypothèses de taux et de marges n'ont pas tenu. Le potentiel est de 15 %, juste au seuil : vendre se défendrait aussi.\n\nMa proposition : garder, sans renforcer. Garder, parce que la thèse sur la société n'est pas démentie. Ne pas renforcer, parce qu'il faudrait 20 % de potentiel, et qu'ajouter à une ligne perdante augmente le risque au moment où ma confiance baisse.\n\nEnfin, je fixe à l'avance ce qui me ferait sortir : une marge sous mon hypothèse à la prochaine publication, ou une meilleure idée avec le même risque. Et je propose une date de revue.",
+      "etapes": [
+        "Perte sur la ligne : $\\frac{40}{50} - 1 = -20\\,\\%$. Contribution au fonds : $3\\,\\% \\times (-20\\,\\%) = -0{,}6$ point.",
+        "Part du secteur : 15 points de baisse sur 20, soit les trois quarts, si le titre réagit comme son secteur (bêta de 1). L'écart avec le secteur est de 5 points, par simple différence.",
+        "Hausse nécessaire pour revenir à 50 € : $\\frac{50}{40} - 1 = 25\\,\\%$.",
+        "Potentiel actuel : $$\\frac{46}{40} - 1 = 15\\,\\%$$ contre $\\frac{60}{50} - 1 = 20\\,\\%$ à l'achat."
+      ],
+      "piege": "Dire « je garde, elle va revenir à 50 € ». C'est un ancrage sur le prix d'achat, doublé d'une aversion à la perte. L'autre erreur est de cacher la baisse de ta propre estimation : le comité la trouvera.",
+      "relances": [
+        {
+          "q": "À 40 €, le titre est moins cher. Pourquoi ne pas renforcer ?",
+          "r": "Le prix a baissé de 20 %, mais ma valeur a baissé de 23 % : le titre n'est pas devenu une meilleure affaire. À 15 % de potentiel, il n'atteint pas les 20 % exigés pour renforcer. Je renforcerais si le prix baissait sans que ma valeur change."
+        },
+        {
+          "q": "Ta valorisation tombe juste au seuil. N'est-ce pas trop commode ?",
+          "r": "La remarque est juste. Une estimation à 46 € n'est pas précise à l'euro près : avec 45 €, je passerais sous le seuil. Je propose donc qu'un collègue refasse le calcul sans connaître mon résultat, avec une décision la semaine prochaine."
+        },
+        {
+          "q": "Combien pèse la ligne aujourd'hui, et qu'est-ce que cela change ?",
+          "r": "Environ 2,4 % du fonds, au lieu de 3 %. Garder signifie donc accepter une ligne plus petite. Revenir à 3 % serait déjà un renforcement : il faut le décider, pas le faire par habitude."
+        }
+      ]
+    },
+    "en": {
+      "titre": "A losing position before the committee",
+      "enonce": "You bought a stock at €50. It now trades at €40. The committee asks: do you hold, add or sell? Defend your position.",
+      "donnees": [
+        "The position was 3% of the fund at purchase; the other holdings have not moved.",
+        "The sector fell 15% over the period; no company-specific news.",
+        "Your estimated value was €60 at purchase. After updating rates and sector margins, it is €46.",
+        "Fund rule: no holding below 15% upside, no adding below 20%."
+      ],
+      "reponse30": "I hold, without adding. My purchase price plays no part in the decision: the question is whether, at €40, the stock still earns its place. The sector lost 15%: it probably explains most of the fall. But my value estimate went from €60 to €46, so upside is 15%, right at the fund's threshold. That is enough to hold, not enough to add. At the next disappointment, I am out.",
+      "reponse90": "I start with the facts. The position is down 20%, which cost the fund 0.6 percentage points. The sector fell 15%: if the stock moves like its sector, most of the fall is shared. That leaves 5 points I cannot explain yet: that is the first thing I am checking.\n\nThen I forget my purchase price. Waiting to break even would be a bias: it would take a 25% rise, with no reason for it to happen. The only question is: at €40, would I own it? Yes, but no more than I already hold.\n\nSo I redid my valuation. With higher rates and lower margins in the sector, my value estimate goes from €60 to €46. I will say it plainly: my assumptions on rates and margins did not hold. Upside is 15%, right at the threshold: selling would be defensible too.\n\nMy proposal: hold, without adding. Hold, because nothing has disproved the thesis on the company. Do not add, because that would require 20% upside, and adding to a losing position raises risk just when my confidence is falling.\n\nFinally, I set in advance what would make me sell: a margin below my assumption at the next results, or a better idea with the same risk. And I suggest a review date.",
+      "etapes": [
+        "Loss on the position: $\\frac{40}{50} - 1 = -20\\%$. Contribution to the fund: $3\\% \\times (-20\\%) = -0.6$ points.",
+        "Sector share: 15 points of the 20-point fall, or three quarters, if the stock moves like its sector (beta of 1). The gap with the sector is 5 points, as a simple difference.",
+        "Rise needed to get back to €50: $\\frac{50}{40} - 1 = 25\\%$.",
+        "Current upside: $$\\frac{46}{40} - 1 = 15\\%$$ against $\\frac{60}{50} - 1 = 20\\%$ at purchase."
+      ],
+      "piege": "Saying “I hold, it will get back to €50”. That is anchoring on the purchase price, plus loss aversion. The other mistake is to hide the cut in your own estimate: the committee will find it.",
+      "relances": [
+        {
+          "q": "At €40 the stock is cheaper. Why not add?",
+          "r": "The price fell by 20%, but my value estimate fell by 23%: the stock has not become a better deal. At 15% upside, it does not reach the 20% required to add. I would add if the price fell without my value changing."
+        },
+        {
+          "q": "Your valuation lands right on the threshold. Isn't that too convenient?",
+          "r": "Fair point. An estimate of €46 is not accurate to the nearest euro: at €45, I would fall below the threshold. So I suggest that a colleague redo the calculation without knowing my result, with a decision next week."
+        },
+        {
+          "q": "How big is the position today, and what does that change?",
+          "r": "About 2.4% of the fund, instead of 3%. So holding means accepting a smaller position. Going back to 3% would already be adding: it has to be decided, not done out of habit."
+        }
+      ]
+    }
+  }
+]
