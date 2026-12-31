@@ -25,7 +25,7 @@ Dernière mise à jour : 31 décembre 2026, onglet Entretiens (lot 1) ; auparava
   - Simplifications et doutes : `TODO-review.md`, section 18.
 
 - **Onglet Entretiens** (31/12/2026, branche `claude/project-thread-fqdn8x`) : sixième section, `entretiens/`, en sept lots ; arrêt et validation de l'utilisateur à la fin de chacun.
-  - **Lot 1 rédigé, à valider** : structure, identité (graphite et jaune surligneur, réglette de parole), schéma des questions, fiche métier asset management, mode oral (énoncé, relance, corrigé, auto-évaluation), dix questions pilotes d'asset management, complètes en français et en anglais.
+  - **Lot 1 validé par l'utilisateur le 31/12/2026** : structure, identité (graphite et jaune surligneur, réglette de parole), schéma des questions, fiche métier asset management, mode oral (énoncé, relance, corrigé, auto-évaluation), dix questions pilotes d'asset management, complètes en français et en anglais.
   - Vérifié : `verificateur-quant` a résolu les dix énoncés sans les réponses, puis les trois énoncés modifiés ; `verificateur-cfa` a relu tous les textes, puis les passages corrigés. Aucun écart de calcul, remarques moyennes appliquées. Les dernières retouches de phrase n'ont été contrôlées que par script.
   - **Suite** : 2 calcul mental ; 3 tronc commun (60) et asset management (30), avec renvois vers les questions d'entretien des modules Quant, sans copie ; 4 brain teasers (40) ; 5 banque privée et risques (30 chacun) ; 6 simulation, répétition espacée, tableau de bord ; 7 autres métiers.
   - Doutes : `TODO-review.md`, section « Entretiens ».
