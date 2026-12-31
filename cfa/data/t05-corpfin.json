@@ -23,35 +23,60 @@
   ],
   "maps": [
     {
-      "t": "Gouvernance, WACC & Structure du capital",
+      "t": "Corporate Finance : vue d'ensemble",
       "r": [
         "Corporate Finance",
         [
           [
-            "Gouvernance & ESG",
+            "Formes et parties prenantes",
             [
               [
-                "Conflit principal-agent (actionnaires vs dirigeants)"
+                "Quatre formes : responsabilité illimitée, mixte ou limitée"
               ],
               [
-                "Conseil d'administration (indépendance, comités audit/rémunération)"
+                "Prêteurs : gain plafonné ; actionnaires : le reste"
               ],
               [
-                "Facteurs ESG matériels (risques climatiques, sociaux, gouvernance)"
+                "Facteurs ESG : risques physiques et de transition"
               ]
             ]
           ],
           [
-            "Coût du capital",
+            "Gouvernance",
             [
               [
-                "WACC = w_d·r_d(1−t) + w_p·r_p + w_e·r_e"
+                "Conflit principal-agent (actionnaires, dirigeants)"
               ],
               [
-                "Pondérations toujours en VALEURS DE MARCHÉ (ou cibles)"
+                "Conseil et comités : audit, nomination, rémunération"
               ],
               [
-                "Coût des fonds propres via CAPM"
+                "Votes, clauses, activisme"
+              ]
+            ]
+          ],
+          [
+            "Fonds de roulement",
+            [
+              [
+                "CCC = DOH + DSO − DPO"
+              ],
+              [
+                "Sources primaires, puis secondaires"
+              ]
+            ]
+          ],
+          [
+            "Investissements",
+            [
+              [
+                "VAN positive : accepter"
+              ],
+              [
+                "TRI et ROIC : comparer au coût du capital"
+              ],
+              [
+                "Options réelles : attendre, abandonner, agrandir"
               ]
             ]
           ],
@@ -59,27 +84,687 @@
             "Structure du capital",
             [
               [
-                "MM sans impôts : valeur indépendante du levier"
+                "WACC : poids cibles, en valeurs de marché"
               ],
               [
-                "MM avec impôts : V_L = V_U + t·D (bouclier fiscal)"
+                "MM sans impôt : la dette ne change rien"
               ],
               [
-                "Static Trade-Off : arbitrage bouclier fiscal vs détresse financière"
+                "MM avec impôt : + t × D"
               ],
               [
-                "Pecking Order : autofinancement > dette > actions"
+                "Compromis : bouclier fiscal contre détresse"
+              ],
+              [
+                "Pecking order : interne, dette, actions"
               ]
             ]
           ],
           [
-            "Working Capital",
+            "Modèles économiques",
             [
               [
-                "CCC = DIO + DSO − DPO"
+                "Qui, quoi, où, comment, combien"
               ],
               [
-                "Sources primaires (cash, lignes de crédit) vs secondaires (cessions)"
+                "Stratégies de prix"
+              ],
+              [
+                "Effets de réseau"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "20. Formes juridiques",
+      "group": "r20",
+      "r": [
+        "Choisir une forme",
+        [
+          [
+            "Individuelle",
+            [
+              [
+                "Un seul propriétaire",
+                []
+              ],
+              [
+                "Responsabilité illimitée",
+                []
+              ]
+            ]
+          ],
+          [
+            "Société de personnes",
+            [
+              [
+                "Tous peuvent diriger",
+                []
+              ],
+              [
+                "Tous répondent des dettes",
+                []
+              ]
+            ]
+          ],
+          [
+            "Commandite",
+            [
+              [
+                "Commandité : sans limite",
+                []
+              ],
+              [
+                "Commanditaire : sa mise",
+                []
+              ]
+            ]
+          ],
+          [
+            "Société par actions",
+            [
+              [
+                "Entité distincte",
+                []
+              ],
+              [
+                "Responsabilité limitée",
+                []
+              ],
+              [
+                "Double imposition possible",
+                []
+              ]
+            ]
+          ],
+          [
+            "Bourse",
+            [
+              [
+                "IPO : argent neuf",
+                []
+              ],
+              [
+                "Cotation directe : actions existantes",
+                []
+              ],
+              [
+                "SPAC : coquille cotée",
+                []
+              ],
+              [
+                "Retrait : souvent par LBO",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "21. Parties prenantes",
+      "group": "r21",
+      "r": [
+        "Qui veut quoi ?",
+        [
+          [
+            "Prêteurs",
+            [
+              [
+                "Payés en premier",
+                []
+              ],
+              [
+                "Gain plafonné",
+                []
+              ],
+              [
+                "Clauses pour se protéger",
+                []
+              ]
+            ]
+          ],
+          [
+            "Actionnaires",
+            [
+              [
+                "Payés en dernier",
+                []
+              ],
+              [
+                "Gain sans plafond",
+                []
+              ],
+              [
+                "Votent pour le conseil",
+                []
+              ]
+            ]
+          ],
+          [
+            "Levier",
+            [
+              [
+                "Aide si actifs > coût de la dette",
+                []
+              ],
+              [
+                "Sinon, réduit le ROE",
+                []
+              ]
+            ]
+          ],
+          [
+            "Autres groupes",
+            [
+              [
+                "Dirigeants et salariés",
+                []
+              ],
+              [
+                "Fournisseurs et clients",
+                []
+              ],
+              [
+                "État",
+                []
+              ]
+            ]
+          ],
+          [
+            "ESG",
+            [
+              [
+                "Risque physique : le climat",
+                []
+              ],
+              [
+                "Transition : règles et clients",
+                []
+              ],
+              [
+                "Actions touchées d'abord",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "22. Gouvernance",
+      "group": "r22",
+      "r": [
+        "Limiter les conflits",
+        [
+          [
+            "Dirigeants",
+            [
+              [
+                "Manque d'effort",
+                []
+              ],
+              [
+                "Risque mal dosé",
+                []
+              ],
+              [
+                "Construction d'empire",
+                []
+              ],
+              [
+                "Enracinement",
+                []
+              ],
+              [
+                "Enrichissement personnel",
+                []
+              ]
+            ]
+          ],
+          [
+            "Autres conflits",
+            [
+              [
+                "Contrôle contre minoritaires",
+                []
+              ],
+              [
+                "Prêteurs contre actionnaires",
+                []
+              ]
+            ]
+          ],
+          [
+            "Outils des actionnaires",
+            [
+              [
+                "Assemblées et votes",
+                []
+              ],
+              [
+                "Activisme",
+                []
+              ],
+              [
+                "Offre d'achat",
+                []
+              ]
+            ]
+          ],
+          [
+            "Outils des prêteurs",
+            [
+              [
+                "Clauses",
+                []
+              ],
+              [
+                "Garantie",
+                []
+              ],
+              [
+                "Trustee et comités",
+                []
+              ]
+            ]
+          ],
+          [
+            "Conseil",
+            [
+              [
+                "Audit",
+                []
+              ],
+              [
+                "Nomination",
+                []
+              ],
+              [
+                "Rémunération",
+                []
+              ],
+              [
+                "Risques",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "23. Liquidité",
+      "group": "r23",
+      "r": [
+        "L'argent à court terme",
+        [
+          [
+            "Cycle : CCC",
+            [
+              [
+                "+ DOH : stocks",
+                []
+              ],
+              [
+                "+ DSO : clients",
+                []
+              ],
+              [
+                "− DPO : fournisseurs",
+                []
+              ]
+            ]
+          ],
+          [
+            "Crédit fournisseur",
+            [
+              [
+                "Base : 1 − remise",
+                []
+              ],
+              [
+                "Durée après la remise",
+                []
+              ],
+              [
+                "Comparer à la banque",
+                []
+              ]
+            ]
+          ],
+          [
+            "Sources",
+            [
+              [
+                "Primaires : activité normale",
+                []
+              ],
+              [
+                "Secondaires : plans changés",
+                []
+              ]
+            ]
+          ],
+          [
+            "Tensions",
+            [
+              [
+                "Drag : encaisser plus tard",
+                []
+              ],
+              [
+                "Pull : payer plus tôt",
+                []
+              ]
+            ]
+          ],
+          [
+            "Financer",
+            [
+              [
+                "Conservatrice",
+                []
+              ],
+              [
+                "Modérée",
+                []
+              ],
+              [
+                "Agressive",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "24. Investissements",
+      "group": "r24",
+      "r": [
+        "Allouer le capital",
+        [
+          [
+            "Familles",
+            [
+              [
+                "Maintien",
+                []
+              ],
+              [
+                "Conformité",
+                []
+              ],
+              [
+                "Expansion",
+                []
+              ],
+              [
+                "Autres",
+                []
+              ]
+            ]
+          ],
+          [
+            "Critères",
+            [
+              [
+                "VAN positive : accepter",
+                []
+              ],
+              [
+                "TRI > taux exigé",
+                []
+              ],
+              [
+                "Désaccord : suivre la VAN",
+                []
+              ],
+              [
+                "ROIC : toute l'entreprise",
+                []
+              ]
+            ]
+          ],
+          [
+            "Flux",
+            [
+              [
+                "Après impôt",
+                []
+              ],
+              [
+                "Incrémentaux",
+                []
+              ],
+              [
+                "Sans coûts passés",
+                []
+              ],
+              [
+                "Sans intérêts",
+                []
+              ]
+            ]
+          ],
+          [
+            "Erreurs",
+            [
+              [
+                "Inertie",
+                []
+              ],
+              [
+                "Projet favori",
+                []
+              ],
+              [
+                "Réel et nominal mélangés",
+                []
+              ]
+            ]
+          ],
+          [
+            "Options réelles",
+            [
+              [
+                "Attendre",
+                []
+              ],
+              [
+                "Abandonner, agrandir",
+                []
+              ],
+              [
+                "S'adapter",
+                []
+              ],
+              [
+                "Fondamentale : prix de marché",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "25. Structure du capital",
+      "group": "r25",
+      "r": [
+        "Dette ou actions ?",
+        [
+          [
+            "WACC",
+            [
+              [
+                "Poids cibles, au marché",
+                []
+              ],
+              [
+                "Impôt : dette seulement",
+                []
+              ]
+            ]
+          ],
+          [
+            "Capacité",
+            [
+              [
+                "Flux stables",
+                []
+              ],
+              [
+                "Peu de coûts fixes",
+                []
+              ],
+              [
+                "Garanties corporelles",
+                []
+              ]
+            ]
+          ],
+          [
+            "Modigliani-Miller",
+            [
+              [
+                "Sans impôt : rien ne change",
+                []
+              ],
+              [
+                "Avec impôt : + t × D",
+                []
+              ]
+            ]
+          ],
+          [
+            "Compromis",
+            [
+              [
+                "Bouclier fiscal",
+                []
+              ],
+              [
+                "Coûts de détresse",
+                []
+              ],
+              [
+                "Optimum : WACC minimal",
+                []
+              ]
+            ]
+          ],
+          [
+            "Information",
+            [
+              [
+                "Interne, dette, actions",
+                []
+              ],
+              [
+                "Actions : mauvais signal",
+                []
+              ],
+              [
+                "Dette : discipline",
+                []
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "t": "26. Modèles économiques",
+      "group": "r26",
+      "r": [
+        "Gagner sa vie",
+        [
+          [
+            "Cinq questions",
+            [
+              [
+                "Qui, quoi, où",
+                []
+              ],
+              [
+                "Comment, combien",
+                []
+              ]
+            ]
+          ],
+          [
+            "Prix",
+            [
+              [
+                "Paliers : quantité",
+                []
+              ],
+              [
+                "Dynamique : moment",
+                []
+              ],
+              [
+                "Valeur : utilité",
+                []
+              ],
+              [
+                "Enchères : meilleure offre",
+                []
+              ]
+            ]
+          ],
+          [
+            "Offres liées",
+            [
+              [
+                "Offre groupée",
+                []
+              ],
+              [
+                "Rasoir et lames",
+                []
+              ],
+              [
+                "Options",
+                []
+              ]
+            ]
+          ],
+          [
+            "Entrée à bas prix",
+            [
+              [
+                "Pénétration : un temps",
+                []
+              ],
+              [
+                "Freemium : durable",
+                []
+              ],
+              [
+                "Revenu caché : un tiers paie",
+                []
+              ]
+            ]
+          ],
+          [
+            "Réseau",
+            [
+              [
+                "Plus d'utilisateurs, plus utile",
+                []
+              ],
+              [
+                "Biface : deux groupes",
+                []
+              ],
+              [
+                "Crowdsourcing : contenu",
+                []
               ]
             ]
           ]
@@ -92,7 +777,7 @@
       "id": "cfa-t05-calc1",
       "category": "Coût du capital",
       "title": "Calcul du WACC avec bouclier fiscal",
-      "prompt": "Une entreprise cible une structure financière composée de 60 % de fonds propres (coût r_e = 10 %) et 40 % de dette (coût avant impôt r_d = 5 %). Le taux marginal d'imposition est de 25 %. Quel est son WACC ?",
+      "prompt": "Une société fictive vise 60 % d'actions (coût de 10 %) et 40 % de dette (coût de 5 % avant impôt). Son taux d'impôt est de 25 %. Quel est son WACC ?",
       "inputs": [
         {
           "label": "w_e / r_e",
@@ -120,17 +805,17 @@
         }
       ],
       "answer": "WACC = 7,50 %",
-      "trap": "Les dividendes sur actions préférentielles ou ordinaires ne sont PAS déductibles fiscalement : seul r_d est multiplié par (1 − t).",
+      "trap": "Appliquer (1 − t) aux actions. Les dividendes, ordinaires ou privilégiés, ne sont pas déductibles : seul le coût de la dette est réduit.",
       "group": "r25"
     },
     {
       "id": "cfa-t05-calc2",
-      "category": "Working Capital",
+      "category": "Cycle de trésorerie",
       "title": "Cycle de conversion de trésorerie (Cash Conversion Cycle)",
-      "prompt": "Une société détient ses stocks en moyenne 45 jours (DIO), encaisse ses clients en 35 jours (DSO) et règle ses fournisseurs en 30 jours (DPO). Calculez son CCC.",
+      "prompt": "Une société fictive garde ses stocks 45 jours en moyenne (DOH, aussi noté DIO), encaisse ses clients en 35 jours (DSO) et règle ses fournisseurs en 30 jours (DPO). Quel est son cycle de conversion de trésorerie ?",
       "inputs": [
         {
-          "label": "DIO",
+          "label": "DOH (ou DIO)",
           "value": "45 jours"
         },
         {
@@ -145,26 +830,2134 @@
       "steps": [
         {
           "title": "Formule du CCC",
-          "detail": "CCC = DIO + DSO − DPO = 45 + 35 − 30 = 50 jours.",
+          "detail": "CCC = DOH + DSO − DPO = 45 + 35 − 30 = 50 jours.",
           "latex": "\\text{CCC} = 45 + 35 - 30 = 50\\text{ jours}"
         }
       ],
       "answer": "50 jours (un CCC plus court réduit le besoin de financement court terme)",
       "trap": "Un CCC négatif (ex. grande distribution encaissant comptant avant de payer ses fournisseurs) est un avantage de trésorerie, pas une erreur.",
       "group": "r23"
+    },
+    {
+      "id": "cfa-t05-calc3",
+      "group": "r20",
+      "category": "Fiscalité",
+      "title": "Société par actions ou société de personnes : où est l'égalité ?",
+      "prompt": "Une entreprise fictive gagne 6 M€ avant impôt. En société par actions, elle paie 24 % d'impôt, puis ses actionnaires paient 35 % sur les dividendes. Elle distribue 40 % de son bénéfice net. En société de personnes, les associés seraient imposés directement à 38 % sur tout le bénéfice. Quel est le taux d'imposition effectif de la société par actions ? À partir de quelle part distribuée devient-elle plus taxée que la société de personnes ?",
+      "inputs": [
+        {
+          "label": "Bénéfice avant impôt",
+          "value": "6 M€"
+        },
+        {
+          "label": "Impôt société / dividendes",
+          "value": "24 % / 35 %"
+        },
+        {
+          "label": "Part distribuée",
+          "value": "40 %"
+        },
+        {
+          "label": "Imposition directe",
+          "value": "38 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Premier impôt",
+          "detail": "La société paie d'abord sur tout le bénéfice.",
+          "latex": "0{,}24 \\times 6 = 1{,}44"
+        },
+        {
+          "title": "Second impôt",
+          "detail": "Il reste 4,56 M€. Les actionnaires en reçoivent 40 %, soit 1,824 M€, taxés à 35 %.",
+          "latex": "0{,}35 \\times 1{,}824 = 0{,}638"
+        },
+        {
+          "title": "Le taux effectif (effective tax rate)",
+          "detail": "On divise tous les impôts par le bénéfice avant impôt.",
+          "latex": "\\frac{1{,}44 + 0{,}638}{6} = 34{,}6\\%"
+        },
+        {
+          "title": "Le point d'égalité",
+          "detail": "On cherche la part distribuée d qui donne 38 %.",
+          "latex": "0{,}24 + d \\times 0{,}35 \\times 0{,}76 = 0{,}38 \\Rightarrow d = \\frac{0{,}14}{0{,}266} = 52{,}6\\%"
+        }
+      ],
+      "answer": "Taux effectif de 34,6 %, contre 38 % en société de personnes · au-delà de 52,6 % de bénéfice distribué, la société par actions est plus taxée",
+      "trap": "Additionner 24 % et 35 %. Le second impôt ne porte que sur ce qui reste après le premier, et seulement sur la part distribuée."
+    },
+    {
+      "id": "cfa-t05-calc4",
+      "group": "r20",
+      "category": "Responsabilité",
+      "title": "Une commandite ferme : qui paie ?",
+      "prompt": "Une commandite (limited partnership) fictive exploite un parc d'escalade. Malik, commandité, a apporté 60 000 €. Sarah et Tom, commanditaires, ont apporté 90 000 € et 30 000 €. L'activité cesse : la vente des actifs rapporte 140 000 €, et les dettes atteignent 500 000 €. Combien perd chacun, si Malik a assez de biens personnels ? Et si l'entreprise avait été une société par actions, avec les mêmes apports ?",
+      "inputs": [
+        {
+          "label": "Apports Malik / Sarah / Tom",
+          "value": "60 / 90 / 30 k€"
+        },
+        {
+          "label": "Vente des actifs",
+          "value": "140 k€"
+        },
+        {
+          "label": "Dettes",
+          "value": "500 k€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le manque",
+          "detail": "Les actifs vont d'abord aux créanciers. Il reste une dette impayée.",
+          "latex": "500 - 140 = 360"
+        },
+        {
+          "title": "Les commanditaires (limited partners)",
+          "detail": "Leur responsabilité est limitée à leur mise : 90 000 € pour Sarah, 30 000 € pour Tom."
+        },
+        {
+          "title": "Le commandité (general partner)",
+          "detail": "Il perd sa mise et répond du manque sur ses biens personnels.",
+          "latex": "60 + 360 = 420"
+        },
+        {
+          "title": "En société par actions",
+          "detail": "Chacun perd sa mise, rien de plus. Les 360 000 € manquants sont alors perdus par les créanciers."
+        }
+      ],
+      "answer": "Commandite : Malik perd 420 000 €, Sarah 90 000 €, Tom 30 000 € · société par actions : 60 000, 90 000 et 30 000 €, et les créanciers perdent 360 000 €",
+      "trap": "Partager le manque entre les trois associés selon leurs apports. Seul le commandité en répond."
+    },
+    {
+      "id": "cfa-t05-calc5",
+      "group": "r20",
+      "category": "Entrée en bourse",
+      "title": "Une introduction en bourse : qui reçoit l'argent ?",
+      "prompt": "Une société fictive a 40 millions d'actions : 30 millions chez ses fondateurs, qui dirigent, et 10 millions chez un fonds sponsor. Lors de son introduction en bourse à 15 €, elle crée 12 millions d'actions et le fonds en vend 4 millions. La banque garde 5 % de tous les montants vendus. Combien reçoivent la société et le fonds ? Quel est le flottant après l'opération, si fondateurs et sponsor en sont exclus ? Trois mois plus tard, l'action vaut 22 € : combien la société reçoit-elle en plus ?",
+      "inputs": [
+        {
+          "label": "Actions avant l'opération",
+          "value": "40 millions"
+        },
+        {
+          "label": "Actions nouvelles / vendues par le fonds",
+          "value": "12 / 4 millions"
+        },
+        {
+          "label": "Prix",
+          "value": "15 €"
+        },
+        {
+          "label": "Commission",
+          "value": "5 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La société",
+          "detail": "Elle encaisse les actions nouvelles seulement, nettes de commission.",
+          "latex": "12 \\times 15 \\times 0{,}95 = 171"
+        },
+        {
+          "title": "Le fonds",
+          "detail": "Les 4 millions d'actions existaient déjà : l'argent va au vendeur.",
+          "latex": "4 \\times 15 \\times 0{,}95 = 57"
+        },
+        {
+          "title": "Le flottant (free float)",
+          "detail": "Le total passe à 52 millions. Le public en détient 16 millions.",
+          "latex": "\\frac{12 + 4}{40 + 12} = 30{,}8\\%"
+        },
+        {
+          "title": "Trois mois plus tard",
+          "detail": "Les échanges se font entre investisseurs. La société ne reçoit rien."
+        }
+      ],
+      "answer": "Société : 171 M€ · fonds : 57 M€ · flottant : 30,8 % · rien de plus trois mois plus tard",
+      "trap": "Compter les 16 millions d'actions vendues comme de l'argent frais pour la société. Seules les actions nouvelles la financent."
+    },
+    {
+      "id": "cfa-t05-calc6",
+      "group": "r20",
+      "category": "Mini-cas",
+      "title": "Quatre projets, quelle forme juridique ?",
+      "prompt": "Avec les définitions du programme, choisis la forme la mieux adaptée. (1) Inès ouvre seule un atelier de fleuriste. Elle veut démarrer simplement, garder tout le profit et accepte de risquer son patrimoine. (2) Deux paysagistes mettent leur matériel en commun, dirigent ensemble et acceptent tous deux de répondre des dettes. (3) Un promoteur gère un immeuble de bureaux. Douze investisseurs veulent apporter des fonds, sans diriger ni risquer plus que leur mise. (4) Un laboratoire a besoin de 300 M€, à réunir auprès de milliers d'investisseurs qui veulent pouvoir revendre leurs parts.",
+      "steps": [
+        {
+          "title": "Les questions à se poser",
+          "detail": "Qui dirige ? Que peut perdre chaque propriétaire ? Quel montant faut-il réunir ?"
+        },
+        {
+          "title": "Le fleuriste",
+          "detail": "Une seule personne, tout le profit, responsabilité illimitée : entreprise individuelle (sole proprietorship)."
+        },
+        {
+          "title": "Les paysagistes",
+          "detail": "Deux associés qui dirigent et répondent des dettes : société de personnes (general partnership)."
+        },
+        {
+          "title": "L'immeuble",
+          "detail": "Un gérant responsable et des apporteurs passifs protégés : commandite (limited partnership)."
+        },
+        {
+          "title": "Le laboratoire",
+          "detail": "Capitaux importants, titres transmissibles, responsabilité limitée pour tous : société par actions (corporation)."
+        }
+      ],
+      "answer": "1 entreprise individuelle · 2 société de personnes · 3 commandite · 4 société par actions",
+      "trap": "Penser que la commandite protège tout le monde. Le promoteur, commandité, répond des dettes sans limite."
+    },
+    {
+      "id": "cfa-t05-calc7",
+      "group": "r20",
+      "category": "Mini-cas",
+      "title": "Entrer en bourse ou en sortir",
+      "prompt": "Quatre sociétés fictives. (1) Une marque connue n'a pas besoin d'argent. Elle veut que ses salariés actionnaires puissent vendre leurs titres en bourse, à moindre coût. (2) Un fabricant de batteries veut lever 200 M€ pour une usine, avec une banque qui garantit l'émission. (3) Une société de drones est achetée par une coquille cotée, qui avait levé l'argent dix-huit mois plus tôt. (4) Un distributeur coté déçoit la bourse. Ses dirigeants, aidés d'un fonds et de beaucoup de dette, rachètent toutes les actions. Nomme chaque opération et dis si elle apporte de l'argent neuf à la société, dans la version classique du programme.",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Des actions nouvelles sont-elles vendues, et l'argent va-t-il à la société ?"
+        },
+        {
+          "title": "La marque connue",
+          "detail": "Actions existantes, pas de banque garante : cotation directe (direct listing). Pas d'argent neuf."
+        },
+        {
+          "title": "Les batteries",
+          "detail": "Actions nouvelles et banque garante (underwriting) : introduction en bourse (IPO). Argent neuf."
+        },
+        {
+          "title": "Les drones",
+          "detail": "Acquisition par un SPAC. L'argent levé par la coquille finance l'opération : la société peut en recevoir, sauf ce qui sert à payer les anciens propriétaires ou à rembourser les actionnaires de la coquille qui le demandent."
+        },
+        {
+          "title": "Le distributeur",
+          "detail": "Retrait de la cote (going private), par un rachat des dirigeants (management buyout, MBO), ici à effet de levier (LBO). L'argent va aux actionnaires qui vendent."
+        }
+      ],
+      "answer": "1 cotation directe, non · 2 introduction en bourse, oui · 3 acquisition par un SPAC, oui en partie · 4 retrait de la cote par MBO, non",
+      "trap": "Croire que toute entrée en bourse finance la société. Une cotation directe classique ne fait que rendre les actions échangeables."
+    },
+    {
+      "id": "cfa-t05-calc8",
+      "group": "r21",
+      "category": "Prêteurs et actionnaires",
+      "title": "Un pari vu par deux camps",
+      "prompt": "Une société fictive doit rembourser 120 M€ dans un an. Sans nouveau projet, elle vaudra 130 M€ à cette date, sans aucun risque. Un projet risqué la ferait valoir 210 M€ ou 40 M€, avec une chance sur deux. Que reçoivent en moyenne les prêteurs et les actionnaires, avec et sans le projet ? Qui veut le lancer ? Le projet crée-t-il de la valeur ? Ignore l'actualisation.",
+      "inputs": [
+        {
+          "label": "Dette promise",
+          "value": "120 M€"
+        },
+        {
+          "label": "Valeur sans projet",
+          "value": "130 M€"
+        },
+        {
+          "label": "Valeur avec projet",
+          "value": "210 ou 40 M€, une chance sur deux"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sans le projet",
+          "detail": "Les prêteurs reçoivent la plus petite des deux sommes, valeur ou dette : 120 M€. Les actionnaires ont le reste : 10 M€."
+        },
+        {
+          "title": "Avec le projet, en cas de succès",
+          "detail": "Prêteurs : 120 M€. Actionnaires : 210 − 120 = 90 M€."
+        },
+        {
+          "title": "Avec le projet, en cas d'échec",
+          "detail": "Prêteurs : 40 M€. Actionnaires : 0."
+        },
+        {
+          "title": "Les moyennes",
+          "detail": "Les actionnaires gagnent 35 M€, les prêteurs perdent 40 M€.",
+          "latex": "\\frac{90 + 0}{2} = 45 \\qquad \\frac{120 + 40}{2} = 80"
+        },
+        {
+          "title": "La valeur totale",
+          "detail": "Elle passe de 130 à 125 M€ : le projet détruit 5 M€.",
+          "latex": "\\frac{210 + 40}{2} = 125"
+        }
+      ],
+      "answer": "Sans projet : 120 et 10 M€ · avec projet : 80 M€ pour les prêteurs, 45 M€ pour les actionnaires · les actionnaires le veulent, alors qu'il détruit 5 M€",
+      "trap": "Conclure que le projet est bon parce que les actionnaires y gagnent. Leur gain vient ici des prêteurs. C'est pourquoi ceux-ci exigent des clauses (covenants)."
+    },
+    {
+      "id": "cfa-t05-calc9",
+      "group": "r21",
+      "category": "Levier financier",
+      "title": "Trois seuils à ne pas confondre",
+      "prompt": "Une société fictive a 900 k€ d'actifs, financés par 360 k€ de dette à 7 % et 540 k€ de capitaux propres. Il n'y a pas d'impôt. Sa banque exige que le résultat d'exploitation couvre au moins 3 fois les intérêts. Quel rendement des actifs (résultat d'exploitation / actifs) faut-il pour payer les intérêts ? Pour que la dette ne réduise pas le ROE ? Pour respecter la clause ? Quel est le ROE si les actifs rapportent 5 % ?",
+      "inputs": [
+        {
+          "label": "Actifs",
+          "value": "900 k€"
+        },
+        {
+          "label": "Dette",
+          "value": "360 k€ à 7 %"
+        },
+        {
+          "label": "Capitaux propres",
+          "value": "540 k€"
+        },
+        {
+          "label": "Clause",
+          "value": "résultat d'exploitation ≥ 3 × intérêts"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les intérêts",
+          "detail": "",
+          "latex": "0{,}07 \\times 360 = 25{,}2"
+        },
+        {
+          "title": "Seuil 1 : payer les intérêts",
+          "detail": "",
+          "latex": "\\frac{25{,}2}{900} = 2{,}8\\%"
+        },
+        {
+          "title": "Seuil 2 : le levier (financial leverage) aide",
+          "detail": "Les actifs doivent rapporter plus que le coût de la dette, donc plus de 7 %. À 7 % exactement, le ROE est de 7 %, avec ou sans dette.",
+          "latex": "\\frac{63 - 25{,}2}{540} = 7\\%"
+        },
+        {
+          "title": "Seuil 3 : la clause (covenant)",
+          "detail": "",
+          "latex": "\\frac{3 \\times 25{,}2}{900} = 8{,}4\\%"
+        },
+        {
+          "title": "Si les actifs rapportent 5 %",
+          "detail": "Les intérêts sont payés, mais la dette réduit le ROE et la clause n'est pas respectée.",
+          "latex": "\\frac{45 - 25{,}2}{540} = 3{,}7\\%"
+        }
+      ],
+      "answer": "Intérêts payés dès 2,8 % · levier favorable au-delà de 7 % · clause respectée dès 8,4 % · à 5 %, ROE de 3,7 %",
+      "trap": "Croire que la dette aide dès que les intérêts sont payés. Entre 2,8 % et 7 %, elle réduit le ROE."
+    },
+    {
+      "id": "cfa-t05-calc10",
+      "group": "r21",
+      "category": "Conseil d'administration",
+      "title": "Combien d'assemblées pour prendre la majorité ?",
+      "prompt": "Le conseil d'une société fictive compte 12 sièges. Chaque année, à l'assemblée de mai, 4 sièges sont renouvelés pour trois ans. Un investisseur entre au capital en juin 2027 et gagne ensuite toutes les élections. Aucun membre en place ne le soutient, et la voix du président ne compte pas double. Quand obtient-il la majorité ? Et si tout le conseil était élu chaque année ? Et si 2 administrateurs, dont le siège n'est pas renouvelé en 2028, le soutenaient déjà ?",
+      "inputs": [
+        {
+          "label": "Sièges",
+          "value": "12, dont 4 renouvelés par an"
+        },
+        {
+          "label": "Assemblée",
+          "value": "chaque année en mai"
+        },
+        {
+          "label": "Entrée au capital",
+          "value": "juin 2027"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La majorité",
+          "detail": "Il faut plus de la moitié de 12 sièges : 7."
+        },
+        {
+          "title": "Conseil échelonné (staggered board)",
+          "detail": "4 sièges en mai 2028, 8 en mai 2029. La majorité arrive à la deuxième assemblée."
+        },
+        {
+          "title": "Élection complète chaque année",
+          "detail": "Les 12 sièges sont renouvelés en mai 2028 : une seule assemblée suffit."
+        },
+        {
+          "title": "Avec deux alliés",
+          "detail": "4 + 2 = 6 sièges en mai 2028. C'est la moitié, pas la majorité. Il faut encore attendre mai 2029."
+        }
+      ],
+      "answer": "Mai 2029 · mai 2028 si tout le conseil est élu chaque année · mai 2029 même avec deux alliés",
+      "trap": "Se contenter de 6 sièges sur 12. La moitié ne suffit pas pour décider seul."
+    },
+    {
+      "id": "cfa-t05-calc11",
+      "group": "r21",
+      "category": "Mini-cas",
+      "title": "Une décision, qui gagne et qui perd ?",
+      "prompt": "Quatre décisions d'une société fictive endettée. (1) Elle emprunte pour verser un dividende exceptionnel. (2) Elle émet des actions, sous leur juste valeur, pour rembourser une partie de sa dette avant l'échéance. (3) Elle paie ses fournisseurs à 90 jours au lieu de 30, sans rien leur offrir en échange. (4) Elle garde ouverte une usine peu rentable, qu'elle pourrait fermer, pour protéger les emplois. Pour (1) à (3), dis qui y gagne et qui y perd. Pour (4), dis quelle théorie de l'entreprise la justifie le mieux.",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Qui reçoit de l'argent ou de la sécurité, et qui en cède ?"
+        },
+        {
+          "title": "Emprunter pour distribuer",
+          "detail": "Les actionnaires encaissent. Les prêteurs déjà en place voient le risque de défaut monter sans recevoir plus."
+        },
+        {
+          "title": "Émettre des actions pour rembourser",
+          "detail": "Les prêteurs restants sont mieux protégés. Les anciens actionnaires qui ne souscrivent pas sont dilués. Ils cèdent de la valeur aux nouveaux, qui achètent trop bas."
+        },
+        {
+          "title": "Payer plus tard",
+          "detail": "L'entreprise garde sa trésorerie. Les fournisseurs la financent gratuitement et portent un risque plus long."
+        },
+        {
+          "title": "Garder l'usine",
+          "detail": "Protéger les emplois au prix d'un profit plus faible : théorie des parties prenantes (stakeholder theory). La théorie des actionnaires (shareholder theory) demanderait de maximiser la valeur des actions."
+        }
+      ],
+      "answer": "1 actionnaires gagnants, prêteurs en place perdants · 2 prêteurs restants et nouveaux actionnaires gagnants, anciens actionnaires qui ne souscrivent pas perdants · 3 entreprise gagnante, fournisseurs perdants · 4 théorie des parties prenantes",
+      "trap": "Oublier les prêteurs dans (1). Leur contrat ne change pas, mais leur risque augmente."
+    },
+    {
+      "id": "cfa-t05-calc12",
+      "group": "r21",
+      "category": "Mini-cas",
+      "title": "Quel risque ESG, et qui le supporte ?",
+      "prompt": "Cinq événements fictifs. (1) Des sécheresses de plus en plus longues réduisent la récolte d'un vignoble. (2) Un nouveau prix du carbone alourdit les coûts d'un cimentier. (3) Une crue noie un centre de données. (4) Des ferries récents ne pourront plus entrer dans les ports à partir de 2036, à cause de leur carburant. (5) Un site marchand laisse fuiter les données de ses clients. Classe chacun : risque climatique physique, risque de transition ou facteur social. Lequel décrit un actif échoué ? Nous sommes en 2027 : pour l'armateur de (4), qui est le plus exposé entre un prêteur remboursé dans 2 ans, un porteur d'obligations à 20 ans et un actionnaire ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Le climat abîme-t-il directement l'activité, ou est-ce la réponse des règles et des clients qui la gêne ?"
+        },
+        {
+          "title": "Vignoble et centre de données",
+          "detail": "Le climat agit lui-même, lentement ou d'un coup : risque physique (physical risk)."
+        },
+        {
+          "title": "Cimentier et ferries",
+          "detail": "Une règle pousse vers le bas carbone : risque de transition (transition risk). Les ferries fonctionnent encore, mais ne seront plus utilisables : actif échoué (stranded asset)."
+        },
+        {
+          "title": "Fuite de données",
+          "detail": "Vie privée et sécurité des clients : facteur social. Une surveillance interne faible peut aussi révéler un problème de gouvernance."
+        },
+        {
+          "title": "Qui supporte le risque",
+          "detail": "L'actionnaire est touché le premier. Le porteur à 20 ans l'est si les pertes menacent son remboursement. Le prêteur à 2 ans sera remboursé avant 2036."
+        }
+      ],
+      "answer": "1 physique · 2 transition · 3 physique · 4 transition, actif échoué · 5 social · exposition : actionnaire, puis porteur à 20 ans, puis prêteur à 2 ans",
+      "trap": "Classer la taxe carbone en risque physique parce qu'elle parle de climat. Regarde ce qui touche l'entreprise : la règle, pas la météo."
+    },
+    {
+      "id": "cfa-t05-calc13",
+      "group": "r22",
+      "category": "Droits de vote",
+      "title": "Vendre des actions sans perdre le contrôle",
+      "prompt": "Une société fictive a 10 millions d'actions A à 10 voix et 90 millions d'actions B à 1 voix. Sa fondatrice détient 9 millions d'actions A et 10 millions d'actions B. Elle veut vendre 3 millions d'actions au public. Une action A vendue devient une action B. Quelle est sa part des voix et du capital avant la vente ? Après, si elle vend des actions A ? Et si elle vend des actions B ? Garde-t-elle plus de la moitié des voix ?",
+      "inputs": [
+        {
+          "label": "Actions A / voix",
+          "value": "10 millions / 10 voix"
+        },
+        {
+          "label": "Actions B / voix",
+          "value": "90 millions / 1 voix"
+        },
+        {
+          "label": "Fondatrice",
+          "value": "9 millions A, 10 millions B"
+        },
+        {
+          "label": "Vente",
+          "value": "3 millions d'actions"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Avant la vente",
+          "detail": "Elle a 19 % du capital, mais plus de la moitié des voix.",
+          "latex": "\\frac{9 \\times 10 + 10}{10 \\times 10 + 90} = \\frac{100}{190} = 52{,}6\\%"
+        },
+        {
+          "title": "Elle vend 3 millions d'A",
+          "detail": "Il reste 7 millions d'A et 93 millions de B. Elle garde 6 A et 10 B.",
+          "latex": "\\frac{6 \\times 10 + 10}{7 \\times 10 + 93} = \\frac{70}{163} = 42{,}9\\%"
+        },
+        {
+          "title": "Elle vend 3 millions de B",
+          "detail": "Le nombre total de voix ne change pas.",
+          "latex": "\\frac{9 \\times 10 + 7}{190} = \\frac{97}{190} = 51{,}1\\%"
+        },
+        {
+          "title": "Le capital",
+          "detail": "Dans les deux cas, elle garde 16 millions d'actions sur 100, soit 16 %."
+        }
+      ],
+      "answer": "Avant : 52,6 % des voix, 19 % du capital · vente d'A : 42,9 %, majorité perdue · vente de B : 51,1 %, majorité gardée · 16 % du capital dans les deux cas",
+      "trap": "Oublier que la conversion réduit aussi le total des voix. Le dénominateur passe de 190 à 163."
+    },
+    {
+      "id": "cfa-t05-calc14",
+      "group": "r22",
+      "category": "Incitations",
+      "title": "Le même projet, deux avis",
+      "prompt": "L'action d'une société fictive vaut 40 €, et il y a 10 millions d'actions. Un projet la porterait à 62 € avec 40 % de chances, ou à 22 € avec 60 % de chances. La directrice générale détient 200 000 options d'achat au prix d'exercice de 40 €, qui expirent juste après. Combien gagnent ou perdent en moyenne les actionnaires ? Combien valent en moyenne ses options si le projet est lancé, et sans lui ? Et si elle détenait 50 000 actions à la place ? Ignore l'actualisation et la dilution due aux options.",
+      "inputs": [
+        {
+          "label": "Cours actuel",
+          "value": "40 €"
+        },
+        {
+          "label": "Cours après projet",
+          "value": "62 € (40 %) ou 22 € (60 %)"
+        },
+        {
+          "label": "Options",
+          "value": "200 000, prix d'exercice de 40 €"
+        },
+        {
+          "label": "Actions en circulation",
+          "value": "10 millions"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Pour les actionnaires",
+          "detail": "Le cours moyen baisse de 2 € par action, soit 20 M€ de valeur détruite.",
+          "latex": "0{,}4 \\times 62 + 0{,}6 \\times 22 = 38"
+        },
+        {
+          "title": "Pour les options, avec le projet",
+          "detail": "Elles valent 22 € en cas de succès, 0 sinon.",
+          "latex": "0{,}4 \\times 22 = 8{,}80 \\qquad 8{,}80 \\times 200\\,000 = 1\\,760\\,000"
+        },
+        {
+          "title": "Pour les options, sans le projet",
+          "detail": "Le cours reste à 40 € : elles valent 0 à l'échéance."
+        },
+        {
+          "title": "Avec des actions",
+          "detail": "Elle perdrait comme les autres actionnaires.",
+          "latex": "50\\,000 \\times (-2) = -100\\,000"
+        }
+      ],
+      "answer": "Actionnaires : −2 € par action, soit −20 M€ · options : 1,76 M€ en moyenne avec le projet, 0 sans · avec des actions : −100 000 €",
+      "trap": "Croire que des options alignent toujours les intérêts. Elles paient la hausse et ignorent la baisse : elles poussent ici à prendre trop de risque."
+    },
+    {
+      "id": "cfa-t05-calc15",
+      "group": "r22",
+      "category": "Défenses",
+      "title": "Une pilule empoisonnée, chiffrée (pour aller plus loin)",
+      "prompt": "Une société fictive a 50 millions d'actions à 24 €. Un attaquant en possède 18 %. La défense se déclenche : chaque autre action donne le droit d'acheter une action nouvelle à 12 €. Tous les droits sont exercés. Quelle part garde l'attaquant ? Quel est le cours théorique après l'opération ? Combien perd-il ? Le programme demande de connaître ce mécanisme, pas de le chiffrer.",
+      "inputs": [
+        {
+          "label": "Actions",
+          "value": "50 millions à 24 €"
+        },
+        {
+          "label": "Part de l'attaquant",
+          "value": "18 %"
+        },
+        {
+          "label": "Prix des actions nouvelles",
+          "value": "12 €"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les deux camps",
+          "detail": "L'attaquant a 9 millions d'actions, les autres 41 millions."
+        },
+        {
+          "title": "Sa nouvelle part",
+          "detail": "Les autres achètent 41 millions d'actions nouvelles.",
+          "latex": "\\frac{9}{50 + 41} = 9{,}9\\%"
+        },
+        {
+          "title": "Le cours théorique",
+          "detail": "La valeur totale augmente de l'argent apporté.",
+          "latex": "\\frac{50 \\times 24 + 41 \\times 12}{91} = \\frac{1\\,692}{91} = 18{,}59"
+        },
+        {
+          "title": "Sa perte",
+          "detail": "",
+          "latex": "9 \\times (24 - 18{,}59) = 48{,}7"
+        }
+      ],
+      "answer": "Part de 18 % à 9,9 % · cours théorique de 18,59 € · perte d'environ 48,7 M€",
+      "trap": "Croire que la pilule (poison pill) profite toujours aux actionnaires. Elle protège aussi une mauvaise direction d'un rachat qui leur serait favorable."
+    },
+    {
+      "id": "cfa-t05-calc16",
+      "group": "r22",
+      "category": "Mini-cas",
+      "title": "Cinq comportements, quel conflit ?",
+      "prompt": "Cinq dirigeants de sociétés fictives. (1) Payé selon le chiffre d'affaires, il rachète trois concurrents trop cher. (2) Elle laisse les dossiers s'empiler et siège à quatre autres conseils. (3) Il fait refaire sa villa par le service travaux de l'entreprise. (4) Avec un salaire fixe et presque pas d'actions, elle refuse tout projet un peu incertain, même très rentable. (5) Il ne lance que des projets que lui seul sait conduire, pour qu'on ne puisse pas le remplacer. Nomme chaque comportement, puis propose un remède pour (1) et (4).",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Que gagne l'agent, et que perd le principal, ici l'actionnaire ?"
+        },
+        {
+          "title": "Les rachats",
+          "detail": "La taille augmente sa paie : construction d'empire (empire building)."
+        },
+        {
+          "title": "Les dossiers en retard",
+          "detail": "Peu de temps consacré à l'entreprise : manque d'effort (insufficient effort)."
+        },
+        {
+          "title": "La villa",
+          "detail": "Les biens de l'entreprise servent à son usage personnel : enrichissement personnel (self-dealing)."
+        },
+        {
+          "title": "Le refus des projets",
+          "detail": "La hausse ne lui rapporte rien : risque mal dosé (inappropriate risk), ici trop faible."
+        },
+        {
+          "title": "Les projets sur mesure",
+          "detail": "Il se rend indispensable : enracinement (entrenchment)."
+        },
+        {
+          "title": "Les remèdes",
+          "detail": "Pour (1) : lier la paie à la valeur créée, pas à la taille. Pour (4) : ajouter une part variable en actions, sans excès d'options."
+        }
+      ],
+      "answer": "1 construction d'empire · 2 manque d'effort · 3 enrichissement personnel · 4 risque trop faible · 5 enracinement",
+      "trap": "Voir partout un excès de risque. Un dirigeant payé surtout en salaire fixe en prend souvent trop peu."
+    },
+    {
+      "id": "cfa-t05-calc17",
+      "group": "r22",
+      "category": "Mini-cas",
+      "title": "Quelle assemblée, quel comité ?",
+      "prompt": "Une société fictive a cinq sujets à traiter. (1) Renouveler l'auditeur externe à la réunion annuelle. (2) Faire approuver sans attendre une fusion, six mois avant la prochaine réunion annuelle. (3) Remplacer deux administrateurs dont le mandat finit cette année. (4) Préparer le bonus du directeur général. (5) Fixer la part maximale de prêts risqués d'une banque du groupe. Indique d'abord l'assemblée et le type de résolution le plus courant pour 1, 2 et 3. Indique ensuite le comité du conseil qui prépare le sujet pour 1, 3, 4 et 5.",
+      "steps": [
+        {
+          "title": "Les questions à se poser",
+          "detail": "Le sujet revient-il chaque année ? Change-t-il la vie de la société au point de demander une majorité renforcée ?"
+        },
+        {
+          "title": "L'auditeur",
+          "detail": "Assemblée annuelle (AGM), résolution ordinaire. Comité d'audit (audit committee)."
+        },
+        {
+          "title": "La fusion",
+          "detail": "Assemblée extraordinaire (EGM), car on ne peut pas attendre. En général une majorité renforcée : résolution spéciale (special resolution)."
+        },
+        {
+          "title": "Les administrateurs",
+          "detail": "Assemblée annuelle, résolution ordinaire. Comité de nomination et de gouvernance (nominating/governance committee)."
+        },
+        {
+          "title": "Le bonus",
+          "detail": "Comité de rémunération (compensation committee), composé en général d'indépendants."
+        },
+        {
+          "title": "Les prêts",
+          "detail": "Comité des risques (risk committee), fréquent dans la finance."
+        }
+      ],
+      "answer": "1 AGM, ordinaire, audit · 2 EGM, spéciale · 3 AGM, ordinaire, nomination · 4 rémunération · 5 risques",
+      "trap": "Croire que le comité décide à la place du conseil. Il prépare et conseille ; le conseil entier reste responsable."
+    },
+    {
+      "id": "cfa-t05-calc18",
+      "group": "r22",
+      "category": "Mini-cas",
+      "title": "Un emprunteur en difficulté : quels outils pour les prêteurs ?",
+      "prompt": "Une compagnie de transport fictive a émis des obligations. (1) Le contrat lui interdit de dépasser une dette de trois fois son EBITDA. (2) Elle a engagé ses camions : en cas de défaut, les porteurs peuvent les saisir. (3) Une banque indépendante contrôle, pour tous les porteurs, le respect du contrat. (4) L'entreprise dépose le bilan. Un groupe représentant l'ensemble des créanciers sans garantie est formé pour négocier. (5) Avant ce dépôt, trois fonds s'étaient réunis d'eux-mêmes pour parler en leur seul nom. Nomme chaque outil. Lequel limite le risque avant qu'il n'apparaisse ? Lequel améliore surtout ce que l'on récupère ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "À quel moment de la vie de la dette l'outil agit-il ?"
+        },
+        {
+          "title": "La limite de dette",
+          "detail": "C'est une clause (covenant) du contrat d'émission (bond indenture). Elle agit avant les difficultés."
+        },
+        {
+          "title": "Les camions",
+          "detail": "C'est une garantie (collateral). Elle augmente la somme récupérée après un défaut."
+        },
+        {
+          "title": "La banque indépendante",
+          "detail": "C'est le trustee."
+        },
+        {
+          "title": "Le groupe officiel",
+          "detail": "C'est un comité de créanciers (creditor committee)."
+        },
+        {
+          "title": "Les trois fonds",
+          "detail": "C'est un comité ad hoc. Il ne représente que ses membres."
+        }
+      ],
+      "answer": "1 clause · 2 garantie · 3 trustee · 4 comité de créanciers · 5 comité ad hoc · la clause prévient, la garantie améliore la somme récupérée",
+      "trap": "Confondre clause et garantie. L'une limite ce que l'emprunteur peut faire, l'autre désigne un bien à saisir."
+    },
+    {
+      "id": "cfa-t05-calc19",
+      "group": "r23",
+      "category": "Cycle de trésorerie",
+      "title": "Le cycle de conversion à partir des comptes",
+      "prompt": "Comptes d'une société fictive, en M€. Ventes : 73, toutes à crédit. Coût des ventes : 43,8. Stocks : 5,4 au début de l'année et 6,6 à la fin. Créances clients : 7,0 et 9,0. Dettes fournisseurs : 3,5 et 3,9. Calcule DOH, DSO, DPO et le cycle de conversion de trésorerie (cash conversion cycle, CCC). Prends les soldes moyens, 365 jours et les achats pour le DPO.",
+      "inputs": [
+        {
+          "label": "Ventes / coût des ventes",
+          "value": "73 / 43,8 M€"
+        },
+        {
+          "label": "Stocks début / fin",
+          "value": "5,4 / 6,6 M€"
+        },
+        {
+          "label": "Créances début / fin",
+          "value": "7,0 / 9,0 M€"
+        },
+        {
+          "label": "Fournisseurs début / fin",
+          "value": "3,5 / 3,9 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les soldes moyens",
+          "detail": "Stocks : 6,0. Créances : 8,0. Dettes fournisseurs : 3,7."
+        },
+        {
+          "title": "Les achats",
+          "detail": "Le stock a augmenté de 1,2 : les achats dépassent le coût des ventes.",
+          "latex": "43{,}8 + (6{,}6 - 5{,}4) = 45{,}0"
+        },
+        {
+          "title": "Durée du stock (DOH)",
+          "detail": "",
+          "latex": "\\frac{6{,}0}{43{,}8} \\times 365 = 50"
+        },
+        {
+          "title": "Délai des clients (DSO)",
+          "detail": "",
+          "latex": "\\frac{8{,}0}{73} \\times 365 = 40"
+        },
+        {
+          "title": "Délai des fournisseurs (DPO)",
+          "detail": "",
+          "latex": "\\frac{3{,}7}{45{,}0} \\times 365 = 30"
+        },
+        {
+          "title": "Le cycle",
+          "detail": "",
+          "latex": "50 + 40 - 30 = 60"
+        }
+      ],
+      "answer": "DOH 50 jours · DSO 40 jours · DPO 30 jours · CCC 60 jours",
+      "trap": "Diviser les stocks par les ventes. Les stocks sont au coût : on les compare au coût des ventes. Seules les créances se comparent aux ventes."
+    },
+    {
+      "id": "cfa-t05-calc20",
+      "group": "r23",
+      "category": "Cycle de trésorerie",
+      "title": "Combien d'argent libère un cycle plus court ?",
+      "prompt": "Une société fictive vend pour 146 M€ par an. Son coût des ventes est de 91,25 M€, et ses achats sont égaux à ce coût. Elle ramène son DSO de 52 à 45 jours et son DOH de 70 à 62 jours. Elle porte aussi son DPO de 35 à 40 jours. Combien de trésorerie chaque mesure libère-t-elle ? De combien baisse le CCC ? Payer plus tard lui fait perdre une remise de 0,5 % sur tous ses achats : la troisième mesure vaut-elle la peine si elle emprunte à 6 % ? Prends 365 jours.",
+      "inputs": [
+        {
+          "label": "Ventes",
+          "value": "146 M€"
+        },
+        {
+          "label": "Coût des ventes = achats",
+          "value": "91,25 M€"
+        },
+        {
+          "label": "DSO",
+          "value": "52 → 45 jours"
+        },
+        {
+          "label": "DOH",
+          "value": "70 → 62 jours"
+        },
+        {
+          "label": "DPO",
+          "value": "35 → 40 jours"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Un jour d'activité",
+          "detail": "Un jour de ventes et un jour de coût.",
+          "latex": "\\frac{146}{365} = 0{,}40 \\qquad \\frac{91{,}25}{365} = 0{,}25"
+        },
+        {
+          "title": "Les clients",
+          "detail": "",
+          "latex": "7 \\times 0{,}40 = 2{,}80"
+        },
+        {
+          "title": "Les stocks",
+          "detail": "",
+          "latex": "8 \\times 0{,}25 = 2{,}00"
+        },
+        {
+          "title": "Les fournisseurs",
+          "detail": "",
+          "latex": "5 \\times 0{,}25 = 1{,}25"
+        },
+        {
+          "title": "Le total",
+          "detail": "6,05 M€ libérés. Le CCC passe de 87 à 67 jours, soit 20 jours de moins."
+        },
+        {
+          "title": "La troisième mesure",
+          "detail": "Elle économise 1,25 × 6 % = 0,075 M€ d'intérêts par an, mais coûte 0,456 M€ de remises.",
+          "latex": "0{,}005 \\times 91{,}25 = 0{,}456"
+        }
+      ],
+      "answer": "2,80 + 2,00 + 1,25 = 6,05 M€ · CCC : 20 jours de moins · payer plus tard coûte 0,456 M€ par an pour en économiser 0,075 : à éviter",
+      "trap": "Multiplier les 20 jours par les ventes d'un jour. Un jour de stock ou de fournisseur se mesure au coût, pas au prix de vente."
+    },
+    {
+      "id": "cfa-t05-calc21",
+      "group": "r23",
+      "category": "Crédit fournisseur",
+      "title": "Prendre la remise ou attendre ?",
+      "prompt": "Une société fictive reçoit une facture de 50 000 € aux conditions « 2/10 net 45 » : 2 % de remise si elle paie au plus tard le 10e jour, sinon la totalité au 45e jour. Sa banque lui prête à 14 % effectif par an. Quel est le taux annuel effectif du crédit fournisseur ? Que faire ? Le fournisseur propose ensuite « 2/10 net 75 » : la décision change-t-elle ? Prends 365 jours et des intérêts composés.",
+      "inputs": [
+        {
+          "label": "Facture",
+          "value": "50 000 €"
+        },
+        {
+          "label": "Conditions",
+          "value": "2/10 net 45, puis 2/10 net 75"
+        },
+        {
+          "label": "Prêt bancaire",
+          "value": "14 % effectif"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ce qu'on emprunte vraiment",
+          "detail": "En payant le 10e jour, elle verserait 49 000 €. Attendre coûte 1 000 €, soit 1 000 / 49 000 = 2,04 % pour la période."
+        },
+        {
+          "title": "La durée",
+          "detail": "Les 10 premiers jours sont gratuits : 45 − 10 = 35 jours."
+        },
+        {
+          "title": "Le taux annuel effectif (effective annual rate, EAR)",
+          "detail": "23,5 % contre 14 % : elle emprunte à la banque et prend la remise.",
+          "latex": "\\left(1 + \\frac{0{,}02}{0{,}98}\\right)^{365/35} - 1 = 23{,}5\\%"
+        },
+        {
+          "title": "Avec net 75",
+          "detail": "La durée passe à 65 jours. 12,0 % contre 14 % : attendre devient moins cher.",
+          "latex": "\\left(1 + \\frac{0{,}02}{0{,}98}\\right)^{365/65} - 1 = 12{,}0\\%"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "0.02 ÷ 0.98 + 1 =, puis yˣ. Ouvre une parenthèse pour l'exposant : ( 365 ÷ 35 ) =, puis − 1 =. L'écran affiche 0,2345."
+        }
+      ],
+      "answer": "Net 45 : 23,5 %, prendre la remise · net 75 : 12,0 %, payer le 75e jour",
+      "trap": "Annualiser 2 % sur 45 jours. La base est 98 %, et la durée part de la fin de la remise."
+    },
+    {
+      "id": "cfa-t05-calc22",
+      "group": "r23",
+      "category": "Fonds de roulement",
+      "title": "Total ou net : l'effet d'un emprunt long",
+      "prompt": "Bilan d'une société fictive, en M€. Trésorerie 9, titres négociables 4, créances 21, stocks 26, charges payées d'avance 2. Fournisseurs 19, charges à payer 6, dette courte 10, part à moins d'un an de la dette longue 5. Ventes : 200. Calcule le fonds de roulement total, puis net, en montant et en pourcentage des ventes. Elle emprunte ensuite 8 M€ à cinq ans, remboursables en une fois, et les garde en caisse : que deviennent les deux mesures ? Ici, le net exclut trésorerie, titres et dettes financières : il est proche du besoin en fonds de roulement (BFR) français.",
+      "inputs": [
+        {
+          "label": "Actifs courants",
+          "value": "62 M€, dont 13 de trésorerie et titres"
+        },
+        {
+          "label": "Passifs courants",
+          "value": "40 M€, dont 15 de dette"
+        },
+        {
+          "label": "Ventes",
+          "value": "200 M€"
+        },
+        {
+          "label": "Emprunt",
+          "value": "8 M€ à cinq ans"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le total (total working capital)",
+          "detail": "",
+          "latex": "62 - 40 = 22 \\qquad \\frac{22}{200} = 11\\%"
+        },
+        {
+          "title": "Le net (net working capital)",
+          "detail": "",
+          "latex": "(62 - 13) - (40 - 15) = 24 \\qquad \\frac{24}{200} = 12\\%"
+        },
+        {
+          "title": "Après l'emprunt, le total",
+          "detail": "La trésorerie monte de 8 M€. L'emprunt n'est pas un passif courant.",
+          "latex": "70 - 40 = 30 \\qquad \\frac{30}{200} = 15\\%"
+        },
+        {
+          "title": "Après l'emprunt, le net",
+          "detail": "La trésorerie est exclue : rien ne change. L'activité n'a pas bougé.",
+          "latex": "(70 - 21) - (40 - 15) = 24"
+        }
+      ],
+      "answer": "Total : 22 M€ (11 %), puis 30 M€ (15 %) · net : 24 M€ (12 %), avant et après",
+      "trap": "Croire que l'activité immobilise plus d'argent après l'emprunt. Le total monte à cause de la caisse seulement."
+    },
+    {
+      "id": "cfa-t05-calc23",
+      "group": "r23",
+      "category": "Ratios de liquidité",
+      "title": "Le meilleur ratio n'est pas le plus rassurant",
+      "prompt": "Deux concurrents fictifs ont chacun 40 M€ de passifs courants. Alpine, en M€ : trésorerie et titres 14, créances 26, stocks 20, charges payées d'avance 4. Boréal : 5, 13, 58 et 4. Calcule les trois ratios de liquidité. Qui paraît le plus sûr ? Alpine utilise ensuite 10 M€ de trésorerie pour payer ses fournisseurs : que deviennent ses ratios ?",
+      "inputs": [
+        {
+          "label": "Passifs courants",
+          "value": "40 M€ chacun"
+        },
+        {
+          "label": "Alpine",
+          "value": "14 / 26 / 20 / 4"
+        },
+        {
+          "label": "Boréal",
+          "value": "5 / 13 / 58 / 4"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Liquidité générale (current ratio)",
+          "detail": "",
+          "latex": "\\text{Alpine : } \\frac{64}{40} = 1{,}60 \\qquad \\text{Boréal : } \\frac{80}{40} = 2{,}00"
+        },
+        {
+          "title": "Liquidité réduite (quick ratio)",
+          "detail": "On retire les stocks et les charges d'avance.",
+          "latex": "\\text{Alpine : } \\frac{40}{40} = 1{,}00 \\qquad \\text{Boréal : } \\frac{18}{40} = 0{,}45"
+        },
+        {
+          "title": "Liquidité immédiate (cash ratio)",
+          "detail": "",
+          "latex": "\\text{Alpine : } \\frac{14}{40} = 0{,}35 \\qquad \\text{Boréal : } \\frac{5}{40} = 0{,}125"
+        },
+        {
+          "title": "Comparer",
+          "detail": "Boréal gagne sur le premier ratio, grâce à ses stocks. Alpine peut payer ses dettes courtes sans rien vendre de ses stocks."
+        },
+        {
+          "title": "Après le paiement",
+          "detail": "Actifs et passifs courants baissent de 10 M€.",
+          "latex": "\\frac{54}{30} = 1{,}80 \\qquad \\frac{30}{30} = 1{,}00 \\qquad \\frac{4}{30} = 0{,}13"
+        }
+      ],
+      "answer": "Alpine : 1,60 · 1,00 · 0,35 · Boréal : 2,00 · 0,45 · 0,125 · Alpine paraît plus sûre · après paiement : 1,80 · 1,00 · 0,13",
+      "trap": "Croire que payer une dette laisse les ratios inchangés. Un ratio supérieur à 1 monte, un ratio égal à 1 ne bouge pas, un ratio inférieur à 1 baisse."
+    },
+    {
+      "id": "cfa-t05-calc24",
+      "group": "r23",
+      "category": "Coût de la liquidité",
+      "title": "Trouver 20 M€ en trois semaines",
+      "prompt": "Une société fictive doit réunir 20 M€ nets. Elle peut combiner trois sources : 6 M€ de titres (décote de 0,5 %), jusqu'à 9 M€ de créances à céder (5 %) et 10 M€ de machines inutilisées, vendables à l'unité (30 %). Ou elle peut vendre d'un bloc un immeuble de 25 M€ (15 %). Quelle solution détruit le moins de valeur ? Donne la perte et le coût de la liquidité, en pourcentage de la juste valeur vendue. Suppose que les machines peuvent être vendues pour le montant exact voulu.",
+      "inputs": [
+        {
+          "label": "Besoin",
+          "value": "20 M€ nets"
+        },
+        {
+          "label": "Titres",
+          "value": "6 M€, décote de 0,5 %"
+        },
+        {
+          "label": "Créances",
+          "value": "9 M€, décote de 5 %"
+        },
+        {
+          "label": "Machines",
+          "value": "10 M€, décote de 30 %"
+        },
+        {
+          "label": "Immeuble",
+          "value": "25 M€, décote de 15 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Commencer par le moins cher",
+          "detail": "Titres : 5,97 M€ nets. Créances : 8,55 M€ nets. Total : 14,52 M€."
+        },
+        {
+          "title": "Compléter avec les machines",
+          "detail": "Il manque 5,48 M€ nets.",
+          "latex": "\\frac{5{,}48}{0{,}70} = 7{,}83"
+        },
+        {
+          "title": "La perte de la combinaison",
+          "detail": "",
+          "latex": "0{,}03 + 0{,}45 + 0{,}30 \\times 7{,}83 = 2{,}83"
+        },
+        {
+          "title": "Son coût en pourcentage",
+          "detail": "On divise par la juste valeur vendue : 6 + 9 + 7,83.",
+          "latex": "\\frac{2{,}83}{22{,}83} = 12{,}4\\%"
+        },
+        {
+          "title": "L'immeuble",
+          "detail": "Il rapporte 21,25 M€, pour une perte de 3,75 M€, soit 15 %.",
+          "latex": "25 \\times 0{,}85 = 21{,}25"
+        }
+      ],
+      "answer": "Combinaison : perte de 2,83 M€, soit 12,4 % · immeuble : perte de 3,75 M€, soit 15 % · la combinaison détruit le moins de valeur",
+      "trap": "Diviser le manque par 1,30. Pour recevoir 5,48 M€ après une décote de 30 %, il faut vendre 5,48 / 0,70."
+    },
+    {
+      "id": "cfa-t05-calc25",
+      "group": "r23",
+      "category": "Mini-cas",
+      "title": "Frein, ponction ou bonne nouvelle ?",
+      "prompt": "Cinq nouvelles chez un fabricant de skis fictif. (1) L'hiver est doux, les skis restent en entrepôt. (2) La banque réduit de moitié sa ligne de crédit. (3) Un fournisseur inquiet exige d'être payé comptant au lieu de 40 jours. (4) Des magasins clients paient avec six semaines de retard. (5) Le transporteur, compté dans les fournisseurs, accepte d'être payé à 60 jours au lieu de 30, sans surcoût. Classe chaque nouvelle : frein sur la liquidité, ponction ou amélioration. Quel est son effet direct sur le CCC ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "L'argent rentre-t-il plus tard, sort-il plus tôt, ou la banque prête-t-elle moins ?"
+        },
+        {
+          "title": "Les invendus",
+          "detail": "L'encaissement recule : frein (drag). Le DOH monte, le CCC aussi."
+        },
+        {
+          "title": "La ligne de crédit",
+          "detail": "Moins de crédit disponible : ponction (pull). Aucun effet direct sur le CCC."
+        },
+        {
+          "title": "Le fournisseur inquiet",
+          "detail": "L'argent sort plus tôt : ponction. Le DPO baisse, le CCC monte."
+        },
+        {
+          "title": "Les magasins en retard",
+          "detail": "L'encaissement recule : frein. Le DSO monte, le CCC aussi."
+        },
+        {
+          "title": "Le transporteur",
+          "detail": "L'argent sort plus tard, sans coût : amélioration. Le DPO monte, le CCC baisse."
+        }
+      ],
+      "answer": "1 frein, CCC en hausse · 2 ponction, CCC inchangé · 3 ponction, CCC en hausse · 4 frein, CCC en hausse · 5 amélioration, CCC en baisse",
+      "trap": "Classer selon l'effet sur le CCC. Frein et ponction l'allongent souvent tous les deux : regarde si le problème vient des encaissements, ou des paiements et du crédit."
+    },
+    {
+      "id": "cfa-t05-calc26",
+      "group": "r23",
+      "category": "Mini-cas",
+      "title": "Trois façons de financer une saison",
+      "prompt": "Trois fabricants de jouets fictifs ont le même besoin : des actifs courants de 30 M€ toute l'année, qui montent à 50 M€ en novembre. Atlas y consacre 48 M€ de financement long, Baltic 30 M€ et Cobalt 12 M€. Le reste est financé à court terme. Nomme chaque approche. En novembre, les banques refusent tout crédit court : combien manque-t-il à chacun ? Que se passe-t-il au creux de l'année ? Quel est le prix de la sécurité d'Atlas ?",
+      "inputs": [
+        {
+          "label": "Besoin permanent / pic",
+          "value": "30 / 50 M€"
+        },
+        {
+          "label": "Financement long Atlas / Baltic / Cobalt",
+          "value": "48 / 30 / 12 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Le financement long couvre-t-il la part permanente, plus, ou moins ?"
+        },
+        {
+          "title": "Atlas",
+          "detail": "Il finance la part permanente et presque toute la saison à long terme : approche conservatrice (conservative)."
+        },
+        {
+          "title": "Baltic",
+          "detail": "Long terme pour la part permanente, court terme pour la saison : approche modérée (moderate). C'est l'adossement des durées (match funding)."
+        },
+        {
+          "title": "Cobalt",
+          "detail": "Même une partie du besoin permanent dépend du court terme : approche agressive (aggressive)."
+        },
+        {
+          "title": "En novembre",
+          "detail": "Il manque le pic moins le financement long.",
+          "latex": "50 - 48 = 2 \\qquad 50 - 30 = 20 \\qquad 50 - 12 = 38"
+        },
+        {
+          "title": "Au creux",
+          "detail": "Atlas a 18 M€ de trop, à placer. Baltic est à l'équilibre. Cobalt doit encore renouveler 18 M€ de dette courte."
+        }
+      ],
+      "answer": "Atlas conservatrice, manque 2 M€ · Baltic modérée, 20 M€ · Cobalt agressive, 38 M€ · le prix d'Atlas : un financement plus cher, en excédent au creux",
+      "trap": "Juger la meilleure approche sans regarder la conjoncture. L'approche agressive coûte en général moins cher, tant que les banques prêtent."
+    },
+    {
+      "id": "cfa-t05-calc27",
+      "group": "r24",
+      "category": "VAN et TRI",
+      "title": "VAN et TRI avec des flux qui se répètent",
+      "prompt": "Une société fictive investit 340 000 € aujourd'hui. Le projet rapporte 85 000 € après impôt à la fin de chacune des quatre premières années. La cinquième, il rapporte 85 000 €, plus 25 000 € nets d'impôt de revente du matériel. Le rendement exigé est de 9 %. Quels sont la VAN et le TRI ? Que faire ? Et si le rendement exigé passait à 11 % ?",
+      "inputs": [
+        {
+          "label": "Investissement",
+          "value": "340 000 €"
+        },
+        {
+          "label": "Flux années 1 à 4",
+          "value": "85 000 €"
+        },
+        {
+          "label": "Flux année 5",
+          "value": "110 000 €"
+        },
+        {
+          "label": "Rendement exigé",
+          "value": "9 %, puis 11 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les flux",
+          "detail": "Quatre flux égaux forment une annuité. Le cinquième s'ajoute à part."
+        },
+        {
+          "title": "La VAN (net present value, NPV) à 9 %",
+          "detail": "En milliers d'euros.",
+          "latex": "-340 + 85 \\times \\frac{1 - 1{,}09^{-4}}{0{,}09} + \\frac{110}{1{,}09^5} = -340 + 275{,}38 + 71{,}49 = 6{,}87"
+        },
+        {
+          "title": "Le TRI (internal rate of return, IRR)",
+          "detail": "C'est le taux qui annule la VAN : 9,75 %. Il dépasse 9 %, donc les deux critères disent oui."
+        },
+        {
+          "title": "À 11 %",
+          "detail": "Le TRI ne change pas, mais il passe sous le taux exigé. La VAN devient négative : −11,01 milliers d'euros. On refuse."
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "CF, 2ND CLR WORK : 340 +/− ENTER ↓, 85 ENTER ↓, 4 ENTER ↓, 110 ENTER ↓. Puis NPV, 9 ENTER ↓, CPT donne 6,87. IRR, CPT donne 9,75."
+        }
+      ],
+      "answer": "VAN de +6 869 € et TRI de 9,75 % : accepter à 9 % · à 11 %, VAN d'environ −11 012 € : refuser",
+      "trap": "Oublier la fréquence du flux répété. Sans le 4 dans F01, la calculatrice ne compte qu'une année à 85."
+    },
+    {
+      "id": "cfa-t05-calc28",
+      "group": "r24",
+      "category": "VAN et TRI",
+      "title": "Deux projets, deux classements",
+      "prompt": "Deux projets fictifs s'excluent l'un l'autre et coûtent chacun 100 k€. Rapide rapporte 90 k€ dans un an et 30 k€ dans deux ans. Patient rapporte 15 k€, puis 115 k€. Le rendement exigé est de 8 %. Calcule la VAN et le TRI de chacun. Lequel choisir ? À partir de quel taux le choix s'inverse-t-il ?",
+      "inputs": [
+        {
+          "label": "Rapide",
+          "value": "−100, +90, +30 k€"
+        },
+        {
+          "label": "Patient",
+          "value": "−100, +15, +115 k€"
+        },
+        {
+          "label": "Rendement exigé",
+          "value": "8 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Rapide",
+          "detail": "TRI de 15,9 %.",
+          "latex": "-100 + \\frac{90}{1{,}08} + \\frac{30}{1{,}08^2} = 9{,}05"
+        },
+        {
+          "title": "Patient",
+          "detail": "TRI de 15,0 %.",
+          "latex": "-100 + \\frac{15}{1{,}08} + \\frac{115}{1{,}08^2} = 12{,}48"
+        },
+        {
+          "title": "Le choix",
+          "detail": "Les deux critères se contredisent. On suit la VAN : Patient crée 3,43 k€ de plus."
+        },
+        {
+          "title": "D'où vient le désaccord ?",
+          "detail": "La taille est la même. C'est le calendrier qui diffère : Patient encaisse tard, donc un taux élevé le pénalise davantage."
+        },
+        {
+          "title": "Le taux d'inversion",
+          "detail": "Les VAN sont égales quand 75 k€ de moins la première année valent 85 k€ de plus la deuxième.",
+          "latex": "\\frac{75}{1 + r} = \\frac{85}{(1 + r)^2} \\Rightarrow r = \\frac{85}{75} - 1 = 13{,}3\\%"
+        }
+      ],
+      "answer": "Rapide : VAN de 9,05 k€, TRI de 15,9 % · Patient : VAN de 12,48 k€, TRI de 15,0 % · choisir Patient, tant que le taux exigé est sous 13,3 %",
+      "trap": "Choisir le TRI le plus élevé. Il suppose que les flux de Rapide sont replacés à 15,9 %, ce qui est optimiste."
+    },
+    {
+      "id": "cfa-t05-calc29",
+      "group": "r24",
+      "category": "VAN et TRI",
+      "title": "Deux TRI pour une carrière",
+      "prompt": "Une carrière fictive coûte 200 k€ à ouvrir. Elle rapporte 470 k€ dans un an, puis il faut payer 273 k€ dans deux ans pour remettre le site en état. Vérifie que 5 % et 30 % sont deux TRI. Le projet est-il acceptable avec un rendement exigé de 12 % ? de 3 % ? de 35 % ?",
+      "inputs": [
+        {
+          "label": "Flux",
+          "value": "−200, +470, −273 k€"
+        },
+        {
+          "label": "Rendement exigé",
+          "value": "12 %, 3 %, 35 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le signe des flux",
+          "detail": "Il change deux fois : le projet n'est pas classique (unconventional)."
+        },
+        {
+          "title": "À 5 %",
+          "detail": "",
+          "latex": "-200 + \\frac{470}{1{,}05} - \\frac{273}{1{,}05^2} = -200 + 447{,}62 - 247{,}62 = 0"
+        },
+        {
+          "title": "À 30 %",
+          "detail": "",
+          "latex": "-200 + \\frac{470}{1{,}30} - \\frac{273}{1{,}30^2} = -200 + 361{,}54 - 161{,}54 = 0"
+        },
+        {
+          "title": "À 12 %",
+          "detail": "La VAN est positive : on accepte.",
+          "latex": "-200 + 419{,}64 - 217{,}63 = 2{,}01"
+        },
+        {
+          "title": "À 3 % et à 35 %",
+          "detail": "La VAN vaut −1,02 k€, puis −1,65 k€ : on refuse dans les deux cas. À 3 %, le coût de remise en état pèse trop."
+        }
+      ],
+      "answer": "Deux TRI, 5 % et 30 % · accepter à 12 % (VAN de +2,01 k€) · refuser à 3 % (−1,02 k€) et à 35 % (−1,65 k€)",
+      "trap": "Accepter à 3 % parce que les deux TRI dépassent 3 %. Avec plusieurs TRI, la règle ne marche plus : calcule la VAN."
+    },
+    {
+      "id": "cfa-t05-calc30",
+      "group": "r24",
+      "category": "Flux à retenir",
+      "title": "Lancer des pains surgelés : quels flux compter ?",
+      "prompt": "Une boulangerie industrielle fictive étudie une gamme surgelée sur 6 ans. Machine : 420 k€, amortie en ligne droite sur 6 ans, sans valeur de revente. Étude de marché déjà payée : 30 k€. Marge annuelle de la gamme, avant impôt et amortissement : 210 k€. Marge perdue chaque année sur le pain frais : 55 k€. Un entrepôt, sinon loué 24 k€ par an, sera occupé. Frais du siège répartis sur la gamme, mais inchangés au total : 15 k€ par an. Intérêts de l'emprunt : 18 k€ par an. Fonds de roulement : 40 k€ au départ, récupérés à la fin. Impôt de 25 %, rendement exigé de 10 %. Quelle est la VAN ?",
+      "inputs": [
+        {
+          "label": "Machine",
+          "value": "420 k€ sur 6 ans"
+        },
+        {
+          "label": "Marge / marge perdue",
+          "value": "210 / 55 k€ par an"
+        },
+        {
+          "label": "Loyer perdu",
+          "value": "24 k€ par an"
+        },
+        {
+          "label": "Fonds de roulement",
+          "value": "40 k€"
+        },
+        {
+          "label": "Impôt / taux",
+          "value": "25 % / 10 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Ce qu'on écarte",
+          "detail": "L'étude est un coût irrécupérable (sunk cost). Les frais du siège ne changent pas. Les intérêts sont déjà dans le taux exigé."
+        },
+        {
+          "title": "Ce qu'on garde",
+          "detail": "La marge perdue est une cannibalisation (cannibalization), le loyer un coût d'opportunité (opportunity cost).",
+          "latex": "210 - 55 - 24 = 131"
+        },
+        {
+          "title": "Le flux annuel",
+          "detail": "L'amortissement de 70 k€ n'est pas une dépense, mais il économise de l'impôt.",
+          "latex": "131 \\times 0{,}75 + 70 \\times 0{,}25 = 98{,}25 + 17{,}50 = 115{,}75"
+        },
+        {
+          "title": "Le départ et la fin",
+          "detail": "Départ : 420 + 40 = 460 k€. La sixième année, on récupère les 40 k€ en plus du flux annuel, sans impôt."
+        },
+        {
+          "title": "La VAN",
+          "detail": "",
+          "latex": "-460 + 115{,}75 \\times \\frac{1 - 1{,}10^{-6}}{0{,}10} + \\frac{40}{1{,}10^6} = -460 + 504{,}12 + 22{,}58 = 66{,}70"
+        },
+        {
+          "title": "À la calculatrice (BA II Plus)",
+          "detail": "CF, 2ND CLR WORK : 460 +/− ENTER ↓, 115.75 ENTER ↓, 5 ENTER ↓, 155.75 ENTER ↓. Puis NPV, 10 ENTER ↓, CPT donne 66,70."
+        }
+      ],
+      "answer": "Flux annuel de 115,75 k€ · VAN de +66,7 k€ : lancer la gamme",
+      "trap": "Retirer les intérêts des flux. Ils seraient comptés deux fois, une fois dans les flux et une fois dans le taux."
+    },
+    {
+      "id": "cfa-t05-calc31",
+      "group": "r24",
+      "category": "ROIC",
+      "title": "Deux chemins vers le même but",
+      "prompt": "Une société fictive publie un résultat net de 28 M€, des intérêts de 10 M€ et des ventes de 500 M€. Son impôt est de 30 %. Dette longue et capitaux propres : 110 et 150 M€ au début de l'année, 120 et 180 M€ à la fin. Son coût du capital est de 10 %. Calcule le ROIC, sa marge et sa rotation. Crée-t-elle de la valeur ? Une concurrente a une marge après impôt de 4 % et une rotation de 3,5 : laquelle utilise le mieux son capital ?",
+      "inputs": [
+        {
+          "label": "Résultat net / intérêts",
+          "value": "28 / 10 M€"
+        },
+        {
+          "label": "Ventes",
+          "value": "500 M€"
+        },
+        {
+          "label": "Capital investi début / fin",
+          "value": "260 / 300 M€"
+        },
+        {
+          "label": "Impôt / coût du capital",
+          "value": "30 % / 10 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le NOPAT",
+          "detail": "On rajoute les intérêts après impôt.",
+          "latex": "28 + 10 \\times 0{,}70 = 35"
+        },
+        {
+          "title": "Le capital investi moyen",
+          "detail": "",
+          "latex": "\\frac{260 + 300}{2} = 280"
+        },
+        {
+          "title": "Le ROIC (return on invested capital)",
+          "detail": "Il dépasse les 10 % exigés : l'entreprise crée de la valeur.",
+          "latex": "\\frac{35}{280} = 12{,}5\\%"
+        },
+        {
+          "title": "Les deux composantes",
+          "detail": "Marge de 7 %, rotation de 1,79.",
+          "latex": "\\frac{35}{500} \\times \\frac{500}{280} = 7\\% \\times 1{,}786 = 12{,}5\\%"
+        },
+        {
+          "title": "La concurrente",
+          "detail": "Elle gagne moins sur chaque vente, mais fait tourner son capital presque deux fois plus vite.",
+          "latex": "4\\% \\times 3{,}5 = 14\\%"
+        }
+      ],
+      "answer": "ROIC de 12,5 % (7 % × 1,79), au-dessus de 10 % : création de valeur · concurrente : 14 %, meilleure utilisation du capital",
+      "trap": "Comparer les marges seules. Une marge plus faible peut donner un meilleur ROIC si le capital tourne plus vite."
+    },
+    {
+      "id": "cfa-t05-calc32",
+      "group": "r24",
+      "category": "Inflation",
+      "title": "Réel ou nominal : une erreur qui change la décision",
+      "prompt": "Un projet fictif coûte 133 k€. Il rapporte 50 k€ par an pendant trois ans, aux prix d'aujourd'hui, après impôt. L'inflation est de 2 % par an et le rendement réel exigé de 5 %. Calcule la VAN tout en réel, puis tout en nominal. Que trouve un analyste qui actualise les flux réels au taux nominal ?",
+      "inputs": [
+        {
+          "label": "Investissement",
+          "value": "133 k€"
+        },
+        {
+          "label": "Flux réels",
+          "value": "50 k€ par an, trois ans"
+        },
+        {
+          "label": "Taux réel / inflation",
+          "value": "5 % / 2 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le taux nominal",
+          "detail": "",
+          "latex": "1{,}05 \\times 1{,}02 - 1 = 7{,}1\\%"
+        },
+        {
+          "title": "Tout en réel",
+          "detail": "",
+          "latex": "-133 + 50 \\times \\frac{1 - 1{,}05^{-3}}{0{,}05} = -133 + 136{,}16 = 3{,}16"
+        },
+        {
+          "title": "Tout en nominal",
+          "detail": "Les flux deviennent 51,00, 52,02 et 53,06 k€. Le résultat est le même.",
+          "latex": "-133 + \\frac{51}{1{,}071} + \\frac{52{,}02}{1{,}071^2} + \\frac{53{,}06}{1{,}071^3} = 3{,}16"
+        },
+        {
+          "title": "Le mélange",
+          "detail": "Flux réels, taux nominal : la VAN devient négative, à tort.",
+          "latex": "-133 + 50 \\times \\frac{1 - 1{,}071^{-3}}{0{,}071} = -133 + 130{,}98 = -2{,}02"
+        }
+      ],
+      "answer": "VAN de +3,16 k€ en réel comme en nominal : accepter · en mélangeant, −2,02 k€ et un bon projet refusé",
+      "trap": "Actualiser des flux sans inflation avec un taux qui la contient. Flux et taux doivent parler la même langue."
+    },
+    {
+      "id": "cfa-t05-calc33",
+      "group": "r24",
+      "category": "Options réelles",
+      "title": "Ce que vaut le droit d'abandonner (pour aller plus loin)",
+      "prompt": "Un projet fictif coûte 60 M€ aujourd'hui. Dans un an, il vaudra 95 M€ avec 55 % de chances, ou 20 M€ avec 45 % de chances. Le taux est de 12 % dans tous les cas. Quelle est la VAN ? Un acheteur propose de s'engager à reprendre le projet dans un an pour 45 M€, si tu le souhaites. Que vaut cette option ? Jusqu'à quel prix l'ensemble, projet et option, reste-t-il rentable ? Le programme demande de décrire les options réelles, pas de les chiffrer.",
+      "inputs": [
+        {
+          "label": "Investissement",
+          "value": "60 M€"
+        },
+        {
+          "label": "Valeur dans un an",
+          "value": "95 M€ (55 %) ou 20 M€ (45 %)"
+        },
+        {
+          "label": "Prix de reprise",
+          "value": "45 M€"
+        },
+        {
+          "label": "Taux",
+          "value": "12 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sans option",
+          "detail": "On refuserait le projet.",
+          "latex": "\\frac{0{,}55 \\times 95 + 0{,}45 \\times 20}{1{,}12} - 60 = -5{,}31"
+        },
+        {
+          "title": "Avec l'option d'abandon (abandonment option)",
+          "detail": "En cas d'échec, on vend à 45 M€ au lieu de garder 20 M€. En cas de succès, on ne s'en sert pas.",
+          "latex": "\\frac{0{,}55 \\times 95 + 0{,}45 \\times 45}{1{,}12} - 60 = 4{,}73"
+        },
+        {
+          "title": "La valeur de l'option",
+          "detail": "",
+          "latex": "4{,}73 - (-5{,}31) = 10{,}04"
+        },
+        {
+          "title": "Le prix à ne pas dépasser",
+          "detail": "Sans l'option, on refuserait le projet : on gagnerait 0, au lieu de perdre 5,31 M€. Avec l'option, on gagne 4,73 M€ avant de la payer. C'est donc le prix à ne pas dépasser."
+        }
+      ],
+      "answer": "VAN de −5,31 M€ sans option, +4,73 M€ avec · l'option vaut 10,04 M€ · au plus 4,73 M€ pour que l'ensemble reste rentable",
+      "trap": "Payer l'option jusqu'à sa valeur. Ici, une partie de cette valeur sert d'abord à combler la VAN négative."
+    },
+    {
+      "id": "cfa-t05-calc34",
+      "group": "r24",
+      "category": "Mini-cas",
+      "title": "Quatre projets d'une station de ski",
+      "prompt": "Une station de ski fictive étudie quatre projets. (1) Remplacer un télésiège usé par un modèle de même débit, qui consomme moins. (2) Installer des protections contre les avalanches, exigées par la préfecture. (3) Ouvrir des pistes de vélo pour l'été. (4) Racheter une application de rencontres. Donne la famille de chaque projet. Lequel ne peut pas être jugé sur son seul profit ? Lequel demande le plus de prudence ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Quel est le but : continuer, obéir, grandir, ou faire autre chose ?"
+        },
+        {
+          "title": "Le télésiège",
+          "detail": "Même activité, à moindre coût : maintien de l'activité (going concern)."
+        },
+        {
+          "title": "Les protections",
+          "detail": "Une autorité l'impose : mise en conformité (regulatory/compliance). On cherche la solution acceptée la moins chère, puis on vérifie que la station reste rentable avec ce coût."
+        },
+        {
+          "title": "Les pistes de vélo",
+          "detail": "Nouveau service, clientèle nouvelle, métier voisin : expansion."
+        },
+        {
+          "title": "L'application",
+          "detail": "Métier inconnu : autres projets (other). C'est le plus incertain, avec le risque de payer trop cher."
+        }
+      ],
+      "answer": "1 maintien · 2 mise en conformité, pas jugée sur son seul profit · 3 expansion · 4 autres, le plus de prudence",
+      "trap": "Classer le télésiège en expansion parce que l'équipement est neuf. Sans capacité ni clientèle nouvelle, c'est du maintien."
+    },
+    {
+      "id": "cfa-t05-calc35",
+      "group": "r24",
+      "category": "Mini-cas",
+      "title": "Cinq phrases de réunion, cinq erreurs",
+      "prompt": "Phrases entendues dans une entreprise fictive. (1) « On a déjà dépensé 3 M€, il faut aller au bout. » (2) « Ce projet est payé par notre trésorerie, il ne coûte donc rien. » (3) « L'enveloppe de cette année est celle de l'an dernier, plus 2 %. » (4) « La VAN est positive, mais le bénéfice par action baissera l'an prochain : on refuse. » (5) « C'est l'idée du président, inutile de discuter les ventes prévues. » Nomme chaque erreur et corrige-la en une phrase.",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "La phrase parle-t-elle de ce que la décision change, et de ce que le capital coûte ?"
+        },
+        {
+          "title": "Les 3 M€",
+          "detail": "Coût irrécupérable (sunk cost) pris en compte. Compare seulement les flux à venir, avec et sans la suite du projet."
+        },
+        {
+          "title": "La trésorerie",
+          "detail": "Capital interne traité comme gratuit. Il coûte le rendement que les actionnaires exigent."
+        },
+        {
+          "title": "L'enveloppe",
+          "detail": "Inertie (inertia). Le budget doit suivre la qualité des projets, pas celui de l'an dernier."
+        },
+        {
+          "title": "Le bénéfice par action",
+          "detail": "Décision fondée sur un indicateur comptable de court terme. La VAN mesure la valeur créée."
+        },
+        {
+          "title": "L'idée du président",
+          "detail": "Projet favori (pet project). Il doit passer la même analyse que les autres."
+        }
+      ],
+      "answer": "1 coût irrécupérable · 2 capital interne cru gratuit · 3 inertie · 4 indicateur comptable de court terme · 5 projet favori",
+      "trap": "Croire que « aller au bout » est toujours faux. Si les flux restants ont une VAN positive, il faut continuer, mais pour cette raison-là."
+    },
+    {
+      "id": "cfa-t05-calc36",
+      "group": "r25",
+      "category": "Coût du capital",
+      "title": "Un WACC avec trois sources et un ratio D/E",
+      "prompt": "Une société fictive se finance pour 10 % par des actions privilégiées, qui coûtent 7,5 %. Le reste vient de dette et d'actions ordinaires, avec un ratio dette / actions ordinaires de 0,50. La dette coûte 6 % avant impôt, les actions ordinaires 11 %. L'impôt est de 28 %. Quels sont les trois poids et le WACC ? Un projet de risque moyen a un TRI de 9 % : faut-il l'accepter ? Tous les poids sont en valeur de marché.",
+      "inputs": [
+        {
+          "label": "Actions privilégiées",
+          "value": "10 % du total, à 7,5 %"
+        },
+        {
+          "label": "D/E",
+          "value": "0,50"
+        },
+        {
+          "label": "Dette / actions ordinaires",
+          "value": "6 % / 11 %"
+        },
+        {
+          "label": "Impôt",
+          "value": "28 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Les poids",
+          "detail": "Dette et actions ordinaires se partagent 90 %. Avec D/E = 0,50, la dette en prend un tiers.",
+          "latex": "w_d = 0{,}90 \\times \\frac{0{,}50}{1{,}50} = 30\\% \\qquad w_e = 60\\%"
+        },
+        {
+          "title": "La dette après impôt",
+          "detail": "",
+          "latex": "6\\% \\times (1 - 0{,}28) = 4{,}32\\%"
+        },
+        {
+          "title": "Le WACC (weighted average cost of capital)",
+          "detail": "",
+          "latex": "0{,}30 \\times 4{,}32\\% + 0{,}10 \\times 7{,}5\\% + 0{,}60 \\times 11\\% = 8{,}65\\%"
+        },
+        {
+          "title": "Le projet",
+          "detail": "Son risque est celui de l'entreprise, donc le WACC sert de seuil : 9 % dépassent 8,65 %."
+        }
+      ],
+      "answer": "Poids : 30 %, 10 % et 60 % · WACC de 8,65 % · accepter le projet",
+      "trap": "Lire D/E = 0,50 comme 50 % de dette, ou appliquer la déduction d'impôt aux actions privilégiées."
+    },
+    {
+      "id": "cfa-t05-calc37",
+      "group": "r25",
+      "category": "Capacité d'endettement",
+      "title": "Coûts fixes et dette : deux leviers qui s'ajoutent",
+      "prompt": "Deux sociétés fictives vendent chacune pour 80 M€, gagnent 16 M€ avant intérêts et impôt (EBIT) et paient 8 M€ d'intérêts. Souple a 14 M€ de coûts fixes et 50 M€ de coûts variables. Rigide a 44 M€ de coûts fixes et 20 M€ de coûts variables. Les ventes baissent de 20 %, à prix inchangés. Que deviennent l'EBIT et la couverture des intérêts ? Quelle baisse des ventes ramène la couverture à 1 ?",
+      "inputs": [
+        {
+          "label": "Ventes / EBIT / intérêts",
+          "value": "80 / 16 / 8 M€"
+        },
+        {
+          "label": "Souple : fixes / variables",
+          "value": "14 / 50 M€"
+        },
+        {
+          "label": "Rigide : fixes / variables",
+          "value": "44 / 20 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Souple après la baisse",
+          "detail": "Les coûts variables baissent aussi de 20 %. L'EBIT recule de 37,5 %.",
+          "latex": "64 - 14 - 40 = 10 \\qquad \\frac{10}{8} = 1{,}25"
+        },
+        {
+          "title": "Rigide après la baisse",
+          "detail": "L'EBIT recule de 75 %. Il ne couvre plus les intérêts.",
+          "latex": "64 - 44 - 16 = 4 \\qquad \\frac{4}{8} = 0{,}50"
+        },
+        {
+          "title": "Le seuil de Souple",
+          "detail": "Chaque euro de vente laisse 30/80 = 37,5 centimes après coûts variables.",
+          "latex": "\\frac{14 + 8}{0{,}375} = 58{,}7 \\Rightarrow -26{,}7\\%"
+        },
+        {
+          "title": "Le seuil de Rigide",
+          "detail": "Chaque euro laisse 75 centimes, mais il faut couvrir bien plus de coûts fixes.",
+          "latex": "\\frac{44 + 8}{0{,}75} = 69{,}3 \\Rightarrow -13{,}3\\%"
+        },
+        {
+          "title": "La conclusion",
+          "detail": "À ventes de même stabilité, Rigide a un levier opérationnel (operating leverage) plus fort : elle devrait porter moins de dette."
+        }
+      ],
+      "answer": "Souple : EBIT de 10 M€, couverture de 1,25 · Rigide : 4 M€ et 0,50 · couverture de 1 à −26,7 % de ventes pour Souple, −13,3 % pour Rigide",
+      "trap": "Se fier à la couverture de départ. Elle vaut 2 pour les deux sociétés et ne montre pas ce qui arrive quand les ventes baissent."
+    },
+    {
+      "id": "cfa-t05-calc38",
+      "group": "r25",
+      "category": "Modigliani-Miller",
+      "title": "Sans impôt : la dette ne change rien",
+      "prompt": "Une société fictive sans dette gagne 42 M€ par an, à perpétuité, avant intérêts. Son coût du capital est de 12 %. Il n'y a ni impôt ni coût de détresse. Elle emprunte 140 M€ à 7 % pour racheter des actions. Quels sont sa valeur, la valeur de ses actions, le nouveau coût des actions et le WACC ?",
+      "inputs": [
+        {
+          "label": "Résultat d'exploitation",
+          "value": "42 M€ par an, à perpétuité"
+        },
+        {
+          "label": "Coût du capital sans dette",
+          "value": "12 %"
+        },
+        {
+          "label": "Dette",
+          "value": "140 M€ à 7 %"
+        },
+        {
+          "label": "Impôt",
+          "value": "aucun"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Proposition I",
+          "detail": "La valeur ne dépend que du résultat d'exploitation.",
+          "latex": "V_L = V_U = \\frac{42}{0{,}12} = 350"
+        },
+        {
+          "title": "Les actions",
+          "detail": "",
+          "latex": "350 - 140 = 210"
+        },
+        {
+          "title": "Proposition II",
+          "detail": "Les actionnaires prennent plus de risque et demandent plus.",
+          "latex": "r_e = 12 + (12 - 7) \\times \\frac{140}{210} = 15{,}33\\%"
+        },
+        {
+          "title": "Le WACC",
+          "detail": "Il ne bouge pas.",
+          "latex": "0{,}40 \\times 7 + 0{,}60 \\times 15{,}33 = 12\\%"
+        },
+        {
+          "title": "Contrôle",
+          "detail": "Les actionnaires reçoivent 42 − 9,8 = 32,2 M€.",
+          "latex": "\\frac{32{,}2}{210} = 15{,}33\\%"
+        }
+      ],
+      "answer": "Valeur de 350 M€, inchangée · actions : 210 M€ · coût des actions : 15,33 % · WACC : 12 %",
+      "trap": "Conclure que la dette à 7 % fait baisser le coût du capital. La hausse du coût des actions compense exactement."
+    },
+    {
+      "id": "cfa-t05-calc39",
+      "group": "r25",
+      "category": "Modigliani-Miller",
+      "title": "Avec impôt : la valeur du bouclier fiscal",
+      "prompt": "Une société fictive gagne 42 M€ par an, à perpétuité, avant intérêts et impôt. L'impôt est de 30 %, le coût du capital sans dette de 12 %. Elle emprunte 100 M€ à 7 %, de façon permanente, pour racheter des actions. Il n'y a pas de coût de détresse. Calcule la valeur sans dette, la valeur avec dette, le coût des actions et le WACC. Quelle économie d'impôt fait-elle chaque année ?",
+      "inputs": [
+        {
+          "label": "Résultat d'exploitation",
+          "value": "42 M€ par an"
+        },
+        {
+          "label": "Impôt",
+          "value": "30 %"
+        },
+        {
+          "label": "Coût du capital sans dette",
+          "value": "12 %"
+        },
+        {
+          "label": "Dette",
+          "value": "100 M€ à 7 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sans dette",
+          "detail": "",
+          "latex": "V_U = \\frac{42 \\times 0{,}70}{0{,}12} = 245"
+        },
+        {
+          "title": "Avec dette",
+          "detail": "On ajoute le bouclier fiscal (tax shield). Les actions valent 275 − 100 = 175 M€.",
+          "latex": "V_L = 245 + 0{,}30 \\times 100 = 275"
+        },
+        {
+          "title": "L'économie annuelle",
+          "detail": "Actualisée à 7 % à perpétuité, elle redonne les 30 M€.",
+          "latex": "0{,}30 \\times 7 = 2{,}1 \\qquad \\frac{2{,}1}{0{,}07} = 30"
+        },
+        {
+          "title": "Le coût des actions",
+          "detail": "",
+          "latex": "r_e = 12 + (12 - 7) \\times 0{,}70 \\times \\frac{100}{175} = 14\\%"
+        },
+        {
+          "title": "Le WACC",
+          "detail": "Il passe de 12 % à 10,69 %.",
+          "latex": "\\frac{100}{275} \\times 7\\% \\times 0{,}70 + \\frac{175}{275} \\times 14\\% = 10{,}69\\%"
+        }
+      ],
+      "answer": "Sans dette : 245 M€ · avec dette : 275 M€ · coût des actions : 14 % · WACC : 10,69 % · économie de 2,1 M€ par an",
+      "trap": "Ajouter seulement 2,1 M€ à la valeur. C'est l'économie d'une année ; t × D donne la valeur actuelle de toutes les années."
+    },
+    {
+      "id": "cfa-t05-calc40",
+      "group": "r25",
+      "category": "Théorie du compromis",
+      "title": "Jusqu'où s'endetter ?",
+      "prompt": "Une société fictive vaut 400 M€ sans dette. L'impôt est de 25 %. En cas de détresse financière, elle perdrait 150 M€, en valeur actuelle. La probabilité de détresse est de 3 % avec 80 M€ de dette, de 10 % avec 160 M€ et de 28 % avec 240 M€. Quelle dette choisir parmi les trois ? Pourquoi ne pas passer de 160 à 240 M€ ? Que dirait Modigliani-Miller avec impôt seulement ?",
+      "inputs": [
+        {
+          "label": "Valeur sans dette",
+          "value": "400 M€"
+        },
+        {
+          "label": "Impôt",
+          "value": "25 %"
+        },
+        {
+          "label": "Coût de la détresse",
+          "value": "150 M€"
+        },
+        {
+          "label": "Probabilités",
+          "value": "3 %, 10 %, 28 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La formule",
+          "detail": "Valeur sans dette, plus bouclier fiscal, moins coût attendu de la détresse."
+        },
+        {
+          "title": "80 M€ de dette",
+          "detail": "",
+          "latex": "400 + 20 - 4{,}5 = 415{,}5"
+        },
+        {
+          "title": "160 M€ de dette",
+          "detail": "",
+          "latex": "400 + 40 - 15 = 425"
+        },
+        {
+          "title": "240 M€ de dette",
+          "detail": "",
+          "latex": "400 + 60 - 42 = 418"
+        },
+        {
+          "title": "Le dernier pas",
+          "detail": "De 160 à 240 M€, le bouclier gagne 20 M€, mais le coût attendu monte de 27 M€."
+        },
+        {
+          "title": "Sans coût de détresse",
+          "detail": "Il ne resterait que le bouclier : 240 M€ de dette donneraient 460 M€, et l'on voudrait toujours plus de dette."
+        }
+      ],
+      "answer": "160 M€ de dette, pour une valeur de 425 M€ · au-delà, 27 M€ de coût pour 20 M€ d'impôt gagné · Modigliani-Miller avec impôt choisirait 240 M€",
+      "trap": "Choisir le bouclier fiscal le plus gros. La théorie du compromis (static trade-off) compare le gain et le coût de chaque euro de dette en plus."
+    },
+    {
+      "id": "cfa-t05-calc41",
+      "group": "r25",
+      "category": "Coût du capital",
+      "title": "Quels poids choisir ?",
+      "prompt": "Une société fictive a une dette de 200 M€ et des capitaux propres de 300 M€ au bilan. En bourse, la dette vaut 190 M€ et les actions 570 M€. La direction annonce une structure cible de 30 % de dette. La dette coûte 5 % avant impôt, les actions 10,5 %. L'impôt est de 25 %. Calcule le WACC avec chaque jeu de poids. Lequel utiliser ? Un projet de risque moyen a un TRI de 8,1 % : que se passe-t-il si l'on choisit les poids du bilan ?",
+      "inputs": [
+        {
+          "label": "Bilan : dette / actions",
+          "value": "200 / 300 M€"
+        },
+        {
+          "label": "Marché : dette / actions",
+          "value": "190 / 570 M€"
+        },
+        {
+          "label": "Cible",
+          "value": "30 % de dette"
+        },
+        {
+          "label": "Coûts",
+          "value": "5 % et 10,5 %, impôt de 25 %"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Au bilan",
+          "detail": "40 % de dette.",
+          "latex": "0{,}40 \\times 3{,}75\\% + 0{,}60 \\times 10{,}5\\% = 7{,}80\\%"
+        },
+        {
+          "title": "Au marché",
+          "detail": "25 % de dette.",
+          "latex": "0{,}25 \\times 3{,}75\\% + 0{,}75 \\times 10{,}5\\% = 8{,}81\\%"
+        },
+        {
+          "title": "À la cible",
+          "detail": "30 % de dette.",
+          "latex": "0{,}30 \\times 3{,}75\\% + 0{,}70 \\times 10{,}5\\% = 8{,}48\\%"
+        },
+        {
+          "title": "Le choix",
+          "detail": "La cible est annoncée : c'est elle qu'on utilise. Sans elle, on prendrait les poids de marché actuels."
+        },
+        {
+          "title": "Le projet",
+          "detail": "8,1 % sont inférieurs à 8,48 % : il faut refuser. Avec 7,80 %, on l'aurait accepté à tort."
+        }
+      ],
+      "answer": "Bilan : 7,80 % · marché : 8,81 % · cible : 8,48 %, à retenir · le projet doit être refusé",
+      "trap": "Prendre les poids du bilan parce qu'ils sont faciles à trouver. Quand le cours dépasse la valeur comptable, ils sous-estiment la part des actions, donc le WACC."
+    },
+    {
+      "id": "cfa-t05-calc42",
+      "group": "r25",
+      "category": "Ordre de financement",
+      "title": "Trois ans de financement, une source après l'autre",
+      "prompt": "Une société fictive suit l'ordre de préférence (pecking order). Elle n'a pas de dette et peut en porter 80 M€ au plus. Elle ne verse pas de dividende. Trésorerie interne produite : 65, 40 et 45 M€ sur trois ans. Investissements : 50, 90 et 130 M€. Ce qui n'est pas dépensé reste en caisse. Comment finance-t-elle chaque année ? Quand émet-elle des actions, et pour quel montant ? La dette n'est pas remboursée et ses intérêts sont déjà déduits.",
+      "inputs": [
+        {
+          "label": "Trésorerie interne",
+          "value": "65 / 40 / 45 M€"
+        },
+        {
+          "label": "Investissements",
+          "value": "50 / 90 / 130 M€"
+        },
+        {
+          "label": "Dette maximale",
+          "value": "80 M€"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Année 1",
+          "detail": "L'argent interne suffit. Il reste 65 − 50 = 15 M€ en caisse."
+        },
+        {
+          "title": "Année 2",
+          "detail": "Elle dispose de 15 + 40 = 55 M€. Elle emprunte le reste.",
+          "latex": "90 - 55 = 35"
+        },
+        {
+          "title": "Année 3",
+          "detail": "Interne : 45 M€. Dette encore possible : 80 − 35 = 45 M€. Le reste vient d'actions nouvelles.",
+          "latex": "130 - 45 - 45 = 40"
+        },
+        {
+          "title": "L'interprétation",
+          "detail": "La dette passe de 0 à 35, puis à 80 M€ sans qu'aucune cible n'ait été fixée. La structure est un sous-produit (by-product) des décisions."
+        }
+      ],
+      "answer": "Année 1 : interne seulement · année 2 : 55 M€ internes, 35 M€ de dette · année 3 : 45 M€ internes, 45 M€ de dette, 40 M€ d'actions",
+      "trap": "Émettre des actions dès que l'argent interne manque. Elles viennent en dernier, car elles envoient le signal le plus défavorable."
+    },
+    {
+      "id": "cfa-t05-calc43",
+      "group": "r25",
+      "category": "Mini-cas",
+      "title": "Trois entreprises, quelle capacité d'endettement ?",
+      "prompt": "Trois sociétés fictives cherchent un financement. Viaduc exploite un pont à péage : trafic stable et contrat de quarante ans. Belvédère possède dix hôtels, dont les recettes suivent la conjoncture. Pixel développe son premier jeu vidéo : aucune vente, dépenses élevées, seul actif un logiciel maison. Classe-les de la plus grande à la plus petite capacité d'endettement, avec le facteur décisif pour chacune. Quel financement proche de la dette Pixel pourrait-elle envisager si sa valeur montait vite ? Que se passerait-il pour Belvédère si elle vendait ses murs, distribuait l'argent à ses actionnaires, puis restait dans ses hôtels comme locataire ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Les échéances seront-elles payées ? Sinon, que peut saisir le prêteur ?"
+        },
+        {
+          "title": "Viaduc",
+          "detail": "Flux prévisibles et faible risque d'activité (business risk) : capacité la plus grande."
+        },
+        {
+          "title": "Belvédère",
+          "detail": "Activité cyclique, mais murs corporels, faciles à donner en garantie (collateral) : capacité moyenne."
+        },
+        {
+          "title": "Pixel",
+          "detail": "Pas de flux, actif incorporel difficile à revendre : capacité presque nulle. Elle se finance par actions."
+        },
+        {
+          "title": "L'exception pour Pixel",
+          "detail": "La dette convertible (convertible debt) : un taux plus bas, contre le droit de devenir actionnaire."
+        },
+        {
+          "title": "Belvédère sans ses murs",
+          "detail": "Elle perd sa meilleure garantie, et les loyers s'ajoutent à ses charges fixes : elle pourrait moins emprunter."
+        }
+      ],
+      "answer": "Viaduc, puis Belvédère, puis Pixel · Pixel : dette convertible · sans ses murs, Belvédère aurait une capacité d'endettement plus faible",
+      "trap": "Donner la première place aux hôtels parce qu'ils ont le plus de murs. Une garantie limite la perte, mais ce sont les flux qui paient les échéances."
+    },
+    {
+      "id": "cfa-t05-calc44",
+      "group": "r25",
+      "category": "Mini-cas",
+      "title": "Quatre phrases, quelle théorie ?",
+      "prompt": "Quatre directeurs financiers fictifs. (1) « Avec l'impôt, chaque euro de dette en plus augmente notre valeur, sans limite. » (2) « Nous empruntons jusqu'au point où l'impôt économisé ne compense plus le risque de faillite. » (3) « Nous avons d'abord utilisé notre trésorerie, puis la banque. Émettre des actions ferait croire qu'elles sont trop chères. » (4) « Une dette importante oblige nos directeurs à verser les flux aux prêteurs, au lieu de les gaspiller. » Associe chaque phrase à une théorie. Laquelle fait de la structure du capital un simple résultat des besoins de financement ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "La phrase parle-t-elle d'impôt, de détresse, de signal ou de discipline ?"
+        },
+        {
+          "title": "Phrase 1",
+          "detail": "Impôt seulement, sans coût de détresse : Modigliani-Miller avec impôt."
+        },
+        {
+          "title": "Phrase 2",
+          "detail": "Un équilibre entre impôt et détresse : théorie du compromis (static trade-off theory)."
+        },
+        {
+          "title": "Phrase 3",
+          "detail": "Un ordre dicté par l'asymétrie d'information : ordre de préférence (pecking order theory). La structure résulte des besoins successifs, sans cible."
+        },
+        {
+          "title": "Phrase 4",
+          "detail": "La dette discipline les dirigeants : hypothèse du flux de trésorerie disponible (free cash flow hypothesis)."
+        }
+      ],
+      "answer": "1 Modigliani-Miller avec impôt · 2 compromis · 3 pecking order, où la structure est un simple résultat · 4 flux de trésorerie disponible",
+      "trap": "Confondre les phrases 1 et 2. Si l'énoncé oppose l'impôt économisé au risque de faillite, c'est le compromis."
+    },
+    {
+      "id": "cfa-t05-calc45",
+      "group": "r26",
+      "category": "Économie unitaire",
+      "title": "Récupérer le coût d'un client (pour aller plus loin)",
+      "prompt": "Une application fictive de cours de cuisine dépense 48 000 € en publicité et gagne 600 abonnés. Chacun paie 16 € par mois, encaissés en fin de mois, et coûte 6 € par mois à servir. Combien de mois faut-il pour récupérer le coût d'un client ? Quel est le gain total si les abonnés restent 14 mois en moyenne ? Et s'ils restent 6 mois ? Ignore l'actualisation.",
+      "inputs": [
+        {
+          "label": "Publicité / abonnés",
+          "value": "48 000 € / 600"
+        },
+        {
+          "label": "Prix / coût mensuel",
+          "value": "16 € / 6 €"
+        },
+        {
+          "label": "Durée moyenne",
+          "value": "14 mois, puis 6 mois"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Le coût d'acquisition (customer acquisition cost)",
+          "detail": "",
+          "latex": "\\frac{48\\,000}{600} = 80"
+        },
+        {
+          "title": "La marge par mois",
+          "detail": "",
+          "latex": "16 - 6 = 10"
+        },
+        {
+          "title": "Le délai",
+          "detail": "",
+          "latex": "\\frac{80}{10} = 8 \\text{ mois}"
+        },
+        {
+          "title": "Avec 14 mois",
+          "detail": "",
+          "latex": "600 \\times (14 \\times 10 - 80) = 36\\,000"
+        },
+        {
+          "title": "Avec 6 mois",
+          "detail": "Les abonnés partent avant d'avoir remboursé leur coût.",
+          "latex": "600 \\times (6 \\times 10 - 80) = -12\\,000"
+        }
+      ],
+      "answer": "8 mois · gain de 36 000 € si les abonnés restent 14 mois · perte de 12 000 € s'ils restent 6 mois",
+      "trap": "Diviser par le prix de 16 € au lieu de la marge. On trouverait 5 mois, en oubliant ce que coûte le service."
+    },
+    {
+      "id": "cfa-t05-calc46",
+      "group": "r26",
+      "category": "Modèles et trésorerie",
+      "title": "Vendre une machine à café ou la louer ? (pour aller plus loin)",
+      "prompt": "Un fabricant fictif produit une machine à café professionnelle pour 900 €. Il peut la vendre 1 400 €, payés comptant. Il peut aussi la louer 55 € par mois pendant 40 mois et payer 10 € par mois d'entretien ; la machine ne vaut plus rien ensuite. Quel est le gain total dans chaque cas ? Après combien de mois la location a-t-elle couvert le coût de la machine ? Il fabrique, paie comptant et place 1 000 machines le premier jour de l'année. En partant d'une caisse vide, quelle est sa trésorerie à la fin de l'année, dans chaque cas, après douze loyers ? Ignore l'actualisation et les impôts.",
+      "inputs": [
+        {
+          "label": "Coût de fabrication",
+          "value": "900 €"
+        },
+        {
+          "label": "Prix de vente",
+          "value": "1 400 €"
+        },
+        {
+          "label": "Loyer / entretien",
+          "value": "55 € / 10 € par mois, 40 mois"
+        },
+        {
+          "label": "Machines",
+          "value": "1 000"
+        }
+      ],
+      "steps": [
+        {
+          "title": "La vente",
+          "detail": "",
+          "latex": "1\\,400 - 900 = 500"
+        },
+        {
+          "title": "La location",
+          "detail": "Elle laisse 45 € nets par mois.",
+          "latex": "40 \\times 45 - 900 = 900"
+        },
+        {
+          "title": "Le délai",
+          "detail": "",
+          "latex": "\\frac{900}{45} = 20 \\text{ mois}"
+        },
+        {
+          "title": "Trésorerie après un an, vente",
+          "detail": "",
+          "latex": "1\\,000 \\times 500 = 500\\,000"
+        },
+        {
+          "title": "Trésorerie après un an, location",
+          "detail": "Elle rapporte plus au total, mais il faut d'abord financer les machines.",
+          "latex": "1\\,000 \\times (12 \\times 45 - 900) = -360\\,000"
+        }
+      ],
+      "answer": "Vente : 500 € par machine · location : 900 €, coût couvert après 20 mois · après un an : +500 000 € contre −360 000 €",
+      "trap": "Juger le modèle sur la première année. La location a l'air mauvaise au début, puis donne un revenu régulier. Il faut pouvoir la financer."
+    },
+    {
+      "id": "cfa-t05-calc47",
+      "group": "r26",
+      "category": "Mini-cas",
+      "title": "Cinq prix, quelle stratégie ?",
+      "prompt": "Cinq entreprises fictives. (1) Un parking coûte plus cher les soirs de match. (2) Un fournisseur de vis facture 0,08 € pièce jusqu'à 1 000 vis, puis 0,05 €. (3) Un logiciel de maintenance coûte au client une part des pannes qu'il évite. (4) Un domaine vend ses vieilles bouteilles au plus offrant. (5) Un céréalier vend son blé au cours du jour, comme tous ses voisins. Nomme chaque stratégie de prix. Laquelle montre une absence de pouvoir de prix ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Le prix dépend-il du moment, de la quantité, de l'utilité, des offres, ou du marché ?"
+        },
+        {
+          "title": "Le parking",
+          "detail": "Le prix suit la demande du moment : prix dynamique (dynamic pricing)."
+        },
+        {
+          "title": "Les vis",
+          "detail": "Le prix dépend de la quantité : prix par paliers (tiered pricing)."
+        },
+        {
+          "title": "Le logiciel",
+          "detail": "Le prix suit l'utilité pour le client : prix à la valeur (value-based pricing)."
+        },
+        {
+          "title": "Les bouteilles",
+          "detail": "Les acheteurs surenchérissent : prix aux enchères (auction pricing)."
+        },
+        {
+          "title": "Le blé",
+          "detail": "Produit banal (commodity), nombreux vendeurs : preneur de prix (price taker), sans pouvoir de prix (pricing power)."
+        }
+      ],
+      "answer": "1 dynamique · 2 par paliers · 3 à la valeur · 4 aux enchères · 5 preneur de prix, sans pouvoir de prix",
+      "trap": "Confondre les deux premiers. Une remise le mardi est dynamique ; une remise au-delà de dix unités est par paliers."
+    },
+    {
+      "id": "cfa-t05-calc48",
+      "group": "r26",
+      "category": "Mini-cas",
+      "title": "C'est presque gratuit : qui paie ?",
+      "prompt": "Cinq offres fictives. (1) Un dictionnaire en ligne gratuit affiche des publicités. (2) Un outil de retouche photo est gratuit pour toujours ; l'export en haute qualité coûte 4 € par mois. (3) Un service de repas est vendu à perte pendant un an, le temps de couvrir dix villes. (4) Une imprimante est vendue presque à prix coûtant, mais ses cartouches rapportent beaucoup. (5) Un billet d'avion coûte 19 € ; la valise et le choix du siège sont en supplément. Nomme chaque modèle et dis qui finit par payer.",
+      "steps": [
+        {
+          "title": "Les questions à se poser",
+          "detail": "Qui paie : l'utilisateur ou un tiers ? L'offre basse est-elle provisoire ou durable ? L'achat en plus est-il indispensable ?"
+        },
+        {
+          "title": "Le dictionnaire",
+          "detail": "Un tiers paie, l'annonceur : revenu caché (hidden revenue)."
+        },
+        {
+          "title": "L'outil photo",
+          "detail": "Base gratuite durable, fonctions payantes : freemium. Les utilisateurs exigeants paient."
+        },
+        {
+          "title": "Les repas",
+          "detail": "Prix bas pour un temps, pour grandir vite : prix de pénétration (penetration pricing). Les investisseurs financent d'abord les pertes. Les clients paient ensuite, quand le prix remonte. Si la taille fait baisser les coûts, l'offre peut aussi devenir rentable sans hausse de prix."
+        },
+        {
+          "title": "L'imprimante",
+          "detail": "Le consommable est indispensable : rasoir et lames (razors-and-blades). L'acheteur paie à chaque cartouche."
+        },
+        {
+          "title": "Le billet",
+          "detail": "Les suppléments sont facultatifs : options (add-on pricing). Les voyageurs qui les choisissent paient."
+        }
+      ],
+      "answer": "1 revenu caché, l'annonceur · 2 freemium, les utilisateurs avancés · 3 pénétration, les investisseurs puis les clients · 4 rasoir et lames, l'acheteur de cartouches · 5 options, les voyageurs qui en prennent",
+      "trap": "Prendre la valise pour une lame de rasoir. Sans cartouche, l'imprimante n'imprime pas ; sans valise en soute, l'avion t'emmène quand même."
+    },
+    {
+      "id": "cfa-t05-calc49",
+      "group": "r26",
+      "category": "Mini-cas",
+      "title": "Effet de réseau ou crowdsourcing ?",
+      "prompt": "Quatre services fictifs. (1) Une messagerie de quartier attire du monde parce que tous les voisins y sont. (2) Une carte des fontaines publiques est remplie par des promeneurs bénévoles, que les lecteurs ne contactent jamais. (3) Un site met en relation des propriétaires de jardins et des personnes qui cherchent un potager. (4) Un forum de bricolage : les membres y discutent entre eux, et leurs tutoriels sont lus par des visiteurs qui ne s'inscrivent pas. Dis pour chacun s'il y a effet de réseau, crowdsourcing ou les deux. Lequel est un réseau biface ? Pourquoi (3) pourrait-il être gratuit au début pour les propriétaires ?",
+      "steps": [
+        {
+          "title": "La question à se poser",
+          "detail": "Le client vient-il chercher les autres membres, ou un contenu qu'ils ont fabriqué ?"
+        },
+        {
+          "title": "La messagerie",
+          "detail": "On vient pour les autres : effet de réseau (network effect)."
+        },
+        {
+          "title": "La carte",
+          "detail": "Les utilisateurs produisent le contenu : crowdsourcing."
+        },
+        {
+          "title": "Les jardins",
+          "detail": "Deux groupes ont besoin l'un de l'autre : réseau biface (two-sided network), donc effet de réseau."
+        },
+        {
+          "title": "Le forum",
+          "detail": "Discussions entre membres et tutoriels utiles à tous : les deux."
+        },
+        {
+          "title": "La gratuité",
+          "detail": "Sans jardins, aucun jardinier ne vient. Attirer d'abord un côté rend le service utile à l'autre."
+        }
+      ],
+      "answer": "1 effet de réseau · 2 crowdsourcing · 3 effet de réseau, réseau biface · 4 les deux · gratuit pour attirer les jardins, dont dépend la venue des jardiniers",
+      "trap": "Croire que tout service à contenu d'utilisateurs a un effet de réseau. Demande-toi si le client a besoin des autres, ou seulement de leur travail."
     }
   ],
   "flashcards": [
     {
       "id": "cfa-t05-fc1",
-      "question": "Quelles pondérations utiliser dans la formule du WACC ?",
-      "expectation": "Valeur comptable vs valeur de marché / cible",
+      "question": "Quels poids utiliser dans le WACC ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Toujours regarder le coût marginal futur"
+        "Quel financement la direction vise-t-elle, et à quel prix aujourd'hui ?"
       ],
       "bullets": [
         {
-          "text": "Les pondérations cibles en valeur de marché (target market value weights), jamais les valeurs comptables historiques.",
+          "text": "Ceux de la structure cible (target capital structure).",
+          "depth": 0
+        },
+        {
+          "text": "En valeurs de marché plutôt que comptables.",
           "depth": 0
         }
       ],
@@ -173,14 +2966,26 @@
     },
     {
       "id": "cfa-t05-fc2",
-      "question": "Dans la théorie du Pecking Order, quel est l'ordre de préférence des sources de financement ?",
-      "expectation": "Ordre justifié par l'asymétrie d'information",
+      "question": "Théorie de l'ordre de préférence (pecking order) : dans quel ordre l'entreprise choisit-elle ses financements ?",
+      "expectation": "Trois points attendus, et une raison",
       "clues": [
-        "Interne → Dette → Actions"
+        "Du moins visible au plus visible pour les investisseurs."
       ],
       "bullets": [
         {
-          "text": "1. Financement interne (bénéfices mis en réserve) · 2. Dette · 3. Émission d'actions nouvelles en dernier recours (signal négatif perçu par le marché).",
+          "text": "1. L'argent interne, surtout les bénéfices non distribués.",
+          "depth": 0
+        },
+        {
+          "text": "2. La dette.",
+          "depth": 0
+        },
+        {
+          "text": "3. Des actions nouvelles, en dernier.",
+          "depth": 0
+        },
+        {
+          "text": "Raison : l'asymétrie d'information. Émettre des actions envoie un mauvais signal.",
           "depth": 0
         }
       ],
@@ -189,14 +2994,18 @@
     },
     {
       "id": "cfa-t05-fc3",
-      "question": "Que dit la proposition I de Modigliani-Miller AVEC impôts sur les sociétés (sans coûts de faillite) ?",
-      "expectation": "Relation entre V_L et V_U",
+      "question": "Modigliani-Miller, proposition I avec impôt sur les sociétés, sans coût de faillite : que vaut l'entreprise endettée ?",
+      "expectation": "Une formule attendue",
       "clues": [
-        "Bouclier fiscal de la dette"
+        "Que devient l'impôt quand on verse des intérêts ?"
       ],
       "bullets": [
         {
-          "text": "V_L = V_U + t × D : la valeur de l'entreprise endettée augmente de la valeur actuelle du bouclier fiscal.",
+          "text": "V_L = V_U + t × D, pour une dette permanente.",
+          "depth": 0
+        },
+        {
+          "text": "La valeur augmente de la valeur actuelle des économies d'impôt.",
           "depth": 0
         }
       ],
@@ -205,18 +3014,18 @@
     },
     {
       "id": "cfa-t05-fc4",
-      "question": "Quelle différence entre source primaire et source secondaire de liquidité ?",
-      "expectation": "Impact sur l'activité normale",
+      "question": "Source primaire ou secondaire de liquidité : quelle différence ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Cash/crédit vs cession d'actifs"
+        "L'activité continue-t-elle comme avant ?"
       ],
       "bullets": [
         {
-          "text": "Primaire : liquidités, flux d'exploitation, lignes de crédit bancaires (sans perturber l'activité).",
+          "text": "Primaire (primary) : trésorerie, flux de l'activité, crédit bancaire. L'activité normale continue.",
           "depth": 0
         },
         {
-          "text": "Secondaire : renégociation de dette, cession d'actifs, dépôt de bilan (coût élevé ou signal de tension).",
+          "text": "Secondaire (secondary) : dividende réduit, dette renégociée, actifs vendus. Les plans changent, et le marché peut s'inquiéter.",
           "depth": 0
         }
       ],
@@ -225,14 +3034,18 @@
     },
     {
       "id": "cfa-t05-fc5",
-      "question": "Pourquoi les coûts irrécupérables (sunk costs) sont-ils exclus de l'analyse NPV d'un projet ?",
-      "expectation": "Principe des flux incrémentaux",
+      "question": "Pourquoi exclure les coûts irrécupérables (sunk costs) de la VAN d'un projet ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Déjà dépensés quelle que soit la décision"
+        "Compare la situation avec et sans le projet."
       ],
       "bullets": [
         {
-          "text": "Seuls les flux futurs incrémentaux après impôt comptent ; les coûts déjà engagés ne varient pas selon qu'on accepte ou rejette le projet (en revanche, les coûts d'opportunité et externalités/cannibalisations sont inclus).",
+          "text": "Seuls comptent les flux que la décision change.",
+          "depth": 0
+        },
+        {
+          "text": "Cet argent est déjà dépensé, que l'on accepte ou que l'on refuse.",
           "depth": 0
         }
       ],
@@ -241,19 +3054,2107 @@
     },
     {
       "id": "cfa-t05-fc6",
-      "question": "Qu'est-ce qu'une structure à double catégorie d'actions (dual-class shares) en gouvernance ?",
-      "expectation": "Effet sur les droits de vote et le risque d'agence",
+      "question": "Actions à droits de vote inégaux (dual-class shares) : quel mécanisme et quel risque ?",
+      "expectation": "Deux points attendus",
       "clues": [
-        "Fondateurs vs minoritaires"
+        "Compare la part des voix et la part du capital."
       ],
       "bullets": [
         {
-          "text": "Accorde des droits de vote multiples à une catégorie (souvent fondateurs), créant un écart entre contrôle et détention économique (risque pour les actionnaires minoritaires).",
+          "text": "Une catégorie d'actions, souvent celle des fondateurs, a plus de voix que l'autre.",
+          "depth": 0
+        },
+        {
+          "text": "Le contrôle dépasse la part du capital : les minoritaires risquent de voir leurs intérêts négligés.",
           "depth": 0
         }
       ],
       "hasNum": false,
       "group": "r22"
+    },
+    {
+      "id": "cfa-t05-r20-fc1",
+      "group": "r20",
+      "question": "Quelles questions distinguent les formes juridiques d'entreprise ?",
+      "expectation": "Cinq points attendus",
+      "clues": [
+        "Tu hésites entre deux formes : que demandes-tu au juriste ?"
+      ],
+      "bullets": [
+        {
+          "text": "Est-elle distincte de ses propriétaires ?",
+          "depth": 0
+        },
+        {
+          "text": "Qui la dirige ?",
+          "depth": 0
+        },
+        {
+          "text": "Que peuvent perdre les propriétaires ?",
+          "depth": 0
+        },
+        {
+          "text": "Qui paie l'impôt, et combien de fois ?",
+          "depth": 0
+        },
+        {
+          "text": "Est-il facile de lever des fonds ?",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc2",
+      "group": "r20",
+      "question": "Entreprise individuelle (sole proprietorship) : responsabilité, impôt, capitaux ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Une seule personne porte tout."
+      ],
+      "bullets": [
+        {
+          "text": "Responsabilité illimitée du propriétaire.",
+          "depth": 0
+        },
+        {
+          "text": "Résultat imposé une fois, avec ses revenus personnels.",
+          "depth": 0
+        },
+        {
+          "text": "Capitaux limités aux siens et à ce qu'il peut emprunter.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc3",
+      "group": "r20",
+      "question": "Société de personnes (general partnership) : qui dirige et qui répond des dettes ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense à deux associés à égalité."
+      ],
+      "bullets": [
+        {
+          "text": "Tous les associés peuvent diriger, selon leur accord.",
+          "depth": 0
+        },
+        {
+          "text": "Tous répondent des dettes sans limite.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc4",
+      "group": "r20",
+      "question": "Commandite (limited partnership) : que risque chaque type d'associé ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Celui qui dirige n'a pas la même protection."
+      ],
+      "bullets": [
+        {
+          "text": "Le commandité (general partner) dirige et répond des dettes sans limite.",
+          "depth": 0
+        },
+        {
+          "text": "Le commanditaire (limited partner) ne risque que sa mise.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc5",
+      "group": "r20",
+      "question": "LLP et LP : quelle différence de responsabilité ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Cherche s'il faut un commandité."
+      ],
+      "bullets": [
+        {
+          "text": "LP : au moins un associé répond sans limite.",
+          "depth": 0
+        },
+        {
+          "text": "LLP : chaque associé est protégé, surtout contre les fautes des autres ; forme souvent réservée aux professions de services.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc6",
+      "group": "r20",
+      "question": "Quels sont les traits d'une société par actions (corporation) ?",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "Compare avec l'entreprise individuelle."
+      ],
+      "bullets": [
+        {
+          "text": "Personne juridique distincte de ses propriétaires et de ses dirigeants.",
+          "depth": 0
+        },
+        {
+          "text": "Responsabilité limitée pour tous les actionnaires.",
+          "depth": 0
+        },
+        {
+          "text": "Propriété et direction séparées, avec un conseil élu.",
+          "depth": 0
+        },
+        {
+          "text": "Large accès au capital, en dette comme en actions.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc7",
+      "group": "r20",
+      "question": "Comment calculer le taux effectif avec double imposition (double taxation) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le second impôt arrive après le premier."
+      ],
+      "bullets": [
+        {
+          "text": "Impôt de la société, puis impôt sur les dividendes.",
+          "depth": 0
+        },
+        {
+          "text": "Taux = t société + part distribuée × t dividendes × (1 − t société).",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t05-r20-fc8",
+      "group": "r20",
+      "question": "Une société soumise à la double imposition garde tout son bénéfice. Quel impôt est payé cette année ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Quel événement déclenche le second impôt ?"
+      ],
+      "bullets": [
+        {
+          "text": "L'impôt sur les sociétés seulement.",
+          "depth": 0
+        },
+        {
+          "text": "L'impôt sur les dividendes est repoussé jusqu'à une distribution.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc9",
+      "group": "r20",
+      "question": "Société cotée ou non cotée : quelles différences pour l'investisseur ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Tu veux vendre demain : que se passe-t-il ?"
+      ],
+      "bullets": [
+        {
+          "text": "Cotée : revente facile, prix visible, comptes publiés régulièrement.",
+          "depth": 0
+        },
+        {
+          "text": "Non cotée : revente difficile, prix négocié, peu d'informations publiques.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc10",
+      "group": "r20",
+      "question": "Qu'exclut-on du flottant (free float) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui garde ses titres longtemps ?"
+      ],
+      "bullets": [
+        {
+          "text": "Les titres des initiés, dont les fondateurs dirigeants.",
+          "depth": 0
+        },
+        {
+          "text": "Ceux des investisseurs stratégiques et des sponsors.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc11",
+      "group": "r20",
+      "question": "IPO, cotation directe (direct listing), SPAC : laquelle n'apporte pas d'argent neuf, en version classique, et d'où vient l'argent des deux autres ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Demande-toi si des actions sont créées."
+      ],
+      "bullets": [
+        {
+          "text": "La cotation directe : seules des actions existantes sont vendues.",
+          "depth": 0
+        },
+        {
+          "text": "IPO : actions nouvelles. SPAC : la coquille a levé l'argent avant l'achat.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r20-fc12",
+      "group": "r20",
+      "question": "Pourquoi retirer une société de la bourse (going private) ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Que coûte le fait d'être coté ?"
+      ],
+      "bullets": [
+        {
+          "text": "La réorganiser loin de la pression du marché.",
+          "depth": 0
+        },
+        {
+          "text": "Éviter les coûts et les obligations de la cotation.",
+          "depth": 0
+        },
+        {
+          "text": "L'acquéreur pense créer plus de valeur que le prix payé.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc1",
+      "group": "r21",
+      "question": "Prêteur ou actionnaire : quels droits sur l'argent de l'entreprise ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui est payé en premier ?"
+      ],
+      "bullets": [
+        {
+          "text": "Prêteur : un montant contractuel, payé en priorité.",
+          "depth": 0
+        },
+        {
+          "text": "Actionnaire : ce qui reste, une fois tout le monde payé (residual claim).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc2",
+      "group": "r21",
+      "question": "À l'échéance, que reçoit le prêteur si la firme vaut moins que la dette promise ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il passe avant les actionnaires."
+      ],
+      "bullets": [
+        {
+          "text": "Toute la valeur de la firme, donc moins que promis.",
+          "depth": 0
+        },
+        {
+          "text": "Les actionnaires ne reçoivent rien.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc3",
+      "group": "r21",
+      "question": "Pourquoi prêteurs et actionnaires jugent-ils différemment un projet risqué ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare leur gain maximal."
+      ],
+      "bullets": [
+        {
+          "text": "Le prêteur a un gain plafonné : il craint surtout l'échec.",
+          "depth": 0
+        },
+        {
+          "text": "L'actionnaire a un gain sans plafond et une perte limitée à sa mise.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc4",
+      "group": "r21",
+      "question": "Quand la dette augmente-t-elle le ROE ? Sans impôt.",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare deux taux."
+      ],
+      "bullets": [
+        {
+          "text": "Quand les actifs rapportent plus que le coût de la dette.",
+          "depth": 0
+        },
+        {
+          "text": "Sinon, elle le réduit.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc5",
+      "group": "r21",
+      "question": "À quoi servent les clauses (covenants) d'un contrat de dette ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense au conflit avec les actionnaires."
+      ],
+      "bullets": [
+        {
+          "text": "Protéger les prêteurs contre des décisions qui augmentent leur risque.",
+          "depth": 0
+        },
+        {
+          "text": "Exemples : dette maximale, couverture minimale des intérêts.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc6",
+      "group": "r21",
+      "question": "Théorie des actionnaires ou des parties prenantes : quel but pour l'entreprise ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un groupe ou plusieurs ?"
+      ],
+      "bullets": [
+        {
+          "text": "Shareholder theory : maximiser la valeur des actions.",
+          "depth": 0
+        },
+        {
+          "text": "Stakeholder theory : équilibrer les intérêts de tous les groupes concernés.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc7",
+      "group": "r21",
+      "question": "Porteurs d'obligations et banques : quelle différence d'information et d'influence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Dette publique ou dette privée ?"
+      ],
+      "bullets": [
+        {
+          "text": "Porteurs (public debt) : information publique, peu d'influence.",
+          "depth": 0
+        },
+        {
+          "text": "Banques (private debt) : parfois des informations non publiques, et une relation directe.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc8",
+      "group": "r21",
+      "question": "Que cherchent les fournisseurs, les clients et l'État ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Chacun attend autre chose que le profit de l'entreprise."
+      ],
+      "bullets": [
+        {
+          "text": "Fournisseurs : un client stable qui paie.",
+          "depth": 0
+        },
+        {
+          "text": "Clients : qualité, prix raisonnable, service.",
+          "depth": 0
+        },
+        {
+          "text": "État : impôts, emploi, respect des lois.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc9",
+      "group": "r21",
+      "question": "Administrateur interne ou indépendant : que gagne-t-on avec chacun ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui travaille dans l'entreprise ?"
+      ],
+      "bullets": [
+        {
+          "text": "Interne (inside director) : il connaît bien l'entreprise.",
+          "depth": 0
+        },
+        {
+          "text": "Indépendant (independent director) : aucun lien important, meilleur contrôle de la direction.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc10",
+      "group": "r21",
+      "question": "Conseil à un ou à deux niveaux : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui siège avec qui ?"
+      ],
+      "bullets": [
+        {
+          "text": "Un niveau (one-tier) : internes et indépendants siègent ensemble.",
+          "depth": 0
+        },
+        {
+          "text": "Deux niveaux (two-tier) : un conseil de surveillance contrôle un directoire.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc11",
+      "group": "r21",
+      "question": "Conseil à renouvellement échelonné (staggered board) : avantage et défaut ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Vu par la direction, puis par un nouvel actionnaire."
+      ],
+      "bullets": [
+        {
+          "text": "Avantage : continuité.",
+          "depth": 0
+        },
+        {
+          "text": "Défaut : il faut plusieurs assemblées pour changer la majorité, ce qui affaiblit les actionnaires.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc12",
+      "group": "r21",
+      "question": "Risque climatique physique ou de transition : comment trancher ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qu'est-ce qui touche l'entreprise ?"
+      ],
+      "bullets": [
+        {
+          "text": "Physique : le climat abîme les actifs ou gêne l'activité.",
+          "depth": 0
+        },
+        {
+          "text": "De transition : les règles, les techniques ou les clients vont vers le bas carbone.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r21-fc13",
+      "group": "r21",
+      "question": "Risque ESG lointain : dans quel ordre sont exposés actions, dette courte et dette longue ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense au rang, puis à la date de remboursement."
+      ],
+      "bullets": [
+        {
+          "text": "Actions d'abord, puis dette longue, puis dette courte.",
+          "depth": 0
+        },
+        {
+          "text": "Une dette remboursée avant le choc n'est presque pas touchée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc1",
+      "group": "r22",
+      "question": "Relation principal-agent : qui est qui dans une société par actions ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui délègue ?"
+      ],
+      "bullets": [
+        {
+          "text": "Principaux : les actionnaires.",
+          "depth": 0
+        },
+        {
+          "text": "Agents : les administrateurs et les dirigeants.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc2",
+      "group": "r22",
+      "question": "Coûts d'agence (agency costs) : directs ou indirects ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "L'un se lit sur une facture."
+      ],
+      "bullets": [
+        {
+          "text": "Directs : ce qu'on dépense pour surveiller.",
+          "depth": 0
+        },
+        {
+          "text": "Indirects : les bonnes affaires manquées.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc3",
+      "group": "r22",
+      "question": "Quand l'asymétrie d'information (information asymmetry) est-elle forte ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Taille, produits, suivi."
+      ],
+      "bullets": [
+        {
+          "text": "Entreprise grande, avec plusieurs métiers ou pays.",
+          "depth": 0
+        },
+        {
+          "text": "Produits complexes.",
+          "depth": 0
+        },
+        {
+          "text": "Peu d'investisseurs institutionnels et faible flottant.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc4",
+      "group": "r22",
+      "question": "Pourquoi un dirigeant prend-il souvent moins de risque que les actionnaires ne le voudraient ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare leurs placements."
+      ],
+      "bullets": [
+        {
+          "text": "Son salaire et sa carrière dépendent d'une seule entreprise.",
+          "depth": 0
+        },
+        {
+          "text": "Les actionnaires, eux, diversifient.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc5",
+      "group": "r22",
+      "question": "Quel lien entre la paie d'un dirigeant et sa prise de risque ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare options et salaire fixe."
+      ],
+      "bullets": [
+        {
+          "text": "Beaucoup d'options : la baisse coûte peu, il peut prendre trop de risque.",
+          "depth": 0
+        },
+        {
+          "text": "Surtout du fixe : la hausse ne paie pas, il en prend trop peu.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc6",
+      "group": "r22",
+      "question": "Construction d'empire (empire building) et enracinement (entrenchment) : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Grossir ou durer ?"
+      ],
+      "bullets": [
+        {
+          "text": "Empire : grandir, souvent par des rachats, pour augmenter sa paie ou son pouvoir.",
+          "depth": 0
+        },
+        {
+          "text": "Enracinement : se rendre indispensable pour garder son poste.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc7",
+      "group": "r22",
+      "question": "Actionnaire de contrôle et minoritaires : d'où vient le conflit ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Leurs fortunes ne sont pas réparties de la même façon."
+      ],
+      "bullets": [
+        {
+          "text": "Le premier peut décider seul, selon ses propres intérêts.",
+          "depth": 0
+        },
+        {
+          "text": "Il peut vouloir diversifier l'entreprise, ce que les minoritaires font eux-mêmes ailleurs.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc8",
+      "group": "r22",
+      "question": "Quelles décisions d'actionnaires nuisent aux prêteurs déjà en place ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Trois façons d'augmenter leur risque."
+      ],
+      "bullets": [
+        {
+          "text": "Choisir des projets plus risqués.",
+          "depth": 0
+        },
+        {
+          "text": "Emprunter davantage.",
+          "depth": 0
+        },
+        {
+          "text": "Verser plus de dividendes.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc9",
+      "group": "r22",
+      "question": "Assemblée annuelle (AGM) ou extraordinaire (EGM) : quels sujets ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Le calendrier ou l'exception ?"
+      ],
+      "bullets": [
+        {
+          "text": "AGM : comptes, auditeur, administrateurs ; majorité simple.",
+          "depth": 0
+        },
+        {
+          "text": "EGM : statuts, fusion, liquidation ; souvent une majorité renforcée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc10",
+      "group": "r22",
+      "question": "Procuration (proxy) et bataille de procurations (proxy contest) : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un vote ou une campagne ?"
+      ],
+      "bullets": [
+        {
+          "text": "Proxy : je confie mon vote à quelqu'un.",
+          "depth": 0
+        },
+        {
+          "text": "Proxy contest : un groupe demande ces votes aux autres actionnaires pour imposer ses choix.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc11",
+      "group": "r22",
+      "question": "Comment un activiste peut-il faire pression sur la direction ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Du vote à la presse."
+      ],
+      "bullets": [
+        {
+          "text": "Résolutions et sièges au conseil.",
+          "depth": 0
+        },
+        {
+          "text": "Bataille de procurations.",
+          "depth": 0
+        },
+        {
+          "text": "Procès ou appel public aux autres actionnaires.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc12",
+      "group": "r22",
+      "question": "Pilule empoisonnée (poison pill) : quel mécanisme ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui a le droit d'acheter ?"
+      ],
+      "bullets": [
+        {
+          "text": "Tous les actionnaires, sauf l'attaquant, peuvent acheter des actions à bas prix.",
+          "depth": 0
+        },
+        {
+          "text": "La part de l'attaquant est diluée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc13",
+      "group": "r22",
+      "question": "De quoi s'occupe le comité d'audit (audit committee) ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Peut-on croire les comptes ?"
+      ],
+      "bullets": [
+        {
+          "text": "De la qualité des comptes et du contrôle interne.",
+          "depth": 0
+        },
+        {
+          "text": "De l'audit interne.",
+          "depth": 0
+        },
+        {
+          "text": "Du choix d'un auditeur externe indépendant.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc14",
+      "group": "r22",
+      "question": "Trustee et comité de créanciers (creditor committee) : quel rôle ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Avant ou pendant la crise ?"
+      ],
+      "bullets": [
+        {
+          "text": "Trustee : il contrôle le respect du contrat pour les porteurs.",
+          "depth": 0
+        },
+        {
+          "text": "Comité : il négocie pour les créanciers quand l'entreprise est en difficulté.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r22-fc15",
+      "group": "r22",
+      "question": "Quels bénéfices attendre d'une bonne gouvernance ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Suis la chaîne jusqu'au coût de la dette."
+      ],
+      "bullets": [
+        {
+          "text": "Contrôles plus efficaces et meilleures décisions.",
+          "depth": 0
+        },
+        {
+          "text": "Moins de risques juridiques et de réputation.",
+          "depth": 0
+        },
+        {
+          "text": "Risque de défaut plus faible, dette moins chère, valeur plus élevée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc1",
+      "group": "r23",
+      "question": "Que mesure le cycle de conversion de trésorerie (cash conversion cycle) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Deux dates à relier."
+      ],
+      "bullets": [
+        {
+          "text": "Les jours entre le paiement des fournisseurs et l'encaissement des clients.",
+          "depth": 0
+        },
+        {
+          "text": "CCC = DOH + DSO − DPO.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc2",
+      "group": "r23",
+      "question": "DOH, DSO, DPO : quel dénominateur pour chacun ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Au coût ou au prix de vente ?"
+      ],
+      "bullets": [
+        {
+          "text": "DOH : coût des ventes.",
+          "depth": 0
+        },
+        {
+          "text": "DSO : ventes.",
+          "depth": 0
+        },
+        {
+          "text": "DPO : achats, ou coût des ventes si les achats sont inconnus.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc3",
+      "group": "r23",
+      "question": "Comment retrouver les achats à partir des comptes ?",
+      "expectation": "Un point attendu",
+      "clues": [
+        "Le stock a pu varier."
+      ],
+      "bullets": [
+        {
+          "text": "Achats = coût des ventes + stock final − stock initial.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc4",
+      "group": "r23",
+      "question": "Un CCC négatif : que signifie-t-il ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pense à un supermarché."
+      ],
+      "bullets": [
+        {
+          "text": "L'entreprise encaisse ses clients avant de payer ses fournisseurs.",
+          "depth": 0
+        },
+        {
+          "text": "Ses fournisseurs financent son activité.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc5",
+      "group": "r23",
+      "question": "Quels risques prend-on en raccourcissant trop le CCC ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Un risque pour chaque durée."
+      ],
+      "bullets": [
+        {
+          "text": "Stocks trop faibles : ruptures.",
+          "depth": 0
+        },
+        {
+          "text": "Crédit client trop court : ventes perdues.",
+          "depth": 0
+        },
+        {
+          "text": "Fournisseurs payés tard : remises perdues, relation abîmée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc6",
+      "group": "r23",
+      "question": "« 1/10 net 30 » : que signifient ces conditions ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Lis les nombres de gauche à droite."
+      ],
+      "bullets": [
+        {
+          "text": "1 % de remise si l'on paie au plus tard le 10e jour.",
+          "depth": 0
+        },
+        {
+          "text": "Sinon, la totalité au 30e jour.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t05-r23-fc7",
+      "group": "r23",
+      "question": "Remise fournisseur : quand vaut-il mieux emprunter à la banque pour la prendre ?",
+      "expectation": "Une condition attendue",
+      "clues": [
+        "Compare deux taux annuels."
+      ],
+      "bullets": [
+        {
+          "text": "Quand le taux effectif de la remise perdue dépasse celui du prêt.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc8",
+      "group": "r23",
+      "question": "Fonds de roulement total ou net : que retire-t-on pour le net ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Garde seulement l'exploitation, comme dans le BFR français."
+      ],
+      "bullets": [
+        {
+          "text": "À l'actif : la trésorerie et les titres négociables.",
+          "depth": 0
+        },
+        {
+          "text": "Au passif : la dette courte et la part courante de la dette longue.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc9",
+      "group": "r23",
+      "question": "Liquidité et solvabilité : quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Question d'horizon."
+      ],
+      "bullets": [
+        {
+          "text": "Liquidité (liquidity) : payer ce qui arrive à court terme.",
+          "depth": 0
+        },
+        {
+          "text": "Solvabilité (solvency) : porter ses dettes à long terme.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc10",
+      "group": "r23",
+      "question": "Frein (drag) ou ponction (pull) sur la liquidité ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Entrées ou sorties ?"
+      ],
+      "bullets": [
+        {
+          "text": "Drag : les encaissements arrivent plus tard.",
+          "depth": 0
+        },
+        {
+          "text": "Pull : les paiements sortent plus tôt, ou la banque réduit une ligne de crédit.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc11",
+      "group": "r23",
+      "question": "Quels actifs entrent dans chaque ratio : current, quick, cash ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Du plus large au plus strict."
+      ],
+      "bullets": [
+        {
+          "text": "Current : tous les actifs courants.",
+          "depth": 0
+        },
+        {
+          "text": "Quick : trésorerie, titres et créances.",
+          "depth": 0
+        },
+        {
+          "text": "Cash : trésorerie et titres.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc12",
+      "group": "r23",
+      "question": "Current ratio supérieur à 1 : que devient-il si l'on règle une dette fournisseur avec la trésorerie ?",
+      "expectation": "Le sens de variation attendu",
+      "clues": [
+        "Essaie avec 6 et 3."
+      ],
+      "bullets": [
+        {
+          "text": "Il augmente : numérateur et dénominateur baissent du même montant.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t05-r23-fc13",
+      "group": "r23",
+      "question": "Approche conservatrice, modérée ou agressive : quel financement pour les actifs courants ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Sépare part permanente et part saisonnière."
+      ],
+      "bullets": [
+        {
+          "text": "Conservatrice : du long terme pour la part permanente et une partie de la saison.",
+          "depth": 0
+        },
+        {
+          "text": "Modérée : long terme pour la part permanente, court terme pour la saison.",
+          "depth": 0
+        },
+        {
+          "text": "Agressive : du court terme même pour une partie du permanent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r23-fc14",
+      "group": "r23",
+      "question": "Qu'est-ce que l'adossement des durées (match funding) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare la vie de l'actif et celle du prêt."
+      ],
+      "bullets": [
+        {
+          "text": "Financer un besoin avec une ressource de durée proche.",
+          "depth": 0
+        },
+        {
+          "text": "On évite de renouveler un prêt au mauvais moment.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc1",
+      "group": "r24",
+      "question": "Quelles sont les quatre familles de projets d'investissement ?",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "Quel est le but de la dépense ?"
+      ],
+      "bullets": [
+        {
+          "text": "Maintien de l'activité (going concern).",
+          "depth": 0
+        },
+        {
+          "text": "Mise en conformité (regulatory/compliance).",
+          "depth": 0
+        },
+        {
+          "text": "Expansion.",
+          "depth": 0
+        },
+        {
+          "text": "Autres : métier inconnu, technologie nouvelle.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc2",
+      "group": "r24",
+      "question": "Quelles sont les étapes de l'allocation du capital ?",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "De l'idée au contrôle."
+      ],
+      "bullets": [
+        {
+          "text": "Trouver des idées.",
+          "depth": 0
+        },
+        {
+          "text": "Analyser chaque projet.",
+          "depth": 0
+        },
+        {
+          "text": "Établir le budget global.",
+          "depth": 0
+        },
+        {
+          "text": "Suivre les résultats (post-audit).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc3",
+      "group": "r24",
+      "question": "À quoi sert le suivi après investissement (post-audit) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Il regarde derrière pour mieux prévoir."
+      ],
+      "bullets": [
+        {
+          "text": "Comparer les résultats aux prévisions et expliquer les écarts.",
+          "depth": 0
+        },
+        {
+          "text": "Améliorer les prévisions et les décisions suivantes.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc4",
+      "group": "r24",
+      "question": "VAN (NPV) : quelle règle pour un projet indépendant ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Regarde le signe."
+      ],
+      "bullets": [
+        {
+          "text": "Positive : accepter, elle augmente la richesse des actionnaires.",
+          "depth": 0
+        },
+        {
+          "text": "Nulle : indifférent.",
+          "depth": 0
+        },
+        {
+          "text": "Négative : refuser.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc5",
+      "group": "r24",
+      "question": "TRI (IRR) : définition et règle de décision pour un projet classique ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que vaut alors la VAN ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le taux qui ramène la VAN à zéro.",
+          "depth": 0
+        },
+        {
+          "text": "Accepter s'il dépasse le taux exigé (hurdle rate).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc6",
+      "group": "r24",
+      "question": "Projets mutuellement exclusifs : que faire si VAN et TRI se contredisent ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Lequel mesure la richesse créée ?"
+      ],
+      "bullets": [
+        {
+          "text": "Suivre la VAN.",
+          "depth": 0
+        },
+        {
+          "text": "Le désaccord vient de la taille ou du calendrier des flux.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc7",
+      "group": "r24",
+      "question": "Quelle hypothèse de réinvestissement derrière la VAN et le TRI ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "À quel taux replace-t-on les flux reçus ?"
+      ],
+      "bullets": [
+        {
+          "text": "VAN : au taux exigé.",
+          "depth": 0
+        },
+        {
+          "text": "TRI : au TRI lui-même, souvent trop optimiste.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc8",
+      "group": "r24",
+      "question": "Quand un projet peut-il avoir plusieurs TRI ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compte les changements de signe."
+      ],
+      "bullets": [
+        {
+          "text": "Quand ses flux changent plusieurs fois de signe (unconventional).",
+          "depth": 0
+        },
+        {
+          "text": "On décide alors avec la VAN.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc9",
+      "group": "r24",
+      "question": "ROIC : quelle formule, et quelle décomposition ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Deux façons de l'augmenter."
+      ],
+      "bullets": [
+        {
+          "text": "NOPAT / capital investi moyen.",
+          "depth": 0
+        },
+        {
+          "text": "Marge après impôt × rotation du capital.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc10",
+      "group": "r24",
+      "question": "Quelles limites a le ROIC ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Que ne voit pas un ratio tiré des comptes ?"
+      ],
+      "bullets": [
+        {
+          "text": "Il regarde le passé.",
+          "depth": 0
+        },
+        {
+          "text": "Il dépend des choix comptables.",
+          "depth": 0
+        },
+        {
+          "text": "C'est une moyenne : il peut cacher de mauvais projets.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc11",
+      "group": "r24",
+      "question": "Coût d'opportunité (opportunity cost) d'un local déjà possédé : faut-il le compter ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Avec et sans le projet."
+      ],
+      "bullets": [
+        {
+          "text": "Oui, si l'on renonce à un loyer ou à une vente.",
+          "depth": 0
+        },
+        {
+          "text": "On compte le revenu perdu, après impôt.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc12",
+      "group": "r24",
+      "question": "Amortissement : quel effet sur les flux d'un projet ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Regarde la caisse, puis l'impôt."
+      ],
+      "bullets": [
+        {
+          "text": "Ce n'est pas une dépense.",
+          "depth": 0
+        },
+        {
+          "text": "Il réduit l'impôt : économie = amortissement × taux d'impôt.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc13",
+      "group": "r24",
+      "question": "Pourquoi ne pas retirer les intérêts des flux d'un projet ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Où sont-ils déjà comptés ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le taux d'actualisation contient déjà le coût du financement.",
+          "depth": 0
+        },
+        {
+          "text": "Les retirer les compterait deux fois.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc14",
+      "group": "r24",
+      "question": "Flux nominaux ou réels : quel taux pour chacun ?",
+      "expectation": "Une règle attendue",
+      "clues": [
+        "Même traitement de l'inflation."
+      ],
+      "bullets": [
+        {
+          "text": "Flux nominaux avec taux nominal, flux réels avec taux réel.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc15",
+      "group": "r24",
+      "question": "Cite quatre biais de comportement qui faussent l'allocation du capital.",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "Pense à ceux qui décident, et à leur paie."
+      ],
+      "bullets": [
+        {
+          "text": "Projet favori (pet project).",
+          "depth": 0
+        },
+        {
+          "text": "Inertie : le budget copie celui de l'an dernier.",
+          "depth": 0
+        },
+        {
+          "text": "Décider sur le bénéfice par action ou le ROE.",
+          "depth": 0
+        },
+        {
+          "text": "S'arrêter à la première idée.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r24-fc16",
+      "group": "r24",
+      "question": "Quels types d'options réelles (real options) connais-tu ?",
+      "expectation": "Quatre points attendus",
+      "clues": [
+        "Quand, combien, comment ?"
+      ],
+      "bullets": [
+        {
+          "text": "Calendrier (timing) : attendre.",
+          "depth": 0
+        },
+        {
+          "text": "Taille (sizing) : abandonner ou agrandir.",
+          "depth": 0
+        },
+        {
+          "text": "Flexibilité (flexibility) : changer les prix ou la production.",
+          "depth": 0
+        },
+        {
+          "text": "Fondamentale (fundamental) : le projet entier dépend d'un prix de marché.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc1",
+      "group": "r25",
+      "question": "Pourquoi seul le coût de la dette est-il multiplié par (1 − t) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que déduit-on du bénéfice imposable ?"
+      ],
+      "bullets": [
+        {
+          "text": "Les intérêts sont déductibles dans la plupart des pays.",
+          "depth": 0
+        },
+        {
+          "text": "Les dividendes, ordinaires ou privilégiés, ne le sont pas.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t05-r25-fc2",
+      "group": "r25",
+      "question": "D/E = 0,60 : quel est le poids de la dette ?",
+      "expectation": "Un calcul attendu",
+      "clues": [
+        "Le total n'est pas E."
+      ],
+      "bullets": [
+        {
+          "text": "0,60 / 1,60 = 37,5 %.",
+          "depth": 0
+        }
+      ],
+      "hasNum": true
+    },
+    {
+      "id": "cfa-t05-r25-fc3",
+      "group": "r25",
+      "question": "Quels traits augmentent la capacité d'endettement (debt capacity) ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Pense aux flux, puis aux garanties."
+      ],
+      "bullets": [
+        {
+          "text": "Ventes et flux stables et prévisibles.",
+          "depth": 0
+        },
+        {
+          "text": "Faible levier opérationnel.",
+          "depth": 0
+        },
+        {
+          "text": "Actifs corporels, faciles à saisir et à revendre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc4",
+      "group": "r25",
+      "question": "Démarrage, croissance, maturité : comment change le financement ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Suis les flux de trésorerie."
+      ],
+      "bullets": [
+        {
+          "text": "Démarrage : presque tout en actions.",
+          "depth": 0
+        },
+        {
+          "text": "Croissance : un peu de dette, souvent garantie.",
+          "depth": 0
+        },
+        {
+          "text": "Maturité : beaucoup plus de dette, à bas coût.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc5",
+      "group": "r25",
+      "question": "Pourquoi une jeune société choisit-elle la dette convertible (convertible debt) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que reçoit le prêteur en échange ?"
+      ],
+      "bullets": [
+        {
+          "text": "Un taux plus bas, contre le droit de convertir en actions.",
+          "depth": 0
+        },
+        {
+          "text": "Pas de dilution immédiate.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc6",
+      "group": "r25",
+      "question": "Quels facteurs externes pèsent sur la structure du capital ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Regarde hors de l'entreprise."
+      ],
+      "bullets": [
+        {
+          "text": "Taux de référence et écarts de crédit (credit spreads).",
+          "depth": 0
+        },
+        {
+          "text": "Conjoncture et réglementation.",
+          "depth": 0
+        },
+        {
+          "text": "Habitudes du secteur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc7",
+      "group": "r25",
+      "question": "Modigliani-Miller sans impôt : que devient la valeur quand on ajoute de la dette ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui partage le résultat d'exploitation ?"
+      ],
+      "bullets": [
+        {
+          "text": "Elle ne change pas : V avec dette = V sans dette.",
+          "depth": 0
+        },
+        {
+          "text": "Le WACC ne change pas non plus.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc8",
+      "group": "r25",
+      "question": "Modigliani-Miller, proposition II : que devient le coût des actions ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui supporte le risque en plus ?"
+      ],
+      "bullets": [
+        {
+          "text": "Il monte de façon linéaire avec D/E.",
+          "depth": 0
+        },
+        {
+          "text": "Sans impôt, cette hausse compense exactement la dette moins chère.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc9",
+      "group": "r25",
+      "question": "Bouclier fiscal (tax shield) : t × D et t × taux de la dette × D, quelle différence ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Une année ou toutes ?"
+      ],
+      "bullets": [
+        {
+          "text": "t × D : la valeur actuelle de toutes les économies d'impôt, pour une dette permanente.",
+          "depth": 0
+        },
+        {
+          "text": "t × taux de la dette × D : l'économie d'une seule année.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc10",
+      "group": "r25",
+      "question": "Coûts de détresse (financial distress) : directs ou indirects ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Qui envoie une facture ?"
+      ],
+      "bullets": [
+        {
+          "text": "Directs : avocats et frais de procédure.",
+          "depth": 0
+        },
+        {
+          "text": "Indirects : clients, salariés et projets perdus, fournisseurs plus exigeants.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc11",
+      "group": "r25",
+      "question": "Théorie du compromis (static trade-off) : où est la structure optimale ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Compare ce que rapporte et coûte le dernier euro de dette."
+      ],
+      "bullets": [
+        {
+          "text": "Là où l'avantage fiscal d'un euro de dette égale son coût en risque de détresse.",
+          "depth": 0
+        },
+        {
+          "text": "Le WACC y est minimal et la valeur maximale.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc12",
+      "group": "r25",
+      "question": "Structure cible inconnue : quels poids un analyste peut-il prendre pour le WACC ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Trois solutions de remplacement."
+      ],
+      "bullets": [
+        {
+          "text": "La structure actuelle, en valeurs de marché.",
+          "depth": 0
+        },
+        {
+          "text": "Cette structure, corrigée d'une tendance.",
+          "depth": 0
+        },
+        {
+          "text": "La moyenne du secteur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc13",
+      "group": "r25",
+      "question": "Quel signal envoie une émission d'actions ? Et une émission de dette ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que savent les dirigeants ?"
+      ],
+      "bullets": [
+        {
+          "text": "Actions : ils les croient peut-être trop chères. Plutôt mauvais signe.",
+          "depth": 0
+        },
+        {
+          "text": "Dette : ils s'engagent à payer des sommes fixes. Plutôt bon signe.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc14",
+      "group": "r25",
+      "question": "Coûts d'agence des actions (agency costs of equity) : quelles trois parts ?",
+      "expectation": "Trois points attendus",
+      "clues": [
+        "Que coûte la confiance, et que reste-t-il de gaspillé ?"
+      ],
+      "bullets": [
+        {
+          "text": "Surveillance (monitoring costs).",
+          "depth": 0
+        },
+        {
+          "text": "Engagement (bonding costs).",
+          "depth": 0
+        },
+        {
+          "text": "Pertes résiduelles (residual losses).",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r25-fc15",
+      "group": "r25",
+      "question": "Hypothèse du flux de trésorerie disponible (free cash flow hypothesis) : quel rôle pour la dette ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Que peut-on encore gaspiller ?"
+      ],
+      "bullets": [
+        {
+          "text": "Elle discipline les dirigeants : l'argent promis aux prêteurs ne peut pas être gaspillé.",
+          "depth": 0
+        },
+        {
+          "text": "Elle réduit les coûts d'agence des actions.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc1",
+      "group": "r26",
+      "question": "À quelles cinq questions répond un modèle économique (business model) ?",
+      "expectation": "Cinq points attendus",
+      "clues": [
+        "Des mots courts."
+      ],
+      "bullets": [
+        {
+          "text": "Qui : les clients visés.",
+          "depth": 0
+        },
+        {
+          "text": "Quoi : l'offre.",
+          "depth": 0
+        },
+        {
+          "text": "Où : les canaux de vente.",
+          "depth": 0
+        },
+        {
+          "text": "Comment : les ressources et les fournisseurs.",
+          "depth": 0
+        },
+        {
+          "text": "Combien : le prix.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc2",
+      "group": "r26",
+      "question": "Modèle économique ou plan financier (financial plan) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Cherche les chiffres prévus."
+      ],
+      "bullets": [
+        {
+          "text": "Le modèle décrit comment l'entreprise gagne sa vie.",
+          "depth": 0
+        },
+        {
+          "text": "Le plan financier en donne les prévisions chiffrées.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc3",
+      "group": "r26",
+      "question": "Proposition de valeur (value proposition) ou chaîne de valeur (value chain) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "La promesse et la cuisine."
+      ],
+      "bullets": [
+        {
+          "text": "Proposition : ce qui décide le client à choisir l'entreprise.",
+          "depth": 0
+        },
+        {
+          "text": "Chaîne : ce que l'entreprise organise pour livrer cette valeur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc4",
+      "group": "r26",
+      "question": "Chaîne de valeur ou chaîne d'approvisionnement (supply chain) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Dedans ou dehors ?"
+      ],
+      "bullets": [
+        {
+          "text": "Valeur : les activités de l'entreprise elle-même.",
+          "depth": 0
+        },
+        {
+          "text": "Approvisionnement : elle comprend aussi les entreprises extérieures.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc5",
+      "group": "r26",
+      "question": "D'où vient le pouvoir de prix (pricing power) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pourquoi un client accepterait-il une hausse ?"
+      ],
+      "bullets": [
+        {
+          "text": "Peu de concurrents.",
+          "depth": 0
+        },
+        {
+          "text": "Un produit vraiment différent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc6",
+      "group": "r26",
+      "question": "Prix par paliers (tiered) ou dynamique (dynamic) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Combien ou quand ?"
+      ],
+      "bullets": [
+        {
+          "text": "Par paliers : selon la quantité achetée.",
+          "depth": 0
+        },
+        {
+          "text": "Dynamique : selon le moment et la demande.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc7",
+      "group": "r26",
+      "question": "Freemium ou prix de pénétration (penetration pricing) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Pour combien de temps ?"
+      ],
+      "bullets": [
+        {
+          "text": "Freemium : base gratuite durable, fonctions payantes.",
+          "depth": 0
+        },
+        {
+          "text": "Pénétration : prix très bas pour un temps, pour grandir vite.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc8",
+      "group": "r26",
+      "question": "Revenu caché (hidden revenue) : qui paie ?",
+      "expectation": "Une réponse attendue",
+      "clues": [
+        "L'utilisateur ne paie rien."
+      ],
+      "bullets": [
+        {
+          "text": "Un tiers : un annonceur ou un acheteur de données.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc9",
+      "group": "r26",
+      "question": "Rasoir et lames (razors-and-blades) ou options (add-on pricing) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Retire le second achat."
+      ],
+      "bullets": [
+        {
+          "text": "Lames : l'achat répété est indispensable et porte la marge.",
+          "depth": 0
+        },
+        {
+          "text": "Options : le supplément est facultatif.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc10",
+      "group": "r26",
+      "question": "Offre groupée (bundling) : quel principe ?",
+      "expectation": "Une définition attendue",
+      "clues": [
+        "Pense à un lot de camping."
+      ],
+      "bullets": [
+        {
+          "text": "Vendre ensemble des produits qui se complètent, à un seul prix.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc11",
+      "group": "r26",
+      "question": "Licence (licensing) ou franchise (franchising) ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Un produit ou un commerce entier ?"
+      ],
+      "bullets": [
+        {
+          "text": "Licence : un autre produit ou vend sous un droit, contre une redevance.",
+          "depth": 0
+        },
+        {
+          "text": "Franchise : un indépendant exploite tout le concept sur un territoire, avec l'aide du franchiseur.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc12",
+      "group": "r26",
+      "question": "Qui suit le modèle private label (contract manufacturer) ?",
+      "expectation": "Une réponse attendue",
+      "clues": [
+        "Lis l'étiquette, puis cherche l'usine."
+      ],
+      "bullets": [
+        {
+          "text": "Le fabricant, dont les produits sont vendus sous la marque d'un autre.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc13",
+      "group": "r26",
+      "question": "Effet de réseau (network effect) : définition ?",
+      "expectation": "Une définition attendue",
+      "clues": [
+        "Que change un utilisateur de plus ?"
+      ],
+      "bullets": [
+        {
+          "text": "Le service devient plus utile à chacun quand d'autres l'utilisent.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
+    },
+    {
+      "id": "cfa-t05-r26-fc14",
+      "group": "r26",
+      "question": "Effet de réseau ou crowdsourcing ?",
+      "expectation": "Deux points attendus",
+      "clues": [
+        "Les membres ou leur travail ?"
+      ],
+      "bullets": [
+        {
+          "text": "Réseau : le client vient pour les autres membres.",
+          "depth": 0
+        },
+        {
+          "text": "Crowdsourcing : il vient pour un contenu qu'ils ont produit.",
+          "depth": 0
+        }
+      ],
+      "hasNum": false
     }
   ],
   "qcm": [],
