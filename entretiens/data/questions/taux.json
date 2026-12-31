@@ -1,0 +1,155 @@
+[
+  {
+    "id": "am-hausse-taux",
+    "module": "technique",
+    "theme": "taux",
+    "metiers": [
+      "asset-management",
+      "risques",
+      "banque-privee"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r62",
+        "libelle": "Convexité et duration d'un portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Effet de la duration (%)",
+        "expression": "-6.5*0.5",
+        "decimales": 2,
+        "fr": "−3,25",
+        "en": "−3.25"
+      },
+      {
+        "libelle": "Effet de la convexité (%)",
+        "expression": "0.5*60*0.005**2*100",
+        "decimales": 3,
+        "fr": "0,075",
+        "en": "0.075"
+      },
+      {
+        "libelle": "Variation totale (%)",
+        "expression": "-6.5*0.5+0.5*60*0.005**2*100",
+        "decimales": 3,
+        "fr": "−3,175",
+        "en": "−3.175"
+      },
+      {
+        "libelle": "Perte (M€)",
+        "expression": "200*(6.5*0.005-0.5*60*0.005**2)",
+        "decimales": 2,
+        "fr": "6,35",
+        "en": "6.35"
+      },
+      {
+        "libelle": "DV01 (€)",
+        "expression": "200e6*6.5*0.0001",
+        "decimales": 0,
+        "fr": "130 000",
+        "en": "130,000"
+      },
+      {
+        "libelle": "Contrats à vendre",
+        "expression": "200e6*(6.5-4)*0.0001/85",
+        "decimales": 0,
+        "fr": "588",
+        "en": "588"
+      },
+      {
+        "libelle": "Contrats à vendre après le choc",
+        "expression": "200e6*(6.5-60*0.005-4*(1-0.03175))*0.0001/85",
+        "decimales": 0,
+        "fr": "548",
+        "en": "548"
+      },
+      {
+        "libelle": "Rendement sur un an après une hausse immédiate de 60 pb (%)",
+        "expression": "((1-6.5*0.006+30*0.006**2)*(1.034+0.006)-1)*100",
+        "decimales": 1,
+        "fr": "0,1",
+        "en": "0.1"
+      },
+      {
+        "libelle": "Hausse compensée par le portage (pb)",
+        "expression": "3.4/6.5*100",
+        "decimales": 0,
+        "fr": "52",
+        "en": "52"
+      }
+    ],
+    "fr": {
+      "titre": "Hausse des taux et duration",
+      "enonce": "Tu gères 200 M€ d'obligations d'État, duration modifiée 6,5. Les taux montent de 50 points de base sur toute la courbe. Combien perds-tu, et que fais-tu ?",
+      "donnees": [
+        "Convexité de 60, avec la formule qui contient le facteur un demi.",
+        "Hausse instantanée et parallèle ; ni coupon ni effet de change.",
+        "Rendement actuariel du portefeuille avant le choc : 3,4 %."
+      ],
+      "reponse30": "La duration donne une perte de 6,5 fois 0,5 %, soit 3,25 %. La convexité rend 0,075 %. Je perds donc environ 3,18 %, soit 6,35 M€. Ensuite, je ne vends pas par réflexe : je compare ma duration à celle de mon indice et à mon scénario de taux. Si je veux réduire le risque et que mon mandat autorise les dérivés, je vends des contrats à terme sur obligations d'État, plus rapides et moins chers à traiter que les titres.",
+      "reponse90": "J'estime d'abord la perte. Duration modifiée 6,5 fois 0,50 % donne −3,25 %. La convexité corrige : un demi fois 60 fois 0,005 au carré, soit plus 0,075 %. Au total −3,175 %, donc 6,35 M€ de perte sur 200 M€. Autrement dit, chaque point de base me coûte environ 130 000 €.\n\nEnsuite, la décision. Je me pose trois questions. Mon mandat : si l'indice a la même duration, il baisse presque autant, et mon écart relatif est faible. Mon scénario : cette hausse vient-elle d'une croissance plus forte, de l'inflation, ou d'une prime plus élevée exigée pour prêter longtemps ? Mon horizon : le portefeuille rapporte désormais davantage, environ 3,9 % au lieu de 3,4 %. Pour un client dont l'horizon dépasse la duration, ici six ans et demi environ, la hausse coûte aujourd'hui et rapporte ensuite, si les coupons sont réinvestis.\n\nSi je pense que la hausse continue, je réduis la duration avec des contrats à terme. Passer de 6,5 à 4 revient à retirer environ 50 000 € par point de base, avec les chiffres d'avant le choc. Je peux aussi raccourcir les maturités, mais cela coûte plus cher.\n\nEnfin, je préviens : ce calcul suppose un mouvement parallèle. Si les taux longs montent plus que les courts, il faut raisonner maturité par maturité.",
+      "etapes": [
+        "Approximation de second ordre : $$\\frac{\\Delta P}{P} \\approx -D\\,\\Delta y + \\frac{1}{2}\\,C\\,(\\Delta y)^2$$",
+        "Application : $$\\begin{aligned}&-6{,}5 \\times 0{,}005 + \\frac{1}{2} \\times 60 \\times 0{,}005^2 \\\\ &= -3{,}25\\,\\% + 0{,}075\\,\\% \\\\ &= -3{,}175\\,\\%\\end{aligned}$$",
+        "Perte : $200 \\times 3{,}175\\,\\% = 6{,}35$ M€.",
+        "Perte par point de base (DV01) : $200\\,000\\,000 \\times 6{,}5 \\times 0{,}0001 = 130\\,000$ €.",
+        "Pour ramener la duration à 4, avec les chiffres d'avant le choc : $200\\,000\\,000 \\times 2{,}5 \\times 0{,}0001 = 50\\,000$ € par point de base à retirer."
+      ],
+      "piege": "Oublier le facteur un demi devant la convexité, ou la soustraire. Sans option de remboursement anticipé, la convexité est positive : elle réduit la perte quand les taux montent.",
+      "relances": [
+        {
+          "q": "Combien de contrats à terme vends-tu pour passer à une duration de 4 ?",
+          "r": "Il me manque une donnée : combien un contrat gagne ou perd par point de base, sa DV01. Supposons 85 €. Avant le choc, je dois retirer 50 000 € par point de base : 50 000 divisé par 85, soit environ 588 contrats. Après le choc, le portefeuille vaut moins et sa duration a baissé : environ 548 suffisent si la DV01 du contrat reste à 85 € ; en pratique elle baisse aussi, donc je la remets à jour. Je vérifie enfin que l'obligation la moins chère à livrer (cheapest-to-deliver), que suit le contrat, réagit comme mon portefeuille : c'est le risque de base."
+        },
+        {
+          "q": "Quelle hausse des taux efface ton rendement de l'année ?",
+          "r": "En première approximation, 3,4 % divisé par 6,5, soit environ 52 points de base, pour une hausse immédiate. C'est prudent : la convexité, le vieillissement du portefeuille et des coupons réinvestis à un taux plus élevé relèvent le vrai seuil. Avec 60 points de base, il me reste environ 0,1 % sur un an : le seuil est juste au-dessus."
+        },
+        {
+          "q": "Le même calcul vaut-il pour des obligations d'entreprise ?",
+          "r": "Pour la partie taux, oui, sauf si l'émetteur peut rembourser par anticipation : il faut alors une duration et une convexité effectives, qui tiennent compte de l'option. Il faut aussi ajouter l'écart de crédit (credit spread). Si les taux montent parce que l'économie va bien, cet écart peut se resserrer et amortir la perte. S'il s'élargit en même temps, les deux pertes s'ajoutent."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Rising rates and duration",
+      "enonce": "You run €200m of government bonds with a modified duration of 6.5. Rates rise by 50 basis points across the curve. How much do you lose, and what do you do?",
+      "donnees": [
+        "Convexity of 60, using the formula that includes the one-half factor.",
+        "Instant, parallel move; no coupon and no currency effect.",
+        "Portfolio yield to maturity before the shock: 3.4%."
+      ],
+      "reponse30": "Duration gives a loss of 6.5 times 0.5%, which is 3.25%. Convexity gives back 0.075%. So I lose about 3.18%, or €6.35m. Then I do not rush to sell: I compare my duration with that of my benchmark and with my view on rates. If I want to cut risk and my mandate allows derivatives, I sell government bond futures, which are faster and cheaper to trade than the bonds themselves.",
+      "reponse90": "First I estimate the loss. A modified duration of 6.5 times 0.50% gives −3.25%. Convexity corrects this: one half times 60 times 0.005 squared, or plus 0.075%. The total is −3.175%, so a loss of €6.35m on €200m. Put simply, each basis point costs me about €130,000.\n\nThen comes the decision. I ask three questions. My mandate: if the benchmark has the same duration, it falls almost as much, and my relative gap is small. My scenario: does this rise come from stronger growth, from inflation, or from investors asking more to lend for longer? My horizon: the portfolio now yields more, about 3.9% instead of 3.4%. For a client whose horizon is longer than the duration, about six and a half years here, higher rates cost money today and pay back later, if coupons are reinvested.\n\nIf I think the rise will continue, I cut duration with futures. Going from 6.5 to 4 means removing about €50,000 per basis point, on pre-shock figures. I can also shorten maturities, but that costs more.\n\nFinally, a warning: this calculation assumes a parallel move. If long rates rise more than short rates, I need to work maturity by maturity.",
+      "etapes": [
+        "Second-order approximation: $$\\frac{\\Delta P}{P} \\approx -D\\,\\Delta y + \\frac{1}{2}\\,C\\,(\\Delta y)^2$$",
+        "With our numbers: $$\\begin{aligned}&-6.5 \\times 0.005 + \\frac{1}{2} \\times 60 \\times 0.005^2 \\\\ &= -3.25\\% + 0.075\\% \\\\ &= -3.175\\%\\end{aligned}$$",
+        "Loss: $200 \\times 3.175\\% = 6.35$ million euros.",
+        "Loss per basis point (DV01): $200{,}000{,}000 \\times 6.5 \\times 0.0001 = 130{,}000$ euros.",
+        "To bring duration down to 4, on pre-shock figures: $200{,}000{,}000 \\times 2.5 \\times 0.0001 = 50{,}000$ euros per basis point to remove."
+      ],
+      "piege": "Forgetting the one-half factor in front of convexity, or subtracting it. Without a call feature, convexity is positive: it reduces the loss when rates rise.",
+      "relances": [
+        {
+          "q": "How many futures do you sell to get to a duration of 4?",
+          "r": "One input is missing: how much a contract gains or loses per basis point, its DV01. Say it is €85. Before the shock, I need to remove €50,000 per basis point: 50,000 divided by 85, about 588 contracts. After the shock, the portfolio is worth less and its duration has fallen: about 548 are enough if the contract's DV01 stays at €85; in practice it falls too, so I update it. Finally, I check that the cheapest-to-deliver bond, which the contract tracks, moves like my portfolio: that is basis risk."
+        },
+        {
+          "q": "What rise in rates wipes out your yield for the year?",
+          "r": "As a first approximation, 3.4% divided by 6.5, about 52 basis points, for an immediate rise. That is conservative: convexity, the ageing of the portfolio and coupons reinvested at a higher rate all push the true break-even up. With 60 basis points, I still earn about 0.1% over one year: the break-even is just above that."
+        },
+        {
+          "q": "Does the same calculation work for corporate bonds?",
+          "r": "For the rate part, yes, unless the issuer can redeem early: you then need effective duration and convexity, which account for the option. You also need to add the credit spread. If rates rise because the economy is doing well, spreads may tighten and cushion the loss. If they widen at the same time, the two losses add up."
+        }
+      ]
+    }
+  }
+]

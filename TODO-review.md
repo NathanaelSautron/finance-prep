@@ -575,3 +575,10 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Cités de mémoire** : coussin de capital de stress d'au moins 2,5 %, SA-CCR (facteur 1,4), indicateur de base de 15 %, AMA à 99,9 %, projet de 2016, IFRS 9, seuils du Z-score d'Altman, échelles à court terme, seuil de défaut de KMV, probabilité de défaut de 0,03 % pour AA, perte de la Société Générale (4,9 Md€), défauts de l'Argentine, du Liban et du Sri Lanka, assurance de portefeuille en 1987.
 - **À confronter aux livres de GARP** : ES d'une simulation pondérée (queue remplie exactement, ou moyenne des pertes strictement pires), erreur type d'une volatilité (m ou m − 1), hypothèse par défaut du carry roll-down, base du theta (252 ou 365 jours).
 - **Approximations assumées** : intensité de défaut égale au spread divisé par la LGD, chargements de l'ACP arrondis.
+
+## Entretiens, lot 1 : doutes (31/12/2026)
+
+- **Cités de mémoire** : loi fondamentale de la gestion active, argument des investisseurs actifs pris ensemble, momentum sur douze mois sans le dernier, explications des primes de facteurs, comportement du dollar en période de crise.
+- **Jugé d'expérience générale, sans source** : journée type et missions du stagiaire (`entretiens/data/metiers.json`), questions réellement posées en entretien.
+- **Approximations assumées** : erreur type d'un Sharpe annuel proche de 1 sur un an ; seuil de t = 2, avec celui de Student à côté ; bêta de 1 du titre face à son secteur ; DV01 du contrat à terme fixée à 85 €, hypothèse annoncée dans la réponse.
+- **Non testé** : durée réelle des réponses lues à voix haute (estimée au nombre de mots, plusieurs réponses françaises « 90 secondes » dépassent 200 mots), téléphone réel, relecture par une personne de langue maternelle anglaise.

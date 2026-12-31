@@ -13,7 +13,7 @@
   <meta property="og:description" content="Cartes mentales interactives, flashcards, QCM type examen, fiches formules KaTeX imprimables et simulateurs de score pondérés." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Figtree:wght@700&family=IBM+Plex+Sans+Condensed:wght@700&family=JetBrains+Mono:wght@600;700&family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Bricolage+Grotesque:wght@700&family=Figtree:wght@700&family=IBM+Plex+Sans+Condensed:wght@700&family=JetBrains+Mono:wght@600;700&family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./shared/css/base.css" />
   <link rel="stylesheet" href="./shared/css/theme-hub.css" />
 </head>
@@ -138,6 +138,24 @@
         </div>
         <a href="./gestion/" class="fp-btn fp-btn-block hub-cta-gestion" style="text-decoration:none">Ouvrir le simulateur →</a>
       </article>
+      <!-- Entretiens -->
+      <article class="hub-cert-card hub-cert-card--entretiens">
+        <div class="hub-plate">
+          <div class="hub-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="25" height="25" fill="none"><path d="M5 7h26v17H17l-7 6v-6H5z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 13h14M11 18h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </div>
+          <svg class="hub-plate-art" viewBox="0 0 320 116" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><path d="M100 66H300V82H100Z"/><path class="is-lead" d="M100 66H214V82H100Z"/><path class="is-mark" d="M150 58V90M250 58V90"/></svg>
+        </div>
+        <div class="fp-stack">
+          <div class="fp-row-between hub-title-row"><h2 class="fp-h2">Entretiens</h2><span id="hub-prog-entretiens" class="fp-badge fp-badge-muted">Nouveau</span></div>
+          <ul class="hub-stat-list">
+            <li>Mode oral : chronomètre, relance, corrigé, auto-évaluation</li>
+            <li>Asset management : 10 questions en français et en anglais</li>
+            <li>Réponses de 30 et 90 secondes, calculs détaillés</li>
+          </ul>
+        </div>
+        <a href="./entretiens/" class="fp-btn fp-btn-block" style="text-decoration:none">Préparer un entretien →</a>
+      </article>
     </section>
   </main>
 
@@ -199,6 +217,15 @@
         if (read > 0 || qSeen > 0) {
           const el = document.getElementById("hub-prog-frm");
           el.textContent = `${read} synthèse${read > 1 ? "s" : ""} · ${qSeen} QCM`;
+          el.className = "fp-badge fp-badge-success tabular-nums";
+        }
+      }
+      const rawEnt = localStorage.getItem("fp_entretiens_v1");
+      if (rawEnt) {
+        const seen = Object.keys(JSON.parse(rawEnt).evals || {}).length;
+        if (seen > 0) {
+          const el = document.getElementById("hub-prog-entretiens");
+          el.textContent = `${seen} question${seen > 1 ? "s" : ""} travaillée${seen > 1 ? "s" : ""}`;
           el.className = "fp-badge fp-badge-success tabular-nums";
         }
       }

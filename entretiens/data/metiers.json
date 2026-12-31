@@ -1,0 +1,151 @@
+{
+  "themes": {
+    "portefeuille": "Gestion de portefeuille",
+    "actions": "Actions",
+    "taux": "Obligations et taux",
+    "change": "Change",
+    "derives": "Dérivés",
+    "risques": "Risques",
+    "macro": "Macroéconomie",
+    "comptabilite": "Comptabilité et valorisation",
+    "conformite": "Conformité"
+  },
+  "metiers": [
+    {
+      "id": "asset-management",
+      "nom": "Asset management",
+      "statut": "ouvert",
+      "resume": "Gérer l'argent de clients selon un mandat, et rendre compte de chaque décision.",
+      "missions": [
+        "Traduire un mandat en portefeuille : univers, indice de référence, budget de risque, contraintes.",
+        "Analyser des sociétés, des obligations ou des fonds, puis défendre une idée en comité.",
+        "Passer les ordres avec les négociateurs (dealers), en surveillant coûts et liquidité.",
+        "Expliquer la performance : ce qui vient de l'allocation, des titres, du change et des frais."
+      ],
+      "journee": [
+        [
+          "8 h 00",
+          "Lire les nouvelles de la nuit, vérifier les positions et les écarts avec l'indice."
+        ],
+        [
+          "9 h 00",
+          "Réunion du matin : ce qui a changé, ce qu'on en fait."
+        ],
+        [
+          "10 h 00",
+          "Analyse : modèle d'une société, notes d'analystes, appel avec une entreprise."
+        ],
+        [
+          "14 h 00",
+          "Comité d'investissement : présenter une idée, répondre aux objections."
+        ],
+        [
+          "16 h 00",
+          "Ajuster les positions, contrôler limites et souscriptions."
+        ],
+        [
+          "17 h 30",
+          "Commentaire de gestion ou réponse à un client."
+        ]
+      ],
+      "stagiaire": "En stage, tu prépares surtout les données, les tableaux de performance, les notes sur les sociétés et les supports de comité. On juge ta rigueur avant tes convictions.",
+      "competences": [
+        [
+          "Raisonner sur le risque",
+          "Une question de calcul simple, puis « et qu'est-ce que tu en conclus ? »"
+        ],
+        [
+          "Avoir un avis argumenté",
+          "« Présente-moi une action. » Puis trois objections de suite."
+        ],
+        [
+          "Connaître les mesures et leurs limites",
+          "Sharpe, ratio d'information, écart de suivi, duration."
+        ],
+        [
+          "Reconnaître une erreur",
+          "« Parle-moi d'un investissement raté. » On attend la leçon, pas l'excuse."
+        ],
+        [
+          "Expliquer simplement",
+          "« Explique la duration à ma mère. »"
+        ]
+      ],
+      "vocabulaire": [
+        [
+          "écart de suivi",
+          "tracking error"
+        ],
+        [
+          "indice de référence",
+          "benchmark"
+        ],
+        [
+          "surpondérer, sous-pondérer",
+          "to overweight, to underweight"
+        ],
+        [
+          "perte maximale depuis un plus haut",
+          "maximum drawdown"
+        ],
+        [
+          "encours",
+          "assets under management (AUM)"
+        ],
+        [
+          "points de base",
+          "basis points"
+        ],
+        [
+          "cours cible",
+          "target price"
+        ],
+        [
+          "déclencheur",
+          "catalyst"
+        ]
+      ],
+      "erreurs": [
+        "Donner un chiffre sans son hypothèse : période, frais, devise.",
+        "Promettre de battre l'indice, au lieu d'expliquer d'où viendrait l'avantage.",
+        "Décrire une société sans dire ce que le marché ne voit pas."
+      ]
+    },
+    {
+      "id": "banque-privee",
+      "nom": "Banque privée et gestion de fortune",
+      "statut": "preparation",
+      "resume": "Comprendre un client, bâtir une allocation adaptée, l'expliquer sans jargon."
+    },
+    {
+      "id": "risques",
+      "nom": "Risques et middle office",
+      "statut": "preparation",
+      "resume": "Mesurer, contrôler et alerter : perte probable (VaR), tests de résistance, contreparties, résultat quotidien, incidents."
+    },
+    {
+      "id": "esg",
+      "nom": "Analyse ESG",
+      "statut": "preparation",
+      "resume": "Règles européennes (SFDR, taxonomie), controverses, et leur place dans la valorisation."
+    },
+    {
+      "id": "sales",
+      "nom": "Sales",
+      "statut": "preparation",
+      "resume": "Cerner le besoin, présenter un produit, répondre aux objections."
+    },
+    {
+      "id": "trading",
+      "nom": "Trading",
+      "statut": "preparation",
+      "resume": "Coter, exécuter, gérer les sensibilités de ses options (grecques), défendre une idée."
+    },
+    {
+      "id": "structuration",
+      "nom": "Structuration",
+      "statut": "preparation",
+      "resume": "Décomposer un produit : barrières, coupons, remboursement anticipé (autocall)."
+    }
+  ]
+}

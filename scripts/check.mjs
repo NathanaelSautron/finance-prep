@@ -2,8 +2,8 @@
 // finance-prep · npm run check
 // Vérifications : schéma JSON, identifiants uniques, liens formules ↔ QCM,
 // compilation KaTeX stricte, synthèses CFA et FRM, fichiers PDF/EPUB, exécution des exercices (Python, SQL, R, C, C++),
-// moteur du simulateur de gestion, chargement réel des pages dans Chromium.
-// Options : --no-browser, --no-python, --file <chemin> (valide un seul module quant).
+// moteur du simulateur de gestion, questions d'entretien, chargement réel des pages dans Chromium.
+// Options : --page <dossier/> (charge une seule page), --no-browser, --no-python, --file <chemin> (valide un seul module quant).
 
 import { readFile, readdir, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
@@ -26,6 +26,7 @@ const args = process.argv.slice(2);
 const opt = {
   browser: !args.includes("--no-browser"),
   python: !args.includes("--no-python"),
+  page: args.includes("--page") ? args[args.indexOf("--page") + 1] : null,
   file: args.includes("--file") ? path.resolve(args[args.indexOf("--file") + 1]) : null
 };
 
@@ -626,7 +627,7 @@ async function checkPages() {
         if (JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).version !== version) { fail("runtimes.js", `${name}@${version} : version différente de package.json`); return r.abort(); }
         return r.fulfill({ path: path.join(dir, file), headers: { "access-control-allow-origin": "*", "content-type": file.endsWith(".js") ? "text/javascript" : file.endsWith(".wasm") ? "application/wasm" : "application/octet-stream" } }).catch(() => r.abort());
       });
-      for (const p of config.pages) {
+      for (const p of config.pages.filter(x => opt.page === null || x === opt.page)) {
         if (!existsSync(path.join(ROOT, p, "index.html"))) continue;
         const page = await ctx.newPage();
         const errs = [];
@@ -729,6 +730,7 @@ async function checkPages() {
           await page.reload({ waitUntil: "networkidle" });
           if (!(await page.locator('article[lang="en"] .syn-body').count())) errs.push("un lien direct vers une synthèse anglaise ne l'ouvre pas");
         }
+        if (p === "entretiens/") await checkEntretiensPage(page, vp, base, errs);
         const sw = await page.evaluate(() => document.documentElement.scrollWidth);
         if (sw > vp.width + 1) errs.push(`débordement horizontal (${sw} px pour ${vp.width} px)`);
         errs.forEach(e => fail(`page /${p} (${vp.width} px)`, e));
@@ -752,6 +754,97 @@ function checkGestion() {
   if (r.status !== 0 && !lines.some(l => l.startsWith("not ok"))) fail("gestion", `les tests ne se lancent pas : ${(r.stderr || "").slice(0, 200)}`);
   if (lines.some(l => /^ok .*# SKIP/.test(l))) (opt.python ? fail : warn)("gestion", "comparaison avec NumPy et SciPy non exécutée (installe numpy et scipy)");
   console.log(`  ${lines.filter(l => l.startsWith("ok ")).length} tests passés`);
+}
+
+/* ---------- Entretiens : schéma, chiffres recalculés, formules, liens, tests ---------- */
+async function checkEntretiens() {
+  section("Entretiens : questions et tests");
+  const dir = path.join(ROOT, "entretiens/data");
+  const { metiers, themes } = await readJson(path.join(dir, "metiers.json"));
+  const { ENTRETIENS_CONFIG } = await import("../entretiens/config.js");
+  const files = (await readdir(path.join(dir, "questions"))).filter(f => f.endsWith(".json"));
+  if ([...files].sort().join() !== [...ENTRETIENS_CONFIG.questionFiles].sort().join()) fail("entretiens/config.js", "questionFiles ne correspond pas au dossier data/questions");
+  const Ajv = require("ajv"), katex = require("katex");
+  const validate = new Ajv({ allErrors: true, strict: false }).compile(await readJson(path.join(ROOT, "schemas/entretien-question.schema.json")));
+  const ids = new Set();
+  let nCalc = 0, nTex = 0;
+  // Pour chercher un résultat dans le texte : espaces simples, séparateurs KaTeX retirés.
+  const plain = s => s.replace(/\{,\}/g, ",").replace(/\\,/g, " ").replace(/[\u00a0\u202f]/g, " ").replace(/\$-/g, "$−").replace(/([=&(≈] ?|\\approx )-/g, "$1−");
+  for (const f of files) {
+    const list = await readJson(path.join(dir, "questions", f));
+    if (!validate(list)) { validate.errors.forEach(e => fail(`entretiens/${f}`, `schéma ${e.instancePath || "/"} ${e.message}`)); continue; }
+    for (const q of list) {
+      const w = `entretiens ${q.id}`;
+      if (ids.has(q.id)) fail(w, "identifiant en double");
+      ids.add(q.id);
+      if (!themes[q.theme]) fail(w, `thème inconnu ${q.theme}`);
+      q.metiers.forEach(m => { if (!metiers.some(x => x.id === m)) fail(w, `métier inconnu ${m}`); });
+      if (q.aVerifier) warn(w, `à vérifier : ${q.aVerifier}`);
+      for (const r of q.revoir) {
+        if (!["cfa", "frm"].includes(r.section)) continue;
+        const [mod, syn] = r.cible.split("/");
+        const all = await Promise.all((await readdir(path.join(ROOT, r.section, "data"))).filter(x => x.endsWith(".json")).map(x => readJson(path.join(ROOT, r.section, "data", x))));
+        if (!all.find(m => m.id === mod)?.syntheses.some(s => s.id === syn)) fail(w, `lien mort vers ${r.section}/${r.cible}`);
+      }
+      const texts = l => { const t = q[l]; return [t.enonce, ...t.donnees, t.reponse30, t.reponse90, ...t.etapes, t.piege, ...t.relances.flatMap(r => [r.q, r.r])]; };
+      for (const l of ["fr", "en"]) {
+        const words = s => s.split(/\s+/).filter(x => /[\p{L}\d]/u.test(x)).length;
+        if (words(q[l].reponse30) < 40 || words(q[l].reponse30) > 95) fail(w, `${l} : réponse de 30 secondes à ${words(q[l].reponse30)} mots (40 à 95)`);
+        if (words(q[l].reponse90) < 140 || words(q[l].reponse90) > 250) fail(w, `${l} : réponse de 90 secondes à ${words(q[l].reponse90)} mots (140 à 250)`);
+        const all = plain(texts(l).join("\n"));
+        for (const c of q.calculs) if (!new RegExp(`(^|[^\\d.,])${plain(c[l]).replace(/[.]/g, "\\.")}(?![\\d]|[.,]\\d)`, "m").test(all)) fail(w, `${l} : le résultat « ${c[l]} » (${c.libelle}) n'apparaît pas dans le texte`);
+        for (const s of texts(l)) for (const m of s.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g)) {
+          nTex++;
+          try { katex.renderToString(m[1] ?? m[2], { throwOnError: true, strict: "error", displayMode: !!m[1] }); }
+          catch (e) { fail(w, `${l} : KaTeX ${e.message.split("\n")[0]}`); }
+        }
+      }
+      if (q.fr.relances.length !== q.en.relances.length || q.fr.etapes.length !== q.en.etapes.length || q.fr.donnees.length !== q.en.donnees.length) fail(w, "les versions française et anglaise n'ont pas les mêmes blocs");
+      for (const c of q.calculs) {
+        nCalc++;
+        if (!/^[\d\s.+\-*/()e]|^Math\.sqrt/.test(c.expression) || /[a-df-zA-Z_]/.test(c.expression.replace(/Math\.(sqrt|log|exp)/g, ""))) { fail(w, `expression refusée : ${c.expression}`); continue; }
+        const v = Function(`"use strict"; return (${c.expression})`)();
+        const shown = l => Number(c[l].replace(/[\s\u00a0]/g, "").replace("−", "-").replace(...(l === "fr" ? [",", "."] : [/,/g, ""])));
+        // Un demi-centième tombé juste au bord ne doit pas dépendre de l'arrondi binaire.
+        for (const l of ["fr", "en"]) if (!(Math.abs(v - shown(l)) <= 0.5 * 10 ** -c.decimales + 1e-9)) fail(w, `${l} : ${c.libelle} vaut ${v}, le texte affiche ${c[l]}`);
+      }
+    }
+  }
+  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "entretiens/tests/moteur.test.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 60000 });
+  if (r.status !== 0) fail("entretiens", `tests du moteur en échec : ${(r.stdout || "").split("\n").filter(l => l.startsWith("not ok")).join(" ; ") || r.stderr}`);
+  console.log(`  ${ids.size} questions en deux langues, ${nCalc} résultats recalculés, ${nTex} formules`);
+}
+
+async function checkEntretiensPage(page, vp, base, errs) {
+  const at = async (hash, sel) => { await page.goto(`${base}entretiens/#${hash}`); await page.waitForSelector(sel, { timeout: 5000 }); };
+  const wide = async where => { const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`); };
+  await at("metier/asset-management", "#view-metiers .en-job"); await wide("métier");
+  await at("questions", "#view-questions .en-job");
+  const ids = await page.$$eval("#view-questions [data-va]", l => l.map(b => b.dataset.va));
+  for (const l of ["fr", "en"]) for (const id of ids) {
+    await at(id, "#view-questions [data-corrige]");
+    await page.click(`#view-questions [data-langue="${l}"]`);
+    if (await page.getAttribute("#view-questions [data-corrige]", "aria-expanded") !== "true") await page.click("#view-questions [data-corrige]");
+    await page.waitForSelector(`#view-questions .en-prose[lang="${l}"]`, { timeout: 5000 });
+    const bad = await page.evaluate(() => ({ err: document.querySelectorAll("#view-questions .katex-error").length, cut: [...document.querySelectorAll("#view-questions .qt-math-block")].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.scrollWidth), small: [...document.querySelectorAll("#view-questions .mfrac")].filter(b => b.getBoundingClientRect().height < 12).length }));
+    if (bad.err) errs.push(`${id} ${l} : formule en erreur`);
+    if (bad.cut.length) errs.push(`${id} ${l} : formule coupée (${bad.cut} px)`);
+    if (bad.small) errs.push(`${id} ${l} : fraction illisible`);
+    await wide(`${id} ${l}`);
+  }
+  // Un oral complet au clavier : question, relance, corrigé, quatre notes, bilan.
+  await page.click('#view-questions [data-langue="fr"]');
+  await page.click("[data-oral-question]");
+  await page.waitForSelector("#view-oral .en-clock");
+  await page.waitForFunction(() => document.querySelector(".en-clock").textContent !== "0:00", null, { timeout: 4000 }).catch(() => errs.push("le chronomètre ne tourne pas"));
+  await page.keyboard.press("Space"); await page.keyboard.press("Space");
+  await page.waitForSelector("#view-oral .en-rate");
+  for (const k of "1232") await page.keyboard.press(k);
+  await wide("corrigé");
+  await page.keyboard.press("Enter");
+  if (!/Bilan/.test(await page.innerText("#view-oral h1"))) errs.push("le bilan ne s'affiche pas");
+  const saved = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("fp_entretiens_v1")).evals)[0][0].n);
+  if (JSON.stringify(saved) !== '{"justesse":1,"structure":2,"clarte":3,"relance":2}') errs.push("l'évaluation n'est pas enregistrée");
 }
 
 async function checkGestionPage(page, vp, errs) {
@@ -876,6 +969,7 @@ if (!opt.file) {
   await checkSyntheses({ name: "CFA", folder: "cfa/data", pattern: /^t\d+.*\.json$/, english: true });
   await checkSyntheses({ name: "FRM", folder: "frm/data", pattern: /\.json$/, inlineQcm: true });
   checkGestion();
+  await checkEntretiens();
   const allFiles = await walk(ROOT);
   checkForbiddenFiles(allFiles);
 }

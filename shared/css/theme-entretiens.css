@@ -1,0 +1,71 @@
+/* ============================================================
+   finance-prep · shared/css/theme-entretiens.css
+   Identité de l'onglet Entretiens : graphite et jaune surligneur.
+   Signature : la réglette de parole, graduée à 30 et 90 secondes.
+   ============================================================ */
+
+html[data-platform="entretiens"] {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --heading-tracking: -0.015em;
+  --card-radius: 12px;
+  --btn-radius: 8px;
+  --badge-radius: 6px;
+  --emblem-radius: 9px;
+}
+
+html[data-platform="entretiens"][data-theme="light"] {
+  --bg: #f3f3f0;
+  --card: #ffffff;
+  --sidebar: #ffffff;
+  --border: #d9d9d3;
+  --fg: #1c1d1f;
+  --muted: #5a5d62;
+  --primary: #24272b;
+  --primary-fg: #ffffff;
+  --accent-2: #745700;
+  --link: #24272b;
+  --success: #17693f;
+  --warning: #8a4b00;
+  --error: #b3261e;
+  --marker: #ffd02e;
+  --plate: #24272b;
+  --plate-fg: #f6f6f2;
+  --emblem-bg: #ffd02e;
+  --emblem-fg: #24272b;
+  --card-shadow: none;
+}
+
+html[data-platform="entretiens"][data-theme="dark"] {
+  --bg: #131416;
+  --card: #1c1e21;
+  --sidebar: #17191b;
+  --border: #373a40;
+  --fg: #f2f2ee;
+  --muted: #a9acb2;
+  --primary: #ffd02e;
+  --primary-fg: #1d1a08;
+  --accent-2: #ffd968;
+  --link: #ffd968;
+  --success: #62cf93;
+  --warning: #ffb35c;
+  --error: #ff8a80;
+  --marker: #ffd02e;
+  --plate: #24272b;
+  --plate-fg: #f6f6f2;
+  --emblem-bg: #ffd02e;
+  --emblem-fg: #24272b;
+  --card-shadow: none;
+}
+
+html[data-platform="entretiens"] .fp-kicker { color: var(--accent-2); text-transform: none; letter-spacing: 0; font-size: 13px; }
+html[data-platform="entretiens"] .fp-content a:not(.fp-btn) { text-decoration: underline; text-underline-offset: 3px; }
+html[data-platform="entretiens"] .fp-brand-head { background: var(--plate); color: var(--plate-fg); border-bottom: 5px solid var(--marker); }
+html[data-platform="entretiens"] .fp-brand-head .fp-brand-title { color: var(--plate-fg); }
+html[data-platform="entretiens"] .fp-hub-back,
+html[data-platform="entretiens"] .fp-brand-sub { color: color-mix(in srgb, var(--plate-fg) 80%, transparent); }
+html[data-platform="entretiens"] .fp-hub-back:hover { color: var(--plate-fg); }
+html[data-platform="entretiens"] .fp-nav-btn.is-active { background: var(--marker); border-color: var(--marker); color: #24272b; font-weight: 700; }
+html[data-platform="entretiens"] :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent-2) 75%, transparent); outline-offset: 2px; }
+html[data-platform="entretiens"] h1:focus-visible, html[data-platform="entretiens"] h2:focus-visible { outline: 0; }

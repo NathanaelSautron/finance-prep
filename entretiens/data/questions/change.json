@@ -1,0 +1,124 @@
+[
+  {
+    "id": "am-couverture-dollar",
+    "module": "technique",
+    "theme": "change",
+    "metiers": [
+      "asset-management",
+      "banque-privee"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Rendement en euros sans couverture (%)",
+        "expression": "(1.12*0.93-1)*100",
+        "decimales": 2,
+        "fr": "4,16",
+        "en": "4.16"
+      },
+      {
+        "libelle": "Coût de la couverture (%)",
+        "expression": "(1-1.025/1.04)*100",
+        "decimales": 2,
+        "fr": "1,44",
+        "en": "1.44"
+      },
+      {
+        "libelle": "Rendement en euros avec couverture (%)",
+        "expression": "(1.025/1.04+0.12*0.93-1)*100",
+        "decimales": 2,
+        "fr": "9,72",
+        "en": "9.72"
+      },
+      {
+        "libelle": "Perte avec couverture, actions −20 % et dollar +10 % (%)",
+        "expression": "(1-1.025/1.04+0.20*1.10)*100",
+        "decimales": 2,
+        "fr": "23,44",
+        "en": "23.44"
+      },
+      {
+        "libelle": "Perte sans couverture, même scénario (%)",
+        "expression": "(1-0.8*1.1)*100",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      }
+    ],
+    "fr": {
+      "titre": "Couvrir ou non le dollar",
+      "enonce": "Ton fonds d'actions américaines a gagné 12 % en dollars, mais le dollar a perdu 7 % face à l'euro. Combien gagne un client en euros, sans puis avec couverture de change ? Fallait-il couvrir ?",
+      "donnees": [
+        "Le dollar perd 7 % de sa valeur en euros sur l'année.",
+        "Couverture : vente à terme, à un an, du capital de départ en dollars ; elle n'est pas ajustée ensuite.",
+        "Taux à un an, fictifs : 4,0 % en dollar, 2,5 % en euro. Prix à terme conforme à la parité couverte des taux.",
+        "Sans frais."
+      ],
+      "reponse30": "Sans couverture, je multiplie : 1,12 fois 0,93, soit 4,16 %. Avec couverture, le capital est vendu à terme pour un coût de 1,44 %, qui reflète l'écart de taux, et seul le gain de 12 % reste exposé au dollar : le client gagne 9,72 %. Après coup, couvrir était gagnant. Mais au départ, la décision dépend du coût, du risque et du rôle du dollar, pas du résultat.",
+      "reponse90": "Je calcule d'abord sans couverture. Les rendements se multiplient : 1,12 fois 0,93 moins 1, soit 4,16 %, et non 12 moins 7.\n\nAvec couverture, je vends à terme mon capital de départ en dollars. Comme le taux du dollar est supérieur à celui de l'euro, le dollar à terme vaut moins qu'au comptant : je perds 1,44 %, quoi qu'il arrive. En échange, ce capital ne dépend plus du dollar. Le gain de 12 %, lui, n'était pas couvert : converti à 0,93, il vaut 11,16 %. Au total, le client gagne 9,72 %.\n\nFallait-il couvrir ? Le résultat dit oui, mais je juge la décision avec ce qu'on savait au départ. Trois critères. Le coût : la couverture n'est gagnante que si le dollar baisse de plus de 1,44 %. L'effet sur le risque : pour des obligations, le change domine la volatilité, donc je couvre presque tout ; pour des actions, c'est moins net, car le dollar a souvent monté dans les crises, ce qui amortit la perte, mais pas toujours. Enfin le client : a-t-il des dépenses en dollars, et supporte-t-il l'écart avec un indice non couvert ?\n\nPour des actions, je proposerais une couverture partielle, par exemple la moitié, fixée à l'avance et non selon mon avis du moment.",
+      "etapes": [
+        "Sans couverture : $1{,}12 \\times 0{,}93 - 1 = 4{,}16\\,\\%$.",
+        "Rapport entre prix à terme et prix au comptant du dollar en euros : $$\\frac{F}{S} = \\frac{1{,}025}{1{,}04} \\approx 0{,}9856 \\quad \\Rightarrow \\quad -1{,}44\\,\\%$$",
+        "Avec couverture du capital de départ : $$\\begin{aligned}&\\underbrace{0{,}9856}_{\\text{vendu à terme}} + \\underbrace{0{,}12 \\times 0{,}93}_{\\text{gain non couvert}} - 1 \\\\ &\\approx 9{,}72\\,\\%\\end{aligned}$$"
+      ],
+      "piege": "Soustraire : 12 − 7 = 5 %. L'autre erreur est d'annoncer 12 % avec couverture, en oubliant l'écart de taux et le gain resté exposé.",
+      "relances": [
+        {
+          "q": "Pourquoi la couverture coûte-t-elle quelque chose ici ?",
+          "r": "Vendre des dollars à terme revient à emprunter en dollars à 4,0 % et à placer en euros à 2,5 %. Le coût est l'écart de taux ramené à aujourd'hui : 1,5 divisé par 1,04, soit 1,44 %. Ce n'est pas une commission. Si les taux du dollar étaient plus bas que ceux de l'euro, la couverture rapporterait."
+        },
+        {
+          "q": "Autre scénario : les actions chutent de 20 % et le dollar monte de 10 %. Que se passe-t-il ?",
+          "r": "Le client couvert perd 23,44 %, contre 12 % sans couverture. Il est même trop couvert : pour 100 dollars vendus à terme, il n'en détient plus que 80. De plus, il faut régler la perte sur le contrat à terme en espèces, au moment où les actions sont basses. C'est le risque de liquidité d'une couverture."
+        },
+        {
+          "q": "Et pour un fonds d'obligations américaines ?",
+          "r": "Je couvrirais presque tout. Une obligation d'État varie de quelques pour cent par an, alors qu'une devise varie souvent davantage. Sans couverture, le client achète surtout un pari sur le dollar, pas un placement obligataire."
+        }
+      ]
+    },
+    "en": {
+      "titre": "To hedge the dollar or not",
+      "enonce": "Your US equity fund gained 12% in dollars, but the dollar lost 7% against the euro. What does a euro client earn, first without and then with a currency hedge? Should you have hedged?",
+      "donnees": [
+        "The dollar loses 7% of its value in euros over the year.",
+        "Hedge: one-year forward sale of the initial dollar capital, not adjusted afterwards.",
+        "One-year rates, fictitious: 4.0% in dollars, 2.5% in euros. Forward price in line with covered interest parity.",
+        "No fees."
+      ],
+      "reponse30": "Without a hedge, I multiply: 1.12 times 0.93, so 4.16%. With a hedge, the capital is sold forward at a cost of 1.44%, which reflects the interest rate differential, and only the 12% gain stays exposed to the dollar: the client earns 9.72%. In hindsight, hedging paid off. But at the start, the decision depends on the cost, the risk and the role of the dollar, not on the outcome.",
+      "reponse90": "First, without a hedge. Returns multiply: 1.12 times 0.93 minus 1, which is 4.16%, not 12 minus 7.\n\nWith a hedge, I sell my initial dollar capital forward. Because dollar rates are higher than euro rates, the dollar is worth less forward than spot: I lose 1.44%, whatever happens. In exchange, that capital no longer depends on the dollar. The 12% gain was not hedged: converted at 0.93, it is worth 11.16%. In total, the client earns 9.72%.\n\nShould I have hedged? The outcome says yes, but I judge the decision on what we knew at the start. There are three criteria. Cost: the hedge only pays off if the dollar falls by more than 1.44%. The effect on risk: for bonds, currency dominates volatility, so I hedge almost everything; for equities it is less clear-cut, because the dollar has often risen in crises, which cushions the loss, though not always. Finally the client: do they spend in dollars, and can they live with a gap against an unhedged benchmark?\n\nFor equities, I would suggest a partial hedge, for example half, set in advance rather than on my view of the day.",
+      "etapes": [
+        "Without a hedge: $1.12 \\times 0.93 - 1 = 4.16\\%$.",
+        "Ratio of the forward to the spot price of the dollar in euros: $$\\frac{F}{S} = \\frac{1.025}{1.04} \\approx 0.9856 \\quad \\Rightarrow \\quad -1.44\\%$$",
+        "With the initial capital hedged: $$\\begin{aligned}&\\underbrace{0.9856}_{\\text{sold forward}} + \\underbrace{0.12 \\times 0.93}_{\\text{unhedged gain}} - 1 \\\\ &\\approx 9.72\\%\\end{aligned}$$"
+      ],
+      "piege": "Subtracting: 12 − 7 = 5%. The other mistake is to quote 12% with a hedge, forgetting the interest rate differential and the gain left exposed.",
+      "relances": [
+        {
+          "q": "Why does the hedge cost something here?",
+          "r": "Selling dollars forward is like borrowing dollars at 4.0% and investing in euros at 2.5%. The cost is the interest rate differential in today's money: 1.5 divided by 1.04, or 1.44%. It is not a fee. If dollar rates were lower than euro rates, the hedge would earn money."
+        },
+        {
+          "q": "Another scenario: stocks fall 20% and the dollar rises 10%. What happens?",
+          "r": "The hedged client loses 23.44%, against 12% without a hedge. They are even over-hedged: for every $100 sold forward, they now hold only $80. On top of that, the loss on the forward must be settled in cash just when stocks are low. That is the liquidity risk of a hedge."
+        },
+        {
+          "q": "What about a US bond fund?",
+          "r": "I would hedge almost everything. A government bond moves by a few percent a year, while a currency often moves more. Without a hedge, the client is mostly buying a bet on the dollar, not a bond investment."
+        }
+      ]
+    }
+  }
+]
