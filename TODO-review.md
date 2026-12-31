@@ -582,3 +582,9 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Jugé d'expérience générale, sans source** : journée type et missions du stagiaire (`entretiens/data/metiers.json`), questions réellement posées en entretien.
 - **Approximations assumées** : erreur type d'un Sharpe annuel proche de 1 sur un an ; seuil de t = 2, avec celui de Student à côté ; bêta de 1 du titre face à son secteur ; DV01 du contrat à terme fixée à 85 €, hypothèse annoncée dans la réponse.
 - **Non testé** : durée réelle des réponses lues à voix haute (estimée au nombre de mots, plusieurs réponses françaises « 90 secondes » dépassent 200 mots), téléphone réel, relecture par une personne de langue maternelle anglaise.
+
+## Entretiens, lot 2 (calcul mental) : doutes (31/12/2026)
+
+- **Clavier du téléphone** : le champ reste ouvert d'une question à l'autre et un bouton « ± » remplace le signe moins absent de certains claviers ; vérifié en émulation seulement, pas sur un vrai téléphone.
+- **Choix assumés** : le chronomètre s'arrête pendant un corrigé, sprint compris ; un thème est « faible » sous 80 % de réussite après cinq essais ; « Je ne sais pas » compte comme une erreur ; seuls les 60 derniers essais par thème sont gardés.
+- **Marge large** : à 5 %, une erreur type proche de la réponse peut être acceptée. L'écran le signale alors, sans la compter fausse.

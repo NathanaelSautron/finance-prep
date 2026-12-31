@@ -810,9 +810,9 @@ async function checkEntretiens() {
       }
     }
   }
-  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "entretiens/tests/moteur.test.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 60000 });
+  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...["moteur", "calcul"].map(t => `entretiens/tests/${t}.test.mjs`)], { cwd: ROOT, encoding: "utf8", timeout: 60000 });
   if (r.status !== 0) fail("entretiens", `tests du moteur en échec : ${(r.stdout || "").split("\n").filter(l => l.startsWith("not ok")).join(" ; ") || r.stderr}`);
-  console.log(`  ${ids.size} questions en deux langues, ${nCalc} résultats recalculés, ${nTex} formules`);
+  console.log(`  ${ids.size} questions en deux langues, ${nCalc} résultats recalculés, ${nTex} formules ; ${(r.stdout.match(/^# pass (\d+)/m) || [])[1]} tests, dont 300 tirages par type de calcul mental`);
 }
 
 async function checkEntretiensPage(page, vp, base, errs) {
@@ -845,6 +845,29 @@ async function checkEntretiensPage(page, vp, base, errs) {
   if (!/Bilan/.test(await page.innerText("#view-oral h1"))) errs.push("le bilan ne s'affiche pas");
   const saved = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("fp_entretiens_v1")).evals)[0][0].n);
   if (JSON.stringify(saved) !== '{"justesse":1,"structure":2,"clarte":3,"relance":2}') errs.push("l'évaluation n'est pas enregistrée");
+
+  // Calcul mental : une série de 20 au clavier, avec une erreur corrigée, puis le sprint.
+  await at("calcul", "#view-calcul [data-lancer]"); await wide("calcul mental");
+  await page.click('[data-mode="serie"]');
+  await page.selectOption('[data-cm="theme"]', "pb"); await page.selectOption('[data-cm="niveau"]', "1");
+  await page.click("#view-calcul [data-lancer]");
+  await page.keyboard.type("999999"); await page.keyboard.press("Enter");
+  await page.waitForSelector(".cm-correction"); await wide("correction du calcul");
+  if (!/L'astuce/.test(await page.innerText(".cm-correction"))) errs.push("calcul mental : pas d'astuce après une erreur");
+  await page.keyboard.press("Enter");
+  for (let i = 1; i < 20; i++) {
+    const n = (await page.innerText("#cm-q")).replace(/,/g, ".").match(/\d+(\.\d+)?/g).map(Number);
+    const v = n.length === 1 ? n[0] / 100 : Math.round((n[1] - n[0]) * 100);
+    await page.keyboard.type(String(v).replace(".", ",")); await page.keyboard.press("Enter");
+  }
+  const score = await page.innerText("#view-calcul h1");
+  if (score !== "19 sur 20") errs.push(`calcul mental : bilan « ${score} » au lieu de « 19 sur 20 »`);
+  const essais = await page.evaluate(() => JSON.parse(localStorage.getItem("fp_entretiens_v1")).calcul.essais.pb);
+  if (essais.length !== 20 || essais.filter(e => e[1]).length !== 19) errs.push("calcul mental : essais mal enregistrés");
+  await wide("bilan du calcul");
+  await page.click("[data-reglages]"); await page.click('[data-mode="sprint"]'); await page.click("#view-calcul [data-lancer]");
+  await page.waitForFunction(() => /^1:5/.test(document.querySelector("#view-calcul .en-clock").textContent), null, { timeout: 4000 }).catch(() => errs.push("le sprint ne décompte pas"));
+  await wide("sprint");
 }
 
 async function checkGestionPage(page, vp, errs) {

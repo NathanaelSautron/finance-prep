@@ -1,6 +1,6 @@
 # PROGRESS : finance-prep
 
-Dernière mise à jour : 31 décembre 2026, onglet Entretiens (lot 1) ; auparavant, entraînement CFA T9 Alternative Investments (dernier topic) ; auparavant, entraînement CFA T5 Corporate Finance ; auparavant, entraînement CFA T3 Economics ; auparavant, entraînement CFA T8 Derivatives ; auparavant, entraînement CFA T10 Portfolio Management ; auparavant, entraînement CFA T4 Financial Statement Analysis ; auparavant, entraînement CFA T6 Equities ; auparavant, section FRM Part I (Valuation and Risk Models complété) ; auparavant, entraînement CFA T1 Ethics ; auparavant, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
+Dernière mise à jour : 31 décembre 2026, onglet Entretiens (lots 1 et 2) ; auparavant, entraînement CFA T9 Alternative Investments (dernier topic) ; auparavant, entraînement CFA T5 Corporate Finance ; auparavant, entraînement CFA T3 Economics ; auparavant, entraînement CFA T8 Derivatives ; auparavant, entraînement CFA T10 Portfolio Management ; auparavant, entraînement CFA T4 Financial Statement Analysis ; auparavant, entraînement CFA T6 Equities ; auparavant, section FRM Part I (Valuation and Risk Models complété) ; auparavant, entraînement CFA T1 Ethics ; auparavant, entraînement CFA T7 Fixed Income ; auparavant, section FRM Part I (Financial Markets and Products, quatrième et dernier domaine) et simulateur de gestion de portefeuille, étapes 1 à 4.
 
 ## Où en est-on
 
@@ -27,7 +27,10 @@ Dernière mise à jour : 31 décembre 2026, onglet Entretiens (lot 1) ; auparava
 - **Onglet Entretiens** (31/12/2026, branche `claude/project-thread-fqdn8x`) : sixième section, `entretiens/`, en sept lots ; arrêt et validation de l'utilisateur à la fin de chacun.
   - **Lot 1 validé par l'utilisateur le 31/12/2026** : structure, identité (graphite et jaune surligneur, réglette de parole), schéma des questions, fiche métier asset management, mode oral (énoncé, relance, corrigé, auto-évaluation), dix questions pilotes d'asset management, complètes en français et en anglais.
   - Vérifié : `verificateur-quant` a résolu les dix énoncés sans les réponses, puis les trois énoncés modifiés ; `verificateur-cfa` a relu tous les textes, puis les passages corrigés. Aucun écart de calcul, remarques moyennes appliquées. Les dernières retouches de phrase n'ont été contrôlées que par script.
-  - **Suite** : 2 calcul mental ; 3 tronc commun (60) et asset management (30), avec renvois vers les questions d'entretien des modules Quant, sans copie ; 4 brain teasers (40) ; 5 banque privée et risques (30 chacun) ; 6 simulation, répétition espacée, tableau de bord ; 7 autres métiers.
+  - **Lot 1** : PR #73, fusionnée.
+  - **Lot 2 validé par l'utilisateur le 31/12/2026** (calcul mental) : 11 thèmes, 54 types d'exercices tirés au hasard, trois niveaux, français et anglais ; modes libre, série de 20 et sprint de 2 minutes ; marge de 1, 2 ou 5 % pour les questions « environ », explication des erreurs types, astuce après chaque erreur, statistiques par thème et tirage dans les thèmes faibles.
+  - Vérifié : `verificateur-quant` a calculé sans les réponses 2 000 exercices, puis 1 080 après réécriture des énoncés : aucun écart. `verificateur-cfa` a relu astuces et diagnostics deux fois ; remarques appliquées, dernières retouches contrôlées par script seulement. 300 tirages par type dans les tests.
+  - **Suite** : 3 tronc commun (60) et asset management (30), avec renvois vers les questions d'entretien des modules Quant, sans copie ; 4 brain teasers (40) ; 5 banque privée et risques (30 chacun) ; 6 simulation, répétition espacée, tableau de bord ; 7 autres métiers.
   - Doutes : `TODO-review.md`, section « Entretiens ».
 
 ## Refonte CFA topic par topic (demande du 25/12/2026)
