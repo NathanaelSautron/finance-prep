@@ -29,9 +29,12 @@ export function verdict(notes) {
 
 export const derniere = liste => (liste && liste.length ? liste[liste.length - 1] : null);
 
+/** Nature d'une question : motivation, cas pratique, tronc commun ou propre à un métier. */
+export const natureDe = q => q.genre || (q.tronc ? "tronc" : "metier");
+
 /** Filtre commun à la liste et au mode oral ; un critère vide ne filtre pas. */
-export function filtrer(questions, { metier, theme, niveau, certif, id } = {}) {
-  return questions.filter(q => (!id || q.id === id) && (!metier || q.metiers.includes(metier)) && (!theme || q.theme === theme) && (!niveau || q.difficulte === Number(niveau)) && (!certif || q.certifs.includes(certif)));
+export function filtrer(questions, { metier, theme, niveau, certif, nature, id } = {}) {
+  return questions.filter(q => (!id || q.id === id) && (!metier || q.metiers.includes(metier)) && (!theme || q.theme === theme) && (!niveau || q.difficulte === Number(niveau)) && (!certif || q.certifs.includes(certif)) && (!nature || natureDe(q) === nature));
 }
 
 /** Tirage : questions à reprendre, puis jamais vues, puis les autres ; au hasard dans chaque groupe. */

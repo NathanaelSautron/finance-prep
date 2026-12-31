@@ -20,21 +20,23 @@ const store = createStore(CONFIG.storageKey, () => ({ version: 1, langue: "fr", 
 const lire = async f => { const r = await fetch(`./data/${f}`); if (!r.ok) throw new Error(`${f} : erreur ${r.status}`); return r.json(); };
 
 async function demarrer() {
-  let metiers, themes, questions;
+  let metiers, themes, questions, quant = [];
   try {
     const [m, ...q] = await Promise.all([lire("metiers.json"), ...CONFIG.questionFiles.map(f => lire(`questions/${f}`))]);
     ({ metiers, themes } = m);
     questions = q.flat();
+    // Les questions des modules Quant restent dans leur module : ici, seulement des liens.
+    quant = await fetch("../quant/data/programme.json").then(r => r.json()).then(p => p.modules.filter(x => x.status !== "a-venir" && x.file)).catch(() => []);
   } catch (err) {
     $("#app").innerHTML = `<div class="fp-card fp-stack" style="max-width:560px;margin:48px auto"><h1 class="fp-h2">Les questions ne se chargent pas</h1><p>${esc(err.message)}</p><p class="fp-sm fp-muted">Vérifie ta connexion, puis recharge la page. En local, lance <code>npm run serve</code>.</p></div>`;
     return;
   }
 
   const VUES = ["accueil", "metiers", "questions", "oral", "calcul"];
-  const vide = () => ({ metier: "", theme: "", niveau: "", certif: "" });
+  const vide = () => ({ metier: "", theme: "", niveau: "", certif: "", nature: "" });
   let filtres = vide();
   let route = ["accueil"], ouvert = false;
-  const contexte = () => { const state = store.get(); return { questions, metiers, themes, state, langue: state.langue === "en" ? "en" : "fr", filtres, ouvert }; };
+  const contexte = () => { const state = store.get(); return { questions, quant, metiers, themes, state, langue: state.langue === "en" ? "en" : "fr", filtres, ouvert }; };
   const va = h => { if (location.hash === `#${h}`) afficher(); else location.hash = h; };
 
   const shell = mountAppShell({

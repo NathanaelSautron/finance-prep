@@ -1,0 +1,749 @@
+[
+  {
+    "id": "tc-taux-reel",
+    "module": "technique",
+    "theme": "macro",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r02",
+        "libelle": "Types de rendements et risque"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r15",
+        "libelle": "La politique monétaire"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Taux réel approché (%)",
+        "expression": "4-2.5",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "Taux réel exact (%)",
+        "expression": "(1.04/1.025-1)*100",
+        "decimales": 2,
+        "fr": "1,46",
+        "en": "1.46"
+      },
+      {
+        "libelle": "Capital dans un an (€)",
+        "expression": "10000*1.04",
+        "decimales": 0,
+        "fr": "10 400",
+        "en": "10,400"
+      },
+      {
+        "libelle": "Capital en pouvoir d'achat d'aujourd'hui (€)",
+        "expression": "10000*1.04/1.025",
+        "decimales": 0,
+        "fr": "10 146",
+        "en": "10,146"
+      },
+      {
+        "libelle": "Taux réel si l'inflation atteint 5 % (%)",
+        "expression": "(1.04/1.05-1)*100",
+        "decimales": 2,
+        "fr": "−0,95",
+        "en": "−0.95"
+      },
+      {
+        "libelle": "Taux réel exact, inflation de 50 % (%)",
+        "expression": "(1.6/1.5-1)*100",
+        "decimales": 1,
+        "fr": "6,7",
+        "en": "6.7"
+      },
+      {
+        "libelle": "Taux après impôt (%)",
+        "expression": "4*(1-0.3)",
+        "decimales": 1,
+        "fr": "2,8",
+        "en": "2.8"
+      },
+      {
+        "libelle": "Taux réel après impôt (%)",
+        "expression": "(1.028/1.025-1)*100",
+        "decimales": 2,
+        "fr": "0,29",
+        "en": "0.29"
+      },
+      {
+        "libelle": "Point mort d'inflation (%)",
+        "expression": "3.4-1.2",
+        "decimales": 1,
+        "fr": "2,2",
+        "en": "2.2"
+      },
+      {
+        "libelle": "Erreur : somme des deux taux (%)",
+        "expression": "4+2.5",
+        "decimales": 1,
+        "fr": "6,5",
+        "en": "6.5"
+      },
+      {
+        "libelle": "Taux réel approché, inflation de 50 % (%)",
+        "expression": "60-50",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      }
+    ],
+    "fr": {
+      "titre": "Taux nominal, taux réel",
+      "enonce": "Un client place 10 000 € à 4 % pendant un an. Il anticipe 2,5 % d'inflation. Combien gagne-t-il vraiment ? Donne la réponse rapide, puis la réponse exacte.",
+      "donnees": [
+        "Placement sans risque de défaut, intérêt versé dans un an.",
+        "Inflation anticipée sur la même année : 2,5 %.",
+        "Avant impôts, sauf mention contraire."
+      ],
+      "reponse30": "Le taux nominal, 4 %, dit combien d'euros il gagne. Le taux réel dit combien de biens en plus il pourra acheter. La règle rapide : 4 moins 2,5, soit 1,5 %. Le calcul exact divise 1,04 par 1,025, moins 1 : 1,46 %. Ses 10 400 € vaudront donc environ 10 146 € d'aujourd'hui, si l'inflation est bien celle qu'il attend.",
+      "reponse90": "Je distingue les euros et ce qu'ils permettent d'acheter. Le taux nominal compte des euros : le client aura 10 400 € dans un an. Mais les prix auront monté de 2,5 % entre-temps.\n\nLa réponse rapide est une soustraction : 4 moins 2,5, soit 1,5 % de taux réel. La réponse exacte est une division. Un panier qui coûte 1 € aujourd'hui coûtera 1,025 € dans un an. Avec 10 400 €, il achètera donc l'équivalent de 10 146 € d'aujourd'hui. Son gain réel est de 1,46 %. C'est la relation de Fisher.\n\nPour des taux faibles, les deux méthodes sont presque identiques, et la soustraction suffit à l'oral. Pour une inflation élevée, l'écart devient grand et il faut diviser.\n\nLe point important, c'est que l'inflation est ici une anticipation. Le taux nominal est connu d'avance, le taux réel non. Si l'inflation atteint finalement 5 %, le client perd du pouvoir d'achat : son taux réel tombe à −0,95 %, alors que son relevé affiche toujours plus 4 %.\n\nMa conclusion au client : ne compare pas ton placement à zéro, compare-le à la hausse des prix. Si ton objectif est de protéger ton pouvoir d'achat sur longtemps, une obligation indexée sur l'inflation peut avoir sa place, car elle vise directement un taux réel.",
+      "etapes": [
+        "Approximation : $4\\,\\% - 2{,}5\\,\\% = 1{,}5\\,\\%$.",
+        "Relation exacte de Fisher : $$1 + r = \\frac{1 + i}{1 + \\pi}$$ avec $r$ le taux réel, $i$ le taux nominal et $\\pi$ l'inflation anticipée.",
+        "Application : $$r = \\frac{1{,}04}{1{,}025} - 1 \\approx 1{,}46\\,\\%$$",
+        "En pouvoir d'achat : $\\frac{10\\,400}{1{,}025} \\approx 10\\,146$ € d'aujourd'hui."
+      ],
+      "piege": "Additionner les deux taux et annoncer 6,5 %, ou présenter 1,5 % comme le résultat exact. Autre erreur : utiliser l'inflation de l'année passée, alors que c'est celle de l'année à venir qui compte.",
+      "relances": [
+        {
+          "q": "L'approximation tient-elle avec 60 % de taux et 50 % d'inflation ?",
+          "r": "Non. La soustraction donne 10 %, alors que le calcul exact, 1,60 divisé par 1,50, donne environ 6,7 %. L'erreur vaut le taux réel multiplié par l'inflation : négligeable quand les deux sont petits, énorme dans un pays à forte inflation. Dans ce cas, je divise toujours."
+        },
+        {
+          "q": "Et après un impôt de 30 % sur les intérêts ?",
+          "r": "Le client garde 2,8 % nominal. Divisé par 1,025, il lui reste 0,29 % réel : presque rien. L'impôt porte sur le gain nominal, y compris la part qui compense seulement l'inflation. C'est pourquoi une hausse de l'inflation peut coûter cher à un épargnant, même si le taux monte aussi."
+        },
+        {
+          "q": "Comment le marché mesure-t-il l'inflation attendue ?",
+          "r": "En comparant deux obligations d'État de même échéance. Si la classique rapporte 3,4 % et l'indexée sur l'inflation 1,2 % réel, le point mort (breakeven) est d'environ 2,2 %. C'est l'inflation qui rend les deux équivalentes. Elle contient aussi une prime de risque et un effet de liquidité, donc ce n'est pas une prévision pure."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Nominal and real interest rates",
+      "enonce": "A client invests €10,000 at 4% for one year. He expects 2.5% inflation. How much does he really earn? Give me the quick answer, then the exact one.",
+      "donnees": [
+        "Investment with no default risk, interest paid in one year.",
+        "Expected inflation over the same year: 2.5%.",
+        "Before tax, unless stated otherwise."
+      ],
+      "reponse30": "The nominal rate, 4%, says how many euros he earns. The real rate says how much more he will be able to buy. The quick rule: 4 minus 2.5, so 1.5%. The exact calculation divides 1.04 by 1.025, minus 1: 1.46%. So his €10,400 will be worth about €10,146 in today's money, if inflation turns out as he expects.",
+      "reponse90": "I separate euros from what those euros can buy. The nominal rate counts euros: the client will have €10,400 in one year. But prices will have risen by 2.5% in the meantime.\n\nThe quick answer is a subtraction: 4 minus 2.5, a real rate of 1.5%. The exact answer is a division. A basket that costs €1 today will cost €1.025 in one year. With €10,400, he will buy the equivalent of €10,146 today. His real gain is 1.46%. This is the Fisher equation.\n\nWhen rates are low, the two methods are almost identical, and the subtraction is good enough in conversation. When inflation is high, the gap becomes large and you have to divide.\n\nThe key point is that inflation here is an expectation. The nominal rate is known in advance; the real rate is not. If inflation ends up at 5%, the client loses purchasing power: his real rate drops to −0.95%, even though his statement still shows plus 4%.\n\nMy conclusion to the client: do not compare your investment with zero, compare it with the rise in prices. If your goal is to protect your purchasing power over a long period, an inflation-linked bond may have a place, because it targets a real rate directly.",
+      "etapes": [
+        "Approximation: $4\\% - 2.5\\% = 1.5\\%$.",
+        "Exact Fisher equation: $$1 + r = \\frac{1 + i}{1 + \\pi}$$ where $r$ is the real rate, $i$ the nominal rate and $\\pi$ expected inflation.",
+        "With our numbers: $$r = \\frac{1.04}{1.025} - 1 \\approx 1.46\\%$$",
+        "In purchasing power: $\\frac{10{,}400}{1.025} \\approx 10{,}146$ of today's euros."
+      ],
+      "piege": "Adding the two rates and answering 6.5%, or presenting 1.5% as the exact result. Another mistake: using last year's inflation, when it is the coming year's inflation that matters.",
+      "relances": [
+        {
+          "q": "Does the approximation hold with a 60% rate and 50% inflation?",
+          "r": "No. The subtraction gives 10%, while the exact calculation, 1.60 divided by 1.50, gives about 6.7%. The error is the real rate times inflation: negligible when both are small, huge in a high-inflation country. In that case, I always divide."
+        },
+        {
+          "q": "What about after a 30% tax on the interest?",
+          "r": "The client keeps 2.8% in nominal terms. Divided by 1.025, he is left with 0.29% in real terms: almost nothing. The tax applies to the nominal gain, including the part that only makes up for inflation. That is why higher inflation can be costly for a saver, even if the interest rate rises too."
+        },
+        {
+          "q": "How does the market measure expected inflation?",
+          "r": "By comparing two government bonds with the same maturity. If the conventional one yields 3.4% and the inflation-linked one 1.2% in real terms, the breakeven is about 2.2%. That is the inflation rate that makes the two equal. It also contains a risk premium and a liquidity effect, so it is not a pure forecast."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-hausse-taux-directeurs",
+    "module": "technique",
+    "theme": "macro",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r15",
+        "libelle": "La politique monétaire"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r60",
+        "libelle": "Risque de taux et rendement réalisé"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Hausse déjà dans les prix (point)",
+        "expression": "0.6*0.25",
+        "decimales": 2,
+        "fr": "0,15",
+        "en": "0.15"
+      },
+      {
+        "libelle": "Surprise (point)",
+        "expression": "0.25-0.6*0.25",
+        "decimales": 2,
+        "fr": "0,10",
+        "en": "0.10"
+      },
+      {
+        "libelle": "Baisse du fonds obligataire (%)",
+        "expression": "4*0.1",
+        "decimales": 2,
+        "fr": "0,40",
+        "en": "0.40"
+      },
+      {
+        "libelle": "Baisse si rien n'était attendu (%)",
+        "expression": "4*0.25",
+        "decimales": 2,
+        "fr": "1,00",
+        "en": "1.00"
+      },
+      {
+        "libelle": "Surprise si 0,50 point était attendu (point)",
+        "expression": "0.25-0.5",
+        "decimales": 2,
+        "fr": "−0,25",
+        "en": "−0.25"
+      },
+      {
+        "libelle": "Prix de l'action avant",
+        "expression": "4/(0.08-0.03)",
+        "decimales": 0,
+        "fr": "80",
+        "en": "80"
+      },
+      {
+        "libelle": "Prix de l'action après",
+        "expression": "4/(0.081-0.03)",
+        "decimales": 2,
+        "fr": "78,43",
+        "en": "78.43"
+      },
+      {
+        "libelle": "Baisse de l'action (%)",
+        "expression": "(1-(4/0.051)/80)*100",
+        "decimales": 1,
+        "fr": "2,0",
+        "en": "2.0"
+      }
+    ],
+    "fr": {
+      "titre": "Une banque centrale relève son taux",
+      "enonce": "Une banque centrale relève son taux directeur de 0,25 point. La veille, le marché y croyait à 60 %. Que se passe-t-il pour les obligations, les actions et la monnaie ?",
+      "donnees": [
+        "Scénario fictif ; avant la décision, deux issues seulement : hausse de 0,25 point (60 %) ou taux inchangé (40 %).",
+        "Fonds obligataire de duration 4 : il perd environ 4 % si les rendements montent de 1 point.",
+        "Hypothèse : les rendements du fonds montent du montant de la surprise, et le discours de la banque centrale n'apporte rien de nouveau."
+      ],
+      "reponse30": "Ce qui compte, c'est la surprise. Le marché avait déjà intégré 60 % de 0,25, soit 0,15 point. La surprise est de 0,10 point. Le fonds obligataire perd donc environ 0,40 %, et pas 1 %. Les actions baissent souvent un peu, et la monnaie a plutôt tendance à monter. Mais le discours de la banque centrale sur la suite peut peser plus lourd que la hausse elle-même.",
+      "reponse90": "Je commence par ce que le marché savait déjà. Il donnait 60 % de chances à une hausse de 0,25 point : 0,15 point était donc déjà dans les prix. La nouvelle, c'est seulement 0,10 point.\n\nLes obligations : les rendements courts montent, donc les prix baissent. Avec une duration de 4, mon fonds perd environ 0,40 %. Les échéances longues sont moins prévisibles : si le marché juge la banque centrale crédible contre l'inflation, le taux long peut à peine bouger, ou même baisser.\n\nLes actions : deux effets négatifs. Les bénéfices futurs sont actualisés à un taux plus élevé, et le crédit plus cher freine l'activité. Les sociétés endettées ou valorisées sur des bénéfices lointains souffrent souvent davantage. En revanche, si la hausse vient d'une économie très solide, la baisse peut être limitée.\n\nLa monnaie : elle tend à s'apprécier, car les placements dans cette devise rapportent plus. Mais seulement si la hausse surprend par rapport à ce que font les autres banques centrales.\n\nEnfin, le discours. Si la banque centrale laisse entendre que c'était la dernière hausse, le marché peut monter le jour même.\n\nMa conclusion : je ne demande pas si le taux monte, je demande s'il monte plus que prévu, et ce que cela change pour les prochaines réunions.",
+      "etapes": [
+        "Hausse déjà attendue : $0{,}60 \\times 0{,}25 + 0{,}40 \\times 0 = 0{,}15$ point.",
+        "Surprise : $0{,}25 - 0{,}15 = 0{,}10$ point.",
+        "Fonds obligataire : $-4 \\times 0{,}10\\,\\% = -0{,}40\\,\\%$.",
+        "Chaîne à garder en tête : décision, surprise, rendements, puis actions et monnaie, et enfin crédit et activité, avec plusieurs trimestres de délai."
+      ],
+      "piege": "Appliquer la duration à la hausse entière et annoncer −1,00 %. Une partie était déjà dans les prix. Autre erreur : supposer que toute la courbe monte autant que le taux directeur.",
+      "relances": [
+        {
+          "q": "Et si le marché attendait avec certitude une hausse de 0,50 point ?",
+          "r": "Alors une hausse de 0,25 est une bonne surprise pour les obligations : la surprise est de −0,25 point. Les rendements courts baissent, et mon fonds gagne environ 1 % avec la même hypothèse. La monnaie peut reculer. Une hausse de taux peut donc faire monter les prix : tout dépend de ce qui était attendu."
+        },
+        {
+          "q": "Chiffre l'effet sur une action qui versera 4 € de dividende, avec 3 % de croissance et 8 % de rendement exigé.",
+          "r": "Avec le modèle de Gordon, le dividende divisé par le taux exigé moins la croissance, elle vaut 80 €. Si le taux exigé monte de 0,10 point, elle vaut 78,43 €, soit 2,0 % de moins. C'est un ordre de grandeur : je suppose que la croissance et la prime de risque ne changent pas."
+        },
+        {
+          "q": "Combien de temps faut-il pour que l'économie réagisse ?",
+          "r": "Les marchés réagissent en quelques minutes, l'économie en plusieurs trimestres. Il faut que les crédits se renouvellent, que les entreprises revoient leurs projets et que les ménages adaptent leurs dépenses. Le délai dépend aussi de la part de prêts à taux variable. C'est pourquoi une banque centrale décide sur des prévisions, pas sur le dernier chiffre publié."
+        }
+      ]
+    },
+    "en": {
+      "titre": "A central bank raises its policy rate",
+      "enonce": "A central bank raises its policy rate by 0.25 percentage points. The day before, the market saw a 60% chance of it. What happens to bonds, shares and the currency?",
+      "donnees": [
+        "Fictional scenario; before the decision, only two outcomes: a rise of 0.25 points (60%) or no change (40%).",
+        "Bond fund with a duration of 4: it loses about 4% if yields rise by 1 point.",
+        "Assumption: the fund's yields rise by the size of the surprise, and the central bank's message brings nothing new."
+      ],
+      "reponse30": "What matters is the surprise. The market had already priced in 60% of 0.25, or 0.15 percentage points. The surprise is 0.10 points. So the bond fund loses about 0.40%, not 1%. Shares often slip a little, and the currency tends to rise. But what the central bank says about its next steps can matter more than the rise itself.",
+      "reponse90": "I start with what the market already knew. It gave a 60% chance to a 0.25-point rise, so 0.15 percentage points were already in prices. The news is only 0.10 points.\n\nBonds: short yields rise, so prices fall. With a duration of 4, my fund loses about 0.40%. Long maturities are less predictable: if the market sees the central bank as credible against inflation, the long yield may hardly move, or even fall.\n\nShares: two negative effects. Future profits are discounted at a higher rate, and dearer credit slows activity. Companies with a lot of debt, or valued on distant profits, often suffer more. On the other hand, if the rise reflects a very strong economy, the fall may be limited.\n\nThe currency: it tends to appreciate, because investments in that currency pay more. But only if the rise is a surprise relative to what other central banks are doing.\n\nFinally, the message. If the central bank hints that this was the last rise, the market may go up on the day.\n\nMy conclusion: I do not ask whether the rate is going up, I ask whether it is going up by more than expected, and what that changes for the next meetings.",
+      "etapes": [
+        "Rise already expected: $0.60 \\times 0.25 + 0.40 \\times 0 = 0.15$ percentage points.",
+        "Surprise: $0.25 - 0.15 = 0.10$ percentage points.",
+        "Bond fund: $-4 \\times 0.10\\% = -0.40\\%$.",
+        "Chain to keep in mind: decision, surprise, yields, then shares and the currency, and finally credit and activity, with a lag of several quarters."
+      ],
+      "piege": "Applying duration to the whole rise and answering −1.00%. Part of it was already in prices. Another mistake: assuming that the whole curve moves up by as much as the policy rate.",
+      "relances": [
+        {
+          "q": "What if the market was certain of a 0.50-point rise?",
+          "r": "Then a 0.25 rise is good news for bonds: the surprise is −0.25 points. Short yields fall, and my fund gains about 1% on the same assumption. The currency may weaken. So a rate rise can push prices up: it all depends on what was expected."
+        },
+        {
+          "q": "Put a number on a share that will pay a €4 dividend, with 3% growth and an 8% required return.",
+          "r": "With the Gordon model, the dividend divided by the required return minus growth, it is worth €80. If the required return rises by 0.10 points, it is worth €78.43, which is 2.0% less. This is an order of magnitude: I assume that growth and the risk premium do not change."
+        },
+        {
+          "q": "How long does the economy take to react?",
+          "r": "Markets react in minutes, the economy over several quarters. Loans have to be renewed, companies have to review their projects and households have to adjust their spending. The lag also depends on the share of floating-rate loans. That is why a central bank decides on forecasts, not on the latest figure published."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-banques-centrales",
+    "module": "technique",
+    "theme": "macro",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "esg",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r15",
+        "libelle": "La politique monétaire"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r18",
+        "libelle": "Le marché des changes et les flux de capitaux"
+      }
+    ],
+    "source": "Rédaction originale ; décisions de la Fed, de la BCE et de la BNS de décembre 2026, d'après leurs communiqués.",
+    "verifieLe": "2026-12-31",
+    "sourceOfficielle": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "calculs": [
+      {
+        "libelle": "Milieu de la fourchette de la Fed (%)",
+        "expression": "(4+4.25)/2",
+        "decimales": 3,
+        "fr": "4,125",
+        "en": "4.125"
+      },
+      {
+        "libelle": "Écart Fed moins BCE (point)",
+        "expression": "(4+4.25)/2-2.75",
+        "decimales": 3,
+        "fr": "1,375",
+        "en": "1.375"
+      },
+      {
+        "libelle": "Écart BCE moins BNS (point)",
+        "expression": "2.75-0",
+        "decimales": 2,
+        "fr": "2,75",
+        "en": "2.75"
+      },
+      {
+        "libelle": "Taux de dépôt de la BCE moins inflation prévue en 2027 (point)",
+        "expression": "2.75-3.1",
+        "decimales": 2,
+        "fr": "−0,35",
+        "en": "−0.35"
+      }
+    ],
+    "fr": {
+      "titre": "Où en sont la Fed, la BCE et la BNS ?",
+      "enonce": "Où en sont la Réserve fédérale américaine, la Banque centrale européenne et la Banque nationale suisse ? Explique-moi ce que tu en tires.",
+      "donnees": [
+        "Situation au 31 décembre 2026.",
+        "Fed, communiqué de politique monétaire du 9 décembre 2026 : hausse de 0,25 point, fourchette de 4,00 à 4,25 %, vote unanime (12 à 0) ; activité en forte expansion, inflation toujours élevée.",
+        "BCE, communiqué de politique monétaire du 17 décembre 2026 : hausse de 0,25 point des trois taux, taux de dépôt à 2,75 % ; motif : choc de l'énergie plus durable. Inflation projetée : 3,1 % en 2026 et 2027, 2,3 % en 2028, 2,0 % en 2029.",
+        "BNS, communiqué de politique monétaire du 10 décembre 2026 : taux directeur inchangé à 0 %. Inflation prévue : 0,7 % en 2026, 0,9 % en 2027 et en 2028."
+      ],
+      "reponse30": "En décembre 2026, deux banques centrales sur trois ont relevé leur taux. La Fed est entre 4,00 et 4,25 %, face à une activité forte et une inflation élevée. La BCE a porté son taux de dépôt à 2,75 %, à cause d'un choc de l'énergie plus durable. La BNS reste à 0 %, avec une inflation prévue sous 1 %. J'en retiens surtout l'écart : le franc rapporte beaucoup moins.",
+      "reponse90": "Pour chaque banque centrale, je donne quatre choses : le niveau, la direction, la raison, la conséquence.\n\nLa Fed, la banque centrale américaine : fourchette de 4,00 à 4,25 %, après une hausse de 0,25 point votée à l'unanimité le 9 décembre. La raison : une activité en forte expansion et une inflation toujours élevée. La conséquence : le dollar garde un avantage de taux.\n\nLa BCE, pour la zone euro : taux de dépôt à 2,75 %, relevé de 0,25 point le 17 décembre. La raison : un choc de l'énergie plus durable. Elle prévoit 3,1 % d'inflation en 2027 et n'attend 2,0 % qu'en 2029. La conséquence : des taux qui montent à cause des coûts, ce qui pèse à la fois sur les obligations et sur l'activité.\n\nLa BNS, en Suisse : 0 %, inchangé le 10 décembre. Avec 0,9 % d'inflation prévue en 2027, je ne vois pas d'urgence à monter.\n\nCe que j'en tire : 2,75 points séparent l'euro du franc. Un investisseur suisse qui achète des obligations en euros et couvre le change perd à peu près cet écart en coût de couverture. Le rendement affiché n'est donc pas un cadeau.\n\nCes chiffres peuvent changer à chaque réunion : je les vérifie la veille dans les communiqués. La méthode, elle, reste.",
+      "etapes": [
+        "Niveau : où est le taux directeur ? Fed de 4,00 à 4,25 %, BCE 2,75 % (dépôt), BNS 0 %.",
+        "Direction : quel a été le dernier mouvement ? Hausse de 0,25 point pour la Fed et la BCE, statu quo pour la BNS.",
+        "Raison : quel mot du communiqué l'explique ? Activité forte et inflation élevée, choc de l'énergie, ou inflation basse.",
+        "Conséquence : quel écart pour un investisseur ? Milieu de la fourchette de la Fed : $4{,}125\\,\\%$. Écart avec la BCE : $4{,}125 - 2{,}75 = 1{,}375$ point. Écart entre BCE et BNS : $2{,}75 - 0 = 2{,}75$ points."
+      ],
+      "piege": "Réciter trois chiffres sans dire pourquoi ni ce que cela change. Autre erreur : citer un taux périmé, ou confondre le taux de dépôt de la BCE avec son taux de refinancement. Si tu as un doute, donne la date de ton information.",
+      "relances": [
+        {
+          "q": "La politique de la BCE est-elle vraiment restrictive ?",
+          "r": "Je n'en suis pas sûr. Le taux de dépôt est à 2,75 % et l'inflation prévue pour 2027 à 3,1 % : le taux réel, corrigé de l'inflation, est d'environ −0,35 point. Vu ainsi, l'argent n'est pas cher. Mais le crédit et les taux longs comptent aussi : je regarderais les prêts avant de conclure."
+        },
+        {
+          "q": "Pourquoi une banque centrale monterait-elle ses taux face à un choc de l'énergie ?",
+          "r": "Pas pour faire baisser le prix de l'énergie : elle ne le peut pas. Elle veut éviter que la hausse se propage aux salaires et aux autres prix, et que les gens s'habituent à une inflation élevée. Le coût, c'est une demande plus faible. Elle agit donc surtout si le choc dure."
+        },
+        {
+          "q": "Quelle est ta prévision pour la prochaine réunion ?",
+          "r": "Je ne donne pas un chiffre au hasard. Je pars de ce que le marché attend, puis je dis ce qui me ferait changer d'avis : pour la BCE, une énergie qui se calme ; pour la Fed, un ralentissement net de l'activité ; pour la BNS, une inflation qui sort de sa prévision. Mon avis tient en un scénario et une condition."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Where are the Fed, the ECB and the SNB?",
+      "enonce": "Where do the US Federal Reserve, the European Central Bank and the Swiss National Bank stand? Tell me what you take from it.",
+      "donnees": [
+        "Situation as at 31 December 2026.",
+        "Fed, monetary policy statement of 9 December 2026: rise of 0.25 percentage points, range of 4.00 to 4.25%, unanimous vote (12 to 0); activity expanding strongly, inflation still elevated.",
+        "ECB, monetary policy statement of 17 December 2026: rise of 0.25 points in all three rates, deposit rate at 2.75%; reason: a more lasting energy shock. Projected inflation: 3.1% in 2026 and 2027, 2.3% in 2028, 2.0% in 2029.",
+        "SNB, monetary policy statement of 10 December 2026: policy rate unchanged at 0%. Forecast inflation: 0.7% in 2026, 0.9% in 2027 and in 2028."
+      ],
+      "reponse30": "In December 2026, two of the three central banks raised rates. The Fed is between 4.00 and 4.25%, facing strong activity and elevated inflation. The ECB took its deposit rate to 2.75%, because of a more lasting energy shock. The SNB stays at 0%, with forecast inflation below 1%. What I take from it is the gap: the Swiss franc pays much less.",
+      "reponse90": "For each central bank, I give four things: the level, the direction, the reason, the consequence.\n\nThe Fed, the US central bank: a range of 4.00 to 4.25%, after a 0.25-point rise agreed unanimously on 9 December. The reason: activity is expanding strongly and inflation is still elevated. The consequence: the dollar keeps a rate advantage.\n\nThe ECB, for the euro area: a deposit rate of 2.75%, raised by 0.25 points on 17 December. The reason: a more lasting energy shock. It projects 3.1% inflation in 2027 and only sees 2.0% again in 2029. The consequence: rates that rise because of costs, which weighs on both bonds and activity.\n\nThe SNB, in Switzerland: 0%, unchanged on 10 December. With 0.9% inflation forecast for 2027, I see no urgency to raise rates.\n\nWhat I take from this: 2.75 percentage points separate the euro from the franc. A Swiss investor who buys euro bonds and hedges the currency gives up roughly that gap in hedging cost. So the yield on the screen is not a gift.\n\nThese figures can change at any meeting: I check them the day before in the official statements. The method stays the same.",
+      "etapes": [
+        "Level: where is the policy rate? Fed 4.00 to 4.25%, ECB 2.75% (deposit rate), SNB 0%.",
+        "Direction: what was the last move? A 0.25-point rise for the Fed and the ECB, no change for the SNB.",
+        "Reason: which words in the statement explain it? Strong activity and elevated inflation, an energy shock, or low inflation.",
+        "Consequence: what gap does an investor face? Middle of the Fed range: $4.125\\%$. Gap with the ECB: $4.125 - 2.75 = 1.375$ points. Gap between ECB and SNB: $2.75 - 0 = 2.75$ points."
+      ],
+      "piege": "Reciting three figures without saying why, or what they change. Another mistake: quoting an outdated rate, or confusing the ECB's deposit rate with its refinancing rate. If in doubt, give the date of your information.",
+      "relances": [
+        {
+          "q": "Is ECB policy really restrictive?",
+          "r": "I am not sure. The deposit rate is 2.75% and forecast inflation for 2027 is 3.1%: the real rate, adjusted for inflation, is about −0.35 points. Seen that way, money is not expensive. But credit and long yields matter too: I would look at lending before drawing a conclusion."
+        },
+        {
+          "q": "Why would a central bank raise rates in response to an energy shock?",
+          "r": "Not to bring energy prices down: it cannot. It wants to stop the rise from spreading to wages and other prices, and to stop people from getting used to high inflation. The cost is weaker demand. So it acts mainly if the shock lasts."
+        },
+        {
+          "q": "What is your forecast for the next meeting?",
+          "r": "I do not throw out a number at random. I start from what the market expects, then I say what would change my mind: for the ECB, calmer energy prices; for the Fed, a clear slowdown in activity; for the SNB, inflation moving away from its forecast. My view is one scenario and one condition."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-choc-petrole",
+    "module": "technique",
+    "theme": "macro",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "esg",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r13",
+        "libelle": "Les cycles économiques"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r15",
+        "libelle": "La politique monétaire"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Effet direct sur l'inflation (points)",
+        "expression": "0.08*20",
+        "decimales": 1,
+        "fr": "1,6",
+        "en": "1.6"
+      },
+      {
+        "libelle": "Inflation après le choc (%)",
+        "expression": "2.2+0.08*20",
+        "decimales": 1,
+        "fr": "3,8",
+        "en": "3.8"
+      },
+      {
+        "libelle": "Taux réel avant (point)",
+        "expression": "2.5-2.2",
+        "decimales": 1,
+        "fr": "0,3",
+        "en": "0.3"
+      },
+      {
+        "libelle": "Taux réel après (point)",
+        "expression": "2.5-3.8",
+        "decimales": 1,
+        "fr": "−1,3",
+        "en": "−1.3"
+      },
+      {
+        "libelle": "Perte du portefeuille (%)",
+        "expression": "0.6*8+0.4*3",
+        "decimales": 1,
+        "fr": "6,0",
+        "en": "6.0"
+      },
+      {
+        "libelle": "Perte avec 5 % d'actions du secteur de l'énergie (%)",
+        "expression": "0.55*8+0.4*3-0.05*15",
+        "decimales": 2,
+        "fr": "4,85",
+        "en": "4.85"
+      },
+      {
+        "libelle": "Hausse des coûts salariaux par unité produite (%)",
+        "expression": "4.5-1",
+        "decimales": 1,
+        "fr": "3,5",
+        "en": "3.5"
+      },
+      {
+        "libelle": "Erreur : 40 % appliqués au panier (points)",
+        "expression": "0.08*40",
+        "decimales": 1,
+        "fr": "3,2",
+        "en": "3.2"
+      }
+    ],
+    "fr": {
+      "titre": "Choc pétrolier : quel portefeuille ?",
+      "enonce": "Le pétrole bondit de 40 % en un mois après une coupure de production. Quel effet sur l'inflation et la croissance ? Que peut faire la banque centrale ? Et ton portefeuille ?",
+      "donnees": [
+        "Scénario fictif, pour un pays importateur de pétrole.",
+        "L'énergie pèse 8 % du panier des prix à la consommation ; son prix pour les ménages monte de 20 %.",
+        "Avant le choc : inflation de 2,2 %, taux directeur de 2,5 %, croissance attendue de 1,4 %, ramenée à 0,8 % après.",
+        "Portefeuille : 60 % d'actions, 40 % d'obligations. Réaction supposée : actions −8 %, obligations −3 %."
+      ],
+      "reponse30": "C'est un choc d'offre : les prix montent et l'activité ralentit en même temps. L'effet direct ajoute 8 % fois 20 %, soit 1,6 point d'inflation : on passe de 2,2 à 3,8 %. La banque centrale est coincée : monter les taux freine encore la croissance, attendre laisse filer les prix. Mon portefeuille perd 6,0 %, car actions et obligations baissent ensemble. Il lui faut une vraie protection contre l'inflation.",
+      "reponse90": "Je sépare trois questions.\n\nL'économie d'abord. Produire et se déplacer coûte plus cher : c'est un choc d'offre. L'énergie pèse 8 % du panier et monte de 20 % : cela ajoute 1,6 point d'inflation, qui passe à 3,8 %. En même temps, les ménages ont moins à dépenser ailleurs, et la croissance attendue recule à 0,8 %.\n\nLa banque centrale ensuite. Face à une demande trop forte, elle monte ses taux et tout s'aligne. Ici, elle doit choisir. Si le choc est bref, elle peut patienter : au bout d'un an, un prix resté haut n'ajoute plus d'inflation. Si les salaires et les autres prix suivent, elle doit agir, malgré la croissance faible. Je surveille donc surtout l'inflation hors énergie et les salaires.\n\nLe portefeuille enfin. Les obligations protègent souvent quand la croissance déçoit. Pas ici : l'inflation fait monter les taux. Avec moins 8 % sur les actions et moins 3 % sur les obligations, je perds 6,0 %.\n\nCe que je fais : je ne vends pas tout après la baisse. Je raccourcis un peu les obligations, je regarde les obligations indexées sur l'inflation, et je vérifie quelles sociétés peuvent relever leurs prix.\n\nLa limite : tout dépend de la durée du choc. Je prépare donc deux scénarios, bref et durable.",
+      "etapes": [
+        "Effet direct sur l'inflation : $8\\,\\% \\times 20\\,\\% = 1{,}6$ point, donc $2{,}2 + 1{,}6 = 3{,}8\\,\\%$.",
+        "Taux directeur corrigé de l'inflation : de $2{,}5 - 2{,}2 = 0{,}3$ point à $2{,}5 - 3{,}8 = -1{,}3$ point. Sans rien faire, la politique monétaire devient plus souple.",
+        "Portefeuille : $$\\begin{aligned}&0{,}60 \\times (-8) + 0{,}40 \\times (-3) \\\\ &= -4{,}8 - 1{,}2 \\\\ &= -6{,}0\\,\\%\\end{aligned}$$"
+      ],
+      "piege": "Répondre que la banque centrale monte ses taux, point final. Elle fait face à un arbitrage. Autre erreur : appliquer les 40 % du pétrole au panier et annoncer 3,2 points d'inflation, alors que le prix payé par les ménages n'a monté que de 20 %.",
+      "relances": [
+        {
+          "q": "Ajouter des actions du secteur de l'énergie, est-ce une bonne couverture ?",
+          "r": "En partie. Si 5 % du portefeuille passent des actions générales à ce secteur, et qu'il gagne 15 % dans ce scénario, la perte se réduit de 6,0 % à 4,85 %. Mais il faut l'avoir acheté avant, et ce secteur chute si le pétrole retombe. Je le garderais petit, et compatible avec les exclusions du client."
+        },
+        {
+          "q": "Pourquoi l'inflation retomberait-elle si le pétrole reste cher ?",
+          "r": "Parce que l'inflation mesure une hausse, pas un niveau. Si le prix monte une fois puis reste stable, la comparaison sur un an redevient neutre après douze mois : les 1,6 point disparaissent. L'énergie reste chère, mais elle ne fait plus monter l'indice des prix. Cela suppose que les salaires et les autres prix n'ont pas suivi."
+        },
+        {
+          "q": "Quel chiffre te dirait que le choc s'installe ?",
+          "r": "Les salaires, comparés à la productivité. S'ils montent de 4,5 % et que la productivité progresse de 1 %, le coût du travail par unité produite augmente d'environ 3,5 %. C'est trop pour revenir vers 2 % d'inflation, sauf si les entreprises réduisent leurs marges. Je regarderais aussi les anticipations d'inflation à long terme."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Oil shock: what about the portfolio?",
+      "enonce": "Oil jumps by 40% in a month after a production outage. What does it do to inflation and growth? What can the central bank do? And your portfolio?",
+      "donnees": [
+        "Fictional scenario, for a country that imports oil.",
+        "Energy makes up 8% of the consumer price basket; its price for households rises by 20%.",
+        "Before the shock: inflation of 2.2%, policy rate of 2.5%, expected growth of 1.4%, cut to 0.8% afterwards.",
+        "Portfolio: 60% shares, 40% bonds. Assumed reaction: shares −8%, bonds −3%."
+      ],
+      "reponse30": "This is a supply shock: prices rise and activity slows at the same time. The direct effect is 8% times 20%, or 1.6 percentage points of inflation: it goes from 2.2 to 3.8%. The central bank is stuck: raising rates slows growth further, waiting lets prices run. My portfolio loses 6.0%, because shares and bonds fall together. It needs real protection against inflation.",
+      "reponse90": "I split this into three questions.\n\nFirst, the economy. Producing and travelling cost more: this is a supply shock. Energy is 8% of the basket and rises by 20%: that adds 1.6 percentage points to inflation, which goes to 3.8%. At the same time, households have less to spend elsewhere, and expected growth drops to 0.8%.\n\nNext, the central bank. When demand is too strong, it raises rates and everything lines up. Here, it has to choose. If the shock is brief, it can be patient: after a year, a price that has stayed high no longer adds to inflation. If wages and other prices follow, it has to act, despite weak growth. So I mostly watch inflation excluding energy, and wages.\n\nFinally, the portfolio. Bonds often protect you when growth disappoints. Not here: inflation pushes yields up. With shares down 8% and bonds down 3%, I lose 6.0%.\n\nWhat I do: I do not sell everything after the fall. I shorten my bonds a little, I look at inflation-linked bonds, and I check which companies can raise their prices.\n\nThe limit: it all depends on how long the shock lasts. So I prepare two scenarios, brief and lasting.",
+      "etapes": [
+        "Direct effect on inflation: $8\\% \\times 20\\% = 1.6$ percentage points, so $2.2 + 1.6 = 3.8\\%$.",
+        "Policy rate adjusted for inflation: from $2.5 - 2.2 = 0.3$ points to $2.5 - 3.8 = -1.3$ points. If nothing is done, monetary policy becomes looser.",
+        "Portfolio: $$\\begin{aligned}&0.60 \\times (-8) + 0.40 \\times (-3) \\\\ &= -4.8 - 1.2 \\\\ &= -6.0\\%\\end{aligned}$$"
+      ],
+      "piege": "Answering that the central bank raises rates, full stop. It faces a trade-off. Another mistake: applying the 40% oil move to the basket and quoting 3.2 points of inflation, when the price paid by households only rose by 20%.",
+      "relances": [
+        {
+          "q": "Is adding energy shares a good hedge?",
+          "r": "Partly. If 5% of the portfolio moves from general shares to that sector, and it gains 15% in this scenario, the loss shrinks from 6.0% to 4.85%. But you need to have bought it beforehand, and the sector drops if oil falls back. I would keep it small, and consistent with the client's exclusions."
+        },
+        {
+          "q": "Why would inflation fall back if oil stays expensive?",
+          "r": "Because inflation measures a rise, not a level. If the price goes up once and then stays flat, the year-on-year comparison becomes neutral after twelve months: the 1.6 points disappear. Energy stays expensive, but it no longer pushes the price index up. This assumes that wages and other prices have not followed."
+        },
+        {
+          "q": "Which figure would tell you that the shock is taking hold?",
+          "r": "Wages, compared with productivity. If they rise by 4.5% and productivity grows by 1%, the labour cost per unit produced goes up by about 3.5%. That is too much to return to 2% inflation, unless companies cut their margins. I would also look at long-term inflation expectations."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-surprise-inflation",
+    "module": "technique",
+    "theme": "macro",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r63",
+        "libelle": "Duration effective et par points de courbe"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r15",
+        "libelle": "La politique monétaire"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Surprise d'inflation (point)",
+        "expression": "3.1-2.8",
+        "decimales": 1,
+        "fr": "0,3",
+        "en": "0.3"
+      },
+      {
+        "libelle": "Baisse de l'obligation à deux ans (%)",
+        "expression": "1.9*0.12",
+        "decimales": 2,
+        "fr": "0,23",
+        "en": "0.23"
+      },
+      {
+        "libelle": "Baisse de l'obligation à dix ans (%)",
+        "expression": "8*0.06",
+        "decimales": 2,
+        "fr": "0,48",
+        "en": "0.48"
+      },
+      {
+        "libelle": "Variation de la pente (pb)",
+        "expression": "6-12",
+        "decimales": 0,
+        "fr": "−6",
+        "en": "−6"
+      },
+      {
+        "libelle": "Perte de la position de trading (€)",
+        "expression": "5000*12",
+        "decimales": 0,
+        "fr": "60 000",
+        "en": "60,000"
+      }
+    ],
+    "fr": {
+      "titre": "Inflation : 3,1 % contre 2,8 % attendus",
+      "enonce": "L'inflation sort à 3,1 % ce matin, contre 2,8 % attendus. Que font les taux et les actions dans la journée ? Et qu'est-ce qui pourrait te donner tort ?",
+      "donnees": [
+        "Chiffres fictifs ; inflation sur un an, consensus des économistes à 2,8 %.",
+        "Réaction observée le matin : rendement à deux ans en hausse de 0,12 point, à dix ans de 0,06 point.",
+        "Duration modifiée, la baisse du prix en pour cent pour un point de rendement en plus : 1,9 à deux ans, 8 à dix ans.",
+        "Convexité négligée."
+      ],
+      "reponse30": "La surprise, c'est 0,3 point de trop. Le marché en déduit que la banque centrale sera plus ferme. Les taux courts montent le plus : 0,12 point à deux ans, 0,06 à dix ans, donc la courbe s'aplatit. Les obligations baissent, de 0,23 % à deux ans et de 0,48 % à dix ans. Les actions reculent en général. Mais je lis le détail : si seule l'énergie a monté, le mouvement peut s'inverser.",
+      "reponse90": "Le marché réagit à l'écart, pas au niveau. On attendait 2,8 %, on a 3,1 % : la surprise est de 0,3 point.\n\nLes taux d'abord. Une inflation plus forte rend plus probable une hausse du taux directeur, ou retarde une baisse. L'échéance à deux ans, la plus liée aux décisions de la banque centrale, monte de 0,12 point. Le dix ans monte de 0,06 point seulement, parce que le marché croit que l'inflation reviendra. La courbe s'aplatit.\n\nPourtant, c'est l'obligation à dix ans qui perd le plus : 8 fois 0,06, soit 0,48 %, contre 0,23 % à deux ans. Un mouvement de taux plus petit peut coûter plus cher si la duration est longue.\n\nLes actions ensuite. Elles baissent souvent, car les bénéfices futurs sont actualisés à un taux plus élevé. Les valeurs de croissance, dont les bénéfices sont lointains, souffrent en général davantage. Les banques résistent parfois mieux.\n\nCe qui pourrait me donner tort : le détail du chiffre. Si la surprise vient d'un seul poste volatil, et que l'inflation sous-jacente (core), sans énergie ni alimentation, est conforme aux attentes, les taux peuvent redescendre dans la journée.\n\nMa conclusion : je lis le détail avant d'agir, et je ne change pas une stratégie de long terme sur une seule publication.",
+      "etapes": [
+        "Surprise : $3{,}1 - 2{,}8 = 0{,}3$ point.",
+        "Obligation à deux ans : $-1{,}9 \\times 0{,}12\\,\\% \\approx -0{,}23\\,\\%$.",
+        "Obligation à dix ans : $-8 \\times 0{,}06\\,\\% = -0{,}48\\,\\%$.",
+        "Pente entre deux ans et dix ans : $6 - 12 = -6$ points de base (centièmes de point) ; la courbe s'aplatit."
+      ],
+      "piege": "Regarder si l'inflation a monté ou baissé par rapport au mois précédent. C'est l'écart avec le consensus qui fait bouger les prix. Autre erreur : croire que le deux ans perd le plus parce que son rendement monte le plus.",
+      "relances": [
+        {
+          "q": "Le mois dernier, l'inflation était à 3,4 %. Elle baisse donc. Bonne nouvelle ?",
+          "r": "Pour l'économie, oui : la direction est la bonne. Pour les marchés aujourd'hui, non : ils avaient déjà intégré une baisse à 2,8 %, et elle est plus lente que prévu. Les prix s'ajustent donc à la baisse. Les deux phrases sont vraies en même temps, et il faut savoir dire laquelle répond à la question."
+        },
+        {
+          "q": "Tu portes une position longue à deux ans qui perd 5 000 € par point de base. Que fais-tu ?",
+          "r": "Avec 12 points de base de hausse, j'ai perdu 60 000 €. Je compare d'abord à ma limite de perte : si elle est atteinte, je coupe, sans discuter. Sinon, je relis ma thèse. Si elle reposait sur une désinflation rapide, elle est fausse, et je réduis."
+        },
+        {
+          "q": "Les actions finissent en hausse malgré tout. Comment l'expliques-tu ?",
+          "r": "Plusieurs pistes. Le détail du chiffre était rassurant, une autre nouvelle a dominé, ou les investisseurs s'étaient déjà protégés avant la publication et ont racheté. Je regarde si les taux ont aussi effacé leur hausse. Si oui, le marché a changé de lecture. Sinon, je dis franchement que je n'ai pas d'explication certaine."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Inflation: 3.1% against 2.8% expected",
+      "enonce": "Inflation comes out at 3.1% this morning, against 2.8% expected. What do yields and shares do during the day? And what could prove you wrong?",
+      "donnees": [
+        "Fictional figures; year-on-year inflation, economists' consensus at 2.8%.",
+        "Reaction seen in the morning: two-year yield up by 0.12 percentage points, ten-year yield up by 0.06 points.",
+        "Modified duration, the percentage price fall for a one-point rise in yield: 1.9 for the two-year, 8 for the ten-year.",
+        "Convexity ignored."
+      ],
+      "reponse30": "Inflation is 0.3 percentage points higher than expected: that is the surprise. The market concludes that the central bank will be firmer. Short yields rise the most: 0.12 points at two years, 0.06 at ten years, so the curve flattens. Bonds fall, by 0.23% at two years and 0.48% at ten years. Shares usually slip. But I read the details: if only energy went up, the move may reverse.",
+      "reponse90": "The market reacts to the gap, not to the level. We expected 2.8%, we got 3.1%: the surprise is 0.3 percentage points.\n\nYields first. Higher inflation makes a rise in the policy rate more likely, or delays a cut. The two-year maturity, the one most tied to central bank decisions, rises by 0.12 points. The ten-year only rises by 0.06 points, because the market believes that inflation will come back down. The curve flattens.\n\nAnd yet the ten-year bond loses the most: 8 times 0.06, or 0.48%, against 0.23% for the two-year. A smaller move in yields can cost more if duration is long.\n\nThen shares. They often fall, because future profits are discounted at a higher rate. Growth stocks, whose profits lie far ahead, usually suffer more. Banks sometimes hold up better.\n\nWhat could prove me wrong is the detail of the figure. If the surprise comes from a single volatile item, and core inflation, which excludes energy and food, is in line with expectations, yields may come back down during the day.\n\nMy conclusion: I read the details before acting, and I do not change a long-term strategy on a single release.",
+      "etapes": [
+        "Surprise: $3.1 - 2.8 = 0.3$ percentage points.",
+        "Two-year bond: $-1.9 \\times 0.12\\% \\approx -0.23\\%$.",
+        "Ten-year bond: $-8 \\times 0.06\\% = -0.48\\%$.",
+        "Slope between two and ten years: $6 - 12 = -6$ basis points (hundredths of a point); the curve flattens."
+      ],
+      "piege": "Looking at whether inflation went up or down from the previous month. It is the gap with the consensus that moves prices. Another mistake: thinking that the two-year loses the most because its yield rises the most.",
+      "relances": [
+        {
+          "q": "Last month, inflation was 3.4%. So it is falling. Good news?",
+          "r": "For the economy, yes: the direction is right. For markets today, no: they had already priced in a fall to 2.8%, and it is slower than expected. So prices adjust downwards. Both statements are true at the same time, and you need to know which one answers the question."
+        },
+        {
+          "q": "You hold a long two-year position that loses €5,000 per basis point. What do you do?",
+          "r": "With a rise of 12 basis points, I have lost €60,000. First I compare that with my loss limit: if it has been reached, I cut, no argument. If not, I go back to my thesis. If it relied on rapid disinflation, it is wrong, and I reduce the position."
+        },
+        {
+          "q": "Shares end the day higher anyway. How do you explain it?",
+          "r": "There are several possibilities. The detail of the figure was reassuring, other news took over, or investors had already hedged before the release and bought back. I check whether yields also gave up their rise. If so, the market changed its reading. If not, I say frankly that I have no certain explanation."
+        }
+      ]
+    }
+  }
+]

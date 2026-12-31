@@ -120,5 +120,1032 @@
         }
       ]
     }
+  },
+  {
+    "id": "tc-cotation-change",
+    "module": "technique",
+    "theme": "change",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r18",
+        "libelle": "Le marché des changes et les flux de capitaux"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Dollars avec les cours inversés",
+        "expression": "10000*1.1050",
+        "decimales": 0,
+        "fr": "11 050",
+        "en": "11,050"
+      },
+      {
+        "libelle": "Euros au retour avec les cours inversés (€)",
+        "expression": "10000*1.1050/1.0950",
+        "decimales": 0,
+        "fr": "10 091",
+        "en": "10,091"
+      },
+      {
+        "libelle": "Dollars reçus à l'aller",
+        "expression": "10000*1.0950",
+        "decimales": 0,
+        "fr": "10 950",
+        "en": "10,950"
+      },
+      {
+        "libelle": "Euros récupérés au retour (€)",
+        "expression": "10000*1.0950/1.1050",
+        "decimales": 2,
+        "fr": "9 909,50",
+        "en": "9,909.50"
+      },
+      {
+        "libelle": "Coût de l'aller-retour (€)",
+        "expression": "10000-10000*1.0950/1.1050",
+        "decimales": 2,
+        "fr": "90,50",
+        "en": "90.50"
+      },
+      {
+        "libelle": "Coût de l'aller-retour (%)",
+        "expression": "(1-1.0950/1.1050)*100",
+        "decimales": 1,
+        "fr": "0,9",
+        "en": "0.9"
+      },
+      {
+        "libelle": "Cours milieu",
+        "expression": "(1.0950+1.1050)/2",
+        "decimales": 4,
+        "fr": "1,1000",
+        "en": "1.1000"
+      },
+      {
+        "libelle": "Euros nécessaires pour 21 900 dollars (€)",
+        "expression": "21900/1.0950",
+        "decimales": 0,
+        "fr": "20 000",
+        "en": "20,000"
+      },
+      {
+        "libelle": "Dollar en euros, cours acheteur",
+        "expression": "1/1.1050",
+        "decimales": 4,
+        "fr": "0,9050",
+        "en": "0.9050"
+      },
+      {
+        "libelle": "Dollar en euros, cours vendeur",
+        "expression": "1/1.0950",
+        "decimales": 4,
+        "fr": "0,9132",
+        "en": "0.9132"
+      }
+    ],
+    "fr": {
+      "titre": "Lire une cotation de change",
+      "enonce": "Une banque affiche EUR/USD 1,0950 / 1,1050. Un client change 10 000 € en dollars, puis change d'avis et reconvertit tout aussitôt. Combien lui reste-t-il ? Qui a payé l'écart ?",
+      "donnees": [
+        "EUR/USD donne le nombre de dollars pour un euro.",
+        "Le premier cours est celui auquel la banque achète l'euro, le second celui auquel elle le vend.",
+        "La cotation ne bouge pas entre les deux opérations ; aucune commission en plus."
+      ],
+      "reponse30": "Il lui reste 9 909,50 €. À l'aller, il vend des euros à la banque : elle les achète au cours bas, 1,0950, et lui donne 10 950 dollars. Au retour, il rachète des euros au cours haut, 1,1050. L'aller-retour lui coûte 90,50 €, environ 0,9 %. C'est toujours le client qui paie l'écart, car il traite au moins bon des deux prix.",
+      "reponse90": "Je commence par lire la cotation. L'euro est la devise cotée, le dollar sert de mesure. La banque achète un euro 1,0950 dollar : c'est le cours acheteur (bid). Elle le vend 1,1050 dollar : c'est le cours vendeur (ask). L'écart entre les deux s'appelle la fourchette (spread).\n\nPour ne pas me tromper de côté, j'ai une règle simple : la banque achète bas et vend haut, et le client obtient toujours le prix le moins favorable.\n\nÀ l'aller, le client vend 10 000 €. La banque les achète à 1,0950 : il reçoit 10 950 dollars. Au retour, il veut des euros, que la banque vend à 1,1050. Je divise 10 950 par 1,1050 : il récupère 9 909,50 €. Il a perdu 90,50 €, alors que le marché n'a pas bougé.\n\nCet écart rémunère la banque pour trois choses : le service, le risque de garder des devises dont le cours peut changer, et ses frais. Il dépend de la taille et de la liquidité : une grande entreprise obtient un écart bien plus fin qu'un particulier au guichet.\n\nMon conseil au client : une offre sans commission n'est pas gratuite. Il faut comparer le cours proposé au cours milieu, ici 1,1000, et ne convertir que ce dont on a vraiment besoin.",
+      "etapes": [
+        "Aller, au cours acheteur : $10\\,000 \\times 1{,}0950 = 10\\,950$ dollars.",
+        "Retour, au cours vendeur : $\\frac{10\\,950}{1{,}1050} \\approx 9\\,909{,}50$ €.",
+        "Coût : $10\\,000 - 9\\,909{,}50 = 90{,}50$ €, soit $0{,}9\\,\\%$."
+      ],
+      "piege": "Inverser les deux cours : le client partirait avec 11 050 dollars et reviendrait avec 10 091 €. S'il gagne de l'argent sur un aller-retour immédiat, c'est que les côtés sont inversés.",
+      "relances": [
+        {
+          "q": "Le client doit payer une facture de 21 900 dollars. Combien d'euros lui faut-il ?",
+          "r": "Il vend des euros pour obtenir des dollars, donc la banque les achète à 1,0950. Je divise 21 900 par 1,0950 : il lui faut 20 000 €. Si je divisais par 1,1050, je lui annoncerais un montant trop faible, et il lui manquerait de quoi payer sa facture."
+        },
+        {
+          "q": "Comment coterais-tu la même chose en euros pour un dollar ?",
+          "r": "J'inverse les cours et j'échange les côtés. Le cours acheteur du dollar est 1 divisé par 1,1050, soit 0,9050 ; le cours vendeur est 1 divisé par 1,0950, soit 0,9132. L'inverse du plus grand devient le plus petit, donc le cours acheteur reste bien sous le cours vendeur."
+        },
+        {
+          "q": "Quand la fourchette s'élargit-elle ?",
+          "r": "Quand la banque prend plus de risque en gardant la devise : marché agité, annonce imminente, faible activité à certaines heures, ou devise peu échangée. Elle compense la difficulté à se couvrir rapidement. Pour une grosse opération, je préfère donc traiter aux heures actives et demander plusieurs prix."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Reading a currency quote",
+      "enonce": "A bank quotes EUR/USD 1.0950 / 1.1050. A client converts €10,000 into dollars, then changes their mind and converts everything straight back. How much is left? Who paid the spread?",
+      "donnees": [
+        "EUR/USD gives the number of dollars per euro.",
+        "The first price is where the bank buys the euro, the second is where it sells it.",
+        "The quote does not move between the two trades; there is no extra commission."
+      ],
+      "reponse30": "They are left with €9,909.50. On the way out, they sell euros to the bank: it buys them at the low price, 1.0950, and hands over 10,950 dollars. On the way back, they buy euros at the high price, 1.1050. The round trip costs €90.50, about 0.9%. The client always pays the spread, because they deal at the worse of the two prices.",
+      "reponse90": "Let me read the quote first. The euro is the currency being priced, and the dollar is the yardstick. The bank buys one euro for 1.0950 dollars: that is the bid. It sells it for 1.1050 dollars: that is the ask. The gap between the two is the spread.\n\nTo avoid picking the wrong side, I use a simple rule: the bank buys low and sells high, and the client always gets the less favourable price.\n\nOn the way out, the client sells €10,000. The bank buys them at 1.0950: they receive 10,950 dollars. On the way back, they want euros, which the bank sells at 1.1050. I divide 10,950 by 1.1050: they get back €9,909.50. They have lost €90.50, although the market has not moved.\n\nThis spread pays the bank for three things: the service, the risk of holding currency whose price can change, and its costs. It depends on size and liquidity: a large company gets a much tighter spread than an individual at a counter.\n\nMy advice to the client: a commission-free offer is not free. Compare the price you are offered with the mid price, here 1.1000, and only convert what you really need.",
+      "etapes": [
+        "Way out, at the bid: $10{,}000 \\times 1.0950 = 10{,}950$ dollars.",
+        "Way back, at the ask: $\\frac{10{,}950}{1.1050} \\approx 9{,}909.50$ euros.",
+        "Cost: $10{,}000 - 9{,}909.50 = 90.50$ euros, or $0.9\\%$."
+      ],
+      "piege": "Swapping the two prices: the client would leave with 11,050 dollars and come back with €10,091. If they make money on an instant round trip, the sides are the wrong way round.",
+      "relances": [
+        {
+          "q": "The client has to pay a bill of 21,900 dollars. How many euros do they need?",
+          "r": "They sell euros to get dollars, so the bank buys them at 1.0950. I divide 21,900 by 1.0950: they need €20,000. If I divided by 1.1050, I would quote too small an amount, and they would not have enough to pay the bill."
+        },
+        {
+          "q": "How would you quote the same thing in euros per dollar?",
+          "r": "I invert the prices and swap the sides. The bid for the dollar is 1 divided by 1.1050, or 0.9050; the ask is 1 divided by 1.0950, or 0.9132. The inverse of the larger number becomes the smaller one, so the bid stays below the ask, as it should."
+        },
+        {
+          "q": "When does the spread widen?",
+          "r": "When the bank takes more risk by holding the currency: volatile markets, an imminent announcement, quiet hours, or a currency that trades little. The wider spread makes up for the difficulty of hedging quickly. So for a large trade, I would rather deal during active hours and ask for several quotes."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-cours-croise",
+    "module": "technique",
+    "theme": "change",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Faux cours par division",
+        "expression": "1.10/0.90",
+        "decimales": 2,
+        "fr": "1,22",
+        "en": "1.22"
+      },
+      {
+        "libelle": "Dollars, tour inverse",
+        "expression": "1000000*1.10",
+        "decimales": 0,
+        "fr": "1 100 000",
+        "en": "1,100,000"
+      },
+      {
+        "libelle": "Francs, tour inverse",
+        "expression": "1000000*1.10*0.90",
+        "decimales": 0,
+        "fr": "990 000",
+        "en": "990,000"
+      },
+      {
+        "libelle": "Cours croisé EUR/CHF",
+        "expression": "1.10*0.90",
+        "decimales": 2,
+        "fr": "0,99",
+        "en": "0.99"
+      },
+      {
+        "libelle": "Dollars obtenus",
+        "expression": "1000000/0.90",
+        "decimales": 0,
+        "fr": "1 111 111",
+        "en": "1,111,111"
+      },
+      {
+        "libelle": "Euros obtenus (€)",
+        "expression": "1000000/0.90/1.10",
+        "decimales": 0,
+        "fr": "1 010 101",
+        "en": "1,010,101"
+      },
+      {
+        "libelle": "Gain de l'arbitrage (€)",
+        "expression": "1000000/0.90/1.10-1000000",
+        "decimales": 0,
+        "fr": "10 101",
+        "en": "10,101"
+      },
+      {
+        "libelle": "Gain si la banque cote 0,98 (€)",
+        "expression": "1000000*1.10*0.90/0.98-1000000",
+        "decimales": 0,
+        "fr": "10 204",
+        "en": "10,204"
+      },
+      {
+        "libelle": "Cours croisé acheteur",
+        "expression": "1.0990*0.8990",
+        "decimales": 4,
+        "fr": "0,9880",
+        "en": "0.9880"
+      },
+      {
+        "libelle": "Cours croisé vendeur",
+        "expression": "1.1010*0.9010",
+        "decimales": 4,
+        "fr": "0,9920",
+        "en": "0.9920"
+      }
+    ],
+    "fr": {
+      "titre": "Cours croisé et arbitrage triangulaire",
+      "enonce": "EUR/USD cote 1,10 et USD/CHF cote 0,90. Combien doit valoir EUR/CHF ? Une banque l'affiche à 1,00 : que fais-tu avec 1 million d'euros ?",
+      "donnees": [
+        "Dans une paire, on lit le prix d'une unité de la première devise, exprimé dans la seconde.",
+        "Cours fictifs, sans écart entre achat et vente, valables pour tout le montant.",
+        "Les trois opérations se font au même instant, sans frais."
+      ],
+      "reponse30": "EUR/CHF doit valoir 0,99 : un euro donne 1,10 dollar, et chaque dollar donne 0,90 franc. La banque affiche 1,00, donc elle paie l'euro trop cher. Je lui vends mes euros contre des francs, je change les francs en dollars, puis les dollars en euros. Je termine avec 1 010 101 €, soit un gain de 10 101 €, environ 1 %.",
+      "reponse90": "Un cours croisé (cross rate) se déduit de deux autres cours qui partagent une devise, ici le dollar. Un euro vaut 1,10 dollar, et un dollar vaut 0,90 franc suisse. Je multiplie : un euro doit valoir 0,99 franc.\n\nLa banque l'affiche à 1,00. L'euro est donc trop cher chez elle, et je le vends là où il est cher. Avec 1 million d'euros, j'obtiens 1 million de francs. Je les change en dollars à 0,90 franc le dollar : 1 111 111 dollars. Puis je rachète des euros à 1,10 dollar : 1 010 101 €. J'ai gagné 10 101 €, sans parier sur aucune devise. C'est un arbitrage triangulaire.\n\nLe sens compte. Si je faisais le tour dans l'autre sens, je perdrais à peu près autant. Mon repère : je vends toujours la devise surévaluée à celui qui la surévalue.\n\nEn réalité, un écart de 1 % sur de grandes devises serait presque toujours une erreur ou un prix périmé. Des automates corrigent les petits écarts très vite, et la fourchette de prix, payée trois fois, absorbe souvent le reste.\n\nDonc, si je voyais cela sur mon écran, je vérifierais d'abord l'heure et la taille de la cotation. Dans un métier de vente ou de gestion, ce calcul sert surtout à contrôler qu'un prix proposé est honnête.",
+      "etapes": [
+        "Cours croisé : $$\\frac{\\text{CHF}}{\\text{EUR}} = \\frac{\\text{USD}}{\\text{EUR}} \\times \\frac{\\text{CHF}}{\\text{USD}}$$ soit $1{,}10 \\times 0{,}90 = 0{,}99$.",
+        "Vente des euros à la banque : $1\\,000\\,000 \\times 1{,}00 = 1\\,000\\,000$ francs.",
+        "Francs en dollars : $\\frac{1\\,000\\,000}{0{,}90} \\approx 1\\,111\\,111$ dollars.",
+        "Dollars en euros : $\\frac{1\\,111\\,111}{1{,}10} \\approx 1\\,010\\,101$ €. Gain : $10\\,101$ €."
+      ],
+      "piege": "Diviser au lieu de multiplier : 1,10 divisé par 0,90 donne 1,22, un cours sans signification. Écris les unités : les dollars doivent s'annuler. Autre erreur : faire le tour dans le mauvais sens et perdre environ 1 %.",
+      "relances": [
+        {
+          "q": "Et si la banque affichait 0,98 ?",
+          "r": "L'euro serait trop bon marché chez elle, donc je ferais le tour inverse. Je change 1 million d'euros en 1 100 000 dollars, puis en 990 000 francs, et je rachète des euros à 0,98. Je gagne 10 204 €. La règle ne change pas : j'achète là où c'est bon marché."
+        },
+        {
+          "q": "Avec EUR/USD à 1,0990 / 1,1010 et USD/CHF à 0,8990 / 0,9010, que devient le cours croisé ?",
+          "r": "Je multiplie les cours acheteurs entre eux, puis les cours vendeurs : 0,9880 / 0,9920. La fourchette du croisé est plus large, car elle cumule les deux autres. Un arbitrage n'existe que si une banque achète l'euro au-dessus de 0,9920, ou le vend en dessous de 0,9880."
+        },
+        {
+          "q": "Est-ce vraiment sans risque ?",
+          "r": "Pas tout à fait. Il reste le risque d'exécution : si la première opération passe et que le deuxième cours a changé, je me retrouve avec une devise dont je ne voulais pas. Il y a aussi un risque de règlement : une contrepartie peut faire défaut entre mon paiement et le sien."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Cross rates and triangular arbitrage",
+      "enonce": "EUR/USD is quoted at 1.10 and USD/CHF at 0.90. What should EUR/CHF be? A bank shows it at 1.00: what do you do with 1 million euros?",
+      "donnees": [
+        "In a pair, you read the price of one unit of the first currency, expressed in the second.",
+        "Fictitious rates, with no gap between buying and selling prices, valid for the full amount.",
+        "All three trades happen at the same instant, with no fees."
+      ],
+      "reponse30": "EUR/CHF should be 0.99: one euro gives 1.10 dollars, and each dollar gives 0.90 francs. The bank shows 1.00, so it is paying too much for the euro. I sell it my euros for francs, I convert the francs into dollars, then the dollars into euros. I end up with €1,010,101, a gain of €10,101, or about 1%.",
+      "reponse90": "A cross rate is worked out from two other rates that share a currency, here the dollar. One euro is worth 1.10 dollars, and one dollar is worth 0.90 Swiss francs. I multiply: one euro should be worth 0.99 francs.\n\nThe bank shows it at 1.00. So the euro is too expensive there, and I sell it where it is expensive. With 1 million euros, I get 1 million francs. I convert them into dollars at 0.90 francs per dollar: 1,111,111 dollars. Then I buy back euros at 1.10 dollars: €1,010,101. I have made €10,101 without betting on any currency. This is triangular arbitrage.\n\nDirection matters. If I went round the other way, I would lose about as much. My rule of thumb: I always sell the overvalued currency to whoever overvalues it.\n\nIn real life, a 1% gap on major currencies would almost always be a mistake or a stale price. Computers correct small gaps very quickly, and the bid-ask spread, paid three times, often eats up the rest.\n\nSo if I saw this on my screen, I would first check the time and size of the quote. In a sales or portfolio role, this calculation is mostly useful for checking that a price you are offered is fair.",
+      "etapes": [
+        "Cross rate: $$\\frac{\\text{CHF}}{\\text{EUR}} = \\frac{\\text{USD}}{\\text{EUR}} \\times \\frac{\\text{CHF}}{\\text{USD}}$$ which gives $1.10 \\times 0.90 = 0.99$.",
+        "Selling the euros to the bank: $1{,}000{,}000 \\times 1.00 = 1{,}000{,}000$ francs.",
+        "Francs into dollars: $\\frac{1{,}000{,}000}{0.90} \\approx 1{,}111{,}111$ dollars.",
+        "Dollars into euros: $\\frac{1{,}111{,}111}{1.10} \\approx 1{,}010{,}101$ euros. Gain: $10{,}101$ euros."
+      ],
+      "piege": "Dividing instead of multiplying: 1.10 divided by 0.90 gives 1.22, a rate with no meaning. Write down the units: the dollars must cancel out. Another mistake: going round the wrong way and losing about 1%.",
+      "relances": [
+        {
+          "q": "What if the bank showed 0.98?",
+          "r": "The euro would be too cheap there, so I would go round the other way. I convert 1 million euros into 1,100,000 dollars, then into 990,000 francs, and I buy back euros at 0.98. I make €10,204. The rule does not change: I buy where it is cheap."
+        },
+        {
+          "q": "With EUR/USD at 1.0990 / 1.1010 and USD/CHF at 0.8990 / 0.9010, what is the cross rate?",
+          "r": "I multiply the two bids together, then the two asks: 0.9880 / 0.9920. The spread on the cross is wider, because it adds up the other two. There is an arbitrage only if a bank buys the euro above 0.9920, or sells it below 0.9880."
+        },
+        {
+          "q": "Is it really risk-free?",
+          "r": "Not quite. There is execution risk: if the first trade goes through and the second rate has moved, I am left with a currency I did not want. There is also settlement risk: a counterparty can default between my payment and theirs."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-parite-couverte",
+    "module": "technique",
+    "theme": "change",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r73",
+        "libelle": "Arbitrage, réplication et coût de portage"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Approximation par l'écart de taux",
+        "expression": "1.10*(1+0.045-0.025)",
+        "decimales": 3,
+        "fr": "1,122",
+        "en": "1.122"
+      },
+      {
+        "libelle": "Dollars obtenus en un an",
+        "expression": "1.10*1.045",
+        "decimales": 4,
+        "fr": "1,1495",
+        "en": "1.1495"
+      },
+      {
+        "libelle": "Cours à terme à un an",
+        "expression": "1.10*1.045/1.025",
+        "decimales": 4,
+        "fr": "1,1215",
+        "en": "1.1215"
+      },
+      {
+        "libelle": "Dollars à rembourser",
+        "expression": "1100000*1.045",
+        "decimales": 0,
+        "fr": "1 149 500",
+        "en": "1,149,500"
+      },
+      {
+        "libelle": "Euros placés, à l'échéance (€)",
+        "expression": "1000000*1.025",
+        "decimales": 0,
+        "fr": "1 025 000",
+        "en": "1,025,000"
+      },
+      {
+        "libelle": "Dollars reçus à terme à 1,13",
+        "expression": "1025000*1.13",
+        "decimales": 0,
+        "fr": "1 158 250",
+        "en": "1,158,250"
+      },
+      {
+        "libelle": "Gain de l'arbitrage (dollars)",
+        "expression": "1025000*1.13-1100000*1.045",
+        "decimales": 0,
+        "fr": "8 750",
+        "en": "8,750"
+      },
+      {
+        "libelle": "Gain si la banque cote 1,11 (€)",
+        "expression": "1100000*1.045/1.11-1025000",
+        "decimales": 0,
+        "fr": "10 586",
+        "en": "10,586"
+      },
+      {
+        "libelle": "Cours à terme à six mois",
+        "expression": "1.10*(1+0.045/2)/(1+0.025/2)",
+        "decimales": 4,
+        "fr": "1,1109",
+        "en": "1.1109"
+      },
+      {
+        "libelle": "Faux cours, rapport des taux inversé",
+        "expression": "1.10*1.025/1.045",
+        "decimales": 4,
+        "fr": "1,0789",
+        "en": "1.0789"
+      }
+    ],
+    "fr": {
+      "titre": "Cours à terme et parité couverte",
+      "enonce": "L'euro vaut 1,10 dollar au comptant. Quel doit être son cours à terme à un an ? Une banque te propose 1,13 : comment en profites-tu ?",
+      "donnees": [
+        "Taux à un an, fictifs : 4,5 % en dollar, 2,5 % en euro ; on prête et on emprunte à ces taux.",
+        "Pour l'arbitrage, raisonne sur 1 million d'euros.",
+        "Ni frais, ni écart entre achat et vente, ni risque de contrepartie."
+      ],
+      "reponse30": "Le cours à terme doit être de 1,1215. Un euro placé un an donne 1,025 €. Le même euro, changé et placé en dollars, donne 1,1495 dollar. Le cours à terme est le rapport des deux. À 1,13, la banque paie l'euro trop cher : j'emprunte des dollars, je les place en euros et je lui vends ces euros à terme. Je gagne 8 750 dollars par million d'euros.",
+      "reponse90": "L'idée est que deux placements sans risque doivent rapporter la même chose. Soit je place un euro à 2,5 % : j'aurai 1,025 € dans un an. Soit je le change en 1,10 dollar, placé à 4,5 % : j'aurai 1,1495 dollar. Le cours à terme qui rend les deux équivalents est 1,1495 divisé par 1,025, soit 1,1215. C'est la parité couverte des taux d'intérêt (covered interest parity).\n\nLe résultat a un sens : la devise au taux le plus bas, ici l'euro, est plus chère à terme. Ce gain compense l'intérêt plus faible.\n\nLa banque propose 1,13. L'euro à terme y est trop cher, donc je le vends. J'emprunte 1,1 million de dollars, que je devrai rembourser 1 149 500. Je les change en 1 million d'euros, placés à 2,5 % : j'aurai 1 025 000 €. Je vends ces euros à terme à 1,13 dès aujourd'hui : je recevrai 1 158 250 dollars. Il me reste 8 750 dollars, quoi que fasse le change.\n\nEn pratique, de petits écarts à la parité existent. Emprunter coûte plus que prêter ne rapporte, et une banque a peu de place dans son bilan pour ces opérations.\n\nEt ce cours n'est pas une prévision : il traduit un écart de taux. Personne ne dit que l'euro va monter à 1,1215.",
+      "etapes": [
+        "Cours à terme, avec $S$ le comptant en dollars par euro : $$\\begin{aligned}F &= S \\times \\frac{1 + r_{\\text{USD}}}{1 + r_{\\text{EUR}}} \\\\ &= 1{,}10 \\times \\frac{1{,}045}{1{,}025} \\\\ &\\approx 1{,}1215\\end{aligned}$$",
+        "Dette en dollars dans un an : $1\\,100\\,000 \\times 1{,}045 = 1\\,149\\,500$.",
+        "Placement en euros, vendu à terme : $$\\begin{aligned}1\\,000\\,000 \\times 1{,}025 &= 1\\,025\\,000 \\\\ 1\\,025\\,000 \\times 1{,}13 &= 1\\,158\\,250\\end{aligned}$$",
+        "Gain certain : $1\\,158\\,250 - 1\\,149\\,500 = 8\\,750$ dollars."
+      ],
+      "piege": "Inverser le rapport des taux : on trouve 1,0789, soit un euro moins cher à terme. Contrôle rapide : la devise au taux le plus bas doit être plus chère à terme qu'au comptant.",
+      "relances": [
+        {
+          "q": "Et si la banque proposait 1,11 ?",
+          "r": "Je ferais l'inverse. J'emprunte 1 million d'euros, je les place en dollars et je rachète des euros à terme à 1,11. Après remboursement de mon emprunt, il me reste 10 586 €. Une banque qui s'écarte de la parité dans un sens ou dans l'autre se fait donc arbitrer."
+        },
+        {
+          "q": "Quel serait le cours à terme à six mois, avec les mêmes taux annuels ?",
+          "r": "Je prends la moitié de chaque taux : 1,10 fois 1,0225, divisé par 1,0125, soit 1,1109. C'est environ la moitié de l'écart à un an. J'utilise ici des intérêts simples ; sur un vrai contrat, je vérifierais la base de jours de chaque devise."
+        },
+        {
+          "q": "Peux-tu faire le calcul de tête ?",
+          "r": "Oui, à peu près. L'écart de taux est de 2 %, donc le terme s'éloigne du comptant d'environ 2 % : 1,10 plus 0,022, soit 1,122. C'est tout près de 1,1215. Cette approximation suffit pour repérer un prix absurde, pas pour décider d'un arbitrage, où chaque point compte."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Forward rates and covered interest parity",
+      "enonce": "The euro is worth 1.10 dollars spot. What should its one-year forward rate be? A bank offers you 1.13: how do you take advantage of it?",
+      "donnees": [
+        "One-year rates, fictitious: 4.5% in dollars, 2.5% in euros; you lend and borrow at these rates.",
+        "For the arbitrage, work with 1 million euros.",
+        "No fees, no gap between buying and selling prices, no counterparty risk."
+      ],
+      "reponse30": "The forward rate should be 1.1215. One euro invested for a year gives €1.025. The same euro, converted and invested in dollars, gives 1.1495 dollars. The forward rate is the ratio of the two. At 1.13, the bank is paying too much for the euro: I borrow dollars, invest them in euros and sell it those euros forward. I make 8,750 dollars per million euros.",
+      "reponse90": "The idea is that two risk-free investments must earn the same. Either I invest one euro at 2.5%: I will have €1.025 in a year. Or I convert it into 1.10 dollars, invested at 4.5%: I will have 1.1495 dollars. The forward rate that makes the two equivalent is 1.1495 divided by 1.025, which is 1.1215. This is covered interest parity.\n\nThe result makes sense: the currency with the lower interest rate, here the euro, is more expensive forward. That gain makes up for the lower interest.\n\nThe bank offers 1.13. The forward euro is too expensive there, so I sell it. I borrow 1.1 million dollars, and will have to repay 1,149,500. I convert them into 1 million euros, invested at 2.5%: I will have €1,025,000. I sell those euros forward at 1.13 today: I will receive 1,158,250 dollars. I am left with 8,750 dollars, whatever the exchange rate does.\n\nIn practice, small deviations from parity do exist. Borrowing costs more than lending earns, and a bank has limited balance sheet for these trades.\n\nAnd this rate is not a forecast: it reflects an interest rate differential. Nobody is saying that the euro will rise to 1.1215.",
+      "etapes": [
+        "Forward rate, with $S$ the spot rate in dollars per euro: $$\\begin{aligned}F &= S \\times \\frac{1 + r_{\\text{USD}}}{1 + r_{\\text{EUR}}} \\\\ &= 1.10 \\times \\frac{1.045}{1.025} \\\\ &\\approx 1.1215\\end{aligned}$$",
+        "Dollar debt in one year: $1{,}100{,}000 \\times 1.045 = 1{,}149{,}500$.",
+        "Euro investment, sold forward: $$\\begin{aligned}1{,}000{,}000 \\times 1.025 &= 1{,}025{,}000 \\\\ 1{,}025{,}000 \\times 1.13 &= 1{,}158{,}250\\end{aligned}$$",
+        "Certain gain: $1{,}158{,}250 - 1{,}149{,}500 = 8{,}750$ dollars."
+      ],
+      "piege": "Inverting the ratio of rates: you get 1.0789, a cheaper euro forward. Quick check: the currency with the lower interest rate should be more expensive forward than spot.",
+      "relances": [
+        {
+          "q": "What if the bank offered 1.11?",
+          "r": "I would do the opposite. I borrow 1 million euros, invest them in dollars and buy euros back forward at 1.11. After repaying my loan, I am left with €10,586. So a bank that strays from parity in either direction gets arbitraged."
+        },
+        {
+          "q": "What would the six-month forward rate be, with the same annual rates?",
+          "r": "I take half of each rate: 1.10 times 1.0225, divided by 1.0125, which is 1.1109. That is about half of the one-year gap. I am using simple interest here; on a real contract, I would check the day count convention of each currency."
+        },
+        {
+          "q": "Can you do it in your head?",
+          "r": "Yes, roughly. The rate differential is 2%, so the forward sits about 2% away from spot: 1.10 plus 0.022, which is 1.122. That is very close to 1.1215. This shortcut is good enough to spot an absurd price, not to decide on an arbitrage, where every point counts."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-portage-devises",
+    "module": "technique",
+    "theme": "change",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r18",
+        "libelle": "Le marché des changes et les flux de capitaux"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Gain si le change ne bouge pas (€)",
+        "expression": "100*1.06-100*1.01",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Valeur du placement après −10 % (€)",
+        "expression": "106*0.9",
+        "decimales": 2,
+        "fr": "95,40",
+        "en": "95.40"
+      },
+      {
+        "libelle": "Perte si la devise baisse de 10 % (€)",
+        "expression": "101-106*0.9",
+        "decimales": 2,
+        "fr": "5,60",
+        "en": "5.60"
+      },
+      {
+        "libelle": "Baisse au point mort (%)",
+        "expression": "(1-101/106)*100",
+        "decimales": 1,
+        "fr": "4,7",
+        "en": "4.7"
+      },
+      {
+        "libelle": "Gain rapporté au capital de 25 € (%)",
+        "expression": "5/25*100",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Perte rapportée au capital de 25 € (%)",
+        "expression": "(101-106*0.9)/25*100",
+        "decimales": 1,
+        "fr": "22,4",
+        "en": "22.4"
+      }
+    ],
+    "fr": {
+      "titre": "Portage de devises (carry trade)",
+      "enonce": "Tu empruntes 100 € à 1 % et tu les places pendant un an dans une devise qui rapporte 6 %. Combien gagnes-tu si le change ne bouge pas ? Et si cette devise perd 10 % face à l'euro ?",
+      "donnees": [
+        "Taux annuels fictifs ; intérêts versés en fin d'année.",
+        "La devise perd 10 % : une unité vaut 10 % d'euros en moins à la fin qu'au début. Aucune couverture de change.",
+        "Tu apportes 25 € de garantie, qui ne rapportent rien. Pas de frais."
+      ],
+      "reponse30": "Si le change ne bouge pas, je gagne 5 € : 6 d'intérêts reçus, moins 1 payé. Si la devise perd 10 %, mes 106 ne valent plus que 95,40 €, et je dois en rembourser 101 : je perds 5,60 €. Mon point mort est une baisse d'environ 4,7 %. Le portage, c'est donc un petit revenu régulier contre le risque d'une perte brutale.",
+      "reponse90": "Le portage de devises (carry trade) consiste à emprunter dans une devise à taux bas pour placer dans une devise à taux élevé. Je touche l'écart de taux, et je porte le risque de change.\n\nJ'emprunte 100 €, je devrai rembourser 101 €. Je place l'équivalent dans l'autre devise, et j'obtiens 106 au change de départ. Si rien ne bouge, je gagne 5 €. Si la devise baisse de 10 %, ces 106 deviennent 95,40 €, et je perds 5,60 €. Une année ratée efface plus d'une année réussie.\n\nMon coussin est une baisse d'environ 4,7 %. En théorie, la devise à taux élevé devrait justement se déprécier d'à peu près ce montant, et le gain attendu serait nul. Dans les faits, elle a souvent moins baissé que prévu, et le portage a rapporté en moyenne. Mais ce gain rémunère un vrai risque : ces devises chutent souvent toutes ensemble, quand les investisseurs prennent peur.\n\nLe levier aggrave tout. Sur mes 25 € de capital, je gagne 20 % dans le bon cas, et je perds 22,4 % dans le mauvais. En pleine chute, on peut m'obliger à fermer au pire moment.\n\nMa conclusion : je n'accepte ce pari qu'avec plusieurs devises, une petite taille et une limite de perte fixée à l'avance.",
+      "etapes": [
+        "Dette à rembourser : $100 \\times 1{,}01 = 101$ €.",
+        "Change stable : $100 \\times 1{,}06 - 101 = 5$ €.",
+        "Devise à $-10\\,\\%$ : $106 \\times 0{,}90 - 101 = 95{,}40 - 101 = -5{,}60$ €.",
+        "Point mort, avec $x$ la baisse : $$\\begin{aligned}106\\,(1 - x) &= 101 \\\\ x = 1 - \\tfrac{101}{106} &\\approx 4{,}7\\,\\%\\end{aligned}$$"
+      ],
+      "piege": "Calculer 5 − 10 = −5 € et oublier que les intérêts reçus perdent aussi 10 %. L'erreur de fond est de présenter les 5 % d'écart de taux comme un gain acquis, alors qu'ils rémunèrent un risque de change.",
+      "relances": [
+        {
+          "q": "Et si tu couvres le change à terme ?",
+          "r": "Le gain disparaît. Le cours à terme intègre déjà l'écart de taux : la devise s'y vend environ 4,7 % moins cher qu'au comptant. Mes 106 deviennent donc 101 €, exactement ma dette. Le portage ne paie que parce qu'on garde le risque de change ouvert."
+        },
+        {
+          "q": "Est-ce une bonne diversification pour un portefeuille d'actions ?",
+          "r": "Moins qu'il n'y paraît. Par temps calme, le portage semble peu lié aux actions. Mais dans une crise, les investisseurs vendent souvent à la fois les actions et les devises à taux élevé. La corrélation monte au moment où l'on aurait besoin de protection. Je regarderais donc les périodes de crise, pas la moyenne."
+        },
+        {
+          "q": "Quels signaux te feraient réduire la position ?",
+          "r": "Trois. Une hausse de la volatilité des devises, car mon coussin de 4,7 % devient mince. Un écart de taux qui se réduit, parce que le revenu baisse pour le même risque. Et un pari devenu trop populaire : si tout le monde doit sortir en même temps, la chute s'accélère."
+        }
+      ]
+    },
+    "en": {
+      "titre": "The currency carry trade",
+      "enonce": "You borrow €100 at 1% and invest it for one year in a currency that yields 6%. How much do you make if the exchange rate does not move? And if that currency loses 10% against the euro?",
+      "donnees": [
+        "Annual rates, fictitious; interest paid at the end of the year.",
+        "The currency loses 10%: one unit is worth 10% fewer euros at the end than at the start. No currency hedge.",
+        "You put up €25 of collateral, which earns nothing. No fees."
+      ],
+      "reponse30": "If the exchange rate does not move, I make €5: 6 of interest received, minus 1 paid. If the currency loses 10%, my 106 is worth only €95.40, and I have to repay 101: I lose €5.60. My break-even is a fall of about 4.7%. So carry is a small, steady income in exchange for the risk of a sudden loss.",
+      "reponse90": "A carry trade means borrowing in a low-yielding currency to invest in a high-yielding one. I collect the interest rate differential, and I bear the currency risk.\n\nI borrow €100 and will have to repay €101. I invest the equivalent in the other currency, and I get 106 at the starting exchange rate. If nothing moves, I make €5. If the currency falls by 10%, that 106 becomes €95.40, and I lose €5.60. One bad year wipes out more than one good year.\n\nMy cushion is a fall of about 4.7%. In theory, the high-yielding currency should weaken by roughly that amount, and the expected gain would be zero. In practice, it has often fallen by less than that, and carry has earned money on average. But that gain is payment for a real risk: these currencies often drop together, when investors get scared.\n\nLeverage makes everything worse. On my €25 of capital, I make 20% in the good case and lose 22.4% in the bad one. In the middle of a fall, I may be forced to close at the worst time.\n\nMy conclusion: I would only take this bet with several currencies, a small size and a loss limit set in advance.",
+      "etapes": [
+        "Debt to repay: $100 \\times 1.01 = 101$ euros.",
+        "Stable exchange rate: $100 \\times 1.06 - 101 = 5$ euros.",
+        "Currency at $-10\\%$: $106 \\times 0.90 - 101 = 95.40 - 101 = -5.60$ euros.",
+        "Break-even, with $x$ the fall: $$\\begin{aligned}106\\,(1 - x) &= 101 \\\\ x = 1 - \\tfrac{101}{106} &\\approx 4.7\\%\\end{aligned}$$"
+      ],
+      "piege": "Working out 5 − 10 = −€5 and forgetting that the interest received also loses 10%. The deeper mistake is to present the 5% rate differential as a sure gain, when it is payment for currency risk.",
+      "relances": [
+        {
+          "q": "What if you hedge the currency forward?",
+          "r": "The gain disappears. The forward rate already includes the interest rate differential: the currency sells for about 4.7% less than spot. So my 106 becomes €101, exactly my debt. Carry only pays because you leave the currency risk open."
+        },
+        {
+          "q": "Is it a good diversifier for an equity portfolio?",
+          "r": "Less than it seems. In calm times, carry looks barely related to equities. But in a crisis, investors often sell both stocks and high-yielding currencies. Correlation rises just when you need protection. So I would look at crisis periods, not at the average."
+        },
+        {
+          "q": "Which signals would make you cut the position?",
+          "r": "Three. A rise in currency volatility, because my 4.7% cushion becomes thin. A narrowing rate differential, because the income falls for the same risk. And a trade that has become too popular: if everybody has to get out at the same time, the fall speeds up."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-exportateur",
+    "module": "technique",
+    "theme": "change",
+    "tronc": true,
+    "metiers": [
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r72",
+        "libelle": "Avantages, risques et usages des dérivés"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Écart entre les deux scénarios sans couverture (€)",
+        "expression": "2220000/1.00-2220000/1.20",
+        "decimales": 0,
+        "fr": "370 000",
+        "en": "370,000"
+      },
+      {
+        "libelle": "Faux montant par multiplication",
+        "expression": "2220000*1.11",
+        "decimales": 0,
+        "fr": "2 464 200",
+        "en": "2,464,200"
+      },
+      {
+        "libelle": "Vente à terme à 1,11 (€)",
+        "expression": "2220000/1.11",
+        "decimales": 0,
+        "fr": "2 000 000",
+        "en": "2,000,000"
+      },
+      {
+        "libelle": "Sans couverture, EUR/USD à 1,20 (€)",
+        "expression": "2220000/1.20",
+        "decimales": 0,
+        "fr": "1 850 000",
+        "en": "1,850,000"
+      },
+      {
+        "libelle": "Sans couverture, EUR/USD à 1,00 (€)",
+        "expression": "2220000/1.00",
+        "decimales": 0,
+        "fr": "2 220 000",
+        "en": "2,220,000"
+      },
+      {
+        "libelle": "Option, EUR/USD à 1,20 (€)",
+        "expression": "2220000/1.11-40000",
+        "decimales": 0,
+        "fr": "1 960 000",
+        "en": "1,960,000"
+      },
+      {
+        "libelle": "Option, EUR/USD à 1,00 (€)",
+        "expression": "2220000/1.00-40000",
+        "decimales": 0,
+        "fr": "2 180 000",
+        "en": "2,180,000"
+      },
+      {
+        "libelle": "Cours sous lequel l'option bat le terme",
+        "expression": "2220000/2040000",
+        "decimales": 3,
+        "fr": "1,088",
+        "en": "1.088"
+      },
+      {
+        "libelle": "Perte si la vente est annulée, EUR/USD à 1,00 (€)",
+        "expression": "2220000/1.00-2000000",
+        "decimales": 0,
+        "fr": "220 000",
+        "en": "220,000"
+      },
+      {
+        "libelle": "Conversion immédiate au comptant (€)",
+        "expression": "2220000/1.10",
+        "decimales": 0,
+        "fr": "2 018 182",
+        "en": "2,018,182"
+      },
+      {
+        "libelle": "Écart entre comptant et terme (€)",
+        "expression": "2220000/1.10-2220000/1.11",
+        "decimales": 0,
+        "fr": "18 182",
+        "en": "18,182"
+      },
+      {
+        "libelle": "Plancher du tunnel (€)",
+        "expression": "2220000/1.15",
+        "decimales": 0,
+        "fr": "1 930 435",
+        "en": "1,930,435"
+      },
+      {
+        "libelle": "Plafond du tunnel (€)",
+        "expression": "2220000/1.07",
+        "decimales": 0,
+        "fr": "2 074 766",
+        "en": "2,074,766"
+      }
+    ],
+    "fr": {
+      "titre": "Exportateur : terme, option ou rien ?",
+      "enonce": "Un exportateur européen encaissera 2,22 millions de dollars dans six mois. Ses coûts sont en euros. Que lui conseilles-tu : vendre ses dollars à terme, acheter une option, ou ne rien faire ?",
+      "donnees": [
+        "EUR/USD : 1,10 au comptant, 1,11 à terme à six mois.",
+        "Option de vendre les dollars à 1,11 dans six mois : prime de 40 000 €, sans intérêts dessus.",
+        "Deux scénarios seulement dans six mois : EUR/USD à 1,20 ou à 1,00.",
+        "La vente est signée et le client est jugé solide ; la marge prévue suppose environ 2 millions d'euros de recettes."
+      ],
+      "reponse30": "Je lui conseille de vendre à terme : la recette est certaine, et 1,11 lui garantit 2 000 000 €, ce qui protège sa marge. Sans couverture, il recevrait 1 850 000 € si l'euro monte à 1,20, et 2 220 000 € s'il tombe à 1,00. L'option garde ce gain possible, mais coûte 40 000 €. Je la réserverais à une vente encore incertaine.",
+      "reponse90": "Je commence par le risque. Il recevra des dollars et paie ses coûts en euros. Il perd donc si l'euro monte. Son métier est de vendre ses produits, pas de parier sur le dollar.\n\nJe compare les trois choix. Sans couverture, il reçoit 1 850 000 € à 1,20, et 2 220 000 € à 1,00 : un écart de 370 000 €. Avec la vente à terme, il reçoit 2 000 000 € dans les deux cas. Avec l'option, il a un plancher : 1 960 000 € à 1,20, prime déduite. Si l'euro tombe à 1,00, il n'exerce pas, vend au comptant et garde 2 180 000 €.\n\nL'option ressemble au meilleur des deux mondes, mais elle ne bat le terme que si l'euro passe sous 1,088 environ. Il paie donc 40 000 € pour une chance de gain dont il n'a pas besoin.\n\nIci, la vente est signée, l'acheteur est solide, et la marge tient à 2 millions. Je recommande donc le terme, sur tout le montant. S'il doutait de l'encaissement, je couvrirais une partie à terme et le reste par option.\n\nDernier point, à lui dire avant : si l'euro baisse, il regrettera le terme. La couverture n'est pas ratée pour autant. Elle se juge sur la marge protégée, pas sur le gain manqué.",
+      "etapes": [
+        "Terme : $\\frac{2\\,220\\,000}{1{,}11} = 2\\,000\\,000$ €, quel que soit le cours final.",
+        "Rien : $\\frac{2\\,220\\,000}{1{,}20} = 1\\,850\\,000$ € ou $\\frac{2\\,220\\,000}{1{,}00} = 2\\,220\\,000$ €.",
+        "Option : $2\\,000\\,000 - 40\\,000 = 1\\,960\\,000$ € ou $2\\,220\\,000 - 40\\,000 = 2\\,180\\,000$ €.",
+        "L'option bat le terme si l'encaissement au comptant dépasse $2\\,040\\,000$ €, donc sous un cours de $$\\frac{2\\,220\\,000}{2\\,040\\,000} \\approx 1{,}09$$"
+      ],
+      "piege": "Se tromper de sens et le protéger contre une hausse du dollar, qui l'arrange. L'autre erreur est de multiplier par 1,11 au lieu de diviser : on annonce 2 464 200 €, plus que le nombre de dollars.",
+      "relances": [
+        {
+          "q": "La commande est annulée après la vente à terme. Que se passe-t-il ?",
+          "r": "Il doit quand même livrer 2,22 millions de dollars. Si l'euro est à 1,00, il les achète 2 220 000 € et n'en reçoit que 2 000 000 : il perd 220 000 €. À 1,20, il gagnerait. Avec l'option, sa perte se limite à la prime de 40 000 €. D'où son intérêt pour une vente incertaine."
+        },
+        {
+          "q": "La vente à terme a-t-elle un coût ?",
+          "r": "Pas de prime, mais un écart. Au comptant, ses dollars vaudraient 2 018 182 €, soit 18 182 € de plus qu'à terme. Cela traduit des taux plus élevés en dollar qu'en euro, pas une commission. La vraie marge de la banque se cache dans le cours proposé : je demanderais donc plusieurs prix."
+        },
+        {
+          "q": "Il veut garder une part du gain sans payer de prime. Une idée ?",
+          "r": "Un tunnel de change (collar). Par exemple, il se protège au-delà de 1,15 et abandonne le gain sous 1,07, si la banque propose ces bornes à prime nulle. Il recevrait entre 1 930 435 et 2 074 766 €. Son plancher est plus bas qu'avec le terme : il faut que sa marge le supporte."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Exporter: forward, option or nothing?",
+      "enonce": "A European exporter will receive 2.22 million dollars in six months. Its costs are in euros. What would you advise: sell the dollars forward, buy an option, or do nothing?",
+      "donnees": [
+        "EUR/USD: 1.10 spot, 1.11 six months forward.",
+        "Option to sell the dollars at 1.11 in six months: premium of €40,000, with no interest on it.",
+        "Only two scenarios in six months: EUR/USD at 1.20 or at 1.00.",
+        "The sale is signed and the customer is considered sound; the planned margin assumes about 2 million euros of revenue."
+      ],
+      "reponse30": "I would advise selling forward: the cash is certain, and 1.11 locks in €2,000,000, which protects the margin. Without a hedge, the company would receive €1,850,000 if the euro rises to 1.20, and €2,220,000 if it falls to 1.00. The option keeps that upside, but costs €40,000. I would save it for a sale that is still uncertain.",
+      "reponse90": "I start with the risk. The company will receive dollars and pays its costs in euros. So it loses if the euro rises. Its job is to sell its products, not to bet on the dollar.\n\nLet me compare the three choices. Without a hedge, it receives €1,850,000 at 1.20 and €2,220,000 at 1.00: a gap of €370,000. With the forward, it receives €2,000,000 in both cases. With the option, it has a floor: €1,960,000 at 1.20, after the premium. If the euro falls to 1.00, it does not exercise, sells spot and keeps €2,180,000.\n\nThe option looks like the best of both worlds, but it only beats the forward if the euro drops below about 1.088. So the company would pay €40,000 for a chance of a gain it does not need.\n\nHere, the sale is signed, the buyer is sound, and the margin works at 2 million. So I recommend the forward, on the full amount. If payment were in doubt, I would hedge part with a forward and the rest with an option.\n\nOne last point, to make beforehand: if the euro falls, the client will regret the forward. That does not make it a bad hedge. Judge it on the margin it protects, not on the gain it misses.",
+      "etapes": [
+        "Forward: $\\frac{2{,}220{,}000}{1.11} = 2{,}000{,}000$ euros, whatever the final rate.",
+        "Nothing: $\\frac{2{,}220{,}000}{1.20} = 1{,}850{,}000$ euros or $\\frac{2{,}220{,}000}{1.00} = 2{,}220{,}000$ euros.",
+        "Option: $2{,}000{,}000 - 40{,}000 = 1{,}960{,}000$ euros or $2{,}220{,}000 - 40{,}000 = 2{,}180{,}000$ euros.",
+        "The option beats the forward if the spot conversion is worth more than $2{,}040{,}000$ euros, so below a rate of $$\\frac{2{,}220{,}000}{2{,}040{,}000} \\approx 1.09$$"
+      ],
+      "piege": "Getting the direction wrong and protecting the company against a stronger dollar, which actually helps it. The other mistake is to multiply by 1.11 instead of dividing: you quote €2,464,200, more than the number of dollars.",
+      "relances": [
+        {
+          "q": "The order is cancelled after the forward sale. What happens?",
+          "r": "The company still has to deliver 2.22 million dollars. If the euro is at 1.00, it buys them for €2,220,000 and receives only 2,000,000: it loses €220,000. At 1.20, it would make money. With the option, its loss is limited to the €40,000 premium. That is why it suits an uncertain sale."
+        },
+        {
+          "q": "Does the forward sale have a cost?",
+          "r": "No premium, but a gap. At spot, the dollars would be worth €2,018,182, which is €18,182 more than forward. That reflects higher interest rates in dollars than in euros, not a fee. The bank's real margin is hidden in the rate it offers, so I would ask for several quotes."
+        },
+        {
+          "q": "The client wants to keep some of the upside without paying a premium. Any idea?",
+          "r": "A currency collar. For example, the company is protected above 1.15 and gives up the gain below 1.07, if the bank offers those levels at zero premium. It would receive between €1,930,435 and €2,074,766. The floor is lower than with the forward, so the margin has to be able to take it."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-attribution-change",
+    "module": "technique",
+    "theme": "change",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r19",
+        "libelle": "Les calculs de change"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r01",
+        "libelle": "Rendements des actifs financiers"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur d'achat (€)",
+        "expression": "1000*20*1.20",
+        "decimales": 0,
+        "fr": "24 000",
+        "en": "24,000"
+      },
+      {
+        "libelle": "Valeur finale (€)",
+        "expression": "1000*23*1.14",
+        "decimales": 0,
+        "fr": "26 220",
+        "en": "26,220"
+      },
+      {
+        "libelle": "Gain total (€)",
+        "expression": "1000*23*1.14-1000*20*1.20",
+        "decimales": 0,
+        "fr": "2 220",
+        "en": "2,220"
+      },
+      {
+        "libelle": "Rendement en euros (%)",
+        "expression": "(23*1.14/(20*1.20)-1)*100",
+        "decimales": 2,
+        "fr": "9,25",
+        "en": "9.25"
+      },
+      {
+        "libelle": "Rendement du titre (%)",
+        "expression": "(23/20-1)*100",
+        "decimales": 0,
+        "fr": "15",
+        "en": "15"
+      },
+      {
+        "libelle": "Baisse de la livre (%)",
+        "expression": "(1-1.14/1.20)*100",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Effet titre (€)",
+        "expression": "1000*(23-20)*1.20",
+        "decimales": 0,
+        "fr": "3 600",
+        "en": "3,600"
+      },
+      {
+        "libelle": "Effet devise (€)",
+        "expression": "1000*20*(1.14-1.20)",
+        "decimales": 0,
+        "fr": "−1 200",
+        "en": "−1,200"
+      },
+      {
+        "libelle": "Effet croisé (€)",
+        "expression": "1000*(23-20)*(1.14-1.20)",
+        "decimales": 0,
+        "fr": "−180",
+        "en": "−180"
+      },
+      {
+        "libelle": "Gain avec couverture du montant initial (€)",
+        "expression": "1000*23*1.14-1000*20*1.20+20000*(1.20-1.14)",
+        "decimales": 0,
+        "fr": "3 420",
+        "en": "3,420"
+      },
+      {
+        "libelle": "Rendement couvert (%)",
+        "expression": "3420/24000*100",
+        "decimales": 2,
+        "fr": "14,25",
+        "en": "14.25"
+      },
+      {
+        "libelle": "Hausse de la livre qui annule la perte (%)",
+        "expression": "(1.20/1.14-1)*100",
+        "decimales": 1,
+        "fr": "5,3",
+        "en": "5.3"
+      },
+      {
+        "libelle": "Coût total de la devise (€)",
+        "expression": "1200+180",
+        "decimales": 0,
+        "fr": "1 380",
+        "en": "1,380"
+      },
+      {
+        "libelle": "Somme sans l'effet croisé (€)",
+        "expression": "3600-1200",
+        "decimales": 0,
+        "fr": "2 400",
+        "en": "2,400"
+      },
+      {
+        "libelle": "Piège : addition simple (%)",
+        "expression": "15-5",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      },
+      {
+        "libelle": "Effet croisé (%)",
+        "expression": "-180/24000*100",
+        "decimales": 2,
+        "fr": "−0,75",
+        "en": "−0.75"
+      }
+    ],
+    "fr": {
+      "titre": "Effet titre et effet devise",
+      "enonce": "Tu as acheté 1 000 actions britanniques à 20 £ ; elles valent 23 £. La livre est passée de 1,20 € à 1,14 €. Combien as-tu gagné en euros, et quelle part vient de l'action, quelle part de la devise ?",
+      "donnees": [
+        "Cours de change exprimés en euros pour une livre ; chiffres fictifs.",
+        "Pas de dividende, pas de frais, aucune couverture de change.",
+        "Méthode : effet titre au cours de change initial, effet devise sur le montant initial, effet croisé montré à part."
+      ],
+      "reponse30": "J'ai gagné 2 220 €, soit 9,25 %. L'action apporte 3 600 €, car elle a monté de 15 %. La livre a baissé de 5 %, ce qui coûte 1 200 € sur le montant investi. Il reste un petit effet croisé de −180 € : le gain sur l'action est lui aussi en livres, donc il a perdu de la valeur. Mon choix de titre était bon ; la devise en a repris plus d'un tiers.",
+      "reponse90": "Je pars des montants en euros. J'ai payé 1 000 fois 20 £ à 1,20, soit 24 000 €. La position vaut maintenant 1 000 fois 23 £ à 1,14, soit 26 220 €. Le gain est de 2 220 €, ou 9,25 %.\n\nJe sépare ensuite les causes. L'effet titre répond à la question : qu'aurais-je gagné si la livre n'avait pas bougé ? 3 £ par action, fois 1 000, au cours de 1,20 : 3 600 €. L'effet devise répond à l'autre question : qu'aurais-je perdu si l'action n'avait pas bougé ? 20 000 £, fois 0,06 € de baisse : 1 200 €.\n\nLa somme donne 2 400 €, pas 2 220. Il manque l'effet croisé : les 3 000 £ gagnées sur l'action ont aussi subi la baisse de la livre. Cela coûte 180 €.\n\nCette séparation est utile, parce que ce sont souvent deux décisions, prises par deux personnes. L'analyste a choisi l'action et il a eu raison. La décision de garder le risque de change, elle, a coûté 1 380 € en tout.\n\nMa conclusion : la performance vient du titre, malgré la devise. La question pour la suite est simple : est-ce que nous voulons vraiment ce risque de change, et si oui, avec quel argument ?",
+      "etapes": [
+        "Valeurs en euros : $1\\,000 \\times 20 \\times 1{,}20 = 24\\,000$ au départ, $1\\,000 \\times 23 \\times 1{,}14 = 26\\,220$ à la fin.",
+        "Rendement en euros : $$1{,}15 \\times 0{,}95 - 1 = 9{,}25\\,\\%$$",
+        "Effet titre : $$1\\,000 \\times 3 \\times 1{,}20 = 3\\,600$$",
+        "Effet devise : $$20\\,000 \\times (1{,}14 - 1{,}20) = -1\\,200$$",
+        "Effet croisé : $$3\\,000 \\times (1{,}14 - 1{,}20) = -180$$ Total : $3\\,600 - 1\\,200 - 180 = 2\\,220$."
+      ],
+      "piege": "Additionner 15 % et −5 %, et annoncer 10 %. On oublie l'effet croisé de −0,75 %. Autre erreur : attribuer les 2 220 € à la qualité du choix de titre, sans isoler la devise.",
+      "relances": [
+        {
+          "q": "Et si tu avais couvert le montant initial ?",
+          "r": "J'aurais vendu 20 000 £ à terme. Avec un cours à terme supposé égal à 1,20, la couverture gagnait 1 200 €, et le total passait à 3 420 €, soit 14,25 %. Il reste les −180 € de l'effet croisé, car le gain sur l'action n'était pas couvert. Une couverture ajustée chaque mois réduit ce reste."
+        },
+        {
+          "q": "De combien la livre doit-elle remonter pour revenir à 1,20 € ?",
+          "r": "D'environ 5,3 %, pas de 5 % : on part de 1,14, une base plus petite. C'est la même asymétrie que pour une action. Mais je ne compte pas sur ce retour. Une devise peut rester basse longtemps, et rien ne l'oblige à revenir à mon cours d'achat."
+        },
+        {
+          "q": "À qui attribues-tu l'effet croisé ?",
+          "r": "Je l'annonce à part, ou je le range avec la devise, à condition de garder toujours la même règle. Ici, avec la devise, le total serait de −1 380 €. L'important est que la somme des effets redonne exactement le gain, et que la règle soit fixée avant de connaître le résultat."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Stock effect and currency effect",
+      "enonce": "You bought 1,000 UK shares at £20; they now trade at £23. The pound has gone from €1.20 to €1.14. How much have you made in euros, and how much comes from the stock and how much from the currency?",
+      "donnees": [
+        "Exchange rates quoted in euros per pound; fictitious figures.",
+        "No dividend, no costs, no currency hedge.",
+        "Method: stock effect at the initial exchange rate, currency effect on the initial amount, cross effect shown separately."
+      ],
+      "reponse30": "I made €2,220, which is 9.25%. The stock brings €3,600, because it rose by 15%. The pound fell by 5%, which costs €1,200 on the amount invested. That leaves a small cross effect of −€180: the gain on the stock is also in pounds, so it lost value too. My stock pick was right; the currency took back more than a third of it.",
+      "reponse90": "I start from the amounts in euros. I paid 1,000 times £20 at 1.20, so €24,000. The position is now worth 1,000 times £23 at 1.14, so €26,220. The gain is €2,220, or 9.25%.\n\nThen I separate the causes. The stock effect answers one question: what would I have made if the pound had not moved? £3 a share, times 1,000, at a rate of 1.20: €3,600. The currency effect answers the other one: what would I have lost if the stock had not moved? £20,000 times a fall of €0.06: €1,200.\n\nThe sum is €2,400, not €2,220. The missing piece is the cross effect: the £3,000 gained on the stock also suffered from the weaker pound. That costs €180.\n\nThis split is useful because these are often two decisions, made by two people. The analyst picked the stock and was right. The decision to keep the currency risk cost €1,380 in total.\n\nMy conclusion: the performance comes from the stock, despite the currency. The question from here is simple: do we really want this currency risk, and if so, on what grounds?",
+      "etapes": [
+        "Values in euros: $1{,}000 \\times 20 \\times 1.20 = 24{,}000$ at the start, $1{,}000 \\times 23 \\times 1.14 = 26{,}220$ at the end.",
+        "Return in euros: $$1.15 \\times 0.95 - 1 = 9.25\\%$$",
+        "Stock effect: $$1{,}000 \\times 3 \\times 1.20 = 3{,}600$$",
+        "Currency effect: $$20{,}000 \\times (1.14 - 1.20) = -1{,}200$$",
+        "Cross effect: $$3{,}000 \\times (1.14 - 1.20) = -180$$ Total: $3{,}600 - 1{,}200 - 180 = 2{,}220$."
+      ],
+      "piege": "Adding 15% and −5%, and quoting 10%. That forgets the cross effect of −0.75%. Another mistake: crediting the whole €2,220 to stock picking, without isolating the currency.",
+      "relances": [
+        {
+          "q": "What if you had hedged the initial amount?",
+          "r": "I would have sold £20,000 forward. With a forward rate assumed equal to 1.20, the hedge would have made €1,200 and the total would have been €3,420, or 14.25%. The −€180 cross effect remains, because the gain on the stock was not hedged. Adjusting the hedge every month reduces that leftover."
+        },
+        {
+          "q": "How much must the pound rise to get back to €1.20?",
+          "r": "About 5.3%, not 5%: we start from 1.14, a smaller base. It is the same asymmetry as with a stock. But I do not count on that recovery. A currency can stay low for a long time, and nothing forces it back to the rate at which I bought."
+        },
+        {
+          "q": "Who gets the cross effect?",
+          "r": "I report it separately, or I put it with the currency, as long as I always follow the same rule. Here, with the currency, the total would be −€1,380. What matters is that the effects add up exactly to the gain, and that the rule is set before anyone knows the result."
+        }
+      ]
+    }
   }
 ]

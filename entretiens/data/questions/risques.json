@@ -1,0 +1,992 @@
+[
+  {
+    "id": "tc-var",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "asset-management",
+      "banque-privee",
+      "trading",
+      "sales",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r92",
+        "libelle": "Introduction à la gestion du risque"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r06",
+        "libelle": "Lois de probabilité"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "VaR 1 jour à 99 % (€)",
+        "expression": "10000000*0.01*2.33",
+        "decimales": 0,
+        "fr": "233 000",
+        "en": "233,000"
+      },
+      {
+        "libelle": "VaR 10 jours à 99 % (€)",
+        "expression": "233000*Math.sqrt(10)",
+        "decimales": 0,
+        "fr": "736 811",
+        "en": "736,811"
+      },
+      {
+        "libelle": "Dépassements attendus par an",
+        "expression": "250*0.01",
+        "decimales": 1,
+        "fr": "2,5",
+        "en": "2.5"
+      },
+      {
+        "libelle": "VaR 1 jour à 95 % (€)",
+        "expression": "10000000*0.01*1.65",
+        "decimales": 0,
+        "fr": "165 000",
+        "en": "165,000"
+      }
+    ],
+    "fr": {
+      "titre": "Expliquer la VaR simplement",
+      "enonce": "Explique la VaR (Value at Risk) à un client qui n'est pas du métier. Puis calcule-la pour un portefeuille de 10 millions d'euros, sur un jour et sur dix jours.",
+      "donnees": [
+        "Volatilité quotidienne du portefeuille : 1 %.",
+        "Niveau de confiance : 99 %, soit un coefficient de 2,33 pour une loi normale (1,65 à 95 %).",
+        "Rendement moyen quotidien supposé nul ; rendements indépendants d'un jour à l'autre.",
+        "Une année compte 250 jours de bourse."
+      ],
+      "reponse30": "La VaR est la perte que je ne devrais pas dépasser, sauf dans un petit nombre de cas. Ici, à 99 % sur un jour, elle vaut 233 000 € : 99 jours sur 100, je perds moins que cela, ou je gagne. Sur dix jours, elle monte à environ 737 000 €. Attention : elle ne dit pas combien je perds le centième jour. Ce n'est pas la perte maximale.",
+      "reponse90": "Au client, je dirais ceci : « Imaginez cent journées de bourse. En moyenne, lors de 99 d'entre elles, votre portefeuille perdra moins de 233 000 €, ou il gagnera. Une fois, à une date imprévisible, il perdra davantage, et ce chiffre ne dit pas combien. » Sur une année, cela fait deux ou trois mauvais jours : c'est normal, et non le signe d'une panne.\n\nLe calcul tient en trois nombres : la valeur, 10 millions ; la volatilité d'un jour, 1 % ; et un coefficient de prudence, 2,33 pour 99 %. Leur produit donne 233 000 €.\n\nPour dix jours, je ne multiplie pas par dix. Les bons et les mauvais jours se compensent en partie, donc le risque grandit comme la racine du temps. Racine de 10 vaut environ 3,16 : j'obtiens environ 737 000 €.\n\nCe calcul a deux faiblesses. Il suppose une loi normale, alors que les marchés connaissent plus de journées extrêmes que cette loi ne le prévoit. Et il part d'une volatilité passée : dans une période calme, la VaR est basse juste avant un choc.\n\nJe présente donc la VaR comme une mesure des jours ordinaires. Pour les jours extrêmes, je la complète par des scénarios de crise.",
+      "etapes": [
+        "VaR sur un jour : $$\\begin{aligned}&10\\,000\\,000 \\times 1\\,\\% \\times 2{,}33 \\\\ &= 233\\,000\\end{aligned}$$ en euros.",
+        "Passage à dix jours, par la racine du temps : $$\\begin{aligned}&233\\,000 \\times \\sqrt{10} \\\\ &\\approx 736\\,811\\end{aligned}$$ en euros.",
+        "Nombre de dépassements attendus sur un an : $250 \\times 1\\,\\% = 2{,}5$ jours."
+      ],
+      "piege": "Dire que la VaR est la perte maximale. Autre erreur : multiplier par 10 au lieu de la racine de 10, ce qui donne 2,33 millions sur dix jours, environ trois fois trop.",
+      "relances": [
+        {
+          "q": "Et à 95 % ?",
+          "r": "La VaR sur un jour descend à 165 000 €. Le portefeuille n'est pas moins risqué : j'accepte d'être dépassé cinq jours sur cent au lieu d'un. Une VaR sans son niveau de confiance et son horizon ne veut donc rien dire."
+        },
+        {
+          "q": "Comment calculer la VaR sans loi normale ?",
+          "r": "Par la méthode historique. Je rejoue sur le portefeuille d'aujourd'hui les variations de marché des derniers mois ou des dernières années, je classe les résultats, et je lis la perte dépassée dans 1 % des cas. On peut aussi simuler des milliers de scénarios, c'est la méthode de Monte-Carlo. Chacune dépend de ses données ou de ses hypothèses."
+        },
+        {
+          "q": "Quand la règle de la racine du temps se trompe-t-elle ?",
+          "r": "Quand les journées ne sont pas indépendantes. Si les pertes s'enchaînent, ou si la volatilité reste forte plusieurs jours, la vraie VaR à dix jours peut dépasser 737 000 €. La règle suppose aussi que le portefeuille ne change pas pendant dix jours."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Explaining VaR in plain words",
+      "enonce": "Explain VaR (Value at Risk) to a client who does not work in finance. Then work it out for a €10 million portfolio, over one day and over ten days.",
+      "donnees": [
+        "Daily volatility of the portfolio: 1%.",
+        "Confidence level: 99%, which means a factor of 2.33 for a normal distribution (1.65 at 95%).",
+        "Average daily return assumed to be zero; returns independent from one day to the next.",
+        "A year has 250 trading days."
+      ],
+      "reponse30": "VaR is the loss I should not exceed, except in a small number of cases. Here, at 99% over one day, it is €233,000: on 99 days out of 100, I lose less than that, or I make money. Over ten days, it rises to about €737,000. One warning: it does not say how much I lose on the hundredth day. It is not the maximum loss.",
+      "reponse90": "To the client, I would say this: imagine one hundred trading days. On average, on 99 of them, your portfolio will lose less than €233,000, or it will gain. Once, on a day nobody can predict, it will lose more, and this figure does not say how much. Over a year, that makes two or three bad days: this is normal, not a sign that something is broken.\n\nThe calculation needs three numbers: the value, 10 million; the one-day volatility, 1%; and a safety factor, 2.33 for 99%. Multiply them and you get €233,000.\n\nFor ten days, I do not multiply by ten. Good and bad days partly cancel out, so risk grows with the square root of time. The square root of 10 is about 3.16, which gives about €737,000.\n\nThis calculation has two weaknesses. It assumes a normal distribution, whereas markets have more extreme days than that distribution predicts. And it starts from past volatility: in a quiet period, VaR is low just before a shock.\n\nSo I present VaR as a measure for ordinary days. For extreme days, I add stress scenarios.",
+      "etapes": [
+        "One-day VaR: $$\\begin{aligned}&10{,}000{,}000 \\times 1\\% \\times 2.33 \\\\ &= 233{,}000\\end{aligned}$$ in euros.",
+        "Scaling to ten days, with the square root of time: $$\\begin{aligned}&233{,}000 \\times \\sqrt{10} \\\\ &\\approx 736{,}811\\end{aligned}$$ in euros.",
+        "Expected number of breaches over a year: $250 \\times 1\\% = 2.5$ days."
+      ],
+      "piege": "Saying that VaR is the maximum loss. Another mistake: multiplying by 10 instead of the square root of 10, which gives 2.33 million over ten days, about three times too much.",
+      "relances": [
+        {
+          "q": "And at 95%?",
+          "r": "One-day VaR drops to €165,000. The portfolio is no less risky: I simply accept being wrong on five days out of a hundred instead of one. So a VaR figure means nothing without its confidence level and its time horizon."
+        },
+        {
+          "q": "How do you calculate VaR without a normal distribution?",
+          "r": "With the historical method. I replay the market moves of the past months or years on today's portfolio, rank the results, and read off the loss exceeded in 1% of cases. You can also simulate thousands of scenarios, which is the Monte Carlo method. Each one depends on its data or its assumptions."
+        },
+        {
+          "q": "When does the square-root-of-time rule go wrong?",
+          "r": "When days are not independent. If losses come in a row, or if volatility stays high for several days, the true ten-day VaR can be higher than €737,000. The rule also assumes that the portfolio does not change for ten days."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-expected-shortfall",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "asset-management",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r92",
+        "libelle": "Introduction à la gestion du risque"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r06",
+        "libelle": "Lois de probabilité"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Perte moyenne des 5 % pires cas, A (M€)",
+        "expression": "(0.04*12+0.01*10)/0.05",
+        "decimales": 1,
+        "fr": "11,6",
+        "en": "11.6"
+      },
+      {
+        "libelle": "Perte moyenne des 5 % pires cas, B (M€)",
+        "expression": "(0.04*50+0.01*10)/0.05",
+        "decimales": 1,
+        "fr": "42,0",
+        "en": "42.0"
+      },
+      {
+        "libelle": "Probabilité d'au moins un défaut (%)",
+        "expression": "(1-0.96**2)*100",
+        "decimales": 1,
+        "fr": "7,8",
+        "en": "7.8"
+      },
+      {
+        "libelle": "Perte moyenne extrême d'une obligation (M€)",
+        "expression": "0.04*10/0.05",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Perte moyenne extrême des deux obligations (M€)",
+        "expression": "(0.0016*20+0.0484*10)/0.05",
+        "decimales": 1,
+        "fr": "10,3",
+        "en": "10.3"
+      }
+    ],
+    "fr": {
+      "titre": "Même VaR, pertes extrêmes différentes",
+      "enonce": "Deux portefeuilles ont la même VaR à 95 % : 10 millions d'euros. Sont-ils aussi risqués l'un que l'autre ? Et diversifier peut-il faire monter la VaR ?",
+      "donnees": [
+        "A : perte nulle dans 90 % des cas, de 10 M€ dans 6 %, de 12 M€ dans 4 %.",
+        "B : perte nulle dans 90 % des cas, de 10 M€ dans 6 %, de 50 M€ dans 4 %.",
+        "VaR à 95 % : la plus petite perte qui n'est pas dépassée dans au moins 95 % des cas.",
+        "Expected shortfall à 95 % : perte moyenne dans les 5 % pires cas.",
+        "Pour la seconde question : deux obligations de défauts indépendants ; chacune perd 10 M€ avec une probabilité de 4 %, sinon rien."
+      ],
+      "reponse30": "Non, B est bien plus risqué. La VaR dit où commencent les pertes extrêmes, pas leur taille. L'expected shortfall, la perte moyenne dans les 5 % pires cas, vaut 11,6 millions pour A et 42,0 millions pour B. Et oui, la VaR peut monter quand on diversifie : elle n'est pas sous-additive. L'expected shortfall n'a pas ce défaut.",
+      "reponse90": "La VaR à 95 % est une frontière : dans 95 % des cas, je perds au plus ce montant. Elle ne regarde pas ce qui se passe derrière. Les deux portefeuilles ont la même frontière, 10 millions. Mais dans les 4 % de cas les plus durs, A perd 12 millions et B en perd 50.\n\nL'expected shortfall, ou perte moyenne dans les 5 % pires cas, répond à la question suivante : quand ça va mal, combien est-ce que je perds en moyenne ? Pour A, 11,6 millions ; pour B, 42,0 millions. B est donc plus de trois fois plus dangereux dans les cas extrêmes, et la VaR ne le voit pas.\n\nSecond défaut : la VaR peut punir la diversification. Je prends une obligation qui fait défaut dans 4 % des cas. Sa VaR à 95 % est nulle, car 4 % est sous le seuil de 5 %. Avec deux obligations, la probabilité d'au moins un défaut est de 7,8 % : la VaR passe à 10 millions. Zéro plus zéro donne dix. On dit que la VaR n'est pas sous-additive.\n\nL'expected shortfall respecte la diversification, mais il a une limite : il repose sur quelques observations rares, donc il s'estime mal.\n\nEn pratique, je suis les deux, et j'ajoute des scénarios de crise.",
+      "etapes": [
+        "Pour A et B, la perte ne dépasse pas 10 M€ dans $90 + 6 = 96\\,\\%$ des cas, mais elle est nulle dans 90 % seulement : la VaR à 95 % vaut 10 M€.",
+        "Les 5 % pires cas comprennent les 4 % extrêmes et 1 % de pertes de 10 M€. Pour A : $$\\frac{4 \\times 12 + 1 \\times 10}{5} = 11{,}6$$",
+        "Pour B : $$\\frac{4 \\times 50 + 1 \\times 10}{5} = 42{,}0$$",
+        "Deux obligations : $1 - 0{,}96^2 \\approx 7{,}8\\,\\%$ de probabilité d'au moins un défaut, soit plus de 5 % : la VaR passe de 0 à 10 M€."
+      ],
+      "piege": "Faire la moyenne des seuls 4 % extrêmes : on trouve 12 et 50 millions. Au niveau de 95 %, il faut les 5 % pires cas, donc ajouter 1 % de pertes de 10 millions.",
+      "relances": [
+        {
+          "q": "Que donne l'expected shortfall pour les deux obligations ?",
+          "r": "Une seule obligation donne 8 millions en moyenne dans les 5 % pires cas, donc deux prises séparément font 16. Ensemble, elles donnent 10,3 millions. La diversification réduit bien la mesure, comme le bon sens le demande : c'est la propriété de sous-additivité."
+        },
+        {
+          "q": "Pourquoi garde-t-on la VaR, alors ?",
+          "r": "Parce qu'elle est simple à expliquer et facile à contrôler après coup : il suffit de compter les jours où la perte l'a dépassée. L'expected shortfall est plus difficile à contrôler, car il faut comparer des moyennes sur très peu de jours. Les deux mesures se complètent."
+        },
+        {
+          "q": "Quel genre de portefeuille ressemble à B ?",
+          "r": "Un portefeuille qui vend de l'assurance : ventes d'options très éloignées du cours, ou crédit de faible qualité très concentré. Il encaisse souvent de petits gains, puis subit rarement une très grosse perte. La VaR peut le montrer sous un jour rassurant jusqu'à l'accident."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Same VaR, different extreme losses",
+      "enonce": "Two portfolios have the same 95% VaR: €10 million. Are they equally risky? And can diversifying push VaR up?",
+      "donnees": [
+        "A: no loss in 90% of cases, a €10m loss in 6%, a €12m loss in 4%.",
+        "B: no loss in 90% of cases, a €10m loss in 6%, a €50m loss in 4%.",
+        "95% VaR: the smallest loss that is not exceeded in at least 95% of cases.",
+        "95% expected shortfall: average loss in the worst 5% of cases.",
+        "For the second question: two bonds with independent defaults; each loses €10m with a probability of 4%, and nothing otherwise."
+      ],
+      "reponse30": "No, B is much riskier. VaR tells me where extreme losses start, not how large they are. Expected shortfall, the average loss in the worst 5% of cases, is 11.6 million for A and 42.0 million for B. And yes, VaR can go up when you diversify: it is not sub-additive. Expected shortfall does not have that flaw.",
+      "reponse90": "A 95% VaR is a border: in 95% of cases, I lose that amount at most. It does not look at what lies beyond. The two portfolios have the same border, 10 million. But in the worst 4% of cases, A loses 12 million and B loses 50.\n\nExpected shortfall, the average loss in the worst 5% of cases, answers the next question: when things go wrong, how much do I lose on average? For A, 11.6 million; for B, 42.0 million. So B is more than three times as dangerous in extreme cases, and VaR does not see it.\n\nThe second flaw is that VaR can punish diversification. Take a bond that defaults in 4% of cases. Its 95% VaR is zero, because 4% is below the 5% threshold. With two bonds, the probability of at least one default is 7.8%, so VaR jumps to 10 million. Zero plus zero makes ten. We say that VaR is not sub-additive.\n\nExpected shortfall respects diversification, but it has a limit: it relies on a few rare observations, so it is hard to estimate.\n\nIn practice, I track both, and I add stress scenarios.",
+      "etapes": [
+        "For A and B, the loss is no more than €10m in $90 + 6 = 96\\%$ of cases, but it is zero in only 90%: the 95% VaR is €10m.",
+        "The worst 5% of cases include the extreme 4% and 1% of €10m losses. For A: $$\\frac{4 \\times 12 + 1 \\times 10}{5} = 11.6$$",
+        "For B: $$\\frac{4 \\times 50 + 1 \\times 10}{5} = 42.0$$",
+        "Two bonds: $1 - 0.96^2 \\approx 7.8\\%$ probability of at least one default, which is above 5%: VaR goes from 0 to €10m."
+      ],
+      "piege": "Averaging only the extreme 4%, which gives 12 and 50 million. At the 95% level, you need the worst 5% of cases, so you must add 1% of 10 million losses.",
+      "relances": [
+        {
+          "q": "What is the expected shortfall of the two bonds?",
+          "r": "A single bond gives 8 million on average in the worst 5% of cases, so two taken separately make 16. Together, they give 10.3 million. Diversification does reduce the measure, as common sense requires: that is the property called sub-additivity."
+        },
+        {
+          "q": "So why do we keep VaR?",
+          "r": "Because it is simple to explain and easy to check afterwards: you just count the days when the loss exceeded it. Expected shortfall is harder to check, because you have to compare averages over very few days. The two measures complement each other."
+        },
+        {
+          "q": "What kind of portfolio looks like B?",
+          "r": "A portfolio that sells insurance: selling options far away from the current price, or very concentrated low-quality credit. It often collects small gains, then on rare occasions takes a very large loss. VaR can make it look reassuring until the accident happens."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-stress-test",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "asset-management",
+      "banque-privee",
+      "trading"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r92",
+        "libelle": "Introduction à la gestion du risque"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r61",
+        "libelle": "Duration fondée sur le rendement"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Inflation, actions (M€)",
+        "expression": "50*0.20",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      },
+      {
+        "libelle": "Inflation, obligations (M€)",
+        "expression": "30*5*0.015",
+        "decimales": 2,
+        "fr": "2,25",
+        "en": "2.25"
+      },
+      {
+        "libelle": "Inflation, total des pertes (M€)",
+        "expression": "10+2.25-20*0.05",
+        "decimales": 2,
+        "fr": "11,25",
+        "en": "11.25"
+      },
+      {
+        "libelle": "Récession, obligations (M€)",
+        "expression": "30*5*0.01",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "Récession, total des pertes (M€)",
+        "expression": "50*0.30-1.5+20*0.10",
+        "decimales": 1,
+        "fr": "15,5",
+        "en": "15.5"
+      },
+      {
+        "libelle": "Perte rapportée à la VaR",
+        "expression": "15.5/4",
+        "decimales": 1,
+        "fr": "3,9",
+        "en": "3.9"
+      },
+      {
+        "libelle": "Baisse d'actions qui atteint la limite (%)",
+        "expression": "(20-2.25+1)/50*100",
+        "decimales": 1,
+        "fr": "37,5",
+        "en": "37.5"
+      }
+    ],
+    "fr": {
+      "titre": "Construire un stress test",
+      "enonce": "Ton portefeuille de 100 millions d'euros a une VaR de 4 millions. Construis un test de résistance (stress test) sur les actions, les taux et le change. Que t'apprend-il que la VaR ne dit pas ?",
+      "donnees": [
+        "Actions en euros : 50 M€, bêta de 1. Obligations en euros : 30 M€, duration modifiée de 5.",
+        "Placements monétaires en dollars, non couverts : 20 M€.",
+        "VaR à 99 % sur dix jours : 4 M€.",
+        "Scénario inflation : actions −20 %, taux +1,5 point, dollar +5 % contre euro.",
+        "Scénario récession : actions −30 %, taux −1 point, dollar −10 % contre euro.",
+        "Chocs immédiats ; convexité des obligations négligée."
+      ],
+      "reponse30": "Je choisis des scénarios cohérents, où tous les marchés bougent ensemble, puis je recalcule la valeur de chaque poche. Dans le scénario d'inflation, je perds 11,25 millions. Dans celui de récession, 15,5 millions, soit 3,9 fois la VaR. La VaR décrit les mauvais jours ordinaires ; le stress test montre d'où vient la perte quand tout se dérègle, et si je peux la supporter.",
+      "reponse90": "Je procède en trois temps : des scénarios, un calcul, une décision.\n\nLes scénarios doivent raconter une histoire plausible. Inflation : les taux montent de 1,5 point, les actions perdent 20 %, le dollar gagne 5 %. Récession : les actions perdent 30 %, les taux baissent de 1 point, et je suppose qu'elle part des États-Unis, donc que le dollar perd 10 %. Le dollar joue souvent un rôle de refuge : je testerais aussi sa hausse.\n\nLe calcul se fait poche par poche. Pour les obligations, j'utilise la duration : environ 5 % de perte par point de hausse des taux. Dans l'inflation, je perds 10 millions sur les actions et 2,25 sur les obligations, et le dollar m'en rend 1 : 11,25 millions de perte. Dans la récession, je perds 15 sur les actions et 2 sur le dollar, et les obligations en rendent 1,5 : 15,5 millions.\n\nLa VaR annonçait 4 millions. Elle ne se trompe pas forcément : elle s'arrête à 99 % des cas et repose le plus souvent sur un passé récent. Le stress test, lui, n'a pas de probabilité. C'est sa faiblesse : il dépend de mon imagination.\n\nLa décision : les actions causent presque toute la perte. Si 15 millions dépassent ce que le client accepte, je réduis cette poche ou j'achète une protection avant la crise, et je fixe une limite de perte pour ces scénarios.",
+      "etapes": [
+        "Obligations : $-5 \\times 1{,}5\\,\\% \\times 30 = -2{,}25$ M€ (inflation) ; $-5 \\times (-1\\,\\%) \\times 30 = +1{,}5$ M€ (récession).",
+        "Inflation : $$\\begin{aligned}&-20\\,\\% \\times 50 - 2{,}25 + 5\\,\\% \\times 20 \\\\ &= -10 - 2{,}25 + 1 = -11{,}25\\end{aligned}$$",
+        "Récession : $$\\begin{aligned}&-30\\,\\% \\times 50 + 1{,}5 - 10\\,\\% \\times 20 \\\\ &= -15 + 1{,}5 - 2 = -15{,}5\\end{aligned}$$",
+        "Comparaison : $\\frac{15{,}5}{4} \\approx 3{,}9$ fois la VaR."
+      ],
+      "piege": "Choquer un seul facteur à la fois. Avec les actions seules, la récession coûte 15 millions ; on ne voit pas que le dollar aggrave la perte et que les obligations l'amortissent un peu.",
+      "relances": [
+        {
+          "q": "Ta limite de perte est de 20 millions. Quel choc l'atteint ?",
+          "r": "Je pars de la perte et je remonte au scénario : c'est le test inversé (reverse stress test). Si les taux montent de 1,5 point et le dollar de 5 %, il faut une baisse des actions de 37,5 % pour perdre 20 millions. Je demande ensuite au comité si ce scénario lui paraît crédible."
+        },
+        {
+          "q": "Scénario historique ou scénario inventé ?",
+          "r": "Les deux. Un scénario historique est crédible, car il a eu lieu, et il garde les liens réels entre marchés. Mais la prochaine crise sera différente. J'ajoute donc des scénarios hypothétiques, construits à partir des points faibles du portefeuille : ici, les actions et le dollar non couvert."
+        },
+        {
+          "q": "Que manque-t-il à ton calcul ?",
+          "r": "La liquidité et le temps. J'ai supposé un choc immédiat, sans vendre. En crise, les écarts entre prix d'achat et de vente s'élargissent, des clients retirent leur argent et je peux devoir vendre au pire moment. J'ajouterais donc un coût de sortie et un scénario de rachats."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Building a stress test",
+      "enonce": "Your €100 million portfolio has a VaR of 4 million. Build a stress test covering equities, interest rates and currencies. What does it tell you that VaR does not?",
+      "donnees": [
+        "Euro equities: €50m, beta of 1. Euro bonds: €30m, modified duration of 5.",
+        "Unhedged dollar cash holdings: €20m.",
+        "99% VaR over ten days: €4m.",
+        "Inflation scenario: equities −20%, yields +1.5 points, dollar +5% against the euro.",
+        "Recession scenario: equities −30%, yields −1 point, dollar −10% against the euro.",
+        "Immediate shocks; bond convexity ignored."
+      ],
+      "reponse30": "I choose consistent scenarios, in which all markets move together, then I revalue each part of the portfolio. In the inflation scenario, I lose 11.25 million. In the recession scenario, 15.5 million, which is 3.9 times the VaR. VaR describes ordinary bad days; the stress test shows where the loss comes from when everything goes wrong, and whether I can bear it.",
+      "reponse90": "I work in three steps: scenarios, a calculation, a decision.\n\nThe scenarios must tell a plausible story. Inflation: yields rise by 1.5 percentage points, equities lose 20%, the dollar gains 5%. Recession: equities lose 30%, yields fall by 1 point, and I assume it starts in the United States, so the dollar loses 10%. The dollar is often a safe haven, so I would also test a rise.\n\nI then calculate each part separately. For bonds, I use duration: roughly a 5% loss for each point of higher yields. In the inflation case, I lose 10 million on equities and 2.25 on bonds, and the dollar gives me back 1: a loss of 11.25 million. In the recession case, I lose 15 on equities and 2 on the dollar, and bonds give back 1.5: 15.5 million.\n\nVaR said 4 million. It is not necessarily wrong: it stops at 99% of cases and usually relies on the recent past. The stress test has no probability attached. That is its weakness: it depends on my imagination.\n\nThe decision: equities cause almost all of the loss. If 15 million is more than the client accepts, I cut that part or buy protection before the crisis, and I set a loss limit for these scenarios.",
+      "etapes": [
+        "Bonds: $-5 \\times 1.5\\% \\times 30 = -2.25$, in €m (inflation); $-5 \\times (-1\\%) \\times 30 = +1.5$, in €m (recession).",
+        "Inflation: $$\\begin{aligned}&-20\\% \\times 50 - 2.25 + 5\\% \\times 20 \\\\ &= -10 - 2.25 + 1 = -11.25\\end{aligned}$$",
+        "Recession: $$\\begin{aligned}&-30\\% \\times 50 + 1.5 - 10\\% \\times 20 \\\\ &= -15 + 1.5 - 2 = -15.5\\end{aligned}$$",
+        "Comparison: $\\frac{15.5}{4} \\approx 3.9$ times the VaR."
+      ],
+      "piege": "Shocking one factor at a time. With equities alone, the recession costs 15 million; you do not see that the dollar makes the loss worse and that bonds cushion it a little.",
+      "relances": [
+        {
+          "q": "Your loss limit is 20 million. What shock gets you there?",
+          "r": "I start from the loss and work back to the scenario: that is a reverse stress test. If yields rise by 1.5 points and the dollar by 5%, it takes a 37.5% fall in equities to lose 20 million. I then ask the committee whether that scenario looks credible."
+        },
+        {
+          "q": "Historical or hypothetical scenarios?",
+          "r": "Both. A historical scenario is credible because it happened, and it keeps the real links between markets. But the next crisis will be different. So I add hypothetical scenarios, built around the weak points of the portfolio: here, equities and the unhedged dollar."
+        },
+        {
+          "q": "What is missing from your calculation?",
+          "r": "Liquidity and time. I assumed an immediate shock, with no selling. In a crisis, bid-ask spreads widen, clients withdraw money and I may have to sell at the worst moment. So I would add an exit cost and a redemption scenario."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-contrepartie",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "trading",
+      "structuration",
+      "sales"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r76",
+        "libelle": "Swaps de taux et autres swaps"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r64",
+        "libelle": "Risque de crédit"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Exposition nette (M€)",
+        "expression": "8-5",
+        "decimales": 0,
+        "fr": "3",
+        "en": "3"
+      },
+      {
+        "libelle": "Exposition après garanties (M€)",
+        "expression": "8-5-2",
+        "decimales": 0,
+        "fr": "1",
+        "en": "1"
+      },
+      {
+        "libelle": "Perte attendue (€)",
+        "expression": "1000000*0.02*0.6",
+        "decimales": 0,
+        "fr": "12 000",
+        "en": "12,000"
+      },
+      {
+        "libelle": "Perte attendue sans protection (€)",
+        "expression": "8000000*0.02*0.6",
+        "decimales": 0,
+        "fr": "96 000",
+        "en": "96,000"
+      },
+      {
+        "libelle": "Perte en cas de défaut (€)",
+        "expression": "1000000*0.6",
+        "decimales": 0,
+        "fr": "600 000",
+        "en": "600,000"
+      }
+    ],
+    "fr": {
+      "titre": "Risque de contrepartie sur des swaps",
+      "enonce": "Tu as deux swaps de taux avec la même banque, de 100 millions d'euros de nominal chacun. Combien risques-tu de perdre si elle fait défaut ?",
+      "donnees": [
+        "Valeur de marché pour toi : +8 M€ sur le premier swap, −5 M€ sur le second.",
+        "Une convention-cadre permet la compensation (netting) des deux swaps en cas de défaut.",
+        "La banque t'a déjà versé 2 M€ de garanties (collateral) en espèces.",
+        "Probabilité de défaut sur un an : 2 %. Perte en cas de défaut : 60 % de l'exposition.",
+        "Exposition supposée constante sur l'année, sans actualisation."
+      ],
+      "reponse30": "Je ne risque pas 100 millions. Le nominal sert à calculer les intérêts, il ne change pas de mains. Mon exposition est ce que la banque me doit : 8 millions moins 5 millions compensés, moins 2 millions de garanties, soit 1 million. Avec 2 % de probabilité de défaut et 60 % de perte, la perte attendue est de 12 000 € sur un an.",
+      "reponse90": "Dans un swap de taux, on échange des intérêts, pas le nominal. Si la banque disparaît, je dois remplacer le contrat au prix du marché. Je risque donc de perdre tout ou partie de sa valeur pour moi, si elle est positive.\n\nLe premier swap vaut 8 millions en ma faveur. Le second vaut 5 millions en faveur de la banque. Sans compensation, le liquidateur pourrait me réclamer les 5 millions et me laisser attendre pour les 8. Avec la compensation, un seul solde compte : 3 millions. J'ai déjà reçu 2 millions de garanties : il reste 1 million d'exposition.\n\nLa perte attendue multiplie trois nombres : la probabilité de défaut, la perte en cas de défaut et l'exposition. Ici, 2 % fois 60 % fois 1 million, soit 12 000 €. Sans compensation ni garanties, ce serait 96 000 €, huit fois plus.\n\nDeux précautions. La perte attendue est une moyenne : si la banque fait vraiment défaut, je perds 600 000 €, pas 12 000. Et l'exposition d'aujourd'hui peut grandir : les taux bougent, les swaps aussi.\n\nJe suivrais donc l'exposition future possible, je ferais des appels de garanties fréquents, et je fixerais une limite par contrepartie. Et je vérifierais avec les juristes que la compensation tient en cas de faillite.",
+      "etapes": [
+        "Exposition après compensation : $\\max(8 - 5\\,;\\,0) = 3$ M€.",
+        "Après garanties : $\\max(3 - 2\\,;\\,0) = 1$ M€.",
+        "Perte attendue : $$\\begin{aligned}&2\\,\\% \\times 60\\,\\% \\times 1\\,000\\,000 \\\\ &= 12\\,000\\end{aligned}$$ en euros.",
+        "Sans compensation ni garanties : $2\\,\\% \\times 60\\,\\% \\times 8\\,000\\,000 = 96\\,000$ €."
+      ],
+      "piege": "Prendre le nominal comme exposition : 2 % fois 60 % fois 100 millions donnent 1,2 million par swap, cent fois le bon résultat.",
+      "relances": [
+        {
+          "q": "Avec des garanties échangées chaque jour, le risque disparaît-il ?",
+          "r": "Non. Entre le dernier versement reçu et le remplacement des swaps, il peut se passer une dizaine de jours. Même si les garanties couvraient tout au départ, une hausse de 1,5 million de la valeur des swaps pour moi pendant ce délai me laisse 1,5 million d'exposition. C'est pour cela qu'on demande souvent une garantie initiale en plus."
+        },
+        {
+          "q": "Et si le second swap te devenait favorable aussi ?",
+          "r": "La compensation ne servirait plus à rien, car elle ne joue qu'entre des valeurs de signes opposés. Les deux montants s'additionneraient, et seules les garanties réduiraient mon exposition. Avoir une convention de compensation ne dispense donc pas de surveiller le sens des positions."
+        },
+        {
+          "q": "Qu'est-ce que le risque de corrélation défavorable (wrong-way risk) ?",
+          "r": "C'est quand mon exposition grandit au moment où la contrepartie s'affaiblit. Exemple : j'achète à une banque une protection contre le défaut de son propre pays. Si le pays va mal, ma protection prend de la valeur, mais la banque risque de ne pas pouvoir me payer."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Counterparty risk on swaps",
+      "enonce": "You have two interest rate swaps with the same bank, each with a notional of €100 million. How much could you lose if it defaults?",
+      "donnees": [
+        "Market value to you: +€8m on the first swap, −€5m on the second.",
+        "A master agreement allows netting of the two swaps in a default.",
+        "The bank has already posted €2m of cash collateral to you.",
+        "One-year default probability: 2%. Loss given default: 60% of the exposure.",
+        "Exposure assumed constant over the year, with no discounting."
+      ],
+      "reponse30": "I am not risking 100 million. The notional is used to calculate interest; it does not change hands. My exposure is what the bank owes me: 8 million, minus 5 million netted, minus 2 million of collateral, so 1 million. With a 2% default probability and a 60% loss, the expected loss is €12,000 over one year.",
+      "reponse90": "In an interest rate swap, we exchange interest payments, not the notional. If the bank disappears, I have to replace the contract at the market price. So I may lose all or part of its value to me, if that value is positive.\n\nThe first swap is worth 8 million in my favour. The second is worth 5 million in the bank's favour. Without netting, the liquidator could claim the 5 million and leave me waiting for the 8. With netting, only one balance counts: 3 million. I have already received 2 million of collateral, so 1 million of exposure is left.\n\nExpected loss multiplies three numbers: default probability, loss given default and exposure. Here, 2% times 60% times 1 million is €12,000. Without netting or collateral, it would be €96,000, eight times as much.\n\nTwo points of caution. Expected loss is an average: if the bank really defaults, I lose €600,000, not 12,000. And today's exposure can grow: rates move, and so do swaps.\n\nSo I would track potential future exposure, call collateral frequently and set a limit per counterparty. I would also check with the lawyers that netting holds in a bankruptcy.",
+      "etapes": [
+        "Exposure after netting, in €m: $\\max(8 - 5,\\,0) = 3$.",
+        "After collateral, in €m: $\\max(3 - 2,\\,0) = 1$.",
+        "Expected loss: $$\\begin{aligned}&2\\% \\times 60\\% \\times 1{,}000{,}000 \\\\ &= 12{,}000\\end{aligned}$$ in euros.",
+        "Without netting or collateral: $2\\% \\times 60\\% \\times 8{,}000{,}000 = 96{,}000$ euros."
+      ],
+      "piege": "Using the notional as the exposure: 2% times 60% times 100 million gives 1.2 million per swap, one hundred times the right answer.",
+      "relances": [
+        {
+          "q": "If collateral is exchanged every day, does the risk disappear?",
+          "r": "No. Between the last payment received and the replacement of the swaps, ten days or so can go by. Even if collateral covered everything at the start, a 1.5 million rise in the value of the swaps to me over that time leaves me with 1.5 million of exposure. That is why an initial margin is often required on top."
+        },
+        {
+          "q": "What if the second swap also moved in your favour?",
+          "r": "Netting would no longer help, because it only works between values of opposite signs. The two amounts would add up, and only collateral would reduce my exposure. So having a netting agreement does not remove the need to watch the direction of the positions."
+        },
+        {
+          "q": "What is wrong-way risk?",
+          "r": "It is when my exposure grows just as the counterparty gets weaker. For example, I buy protection from a bank against the default of its own country. If the country gets into trouble, my protection gains value, but the bank may not be able to pay me."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-liquidite",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "asset-management",
+      "trading",
+      "sales"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r92",
+        "libelle": "Introduction à la gestion du risque"
+      },
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r41",
+        "libelle": "Émission et négociation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur de la position (€)",
+        "expression": "600000*20",
+        "decimales": 0,
+        "fr": "12 000 000",
+        "en": "12,000,000"
+      },
+      {
+        "libelle": "Titres vendus par jour",
+        "expression": "500000*0.2",
+        "decimales": 0,
+        "fr": "100 000",
+        "en": "100,000"
+      },
+      {
+        "libelle": "Jours pour sortir",
+        "expression": "600000/(500000*0.2)",
+        "decimales": 0,
+        "fr": "6",
+        "en": "6"
+      },
+      {
+        "libelle": "Coût de la fourchette (€)",
+        "expression": "12000000*0.004/2",
+        "decimales": 0,
+        "fr": "24 000",
+        "en": "24,000"
+      },
+      {
+        "libelle": "Impact de marché (€)",
+        "expression": "12000000*0.005",
+        "decimales": 0,
+        "fr": "60 000",
+        "en": "60,000"
+      },
+      {
+        "libelle": "Coût total (€)",
+        "expression": "12000000*(0.002+0.005)",
+        "decimales": 0,
+        "fr": "84 000",
+        "en": "84,000"
+      },
+      {
+        "libelle": "Besoin de trésorerie demain (€)",
+        "expression": "1500000-1000000",
+        "decimales": 0,
+        "fr": "500 000",
+        "en": "500,000"
+      },
+      {
+        "libelle": "Jours si le volume est divisé par deux",
+        "expression": "600000/(250000*0.2)",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      }
+    ],
+    "fr": {
+      "titre": "Liquidité : sortir et payer à temps",
+      "enonce": "Ton fonds détient 600 000 actions d'une société moyenne, et il doit répondre demain à un appel de marge. En combien de jours peux-tu sortir de la position, et à quel coût ? Le fonds est-il à l'abri ?",
+      "donnees": [
+        "Cours de l'action : 20 €. Volume moyen : 500 000 titres par jour.",
+        "Tu ne dépasses pas 20 % du volume quotidien.",
+        "Fourchette entre prix d'achat et de vente : 0,40 % du cours ; tu en paies la moitié.",
+        "Baisse moyenne du cours due à tes ventes (impact de marché) : 0,50 %.",
+        "Appel de marge à payer demain : 1,5 M€. Trésorerie : 1 M€. Hypothèse : l'argent d'une vente arrive deux jours après."
+      ],
+      "reponse30": "Il me faut 6 jours, à 100 000 titres par jour. La sortie coûte environ 84 000 €, soit 0,70 % de la position. Mais le vrai danger est ailleurs : demain, il manque 500 000 €, et l'argent de mes ventes n'arrivera que dans deux jours. Le fonds est riche en titres et court en trésorerie. Je dois trouver un financement dès aujourd'hui.",
+      "reponse90": "Je distingue deux risques. La liquidité de marché : puis-je vendre vite sans casser le prix ? La liquidité de financement : ai-je l'argent le jour où je dois payer ?\n\nPremier point, la vente. La position vaut 12 millions. Si je me limite à 20 % du volume, je vends 100 000 titres par jour, donc il me faut 6 jours. Le coût a deux parties. La moitié de la fourchette, 0,20 %, soit 24 000 €. Et l'impact de marché, 0,50 %, soit 60 000 €. Au total 84 000 €. Pendant ces 6 jours, je reste aussi exposé à une baisse du cours.\n\nSecond point, le paiement. L'appel de marge est de 1,5 million demain, et j'ai 1 million. Il manque 500 000 €. Vendre ne suffit pas, car l'argent arrive trop tard. J'utiliserais une ligne de crédit déjà négociée ou un prêt garanti par des titres (repo).\n\nLes deux risques s'aggravent l'un l'autre : manquer d'argent force à vendre vite, vendre vite fait baisser le cours, et la baisse peut provoquer de nouveaux appels de marge.\n\nMa conclusion : le fonds n'est pas à l'abri. Je garderais plus de trésorerie, je limiterais la taille des positions en jours de volume, et je testerais les deux risques ensemble.",
+      "etapes": [
+        "Valeur : $600\\,000 \\times 20 = 12\\,000\\,000$ €.",
+        "Durée : $$\\frac{600\\,000}{20\\,\\% \\times 500\\,000} = 6 \\text{ jours}$$",
+        "Coût : $$\\begin{aligned}\\text{fourchette} &: 0{,}20\\,\\% \\times 12\\text{ M} = 24\\,000 \\\\ \\text{impact} &: 0{,}50\\,\\% \\times 12\\text{ M} = 60\\,000 \\\\ \\text{total} &: 84\\,000\\end{aligned}$$",
+        "Financement : $1\\,500\\,000 - 1\\,000\\,000 = 500\\,000$ € à trouver pour demain."
+      ],
+      "piege": "Diviser la position par le volume total : 600 000 sur 500 000, soit un peu plus d'un jour. Cela suppose d'être tout le marché à soi seul, et l'impact sur le cours serait bien plus fort.",
+      "relances": [
+        {
+          "q": "Et en période de crise ?",
+          "r": "Tout se dégrade en même temps. Si le volume est divisé par deux, il me faut 12 jours au lieu de 6. La fourchette et l'impact augmentent aussi, donc le coût dépasse nettement 84 000 €. C'est pourquoi une limite fixée sur des volumes normaux peut être trompeuse."
+        },
+        {
+          "q": "Pourquoi ne pas tout vendre dès le premier jour ?",
+          "r": "Parce que je paierais un impact beaucoup plus fort, en vendant plus que le volume d'une journée normale. Aller lentement réduit cet impact, mais laisse le temps au cours de baisser. Je cherche un équilibre entre les deux. Si je crains une mauvaise nouvelle, j'accélère ; sinon, j'étale."
+        },
+        {
+          "q": "Pour un fonds ouvert, d'où vient aussi le risque de liquidité ?",
+          "r": "Des rachats. Si les clients peuvent sortir chaque jour alors que les titres demandent plusieurs jours pour être vendus, il y a un décalage. Le gérant peut garder des actifs très liquides, prévoir un préavis, ou faire payer le coût de sortie à ceux qui partent, si le règlement du fonds le permet."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Liquidity: getting out and paying on time",
+      "enonce": "Your fund holds 600,000 shares in a mid-sized company, and it has to meet a margin call tomorrow. How many days do you need to exit the position, and at what cost? Is the fund safe?",
+      "donnees": [
+        "Share price: €20. Average volume: 500,000 shares a day.",
+        "You do not go above 20% of daily volume.",
+        "Bid-ask spread: 0.40% of the price; you pay half of it.",
+        "Average price drop caused by your own selling (market impact): 0.50%.",
+        "Margin call to pay tomorrow: €1.5m. Cash: €1m. Assumption: the cash from a sale arrives two days later."
+      ],
+      "reponse30": "I need 6 days, at 100,000 shares a day. Getting out costs about €84,000, or 0.70% of the position. But the real danger is elsewhere: tomorrow, I am €500,000 short, and the cash from my sales will only arrive in two days. The fund is rich in securities and short of cash. I have to find funding today.",
+      "reponse90": "I separate two risks. Market liquidity: can I sell quickly without pushing the price down? Funding liquidity: do I have the cash on the day I have to pay?\n\nFirst, the sale. The position is worth 12 million. If I stay within 20% of volume, I sell 100,000 shares a day, so I need 6 days. The cost has two parts. Half the bid-ask spread, 0.20%, is €24,000. Market impact, 0.50%, is €60,000. In total, €84,000. During those 6 days, I am also still exposed to a fall in the share price.\n\nSecond, the payment. The margin call is 1.5 million tomorrow, and I have 1 million. I am €500,000 short. Selling is not enough, because the cash arrives too late. I would use a credit line agreed in advance or borrow against securities through a repo.\n\nThe two risks feed each other: a lack of cash forces me to sell fast, selling fast pushes the price down, and the fall can trigger new margin calls.\n\nMy conclusion: the fund is not safe. I would keep more cash, limit position sizes in days of volume, and test both risks together.",
+      "etapes": [
+        "Value: $600{,}000 \\times 20 = 12{,}000{,}000$ euros.",
+        "Time: $$\\frac{600{,}000}{20\\% \\times 500{,}000} = 6 \\text{ days}$$",
+        "Cost: $$\\begin{aligned}\\text{spread} &: 0.20\\% \\times 12\\text{m} = 24{,}000 \\\\ \\text{impact} &: 0.50\\% \\times 12\\text{m} = 60{,}000 \\\\ \\text{total} &: 84{,}000\\end{aligned}$$",
+        "Funding: $1{,}500{,}000 - 1{,}000{,}000 = 500{,}000$ euros to find by tomorrow."
+      ],
+      "piege": "Dividing the position by total volume: 600,000 over 500,000, just over one day. That assumes you are the whole market, and the impact on the price would be far larger.",
+      "relances": [
+        {
+          "q": "What about in a crisis?",
+          "r": "Everything gets worse at the same time. If volume halves, I need 12 days instead of 6. The spread and the impact increase as well, so the cost is well above €84,000. That is why a limit based on normal volumes can be misleading."
+        },
+        {
+          "q": "Why not sell everything on the first day?",
+          "r": "Because I would pay a much larger impact, by selling more than a normal day's volume. Going slowly reduces that impact, but gives the price time to fall. I look for a balance between the two. If I fear bad news, I speed up; otherwise, I spread the sale out."
+        },
+        {
+          "q": "In an open-ended fund, where else does liquidity risk come from?",
+          "r": "From redemptions. If clients can leave every day while the securities take several days to sell, there is a mismatch. The manager can keep some very liquid assets, ask for a notice period, or charge the exit cost to those who leave, if the fund rules allow it."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-erreur-saisie",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "trading",
+      "sales",
+      "risques",
+      "asset-management",
+      "banque-privee"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r95",
+        "libelle": "Standard I : être un professionnel fiable"
+      },
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r92",
+        "libelle": "Introduction à la gestion du risque"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Titres en trop",
+        "expression": "4000-1000",
+        "decimales": 0,
+        "fr": "3 000",
+        "en": "3,000"
+      },
+      {
+        "libelle": "Titres restant à annuler",
+        "expression": "10000-4000",
+        "decimales": 0,
+        "fr": "6 000",
+        "en": "6,000"
+      },
+      {
+        "libelle": "Position en trop (€)",
+        "expression": "3000*50",
+        "decimales": 0,
+        "fr": "150 000",
+        "en": "150,000"
+      },
+      {
+        "libelle": "Perte si le cours baisse de 1 % (€)",
+        "expression": "3000*50*0.01",
+        "decimales": 0,
+        "fr": "1 500",
+        "en": "1,500"
+      },
+      {
+        "libelle": "Position en trop si tout est exécuté (€)",
+        "expression": "9000*50",
+        "decimales": 0,
+        "fr": "450 000",
+        "en": "450,000"
+      }
+    ],
+    "fr": {
+      "titre": "Un zéro de trop dans un ordre",
+      "enonce": "Un client voulait acheter 1 000 actions. Tu as saisi 10 000. Tu t'en aperçois alors que 4 000 sont déjà achetées. Que fais-tu, et dans quel ordre ?",
+      "donnees": [
+        "Cours de l'action : 50 €.",
+        "4 000 titres exécutés, 6 000 encore dans le carnet d'ordres.",
+        "La procédure interne demande de signaler toute erreur sans délai au responsable.",
+        "Frais de transaction laissés de côté."
+      ],
+      "reponse30": "D'abord, j'annule tout de suite les 6 000 titres encore en attente. Ensuite, j'appelle mon responsable, avant toute autre opération, avec les faits : 3 000 titres en trop, soit 150 000 € d'exposition. Puis nous corrigeons selon la procédure, sans que le client paie l'erreur. Enfin, j'écris ce qui s'est passé et comment l'éviter. Je ne cache rien, même si le cours monte.",
+      "reponse90": "Je suis un ordre simple : arrêter, alerter, corriger, documenter.\n\nArrêter. L'ordre continue de s'exécuter, donc j'annule d'abord le reste, 6 000 titres. C'est une affaire de secondes, et cela ne crée aucune nouvelle position.\n\nAlerter. J'appelle aussitôt mon responsable, puis les risques ou la conformité selon la procédure. Je donne des faits : 4 000 titres achetés au lieu de 1 000, donc 3 000 en trop, soit 150 000 €. Si le cours baisse de 1 %, l'erreur coûte 1 500 €. Je ne cherche pas à réparer seul en silence : une petite erreur cachée devient une faute.\n\nCorriger. Le client reçoit ses 1 000 titres. Le surplus va sur un compte d'erreur de l'établissement, et la personne autorisée décide comment le revendre. En général, on le fait vite : garder les titres en espérant une hausse serait un pari que personne n'a validé. S'il y a une conséquence pour le client, on l'informe.\n\nDocumenter. J'écris l'heure, les montants, les décisions. Puis je cherche la cause : fatigue, écran mal conçu, absence d'alerte au-delà d'une certaine taille ? Je propose un contrôle, par exemple une double validation des ordres inhabituels.\n\nCe que je veux montrer, c'est la rapidité et la transparence.",
+      "etapes": [
+        "Reste à annuler : $10\\,000 - 4\\,000 = 6\\,000$ titres.",
+        "Titres en trop : $4\\,000 - 1\\,000 = 3\\,000$.",
+        "Exposition non voulue : $3\\,000 \\times 50 = 150\\,000$ €.",
+        "Perte pour une baisse de 1 % : $150\\,000 \\times 1\\,\\% = 1\\,500$ €."
+      ],
+      "piege": "Revendre soi-même le surplus avant d'en parler, pour effacer l'erreur. On ajoute une opération non autorisée à une faute de frappe. Autre erreur : appeler d'abord et laisser l'ordre s'exécuter pendant ce temps.",
+      "relances": [
+        {
+          "q": "Le cours monte et l'erreur fait gagner de l'argent. Tu la signales quand même ?",
+          "r": "Oui, de la même manière. L'erreur est la position non autorisée, quel que soit son résultat. Le même geste aurait pu coûter cher. Le gain ne m'appartient pas : la procédure dit s'il revient au client ou à l'établissement."
+        },
+        {
+          "q": "Ton responsable est injoignable. Que fais-tu ?",
+          "r": "J'ai déjà annulé le reste de l'ordre, donc l'erreur ne grandit plus. J'appelle la personne suivante dans la chaîne : son adjoint, puis le contrôle des risques ou la conformité. J'envoie en même temps un message écrit et horodaté. Je ne revends pas les titres de ma propre initiative, sauf si la procédure m'y autorise."
+        },
+        {
+          "q": "Et si les 10 000 titres avaient été achetés ?",
+          "r": "La méthode reste la même, mais l'enjeu triple : 9 000 titres en trop, soit 450 000 € d'exposition. La revente pourrait peser sur le cours si le titre est peu échangé. J'alerterais donc encore plus vite, et le responsable déciderait peut-être d'étaler la vente ou de couvrir la position."
+        }
+      ]
+    },
+    "en": {
+      "titre": "One zero too many in an order",
+      "enonce": "A client wanted to buy 1,000 shares. You typed 10,000. By the time you notice, 4,000 have been bought. What do you do, and in what order?",
+      "donnees": [
+        "Share price: €50.",
+        "4,000 shares executed, 6,000 still in the order book.",
+        "The internal procedure requires any error to be reported to the manager without delay.",
+        "Transaction costs are ignored."
+      ],
+      "reponse30": "First, I cancel the 6,000 shares still pending, straight away. Then I call my manager, before any other trade, with the facts: 3,000 shares too many, which is €150,000 of exposure. Next, we correct it according to the procedure, and the client does not pay for the error. Finally, I write down what happened and how to avoid it. I hide nothing, even if the price goes up.",
+      "reponse90": "I follow a simple order: stop, alert, correct, document.\n\nStop. The order is still being executed, so I first cancel the remaining 6,000 shares. It takes seconds, and it does not create any new position.\n\nAlert. I call my manager at once, then risk or compliance, depending on the procedure. I give facts: 4,000 shares bought instead of 1,000, so 3,000 too many, or €150,000. If the price falls by 1%, the error costs €1,500. I do not try to fix it quietly on my own: a small error that is hidden becomes misconduct.\n\nCorrect. The client receives the 1,000 shares. The surplus goes to the firm's error account, and the authorised person decides how to sell it. This is usually done quickly: keeping the shares in the hope of a rise would be a bet nobody approved. If there is any consequence for the client, we tell the client.\n\nDocument. I write down the time, the amounts and the decisions. Then I look for the cause: tiredness, a badly designed screen, no alert above a certain size? I suggest a control, such as a second approval for unusual orders.\n\nWhat I want to show is speed and transparency.",
+      "etapes": [
+        "Left to cancel: $10{,}000 - 4{,}000 = 6{,}000$ shares.",
+        "Surplus shares: $4{,}000 - 1{,}000 = 3{,}000$.",
+        "Unwanted exposure: $3{,}000 \\times 50 = 150{,}000$ euros.",
+        "Loss for a 1% fall: $150{,}000 \\times 1\\% = 1{,}500$ euros."
+      ],
+      "piege": "Selling the surplus yourself before telling anyone, to wipe out the error. That adds an unauthorised trade to a typing mistake. Another error: making the call first and letting the order run in the meantime.",
+      "relances": [
+        {
+          "q": "The price goes up and the error makes money. Do you still report it?",
+          "r": "Yes, in exactly the same way. The error is the unauthorised position, whatever its result. The same slip could have been expensive. The gain is not mine: the procedure says whether it goes to the client or to the firm."
+        },
+        {
+          "q": "You cannot reach your manager. What do you do?",
+          "r": "I have already cancelled the rest of the order, so the error is no longer growing. I call the next person in line: the deputy, then risk control or compliance. At the same time, I send a written, time-stamped message. I do not sell the shares on my own initiative, unless the procedure allows me to."
+        },
+        {
+          "q": "What if all 10,000 shares had been bought?",
+          "r": "The method is the same, but the stakes are three times higher: 9,000 shares too many, or €450,000 of exposure. Selling them could move the price if the stock trades thinly. So I would raise the alarm even faster, and the manager might decide to spread the sale or hedge the position."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-backtest-var",
+    "module": "technique",
+    "theme": "risques",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "trading",
+      "asset-management"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r07",
+        "libelle": "Estimation et tests d'hypothèses"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r06",
+        "libelle": "Lois de probabilité"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Dépassements attendus",
+        "expression": "250*0.01",
+        "decimales": 1,
+        "fr": "2,5",
+        "en": "2.5"
+      },
+      {
+        "libelle": "Probabilité binomiale d'au moins 9 dépassements (%)",
+        "expression": "(1-(0.99**250+250*0.01*0.99**249+31125*0.01**2*0.99**248+2573000*0.01**3*0.99**247+158882750*0.01**4*0.99**246+7817031300*0.01**5*0.99**245+319195444750*0.01**6*0.99**244+11126241217000*0.01**7*0.99**243+337959576966375*0.01**8*0.99**242))*100",
+        "decimales": 2,
+        "fr": "0,11",
+        "en": "0.11"
+      },
+      {
+        "libelle": "Même probabilité, approximation de Poisson (%)",
+        "expression": "(1-Math.exp(-2.5)*(1+2.5+2.5**2/2+2.5**3/6+2.5**4/24+2.5**5/120+2.5**6/720+2.5**7/5040+2.5**8/40320))*100",
+        "decimales": 2,
+        "fr": "0,11",
+        "en": "0.11"
+      },
+      {
+        "libelle": "Probabilité binomiale d'au moins 5 dépassements (%)",
+        "expression": "(1-(0.99**250+250*0.01*0.99**249+31125*0.01**2*0.99**248+2573000*0.01**3*0.99**247+158882750*0.01**4*0.99**246))*100",
+        "decimales": 1,
+        "fr": "10,8",
+        "en": "10.8"
+      },
+      {
+        "libelle": "Fréquence observée (%)",
+        "expression": "9/250*100",
+        "decimales": 1,
+        "fr": "3,6",
+        "en": "3.6"
+      },
+      {
+        "libelle": "Écart en nombre d'écarts-types",
+        "expression": "(9-2.5)/Math.sqrt(250*0.01*0.99)",
+        "decimales": 1,
+        "fr": "4,1",
+        "en": "4.1"
+      },
+      {
+        "libelle": "Probabilité de zéro dépassement (%)",
+        "expression": "0.99**250*100",
+        "decimales": 1,
+        "fr": "8,1",
+        "en": "8.1"
+      },
+      {
+        "libelle": "Relèvement de la VaR (%)",
+        "expression": "(2.33/1.80-1)*100",
+        "decimales": 0,
+        "fr": "29",
+        "en": "29"
+      }
+    ],
+    "fr": {
+      "titre": "Contrôler une VaR après coup",
+      "enonce": "Ta VaR à 99 % sur un jour a été dépassée 9 fois en 250 jours. Le modèle est-il faux ?",
+      "donnees": [
+        "VaR à 99 % : chaque jour, 1 % de chances de dépassement si le modèle est juste.",
+        "Dépassements supposés indépendants d'un jour à l'autre.",
+        "Nombre de dépassements : loi binomiale, 250 jours et probabilité de 1 %.",
+        "Seuil de rejet retenu : 1 %, en testant si les dépassements sont trop nombreux."
+      ],
+      "reponse30": "Très probablement, oui : il sous-estime le risque. Un modèle juste donnerait en moyenne 2,5 dépassements par an ; j'en observe 9. La loi binomiale donne environ 0,11 % de chances d'en voir au moins 9 avec un bon modèle. C'est bien en dessous du seuil de 1 %, donc je le rejette. Je regarde ensuite les dates, pour savoir ce qui a cassé.",
+      "reponse90": "Je pars de ce que le modèle promet. À 99 %, il accepte un dépassement un jour sur cent. Sur 250 jours, j'en attends donc 2,5 en moyenne. En voir 4 ou 5 ne prouverait rien : c'est le hasard. En voir 9, c'est autre chose.\n\nPour trancher, je calcule la probabilité d'au moins 9 dépassements si le modèle était juste. La loi binomiale, qui compte les succès dans une série d'essais indépendants, donne environ 0,11 %, soit une chance sur mille. Je rejette donc le modèle au seuil de 1 %. La fréquence observée est de 3,6 %, au lieu de 1 %.\n\nRejeter ne dit pas pourquoi. Je regarde les dates. Si les 9 dépassements tombent sur deux semaines, la volatilité a sauté et le modèle réagit trop lentement. S'ils sont dispersés, la VaR est trop basse tous les jours : pertes extrêmes mal représentées, ou risque oublié, par exemple des options. Je vérifie aussi les données : le résultat comparé doit porter sur le même portefeuille, sans les opérations faites dans la journée.\n\nUne réserve : si les dépassements ne sont pas indépendants, mon calcul exagère la certitude.\n\nEn attendant une correction, je relève la VaR par prudence, je préviens les utilisateurs, et je complète par des stress tests.",
+      "etapes": [
+        "Dépassements attendus : $250 \\times 1\\,\\% = 2{,}5$.",
+        "Probabilité exacte, loi binomiale : $$\\begin{aligned}&P(X \\ge 9) = 1 - \\sum_{k=0}^{8} p_k \\\\ &p_k = \\binom{250}{k}\\,0{,}01^k\\,0{,}99^{250-k} \\\\ &P(X \\ge 9) \\approx 0{,}11\\,\\%\\end{aligned}$$",
+        "Contrôle par la loi de Poisson de moyenne 2,5 : $$1 - e^{-2{,}5}\\sum_{k=0}^{8}\\frac{2{,}5^k}{k!} \\approx 0{,}11\\,\\%$$",
+        "Comparaison : au moins 5 dépassements arrivent dans $10{,}8\\,\\%$ des cas avec un modèle juste. On ne conclurait pas."
+      ],
+      "piege": "Dire qu'il y a 0,11 % de chances que le modèle soit juste. C'est la probabilité d'observer au moins 9 dépassements si le modèle est juste. Autre erreur : la loi normale, qui voit un écart de 4,1 écarts-types et conclut à un événement presque impossible ; elle convient mal à un compte aussi faible.",
+      "relances": [
+        {
+          "q": "Et avec zéro dépassement en 250 jours, le modèle est-il bon ?",
+          "r": "Je ne peux pas le dire. Un modèle juste donne zéro dépassement dans 8,1 % des années. Mais si cela se répète plusieurs années, la VaR est sans doute trop haute. C'est prudent, mais coûteux : on immobilise du capital et on refuse des positions acceptables."
+        },
+        {
+          "q": "De combien faudrait-il relever cette VaR ?",
+          "r": "D'environ 29 %, en première approximation. Avec une loi normale, une fréquence de 3,6 % correspond à un coefficient de 1,80, au lieu de 2,33 pour 1 %. Le rapport des deux donne la correction. C'est provisoire : si les queues sont épaisses, il faut davantage, et il faut surtout réparer la cause."
+        },
+        {
+          "q": "Comment tester si les dépassements arrivent en grappes ?",
+          "r": "Je compare deux fréquences : celle des dépassements après un jour calme, et celle après un dépassement. Si la seconde est nettement plus élevée, ils ne sont pas indépendants. Il existe un test statistique pour cela, celui de Christoffersen. Avec 9 observations, il reste peu puissant, donc je regarde aussi le graphique."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Checking a VaR model after the fact",
+      "enonce": "Your one-day 99% VaR was exceeded 9 times in 250 days. Is the model wrong?",
+      "donnees": [
+        "99% VaR: each day, a 1% chance of a breach if the model is right.",
+        "Breaches assumed independent from one day to the next.",
+        "Number of breaches: binomial distribution, 250 days and a 1% probability.",
+        "Rejection threshold used: 1%, testing whether there are too many breaches."
+      ],
+      "reponse30": "Very probably, yes: it underestimates risk. A correct model would give 2.5 breaches a year on average; I see 9. The binomial distribution gives about a 0.11% chance of seeing at least 9 with a good model. That is well below the 1% threshold, so I reject it. Then I look at the dates, to find out what went wrong.",
+      "reponse90": "I start from what the model promises. At 99%, it accepts one breach every hundred days. Over 250 days, I therefore expect 2.5 on average. Seeing 4 or 5 would prove nothing: that is chance. Seeing 9 is another matter.\n\nTo decide, I calculate the probability of at least 9 breaches if the model were right. The binomial distribution, which counts successes in a series of independent trials, gives about 0.11%, or about one in a thousand. So I reject the model at the 1% level. The observed frequency is 3.6%, instead of 1%.\n\nRejecting it does not say why. I look at the dates. If the 9 breaches fall within two weeks, volatility jumped and the model reacts too slowly. If they are scattered, VaR is too low every day: poorly modelled extreme losses, or a missing risk, such as options. I also check the data: the profit and loss must be measured on the same portfolio, without the day's trades.\n\nOne caveat: if breaches are not independent, my calculation overstates the certainty.\n\nUntil the model is fixed, I raise VaR as a precaution, warn the people who use it, and add stress tests.",
+      "etapes": [
+        "Expected breaches: $250 \\times 1\\% = 2.5$.",
+        "Exact probability, binomial distribution: $$\\begin{aligned}&P(X \\ge 9) = 1 - \\sum_{k=0}^{8} p_k \\\\ &p_k = \\binom{250}{k}\\,0.01^k\\,0.99^{250-k} \\\\ &P(X \\ge 9) \\approx 0.11\\%\\end{aligned}$$",
+        "Check with a Poisson distribution with mean 2.5: $$1 - e^{-2.5}\\sum_{k=0}^{8}\\frac{2.5^k}{k!} \\approx 0.11\\%$$",
+        "For comparison: at least 5 breaches happen $10.8\\%$ of the time with a correct model. We would not reject it."
+      ],
+      "piege": "Saying there is a 0.11% chance that the model is right. It is the probability of seeing at least 9 breaches if the model is right. Another mistake: using the normal distribution, which sees a gap of 4.1 standard deviations and concludes that the event is almost impossible; it is a poor fit for such a small count.",
+      "relances": [
+        {
+          "q": "And with zero breaches in 250 days, is the model good?",
+          "r": "I cannot tell. A correct model gives zero breaches in 8.1% of years. But if it happens several years in a row, VaR is probably too high. That is cautious, but expensive: you tie up capital and turn down positions that would be acceptable."
+        },
+        {
+          "q": "By how much should this VaR be raised?",
+          "r": "By about 29%, as a first approximation. With a normal distribution, a frequency of 3.6% corresponds to a factor of 1.80, instead of 2.33 for 1%. The ratio of the two gives the correction. It is temporary: with fat tails you need more, and above all you need to fix the cause."
+        },
+        {
+          "q": "How would you test whether breaches come in clusters?",
+          "r": "I compare two frequencies: breaches after a quiet day, and breaches after another breach. If the second is clearly higher, they are not independent. There is a statistical test for this, the Christoffersen test. With 9 observations it has little power, so I look at the chart as well."
+        }
+      ]
+    }
+  }
+]

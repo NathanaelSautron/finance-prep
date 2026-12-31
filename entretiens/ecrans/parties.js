@@ -10,6 +10,7 @@ import { ageJours, derniere, verdict } from "../moteur/bilan.js";
 
 export const NIVEAUX = { 1: "Niveau 1 : bases", 2: "Niveau 2 : confirmé", 3: "Niveau 3 : exigeant" };
 export const CERTIFS = { amf: "AMF", cfa: "CFA", quant: "Finance quantitative" };
+export const NATURES = { tronc: "Tronc commun", metier: "Propre au métier", cas: "Cas pratique", motivation: "Motivation" };
 const VERDICTS = { reprendre: ["À reprendre", "error"], correct: ["Correct", "muted"], solide: ["Solide", "success"] };
 
 export const riche = s => richText(s);
@@ -35,7 +36,7 @@ const puces = l => `<ul>${l.map(x => `<li>${enLigne(x)}</li>`).join("")}</ul>`;
 export function enonce(q, l, themes, niveau = "h1") {
   const t = q[l];
   return `<div class="fp-stack">
-    <p class="fp-kicker">${esc(themes[q.theme])} · ${NIVEAUX[q.difficulte]}</p>
+    <p class="fp-kicker">${esc(themes[q.theme])} · ${q.genre ? `${NATURES[q.genre]} · ` : ""}${NIVEAUX[q.difficulte]}</p>
     <${niveau} class="en-q" lang="${l}" tabindex="-1">${enLigne(t.enonce)}</${niveau}>
     ${t.donnees.length ? `<div class="en-prose" lang="${l}">${puces(t.donnees)}</div>` : ""}
   </div>`;
@@ -53,9 +54,9 @@ export function corrige(q, l) {
     ${q.aVerifier ? `<p class="fp-card fp-card-sm surf-warning" role="note"><strong>Point à vérifier :</strong> ${esc(q.aVerifier)}</p>` : ""}
     ${bloc("Réponse courte, 30 secondes", prose(riche(t.reponse30)))}
     ${bloc("Réponse complète, 90 secondes", prose(riche(t.reponse90)))}
-    ${t.etapes.length ? bloc("Le calcul, étape par étape", prose(`<ol>${t.etapes.map(x => `<li>${enLigne(x)}</li>`).join("")}</ol>`)) : ""}
+    ${t.etapes.length ? bloc(q.calculs.length ? "Le calcul, étape par étape" : "Le raisonnement, étape par étape", prose(`<ol>${t.etapes.map(x => `<li>${enLigne(x)}</li>`).join("")}</ol>`)) : ""}
     ${bloc("Le piège", prose(riche(t.piege)), "en-trap")}
     ${bloc("Les relances", relances(t.relances, l))}
-    <p class="fp-sm fp-muted">${q.revoir.length ? `À revoir : ${q.revoir.map(r => `<a href="../${r.section}/${r.section === "cfa" || r.section === "frm" ? `#synthese/${esc(r.cible)}` : ""}">${esc(r.libelle)}</a>`).join(" ; ")}.<br>` : ""}${esc(q.source)}${q.verifieLe ? ` Vérifié le ${formatDateFr(q.verifieLe)}.` : ""}</p>
+    <p class="fp-sm fp-muted">${q.revoir.length ? `À revoir : ${q.revoir.map(r => `<a href="../${r.section}/${r.section === "cfa" || r.section === "frm" ? `#synthese/${esc(r.cible)}` : r.section === "quant" ? `#module/${esc(r.cible)}` : ""}">${esc(r.libelle)}</a>`).join(" ; ")}.<br>` : ""}${esc(q.source)}${q.verifieLe ? ` Vérifié le ${formatDateFr(q.verifieLe)}.` : ""}</p>
   </div>`;
 }

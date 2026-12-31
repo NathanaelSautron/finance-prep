@@ -5,8 +5,8 @@
    ============================================================ */
 
 import { esc } from "../../shared/js/utils.js";
-import { filtrer, derniere, verdict } from "../moteur/bilan.js";
-import { NIVEAUX, CERTIFS, choixLangue, liste, etat, enonce, corrige } from "./parties.js";
+import { filtrer, natureDe, derniere, verdict } from "../moteur/bilan.js";
+import { CERTIFS, NATURES, choixLangue, liste, etat, enonce, corrige } from "./parties.js";
 
 const n = (x, mot) => `${x} ${mot}${x > 1 ? "s" : ""}`;
 
@@ -21,7 +21,7 @@ export function accueil(c) {
       ${vues.length ? `<p class="fp-sm fp-muted">${n(vues.length, "question")} sur ${c.questions.length} déjà travaillée${vues.length > 1 ? "s" : ""}${reprendre ? `, dont ${reprendre} à reprendre` : ""}.</p>` : ""}
     </header>
     <section class="en-modules" aria-label="Les trois modules">
-      <article class="fp-card fp-stack"><h2 class="fp-h3">Technique par métier</h2><p class="fp-sm">Un tronc commun et sept métiers. Asset management est ouvert, avec ${n(c.questions.length, "question")}.</p><a href="#metiers">Choisir un métier</a></article>
+      <article class="fp-card fp-stack"><h2 class="fp-h3">Technique par métier</h2><p class="fp-sm">${c.questions.length} questions : un tronc commun, des cas pratiques et un premier métier ouvert, asset management.</p><a href="#metiers">Choisir un métier</a></article>
       <article class="fp-card fp-stack en-soon"><h2 class="fp-h3">Brain teasers</h2><p class="fp-sm">Logique, pesées, probabilités, estimation de marché, avec des indices gradués.</p><span class="fp-sm">En préparation</span></article>
       <article class="fp-card fp-stack"><h2 class="fp-h3">Calcul mental</h2><p class="fp-sm">Exercices tirés au hasard : pourcentages, points de base, change, ordres de grandeur.</p><a href="#calcul">Choisir un mode</a></article>
     </section>`;
@@ -55,16 +55,28 @@ export function metier(c, id) {
       <section>${titre("Les erreurs qui coûtent cher")}<div class="en-prose"><ul>${m.erreurs.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p style="margin-top:1em">${esc(m.stagiaire)}</p></div></section>
     </div>
     <section>${titre("Le vocabulaire dans les deux langues")}<div class="fp-table-wrap"><table class="fp-table" style="max-width:640px;font-size:15px"><thead><tr><th scope="col">Français</th><th scope="col">Anglais</th></tr></thead><tbody>${m.vocabulaire.map(([a, b]) => `<tr><td>${esc(a)}</td><td lang="en">${esc(b)}</td></tr>`).join("")}</tbody></table></div></section>
-    <section>${titre("Les questions")}${lignes(c, qs)}</section>`;
+    <section>${titre("Les questions")}<p class="fp-sub" style="margin-bottom:12px">${n(qs.length, "question")}, à ouvrir par groupe. Le tronc commun sert aussi à d'autres métiers.</p>${groupes(c, ["metier", "cas", "motivation", "tronc"].map(k => [NATURES[k], qs.filter(q => natureDe(q) === k)]))}</section>`;
 }
 
 function lignes(c, qs) {
   return `<ul class="en-jobs">${[...qs].sort((a, b) => a.difficulte - b.difficulte).map(q => `<li><button type="button" class="en-job" data-va="question/${q.id}"><strong lang="${c.langue}">${esc(q[c.langue].titre)}</strong><span><span lang="${c.langue}" class="en-extrait">${esc(q[c.langue].enonce)}</span>${esc(c.themes[q.theme])}, niveau ${q.difficulte}</span><span>${etat(c.state.evals[q.id])}</span></button></li>`).join("")}</ul>`;
 }
 
+/** Listes repliées, une par groupe ; un groupe vide disparaît. Peu de questions : tout est ouvert. */
+function groupes(c, liste) {
+  const pleins = liste.filter(([, qs]) => qs.length), total = pleins.reduce((s, [, qs]) => s + qs.length, 0);
+  return `<div class="en-groupes">${pleins.map(([nom, qs]) => `<details${total <= 12 || pleins.length === 1 ? " open" : ""}><summary><span>${esc(nom)}</span><span class="fp-sm fp-muted">${n(qs.length, "question")}</span></summary>${lignes(c, qs)}</details>`).join("")}</div>`;
+}
+
+/** Les questions d'entretien des modules Quant se lisent dans leur module. */
+function renvoisQuant(c) {
+  return `<section><h2 class="fp-h2">Et en finance quantitative</h2><p class="fp-sub" style="margin:6px 0 12px">Chaque module Quant finit par ses propres questions d'entretien, avec les éléments de réponse attendus.</p>
+    <ul class="en-quant">${c.quant.map(m => `<li><a href="../quant/#module/${esc(m.id)}/interview">${esc(m.name)}</a></li>`).join("")}</ul></section>`;
+}
+
 export function questions(c) {
   const qs = filtrer(c.questions, c.filtres);
-  const themes = [...new Set(c.questions.map(q => q.theme))].map(t => [t, c.themes[t]]);
+  const themes = Object.entries(c.themes).filter(([t]) => c.questions.some(q => q.theme === t));
   const metiersAvec = c.metiers.filter(m => c.questions.some(q => q.metiers.includes(m.id))).map(m => [m.id, m.nom]);
   return `
     <header><h1 class="fp-h1" tabindex="-1">Questions</h1><p class="fp-sub" aria-live="polite">${n(qs.length, "question")}</p></header>
@@ -73,9 +85,11 @@ export function questions(c) {
       ${liste("theme", "Thème", themes, c.filtres.theme, "Tous")}
       ${liste("niveau", "Niveau", [[1, "1, bases"], [2, "2, confirmé"], [3, "3, exigeant"]], c.filtres.niveau, "Tous")}
       ${liste("certif", "Aussi au programme", Object.entries(CERTIFS), c.filtres.certif, "Indifférent")}
+      ${liste("nature", "Type", Object.entries(NATURES), c.filtres.nature, "Tous")}
       ${choixLangue(c.langue)}
     </div>
-    ${qs.length ? lignes(c, qs) : `<p>Aucune question ne réunit ces critères. <button type="button" class="fp-btn" data-efface>Effacer les filtres</button></p>`}`;
+    ${qs.length ? groupes(c, themes.map(([t, nom]) => [nom, qs.filter(q => q.theme === t)])) : `<p>Aucune question ne réunit ces critères. <button type="button" class="fp-btn" data-efface>Effacer les filtres</button></p>`}
+    ${c.quant.length && !c.filtres.metier ? renvoisQuant(c) : ""}`;
 }
 
 export function question(c, id) {

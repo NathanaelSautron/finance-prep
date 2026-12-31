@@ -348,11 +348,11 @@ async function bootstrap() {
   })));
   shell.setSearchIndex([...buildSearchIndexFromModules(modules), ...projectHits]);
   updateChrome();
-  // Lien direct vers le cours d'un module : quant/#module/<id>.
+  // Lien direct vers le cours d'un module : quant/#module/<id>, ou une autre section : quant/#module/<id>/interview.
   const openFromHash = () => {
-    const [, id] = window.location.hash.match(/^#module\/([\w-]+)$/) || [];
+    const [, id, tab] = window.location.hash.match(/^#module\/([\w-]+)(?:\/(\w+))?$/) || [];
     const m = id ? modules.findIndex(x => x.id === id) : -1;
-    if (m >= 0) shell.setView("modules", { m, tab: "course" });
+    if (m >= 0) shell.setView("modules", { m, tab: TABS.includes(tab) ? tab : "course" });
     return m >= 0;
   };
   window.addEventListener("hashchange", openFromHash);
