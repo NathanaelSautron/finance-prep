@@ -1,0 +1,1447 @@
+[
+  {
+    "id": "tc-call-profil",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r71",
+        "libelle": "Engagements fermes et options"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r77",
+        "libelle": "Prix et valeur des options"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur de l'option à 60 € (€)",
+        "expression": "60-52",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Hausse de l'action à 52 € (%)",
+        "expression": "(52/50-1)*100",
+        "decimales": 0,
+        "fr": "4",
+        "en": "4"
+      },
+      {
+        "libelle": "Prime payée pour un contrat (€)",
+        "expression": "2*100",
+        "decimales": 0,
+        "fr": "200",
+        "en": "200"
+      },
+      {
+        "libelle": "Point mort (€)",
+        "expression": "52+2",
+        "decimales": 0,
+        "fr": "54",
+        "en": "54"
+      },
+      {
+        "libelle": "Gain par action à 60 € (€)",
+        "expression": "60-52-2",
+        "decimales": 0,
+        "fr": "6",
+        "en": "6"
+      },
+      {
+        "libelle": "Gain du contrat à 60 € (€)",
+        "expression": "(60-52-2)*100",
+        "decimales": 0,
+        "fr": "600",
+        "en": "600"
+      },
+      {
+        "libelle": "Gain rapporté à la prime (%)",
+        "expression": "(60-52-2)/2*100",
+        "decimales": 0,
+        "fr": "300",
+        "en": "300"
+      },
+      {
+        "libelle": "Hausse de l'action à 60 € (%)",
+        "expression": "(60/50-1)*100",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Hausse nécessaire pour atteindre le point mort (%)",
+        "expression": "(54/50-1)*100",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Perte du contrat à 53 € (€)",
+        "expression": "(2-(53-52))*100",
+        "decimales": 0,
+        "fr": "100",
+        "en": "100"
+      }
+    ],
+    "fr": {
+      "titre": "Acheter un call : gain, perte, point mort",
+      "enonce": "Une action cote 50 €. Tu achètes un call de prix d'exercice 52 € et tu paies une prime de 2 € par action. Que peux-tu gagner, que peux-tu perdre, et à partir de quel cours gagnes-tu de l'argent ?",
+      "donnees": [
+        "Un contrat porte sur 100 actions.",
+        "Échéance dans trois mois ; le résultat est mesuré à cette date.",
+        "Aucun dividende d'ici là ; ni frais, ni intérêts sur la prime."
+      ],
+      "reponse30": "Un call donne le droit d'acheter l'action à un prix fixé d'avance, ici 52 €. Au pire, je n'exerce pas et je perds ma prime : 2 € par action, soit 200 € par contrat. Mon point mort est à 54 €, le prix d'exercice plus la prime. Au-dessus, je gagne un euro par euro de hausse, sans plafond. À 60 €, par exemple, je gagne 6 € par action.",
+      "reponse90": "Un call, ou option d'achat, me donne le droit, sans obligation, d'acheter l'action à 52 €. Je paie ce droit 2 € par action, donc 200 € pour un contrat de 100 actions.\n\nÀ l'échéance, il y a trois zones. Sous 52 €, l'option ne vaut rien : personne n'achète à 52 € ce qui coûte moins cher en Bourse. Je perds toute la prime, et rien de plus. Entre 52 et 54 €, j'exerce et je récupère une partie de la prime, mais je reste perdant. Au-dessus de 54 €, je gagne. À 60 €, l'option vaut 8 €, j'en retire 2 de prime : il reste 6 € par action, soit 600 € pour le contrat.\n\nL'attrait, c'est le levier : l'action a pris 20 %, et ma mise 300 %. Le revers, c'est qu'il faut avoir raison sur trois points : le sens, l'ampleur et le délai. Si l'action finit à 52 €, elle a monté de 4 %, et j'ai pourtant tout perdu.\n\nMa conclusion : la perte est limitée en euros, mais elle peut atteindre 100 % de la mise. J'achète donc un call si j'attends une hausse de plus de 8 % en trois mois, et seulement avec une somme que j'accepte de perdre.",
+      "etapes": [
+        "Résultat par action à l'échéance, avec $S_T$ le cours final : $$\\max(S_T - 52\\,;\\, 0) - 2$$",
+        "Perte maximale : $2 \\times 100 = 200$ € par contrat, dès que $S_T \\le 52$.",
+        "Point mort : $52 + 2 = 54$ €, soit une hausse de $\\frac{54}{50} - 1 = 8\\,\\%$.",
+        "À 60 € : $60 - 52 - 2 = 6$ € par action, soit $\\frac{6}{2} = 300\\,\\%$ de la prime."
+      ],
+      "piege": "Placer le point mort à 52 € en oubliant la prime, et annoncer un gain de 8 € à 60 €. Autre erreur : croire qu'une perte limitée est une petite perte. Ici, elle peut représenter toute la mise.",
+      "relances": [
+        {
+          "q": "À l'échéance, l'action vaut 53 €. Exerces-tu ?",
+          "r": "Oui. La prime est déjà payée, elle ne compte plus dans la décision. En exerçant, je récupère 1 € par action et je perds 100 € sur le contrat, au lieu de 200 € si je laisse l'option expirer. Exercer ne veut donc pas dire gagner."
+        },
+        {
+          "q": "Quel est le profil de celui qui t'a vendu ce call ?",
+          "r": "L'exact inverse. Il gagne au mieux 200 €, et sa perte n'a pas de plafond si l'action s'envole. À 60 €, il perd 600 €. S'il détient déjà les actions, on parle de vente couverte : il ne craint plus la hausse, mais il y renonce au-delà de 52 €."
+        },
+        {
+          "q": "Après une semaine, l'action est à 53 €. L'option vaut-elle 1 € ?",
+          "r": "Non, elle vaut normalement plus. Un euro, c'est la valeur intrinsèque, ce que rapporterait un exercice immédiat. S'y ajoute la valeur temps, car l'action peut encore monter pendant presque trois mois. Pour sortir, je revends donc l'option plutôt que de l'exercer."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Buying a call: gain, loss, break-even",
+      "enonce": "A share trades at €50. You buy a call with a strike price of €52 and pay a premium of €2 per share. What can you gain, what can you lose, and above what price do you make money?",
+      "donnees": [
+        "One contract covers 100 shares.",
+        "Expiry in three months; the result is measured on that date.",
+        "No dividend before then; no fees and no interest on the premium."
+      ],
+      "reponse30": "A call gives me the right to buy the share at a price set in advance, here €52. At worst, I do not exercise and I lose my premium: €2 per share, or €200 per contract. My break-even is €54, the strike plus the premium. Above that, I gain one euro for each euro the share rises, with no cap. At €60, for instance, I make €6 per share.",
+      "reponse90": "A call option gives me the right, but not the obligation, to buy the share at €52. I pay €2 per share for that right, so €200 for a contract on 100 shares.\n\nAt expiry, there are three zones. Below €52, the option is worthless: nobody pays €52 for something that is cheaper in the market. I lose the whole premium, and nothing more. Between €52 and €54, I exercise and recover part of the premium, but I am still losing. Above €54, I make money. At €60, the option is worth €8, less the €2 premium: that leaves €6 per share, or €600 for the contract.\n\nThe attraction is leverage: the share is up 20%, and my stake 300%. The downside is that I have to be right on three things: direction, size and timing. If the share ends at €52, it has risen by 4%, and yet I have lost everything.\n\nMy conclusion: the loss is limited in euros, but it can be 100% of the stake. So I buy a call if I expect a rise of more than 8% in three months, and only with money I can afford to lose.",
+      "etapes": [
+        "Result per share at expiry, with $S_T$ the final price: $$\\max(S_T - 52,\\, 0) - 2$$",
+        "Maximum loss: $2 \\times 100 = 200$ euros per contract, whenever $S_T \\le 52$.",
+        "Break-even: $52 + 2 = 54$ euros, a rise of $\\frac{54}{50} - 1 = 8\\%$.",
+        "At €60: $60 - 52 - 2 = 6$ euros per share, or $\\frac{6}{2} = 300\\%$ of the premium."
+      ],
+      "piege": "Putting the break-even at €52 by forgetting the premium, and quoting a gain of €8 at €60. Another mistake: thinking that a limited loss is a small loss. Here, it can be the entire stake.",
+      "relances": [
+        {
+          "q": "At expiry, the share is at €53. Do you exercise?",
+          "r": "Yes. The premium is already paid, so it no longer matters for the decision. By exercising, I recover €1 per share and lose €100 on the contract, instead of €200 if I let the option expire. So exercising does not mean making a profit."
+        },
+        {
+          "q": "What is the profile of whoever sold you this call?",
+          "r": "The exact opposite. They make €200 at best, and their loss has no cap if the share soars. At €60, they lose €600. If they already own the shares, it is a covered call: they no longer fear a rise, but they give it up beyond €52."
+        },
+        {
+          "q": "After one week, the share is at €53. Is the option worth €1?",
+          "r": "No, it should be worth more. One euro is the intrinsic value, what immediate exercise would pay. On top of that comes time value, because the share can still rise for almost three months. So to get out, I sell the option rather than exercise it."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-put-protection",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r72",
+        "libelle": "Avantages, risques et usages des dérivés"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r71",
+        "libelle": "Engagements fermes et options"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Fausse perte maximale sans la prime (%)",
+        "expression": "(80-76)/80*100",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Coût de la protection (% du cours)",
+        "expression": "2.4/80*100",
+        "decimales": 0,
+        "fr": "3",
+        "en": "3"
+      },
+      {
+        "libelle": "Valeur plancher, prime déduite (€)",
+        "expression": "76-2.4",
+        "decimales": 2,
+        "fr": "73,60",
+        "en": "73.60"
+      },
+      {
+        "libelle": "Perte maximale (€)",
+        "expression": "80-76+2.4",
+        "decimales": 2,
+        "fr": "6,40",
+        "en": "6.40"
+      },
+      {
+        "libelle": "Perte maximale (%)",
+        "expression": "(80-76+2.4)/80*100",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Point mort (€)",
+        "expression": "80+2.4",
+        "decimales": 2,
+        "fr": "82,40",
+        "en": "82.40"
+      },
+      {
+        "libelle": "Perte sans protection à 60 € (%)",
+        "expression": "(1-60/80)*100",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Gain sans protection à 92 € (%)",
+        "expression": "(92/80-1)*100",
+        "decimales": 0,
+        "fr": "15",
+        "en": "15"
+      },
+      {
+        "libelle": "Gain avec protection à 92 € (%)",
+        "expression": "(92-2.4-80)/80*100",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Coût net du tunnel (€)",
+        "expression": "2.4-1.5",
+        "decimales": 2,
+        "fr": "0,90",
+        "en": "0.90"
+      },
+      {
+        "libelle": "Perte maximale du tunnel (€)",
+        "expression": "80-76+2.4-1.5",
+        "decimales": 2,
+        "fr": "4,90",
+        "en": "4.90"
+      },
+      {
+        "libelle": "Gain maximal du tunnel (€)",
+        "expression": "88-80-2.4+1.5",
+        "decimales": 2,
+        "fr": "7,10",
+        "en": "7.10"
+      },
+      {
+        "libelle": "Coût sur un an, deux achats (%)",
+        "expression": "2*2.4/80*100",
+        "decimales": 0,
+        "fr": "6",
+        "en": "6"
+      }
+    ],
+    "fr": {
+      "titre": "Protéger une action avec un put",
+      "enonce": "Un client détient une action à 80 € et craint une forte baisse d'ici six mois. Il ne veut pas vendre. Tu lui proposes un put de prix d'exercice 76 €, qui coûte 2,40 €. Que protège-t-il vraiment, et à quel prix ?",
+      "donnees": [
+        "Un put acheté pour chaque action détenue ; échéance dans six mois.",
+        "Résultats mesurés à l'échéance, par rapport au cours actuel de 80 €.",
+        "Aucun dividende sur la période ; ni frais, ni intérêts sur la prime."
+      ],
+      "reponse30": "Un put donne le droit de vendre l'action à un prix fixé d'avance, ici 76 €. C'est une assurance avec une franchise : le client supporte les 4 premiers euros de baisse, plus la prime de 2,40 €. Sa perte est donc limitée à 6,40 € par action, soit 8 %, même si l'action s'effondre. En échange, il paie 3 % du cours, et il ne gagne qu'au-dessus de 82,40 €.",
+      "reponse90": "Un put, ou option de vente, donne le droit de vendre l'action à 76 €, quel que soit son cours. Je le présente au client comme une assurance.\n\nLa prime coûte 2,40 €, soit 3 % du cours. La franchise, c'est l'écart entre 80 et 76 € : cette première baisse reste à sa charge. Son plancher est donc à 76 moins 2,40, soit 73,60 €. Il ne peut pas perdre plus de 6,40 € par action, ou 8 %.\n\nPrenons deux scénarios. L'action tombe à 60 € : sans protection, il perd 25 % ; avec le put, 8 %. L'action monte à 92 € : sans protection, il gagne 15 % ; avec le put, 12 %. La hausse reste ouverte, il lui manque seulement la prime.\n\nLa limite, c'est la répétition. Racheter ce put tous les six mois coûterait environ 6 % par an, si le prix ne change pas. C'est lourd, et cela pèse souvent plus que les baisses évitées. De plus, un put devient plus cher quand le marché a déjà peur.\n\nJe le conseillerais donc pour un risque précis et daté : une publication attendue, ou un besoin d'argent proche. Si le client est inquiet en permanence, la bonne réponse est plutôt de réduire sa position.",
+      "etapes": [
+        "Valeur à l'échéance, avec $S_T$ le cours final : $$S_T + \\max(76 - S_T\\,;\\, 0) - 2{,}40$$",
+        "Plancher : $76 - 2{,}40 = 73{,}60$ €. Perte maximale : $$\\frac{80 - 73{,}60}{80} = \\frac{6{,}40}{80} = 8\\,\\%$$",
+        "Point mort : $80 + 2{,}40 = 82{,}40$ €.",
+        "À 92 € : $\\frac{92 - 2{,}40 - 80}{80} = \\frac{9{,}60}{80} = 12\\,\\%$, contre $15\\,\\%$ sans protection."
+      ],
+      "piege": "Annoncer une perte maximale de 4 €, soit 5 %, en oubliant la prime. Avec elle, la perte maximale est de 6,40 €, soit 8 %.",
+      "relances": [
+        {
+          "q": "Le client trouve la prime trop chère. Que proposes-tu ?",
+          "r": "Un tunnel (collar) : il achète le même put et vend un call. Si un call de prix d'exercice 88 € rapporte 1,50 €, le coût net tombe à 0,90 € et la perte maximale à 4,90 €. En échange, son gain est plafonné à 7,10 €. Il paie sa protection en abandonnant une partie de la hausse."
+        },
+        {
+          "q": "Un ordre stop à 76 € ne ferait-il pas la même chose, gratuitement ?",
+          "r": "Non. L'ordre stop déclenche une vente au prix du marché. Si l'action ouvre à 65 € après une mauvaise nouvelle, il vend autour de 65 €. Il peut aussi vendre sur une baisse passagère et manquer le rebond. Le put garantit le prix de 76 € et laisse le temps d'attendre."
+        },
+        {
+          "q": "Et pour protéger un portefeuille entier ?",
+          "r": "J'achèterais plutôt un put sur un indice : une seule opération, moins chère et plus liquide qu'un put par action. Mais il reste un écart : si le portefeuille baisse plus que l'indice, la protection est incomplète. Il faut donc ajuster la taille avec le bêta, la sensibilité du portefeuille à l'indice."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Protecting a share with a put",
+      "enonce": "A client owns a share worth €80 and fears a sharp fall over the next six months. They do not want to sell. You suggest a put with a strike price of €76, which costs €2.40. What does it really protect, and at what price?",
+      "donnees": [
+        "One put bought for each share held; expiry in six months.",
+        "Results measured at expiry, against the current price of €80.",
+        "No dividend over the period; no fees and no interest on the premium."
+      ],
+      "reponse30": "A put gives the right to sell the share at a price set in advance, here €76. It is insurance with an excess: the client bears the first €4 of any fall, plus the €2.40 premium. So the loss is limited to €6.40 per share, or 8%, even if the share collapses. In exchange, they pay 3% of the share price, and they only make money above €82.40.",
+      "reponse90": "A put option gives the right to sell the share at €76, whatever its market price. I would present it to the client as insurance.\n\nThe premium is €2.40, or 3% of the share price. The excess is the gap between €80 and €76: that first part of the fall stays with the client. So the floor is 76 minus 2.40, which is €73.60. They cannot lose more than €6.40 per share, or 8%.\n\nTake two scenarios. The share drops to €60: without protection, they lose 25%; with the put, 8%. The share rises to €92: without protection, they gain 15%; with the put, 12%. The upside stays open, less the premium.\n\nThe limit is repetition. Buying this put again every six months would cost about 6% a year, if its price does not change. That is heavy, and it often costs more than the falls it avoids. Puts also get dearer once the market is already scared.\n\nSo I would recommend it for a specific, dated risk: an upcoming announcement, or a need for cash soon. If the client is worried all the time, the better answer is to cut the position.",
+      "etapes": [
+        "Value at expiry, with $S_T$ the final price: $$S_T + \\max(76 - S_T,\\, 0) - 2.40$$",
+        "Floor: $76 - 2.40 = 73.60$ euros. Maximum loss: $$\\frac{80 - 73.60}{80} = \\frac{6.40}{80} = 8\\%$$",
+        "Break-even: $80 + 2.40 = 82.40$ euros.",
+        "At €92: $\\frac{92 - 2.40 - 80}{80} = \\frac{9.60}{80} = 12\\%$, against $15\\%$ without protection."
+      ],
+      "piege": "Quoting a maximum loss of €4, or 5%, by forgetting the premium. Once it is included, the maximum loss is €6.40, or 8%.",
+      "relances": [
+        {
+          "q": "The client finds the premium too expensive. What do you suggest?",
+          "r": "A collar: they buy the same put and sell a call. If a call with a strike of €88 brings in €1.50, the net cost falls to €0.90 and the maximum loss to €4.90. In exchange, their gain is capped at €7.10. They pay for protection by giving up part of the upside."
+        },
+        {
+          "q": "Would a stop order at €76 not do the same thing for free?",
+          "r": "No. A stop order triggers a sale at the market price. If the share opens at €65 after bad news, it sells at around €65. It can also sell on a brief dip and miss the rebound. The put guarantees the €76 price and gives the client time to wait."
+        },
+        {
+          "q": "What about protecting a whole portfolio?",
+          "r": "I would rather buy a put on an index: a single trade, cheaper and more liquid than one put per share. But a gap remains: if the portfolio falls more than the index, the protection is incomplete. So the size has to be adjusted for beta, the portfolio's sensitivity to the index."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-parite-put-call",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r78",
+        "libelle": "La parité put-call"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur actuelle du prix d'exercice (€)",
+        "expression": "100/1.04",
+        "decimales": 2,
+        "fr": "96,15",
+        "en": "96.15"
+      },
+      {
+        "libelle": "Prix du put (€)",
+        "expression": "7+100/1.04-100",
+        "decimales": 2,
+        "fr": "3,15",
+        "en": "3.15"
+      },
+      {
+        "libelle": "Encaissement net de l'arbitrage (€)",
+        "expression": "4+100-7",
+        "decimales": 0,
+        "fr": "97",
+        "en": "97"
+      },
+      {
+        "libelle": "Gain immédiat si le put cote 4 € (€)",
+        "expression": "4+100-7-100/1.04",
+        "decimales": 2,
+        "fr": "0,85",
+        "en": "0.85"
+      },
+      {
+        "libelle": "Dépense initiale si le put cote 2,50 € (€)",
+        "expression": "100+2.5-7",
+        "decimales": 2,
+        "fr": "95,50",
+        "en": "95.50"
+      },
+      {
+        "libelle": "Gain immédiat si le put cote 2,50 € (€)",
+        "expression": "100/1.04-(100+2.5-7)",
+        "decimales": 2,
+        "fr": "0,65",
+        "en": "0.65"
+      },
+      {
+        "libelle": "Valeur actuelle du dividende (€)",
+        "expression": "2/1.04",
+        "decimales": 2,
+        "fr": "1,92",
+        "en": "1.92"
+      },
+      {
+        "libelle": "Prix du put avec dividende (€)",
+        "expression": "7+100/1.04-100+2/1.04",
+        "decimales": 2,
+        "fr": "5,08",
+        "en": "5.08"
+      },
+      {
+        "libelle": "Faux prix du put sans actualisation (€)",
+        "expression": "7+100-100",
+        "decimales": 0,
+        "fr": "7",
+        "en": "7"
+      }
+    ],
+    "fr": {
+      "titre": "Parité put-call et arbitrage",
+      "enonce": "Une action cote 100 €. Un call à un an, de prix d'exercice 100 €, vaut 7 €. Combien doit valoir le put de mêmes caractéristiques ? Et que fais-tu s'il cote 4 € ?",
+      "donnees": [
+        "Taux sans risque : 4 % sur un an ; on peut prêter et emprunter à ce taux.",
+        "Options européennes, exerçables seulement à l'échéance ; l'action ne verse pas de dividende.",
+        "Vente à découvert possible, sans frais ni coût d'emprunt du titre."
+      ],
+      "reponse30": "Le put doit valoir environ 3,15 €. Acheter l'action et un put donne à l'échéance la même chose qu'acheter un call et placer de quoi recevoir 100 €. Ces deux paniers doivent donc coûter le même prix. Le placement coûte 96,15 €, donc le put vaut 7 plus 96,15 moins 100. S'il cote 4 €, il est trop cher : je le vends, je fabrique son équivalent, et je garde 0,85 €.",
+      "reponse90": "Je compare deux paniers. Le premier : l'action et un put de prix d'exercice 100 €. Le second : un call de même prix d'exercice, et un placement sans risque qui rendra 100 € dans un an.\n\nSi l'action finit au-dessus de 100 €, chaque panier vaut le prix de l'action. Si elle finit en dessous, chacun vaut 100 €. Même résultat dans tous les cas, donc même prix aujourd'hui : c'est la parité put-call.\n\nLe placement coûte 100 divisé par 1,04, soit 96,15 €. Le put vaut donc 7 plus 96,15 moins 100 : environ 3,15 €.\n\nS'il cote 4 €, il est trop cher de 0,85 €. Je vends ce put, je vends l'action à découvert, c'est-à-dire que je l'emprunte pour la vendre, et j'achète le call. J'encaisse 97 €. J'en place 96,15, qui deviendront 100 €. À l'échéance, je rachète l'action à 100 € : par mon call si elle a monté, par le put que l'on exerce contre moi si elle a baissé. Le reste, 0,85 €, est acquis dès le départ.\n\nEn pratique, les frais, la fourchette de prix et le coût d'emprunt du titre absorbent souvent un si petit écart. La parité sert donc surtout à vérifier la cohérence des prix, sans aucun modèle de volatilité.",
+      "etapes": [
+        "Parité, avec $C$ le call, $P$ le put, $S$ l'action et $K$ le prix d'exercice : $$S + P = C + \\frac{K}{1 + r}$$",
+        "Prix du put : $$\\begin{aligned}P &= 7 + \\frac{100}{1{,}04} - 100 \\\\ &= 7 + 96{,}15 - 100 \\\\ &= 3{,}15\\end{aligned}$$",
+        "Put coté 4 € : j'encaisse $4 + 100 - 7 = 97$ € et je place $96{,}15$ €. Il reste $0{,}85$ €.",
+        "À l'échéance, le placement rend $96{,}15 \\times 1{,}04 = 100$ €, le prix exact auquel je rachète l'action, qu'elle ait monté ou baissé."
+      ],
+      "piege": "Oublier d'actualiser le prix d'exercice : on trouve alors un put à 7 €, égal au call. Avec un taux positif et sans dividende, le put à la monnaie vaut moins que le call.",
+      "relances": [
+        {
+          "q": "Et si le put cote 2,50 € ?",
+          "r": "Il est trop bon marché, donc je fais l'inverse : j'achète le put et l'action, je vends le call. Je dépense 95,50 € et j'emprunte 96,15 €, que je rembourserai avec les 100 € reçus à l'échéance. Mon gain immédiat est de 0,65 €."
+        },
+        {
+          "q": "L'action versera un dividende de 2 € juste avant l'échéance. Que devient le put, si le call vaut toujours 7 € ?",
+          "r": "Il vaut plus cher : 5,08 €. Celui qui détient l'action touche le dividende, celui qui détient le call ne le touche pas. J'ajoute donc sa valeur actuelle, 2 divisé par 1,04, soit 1,92 €. Dans la formule, on remplace le cours de l'action par le cours moins cette valeur."
+        },
+        {
+          "q": "La parité tient-elle pour des options américaines ?",
+          "r": "Non, pas sous forme d'égalité. Une option américaine s'exerce à tout moment, donc le résultat à l'échéance ne suffit plus pour comparer les paniers. On obtient seulement un encadrement. Un put américain peut valoir plus que le put européen, car l'exercer tôt permet de toucher les 100 € plus vite et de les placer."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Put-call parity and arbitrage",
+      "enonce": "A share trades at €100. A one-year call with a strike price of €100 is worth €7. What should the matching put be worth? And what do you do if it is quoted at €4?",
+      "donnees": [
+        "Risk-free rate: 4% over one year; you can lend and borrow at that rate.",
+        "European options, exercisable only at expiry; the share pays no dividend.",
+        "Short selling is possible, with no fees and no stock borrowing cost."
+      ],
+      "reponse30": "The put should be worth about €3.15. Buying the share and a put gives the same result at expiry as buying a call and investing enough to receive €100. So these two baskets must cost the same. The deposit costs €96.15, so the put is worth 7 plus 96.15 minus 100. If it is quoted at €4, it is too expensive: I sell it, I build its equivalent, and I keep €0.85.",
+      "reponse90": "I compare two baskets. The first: the share and a put with a strike of €100. The second: a call with the same strike, and a risk-free deposit that will pay €100 in one year.\n\nIf the share ends above €100, each basket is worth the share price. If it ends below, each is worth €100. Same result in every case, so same price today: that is put-call parity.\n\nThe deposit costs 100 divided by 1.04, which is €96.15. So the put is worth 7 plus 96.15 minus 100: about €3.15.\n\nIf it is quoted at €4, it is €0.85 too expensive. I sell this put, I sell the share short, meaning I borrow it to sell it, and I buy the call. I receive €97. I invest 96.15 of it, which will grow to €100. At expiry, I buy the share back at €100: through my call if it has risen, through the put exercised against me if it has fallen. The remaining €0.85 is locked in from day one.\n\nIn practice, fees, the bid-ask spread and the cost of borrowing the share often eat up such a small gap. So parity is mostly used to check that prices are consistent, without any volatility model.",
+      "etapes": [
+        "Parity, with $C$ the call, $P$ the put, $S$ the share and $K$ the strike: $$S + P = C + \\frac{K}{1 + r}$$",
+        "Price of the put: $$\\begin{aligned}P &= 7 + \\frac{100}{1.04} - 100 \\\\ &= 7 + 96.15 - 100 \\\\ &= 3.15\\end{aligned}$$",
+        "Put quoted at €4: I receive $4 + 100 - 7 = 97$ euros and invest $96.15$. That leaves $0.85$ euros.",
+        "At expiry, the deposit pays $96.15 \\times 1.04 = 100$ euros, the exact price at which I buy the share back, whether it has risen or fallen."
+      ],
+      "piege": "Forgetting to discount the strike: you then get a put at €7, equal to the call. With a positive rate and no dividend, an at-the-money put is worth less than the call.",
+      "relances": [
+        {
+          "q": "What if the put is quoted at €2.50?",
+          "r": "It is too cheap, so I do the opposite: I buy the put and the share, and I sell the call. I spend €95.50 and borrow €96.15, which I will repay with the €100 received at expiry. My immediate gain is €0.65."
+        },
+        {
+          "q": "The share will pay a €2 dividend just before expiry. What happens to the put, if the call is still worth €7?",
+          "r": "It is worth more: €5.08. Whoever owns the share receives the dividend, whoever owns the call does not. So I add its present value, 2 divided by 1.04, or €1.92. In the formula, you replace the share price with the share price minus that value."
+        },
+        {
+          "q": "Does parity hold for American options?",
+          "r": "No, not as an equality. An American option can be exercised at any time, so the result at expiry is no longer enough to compare the baskets. You only get upper and lower bounds. An American put can be worth more than the European one, because exercising early lets you collect the €100 sooner and invest it."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-futures-forward",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r70",
+        "libelle": "Les dérivés et leurs marchés"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r75",
+        "libelle": "Prix et valeur des futures"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Exposition d'un contrat (€)",
+        "expression": "5000*10",
+        "decimales": 0,
+        "fr": "50 000",
+        "en": "50,000"
+      },
+      {
+        "libelle": "Levier au départ",
+        "expression": "5000*10/5000",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      },
+      {
+        "libelle": "Perte du jour (€)",
+        "expression": "(5000-4880)*10",
+        "decimales": 0,
+        "fr": "1 200",
+        "en": "1,200"
+      },
+      {
+        "libelle": "Solde du compte de marge (€)",
+        "expression": "5000-(5000-4880)*10",
+        "decimales": 0,
+        "fr": "3 800",
+        "en": "3,800"
+      },
+      {
+        "libelle": "Baisse de l'indice (%)",
+        "expression": "(1-4880/5000)*100",
+        "decimales": 1,
+        "fr": "2,4",
+        "en": "2.4"
+      },
+      {
+        "libelle": "Perte rapportée au dépôt (%)",
+        "expression": "1200/5000*100",
+        "decimales": 0,
+        "fr": "24",
+        "en": "24"
+      },
+      {
+        "libelle": "Baisse sans appel de marge (points)",
+        "expression": "(5000-4000)/10",
+        "decimales": 0,
+        "fr": "100",
+        "en": "100"
+      },
+      {
+        "libelle": "Même baisse (%)",
+        "expression": "(5000-4000)/10/5000*100",
+        "decimales": 0,
+        "fr": "2",
+        "en": "2"
+      }
+    ],
+    "fr": {
+      "titre": "Future ou forward : marges et contrepartie",
+      "enonce": "Quelle est la différence entre un future et un forward ? Illustre avec un appel de marge : tu achètes un future sur indice à 5 000 points, et l'indice clôture le soir même à 4 880.",
+      "donnees": [
+        "Un point d'indice vaut 10 € ; le future varie comme l'indice.",
+        "Dépôt initial : 5 000 € par contrat ; seuil de maintenance : 4 000 €.",
+        "Sous le seuil, il faut revenir au dépôt initial. Aucun autre versement sur le compte."
+      ],
+      "reponse30": "Les deux fixent aujourd'hui le prix d'un achat futur. Le future se négocie en Bourse : contrat standard, chambre de compensation, gains et pertes réglés chaque jour. Le forward se signe de gré à gré, sur mesure, avec le risque que la contrepartie fasse défaut. Ici, l'indice perd 120 points, donc je perds 1 200 €. Mon compte tombe à 3 800 €, sous le seuil : je dois verser 1 200 € rapidement.",
+      "reponse90": "L'idée est la même : on s'engage aujourd'hui à acheter ou à vendre plus tard, à un prix fixé. Ce qui change, c'est l'organisation.\n\nLe future est négocié en Bourse. Les tailles et les dates sont standard, ce qui le rend liquide. Une chambre de compensation se place entre l'acheteur et le vendeur : je ne dépends plus de la solidité de l'autre partie. Pour se protéger, elle exige un dépôt et règle les gains et les pertes chaque jour.\n\nLe forward est un contrat privé, souvent avec une banque. Le montant et la date sont sur mesure. En contrepartie, il se revend mal, et je porte un risque de défaut de la banque, sauf si des garanties sont échangées.\n\nPassons à l'exemple. Un contrat représente 50 000 € pour 5 000 € déposés : le levier est de 10. L'indice perd 120 points, donc je perds 1 200 €. Il reste 3 800 € sur mon compte, moins que le seuil de 4 000 €. Je dois remettre 1 200 € pour revenir au dépôt initial, sinon ma position est fermée.\n\nMa conclusion : le future échange un risque de contrepartie contre un besoin de trésorerie quotidien. Pour une exposition standard que je veux ajuster vite, je prends le future. Pour couvrir un montant et une date précis, je prends le forward.",
+      "etapes": [
+        "Exposition : $5\\,000 \\times 10 = 50\\,000$ €, pour un dépôt de $5\\,000$ €, donc un levier de 10.",
+        "Perte du jour : $(5\\,000 - 4\\,880) \\times 10 = 1\\,200$ €.",
+        "Solde : $5\\,000 - 1\\,200 = 3\\,800$ €, sous le seuil de $4\\,000$ €.",
+        "Versement demandé : $5\\,000 - 3\\,800 = 1\\,200$ €. Le seuil était atteint après $\\frac{1\\,000}{10} = 100$ points de baisse."
+      ],
+      "piege": "Verser seulement 200 €, pour revenir au seuil de 4 000 €. Ici, il faut revenir au dépôt initial, donc verser 1 200 €. Autre erreur : prendre le dépôt pour un prix d'achat ou pour la perte maximale.",
+      "relances": [
+        {
+          "q": "L'indice n'a perdu que 2,4 %. Pourquoi est-ce grave ?",
+          "r": "À cause du levier. La perte de 1 200 € représente 24 % de mon dépôt en une journée. Une baisse de 100 points, soit 2 %, suffit à atteindre le seuil. Je garde donc une réserve de liquidités et je choisis ma taille d'après les 50 000 € d'exposition, sans me fier au dépôt."
+        },
+        {
+          "q": "Et si tu avais signé un forward ?",
+          "r": "La perte économique serait à peu près la même, mais sans appel de marge quotidien si aucun échange de garanties n'est prévu. Je réglerais tout à l'échéance. C'est plus confortable pour ma trésorerie, mais c'est ma contrepartie qui porte alors le risque que je ne paie pas."
+        },
+        {
+          "q": "Une chambre de compensation supprime-t-elle le risque ?",
+          "r": "Non, elle le concentre et le gère. Elle s'appuie sur les dépôts, les appels de marge et un fonds de garantie alimenté par ses membres. Son défaut est peu probable, mais il serait très grave. Il reste aussi un risque de liquidité : dans une forte baisse, tout le monde doit verser en même temps."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Futures or forwards: margin and counterparty",
+      "enonce": "What is the difference between a futures contract and a forward? Illustrate with a margin call: you buy an index future at 5,000 points, and the index closes that evening at 4,880.",
+      "donnees": [
+        "One index point is worth €10; the future moves in line with the index.",
+        "Initial margin: €5,000 per contract; maintenance margin: €4,000.",
+        "Below the maintenance level, you must top up to the initial margin. No other cash is in the account."
+      ],
+      "reponse30": "Both fix today the price of a future purchase. A futures contract is traded on an exchange: standard terms, a clearing house, gains and losses settled every day. A forward is agreed privately, tailor-made, with the risk that the counterparty defaults. Here, the index drops 120 points, so I lose €1,200. My account falls to €3,800, below the maintenance level: I must pay in €1,200 quickly.",
+      "reponse90": "The idea is the same: you commit today to buy or sell later, at a fixed price. What changes is how it is organised.\n\nA future is traded on an exchange. Sizes and dates are standard, which makes it liquid. A clearing house steps in between buyer and seller, so I no longer depend on how solid the other side is. To protect itself, it asks for a deposit and settles gains and losses every day.\n\nA forward is a private contract, often with a bank. The amount and the date are tailor-made. The price of that flexibility is that it is hard to resell, and I bear the risk that the bank defaults, unless collateral is exchanged.\n\nNow the example. One contract represents €50,000 for a €5,000 deposit: leverage is 10. The index drops 120 points, so I lose €1,200. That leaves €3,800 in my account, less than the €4,000 maintenance level. I must pay in €1,200 to get back to the initial margin, otherwise my position is closed.\n\nMy conclusion: a future swaps counterparty risk for a daily need for cash. For a standard exposure that I want to adjust quickly, I use the future. To hedge a precise amount on a precise date, I use the forward.",
+      "etapes": [
+        "Exposure: $5{,}000 \\times 10 = 50{,}000$ euros, for a deposit of $5{,}000$ euros, so leverage of 10.",
+        "Loss on the day: $(5{,}000 - 4{,}880) \\times 10 = 1{,}200$ euros.",
+        "Balance: $5{,}000 - 1{,}200 = 3{,}800$ euros, below the $4{,}000$ level.",
+        "Payment required: $5{,}000 - 3{,}800 = 1{,}200$ euros. The trigger was reached after a fall of $\\frac{1{,}000}{10} = 100$ points."
+      ],
+      "piege": "Paying in only €200, to get back to the €4,000 maintenance level. Here you must return to the initial margin, so €1,200. Another mistake: treating the deposit as a purchase price or as the maximum loss.",
+      "relances": [
+        {
+          "q": "The index only fell 2.4%. Why does it matter so much?",
+          "r": "Because of leverage. The €1,200 loss is 24% of my deposit in one day. A fall of 100 points, or 2%, is enough to hit the maintenance level. So I keep a cash reserve and I size my position on the €50,000 of exposure, not on the deposit."
+        },
+        {
+          "q": "What if you had signed a forward instead?",
+          "r": "The economic loss would be roughly the same, but with no daily margin call if no collateral agreement is in place. I would settle everything at maturity. That is easier on my cash, but it is then my counterparty who bears the risk that I do not pay."
+        },
+        {
+          "q": "Does a clearing house remove the risk?",
+          "r": "No, it concentrates and manages it. It relies on deposits, margin calls and a default fund paid for by its members. Its failure is unlikely, but it would be very serious. There is also a liquidity risk: in a sharp fall, everybody has to pay in at the same time."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-prix-terme-action",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r73",
+        "libelle": "Arbitrage, réplication et coût de portage"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r74",
+        "libelle": "Prix et valeur des forwards"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Coût du financement (€)",
+        "expression": "60*0.03",
+        "decimales": 2,
+        "fr": "1,80",
+        "en": "1.80"
+      },
+      {
+        "libelle": "Remboursement de l'emprunt (€)",
+        "expression": "60*1.03",
+        "decimales": 2,
+        "fr": "61,80",
+        "en": "61.80"
+      },
+      {
+        "libelle": "Prix à terme (€)",
+        "expression": "60*1.03-1.5",
+        "decimales": 2,
+        "fr": "60,30",
+        "en": "60.30"
+      },
+      {
+        "libelle": "Gain d'arbitrage à 61 € (€)",
+        "expression": "61+1.5-60*1.03",
+        "decimales": 2,
+        "fr": "0,70",
+        "en": "0.70"
+      },
+      {
+        "libelle": "Cours attendu après dividende (€)",
+        "expression": "60*1.07-1.5",
+        "decimales": 2,
+        "fr": "62,70",
+        "en": "62.70"
+      },
+      {
+        "libelle": "Écart avec le prix à terme (€)",
+        "expression": "60*1.07-60*1.03",
+        "decimales": 2,
+        "fr": "2,40",
+        "en": "2.40"
+      },
+      {
+        "libelle": "Prix à terme, dividende de 2,70 € (€)",
+        "expression": "60*1.03-2.7",
+        "decimales": 2,
+        "fr": "59,10",
+        "en": "59.10"
+      },
+      {
+        "libelle": "Prix à terme, dividende de 0,50 € (€)",
+        "expression": "60*1.03-0.5",
+        "decimales": 2,
+        "fr": "61,30",
+        "en": "61.30"
+      }
+    ],
+    "fr": {
+      "titre": "Prix à terme d'une action",
+      "enonce": "Une action cote 60 €. Elle versera un dividende de 1,50 € dans un an. À quel prix acceptes-tu de la vendre à terme dans un an ? Ce prix est-il une prévision du cours ?",
+      "donnees": [
+        "Taux sans risque : 3 % sur un an ; on peut prêter et emprunter à ce taux.",
+        "Dividende connu, versé juste avant l'échéance du contrat ; le cours final s'entend après dividende.",
+        "Ni frais, ni risque de contrepartie."
+      ],
+      "reponse30": "Je vendrais à 60,30 €. Pour livrer l'action dans un an, je peux l'acheter aujourd'hui en empruntant 60 €. Je rembourserai 61,80 €, mais j'aurai touché 1,50 € de dividende. Mon coût net est donc de 60,30 €, et c'est le prix à terme. Ce n'est pas une prévision : il ne dépend que du cours actuel, du taux et du dividende, jamais de mon avis sur l'action.",
+      "reponse90": "Je me demande ce que me coûte la livraison de l'action dans un an. Je l'achète aujourd'hui à 60 € avec de l'argent emprunté à 3 %. Dans un an, je rembourse 61,80 €. Entre-temps, j'ai reçu 1,50 € de dividende. Mon coût net est de 60,30 €. C'est le prix à terme : le comptant, plus le financement, moins les revenus. On appelle cela le coût de portage.\n\nUn autre prix ouvrirait un arbitrage, c'est-à-dire un gain sans risque. Si quelqu'un m'achète à terme à 61 €, j'achète l'action à crédit, je la livre, et je gagne 0,70 € quoi que fasse le cours.\n\nCe prix n'est pas une prévision. Imagine qu'un analyste attende un rendement total de 7 % : il voit l'action à 62,70 € après dividende. Le prix à terme reste pourtant à 60,30 €, car je peux me couvrir sans avoir d'opinion. L'écart de 2,40 € rémunère celui qui porte le risque de l'action. L'optimisme du marché, lui, est déjà dans le cours de 60 €.\n\nLa limite du calcul, c'est le dividende : il est supposé connu, alors qu'une société peut le réduire. En pratique, le vendeur à terme porte ce risque.\n\nDonc je réponds 60,30 €, et je refuse d'y lire un avis sur la hausse à venir.",
+      "etapes": [
+        "Prix à terme, avec $D$ le dividende versé à l'échéance : $$\\begin{aligned}F &= S(1 + r) - D \\\\ &= 60 \\times 1{,}03 - 1{,}50 \\\\ &= 60{,}30\\end{aligned}$$",
+        "Prix coté 61 € : je vends à terme, j'emprunte 60 € et j'achète l'action.",
+        "À l'échéance : $61 + 1{,}50 - 61{,}80 = 0{,}70$ € de gain certain.",
+        "Cours attendu avec un rendement total de $7\\,\\%$ : $60 \\times 1{,}07 - 1{,}50 = 62{,}70$ €. L'écart avec $F$ est la prime de risque : $60 \\times (7\\,\\% - 3\\,\\%) = 2{,}40$ €."
+      ],
+      "piege": "Oublier le dividende et répondre 61,80 €. L'autre erreur est de partir d'une prévision, par exemple 62,70 €, alors que le vendeur peut acheter l'action aujourd'hui et se moquer de son cours futur.",
+      "relances": [
+        {
+          "q": "Le prix à terme peut-il être inférieur au cours comptant ?",
+          "r": "Oui, dès que le dividende dépasse le coût du financement. Ici, le financement coûte 1,80 €. Avec un dividende de 2,70 €, le prix à terme tomberait à 59,10 €. Cela n'annonce pas une baisse : l'acheteur à terme paie moins parce qu'il ne touchera pas le dividende."
+        },
+        {
+          "q": "Tu as vendu à 60,30 €, puis la société réduit le dividende à 0,50 €. Qui perd ?",
+          "r": "Moi, le vendeur couvert. J'ai acheté l'action et je comptais sur 1,50 € : il me manque 1 €. Mon coût net monte à 61,30 €, et je livre toujours à 60,30 €. C'est pourquoi les banques surveillent leur risque de dividende, et qu'il existe des contrats pour le couvrir."
+        },
+        {
+          "q": "Pourquoi acheter à terme plutôt qu'au comptant ?",
+          "r": "Pour obtenir l'exposition sans sortir les 60 € aujourd'hui. L'argent reste disponible, ou sert de garantie. Sans frais et au même taux, le résultat économique est le même qu'un achat à crédit. Il faut donc surveiller le levier : la perte porte sur toute l'exposition."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Forward price of a share",
+      "enonce": "A share trades at €60. It will pay a dividend of €1.50 in one year. At what price would you agree to sell it one year forward? Is that price a forecast?",
+      "donnees": [
+        "Risk-free rate: 3% over one year; you can lend and borrow at that rate.",
+        "Known dividend, paid just before the contract matures; the final share price is after the dividend.",
+        "No fees and no counterparty risk."
+      ],
+      "reponse30": "I would sell at €60.30. To deliver the share in one year, I can buy it today by borrowing €60. I will repay €61.80, but I will have collected a €1.50 dividend. So my net cost is €60.30, and that is the forward price. It is not a forecast: it depends only on today's price, the interest rate and the dividend, never on my view of the share.",
+      "reponse90": "I ask myself what it costs me to deliver the share in one year. I buy it today at €60 with money borrowed at 3%. In one year, I repay €61.80. In the meantime, I have received a €1.50 dividend. My net cost is €60.30. That is the forward price: spot, plus financing, minus income. This is called the cost of carry.\n\nAny other price would open an arbitrage, meaning a risk-free profit. If someone buys forward from me at €61, I buy the share on credit, I deliver it, and I make €0.70 whatever the share price does.\n\nThis price is not a forecast. Suppose an analyst expects a total return of 7%: they see the share at €62.70 after the dividend. The forward price still stays at €60.30, because I can hedge without having a view. The €2.40 gap rewards whoever bears the risk of the share. The market's optimism is already in the €60 price.\n\nThe weak point of this calculation is the dividend: it is assumed to be known, but a company can cut it. In practice, the forward seller bears that risk.\n\nSo my answer is €60.30, and I would not read it as a view on where the share is heading.",
+      "etapes": [
+        "Forward price, with $D$ the dividend paid at maturity: $$\\begin{aligned}F &= S(1 + r) - D \\\\ &= 60 \\times 1.03 - 1.50 \\\\ &= 60.30\\end{aligned}$$",
+        "Quoted price of €61: I sell forward, borrow €60 and buy the share.",
+        "At maturity: $61 + 1.50 - 61.80 = 0.70$ euros of certain profit.",
+        "Expected price with a total return of $7\\%$: $60 \\times 1.07 - 1.50 = 62.70$ euros. The gap with $F$ is the risk premium: $60 \\times (7\\% - 3\\%) = 2.40$ euros."
+      ],
+      "piege": "Forgetting the dividend and answering €61.80. The other mistake is to start from a forecast, say €62.70, when the seller can buy the share today and ignore its future price.",
+      "relances": [
+        {
+          "q": "Can the forward price be below the spot price?",
+          "r": "Yes, as soon as the dividend is larger than the financing cost. Here, financing costs €1.80. With a dividend of €2.70, the forward price would drop to €59.10. That does not signal a fall: the forward buyer pays less because they will not receive the dividend."
+        },
+        {
+          "q": "You sold at €60.30, then the company cuts the dividend to €0.50. Who loses?",
+          "r": "I do, as the hedged seller. I bought the share and was counting on €1.50: I am €1 short. My net cost rises to €61.30, and I still deliver at €60.30. That is why banks monitor their dividend risk, and why there are contracts to hedge it."
+        },
+        {
+          "q": "Why buy forward rather than spot?",
+          "r": "To get the exposure without paying €60 today. The cash stays available, or serves as collateral. With no fees and the same rate, the economic result is the same as buying on credit. So leverage needs watching: the loss applies to the whole exposure."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-delta-couverture",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "trading",
+      "structuration",
+      "sales"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r79",
+        "libelle": "Le modèle binomial à une période"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r77",
+        "libelle": "Prix et valeur des options"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Options vendues",
+        "expression": "100*100",
+        "decimales": 0,
+        "fr": "10 000",
+        "en": "10,000"
+      },
+      {
+        "libelle": "Actions à acheter au départ",
+        "expression": "0.55*10000",
+        "decimales": 0,
+        "fr": "5 500",
+        "en": "5,500"
+      },
+      {
+        "libelle": "Actions nécessaires à 41 €",
+        "expression": "0.60*10000",
+        "decimales": 0,
+        "fr": "6 000",
+        "en": "6,000"
+      },
+      {
+        "libelle": "Actions à ajouter",
+        "expression": "(0.60-0.55)*10000",
+        "decimales": 0,
+        "fr": "500",
+        "en": "500"
+      },
+      {
+        "libelle": "Delta moyen pendant la hausse",
+        "expression": "(0.55+0.60)/2",
+        "decimales": 3,
+        "fr": "0,575",
+        "en": "0.575"
+      },
+      {
+        "libelle": "Perte sur les options vendues (€)",
+        "expression": "(0.55+0.60)/2*10000",
+        "decimales": 0,
+        "fr": "5 750",
+        "en": "5,750"
+      },
+      {
+        "libelle": "Résultat net pendant la hausse (€)",
+        "expression": "5500-(0.55+0.60)/2*10000",
+        "decimales": 0,
+        "fr": "−250",
+        "en": "−250"
+      },
+      {
+        "libelle": "Perte sur un aller-retour (€)",
+        "expression": "500*(41-40)",
+        "decimales": 0,
+        "fr": "500",
+        "en": "500"
+      },
+      {
+        "libelle": "Delta du put",
+        "expression": "0.55-1",
+        "decimales": 2,
+        "fr": "−0,45",
+        "en": "−0.45"
+      },
+      {
+        "libelle": "Actions à vendre si l'on a vendu des puts",
+        "expression": "0.45*10000",
+        "decimales": 0,
+        "fr": "4 500",
+        "en": "4,500"
+      }
+    ],
+    "fr": {
+      "titre": "Couvrir des calls vendus par le delta",
+      "enonce": "Tu as vendu 100 contrats de calls sur une action à 40 €. Le delta est de 0,55. Comment te couvres-tu ? L'action passe à 41 € et le delta à 0,60 : que fais-tu, et combien as-tu gagné ou perdu ?",
+      "donnees": [
+        "Un contrat porte sur 100 actions, donc 10 000 options au total.",
+        "Le delta passe régulièrement de 0,55 à 0,60 entre 40 et 41 € ; on retient sa moyenne pour le résultat.",
+        "Mouvement immédiat : ni passage du temps, ni changement de volatilité, ni frais."
+      ],
+      "reponse30": "Le delta dit de combien varie l'option quand l'action prend 1 €. J'ai vendu 10 000 calls de delta 0,55, donc j'achète 5 500 actions. À 41 €, le delta vaut 0,60 : il m'en faut 6 000, j'en achète 500 de plus. Pendant la hausse, mes actions ont gagné 5 500 € et mes options en ont perdu 5 750. Je perds donc 250 €, malgré la couverture.",
+      "reponse90": "Le delta est la sensibilité du prix de l'option au cours de l'action. À 0,55, le call prend environ 0,55 € quand l'action monte de 1 €. J'en ai vendu 10 000 : la hausse me fait perdre comme si j'étais vendeur de 5 500 actions. J'achète donc 5 500 actions, et les petits mouvements se compensent.\n\nL'action monte à 41 €. Mes actions gagnent 5 500 €. Mais le delta a augmenté en route : sa moyenne est de 0,575, donc les calls me coûtent 5 750 €. Je perds 250 €. J'achète ensuite 500 actions pour revenir à l'équilibre.\n\nCette perte vient du gamma, la vitesse à laquelle le delta change. Le vendeur d'options achète après la hausse et vend après la baisse. Si l'action revient à 40 €, je revends mes 500 actions 1 € moins cher : l'aller-retour m'a coûté 500 €.\n\nAlors pourquoi vendre des options ? Parce que chaque jour qui passe leur retire de la valeur, à mon profit. Je gagne si l'action bouge moins que ce que la prime supposait. Je perds dans le cas contraire.\n\nEn conclusion, la couverture par le delta retire le pari sur le sens de l'action. Elle laisse un pari sur l'ampleur de ses mouvements, et un vrai danger si le cours saute d'un coup.",
+      "etapes": [
+        "Actions à acheter : $0{,}55 \\times 10\\,000 = 5\\,500$.",
+        "Hausse de 1 € : les actions rapportent $5\\,500$ €.",
+        "Les calls vendus coûtent : $$\\frac{0{,}55 + 0{,}60}{2} \\times 10\\,000 = 5\\,750$$ Résultat : $5\\,500 - 5\\,750 = -250$ €.",
+        "Réajustement : $(0{,}60 - 0{,}55) \\times 10\\,000 = 500$ actions achetées à 41 €. Si le cours revient à 40 €, elles sont revendues à perte : $500 \\times 1 = 500$ €."
+      ],
+      "piege": "Se croire couvert une fois pour toutes, et annoncer un résultat nul à 41 €. Autre erreur : vendre des actions, alors que le vendeur de calls perd à la hausse et doit donc en acheter.",
+      "relances": [
+        {
+          "q": "Et si tu avais vendu des puts de même prix d'exercice et de même échéance ?",
+          "r": "J'aurais vendu des actions. Sans dividende, le delta d'un put européen est celui du call moins 1, soit −0,45. Le vendeur de puts perd quand l'action baisse, donc il vend 4 500 actions à découvert. En revanche, il doit lui aussi vendre après une baisse et racheter après une hausse."
+        },
+        {
+          "q": "À quelle fréquence faut-il réajuster ?",
+          "r": "Il n'y a pas de fréquence parfaite. Réajuster souvent réduit l'écart de couverture, mais coûte plus de frais. Réajuster rarement coûte moins, mais laisse passer des mouvements. En pratique, on fixe souvent une bande : on agit quand le delta sort d'une limite, et plus vite quand l'échéance approche."
+        },
+        {
+          "q": "Le delta est-il la probabilité d'exercer l'option ?",
+          "r": "Pas exactement, même si c'est un repère courant. Dans le modèle de Black-Scholes, le delta d'un call est un peu plus élevé que la probabilité d'exercice, et cette probabilité est calculée dans un monde sans prime de risque. Je dirais donc : ordre de grandeur utile, définition fausse."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Delta hedging calls you have sold",
+      "enonce": "You have sold 100 call contracts on a share trading at €40. The delta is 0.55. How do you hedge? The share moves to €41 and the delta to 0.60: what do you do, and how much have you made or lost?",
+      "donnees": [
+        "One contract covers 100 shares, so 10,000 options in total.",
+        "The delta moves steadily from 0.55 to 0.60 between €40 and €41; use its average for the result.",
+        "Instant move: no passage of time, no change in volatility, no fees."
+      ],
+      "reponse30": "Delta tells me how much the option moves when the share gains €1. I have sold 10,000 calls with a delta of 0.55, so I buy 5,500 shares. At €41, the delta is 0.60: I need 6,000, so I buy 500 more. During the rise, my shares made €5,500 and my options lost €5,750. So I am down €250, despite the hedge.",
+      "reponse90": "Delta is the sensitivity of the option price to the share price. At 0.55, the call gains about €0.55 when the share rises by €1. I have sold 10,000 of them: a rise hurts me as if I were short 5,500 shares. So I buy 5,500 shares, and small moves cancel out.\n\nThe share rises to €41. My shares make €5,500. But the delta increased along the way: its average is 0.575, so the calls cost me €5,750. I lose €250. I then buy 500 shares to get back to neutral.\n\nThat loss comes from gamma, the speed at which delta changes. An option seller buys after a rise and sells after a fall. If the share goes back to €40, I sell my 500 shares €1 lower: the round trip has cost me €500.\n\nSo why sell options at all? Because each day that passes takes value away from them, to my benefit. I make money if the share moves less than the premium assumed. I lose if it moves more.\n\nTo conclude, delta hedging removes the bet on the direction of the share. It leaves a bet on the size of its moves, and a real danger if the price jumps in one go.",
+      "etapes": [
+        "Shares to buy: $0.55 \\times 10{,}000 = 5{,}500$.",
+        "Rise of €1: the shares make $5{,}500$ euros.",
+        "The calls sold cost: $$\\frac{0.55 + 0.60}{2} \\times 10{,}000 = 5{,}750$$ Result: $5{,}500 - 5{,}750 = -250$ euros.",
+        "Rebalancing: $(0.60 - 0.55) \\times 10{,}000 = 500$ shares bought at €41. If the price returns to €40, they are sold at a loss: $500 \\times 1 = 500$ euros."
+      ],
+      "piege": "Thinking you are hedged once and for all, and quoting a zero result at €41. Another mistake: selling shares, when a call seller loses on the way up and therefore has to buy them.",
+      "relances": [
+        {
+          "q": "What if you had sold puts with the same strike and expiry?",
+          "r": "I would have sold shares. With no dividend, the delta of a European put is the call delta minus 1, so −0.45. A put seller loses when the share falls, so they short 4,500 shares. But they too have to sell after a fall and buy back after a rise."
+        },
+        {
+          "q": "How often should you rebalance?",
+          "r": "There is no perfect frequency. Rebalancing often reduces the hedging error but costs more in fees. Rebalancing rarely is cheaper but lets moves slip through. In practice, many desks set a band: they act when delta moves outside a limit, and faster as expiry gets closer."
+        },
+        {
+          "q": "Is delta the probability that the option is exercised?",
+          "r": "Not exactly, although it is a common shortcut. In the Black-Scholes model, the delta of a call is slightly higher than the probability of exercise, and that probability is computed in a world with no risk premium. So I would say: useful order of magnitude, wrong definition."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-gamma-theta",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "risques",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r77",
+        "libelle": "Prix et valeur des options"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Faux point mort sans le facteur un demi (€)",
+        "expression": "Math.sqrt(400/200)",
+        "decimales": 2,
+        "fr": "1,41",
+        "en": "1.41"
+      },
+      {
+        "libelle": "Mouvement au point mort (€)",
+        "expression": "Math.sqrt(2*400/200)",
+        "decimales": 0,
+        "fr": "2",
+        "en": "2"
+      },
+      {
+        "libelle": "Gain de gamma pour 3 € (€)",
+        "expression": "0.5*200*3**2",
+        "decimales": 0,
+        "fr": "900",
+        "en": "900"
+      },
+      {
+        "libelle": "Résultat net pour 3 € (€)",
+        "expression": "0.5*200*3**2-400",
+        "decimales": 0,
+        "fr": "500",
+        "en": "500"
+      },
+      {
+        "libelle": "Gain de gamma pour 1 € (€)",
+        "expression": "0.5*200*1**2",
+        "decimales": 0,
+        "fr": "100",
+        "en": "100"
+      },
+      {
+        "libelle": "Résultat net pour 1 € (€)",
+        "expression": "0.5*200*1**2-400",
+        "decimales": 0,
+        "fr": "−300",
+        "en": "−300"
+      },
+      {
+        "libelle": "Volatilité annuelle au point mort (%)",
+        "expression": "2*Math.sqrt(252)",
+        "decimales": 0,
+        "fr": "32",
+        "en": "32"
+      },
+      {
+        "libelle": "Gain de gamma pour un seul jour à 4 € (€)",
+        "expression": "0.5*200*4**2",
+        "decimales": 0,
+        "fr": "1 600",
+        "en": "1,600"
+      },
+      {
+        "libelle": "Perte du vendeur pour 5 € (€)",
+        "expression": "0.5*200*5**2-400",
+        "decimales": 0,
+        "fr": "2 100",
+        "en": "2,100"
+      }
+    ],
+    "fr": {
+      "titre": "Long gamma, short thêta : quand gagne-t-on ?",
+      "enonce": "Tu as acheté des options et tu les couvres par le delta. Ta position a un gamma de 200 actions par euro et un thêta de −400 € par jour. L'action cote 100 €. De combien doit-elle bouger dans la journée pour que tu gagnes de l'argent ?",
+      "donnees": [
+        "Position neutre en delta au début de la journée, réajustée une fois, à la clôture.",
+        "Gamma et thêta supposés constants sur la journée ; volatilité implicite inchangée.",
+        "Taux nul, pas de frais ; 252 jours de Bourse par an."
+      ],
+      "reponse30": "Il faut un mouvement de plus de 2 €, soit 2 %, à la hausse ou à la baisse. Le temps me coûte 400 € par jour : c'est le thêta. Le gamma me rapporte la moitié de 200, multipliée par le carré du mouvement. À 2 €, cela fait exactement 400 €. À 3 €, je gagne 500 € net. À 1 €, je perds 300 €. Je parie donc sur l'ampleur, pas sur le sens.",
+      "reponse90": "Le gamma mesure de combien le delta change quand l'action bouge de 1 €. Quand j'ai acheté des options, il joue pour moi : si l'action monte, je deviens acheteur, si elle baisse, je deviens vendeur. Je gagne donc dans les deux sens. Ce confort se paie : chaque jour, mes options perdent un peu de valeur. C'est le thêta.\n\nMon résultat du jour est la moitié du gamma, multipliée par le carré du mouvement, moins 400 €. Le point mort est à 2 €. Si l'action bouge de 3 €, le gamma rapporte 900 €, et il me reste 500 €. Si elle bouge de 1 €, il ne rapporte que 100 €, et je perds 300 €.\n\nLe carré est le point important : un mouvement deux fois plus grand rapporte quatre fois plus. Quelques grosses journées peuvent donc payer beaucoup de journées calmes.\n\nUn mouvement de 2 % par jour correspond à une volatilité annuelle d'environ 32 %. C'est la volatilité que j'ai payée dans le prix des options. Je gagne, en gros, si la volatilité réalisée dépasse ce niveau.\n\nC'est une approximation. Le gamma varie avec le cours et le temps, et le prix de mes options dépend aussi de la volatilité implicite. Mais l'idée tient : ma question n'est pas de savoir si l'action monte, c'est de savoir si elle bouge assez.",
+      "etapes": [
+        "Résultat du jour, avec $\\Gamma$ le gamma, $\\Theta$ le thêta et $\\Delta S$ le mouvement : $$\\tfrac{1}{2}\\,\\Gamma\\,(\\Delta S)^2 + \\Theta$$",
+        "Point mort : $$\\begin{aligned}\\tfrac{1}{2} \\times 200 \\times (\\Delta S)^2 &= 400 \\\\ |\\Delta S| = \\sqrt{4} &= 2\\end{aligned}$$",
+        "Mouvement de 3 € : $100 \\times 9 - 400 = 500$ €. Mouvement de 1 € : $100 \\times 1 - 400 = -300$ €.",
+        "Volatilité annuelle équivalente : $2\\,\\% \\times \\sqrt{252} \\approx 32\\,\\%$."
+      ],
+      "piege": "Oublier le facteur un demi : 200 multiplié par le carré du mouvement donne un point mort à 1,41 €, trop bas. Autre erreur : croire qu'il faut une hausse. Le signe du mouvement disparaît dans le carré.",
+      "relances": [
+        {
+          "q": "Préfères-tu quatre jours à 2 €, ou un jour à 4 € et trois jours sans mouvement ?",
+          "r": "Avec ces hypothèses, c'est égal. Quatre jours à 2 € donnent zéro chaque jour. Un seul jour à 4 € rapporte 1 600 €, soit exactement quatre jours de thêta. C'est la moyenne des carrés qui compte. En réalité, le gamma change en route, donc le chemin compte aussi."
+        },
+        {
+          "q": "Et celui qui a vendu ces options ?",
+          "r": "Il a le profil inverse. Il encaisse 400 € par jour si rien ne bouge, mais un mouvement de 5 € lui coûte 2 100 € net. Beaucoup de petits gains, quelques grosses pertes : il doit donc limiter sa taille et simuler des chocs, sans se fier à une série de bons jours."
+        },
+        {
+          "q": "L'action bouge de 3 €, et tu perds quand même de l'argent. Comment est-ce possible ?",
+          "r": "Parce que la volatilité implicite a baissé. Mes options valent moins si le marché attend moins de mouvements à l'avenir : c'est l'effet du véga. On le voit souvent après une annonce : l'incertitude disparaît, et la baisse de prix peut dépasser les 500 € gagnés par le mouvement."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Long gamma, short theta: when do you win?",
+      "enonce": "You have bought options and you delta-hedge them. Your position has a gamma of 200 shares per euro and a theta of −€400 a day. The share trades at €100. How far must it move during the day for you to make money?",
+      "donnees": [
+        "Position delta-neutral at the start of the day, rebalanced once, at the close.",
+        "Gamma and theta assumed constant over the day; implied volatility unchanged.",
+        "Zero interest rate, no fees; 252 trading days a year."
+      ],
+      "reponse30": "It must move by more than €2, or 2%, up or down. Time costs me €400 a day: that is theta. Gamma earns me half of 200, times the square of the move. At €2, that is exactly €400. At €3, I make €500 net. At €1, I lose €300. So I am betting on the size of the move, not on its direction.",
+      "reponse90": "Gamma measures how much delta changes when the share moves by €1. When I have bought options, it works for me: if the share rises, I become long; if it falls, I become short. So I gain both ways. That comfort has a price: every day, my options lose a little value. That is theta.\n\nMy result for the day is half of gamma, times the square of the move, minus €400. The break-even is €2. If the share moves by €3, gamma earns €900 and I keep €500. If it moves by €1, gamma earns only €100, and I lose €300.\n\nThe square is the key point: a move twice as large earns four times as much. So a few big days can pay for many quiet ones.\n\nA 2% move per day corresponds to an annual volatility of about 32%. That is the volatility I paid for in the option price. Broadly, I make money if realised volatility is above that level.\n\nThis is an approximation. Gamma changes with price and time, and the value of my options also depends on implied volatility. But the idea holds: my question is not whether the share goes up, it is whether it moves enough.",
+      "etapes": [
+        "Result for the day, with $\\Gamma$ gamma, $\\Theta$ theta and $\\Delta S$ the move: $$\\tfrac{1}{2}\\,\\Gamma\\,(\\Delta S)^2 + \\Theta$$",
+        "Break-even: $$\\begin{aligned}\\tfrac{1}{2} \\times 200 \\times (\\Delta S)^2 &= 400 \\\\ |\\Delta S| = \\sqrt{4} &= 2\\end{aligned}$$",
+        "Move of €3: $100 \\times 9 - 400 = 500$ euros. Move of €1: $100 \\times 1 - 400 = -300$ euros.",
+        "Equivalent annual volatility: $2\\% \\times \\sqrt{252} \\approx 32\\%$."
+      ],
+      "piege": "Forgetting the one-half factor: 200 times the square of the move gives a break-even of €1.41, which is too low. Another mistake: thinking the share has to rise. The sign of the move disappears in the square.",
+      "relances": [
+        {
+          "q": "Would you prefer four days at €2, or one day at €4 and three days with no move?",
+          "r": "Under these assumptions, they are equal. Four days at €2 give zero each day. A single day at €4 earns €1,600, exactly four days of theta. What matters is the average of the squares. In reality, gamma changes along the way, so the path matters too."
+        },
+        {
+          "q": "What about whoever sold these options?",
+          "r": "They have the opposite profile. They collect €400 a day if nothing moves, but a €5 move costs them €2,100 net. Many small gains, a few large losses: so they must limit their size and run stress tests, rather than trust a run of good days."
+        },
+        {
+          "q": "The share moves by €3 and you still lose money. How is that possible?",
+          "r": "Because implied volatility has fallen. My options are worth less if the market expects smaller moves ahead: that is the vega effect. It often happens after an announcement: the uncertainty goes away, and the fall in option prices can exceed the €500 earned from the move."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-volatilite-implicite",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "trading",
+      "structuration",
+      "sales"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r77",
+        "libelle": "Prix et valeur des options"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Mouvement quotidien attendu à 24 % (%)",
+        "expression": "24/16",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "Mouvement quotidien réalisé à 18 % (%)",
+        "expression": "18/16",
+        "decimales": 1,
+        "fr": "1,1",
+        "en": "1.1"
+      },
+      {
+        "libelle": "Prix de l'option à 24 % (€)",
+        "expression": "0.4*100*0.24*Math.sqrt(0.25)",
+        "decimales": 2,
+        "fr": "4,80",
+        "en": "4.80"
+      },
+      {
+        "libelle": "Prix de l'option à 18 % (€)",
+        "expression": "0.4*100*0.18*Math.sqrt(0.25)",
+        "decimales": 2,
+        "fr": "3,60",
+        "en": "3.60"
+      },
+      {
+        "libelle": "Écart de prix (€)",
+        "expression": "0.4*100*0.06*Math.sqrt(0.25)",
+        "decimales": 2,
+        "fr": "1,20",
+        "en": "1.20"
+      },
+      {
+        "libelle": "Part de l'écart dans le prix payé (%)",
+        "expression": "1.2/4.8*100",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Saut d'un jour qui justifie 24 % (%)",
+        "expression": "Math.sqrt((24**2*63-18**2*62)/252)",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      }
+    ],
+    "fr": {
+      "titre": "Volatilité implicite : l'option est-elle chère ?",
+      "enonce": "Une option à trois mois se traite avec une volatilité implicite de 24 %. Sur les trois derniers mois, l'action a eu une volatilité réalisée de 18 %. L'option est-elle chère ? La vendrais-tu ?",
+      "donnees": [
+        "Action à 100 €, option à la monnaie (prix d'exercice égal au cours), échéance dans 63 jours de Bourse, soit un quart d'année.",
+        "Prix approché, à taux nul : 0,4 × cours × volatilité × racine de la durée en années.",
+        "Volatilités annualisées ; pour passer à un jour, divise par 16, proche de la racine de 252."
+      ],
+      "reponse30": "Elle est chère par rapport au passé, mais pas forcément trop chère. La volatilité implicite est celle qui justifie le prix de l'option : elle regarde l'avenir. À 24 %, l'option vaut environ 4,80 € ; à 18 %, elle vaudrait 3,60 €. L'écart de 1,20 € peut rémunérer le vendeur, ou annoncer un événement. Avant de vendre, je vérifie donc ce qui est prévu d'ici l'échéance.",
+      "reponse90": "La volatilité réalisée mesure les mouvements passés de l'action. La volatilité implicite, elle, se déduit du prix de l'option : c'est l'ampleur des mouvements futurs que ce prix suppose. Comparer les deux, c'est donc comparer une attente à un historique.\n\nEn mouvement quotidien, 24 % correspond à environ 1,5 % par jour, et 18 % à 1,1 %. En prix, l'option passe de 3,60 à 4,80 € : un quart de ce que paie l'acheteur vient de cet écart.\n\nTrois raisons peuvent l'expliquer. D'abord, un événement : si des résultats tombent avant l'échéance, un seul saut d'environ 8 % ce jour-là suffit à justifier 24 %, même si tous les autres jours restent à 18 %. Ensuite, une prime de risque : le vendeur accepte des pertes potentiellement lourdes, et se fait payer pour cela. Enfin, l'action a pu être anormalement calme ces trois derniers mois.\n\nEst-ce que je la vends ? Seulement si aucun événement n'explique l'écart, et si je crois que la volatilité à venir restera nettement sous 24 %. Je couvrirais alors le delta, pour ne pas parier sur le sens de l'action, avec une taille modeste.\n\nMa réponse : l'option est plus chère que le passé récent. Seule la volatilité à venir dira si elle l'était trop.",
+      "etapes": [
+        "Mouvement quotidien : $\\frac{24}{16} = 1{,}5\\,\\%$ contre $\\frac{18}{16} \\approx 1{,}1\\,\\%$.",
+        "Prix à $24\\,\\%$ : $$0{,}4 \\times 100 \\times 0{,}24 \\times \\sqrt{0{,}25} = 4{,}80$$",
+        "Prix à $18\\,\\%$ : $0{,}4 \\times 100 \\times 0{,}18 \\times 0{,}5 = 3{,}60$ €. L'écart est de $1{,}20$ €, soit $25\\,\\%$ du prix payé.",
+        "Saut $m$ qui explique tout l'écart, avec 62 jours calmes et un jour de résultats : $$\\begin{aligned}m^2 &= \\frac{24^2 \\times 63 - 18^2 \\times 62}{252} \\\\ m &\\approx 8\\,\\%\\end{aligned}$$"
+      ],
+      "piege": "Conclure que l'option est surévaluée de 6 points parce que 24 dépasse 18. On compare alors une attente sur le futur à une mesure du passé, sans chercher l'événement ni la prime de risque.",
+      "relances": [
+        {
+          "q": "Tu la vends et tu couvres le delta. La volatilité réalisée finit à 20 %. Gagnes-tu ?",
+          "r": "En principe oui, puisque j'ai vendu 24 %. Mais le chemin compte : si les gros mouvements arrivent près du prix d'exercice et juste avant l'échéance, le gamma est élevé et je peux perdre malgré tout. Ajoute les frais de couverture, et le gain n'est jamais garanti."
+        },
+        {
+          "q": "Les options du même titre ont-elles toutes la même volatilité implicite ?",
+          "r": "Non. Sur les actions, les puts de prix d'exercice bas affichent souvent une volatilité plus élevée. Les investisseurs paient cher la protection contre un krach, et les fortes baisses sont plus fréquentes que ne le suppose le modèle. On appelle cela l'asymétrie de volatilité (skew)."
+        },
+        {
+          "q": "La volatilité implicite est-elle une bonne prévision ?",
+          "r": "C'est une prévision utile, mais souvent un peu trop haute en moyenne, car elle contient la prime du vendeur. Elle réagit vite aux nouvelles, ce que l'historique ne fait pas. Je l'utilise comme point de départ, puis je la compare à plusieurs durées d'historique et au calendrier des annonces."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Implied volatility: is the option expensive?",
+      "enonce": "A three-month option trades at an implied volatility of 24%. Over the last three months, the share had a realised volatility of 18%. Is the option expensive? Would you sell it?",
+      "donnees": [
+        "Share at €100, at-the-money option (strike equal to the share price), expiry in 63 trading days, a quarter of a year.",
+        "Approximate price, at a zero interest rate: 0.4 × share price × volatility × square root of time in years.",
+        "Annualised volatilities; to get a daily figure, divide by 16, close to the square root of 252."
+      ],
+      "reponse30": "It is expensive compared with the past, but not necessarily too expensive. Implied volatility is the one that justifies the option price: it looks ahead. At 24%, the option is worth about €4.80; at 18%, it would be worth €3.60. The €1.20 gap may be the seller's reward, or the sign of an event. So before selling, I check what is scheduled before expiry.",
+      "reponse90": "Realised volatility measures the share's past moves. Implied volatility is backed out of the option price: it is the size of future moves which that price assumes. So comparing the two means comparing an expectation with a track record.\n\nIn daily terms, 24% is about 1.5% a day, and 18% is 1.1%. In price terms, the option goes from €3.60 to €4.80: a quarter of what the buyer pays comes from that gap.\n\nThree things can explain it. First, an event: if earnings come out before expiry, a single jump of about 8% on that day is enough to justify 24%, even if every other day stays at 18%. Second, a risk premium: the seller accepts potentially heavy losses and gets paid for it. Third, the share may have been unusually quiet over the past three months.\n\nWould I sell it? Only if no event explains the gap, and if I believe future volatility will stay well below 24%. I would then hedge the delta, so as not to bet on direction, and keep the size modest.\n\nMy answer: the option is dearer than the recent past. Only future volatility will tell whether it was too dear.",
+      "etapes": [
+        "Daily move: $\\frac{24}{16} = 1.5\\%$ against $\\frac{18}{16} \\approx 1.1\\%$.",
+        "Price at $24\\%$: $$0.4 \\times 100 \\times 0.24 \\times \\sqrt{0.25} = 4.80$$",
+        "Price at $18\\%$: $0.4 \\times 100 \\times 0.18 \\times 0.5 = 3.60$ euros. The gap is $1.20$ euros, or $25\\%$ of the price paid.",
+        "Jump $m$ that explains the whole gap, with 62 quiet days and one earnings day: $$\\begin{aligned}m^2 &= \\frac{24^2 \\times 63 - 18^2 \\times 62}{252} \\\\ m &\\approx 8\\%\\end{aligned}$$"
+      ],
+      "piege": "Concluding that the option is overvalued by 6 percentage points because 24 is more than 18. That compares an expectation about the future with a measure of the past, without looking for the event or the risk premium.",
+      "relances": [
+        {
+          "q": "You sell it and hedge the delta. Realised volatility ends up at 20%. Do you make money?",
+          "r": "In principle yes, since I sold at 24%. But the path matters: if the big moves come near the strike and just before expiry, gamma is high and I can still lose. Add hedging costs, and the profit is never guaranteed."
+        },
+        {
+          "q": "Do all options on the same share have the same implied volatility?",
+          "r": "No. On equities, puts with low strikes often show a higher volatility. Investors pay up for protection against a crash, and large falls are more frequent than the model assumes. This is called the volatility skew."
+        },
+        {
+          "q": "Is implied volatility a good forecast?",
+          "r": "It is a useful forecast, but often slightly too high on average, because it includes the seller's premium. It reacts quickly to news, which historical data does not. I use it as a starting point, then compare it with several historical windows and with the calendar of announcements."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-reverse-convertible",
+    "module": "technique",
+    "theme": "derives",
+    "tronc": true,
+    "metiers": [
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r72",
+        "libelle": "Avantages, risques et usages des dérivés"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r71",
+        "libelle": "Engagements fermes et options"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Action reçue à −35 % (€)",
+        "expression": "1000*0.65",
+        "decimales": 0,
+        "fr": "650",
+        "en": "650"
+      },
+      {
+        "libelle": "Fausse perte au-delà de la barrière (%)",
+        "expression": "35-30",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Valeur de l'obligation à coupon de 9 % (€)",
+        "expression": "1090/1.03",
+        "decimales": 2,
+        "fr": "1 058,25",
+        "en": "1,058.25"
+      },
+      {
+        "libelle": "Valeur du produit (€)",
+        "expression": "1090/1.03-68",
+        "decimales": 2,
+        "fr": "990,25",
+        "en": "990.25"
+      },
+      {
+        "libelle": "Marge de la banque (€)",
+        "expression": "1000-(1090/1.03-68)",
+        "decimales": 2,
+        "fr": "9,75",
+        "en": "9.75"
+      },
+      {
+        "libelle": "Coupon (€)",
+        "expression": "0.09*1000",
+        "decimales": 0,
+        "fr": "90",
+        "en": "90"
+      },
+      {
+        "libelle": "Montant reçu à −25 % (€)",
+        "expression": "1000+90",
+        "decimales": 0,
+        "fr": "1 090",
+        "en": "1,090"
+      },
+      {
+        "libelle": "Montant reçu à −35 % (€)",
+        "expression": "1000*0.65+90",
+        "decimales": 0,
+        "fr": "740",
+        "en": "740"
+      },
+      {
+        "libelle": "Perte à −35 % (%)",
+        "expression": "(1-(0.65+0.09))*100",
+        "decimales": 0,
+        "fr": "26",
+        "en": "26"
+      },
+      {
+        "libelle": "Montant reçu juste sous la barrière, à −31 % (€)",
+        "expression": "1000*0.69+90",
+        "decimales": 0,
+        "fr": "780",
+        "en": "780"
+      }
+    ],
+    "fr": {
+      "titre": "Décomposer un reverse convertible",
+      "enonce": "Une banque propose un placement d'un an sur une action : coupon de 9 %, capital remboursé tant que l'action n'a pas perdu plus de 30 %. D'où vient ce coupon ? Que risque le client ?",
+      "donnees": [
+        "Nominal de 1 000 €, vendu 1 000 € ; coupon de 90 € versé à l'échéance dans tous les cas.",
+        "Barrière à 70 % du cours initial, observée seulement à l'échéance ; si elle est franchie, le client reçoit la valeur de l'action rapportée à son cours initial, sans autre protection.",
+        "Taux de la banque émettrice à un an : 3 %. Le put à barrière vaut 68 €. Pas d'impôt."
+      ],
+      "reponse30": "Le client prête de l'argent à la banque et, sans toujours le savoir, lui vend un put, c'est-à-dire une assurance contre la baisse de l'action. Le coupon de 9 % paie les deux : 3 % d'intérêt, le reste pour le risque. Si l'action finit à −25 %, il reçoit 1 090 €. À −35 %, il reçoit 740 € et perd 26 %. Son gain est plafonné à 9 %, sa perte ne l'est presque pas.",
+      "reponse90": "Je sépare le produit en deux briques. La première est une obligation de la banque, qui verse 1 090 € dans un an. À 3 %, elle vaut 1 058,25 €. La seconde est un put à barrière que le client vend à la banque : une option de vente qui ne s'active que si l'action finit plus de 30 % sous son cours initial. Elle vaut 68 €. Le produit vaut donc 990,25 €, vendu 1 000 € : la banque garde 9,75 € de marge.\n\nLe coupon n'est pas un cadeau : c'est surtout la prime d'une assurance vendue par le client.\n\nQue peut-il se passer ? Si l'action termine à −25 %, la barrière tient : il reçoit 1 090 €. Si elle termine à −35 %, il reçoit 650 € plus le coupon, soit 740 €. Il perd 26 %. Et si l'action double, il reçoit 1 090 €, pas plus.\n\nLe point le plus mal compris est la falaise : à −30 %, il touche 1 090 € ; à −31 %, seulement 780 €. La barrière efface la perte jusqu'à −30 % ; au-delà, elle ne protège plus de rien.\n\nIl porte aussi le risque de défaut de la banque, et une revente avant l'échéance peut coûter cher.\n\nMa conclusion : ce n'est pas une alternative à un dépôt. Il convient à un client qui accepterait de détenir l'action, et qui l'attend stable ou en légère baisse.",
+      "etapes": [
+        "Obligation : $\\frac{1\\,000 + 90}{1{,}03} = 1\\,058{,}25$ €.",
+        "Produit = obligation − put vendu : $$1\\,058{,}25 - 68 = 990{,}25$$ Marge : $1\\,000 - 990{,}25 = 9{,}75$ €.",
+        "Action à $-25\\,\\%$ : la barrière n'est pas franchie, le client reçoit $1\\,000 + 90 = 1\\,090$ €.",
+        "Action à $-35\\,\\%$ : $1\\,000 \\times 0{,}65 + 90 = 740$ €, soit une perte de $26\\,\\%$."
+      ],
+      "piege": "Croire que le client ne perd que la baisse au-delà de la barrière : à −35 %, on annonce alors 5 % de perte, compensée par le coupon. En réalité, il subit les 35 % dès le premier euro, avant coupon.",
+      "relances": [
+        {
+          "q": "Pourquoi le même produit paie-t-il plus sur une action plus volatile ?",
+          "r": "Parce que le put vendu vaut plus cher : la probabilité de franchir la barrière augmente, et la perte moyenne aussi. Un coupon plus élevé signale donc un risque plus élevé. Je me méfie d'un client qui choisit son produit en classant les coupons du plus grand au plus petit."
+        },
+        {
+          "q": "Est-ce mieux que d'acheter l'action ?",
+          "r": "Cela dépend de son évolution. Sans tenir compte des dividendes, le produit fait mieux tant que l'action finit sous +9 %, et sa perte est toujours adoucie par le coupon. Au-delà de 9 %, l'action gagne. En choisissant le produit, le client renonce aussi aux dividendes, ce qui réduit son avantage."
+        },
+        {
+          "q": "Et si la barrière était observée chaque jour ?",
+          "r": "Le risque serait plus grand : un seul passage sous 70 % suffirait à activer le put, même si l'action remonte ensuite. Si elle finit alors à −20 %, le client subit ces 20 %. Le put vaut plus cher, donc le coupon devrait être plus élevé pour un même prix."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Breaking down a reverse convertible",
+      "enonce": "A bank offers a one-year investment linked to a share: a 9% coupon, with capital repaid as long as the share has not lost more than 30%. Where does this coupon come from? What is the client risking?",
+      "donnees": [
+        "Face value of €1,000, sold at €1,000; €90 coupon paid at maturity in all cases.",
+        "Barrier at 70% of the initial price, observed only at maturity; if it is breached, the client receives the value of the share relative to its initial price, with no other protection.",
+        "One-year rate of the issuing bank: 3%. The barrier put is worth €68. No tax."
+      ],
+      "reponse30": "The client lends money to the bank and, without always knowing it, sells it a put, meaning insurance against a fall in the share. The 9% coupon pays for both: 3% of interest, the rest for risk. If the share ends at −25%, they receive €1,090. At −35%, they receive €740 and lose 26%. Their gain is capped at 9%; their loss is barely limited.",
+      "reponse90": "I split the product into two building blocks. The first is a bond issued by the bank, which pays €1,090 in one year. At 3%, it is worth €1,058.25. The second is a barrier put that the client sells to the bank: a put option that only kicks in if the share ends more than 30% below its initial price. It is worth €68. So the product is worth €990.25 and is sold at €1,000: the bank keeps a €9.75 margin.\n\nThe coupon is not a gift: it is mostly the premium on insurance sold by the client.\n\nWhat can happen? If the share ends at −25%, the barrier holds: they receive €1,090. If it ends at −35%, they receive €650 plus the coupon, so €740. They lose 26%. And if the share doubles, they receive €1,090, no more.\n\nThe least understood point is the cliff: at −30%, they get €1,090; at −31%, only €780. The barrier wipes out the loss down to −30%; beyond that, it gives no protection at all.\n\nThey also bear the bank's default risk, and selling before maturity can be costly.\n\nMy conclusion: this is not an alternative to a deposit. It suits a client who would be happy to own the share, and who expects it to be flat or slightly down.",
+      "etapes": [
+        "Bond: $\\frac{1{,}000 + 90}{1.03} = 1{,}058.25$ euros.",
+        "Product = bond − put sold: $$1{,}058.25 - 68 = 990.25$$ Margin: $1{,}000 - 990.25 = 9.75$ euros.",
+        "Share at $-25\\%$: the barrier is not breached, the client receives $1{,}000 + 90 = 1{,}090$ euros.",
+        "Share at $-35\\%$: $1{,}000 \\times 0.65 + 90 = 740$ euros, a loss of $26\\%$."
+      ],
+      "piege": "Thinking the client only loses the part of the fall beyond the barrier: at −35%, you would then quote a 5% loss, offset by the coupon. In fact, they suffer the full 35% from the first euro, before the coupon.",
+      "relances": [
+        {
+          "q": "Why does the same product pay more on a more volatile share?",
+          "r": "Because the put being sold is worth more: the probability of breaching the barrier goes up, and so does the average loss. So a higher coupon signals a higher risk. I would be wary of a client who picks products by ranking coupons from highest to lowest."
+        },
+        {
+          "q": "Is it better than buying the share?",
+          "r": "It depends on how the share does. Ignoring dividends, the product does better as long as the share ends below +9%, and any loss is always softened by the coupon. Above 9%, the share wins. By choosing the product, the client also gives up the dividends, which reduces its advantage."
+        },
+        {
+          "q": "What if the barrier were observed every day?",
+          "r": "The risk would be greater: a single dip below 70% would be enough to activate the put, even if the share recovers afterwards. If it then ends at −20%, the client suffers that 20%. The put is worth more, so the coupon should be higher for the same price."
+        }
+      ]
+    }
+  }
+]

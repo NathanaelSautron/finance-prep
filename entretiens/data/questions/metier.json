@@ -1,0 +1,563 @@
+[
+  {
+    "id": "am-desaccord-comite",
+    "module": "technique",
+    "theme": "metier",
+    "metiers": [
+      "asset-management",
+      "risques",
+      "banque-privee"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r91",
+        "libelle": "Biais comportementaux"
+      },
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r99",
+        "libelle": "Standard V : la vie d'une recommandation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Hausse si le contrat est renouvelé (%)",
+        "expression": "(54/45-1)*100",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Cours si le client part (€)",
+        "expression": "1.8*12",
+        "decimales": 2,
+        "fr": "21,60",
+        "en": "21.60"
+      },
+      {
+        "libelle": "Baisse si le client part (%)",
+        "expression": "(1-1.8*12/45)*100",
+        "decimales": 0,
+        "fr": "52",
+        "en": "52"
+      },
+      {
+        "libelle": "Probabilité d'équilibre (%)",
+        "expression": "(54-45)/(54-1.8*12)*100",
+        "decimales": 0,
+        "fr": "28",
+        "en": "28"
+      },
+      {
+        "libelle": "Espérance avec 10 % de risque (%)",
+        "expression": "0.9*20-0.1*52",
+        "decimales": 1,
+        "fr": "12,8",
+        "en": "12.8"
+      },
+      {
+        "libelle": "Espérance avec 30 % de risque (%)",
+        "expression": "0.7*20-0.3*52",
+        "decimales": 1,
+        "fr": "−1,6",
+        "en": "−1.6"
+      },
+      {
+        "libelle": "Perte du fonds, ligne de 3 % (point)",
+        "expression": "3*0.52",
+        "decimales": 1,
+        "fr": "1,6",
+        "en": "1.6"
+      },
+      {
+        "libelle": "Perte du fonds, ligne de 1 % (point)",
+        "expression": "1*0.52",
+        "decimales": 1,
+        "fr": "0,5",
+        "en": "0.5"
+      }
+    ],
+    "fr": {
+      "titre": "Seul contre le comité",
+      "enonce": "Tout le comité veut acheter une action. Pas toi. Tu as deux minutes pour défendre ta position. Que dis-tu ?",
+      "donnees": [
+        "Fabricant d'emballages, cours de 45 €. Objectif du comité : 54 €. Ligne proposée : 3 % du fonds.",
+        "Un seul client fait 40 % des ventes ; son contrat s'arrête dans neuf mois, renouvellement pas encore annoncé.",
+        "Si ce client part : bénéfice par action (BPA) de 1,80 € et multiple de 12 fois, selon ton estimation.",
+        "Probabilité que le client parte : 10 % selon le comité, 30 % selon toi, car il teste publiquement un second fournisseur.",
+        "Deux issues seulement : 54 € ou départ du client. Dividendes ignorés."
+      ],
+      "reponse30": "Je dirais que je suis d'accord sur la qualité de la société, et que mon désaccord tient à un seul chiffre. Un client fait 40 % des ventes et son contrat finit dans neuf mois. S'il reste, on gagne 20 %. S'il part, on perd environ 52 %. L'achat n'a de sens que si ce risque est sous 28 %. Je l'estime à 30 %. Je préfère donc attendre le renouvellement ; à défaut, je propose un compromis à 1 % du fonds.",
+      "reponse90": "Je commence par ce qui nous rapproche : la société me paraît solide, et j'accepte votre objectif de 54 € si tout va bien. Mon désaccord porte sur un point.\n\nUn seul client fait 40 % des ventes. Son contrat s'arrête dans neuf mois, et il teste un second fournisseur. S'il reste, on gagne 20 %. S'il part, je vois l'action à 21,60 €, soit 52 % de baisse.\n\nCe pari est rentable seulement si la probabilité de départ est inférieure à 28 %. Vous dites 10 %, je dis 30 %. Avec votre chiffre, le gain espéré est de 12,8 %. Avec le mien, il est de −1,6 %. Tout le débat est là.\n\nMon estimation peut être fausse : 30 % est un jugement, pas une mesure. Mais elle est assez proche du seuil pour que la prudence s'impose.\n\nMa préférence est donc d'attendre l'annonce du renouvellement, quitte à manquer une partie de la hausse. Si vous tenez à acheter maintenant, je propose un compromis : 1 % du fonds au lieu de 3 %.\n\nEt je dis ce qui me ferait changer d'avis : un contrat signé, ou la preuve que changer de fournisseur coûterait très cher à ce client. Si le comité achète quand même, je demande que ce risque soit écrit, avec une date de revue, et j'applique la décision.",
+      "etapes": [
+        "Si le client reste : $\\frac{54}{45} - 1 = 20\\,\\%$. S'il part : $1{,}80 \\times 12 = 21{,}60$ €, soit une baisse de $1 - \\frac{21{,}60}{45} = 52\\,\\%$.",
+        "Probabilité de départ qui annule le gain espéré : $$\\frac{54 - 45}{54 - 21{,}60} = \\frac{9}{32{,}4} \\approx 28\\,\\%$$",
+        "Avec 10 % : $0{,}9 \\times 20 - 0{,}1 \\times 52 = 12{,}8\\,\\%$. Avec 30 % : $0{,}7 \\times 20 - 0{,}3 \\times 52 = -1{,}6\\,\\%$.",
+        "Perte pour le fonds si le client part : $3\\,\\% \\times 52\\,\\% \\approx 1{,}6$ point, contre 0,5 point avec une ligne de 1 %."
+      ],
+      "piege": "Dire « je ne le sens pas », ou dresser une liste de dix risques. Un désaccord utile tient en un point, chiffré, avec une solution de rechange. L'autre erreur est de se taire, puis de rappeler après la baisse qu'on n'était pas d'accord.",
+      "relances": [
+        {
+          "q": "Le comité vote l'achat. Que fais-tu ?",
+          "r": "Je l'applique loyalement, et je demande que mon objection figure au compte rendu, avec une date de revue avant la fin du contrat. Je surveille ce point pour tout le monde. Je ne reviens pas à la charge chaque semaine sans fait nouveau. Seule exception : un problème de règles ou de conformité, que je signale par la voie prévue."
+        },
+        {
+          "q": "Et si le client renouvelle et que l'action monte de 20 % ?",
+          "r": "Je le reconnais simplement, et je complète si le potentiel restant le justifie. Cela ne prouve pas que mon raisonnement était mauvais : un risque de 30 % ne se réalise pas dans sept cas sur dix. Je garde mes estimations par écrit, pour voir sur des dizaines de cas si je suis trop prudent."
+        },
+        {
+          "q": "Comment savoir si tu as raison seul, ou si tu t'entêtes ?",
+          "r": "Je me pose une question : quel fait me ferait changer d'avis ? Si je n'en trouve aucun, je m'entête. Je demande aussi à un collègue favorable de défendre l'achat devant moi, et j'essaie de résumer son argument mieux que lui. Si j'y arrive et que mon chiffre tient encore, je maintiens ma position."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Alone against the committee",
+      "enonce": "The whole committee wants to buy a stock. You do not. You have two minutes to defend your view. What do you say?",
+      "donnees": [
+        "Packaging manufacturer, share price €45. The committee's target: €54. Proposed position: 3% of the fund.",
+        "One customer accounts for 40% of sales; its contract ends in nine months, renewal not yet announced.",
+        "If that customer leaves: earnings per share (EPS) of €1.80 and a multiple of 12 times, on your estimate.",
+        "Probability that the customer leaves: 10% according to the committee, 30% according to you, because it is publicly testing a second supplier.",
+        "Two outcomes only: €54, or the customer leaves. Dividends ignored."
+      ],
+      "reponse30": "I would say that I agree on the quality of the company, and that my disagreement comes down to one number. One customer makes up 40% of sales and its contract ends in nine months. If it stays, we make 20%. If it leaves, we lose about 52%. Buying only makes sense if that risk is below 28%. I put it at 30%. So I would rather wait for the renewal; failing that, I suggest a compromise at 1% of the fund.",
+      "reponse90": "I start with what we share: I like the company, and I accept your €54 target if all goes well. My disagreement is about one point.\n\nA single customer makes up 40% of sales. Its contract ends in nine months, and it is testing a second supplier. If it stays, we make 20%. If it leaves, I see the stock at €21.60, a 52% fall.\n\nThis bet only pays if the probability of losing that customer is below 28%. You say 10%, I say 30%. On your number, the expected gain is 12.8%. On mine, it is −1.6%. That is the whole debate.\n\nMy estimate may be wrong: 30% is a judgement, not a measurement. But it is close enough to the threshold to call for caution.\n\nSo my preference is to wait for the renewal to be announced, even if we miss part of the rise. If you want to buy now, I suggest a compromise: 1% of the fund instead of 3%.\n\nAnd I say what would change my mind: a signed contract, or evidence that switching supplier would be very expensive for that customer. If the committee still buys, I ask for the risk to be written down, with a review date, and I carry out the decision.",
+      "etapes": [
+        "If the customer stays: $\\frac{54}{45} - 1 = 20\\%$. If it leaves: $1.80 \\times 12 = 21.60$ euros, a fall of $1 - \\frac{21.60}{45} = 52\\%$.",
+        "Probability of departure that wipes out the expected gain: $$\\frac{54 - 45}{54 - 21.60} = \\frac{9}{32.4} \\approx 28\\%$$",
+        "At 10%: $0.9 \\times 20 - 0.1 \\times 52 = 12.8\\%$. At 30%: $0.7 \\times 20 - 0.3 \\times 52 = -1.6\\%$.",
+        "Loss for the fund if the customer leaves: $3\\% \\times 52\\% \\approx 1.6$ points, against 0.5 points with a 1% position."
+      ],
+      "piege": "Saying “I just don't like it”, or listing ten risks. A useful disagreement is one point, with a number and an alternative. The other mistake is to stay silent, then remind everyone after the fall that you disagreed.",
+      "relances": [
+        {
+          "q": "The committee votes to buy. What do you do?",
+          "r": "I carry it out in good faith, and I ask for my objection to be in the minutes, with a review date before the contract ends. I watch that point for everyone. I do not bring it up again every week without new facts. The one exception is a breach of rules or a compliance issue, which I report through the proper channel."
+        },
+        {
+          "q": "What if the customer renews and the stock goes up 20%?",
+          "r": "I simply acknowledge it, and I add if the remaining upside justifies it. It does not prove that my reasoning was poor: a 30% risk does not happen seven times out of ten. I keep my estimates in writing, to see over dozens of cases whether I am too cautious."
+        },
+        {
+          "q": "How do you know whether you are right on your own, or just being stubborn?",
+          "r": "I ask myself one question: what fact would change my mind? If I cannot find one, I am being stubborn. I also ask a colleague who likes the stock to argue the case to me, and I try to sum up their argument better than they do. If I can, and my number still holds, I keep my position."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-cas-client-mecontent",
+    "module": "technique",
+    "theme": "metier",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales"
+    ],
+    "genre": "cas",
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r97",
+        "libelle": "Standard III : ce que tu dois à tes clients"
+      },
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r03",
+        "libelle": "Mesurer la performance : TWR, MWR et indices"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Performance cumulée du mandat (%)",
+        "expression": "(1.04**3-1)*100",
+        "decimales": 1,
+        "fr": "12,5",
+        "en": "12.5"
+      },
+      {
+        "libelle": "Performance cumulée de l'indice (%)",
+        "expression": "(1.055**3-1)*100",
+        "decimales": 1,
+        "fr": "17,4",
+        "en": "17.4"
+      },
+      {
+        "libelle": "Valeur du mandat (M€)",
+        "expression": "20*1.04**3",
+        "decimales": 2,
+        "fr": "22,50",
+        "en": "22.50"
+      },
+      {
+        "libelle": "Valeur avec l'indice (M€)",
+        "expression": "20*1.055**3",
+        "decimales": 2,
+        "fr": "23,48",
+        "en": "23.48"
+      },
+      {
+        "libelle": "Manque à gagner (M€)",
+        "expression": "20*(1.055**3-1.04**3)",
+        "decimales": 1,
+        "fr": "1,0",
+        "en": "1.0"
+      },
+      {
+        "libelle": "Retard annuel (point)",
+        "expression": "5.5-4",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "Effet annuel d'une baisse de frais de moitié (point)",
+        "expression": "0.6/2",
+        "decimales": 1,
+        "fr": "0,3",
+        "en": "0.3"
+      },
+      {
+        "libelle": "Part de la sélection dans le retard (point)",
+        "expression": "1.5-0.6-0.5",
+        "decimales": 1,
+        "fr": "0,4",
+        "en": "0.4"
+      }
+    ],
+    "fr": {
+      "titre": "Cas : le client veut partir",
+      "enonce": "Ton mandat est derrière son indice depuis trois ans. Le client menace de partir. Tu le reçois dans une heure. Comment mènes-tu l'entretien ?",
+      "donnees": [
+        "Mandat de 20 M€ confié il y a trois ans, sans versement ni retrait depuis.",
+        "Performance après frais : 4,0 % par an, contre 5,5 % par an pour l'indice, dividendes réinvestis des deux côtés.",
+        "Origine du retard, soit 1,5 point par an : 0,6 point vient des frais, 0,5 point du style choisi avec le client (sociétés peu endettées, délaissées par le marché), 0,4 point de deux erreurs de choix de titres.",
+        "Frais de gestion : 0,6 % par an.",
+        "L'horizon du client était de huit ans au départ ; tu ne sais pas s'il a changé."
+      ],
+      "reponse30": "Je commence par écouter, puis je donne le chiffre moi-même : sur trois ans, environ 1 M€ de moins que l'indice. Je sépare ce qui vient des frais, du style que nous avions choisi ensemble et de mes erreurs. Je ne promets aucun rattrapage. Ensuite, je vérifie si ses besoins ont changé, et je propose trois voies : continuer avec des critères écrits, réduire le mandat, ou organiser son départ proprement.",
+      "reponse90": "Avant l'entretien, je prépare une page : le résultat, les causes, les options.\n\nJ'ouvre par une question : qu'est-ce qui vous inquiète le plus ? C'est parfois la performance, parfois le silence du gérant. Je laisse parler sans me défendre.\n\nPuis je donne le chiffre sans détour. Sur trois ans, son mandat a gagné 12,5 %, l'indice 17,4 %. Sur 20 M€, cela fait environ 1 M€ de moins.\n\nJ'explique ensuite les 1,5 point de retard par an. Les frais en font 0,6. Le style en fait 0,5 : des sociétés peu endettées, que le marché a délaissées. Nous l'avions choisi ensemble, et il peut rester en retard longtemps. Le reste, 0,4, vient de moi : deux titres mal choisis. Je dis lesquels, et ce que j'ai changé dans ma méthode.\n\nJe ne dis pas que cela va revenir, car je n'en sais rien.\n\nLa vraie question est la suivante : ce style convient-il encore à vos besoins ? Je revois donc son horizon, ses projets et sa tolérance aux écarts avec l'indice.\n\nEnfin, je propose trois voies : continuer avec des critères écrits et un point dans six mois ; placer une partie en gestion indicielle ; ou partir, avec un transfert bien organisé. Je donne ma préférence, et je lui envoie un compte rendu le lendemain.",
+      "etapes": [
+        "Mandat : $1{,}04^3 - 1 \\approx 12{,}5\\,\\%$. Indice : $1{,}055^3 - 1 \\approx 17{,}4\\,\\%$.",
+        "En euros : $20 \\times 1{,}04^3 \\approx 22{,}50$ M€ contre $20 \\times 1{,}055^3 \\approx 23{,}48$ M€, soit environ 1,0 M€ de manque à gagner.",
+        "Causes, par an : $0{,}6$ point de frais, $0{,}5$ point de style et $0{,}4$ point de sélection, soit $1{,}5$ point de retard.",
+        "Ordre de l'entretien : écouter, donner le chiffre, expliquer, vérifier les besoins, proposer, confirmer par écrit."
+      ],
+      "piege": "Commencer par le contexte de marché, ou rappeler que le client a quand même gagné 12,5 %. C'est exact, mais il l'entend comme une excuse. Pire : promettre que la performance va revenir.",
+      "relances": [
+        {
+          "q": "Il te dit : « Baissez vos frais de moitié et je reste. » Tu acceptes ?",
+          "r": "Pas sur-le-champ. Les frais se décident avec ma direction, selon une politique cohérente entre clients. Je lui montre aussi que cela ne règle pas le fond : une baisse de moitié rapporte 0,3 point par an, contre 1,5 point de retard. Je peux proposer d'étudier une formule où une partie des frais dépend du résultat."
+        },
+        {
+          "q": "Il demande : « Pouvez-vous me garantir de rattraper l'indice ? »",
+          "r": "Non, et je le dis tout de suite. Je peux m'engager sur ce que je contrôle : le respect du style, la discipline de vente, un rapport clair chaque trimestre et un appel quand quelque chose se passe mal. Je peux aussi fixer avec lui les critères qui justifieraient de me retirer le mandat. Un gérant qui garantit un résultat devrait l'inquiéter."
+        },
+        {
+          "q": "Pourquoi avoir attendu trois ans pour en parler ?",
+          "r": "Si je ne l'ai pas fait, c'est une faute et je la reconnais. Un retard se signale dès qu'il est visible, avec ses causes, même quand le client ne demande rien. Je propose donc une règle simple : un point écrit dès que l'écart sur un an dépasse un seuil choisi avec lui, sans attendre le rendez-vous annuel."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Case: the client wants to leave",
+      "enonce": "Your mandate has lagged its benchmark for three years. The client is threatening to leave. You are meeting them in an hour. How do you run the meeting?",
+      "donnees": [
+        "A €20m mandate awarded three years ago, with no money added or withdrawn since.",
+        "Performance after fees: 4.0% a year, against 5.5% a year for the benchmark, dividends reinvested on both sides.",
+        "Source of the shortfall, 1.5 points a year: 0.6 points come from fees, 0.5 points from the style chosen with the client (companies with little debt, out of favour with the market), 0.4 points from two stock-picking mistakes.",
+        "Management fee: 0.6% a year.",
+        "The client's horizon was eight years at the start; you do not know whether it has changed."
+      ],
+      "reponse30": "I start by listening, then I give the number myself: over three years, about €1m less than the benchmark. I separate what comes from fees, from the style we chose together and from my own mistakes. I do not promise to catch up. Then I check whether their needs have changed, and I offer three routes: carry on with written criteria, reduce the mandate, or organise a clean exit.",
+      "reponse90": "Before the meeting, I prepare one page: the result, the causes, the options.\n\nI open with a question: what worries you most? Sometimes it is performance, sometimes it is the manager's silence. I let them talk without defending myself.\n\nThen I give the number straight. Over three years, their mandate gained 12.5%, the benchmark 17.4%. On €20m, that is about €1m less.\n\nNext I explain the shortfall of 1.5 percentage points a year. Fees account for 0.6. The style accounts for 0.5: companies with little debt, which the market has neglected. We chose it together, and it can lag for a long time. The remaining 0.4 is down to me: two poor stock picks. I say which ones, and what I have changed in my process.\n\nI do not say it will come back, because I do not know.\n\nThe real question is this: does this style still suit your needs? So I go back over their horizon, their plans and how much deviation from the benchmark they can accept.\n\nFinally, I offer three routes: carry on with written criteria and a review in six months; move part of the money into an index fund; or leave, with a well-organised transfer. I state my preference, and I send a written summary the next day.",
+      "etapes": [
+        "Mandate: $1.04^3 - 1 \\approx 12.5\\%$. Benchmark: $1.055^3 - 1 \\approx 17.4\\%$.",
+        "In euros: $20 \\times 1.04^3 \\approx 22.50$ (€m) against $20 \\times 1.055^3 \\approx 23.48$ (€m), so a shortfall of about €1.0m.",
+        "Causes, per year: $0.6$ points of fees, $0.5$ points of style and $0.4$ points of stock selection, so a $1.5$-point shortfall.",
+        "Order of the meeting: listen, give the number, explain, check needs, offer options, confirm in writing."
+      ],
+      "piege": "Opening with the market backdrop, or pointing out that the client still made 12.5%. It is accurate, but it sounds like an excuse. Worse: promising that performance will come back.",
+      "relances": [
+        {
+          "q": "They say: “Halve your fees and I will stay.” Do you accept?",
+          "r": "Not on the spot. Fees are decided with my management, under a policy that is consistent across clients. I also show them that it does not fix the real issue: halving fees adds 0.3 points a year, against a 1.5-point shortfall. I can offer to look at a structure where part of the fee depends on results."
+        },
+        {
+          "q": "They ask: “Can you guarantee that you will catch up with the benchmark?”",
+          "r": "No, and I say so straight away. I can commit to what I control: sticking to the style, selling discipline, a clear report every quarter and a call when something goes wrong. I can also agree with them the criteria that would justify taking the mandate away from me. A manager who guarantees a result should worry them."
+        },
+        {
+          "q": "Why did you wait three years to raise this?",
+          "r": "If I did not raise it, that is a failing and I own it. A shortfall should be reported as soon as it is visible, with its causes, even when the client asks nothing. So I suggest a simple rule: a written note as soon as the one-year gap goes past a threshold agreed with them, without waiting for the annual meeting."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-motiv-pourquoi-am",
+    "module": "technique",
+    "theme": "metier",
+    "metiers": [
+      "asset-management"
+    ],
+    "genre": "motivation",
+    "certifs": [],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r89",
+        "libelle": "Vue d'ensemble de la gestion de portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [],
+    "fr": {
+      "titre": "Pourquoi l'asset management ?",
+      "enonce": "Pourquoi veux-tu travailler en gestion d'actifs, plutôt qu'en banque d'affaires ou en salle de marché ?",
+      "donnees": [
+        "Réponse modèle à personnaliser : remplace chaque passage entre crochets par un fait vrai et vérifiable."
+      ],
+      "reponse30": "Parce que j'aime décider dans l'incertitude, puis vivre avec ma décision. En banque d'affaires, on conseille sur une opération, puis elle se conclut. En salle de marché, l'horizon est souvent plus court. En gestion, je garde une position des mois ou des années, et je peux comparer ce qui arrive à ce que j'avais écrit. J'y ai pris goût avec [un projet que tu as mené], où j'ai appris [une leçon précise, une erreur comprise].",
+      "reponse90": "J'ai trois raisons.\n\nLa première, c'est la responsabilité dans la durée. Un gérant achète un titre, écrit pourquoi, et répond du résultat pendant des années. En banque d'affaires, le cœur du travail est de conseiller et d'exécuter une opération ; j'admire la rigueur du métier, mais je préfère rester investi après la signature. Je l'ai compris pendant [un stage, un cours ou un projet], quand [un fait précis].\n\nLa deuxième, c'est le type de travail. J'aime lire, douter, comparer et changer d'avis. La salle de marché demande souvent des réactions en quelques secondes, pour servir les clients et gérer le risque du moment. Je me sens plus utile quand j'ai quelques jours pour construire une idée. Par exemple, [une analyse que tu as faite] m'a pris [une durée], et ma conclusion a changé en route parce que [une raison].\n\nLa troisième, c'est l'utilité. Derrière un fonds, il y a une retraite, une assurance, une fondation. Cela oblige à la prudence. J'y pense depuis [un exemple que tu as vécu].\n\nJe connais aussi les côtés difficiles : on peut avoir bien travaillé et rester des années derrière son indice, et les frais sont sous pression. Cela ne me décourage pas, parce que [ta raison personnelle]. C'est pour cela que je vise d'abord un poste de [poste visé], pour apprendre à construire et à défendre une idée.",
+      "etapes": [
+        "Choisis un seul moment vécu où tu as pris une décision d'investissement ou d'analyse, même modeste, et note ce que tu as changé ensuite.",
+        "Pour chaque métier écarté, trouve une qualité sincère avant de dire ce qui te convient moins.",
+        "Ajoute un côté difficile du métier et ta façon de le vivre : c'est ce qui prouve que tu t'es renseigné.",
+        "Dis la réponse à voix haute, chronomètre-la, puis retire tout ce que n'importe quel autre candidat pourrait dire."
+      ],
+      "piege": "Ce qui sonne faux : « je suis passionné par les marchés depuis toujours », critiquer les autres métiers, ou avancer les horaires plus légers. Le recruteur entend alors un choix par défaut.",
+      "relances": [
+        {
+          "q": "As-tu aussi postulé en banque d'affaires ?",
+          "r": "Je réponds la vérité. Si c'est oui : « Oui, à [nombre] offres, parce que l'analyse d'entreprise s'y apprend vite. Mais mon premier choix est la gestion, et voici ce que j'ai fait pour m'y préparer : [une action concrète]. » Un mensonge se découvre facilement, alors qu'une hésitation expliquée passe bien."
+        },
+        {
+          "q": "Quel aspect du métier te plaira le moins ?",
+          "r": "Sans doute les périodes où le travail est bon et le résultat mauvais. J'ai connu cela en plus petit avec [une expérience où le résultat a tardé]. Ce qui m'aide, c'est d'écrire mes raisons à l'avance, pour distinguer une erreur de raisonnement d'une simple malchance. Je préfère l'avoir dit avant de commencer."
+        },
+        {
+          "q": "La gestion indicielle progresse. Pourquoi entrer dans ce métier maintenant ?",
+          "r": "Parce que le métier devient plus exigeant, donc plus intéressant. Quand un indice coûte très peu, un gérant doit montrer ce qu'il apporte : une conviction, une maîtrise du risque ou une solution sur mesure. Il restera aussi des métiers dans la construction de fonds indiciels et l'allocation. Je veux apprendre là où la valeur ajoutée doit se prouver."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Why asset management?",
+      "enonce": "Why do you want to work in asset management, rather than investment banking or trading?",
+      "donnees": [
+        "Model answer to personalise: replace each passage in square brackets with a true, checkable fact."
+      ],
+      "reponse30": "Because I like making decisions under uncertainty, then living with them. In investment banking, you advise on a deal, and then it closes. On a trading floor, the horizon is often shorter. In asset management, I hold a position for months or years, and I can compare what happens with what I wrote down. I got a taste for it with [a project you led], where I learned [a specific lesson, a mistake you understood].",
+      "reponse90": "Three reasons.\n\nThe first is responsibility over time. A portfolio manager buys a stock, writes down why, and answers for the result for years. In investment banking, the heart of the job is to advise on a deal and execute it; I admire the rigour, but I would rather stay invested after the signing. I realised this during [an internship, a course or a project], when [a specific fact].\n\nThe second is the kind of work. I like reading, doubting, comparing and changing my mind. A trading floor often calls for reactions within seconds, to serve clients and manage the risk of the moment. I am more useful with a few days to build an idea. For example, [an analysis you did] took me [a length of time], and my conclusion changed along the way because [a reason].\n\nThe third is purpose. Behind a fund there is a pension, an insurance policy, a foundation. That calls for care, as I saw with [a real example].\n\nI also know the hard parts: you can do good work and trail your benchmark for years, and fees are under pressure. It does not put me off, because [your personal reason]. So I am aiming first for [target role], to learn how to build and defend an idea.",
+      "etapes": [
+        "Pick a single real moment when you made an investment or analysis decision, however small, and note what you changed afterwards.",
+        "For each job you rule out, find one sincere quality before saying what suits you less.",
+        "Add one hard part of the job and how you deal with it: that is what shows you have done your homework.",
+        "Say the answer out loud, time it, then cut everything that any other candidate could say."
+      ],
+      "piege": "What rings hollow: “I have always been passionate about markets”, criticising the other jobs, or mentioning lighter hours. The recruiter then hears a choice made by default.",
+      "relances": [
+        {
+          "q": "Have you applied to investment banks as well?",
+          "r": "I tell the truth. If so: “Yes, to [number] roles, because you learn company analysis quickly there. But asset management is my first choice, and here is what I did to prepare for it: [a concrete action].” A lie is easy to find out, whereas a hesitation you can explain goes down well."
+        },
+        {
+          "q": "What will you like least about the job?",
+          "r": "Probably the periods when the work is good and the result is poor. I have known this on a smaller scale with [an experience where results took time]. What helps me is writing down my reasons in advance, to tell a mistake in reasoning from plain bad luck. I would rather say so before I start."
+        },
+        {
+          "q": "Index investing is growing. Why join this industry now?",
+          "r": "Because the job is getting harder, and so more interesting. When an index fund costs very little, a manager has to show what they add: conviction, risk control or a tailored solution. There will also be jobs in building index funds and in asset allocation. I want to learn where added value has to be proven."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-motiv-pourquoi-nous",
+    "module": "technique",
+    "theme": "metier",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "esg",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "genre": "motivation",
+    "certifs": [],
+    "difficulte": 1,
+    "revoir": [],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [],
+    "fr": {
+      "titre": "Pourquoi notre maison ?",
+      "enonce": "Pourquoi veux-tu nous rejoindre, nous, plutôt qu'une autre société de gestion ?",
+      "donnees": [
+        "Réponse modèle à personnaliser : remplace chaque passage entre crochets par un fait que tu as vérifié toi-même.",
+        "Sources à lire avant l'entretien : le site de la maison, le rapport mensuel d'un de ses fonds, une prise de parole d'un gérant, et une conversation avec quelqu'un qui y travaille."
+      ],
+      "reponse30": "Pour une raison précise : votre façon de gérer. J'ai lu [le rapport mensuel d'un fonds], et j'ai été frappé par [un choix de gestion précis], alors que beaucoup de concurrents font [l'approche courante]. Cela correspond à ce que j'ai appris avec [un projet que tu as mené]. J'en ai parlé avec [une personne de l'équipe], qui m'a décrit [un fait sur le travail quotidien]. C'est dans ce cadre que je veux apprendre le métier.",
+      "reponse90": "J'ai trois raisons, et j'ai essayé de les vérifier.\n\nD'abord, votre gestion. Dans [le rapport d'un fonds], j'ai vu que vous avez [un choix précis, par exemple un portefeuille resserré]. Beaucoup de maisons préfèrent [l'approche courante]. Votre choix a un coût, [une limite honnête de cette approche], et vous l'expliquez clairement. J'aime travailler avec des gens qui assument leurs choix.\n\nEnsuite, l'équipe et le poste. J'ai échangé avec [une personne], qui m'a raconté que les débutants [une tâche réelle confiée tôt]. C'est ce que je cherche. Je veux un endroit où mes analyses seront lues, critiquées et parfois utilisées.\n\nEnfin, ce que je peux apporter. Vous développez [une activité ou un projet de la maison]. J'ai travaillé sur [une expérience proche], où j'ai fait [une action] et obtenu [un résultat vérifiable]. Je serais donc utile assez vite sur [une tâche du poste], même s'il me reste à apprendre [une compétence].\n\nIl me manque un point, et j'aimerais vous le demander : [une vraie question sur la gestion ou sur l'équipe]. Votre réponse compte pour moi, parce qu'elle me dira comment les décisions se prennent ici.\n\nEn résumé, je ne cherche pas un nom sur un CV. Je cherche cette façon de travailler, et votre maison est celle où je l'ai vue le plus clairement.",
+      "etapes": [
+        "Une heure de lecture : le site, un rapport de fonds, une prise de parole récente. Note trois faits que tu n'aurais pas trouvés chez un concurrent.",
+        "Une conversation : contacte quelqu'un de la maison et demande-lui à quoi ressemble une semaine. Demande aussi si tu peux le citer.",
+        "Relie chaque fait à toi : ce que tu as fait, ce que cela t'a appris, ce que tu peux apporter.",
+        "Fais le test du concurrent : remplace le nom de la maison par un autre. Si la réponse tient encore, elle est trop vague."
+      ],
+      "piege": "Ce qui sonne faux : « vous êtes un leader reconnu », « votre culture d'excellence ». Cette phrase marche pour toutes les maisons, donc pour aucune. Citer un fonds sans avoir ouvert son rapport est pire : la question suivante portera dessus.",
+      "relances": [
+        {
+          "q": "Quel fonds de chez nous connais-tu le mieux ?",
+          "r": "J'en prépare un seul, à fond : [nom du fonds], son objectif, son indice, ses principales positions, son résultat récent et la raison de ce résultat. Je termine par une question que je me pose vraiment sur lui. Si je ne connais pas la réponse à une relance, je le dis, et j'explique comment je la chercherais."
+        },
+        {
+          "q": "Que ferais-tu différemment à notre place ?",
+          "r": "Je reste modeste et concret : « De l'extérieur, j'ai trouvé difficile de comprendre [un point précis, par exemple l'origine de la performance dans le rapport]. J'ajouterais [une amélioration simple]. Mais vous avez sans doute une raison que je ne vois pas : laquelle ? » Une critique courte, utile et ouverte montre que j'ai vraiment lu."
+        },
+        {
+          "q": "Si un concurrent te fait une offre demain, que fais-tu ?",
+          "r": "Je suis franc : « Je vous le dirais. J'ai d'autres processus en cours, mais vous êtes mon premier choix pour [ta raison principale]. » Je ne le dis que si c'est vrai. Sinon, je dis que je compare, et sur quels critères : l'équipe, ce que j'apprendrais, et la place donnée aux débutants."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Why our firm?",
+      "enonce": "Why do you want to join us, rather than another asset manager?",
+      "donnees": [
+        "Model answer to personalise: replace each passage in square brackets with a fact you have checked yourself.",
+        "What to read before the interview: the firm's website, the monthly report of one of its funds, something a manager has said in public, and a conversation with someone who works there."
+      ],
+      "reponse30": "For one specific reason: the way you manage money. I read [a fund's monthly report], and I was struck by [a specific investment choice], when many competitors go for [the usual approach]. It fits what I learned with [a project you led]. I talked about it with [someone on the team], who described [a fact about daily work]. That is the setting in which I want to learn the job.",
+      "reponse90": "I have three reasons, and I have tried to check them.\n\nFirst, how you invest. In [a fund's report], I saw that you have [a specific choice, for example a concentrated portfolio]. Many firms prefer [the usual approach]. Your choice has a cost, [an honest limit of that approach], and you explain it clearly. I like people who stand by their choices.\n\nSecond, the team and the role. I spoke with [a person], who told me that juniors [a real task given early on]. I want a place where my analysis will be read, challenged and sometimes used.\n\nThird, what I can bring. You are developing [an activity or project at the firm]. I have worked on [a related experience], where I did [an action] and achieved [a checkable result]. So I would be useful fairly quickly on [a task in the role], even though I still have to learn [a skill].\n\nThere is one thing I am missing, and I would like to ask you: [a real question about the investment process or the team]. Your answer will tell me how decisions are made here.\n\nIn short, I am not after a name on a CV. I am after this way of working, and your firm is where I have seen it most clearly.",
+      "etapes": [
+        "One hour of reading: the website, one fund report, one recent public comment. Write down three facts you would not have found at a competitor.",
+        "One conversation: contact someone at the firm and ask what a typical week looks like. Also ask whether you may quote them.",
+        "Link each fact to yourself: what you did, what it taught you, what you can bring.",
+        "Run the competitor test: replace the firm's name with another. If the answer still works, it is too vague."
+      ],
+      "piege": "What rings hollow: “you are a recognised leader”, “your culture of excellence”. That line works for every firm, so it works for none. Quoting a fund without having opened its report is worse: the next question will be about it.",
+      "relances": [
+        {
+          "q": "Which of our funds do you know best?",
+          "r": "I prepare just one, in depth: [fund name], its objective, its benchmark, its main holdings, its recent result and the reason for that result. I finish with a question I genuinely have about it. If I do not know the answer to a follow-up, I say so, and I explain how I would look for it."
+        },
+        {
+          "q": "What would you do differently in our place?",
+          "r": "I stay modest and concrete: “From the outside, I found it hard to understand [a specific point, for example where performance comes from in the report]. I would add [a simple improvement]. But you probably have a reason I cannot see: what is it?” A short, useful, open criticism shows that I have really read the material."
+        },
+        {
+          "q": "If a competitor makes you an offer tomorrow, what do you do?",
+          "r": "I am frank: “I would tell you. I have other applications under way, but you are my first choice because of [your main reason].” I only say it if it is true. Otherwise, I say that I am comparing, and on what criteria: the team, what I would learn, and the room given to juniors."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-motiv-veille",
+    "module": "technique",
+    "theme": "metier",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales",
+      "trading",
+      "risques"
+    ],
+    "genre": "motivation",
+    "certifs": [],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r15",
+        "libelle": "La politique monétaire"
+      },
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r91",
+        "libelle": "Biais comportementaux"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [],
+    "fr": {
+      "titre": "Suivre les marchés",
+      "enonce": "Comment suis-tu les marchés, et qu'est-ce qui t'a frappé cette semaine ?",
+      "donnees": [
+        "Réponse modèle à personnaliser : l'événement, les chiffres et ton avis doivent dater de la semaine de l'entretien.",
+        "Vérifie chaque chiffre à la source le matin même."
+      ],
+      "reponse30": "Chaque matin, je regarde cinq repères : un indice d'actions, un taux à dix ans, un spread de crédit, l'euro contre le dollar et le pétrole. Puis je lis [ta source principale]. Cette semaine, j'ai retenu [un événement]. Le marché attendait [une prévision], il a eu [le chiffre publié], et [un actif] a varié de [une variation chiffrée]. J'en déduis que [ton interprétation], et je surveille [la prochaine donnée] pour savoir si je me trompe.",
+      "reponse90": "J'ai une routine courte, que je tiens vraiment.\n\nLe matin, quinze minutes. Je regarde cinq repères : actions, taux à dix ans, spread de crédit, c'est-à-dire l'écart de rendement entre entreprises et État, euro contre dollar, pétrole. Je cherche ce qui a bougé, et surtout ce qui n'a pas bougé alors que je l'attendais. Ensuite, je lis [ta source principale]. Le week-end, je lis un texte long, comme [une publication que tu lis réellement], et j'écris cinq lignes dans un carnet.\n\nCette semaine, un fait m'a frappé : [un événement précis]. Le marché attendait [une prévision]. Le résultat a été [le chiffre publié]. La réaction a été [le mouvement d'un actif], alors que [un autre actif] n'a presque pas bougé.\n\nMon interprétation : [une phrase, avec la cause et l'effet]. L'explication concurrente serait [une autre lecture]. Je penche pour la première, parce que [un indice concret].\n\nPour un portefeuille, j'en tirerais une conséquence prudente : [une décision ou une vérification, sans excès]. Et je sais ce qui me donnerait tort : [une donnée à venir et le niveau qui te ferait changer d'avis].\n\nMon carnet me sert surtout à cela. Je relis mes avis d'il y a trois mois, et je vois où je me suis trompé. La dernière fois, c'était sur [une erreur réelle].",
+      "etapes": [
+        "Le fait : une phrase, une date, une source.",
+        "La surprise : ce qui était attendu, ce qui est arrivé. Un marché réagit surtout à l'écart entre les deux.",
+        "La réaction : un actif qui a bougé, un autre qui n'a pas bougé.",
+        "L'avis : une cause, une explication concurrente, une conséquence pour un portefeuille, et ce qui te donnerait tort."
+      ],
+      "piege": "Ce qui sonne faux : réciter dix titres de presse, citer un journal que tu ne lis pas, ou dire « les marchés sont volatils ». Un seul fait compris jusqu'au bout vaut mieux. Et un chiffre faux sur la semaine en cours se remarque tout de suite.",
+      "relances": [
+        {
+          "q": "Combien vaut le taux à dix ans aujourd'hui ?",
+          "r": "Je donne le niveau vu le matin même, arrondi, et le sens du mouvement : « Environ [niveau], en [hausse ou baisse] sur la semaine. » Si je ne sais pas, je le dis et je donne le dernier niveau dont je suis sûr, avec sa date. Inventer un chiffre est la seule mauvaise réponse."
+        },
+        {
+          "q": "Et si le marché avait mal interprété la nouvelle ?",
+          "r": "C'est possible, et je le traite comme une hypothèse. Je dis ce que le prix suppose, puis ce que je crois, et quelle donnée départagera les deux : [la prochaine publication]. Je reste prudent : quand je suis en désaccord avec le marché, je cherche d'abord ce que je n'ai pas vu avant de conclure qu'il se trompe."
+        },
+        {
+          "q": "Sur quoi as-tu changé d'avis récemment ?",
+          "r": "Je cite un cas vrai : « Je pensais que [ton ancien avis]. Puis j'ai vu [un fait], qui ne collait pas. J'ai changé, et j'ai noté pourquoi. » Le sujet compte peu. Ce que le recruteur cherche, c'est un avis assez précis pour être démenti, et quelqu'un capable de le reconnaître sans se justifier pendant cinq minutes."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Following the markets",
+      "enonce": "How do you follow the markets, and what struck you this week?",
+      "donnees": [
+        "Model answer to personalise: the event, the figures and your view must date from the week of the interview.",
+        "Check every figure at source that same morning."
+      ],
+      "reponse30": "Every morning, I look at five markers: an equity index, a ten-year yield, a credit spread, the euro against the dollar and oil. Then I read [your main source]. This week, what stood out was [an event]. The market expected [a forecast] but got [the published figure], and [an asset] moved by [a change]. I take from it that [your interpretation], and I am watching [the next data release] to see whether I am wrong.",
+      "reponse90": "I have a short routine that I really do stick to.\n\nIn the morning, fifteen minutes. I look at five markers: equities, the ten-year yield, a credit spread, meaning the yield gap between corporate and government bonds, the euro against the dollar, and oil. I look for what moved, and above all for what did not move when I expected it to. Then I read [your main source]. At the weekend, I read something longer, such as [a publication you actually read], and I write five lines in a notebook.\n\nThis week, one fact struck me: [a specific event]. The market expected [a forecast]. The outcome was [the published figure]. The reaction was [the move in one asset], while [another asset] barely moved.\n\nMy interpretation: [one sentence, with cause and effect]. The competing explanation would be [another reading]. I lean towards the first, because [a concrete clue].\n\nFor a portfolio, I would draw a cautious conclusion: [a decision or a check, within reason]. And I know what would prove me wrong: [an upcoming release and the level that would change your mind].\n\nThat is mostly what my notebook is for. I reread my views from three months ago, and I see where I was wrong. Last time, it was about [a real mistake].",
+      "etapes": [
+        "The fact: one sentence, one date, one source.",
+        "The surprise: what was expected, what happened. A market mostly reacts to the gap between the two.",
+        "The reaction: one asset that moved, another that did not.",
+        "The view: a cause, a competing explanation, a consequence for a portfolio, and what would prove you wrong."
+      ],
+      "piege": "What rings hollow: reciting ten headlines, quoting a paper you do not read, or saying “markets are volatile”. A single fact understood all the way through is worth more. And a wrong figure about the current week is spotted at once.",
+      "relances": [
+        {
+          "q": "Where is the ten-year yield today?",
+          "r": "I give the level I saw that morning, rounded, and the direction: “About [level], [up or down] on the week.” If I do not know, I say so and I give the last level I am sure of, with its date. Making up a number is the only wrong answer."
+        },
+        {
+          "q": "What if the market has misread the news?",
+          "r": "It is possible, and I treat it as a hypothesis. I say what the price assumes, then what I believe, and which data will settle it: [the next release]. I stay cautious: when I disagree with the market, I first look for what I have missed before concluding that it is wrong."
+        },
+        {
+          "q": "What have you changed your mind about recently?",
+          "r": "I give a real case: “I thought that [your former view]. Then I saw [a fact] that did not fit. I changed my mind, and I noted why.” The topic matters little. What the recruiter wants is a view precise enough to be proven wrong, and someone who can admit it without five minutes of excuses."
+        }
+      ]
+    }
+  }
+]

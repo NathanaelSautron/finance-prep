@@ -818,8 +818,13 @@ async function checkEntretiens() {
 async function checkEntretiensPage(page, vp, base, errs) {
   const at = async (hash, sel) => { await page.goto(`${base}entretiens/#${hash}`); await page.waitForSelector(sel, { timeout: 5000 }); };
   const wide = async where => { const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > vp.width + 1) errs.push(`${where} : débordement horizontal (${w} px)`); };
-  await at("metier/asset-management", "#view-metiers .en-job"); await wide("métier");
-  await at("questions", "#view-questions .en-job");
+  await at("metier/asset-management", "#view-metiers .en-groupes summary"); await wide("métier");
+  await at("questions", "#view-questions .en-groupes summary");
+  if (await page.locator("#view-questions .en-quant a").count() !== 21) errs.push("les 21 renvois vers les modules Quant ne s'affichent pas");
+  await page.locator("#view-questions summary").first().click(); await wide("questions, un groupe ouvert");
+  await page.selectOption('[data-filtre="nature"]', "cas");
+  if (await page.locator("#view-questions .en-job:visible").count() !== 3) errs.push("le filtre Cas pratique ne montre pas les trois cas");
+  await page.selectOption('[data-filtre="nature"]', "");
   const ids = await page.$$eval("#view-questions [data-va]", l => l.map(b => b.dataset.va));
   for (const l of ["fr", "en"]) for (const id of ids) {
     await at(id, "#view-questions [data-corrige]");

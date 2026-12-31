@@ -6,7 +6,7 @@
 
 import { $, $$, esc, todayISO } from "../../shared/js/utils.js";
 import { CRITERES, NOTES, tirer, filtrer, bilanSerie, verdict } from "../moteur/bilan.js";
-import { choixLangue, liste, enonce, corrige, duree } from "./parties.js";
+import { NATURES, choixLangue, liste, enonce, corrige, duree } from "./parties.js";
 
 const ECHELLE = 120; // secondes représentées par la réglette
 
@@ -41,17 +41,17 @@ export function creerOral({ el, contexte, enregistrer, va }) {
   function reglages() {
     const c = contexte(), f = c.filtres;
     const metiers = c.metiers.filter(m => m.statut === "ouvert").map(m => [m.id, m.nom]);
-    const dispo = filtrer(c.questions, { metier: f.metier, theme: f.theme, niveau: f.niveau }).length;
-    const themes = [...new Set(c.questions.map(q => q.theme))].map(t => [t, c.themes[t]]);
+    const dispo = filtrer(c.questions, { metier: f.metier, theme: f.theme, niveau: f.niveau, nature: f.nature }).length;
+    const themes = Object.entries(c.themes).filter(([t]) => c.questions.some(q => q.theme === t));
     el.innerHTML = `
       <header><h1 class="fp-h1" tabindex="-1">Mode oral</h1><p class="fp-sub" style="max-width:62ch">Parle comme en entretien, à voix haute. Rien n'est enregistré par le micro : tu te notes toi-même à la fin de chaque question.</p></header>
       <div class="en-tools">
         ${liste("metier", "Métier", metiers, f.metier, "Tous")}${liste("theme", "Thème", themes, f.theme, "Tous")}
         ${liste("niveau", "Niveau", [[1, "1, bases"], [2, "2, confirmé"], [3, "3, exigeant"]], f.niveau, "Tous")}
-        ${liste("nombre", "Longueur", [[3, "3 questions"], [5, "5 questions"], [10, "10 questions"]], f.nombre || 3)}${choixLangue(c.langue)}
+        ${liste("nature", "Type", Object.entries(NATURES), f.nature, "Tous")}${liste("nombre", "Longueur", [[3, "3 questions"], [5, "5 questions"], [10, "10 questions"]], f.nombre || 3)}${choixLangue(c.langue)}
       </div>
       <div class="en-actions">${dispo ? `<button type="button" class="fp-btn fp-btn-primary en-big" data-lancer>Lancer la série</button><span class="fp-sm fp-muted">${dispo} question${dispo > 1 ? "s" : ""} possible${dispo > 1 ? "s" : ""}. Celles à reprendre passent en premier.</span>` : `<span>Aucune question ne réunit ces critères.</span> <button type="button" class="fp-btn" data-efface>Effacer les filtres</button>`}</div>`;
-    $("[data-lancer]", el)?.addEventListener("click", () => lancer(tirer(filtrer(c.questions, { metier: f.metier, theme: f.theme, niveau: f.niveau }), c.state.evals, Number(f.nombre || 3))));
+    $("[data-lancer]", el)?.addEventListener("click", () => lancer(tirer(filtrer(c.questions, { metier: f.metier, theme: f.theme, niveau: f.niveau, nature: f.nature }), c.state.evals, Number(f.nombre || 3))));
   }
 
   function lancer(qs) {

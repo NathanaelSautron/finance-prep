@@ -1,0 +1,1374 @@
+[
+  {
+    "id": "tc-trois-etats",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r30",
+        "libelle": "Flux de trésorerie : construction"
+      },
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r33",
+        "libelle": "Actifs de long terme"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Économie d'impôt (M€)",
+        "expression": "10*0.25",
+        "decimales": 1,
+        "fr": "2,5",
+        "en": "2.5"
+      },
+      {
+        "libelle": "Baisse du résultat net (M€)",
+        "expression": "10*(1-0.25)",
+        "decimales": 1,
+        "fr": "7,5",
+        "en": "7.5"
+      },
+      {
+        "libelle": "Variation de trésorerie (M€)",
+        "expression": "-10*(1-0.25)+10",
+        "decimales": 1,
+        "fr": "2,5",
+        "en": "2.5"
+      },
+      {
+        "libelle": "Variation du total de l'actif (M€)",
+        "expression": "-10+2.5",
+        "decimales": 1,
+        "fr": "−7,5",
+        "en": "−7.5"
+      },
+      {
+        "libelle": "Amortissement annuel de la machine (M€)",
+        "expression": "100/10",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      }
+    ],
+    "fr": {
+      "titre": "10 d'amortissement en plus",
+      "enonce": "Une société comptabilise 10 M€ d'amortissement de plus cette année. Que se passe-t-il au compte de résultat, au tableau des flux de trésorerie et au bilan ?",
+      "donnees": [
+        "Impôt sur les bénéfices : 25 %, payé en numéraire dans l'année.",
+        "L'amortissement supplémentaire est déductible fiscalement cette année.",
+        "La société est bénéficiaire et rien d'autre ne change."
+      ],
+      "reponse30": "Le résultat net baisse de 7,5 M€ et la trésorerie augmente de 2,5 M€. L'amortissement est une charge, mais aucun argent ne sort. Il réduit le bénéfice imposable de 10 M€, donc l'impôt de 2,5 M€. Au bilan, les immobilisations perdent 10 M€ et la trésorerie en gagne 2,5 : l'actif baisse de 7,5 M€. En face, les capitaux propres baissent aussi de 7,5 M€. Le bilan reste équilibré.",
+      "reponse90": "Un amortissement étale dans le temps le coût d'une machine déjà payée. C'est une charge comptable, sans sortie d'argent. Je suis ensuite les trois états dans l'ordre.\n\nAu compte de résultat, le résultat d'exploitation baisse de 10 M€. L'impôt baisse d'un quart de ce montant, soit 2,5 M€. Le résultat net perd donc 7,5 M€.\n\nAu tableau des flux, je pars de ce résultat net en baisse de 7,5 M€. J'ajoute les 10 M€ d'amortissement, puisque cette charge ne fait sortir aucun argent cette année. La trésorerie augmente de 2,5 M€ : c'est exactement l'impôt économisé.\n\nAu bilan, à l'actif, les immobilisations baissent de 10 M€ et la trésorerie monte de 2,5 M€, donc le total baisse de 7,5 M€. Au passif, les capitaux propres baissent du même montant, par le résultat. Les deux côtés sont égaux : c'est ma vérification.\n\nLa limite est fiscale. Si l'administration n'accepte pas cette charge, l'impôt ne bouge pas et la trésorerie non plus. Le gain peut aussi être temporaire : amortir plus vite aujourd'hui, c'est amortir moins demain.\n\nMa conclusion : le bénéfice baisse, la trésorerie monte un peu, et l'activité n'a pas changé. Voilà pourquoi un analyste lit toujours les deux ensemble.",
+      "etapes": [
+        "Compte de résultat : $-10$ avant impôt, $+2{,}5$ d'impôt en moins, donc $-10 \\times (1 - 0{,}25) = -7{,}5$ M€ de résultat net.",
+        "Flux de trésorerie : $-7{,}5 + 10 = +2{,}5$ M€.",
+        "Bilan, actif : $-10$ d'immobilisations et $+2{,}5$ de trésorerie, soit $-7{,}5$ M€.",
+        "Bilan, passif : $-7{,}5$ M€ de capitaux propres. Les deux côtés sont égaux."
+      ],
+      "piege": "Dire que la trésorerie baisse de 10 M€ ou de 7,5 M€, parce que le résultat baisse. L'amortissement ne fait sortir aucun argent : son seul effet sur la trésorerie passe par l'impôt.",
+      "relances": [
+        {
+          "q": "Et si cet amortissement n'est jamais déductible fiscalement ?",
+          "r": "L'impôt ne change pas. Le résultat net baisse de 10 M€, on rajoute 10 M€ d'amortissement au tableau des flux, et la trésorerie ne bouge pas. Au bilan, les immobilisations et les capitaux propres baissent chacun de 10 M€. L'opération devient purement comptable."
+        },
+        {
+          "q": "La société achète une machine à 100 M€ au comptant, amortie sur dix ans. Que se passe-t-il le premier jour ?",
+          "r": "Rien au compte de résultat. La trésorerie baisse de 100 M€, dans les flux d'investissement, et les immobilisations montent de 100 M€. Le total du bilan ne change pas. La charge arrive ensuite, à raison de 10 M€ par an si l'amortissement est linéaire et sans valeur résiduelle."
+        },
+        {
+          "q": "Même exercice : les stocks augmentent de 10 M€, payés au comptant.",
+          "r": "Le résultat ne bouge pas, car un stock n'est une charge que lorsqu'il est vendu. La trésorerie baisse de 10 M€, dans les flux d'exploitation. Au bilan, 10 M€ passent de la trésorerie aux stocks. C'est l'inverse de l'amortissement : de l'argent sort sans charge."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Depreciation goes up by 10",
+      "enonce": "A company books an extra €10m of depreciation this year. What happens to the income statement, the cash flow statement and the balance sheet?",
+      "donnees": [
+        "Corporate tax rate: 25%, paid in cash during the year.",
+        "The extra depreciation is tax-deductible this year.",
+        "The company is profitable and nothing else changes."
+      ],
+      "reponse30": "Net income falls by €7.5m and cash goes up by €2.5m. Depreciation is an expense, but no money leaves the company. It cuts taxable profit by €10m, so tax by €2.5m. On the balance sheet, fixed assets lose €10m and cash gains 2.5, so assets fall by €7.5m. On the other side, equity also falls by €7.5m. The balance sheet still balances.",
+      "reponse90": "Depreciation spreads the cost of a machine that has already been paid for. It is an accounting expense, with no cash going out. I then walk through the three statements in order.\n\nOn the income statement, operating profit falls by €10m. Tax falls by a quarter of that, or €2.5m. So net income is down by €7.5m.\n\nOn the cash flow statement, I start from that €7.5m drop in net income. I add back the €10m of depreciation, since no cash goes out for it this year. Cash goes up by €2.5m: exactly the tax saved.\n\nOn the balance sheet, fixed assets fall by €10m and cash rises by €2.5m, so total assets are down by €7.5m. On the other side, equity falls by the same amount, through net income. The two sides match: that is my check.\n\nThe caveat is tax. If the tax authority does not accept the expense, tax does not move and neither does cash. The gain can also be temporary: depreciating faster today means depreciating less tomorrow.\n\nMy conclusion: profit falls, cash rises slightly, and the business itself has not changed. That is why an analyst always reads the two together.",
+      "etapes": [
+        "Income statement: $-10$ before tax, $+2.5$ of tax saved, so $-10 \\times (1 - 0.25) = -7.5$, in €m, on net income.",
+        "Cash flow: $-7.5 + 10 = +2.5$, in €m.",
+        "Balance sheet, assets: $-10$ of fixed assets and $+2.5$ of cash, so $-7.5$, in €m.",
+        "Balance sheet, liabilities and equity: $-7.5$ of equity, in €m. The two sides match."
+      ],
+      "piege": "Saying that cash falls by €10m or €7.5m because profit falls. Depreciation takes no money out: its only effect on cash comes through tax.",
+      "relances": [
+        {
+          "q": "What if this depreciation is never tax-deductible?",
+          "r": "Tax does not change. Net income falls by €10m, we add back €10m of depreciation on the cash flow statement, and cash does not move. On the balance sheet, fixed assets and equity both fall by €10m. It becomes a pure accounting entry."
+        },
+        {
+          "q": "The company buys a €100m machine for cash, depreciated over ten years. What happens on day one?",
+          "r": "Nothing on the income statement. Cash falls by €100m, under investing cash flows, and fixed assets rise by €100m. Total assets do not change. The expense comes later, at €10m a year if depreciation is straight-line with no residual value."
+        },
+        {
+          "q": "Same exercise: inventory goes up by €10m, paid in cash.",
+          "r": "Net income does not move, because inventory only becomes an expense when it is sold. Cash falls by €10m, under operating cash flows. On the balance sheet, €10m moves from cash to inventory. It is the reverse of depreciation: money goes out with no expense."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-benefice-sans-cash",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t05-corpfin/r23",
+        "libelle": "Fonds de roulement et liquidité"
+      },
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r31",
+        "libelle": "Flux de trésorerie : analyse"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Besoin en fonds de roulement avant (M€)",
+        "expression": "3+2-1",
+        "decimales": 1,
+        "fr": "4,0",
+        "en": "4.0"
+      },
+      {
+        "libelle": "Besoin en fonds de roulement après (M€)",
+        "expression": "4.5+3-1.5",
+        "decimales": 1,
+        "fr": "6,0",
+        "en": "6.0"
+      },
+      {
+        "libelle": "Hausse du besoin (M€)",
+        "expression": "(4.5+3-1.5)-(3+2-1)",
+        "decimales": 1,
+        "fr": "2,0",
+        "en": "2.0"
+      },
+      {
+        "libelle": "Flux d'exploitation (M€)",
+        "expression": "1.2+0.3-2",
+        "decimales": 1,
+        "fr": "−0,5",
+        "en": "−0.5"
+      },
+      {
+        "libelle": "Flux après investissement (M€)",
+        "expression": "1.2+0.3-2-0.5",
+        "decimales": 1,
+        "fr": "−1,0",
+        "en": "−1.0"
+      },
+      {
+        "libelle": "Croissance des ventes (%)",
+        "expression": "(18/12-1)*100",
+        "decimales": 0,
+        "fr": "50",
+        "en": "50"
+      },
+      {
+        "libelle": "Délai client avant (jours)",
+        "expression": "3/12*360",
+        "decimales": 0,
+        "fr": "90",
+        "en": "90"
+      },
+      {
+        "libelle": "Délai client après (jours)",
+        "expression": "4.5/18*360",
+        "decimales": 0,
+        "fr": "90",
+        "en": "90"
+      },
+      {
+        "libelle": "Créances à 60 jours (M€)",
+        "expression": "18*60/360",
+        "decimales": 1,
+        "fr": "3,0",
+        "en": "3.0"
+      },
+      {
+        "libelle": "Trésorerie libérée (M€)",
+        "expression": "4.5-3",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      }
+    ],
+    "fr": {
+      "titre": "Bénéficiaire, mais sans trésorerie",
+      "enonce": "Une PME voit ses ventes passer de 12 à 18 M€ et gagne 1,2 M€. Pourtant, son banquier l'appelle : le compte est à découvert. Comment est-ce possible ? Est-ce grave ?",
+      "donnees": [
+        "Créances clients : de 3,0 à 4,5 M€. Stocks : de 2,0 à 3,0 M€. Dettes fournisseurs : de 1,0 à 1,5 M€.",
+        "Résultat net : 1,2 M€, après 0,3 M€ d'amortissement.",
+        "Investissements de l'année : 0,5 M€, payés au comptant.",
+        "Trésorerie nulle en début d'année ; ni emprunt, ni dividende.",
+        "Année de 360 jours, délais calculés sur les ventes."
+      ],
+      "reponse30": "C'est possible, car un bénéfice n'est pas un encaissement. La société a vendu, mais ses clients n'ont pas encore payé, et elle a dû remplir ses stocks. Son besoin en fonds de roulement a augmenté de 2,0 M€, plus que son bénéfice. Après investissement, il lui manque 1,0 M€. Ce n'est pas alarmant si les clients paient et si une banque finance cette croissance. Sans financement, une société rentable peut faire défaut.",
+      "reponse90": "Le besoin en fonds de roulement (working capital) est l'argent bloqué dans le cycle d'activité : stocks plus créances clients, moins dettes fournisseurs. Il était de 4,0 M€, il est de 6,0 M€. La croissance a donc absorbé 2,0 M€.\n\nJe reconstitue la trésorerie. Je pars du bénéfice, 1,2 M€. J'ajoute l'amortissement, 0,3 M€, car c'est une charge sans sortie d'argent. Je retire les 2,0 M€ bloqués : l'activité a consommé 0,5 M€. Avec 0,5 M€ d'investissement, il manque 1,0 M€. Voilà le découvert.\n\nEst-ce grave ? Je regarde d'où vient la hausse. Les ventes ont progressé de 50 %, et les créances, les stocks et les dettes fournisseurs aussi. Le délai de paiement des clients reste à 90 jours. La gestion ne s'est donc pas dégradée : c'est la croissance qui coûte. Si les créances avaient augmenté plus vite que les ventes, je craindrais des clients qui ne paient plus, ou des ventes gonflées.\n\nLes remèdes sont connus : relancer les clients, réduire les stocks, négocier avec les fournisseurs, et ouvrir une ligne de crédit à la bonne taille.\n\nMa conclusion : la société est rentable mais mal financée. Le problème se règle, à condition de s'en occuper avant la prochaine hausse des ventes.",
+      "etapes": [
+        "Besoin en fonds de roulement, avant puis après : $$\\begin{aligned}3{,}0 + 2{,}0 - 1{,}0 &= 4{,}0 \\\\ 4{,}5 + 3{,}0 - 1{,}5 &= 6{,}0\\end{aligned}$$",
+        "Flux d'exploitation : $1{,}2 + 0{,}3 - 2{,}0 = -0{,}5$ M€.",
+        "Flux après investissement : $-0{,}5 - 0{,}5 = -1{,}0$ M€.",
+        "Délai client : $\\frac{3{,}0}{12} \\times 360 = 90$ jours avant, $\\frac{4{,}5}{18} \\times 360 = 90$ jours après."
+      ],
+      "piege": "Oublier la variation du besoin en fonds de roulement et annoncer 1,2 plus 0,3 moins 0,5, soit 1,0 M€ de trésorerie en plus. C'est le bon chiffre avec le mauvais signe.",
+      "relances": [
+        {
+          "q": "Combien la société récupère-t-elle si ses clients paient à 60 jours ?",
+          "r": "Les créances passent à 18 fois 60 divisé par 360, soit 3,0 M€. Elle libère donc 1,5 M€, assez pour effacer le découvert. Mais ce gain n'arrive qu'une fois, et les clients peuvent demander une remise ou aller voir ailleurs."
+        },
+        {
+          "q": "Existe-t-il des sociétés où la croissance rapporte de la trésorerie ?",
+          "r": "Oui, quand le besoin en fonds de roulement est négatif. Un supermarché encaisse ses clients à la caisse et paie ses fournisseurs plus tard : plus il vend, plus il a d'argent disponible. L'effet s'inverse quand les ventes baissent, car il faut alors payer les anciennes factures avec moins d'encaissements."
+        },
+        {
+          "q": "Quel signal t'inquiéterait vraiment ?",
+          "r": "Un bénéfice qui monte pendant plusieurs années alors que les flux d'exploitation restent négatifs, surtout si les créances croissent plus vite que les ventes. Cela peut annoncer des impayés, ou des ventes comptabilisées trop tôt. Je demanderais alors l'âge des créances et le nom des principaux clients."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Profitable but out of cash",
+      "enonce": "A small company sees its sales go from €12m to €18m and earns €1.2m. Yet its bank calls: the account is overdrawn. How is that possible? Is it serious?",
+      "donnees": [
+        "Receivables: from €3.0m to €4.5m. Inventory: from €2.0m to €3.0m. Payables: from €1.0m to €1.5m.",
+        "Net income: €1.2m, after €0.3m of depreciation.",
+        "Capital expenditure for the year: €0.5m, paid in cash.",
+        "No cash at the start of the year; no borrowing, no dividend.",
+        "360-day year, payment periods measured on sales."
+      ],
+      "reponse30": "It is possible because profit is not cash. The company has made sales, but its customers have not paid yet, and it had to fill its warehouse. Its working capital went up by €2.0m, more than its profit. After capital expenditure, it is €1.0m short. That is not alarming if customers pay and a bank funds the growth. Without funding, a profitable company can still default.",
+      "reponse90": "Working capital is the money tied up in day-to-day business: inventory plus receivables, minus payables. It was €4.0m, it is now €6.0m. So growth has absorbed €2.0m.\n\nLet me rebuild the cash flow. I start from profit, €1.2m. I add back depreciation, €0.3m, because it is an expense with no cash going out. I take off the €2.0m tied up: operations used €0.5m. With €0.5m of capital expenditure, the company is €1.0m short. That is the overdraft.\n\nIs it serious? I look at where the increase comes from. Sales grew by 50%, and so did receivables, inventory and payables. Customers still take 90 days to pay. So management has not become sloppy: it is growth that costs money. If receivables had grown faster than sales, I would worry about customers who no longer pay, or inflated sales.\n\nThe remedies are well known: chase customers, cut inventory, negotiate with suppliers, and set up a credit line of the right size.\n\nMy conclusion: the company is profitable but poorly funded. The problem can be fixed, as long as it is dealt with before the next jump in sales.",
+      "etapes": [
+        "Working capital, before then after: $$\\begin{aligned}3.0 + 2.0 - 1.0 &= 4.0 \\\\ 4.5 + 3.0 - 1.5 &= 6.0\\end{aligned}$$",
+        "Operating cash flow: $1.2 + 0.3 - 2.0 = -0.5$, in €m.",
+        "Cash flow after capital expenditure: $-0.5 - 0.5 = -1.0$, in €m.",
+        "Customer payment period: $\\frac{3.0}{12} \\times 360 = 90$ days before, $\\frac{4.5}{18} \\times 360 = 90$ days after."
+      ],
+      "piege": "Forgetting the change in working capital and announcing 1.2 plus 0.3 minus 0.5, so €1.0m of extra cash. That is the right number with the wrong sign.",
+      "relances": [
+        {
+          "q": "How much does the company recover if its customers pay in 60 days?",
+          "r": "Receivables go to 18 times 60 divided by 360, or €3.0m. So it frees up €1.5m, enough to clear the overdraft. But that gain only happens once, and customers may ask for a discount or go elsewhere."
+        },
+        {
+          "q": "Are there companies where growth brings in cash?",
+          "r": "Yes, when working capital is negative. A supermarket collects money at the till and pays its suppliers later: the more it sells, the more cash it has. The effect reverses when sales fall, because it then has to pay old invoices with less money coming in."
+        },
+        {
+          "q": "What signal would really worry you?",
+          "r": "Profit that rises for several years while operating cash flow stays negative, especially if receivables grow faster than sales. It can point to unpaid invoices, or to sales booked too early. I would then ask for the age of the receivables and the names of the main customers."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-ebitda",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r28",
+        "libelle": "Compte de résultat"
+      },
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r37",
+        "libelle": "Techniques d'analyse et ratios"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "EBITDA (M€)",
+        "expression": "100-70",
+        "decimales": 0,
+        "fr": "30",
+        "en": "30"
+      },
+      {
+        "libelle": "EBIT (M€)",
+        "expression": "100-70-12",
+        "decimales": 0,
+        "fr": "18",
+        "en": "18"
+      },
+      {
+        "libelle": "Résultat avant impôt (M€)",
+        "expression": "18-6",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Impôt (M€)",
+        "expression": "12*0.25",
+        "decimales": 0,
+        "fr": "3",
+        "en": "3"
+      },
+      {
+        "libelle": "Résultat net (M€)",
+        "expression": "12*(1-0.25)",
+        "decimales": 0,
+        "fr": "9",
+        "en": "9"
+      },
+      {
+        "libelle": "Argent restant (M€)",
+        "expression": "30-14-6-3",
+        "decimales": 0,
+        "fr": "7",
+        "en": "7"
+      },
+      {
+        "libelle": "EBITDA moins investissements, société légère (M€)",
+        "expression": "30-5",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "EBITDA moins investissements, société lourde (M€)",
+        "expression": "30-25",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "EBITDA après activation du développement (M€)",
+        "expression": "30+4",
+        "decimales": 0,
+        "fr": "34",
+        "en": "34"
+      }
+    ],
+    "fr": {
+      "titre": "EBITDA, EBIT et résultat net",
+      "enonce": "Une société fait 100 M€ de ventes. Calcule son EBITDA, son EBIT et son résultat net. À quoi sert chacun ? Et que cache l'EBITDA ?",
+      "donnees": [
+        "Charges d'exploitation payées en numéraire : 70 M€.",
+        "Amortissements : 12 M€. Intérêts : 6 M€. Impôt : 25 % du résultat avant impôt.",
+        "Investissements de l'année : 14 M€.",
+        "Besoin en fonds de roulement stable."
+      ],
+      "reponse30": "L'EBITDA est de 30 M€, l'EBIT de 18 M€ et le résultat net de 9 M€. L'EBITDA mesure ce que rapporte l'activité avant amortissements, intérêts et impôt. L'EBIT retire l'usure des machines. Le résultat net est ce qui revient aux actionnaires. L'EBITDA cache surtout les investissements : ici, après 14 M€ de machines, les intérêts et l'impôt, il ne reste que 7 M€ d'argent disponible.",
+      "reponse90": "Je descends le compte de résultat. 100 M€ de ventes moins 70 M€ de charges font 30 M€ : c'est l'EBITDA, le bénéfice avant intérêts, impôts et amortissements. Je retire 12 M€ d'amortissement : l'EBIT, le résultat d'exploitation, est de 18 M€. Je retire 6 M€ d'intérêts, puis 3 M€ d'impôt : le résultat net est de 9 M€.\n\nChacun répond à une question différente. L'EBITDA compare des sociétés du même secteur, quels que soient leur dette et leur rythme d'amortissement ; les prêteurs y rapportent la dette. L'EBIT dit si l'activité est rentable une fois l'outil de production payé. Le résultat net intéresse l'actionnaire, car il sert au bénéfice par action et au dividende.\n\nMais l'EBITDA n'est pas de la trésorerie. Il ignore les investissements, les intérêts, l'impôt et les variations de stocks ou de créances. Ici, si je retire 14 M€ d'investissement, 6 d'intérêts et 3 d'impôt, il reste 7 M€ sur 30. Dans une activité lourde, comme l'industrie, l'écart est souvent énorme.\n\nMa conclusion : j'utilise l'EBITDA pour comparer, jamais seul. S'il fallait n'en garder qu'un pour juger l'activité, je prendrais l'EBIT, car une machine usée finit toujours par se remplacer.",
+      "etapes": [
+        "EBITDA : $100 - 70 = 30$ M€.",
+        "EBIT : $30 - 12 = 18$ M€.",
+        "Résultat net : $$(18 - 6) \\times (1 - 0{,}25) = 9$$",
+        "Argent restant : $30 - 14 - 6 - 3 = 7$ M€."
+      ],
+      "piege": "Présenter les 30 M€ d'EBITDA comme l'argent gagné dans l'année. Il ne reste que 7 M€ après les investissements, les intérêts et l'impôt.",
+      "relances": [
+        {
+          "q": "Deux sociétés ont 30 M€ d'EBITDA. L'une investit 5 M€ par an, l'autre 25 M€. Même valeur ?",
+          "r": "Non, à croissance égale. La première garde 25 M€ avant intérêts et impôt, la seconde 5 M€. Appliquer le même multiple d'EBITDA aux deux serait une erreur. Je vérifierais tout de même si la seconde investit pour entretenir son outil ou pour grandir : ce n'est pas la même dépense."
+        },
+        {
+          "q": "Comment une société peut-elle gonfler son EBITDA sans tricher ?",
+          "r": "En inscrivant à l'actif des dépenses de développement, quand les règles le permettent. Si 4 M€ de salaires d'ingénieurs passent des charges aux immobilisations, l'EBITDA monte de 30 à 34 M€. Aucun euro de plus n'est entré. La dépense reviendra plus tard, en amortissement, donc sous l'EBITDA."
+        },
+        {
+          "q": "Que penses-tu d'un EBITDA « ajusté » ?",
+          "r": "Je le lis avec prudence. Retirer un vrai coût exceptionnel est légitime. Mais si une société annonce des restructurations exceptionnelles chaque année, elles font partie de son activité. Je refais donc le calcul à partir des comptes publiés, et je regarde l'écart entre les deux chiffres sur plusieurs années."
+        }
+      ]
+    },
+    "en": {
+      "titre": "EBITDA, EBIT and net income",
+      "enonce": "A company has sales of €100m. Work out its EBITDA, its EBIT and its net income. What is each one for? And what does EBITDA hide?",
+      "donnees": [
+        "Operating costs paid in cash: €70m.",
+        "Depreciation: €12m. Interest: €6m. Tax: 25% of pre-tax profit.",
+        "Capital expenditure for the year: €14m.",
+        "Working capital unchanged."
+      ],
+      "reponse30": "EBITDA is €30m, EBIT is €18m and net income is €9m. EBITDA measures what the business earns before depreciation, interest and tax. EBIT takes off the wear and tear on the machines. Net income is what belongs to shareholders. What EBITDA mainly hides is capital expenditure: here, after €14m of machines, interest and tax, only €7m of cash is left.",
+      "reponse90": "I work my way down the income statement. Sales of €100m minus €70m of costs make €30m: that is EBITDA, earnings before interest, tax, depreciation and amortisation. I take off €12m of depreciation: EBIT, the operating profit, is €18m. I take off €6m of interest, then €3m of tax: net income is €9m.\n\nEach one answers a different question. EBITDA compares companies in the same sector, whatever their debt and depreciation policy; lenders set debt against it. EBIT tells you whether the business is profitable once the equipment has been paid for. Net income matters to shareholders, because it drives earnings per share and the dividend.\n\nBut EBITDA is not cash. It ignores capital expenditure, interest, tax, and changes in inventory or receivables. Here, if I take off €14m of capital expenditure, 6 of interest and 3 of tax, €7m is left out of 30. In a heavy industry, the gap is often huge.\n\nMy conclusion: I use EBITDA to compare, never on its own. If I could keep only one to judge the business, I would take EBIT, because a worn-out machine has to be replaced in the end.",
+      "etapes": [
+        "EBITDA: $100 - 70 = 30$, in €m.",
+        "EBIT: $30 - 12 = 18$, in €m.",
+        "Net income: $$(18 - 6) \\times (1 - 0.25) = 9$$",
+        "Cash left: $30 - 14 - 6 - 3 = 7$, in €m."
+      ],
+      "piege": "Presenting the €30m of EBITDA as the cash earned in the year. Only €7m is left after capital expenditure, interest and tax.",
+      "relances": [
+        {
+          "q": "Two companies have EBITDA of €30m. One invests €5m a year, the other €25m. Same value?",
+          "r": "No, not if growth is the same. The first keeps €25m before interest and tax, the second €5m. Using the same EBITDA multiple for both would be a mistake. I would still check whether the second one is spending to maintain its equipment or to grow: it is not the same kind of spending."
+        },
+        {
+          "q": "How can a company inflate its EBITDA without cheating?",
+          "r": "By capitalising development costs, when the rules allow it. If €4m of engineers' salaries moves from expenses to fixed assets, EBITDA goes from €30m to €34m. Not one extra euro has come in. The cost will come back later as amortisation, so below EBITDA."
+        },
+        {
+          "q": "What do you make of 'adjusted' EBITDA?",
+          "r": "I read it with caution. Removing a genuine one-off cost is fair. But if a company reports exceptional restructuring every year, it is part of the business. So I redo the calculation from the published accounts, and I look at the gap between the two figures over several years."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-dcf",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r44",
+        "libelle": "Flux actualisés et modèles de croissance"
+      },
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r46",
+        "libelle": "Prévisions pour la valorisation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Flux disponible annuel (M€)",
+        "expression": "140*(1-0.25)+30-33-2",
+        "decimales": 0,
+        "fr": "100",
+        "en": "100"
+      },
+      {
+        "libelle": "Valeur actuelle des cinq flux (M€)",
+        "expression": "100*(1-1.1**-5)/0.1",
+        "decimales": 0,
+        "fr": "379",
+        "en": "379"
+      },
+      {
+        "libelle": "Valeur terminale dans cinq ans (M€)",
+        "expression": "100*1.02/(0.1-0.02)",
+        "decimales": 0,
+        "fr": "1 275",
+        "en": "1,275"
+      },
+      {
+        "libelle": "Valeur terminale actualisée (M€)",
+        "expression": "1275/1.1**5",
+        "decimales": 0,
+        "fr": "792",
+        "en": "792"
+      },
+      {
+        "libelle": "Valeur d'entreprise (M€)",
+        "expression": "100*(1-1.1**-5)/0.1+1275/1.1**5",
+        "decimales": 0,
+        "fr": "1 171",
+        "en": "1,171"
+      },
+      {
+        "libelle": "Poids de la valeur terminale (%)",
+        "expression": "1275/1.1**5/(100*(1-1.1**-5)/0.1+1275/1.1**5)*100",
+        "decimales": 0,
+        "fr": "68",
+        "en": "68"
+      },
+      {
+        "libelle": "Valeur des fonds propres (M€)",
+        "expression": "100*(1-1.1**-5)/0.1+1275/1.1**5-200",
+        "decimales": 0,
+        "fr": "971",
+        "en": "971"
+      },
+      {
+        "libelle": "Valeur par action (€)",
+        "expression": "(100*(1-1.1**-5)/0.1+1275/1.1**5-200)/50",
+        "decimales": 1,
+        "fr": "19,4",
+        "en": "19.4"
+      },
+      {
+        "libelle": "Valeur par action, croissance de 3 % (€)",
+        "expression": "(100*(1-1.1**-5)/0.1+103/0.07/1.1**5-200)/50",
+        "decimales": 1,
+        "fr": "21,9",
+        "en": "21.9"
+      },
+      {
+        "libelle": "Valeur par action, taux de 11 % (€)",
+        "expression": "(100*(1-1.11**-5)/0.11+102/0.09/1.11**5-200)/50",
+        "decimales": 1,
+        "fr": "16,8",
+        "en": "16.8"
+      },
+      {
+        "libelle": "EBITDA (M€)",
+        "expression": "140+30",
+        "decimales": 0,
+        "fr": "170",
+        "en": "170"
+      },
+      {
+        "libelle": "Multiple implicite de la valeur terminale",
+        "expression": "1275/170",
+        "decimales": 1,
+        "fr": "7,5",
+        "en": "7.5"
+      },
+      {
+        "libelle": "EBIT après impôt (M€)",
+        "expression": "140*(1-0.25)",
+        "decimales": 0,
+        "fr": "105",
+        "en": "105"
+      },
+      {
+        "libelle": "Flux de l'année six (M€)",
+        "expression": "100*1.02",
+        "decimales": 0,
+        "fr": "102",
+        "en": "102"
+      },
+      {
+        "libelle": "Fausse valeur d'entreprise, valeur terminale non actualisée (M€)",
+        "expression": "100*(1-1.1**-5)/0.1+1275",
+        "decimales": 0,
+        "fr": "1 654",
+        "en": "1,654"
+      },
+      {
+        "libelle": "Fausse valeur par action (€)",
+        "expression": "(100*(1-1.1**-5)/0.1+1275-200)/50",
+        "decimales": 1,
+        "fr": "29,1",
+        "en": "29.1"
+      }
+    ],
+    "fr": {
+      "titre": "Valoriser par les flux actualisés",
+      "enonce": "Explique-moi en cinq étapes comment tu valorises une société par ses flux de trésorerie, avec les chiffres ci-dessous. Quel poids a la valeur terminale, et qu'est-ce que cela t'inspire ?",
+      "donnees": [
+        "Chaque année pendant cinq ans : EBIT 140 M€, amortissements 30 M€, investissements 33 M€, hausse du besoin en fonds de roulement 2 M€.",
+        "Impôt : 25 %. Coût moyen du capital : 10 %.",
+        "Au-delà de la cinquième année, le flux croît de 2 % par an sans fin.",
+        "Flux versés en fin d'année. Dette nette : 200 M€. 50 millions d'actions."
+      ],
+      "reponse30": "Je prévois les flux disponibles, je choisis un taux, j'estime une valeur terminale, j'actualise le tout, puis je retire la dette nette. Ici, l'entreprise vaut environ 1 171 M€ et l'action 19,4 €. La valeur terminale, c'est-à-dire tout ce qui vient après la cinquième année, pèse 68 % du total. Ma conclusion dépend donc surtout d'hypothèses lointaines. Je présente toujours une fourchette, avec un contrôle par les multiples de sociétés comparables.",
+      "reponse90": "L'idée du DCF (discounted cash flow) : une société vaut l'argent qu'elle produira, ramené à aujourd'hui.\n\nPremière étape, le flux disponible. Je prends l'EBIT après impôt, 105 M€, j'ajoute 30 d'amortissement, je retire 33 d'investissement et 2 de besoin en fonds de roulement : 100 M€ par an.\n\nDeuxième étape, le taux : 10 %, le rendement moyen exigé par les actionnaires et les prêteurs.\n\nTroisième étape, la valeur terminale. Le flux de l'année six, 102 M€, divisé par 10 moins 2 %, donne 1 275 M€ dans cinq ans.\n\nQuatrième étape, j'actualise. Les cinq flux valent 379 M€, la valeur terminale 792 M€. Total : 1 171 M€.\n\nCinquième étape, je retire 200 M€ de dette nette. Il reste 971 M€ pour les actionnaires, soit 19,4 € par action.\n\nLa valeur terminale pèse 68 %. C'est courant, mais cela rend le résultat fragile. Avec 3 % de croissance à l'infini, l'action vaut 21,9 €. Avec un taux de 11 %, elle vaut 16,8 €. Un seul point change donc la valeur de plus de 10 %.\n\nMa conclusion : 19,4 € est un point central, pas une vérité. Le DCF sert surtout à comprendre quelles hypothèses justifient un cours, et je le confronte toujours à d'autres méthodes.",
+      "etapes": [
+        "Flux disponible : $$\\begin{aligned}&140 \\times (1 - 0{,}25) + 30 - 33 - 2 \\\\ &= 105 + 30 - 33 - 2 = 100\\end{aligned}$$",
+        "Valeur actuelle des cinq flux : $$100 \\times \\frac{1 - 1{,}10^{-5}}{0{,}10} \\approx 379$$",
+        "Valeur terminale dans cinq ans : $$\\frac{100 \\times 1{,}02}{0{,}10 - 0{,}02} = 1\\,275$$",
+        "Valeur terminale actualisée : $\\frac{1\\,275}{1{,}10^5} \\approx 792$ M€, soit $\\frac{792}{1\\,171} \\approx 68\\,\\%$ du total.",
+        "Valeur par action : $$\\frac{379 + 792 - 200}{50} = \\frac{971}{50} \\approx 19{,}4$$"
+      ],
+      "piege": "Oublier d'actualiser la valeur terminale : 379 plus 1 275 donne 1 654 M€, soit 29,1 € par action au lieu de 19,4 €. Autre oubli classique : ne pas retirer la dette nette.",
+      "relances": [
+        {
+          "q": "Comment vérifies-tu que ta valeur terminale est raisonnable ?",
+          "r": "Je la traduis en multiple. L'EBITDA est de 170 M€, donc 1 275 M€ représentent 7,5 fois l'EBITDA. Je compare ce chiffre aux multiples de sociétés comparables. S'il est bien plus élevé, ma croissance ou mon taux sont sans doute trop optimistes. Je vérifie aussi que les investissements suffisent à soutenir la croissance."
+        },
+        {
+          "q": "Pourquoi ne pas mettre 6 % de croissance à l'infini ?",
+          "r": "Parce qu'aucune société ne peut croître toujours plus vite que l'économie : elle finirait par devenir plus grosse qu'elle. Je reste donc sous la croissance de long terme de l'économie, inflation comprise. À 6 %, la formule donnerait un résultat, mais il n'aurait pas de sens économique."
+        },
+        {
+          "q": "Pourquoi actualiser au coût moyen du capital, et pas au coût des fonds propres ?",
+          "r": "Parce que ces flux sont calculés avant intérêts : ils rémunèrent les actionnaires et les prêteurs. Le taux doit donc refléter les deux. Si je partais des flux après paiement de la dette, qui vont aux seuls actionnaires, je prendrais le coût des fonds propres et je ne retirerais plus la dette."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Discounted cash flow valuation",
+      "enonce": "Talk me through, in five steps, how you value a company from its cash flows, using the figures below. How much of it is terminal value, and what does that tell you?",
+      "donnees": [
+        "Each year for five years: EBIT €140m, depreciation €30m, capital expenditure €33m, increase in working capital €2m.",
+        "Tax rate: 25%. Weighted average cost of capital: 10%.",
+        "Beyond year five, cash flow grows by 2% a year forever.",
+        "Cash flows paid at year end. Net debt: €200m. 50 million shares."
+      ],
+      "reponse30": "I forecast free cash flows, choose a rate, estimate a terminal value, discount everything, then take off net debt. Here, the business is worth about €1,171m and each share €19.4. Terminal value, meaning everything after year five, makes up 68% of the total. So my conclusion depends mostly on distant assumptions. I always present a range, with a cross-check against the multiples of comparable companies.",
+      "reponse90": "The idea behind a DCF, or discounted cash flow: a company is worth the cash it will produce, brought back to today.\n\nStep one, free cash flow. I take EBIT after tax, €105m, add 30 of depreciation, take off 33 of capital expenditure and 2 of working capital: €100m a year.\n\nStep two, the rate: 10%, the average return required by shareholders and lenders.\n\nStep three, terminal value. The year-six cash flow, €102m, divided by 10 minus 2%, gives €1,275m in five years' time.\n\nStep four, I discount. The five cash flows are worth €379m, the terminal value €792m. Total: €1,171m.\n\nStep five, I take off €200m of net debt. That leaves €971m for shareholders, or €19.4 per share.\n\nTerminal value is 68%. That is common, but it makes the result fragile. With 3% perpetual growth, the share is worth €21.9. With an 11% rate, it is worth €16.8. So a single percentage point moves the value by more than 10%.\n\nMy conclusion: €19.4 is a central point, not the truth. A DCF is mostly useful to understand which assumptions justify a price, and I always set it against other methods.",
+      "etapes": [
+        "Free cash flow: $$\\begin{aligned}&140 \\times (1 - 0.25) + 30 - 33 - 2 \\\\ &= 105 + 30 - 33 - 2 = 100\\end{aligned}$$",
+        "Present value of the five cash flows: $$100 \\times \\frac{1 - 1.10^{-5}}{0.10} \\approx 379$$",
+        "Terminal value in five years: $$\\frac{100 \\times 1.02}{0.10 - 0.02} = 1{,}275$$",
+        "Discounted terminal value: $\\frac{1{,}275}{1.10^5} \\approx 792$, in €m, or $\\frac{792}{1{,}171} \\approx 68\\%$ of the total.",
+        "Value per share: $$\\frac{379 + 792 - 200}{50} = \\frac{971}{50} \\approx 19.4$$"
+      ],
+      "piege": "Forgetting to discount the terminal value: 379 plus 1,275 gives €1,654m, or €29.1 per share instead of €19.4. Another classic: not taking off net debt.",
+      "relances": [
+        {
+          "q": "How do you check that your terminal value is reasonable?",
+          "r": "I turn it into a multiple. EBITDA is €170m, so €1,275m is 7.5 times EBITDA. I compare that with the multiples of comparable companies. If it is much higher, my growth or my rate is probably too optimistic. I also check that capital expenditure is enough to support the growth."
+        },
+        {
+          "q": "Why not use 6% perpetual growth?",
+          "r": "Because no company can grow faster than the economy forever: it would end up bigger than the economy itself. So I stay below the economy's long-run growth, inflation included. At 6%, the formula would still give a number, but it would make no economic sense."
+        },
+        {
+          "q": "Why discount at the weighted average cost of capital and not at the cost of equity?",
+          "r": "Because these cash flows are before interest: they pay both shareholders and lenders. So the rate has to reflect both. If I started from cash flows after debt payments, which go to shareholders only, I would use the cost of equity and I would no longer take off the debt."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-cmpc",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t05-corpfin/r25",
+        "libelle": "Structure du capital"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Coût de la dette après impôt (%)",
+        "expression": "5*(1-0.25)",
+        "decimales": 2,
+        "fr": "3,75",
+        "en": "3.75"
+      },
+      {
+        "libelle": "Coût moyen de départ (%)",
+        "expression": "0.6*10+0.4*3.75",
+        "decimales": 1,
+        "fr": "7,5",
+        "en": "7.5"
+      },
+      {
+        "libelle": "Coût de la dette après impôt, 60 % de dette (%)",
+        "expression": "7*(1-0.25)",
+        "decimales": 2,
+        "fr": "5,25",
+        "en": "5.25"
+      },
+      {
+        "libelle": "Coût moyen avec 60 % de dette (%)",
+        "expression": "0.4*13+0.6*5.25",
+        "decimales": 2,
+        "fr": "8,35",
+        "en": "8.35"
+      },
+      {
+        "libelle": "Faux coût moyen, coûts inchangés (%)",
+        "expression": "0.4*10+0.6*3.75",
+        "decimales": 2,
+        "fr": "6,25",
+        "en": "6.25"
+      },
+      {
+        "libelle": "Coût moyen aux poids comptables (%)",
+        "expression": "300/700*10+400/700*3.75",
+        "decimales": 1,
+        "fr": "6,4",
+        "en": "6.4"
+      }
+    ],
+    "fr": {
+      "titre": "Coût moyen du capital et dette",
+      "enonce": "Une société se finance avec 60 % de fonds propres et 40 % de dette. Calcule son coût moyen pondéré du capital. Son directeur financier veut monter à 60 % de dette « pour réduire ce coût ». A-t-il raison ?",
+      "donnees": [
+        "Aujourd'hui : fonds propres 600 M€ et dette 400 M€, en valeur de marché.",
+        "Coût des fonds propres : 10 %. Coût de la dette : 5 % avant impôt. Impôt : 25 %.",
+        "Avec 60 % de dette, ses banquiers estiment ces coûts à 13 % et 7 %.",
+        "Intérêts entièrement déductibles."
+      ],
+      "reponse30": "Aujourd'hui, le coût moyen est de 7,5 %. Avec 60 % de dette, il monterait à 8,35 % : le directeur financier a donc tort ici. La dette coûte moins cher que les actions, mais plus on en prend, plus les actionnaires et les prêteurs demandent une rémunération élevée. Un peu de dette fait souvent baisser le coût moyen, grâce à l'impôt. Trop de dette le fait remonter.",
+      "reponse90": "Le coût moyen pondéré du capital (WACC) est le rendement que l'entreprise doit offrir, en moyenne, à ceux qui la financent. Les fonds propres coûtent 10 % et pèsent 60 %. La dette coûte 5 %, mais les intérêts réduisent l'impôt, donc 3,75 % après impôt, avec un poids de 40 %. Je trouve 6 plus 1,5, soit 7,5 %.\n\nLe directeur financier raisonne ainsi : la dette est moins chère, donc prenons-en plus. Avec des coûts inchangés, il trouverait 6,25 %. Mais ces coûts changent. Les intérêts passent avant les actionnaires, dont la part devient plus risquée. Les prêteurs, eux, craignent davantage un défaut. Avec 13 % et 7 %, le coût moyen passe à 8,35 %.\n\nLa théorie l'explique bien. Sans impôt ni coût de faillite, changer le financement ne change rien au coût moyen : on partage seulement le même risque autrement. L'impôt crée un avantage pour la dette ; le risque de difficultés financières crée un coût. Entre les deux, il existe une zone raisonnable, différente selon les métiers.\n\nMa limite : les 13 % et 7 % sont des estimations, et je les testerais.\n\nMa conclusion : je ne monterais pas à 60 %. Le bon niveau dépend de la stabilité des flux, plus que d'une formule.",
+      "etapes": [
+        "Coût de la dette après impôt : $5\\,\\% \\times (1 - 0{,}25) = 3{,}75\\,\\%$.",
+        "Coût moyen aujourd'hui : $$\\begin{aligned}&0{,}60 \\times 10 + 0{,}40 \\times 3{,}75 \\\\ &= 6{,}0 + 1{,}5 = 7{,}5\\end{aligned}$$",
+        "Avec 60 % de dette, coût après impôt de $7\\,\\% \\times 0{,}75 = 5{,}25\\,\\%$ : $$\\begin{aligned}&0{,}40 \\times 13 + 0{,}60 \\times 5{,}25 \\\\ &= 5{,}20 + 3{,}15 = 8{,}35\\end{aligned}$$"
+      ],
+      "piege": "Changer les poids en gardant les coûts de 10 % et 5 % : on trouve 6,25 % et on conclut que la dette est toujours une bonne affaire. Autre oubli : l'effet de l'impôt sur les intérêts.",
+      "relances": [
+        {
+          "q": "Pourquoi prendre des valeurs de marché et pas le bilan ?",
+          "r": "Parce que les investisseurs exigent un rendement sur ce que leur part vaut aujourd'hui, pas sur ce qui a été versé il y a vingt ans. Si les fonds propres comptables n'étaient que de 300 M€, avec la même dette, je trouverais environ 6,4 % au lieu de 7,5 %. Je sous-estimerais donc le coût du capital."
+        },
+        {
+          "q": "Un projet rapporte 8,5 %. La société doit-elle l'accepter ?",
+          "r": "Pas automatiquement. S'il a le même risque que l'activité actuelle, oui, car 8,5 % dépasse 7,5 %. S'il est plus risqué, je dois le comparer à un taux adapté à son propre risque, par exemple 10 %, et alors je le refuse. Le coût moyen de la société ne vaut que pour ses projets habituels."
+        },
+        {
+          "q": "Quelles sociétés supportent beaucoup de dette ?",
+          "r": "Celles dont les flux sont stables et prévisibles, et dont les actifs peuvent servir de garantie : réseaux, concessions, immobilier loué à long terme. Une jeune société technologique ou une activité très cyclique en supporte beaucoup moins, car une seule mauvaise année peut suffire à la mettre en difficulté."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Cost of capital and debt",
+      "enonce": "A company is funded with 60% equity and 40% debt. Work out its weighted average cost of capital. Its finance director wants to go to 60% debt 'to bring that cost down'. Is she right?",
+      "donnees": [
+        "Today: equity of €600m and debt of €400m, at market value.",
+        "Cost of equity: 10%. Cost of debt: 5% before tax. Tax rate: 25%.",
+        "With 60% debt, her bankers estimate those costs at 13% and 7%.",
+        "Interest fully tax-deductible."
+      ],
+      "reponse30": "Today, the weighted average cost is 7.5%. With 60% debt, it would rise to 8.35%, so the finance director is wrong here. Debt is cheaper than equity, but the more you take on, the higher the return shareholders and lenders demand. A little debt often lowers the average cost, thanks to tax. Too much debt pushes it back up.",
+      "reponse90": "The weighted average cost of capital, or WACC, is the return a company must offer, on average, to those who fund it. Equity costs 10% and has a 60% weight. Debt costs 5%, but interest reduces tax, so 3.75% after tax, with a 40% weight. I get 6 plus 1.5, so 7.5%.\n\nThe finance director's logic is: debt is cheaper, so let's take more. With unchanged costs, she would get 6.25%. But those costs do change. Interest is paid before shareholders, whose slice becomes riskier. Lenders, for their part, worry more about a default. At 13% and 7%, the average cost goes to 8.35%.\n\nTheory explains this well. With no tax and no cost of bankruptcy, changing the funding mix does nothing to the average cost: you just share the same risk differently. Tax creates an advantage for debt; the risk of financial distress creates a cost. Between the two, there is a sensible range, which differs from one industry to another.\n\nMy caveat: the 13% and 7% are estimates, and I would test them.\n\nMy conclusion: I would not go to 60%. The right level depends on how stable the cash flows are, more than on a formula.",
+      "etapes": [
+        "After-tax cost of debt: $5\\% \\times (1 - 0.25) = 3.75\\%$.",
+        "Average cost today: $$\\begin{aligned}&0.60 \\times 10 + 0.40 \\times 3.75 \\\\ &= 6.0 + 1.5 = 7.5\\end{aligned}$$",
+        "With 60% debt, after-tax cost of $7\\% \\times 0.75 = 5.25\\%$: $$\\begin{aligned}&0.40 \\times 13 + 0.60 \\times 5.25 \\\\ &= 5.20 + 3.15 = 8.35\\end{aligned}$$"
+      ],
+      "piege": "Changing the weights but keeping the costs at 10% and 5%: you get 6.25% and conclude that debt is always a good deal. Another slip: forgetting the tax effect on interest.",
+      "relances": [
+        {
+          "q": "Why use market values and not the balance sheet?",
+          "r": "Because investors require a return on what their stake is worth today, not on what was paid in twenty years ago. If book equity were only €300m, with the same debt, I would get about 6.4% instead of 7.5%. So I would underestimate the cost of capital."
+        },
+        {
+          "q": "A project returns 8.5%. Should the company accept it?",
+          "r": "Not automatically. If it carries the same risk as the current business, yes, because 8.5% is above 7.5%. If it is riskier, I have to compare it with a rate that fits its own risk, say 10%, and then I turn it down. The company's average cost only applies to its usual projects."
+        },
+        {
+          "q": "Which companies can carry a lot of debt?",
+          "r": "Those with stable, predictable cash flows and assets that can serve as collateral: networks, concessions, property let on long leases. A young technology company or a very cyclical business can carry much less, because a single bad year can be enough to put it in trouble."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-roe-dupont",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r37",
+        "libelle": "Techniques d'analyse et ratios"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Marge nette d'Iris (%)",
+        "expression": "15/150*100",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      },
+      {
+        "libelle": "Rotation d'Iris",
+        "expression": "150/150",
+        "decimales": 1,
+        "fr": "1,0",
+        "en": "1.0"
+      },
+      {
+        "libelle": "Levier d'Iris",
+        "expression": "150/100",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "ROE d'Iris (%)",
+        "expression": "15/150*150/150*150/100*100",
+        "decimales": 0,
+        "fr": "15",
+        "en": "15"
+      },
+      {
+        "libelle": "Marge nette de Lotus (%)",
+        "expression": "15/500*100",
+        "decimales": 0,
+        "fr": "3",
+        "en": "3"
+      },
+      {
+        "libelle": "Rotation de Lotus",
+        "expression": "500/400",
+        "decimales": 2,
+        "fr": "1,25",
+        "en": "1.25"
+      },
+      {
+        "libelle": "Levier de Lotus",
+        "expression": "400/100",
+        "decimales": 1,
+        "fr": "4,0",
+        "en": "4.0"
+      },
+      {
+        "libelle": "ROE d'Iris après choc (%)",
+        "expression": "(10-2)*1*1.5",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "ROE de Lotus après choc (%)",
+        "expression": "(3-2)*1.25*4",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "ROE d'Iris après rachat par dette (%)",
+        "expression": "15/75*100",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Levier d'Iris après rachat",
+        "expression": "150/75",
+        "decimales": 1,
+        "fr": "2,0",
+        "en": "2.0"
+      },
+      {
+        "libelle": "Croissance finançable (%)",
+        "expression": "15*0.6",
+        "decimales": 0,
+        "fr": "9",
+        "en": "9"
+      }
+    ],
+    "fr": {
+      "titre": "Même ROE, sociétés différentes",
+      "enonce": "Iris et Lotus affichent toutes les deux une rentabilité des fonds propres (ROE) de 15 %. Décompose ces deux chiffres. Laquelle préfères-tu ?",
+      "donnees": [
+        "Iris : ventes 150 M€, résultat net 15 M€, actif 150 M€, fonds propres 100 M€.",
+        "Lotus : ventes 500 M€, résultat net 15 M€, actif 400 M€, fonds propres 100 M€.",
+        "Décomposition DuPont en trois facteurs, avec les montants de fin d'année.",
+        "Test de résistance : la marge nette perd 2 points dans les deux sociétés, tout le reste étant inchangé."
+      ],
+      "reponse30": "Je préfère Iris. Le ROE est le même, mais il ne vient pas du même endroit. Iris gagne 10 % de marge avec peu de dette. Lotus ne gagne que 3 % de marge et compense par un levier de 4,0 : ses actifs valent quatre fois ses fonds propres. Si la marge perd 2 points, le ROE d'Iris tombe à 12 %, celui de Lotus à 5 %. La rentabilité d'Iris est donc plus solide.",
+      "reponse90": "Le ROE rapporte le résultat net aux fonds propres. La méthode DuPont le découpe en trois questions. Combien gagne-t-on sur chaque euro de vente ? C'est la marge. Combien de ventes fait-on avec chaque euro d'actif ? C'est la rotation. Combien d'actifs porte-t-on pour chaque euro de fonds propres ? C'est le levier.\n\nPour Iris : 10 % de marge, une rotation de 1,0 et un levier de 1,5. Cela fait 15 %. Pour Lotus : 3 % de marge, une rotation de 1,25 et un levier de 4,0. Cela fait aussi 15 %.\n\nLotus utilise un peu mieux ses actifs, mais l'essentiel de son ROE vient du levier. Or le levier multiplie les bonnes surprises comme les mauvaises. Avec 2 points de marge en moins, Iris garde 12 % de ROE, tandis que Lotus tombe à 5 %.\n\nJe nuance tout de même. Une marge faible est normale dans la distribution, et 2 points de baisse y seraient souvent un choc plus rare. Je comparerais donc chaque société à son secteur, sur plusieurs années, et je regarderais le prix : une société solide peut être trop chère.\n\nMa conclusion : à prix comparable, je choisis Iris, parce que son ROE vient de son métier. Celui de Lotus vient surtout de son bilan.",
+      "etapes": [
+        "Formule : $$\\text{ROE} = \\text{marge} \\times \\text{rotation} \\times \\text{levier}$$",
+        "Iris : $$\\begin{aligned}&\\frac{15}{150} \\times \\frac{150}{150} \\times \\frac{150}{100} \\\\ &= 10\\,\\% \\times 1{,}0 \\times 1{,}5 = 15\\,\\%\\end{aligned}$$",
+        "Lotus : $$\\begin{aligned}&\\frac{15}{500} \\times \\frac{500}{400} \\times \\frac{400}{100} \\\\ &= 3\\,\\% \\times 1{,}25 \\times 4{,}0 = 15\\,\\%\\end{aligned}$$",
+        "Marge en baisse de 2 points : $$\\begin{aligned}\\text{Iris} &: 8\\,\\% \\times 1{,}0 \\times 1{,}5 = 12\\,\\% \\\\ \\text{Lotus} &: 1\\,\\% \\times 1{,}25 \\times 4{,}0 = 5\\,\\%\\end{aligned}$$"
+      ],
+      "piege": "Conclure que les deux sociétés se valent puisque leur ROE est de 15 %. Autre erreur : prendre le levier pour la dette sur fonds propres. Ici, c'est l'actif sur fonds propres, donc 4,0 pour Lotus.",
+      "relances": [
+        {
+          "q": "Comment Iris pourrait-elle monter à 20 % de ROE sans vendre plus ?",
+          "r": "En s'endettant de 25 M€ pour racheter ses actions. Ses fonds propres tombent à 75 M€, le levier passe à 2,0 et le ROE à 20 %, si j'ignore les intérêts. L'activité n'a pas changé d'un euro. C'est pourquoi je me méfie d'un ROE qui monte : je regarde d'abord lequel des trois facteurs a bougé."
+        },
+        {
+          "q": "Un ROE de 15 %, est-ce bon ?",
+          "r": "Cela dépend du rendement exigé par les actionnaires. S'ils demandent 9 %, la société crée de la valeur : elle gagne plus que ce que coûte leur argent. S'ils demandent 16 % parce qu'elle est très risquée, elle en détruit. Un ROE se compare toujours à un coût des fonds propres et à un secteur."
+        },
+        {
+          "q": "Quel lien entre le ROE et la croissance ?",
+          "r": "Le ROE multiplié par la part du bénéfice conservée donne la croissance que la société peut financer seule, sans émettre d'actions et à levier constant. Avec 15 % de ROE et 60 % du bénéfice réinvesti, cela fait 9 % par an. Pour aller plus vite, il faut s'endetter davantage ou lever du capital."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Same ROE, different companies",
+      "enonce": "Iris and Lotus both report a return on equity (ROE) of 15%. Break down the two figures. Which one do you prefer?",
+      "donnees": [
+        "Iris: sales €150m, net income €15m, assets €150m, equity €100m.",
+        "Lotus: sales €500m, net income €15m, assets €400m, equity €100m.",
+        "Three-factor DuPont breakdown, using year-end amounts.",
+        "Stress test: net margin falls by 2 percentage points at both companies, all else unchanged."
+      ],
+      "reponse30": "I prefer Iris. The ROE is the same, but it does not come from the same place. Iris earns a 10% margin with little debt. Lotus only earns a 3% margin and makes up for it with leverage of 4.0: its assets are four times its equity. If the margin falls by 2 points, ROE drops to 12% at Iris and to 5% at Lotus. So Iris's profitability is more solid.",
+      "reponse90": "ROE is net income divided by equity. The DuPont method splits it into three questions. How much do we earn on each euro of sales? That is the margin. How much revenue do we make with each euro of assets? That is asset turnover. What value of assets do we carry for each euro of equity? That is leverage.\n\nFor Iris: a 10% margin, turnover of 1.0 and leverage of 1.5. That makes 15%. For Lotus: a 3% margin, turnover of 1.25 and leverage of 4.0. That also makes 15%.\n\nLotus uses its assets slightly better, but most of its ROE comes from leverage. And leverage magnifies good and bad surprises alike. With 2 points less margin, Iris keeps a 12% ROE, while Lotus falls to 5%.\n\nI would add some nuance. A thin margin is normal in retail, and a 2-point drop would often be a rarer shock there. So I would compare each company with its sector, over several years, and look at the price: a solid company can be too expensive.\n\nMy conclusion: at a comparable price, I choose Iris, because its ROE comes from its business. Lotus's comes mostly from its balance sheet.",
+      "etapes": [
+        "Formula: $$\\text{ROE} = \\text{margin} \\times \\text{turnover} \\times \\text{leverage}$$",
+        "Iris: $$\\begin{aligned}&\\frac{15}{150} \\times \\frac{150}{150} \\times \\frac{150}{100} \\\\ &= 10\\% \\times 1.0 \\times 1.5 = 15\\%\\end{aligned}$$",
+        "Lotus: $$\\begin{aligned}&\\frac{15}{500} \\times \\frac{500}{400} \\times \\frac{400}{100} \\\\ &= 3\\% \\times 1.25 \\times 4.0 = 15\\%\\end{aligned}$$",
+        "Margin down by 2 points: $$\\begin{aligned}\\text{Iris} &: 8\\% \\times 1.0 \\times 1.5 = 12\\% \\\\ \\text{Lotus} &: 1\\% \\times 1.25 \\times 4.0 = 5\\%\\end{aligned}$$"
+      ],
+      "piege": "Concluding that the two companies are equally good because both have a 15% ROE. Another mistake: reading leverage as debt to equity. Here it is assets to equity, so 4.0 for Lotus.",
+      "relances": [
+        {
+          "q": "How could Iris get to a 20% ROE without selling more?",
+          "r": "By borrowing €25m to buy back shares. Its equity falls to €75m, leverage goes to 2.0 and ROE to 20%, if I ignore interest. The business has not changed by a single euro. That is why I am wary of a rising ROE: I first look at which of the three factors has moved."
+        },
+        {
+          "q": "Is a 15% ROE good?",
+          "r": "It depends on the return shareholders require. If they ask for 9%, the company creates value: it earns more than their money costs. If they ask for 16% because it is very risky, it destroys value. An ROE should always be compared with a cost of equity and with a sector."
+        },
+        {
+          "q": "What is the link between ROE and growth?",
+          "r": "ROE times the share of profit retained gives the growth the company can fund on its own, without issuing shares and with constant leverage. With a 15% ROE and 60% of profit reinvested, that is 9% a year. To go faster, it has to borrow more or raise equity."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-valeur-entreprise",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r45",
+        "libelle": "Valorisation par les multiples"
+      },
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r43",
+        "libelle": "Introduction à la valorisation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur d'entreprise (M€)",
+        "expression": "8*120",
+        "decimales": 0,
+        "fr": "960",
+        "en": "960"
+      },
+      {
+        "libelle": "Dette nette (M€)",
+        "expression": "300-80",
+        "decimales": 0,
+        "fr": "220",
+        "en": "220"
+      },
+      {
+        "libelle": "Valeur des fonds propres (M€)",
+        "expression": "960-220-40",
+        "decimales": 0,
+        "fr": "700",
+        "en": "700"
+      },
+      {
+        "libelle": "Valeur par action (€)",
+        "expression": "(960-220-40)/35",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Potentiel par rapport à 18 € (%)",
+        "expression": "(20/18-1)*100",
+        "decimales": 0,
+        "fr": "11",
+        "en": "11"
+      },
+      {
+        "libelle": "Valeur d'entreprise à 7 fois (M€)",
+        "expression": "7*120",
+        "decimales": 0,
+        "fr": "840",
+        "en": "840"
+      },
+      {
+        "libelle": "Fonds propres à 7 fois (M€)",
+        "expression": "840-220-40",
+        "decimales": 0,
+        "fr": "580",
+        "en": "580"
+      },
+      {
+        "libelle": "Valeur par action à 7 fois (€)",
+        "expression": "580/35",
+        "decimales": 1,
+        "fr": "16,6",
+        "en": "16.6"
+      },
+      {
+        "libelle": "Baisse de la valeur d'entreprise (%)",
+        "expression": "(1-840/960)*100",
+        "decimales": 1,
+        "fr": "12,5",
+        "en": "12.5"
+      },
+      {
+        "libelle": "Baisse de la valeur par action (%)",
+        "expression": "(1-580/700)*100",
+        "decimales": 0,
+        "fr": "17",
+        "en": "17"
+      },
+      {
+        "libelle": "Faux résultat sans passage aux fonds propres (€)",
+        "expression": "960/35",
+        "decimales": 1,
+        "fr": "27,4",
+        "en": "27.4"
+      },
+      {
+        "libelle": "Effet des retraites par action (€)",
+        "expression": "35/35",
+        "decimales": 0,
+        "fr": "1",
+        "en": "1"
+      },
+      {
+        "libelle": "Valeur par action après retraites (€)",
+        "expression": "(700-35)/35",
+        "decimales": 0,
+        "fr": "19",
+        "en": "19"
+      }
+    ],
+    "fr": {
+      "titre": "De la valeur d'entreprise à l'action",
+      "enonce": "Une société dégage 120 M€ d'EBITDA. Des sociétés comparables se paient 8 fois ce chiffre. Combien vaut une action ? Elle cote 18 € : est-elle intéressante ?",
+      "donnees": [
+        "Dette financière : 300 M€. Trésorerie : 80 M€, entièrement disponible.",
+        "Intérêts minoritaires : 40 M€, supposés à leur valeur de marché.",
+        "35 millions d'actions, sans options ni titres dilutifs.",
+        "EBITDA : résultat avant intérêts, impôts et amortissements, filiales comprises à 100 %."
+      ],
+      "reponse30": "Une action vaut environ 20 €. Huit fois 120 font 960 M€ de valeur d'entreprise. Je retire 220 M€ de dette nette et 40 M€ pour les actionnaires minoritaires des filiales : il reste 700 M€, à diviser par 35 millions d'actions. À 18 €, le potentiel est d'environ 11 %. C'est intéressant, mais mince : avec un multiple de 7 au lieu de 8, l'action ne vaudrait plus que 16,6 €.",
+      "reponse90": "La valeur d'entreprise est le prix de l'activité entière, sans se demander qui la finance. C'est comme le prix d'une maison : ce qui revient au propriétaire, c'est ce prix moins le crédit restant.\n\nJe commence par l'activité : 8 fois 120, soit 960 M€. Puis je retire ce qui ne revient pas aux actionnaires. La dette nette, d'abord : 300 M€ de dette moins 80 M€ de trésorerie, soit 220 M€. Les intérêts minoritaires, ensuite : l'EBITDA compte les filiales à 100 %, alors que d'autres actionnaires en possèdent une partie, pour 40 M€. Il reste 700 M€, soit 20 € par action.\n\nÀ 18 €, le potentiel est d'environ 11 %. Mais je teste le multiple. À 7 fois, la valeur d'entreprise baisse de 12,5 %, à 840 M€. L'action, elle, baisse de 17 %, à 16,6 €, car la dette ne bouge pas : toute la perte tombe sur les actionnaires.\n\nJe vérifierais donc que les comparables le sont vraiment : même croissance, mêmes marges, mêmes besoins d'investissement.\n\nMa conclusion : l'action paraît légèrement décotée, mais un seul tour de multiple suffit à effacer ce potentiel. Je n'achèterais pas sur ce seul calcul ; je chercherais une deuxième méthode qui confirme.",
+      "etapes": [
+        "Valeur d'entreprise : $8 \\times 120 = 960$ M€.",
+        "Dette nette : $300 - 80 = 220$ M€.",
+        "Valeur des fonds propres : $960 - 220 - 40 = 700$ M€, soit $\\frac{700}{35} = 20$ € par action.",
+        "Avec un multiple de 7 : $$\\frac{840 - 220 - 40}{35} = \\frac{580}{35} \\approx 16{,}6$$"
+      ],
+      "piege": "Diviser directement 960 M€ par 35 millions d'actions : on trouve 27,4 € et une fausse bonne affaire. L'EBITDA rémunère aussi les prêteurs et les minoritaires, il faut donc les retirer.",
+      "relances": [
+        {
+          "q": "La société emprunte 100 M€ et garde l'argent en caisse. Que devient sa valeur d'entreprise ?",
+          "r": "Elle ne change pas. La dette monte de 100 M€, la trésorerie aussi, donc la dette nette reste à 220 M€. La valeur par action reste à 20 €. Ce sera différent quand l'argent sera dépensé : tout dépendra alors de ce que rapporte l'investissement."
+        },
+        {
+          "q": "Quels autres éléments vérifierais-tu dans ce passage ?",
+          "r": "Les engagements de retraite non financés, d'abord : avec 35 M€, l'action perd 1 € et vaut 19 €. Ensuite les dettes de loyers, les participations non consolidées, à ajouter, et les options des salariés, qui augmentent le nombre d'actions. L'important est de garder la même définition dans le multiple et dans la dette."
+        },
+        {
+          "q": "Pourquoi retirer la trésorerie de la dette ?",
+          "r": "Parce qu'un acheteur de l'entreprise pourrait s'en servir pour rembourser une partie de la dette le jour même. Attention tout de même : une partie est parfois bloquée dans une filiale, ou nécessaire à l'activité courante. Je ne déduis alors que la trésorerie vraiment disponible, et la valeur par action baisse d'autant."
+        }
+      ]
+    },
+    "en": {
+      "titre": "From enterprise value to share price",
+      "enonce": "A company generates EBITDA of €120m. Comparable companies trade on 8 times that figure. What is a share worth? It trades at €18: is it attractive?",
+      "donnees": [
+        "Financial debt: €300m. Cash: €80m, fully available.",
+        "Minority interests: €40m, assumed to be at market value.",
+        "35 million shares, with no options or dilutive securities.",
+        "EBITDA: earnings before interest, tax, depreciation and amortisation, including 100% of subsidiaries."
+      ],
+      "reponse30": "A share is worth about €20. Eight times 120 is €960m of enterprise value. I take off €220m of net debt and €40m for the minority shareholders in the subsidiaries: that leaves €700m, divided by 35 million shares. At €18, the upside is about 11%. That is attractive but thin: on a multiple of 7 instead of 8, the share would only be worth €16.6.",
+      "reponse90": "Enterprise value is the price of the whole business, without asking who funds it. Think of a house: what belongs to the owner is the price minus the outstanding mortgage.\n\nI start with the business: 8 times 120, so €960m. Then I take off what does not belong to shareholders. Net debt first: €300m of debt minus €80m of cash, so €220m. Then minority interests: EBITDA includes 100% of the subsidiaries, although other shareholders own part of them, worth €40m. That leaves €700m, or €20 per share.\n\nAt €18, the upside is about 11%. But I test the multiple. At 7 times, enterprise value falls by 12.5%, to €840m. The share falls by 17%, to €16.6, because debt does not move: the whole loss lands on shareholders.\n\nSo I would check that the comparable companies really are comparable: same growth, same margins, same capital expenditure needs.\n\nMy conclusion: the share looks slightly undervalued, but a single turn of the multiple is enough to wipe out that upside. I would not buy on this calculation alone; I would look for a second method to confirm it.",
+      "etapes": [
+        "Enterprise value: $8 \\times 120 = 960$, in €m.",
+        "Net debt: $300 - 80 = 220$, in €m.",
+        "Equity value: $960 - 220 - 40 = 700$, in €m, so $\\frac{700}{35} = 20$ euros per share.",
+        "On a multiple of 7: $$\\frac{840 - 220 - 40}{35} = \\frac{580}{35} \\approx 16.6$$"
+      ],
+      "piege": "Dividing €960m straight by 35 million shares: you get €27.4 and a false bargain. EBITDA also pays lenders and minority shareholders, so they have to be taken off.",
+      "relances": [
+        {
+          "q": "The company borrows €100m and keeps the money in the bank. What happens to enterprise value?",
+          "r": "It does not change. Debt goes up by €100m, so does cash, so net debt stays at €220m. The value per share stays at €20. It will be different once the money is spent: everything will then depend on what the investment earns."
+        },
+        {
+          "q": "What other items would you check in this bridge?",
+          "r": "Unfunded pension liabilities first: with €35m, the share loses €1 and is worth €19. Then lease liabilities, stakes in companies that are not consolidated, which I would add, and employee stock options, which increase the share count. What matters is keeping the same definition in the multiple and in the debt."
+        },
+        {
+          "q": "Why take cash off the debt?",
+          "r": "Because someone buying the business could use it to repay part of the debt on the same day. A word of caution, though: some of it may be trapped in a subsidiary, or needed to run the business. In that case I only deduct the cash that is truly available, and the value per share falls accordingly."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-levier-dette",
+    "module": "technique",
+    "theme": "comptabilite",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r66",
+        "libelle": "Crédit des entreprises"
+      },
+      {
+        "section": "cfa",
+        "cible": "t04-fsa/r37",
+        "libelle": "Techniques d'analyse et ratios"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Levier de départ",
+        "expression": "400/100",
+        "decimales": 1,
+        "fr": "4,0",
+        "en": "4.0"
+      },
+      {
+        "libelle": "EBIT de départ (M€)",
+        "expression": "100-40",
+        "decimales": 0,
+        "fr": "60",
+        "en": "60"
+      },
+      {
+        "libelle": "Couverture des intérêts de départ",
+        "expression": "(100-40)/24",
+        "decimales": 1,
+        "fr": "2,5",
+        "en": "2.5"
+      },
+      {
+        "libelle": "EBITDA après choc (M€)",
+        "expression": "100*(1-0.25)",
+        "decimales": 0,
+        "fr": "75",
+        "en": "75"
+      },
+      {
+        "libelle": "Levier après choc",
+        "expression": "400/75",
+        "decimales": 1,
+        "fr": "5,3",
+        "en": "5.3"
+      },
+      {
+        "libelle": "EBIT après choc (M€)",
+        "expression": "75-40",
+        "decimales": 0,
+        "fr": "35",
+        "en": "35"
+      },
+      {
+        "libelle": "Couverture après choc",
+        "expression": "35/24",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "EBITDA minimal (M€)",
+        "expression": "400/5",
+        "decimales": 0,
+        "fr": "80",
+        "en": "80"
+      },
+      {
+        "libelle": "Marge de sécurité (%)",
+        "expression": "(1-80/100)*100",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Dette nette maximale après choc (M€)",
+        "expression": "75*5",
+        "decimales": 0,
+        "fr": "375",
+        "en": "375"
+      },
+      {
+        "libelle": "Apport nécessaire (M€)",
+        "expression": "400-75*5",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Baisse de l'EBIT (%)",
+        "expression": "(1-35/60)*100",
+        "decimales": 0,
+        "fr": "42",
+        "en": "42"
+      },
+      {
+        "libelle": "Hausse des intérêts (M€)",
+        "expression": "400*0.02",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Intérêts après hausse des taux (M€)",
+        "expression": "24+400*0.02",
+        "decimales": 0,
+        "fr": "32",
+        "en": "32"
+      },
+      {
+        "libelle": "Couverture après hausse des taux",
+        "expression": "60/32",
+        "decimales": 1,
+        "fr": "1,9",
+        "en": "1.9"
+      },
+      {
+        "libelle": "Couverture avec les deux chocs",
+        "expression": "35/32",
+        "decimales": 1,
+        "fr": "1,1",
+        "en": "1.1"
+      }
+    ],
+    "fr": {
+      "titre": "Levier, intérêts et clause bancaire",
+      "enonce": "Une société a 400 M€ de dette nette et 100 M€ d'EBITDA. Sa banque exige un levier inférieur ou égal à 5. Que se passe-t-il si l'EBITDA baisse de 25 % ? Lui prêterais-tu davantage ?",
+      "donnees": [
+        "Intérêts : 24 M€ par an. Amortissements : 40 M€ par an, inchangés après le choc.",
+        "Levier : dette nette divisée par l'EBITDA des douze derniers mois.",
+        "Couverture des intérêts : EBIT divisé par les intérêts.",
+        "Dette nette et intérêts supposés inchangés après le choc."
+      ],
+      "reponse30": "La société franchit la limite. Son levier passe de 4,0 à 5,3 fois l'EBITDA, au-dessus du plafond de 5. La couverture des intérêts tombe de 2,5 à 1,5 : elle paie encore, mais avec peu de marge. Elle n'est pas en faillite pour autant : elle doit négocier avec sa banque. Je ne lui prêterais pas davantage sans apport des actionnaires, car une baisse d'EBITDA de 20 % suffit déjà à l'amener à la limite.",
+      "reponse90": "Je regarde deux ratios. Le levier dit combien d'années d'EBITDA représente la dette : 400 divisés par 100, soit 4,0. La couverture dit combien de fois le résultat d'exploitation paie les intérêts. L'EBIT vaut 60 M€, donc 2,5 fois.\n\nAprès le choc, l'EBITDA tombe à 75 M€. Le levier passe à 5,3 : la clause bancaire (covenant), c'est-à-dire l'engagement de ne pas dépasser 5, n'est plus respectée. L'EBIT tombe à 35 M€, soit une baisse de 42 %, car l'amortissement ne diminue pas. La couverture n'est plus que de 1,5.\n\nLa marge de sécurité se calcule à l'envers. Avec 400 M€ de dette, il faut au moins 80 M€ d'EBITDA. La société ne supporte donc qu'une baisse de 20 %.\n\nFranchir la clause ne signifie pas ne plus payer. Mais la banque peut exiger un remboursement anticipé. En pratique, elle accepte souvent de renégocier, contre une marge plus élevée, des garanties ou un apport. Ici, il faudrait 25 M€ pour revenir à 5.\n\nMa conclusion : je ne prêterais pas davantage aujourd'hui. Je changerais d'avis si l'activité était très stable, avec des contrats longs, ou si les actionnaires remettaient de l'argent. Pour une activité cyclique, une baisse de 25 % n'a rien d'extrême.",
+      "etapes": [
+        "Avant : levier $\\frac{400}{100} = 4{,}0$ ; EBIT $100 - 40 = 60$ M€ ; couverture $\\frac{60}{24} = 2{,}5$.",
+        "Après : EBITDA $100 \\times 0{,}75 = 75$ M€ ; levier $\\frac{400}{75} \\approx 5{,}3$.",
+        "EBIT après choc : $75 - 40 = 35$ M€ ; couverture $\\frac{35}{24} \\approx 1{,}5$.",
+        "EBITDA minimal : $\\frac{400}{5} = 80$ M€, soit une baisse maximale de $20\\,\\%$.",
+        "Apport pour respecter la clause : $5 \\times 75 = 375$ M€ de dette au plus, donc $400 - 375 = 25$ M€."
+      ],
+      "piege": "Croire que le levier monte aussi de 25 %, donc de 4 à 5, et que la clause est tout juste respectée. Diviser par 0,75, c'est augmenter d'un tiers : le levier passe à 5,3.",
+      "relances": [
+        {
+          "q": "La dette est à taux variable et les taux montent de 2 points. Que devient la couverture ?",
+          "r": "Les intérêts augmentent de 8 M€, à 32 M€, si toute la dette nette est à taux variable. Sans choc d'activité, la couverture passe de 2,5 à 1,9. Avec les deux chocs ensemble, elle tombe à 1,1 : le résultat d'exploitation paie à peine les intérêts. Je demanderais donc quelle part de la dette est couverte."
+        },
+        {
+          "q": "Un levier de 4, est-ce trop ?",
+          "r": "Cela dépend de l'activité. Pour un réseau d'eau aux revenus réguliers, c'est souvent supportable. Pour un constructeur de machines dont les ventes suivent le cycle, c'est beaucoup. Je regarde surtout l'argent qui reste après les investissements, car c'est lui qui rembourse la dette, et le calendrier des échéances."
+        },
+        {
+          "q": "Que peut faire la société pour éviter de franchir la clause ?",
+          "r": "Agir avant la date de test. Elle peut suspendre le dividende, reporter des investissements, réduire ses stocks ou vendre un actif : tout cela réduit la dette nette. Elle peut aussi demander un apport aux actionnaires. Surtout, elle doit prévenir la banque tôt : une négociation se passe mieux avant la rupture qu'après."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Leverage, interest and covenants",
+      "enonce": "A company has net debt of €400m and EBITDA of €100m. Its bank requires leverage of no more than 5 times. What happens if EBITDA falls by 25%? Would you lend it more?",
+      "donnees": [
+        "Interest: €24m a year. Depreciation: €40m a year, unchanged after the shock.",
+        "Leverage: net debt divided by EBITDA over the last twelve months.",
+        "Interest cover: EBIT divided by interest.",
+        "Net debt and interest assumed unchanged after the shock."
+      ],
+      "reponse30": "The company breaches the limit. Its leverage goes from 4.0 to 5.3 times EBITDA, above the cap of 5. Interest cover falls from 2.5 to 1.5: it can still pay, but with little headroom. That does not make it bankrupt: it has to negotiate with its bank. I would not lend it more without fresh money from shareholders, because a 20% fall in EBITDA is already enough to take it to the limit.",
+      "reponse90": "I look at two ratios. Leverage tells me how many years of EBITDA the debt represents: 400 divided by 100, so 4.0. Interest cover tells me how many times operating profit pays the interest. EBIT is €60m, so 2.5 times.\n\nAfter the shock, EBITDA falls to €75m. Leverage goes to 5.3: the covenant, meaning the commitment to stay at or below 5, is breached. EBIT falls to €35m, down 42%, because depreciation does not shrink. Interest cover is down to 1.5.\n\nI work out the headroom backwards. With €400m of debt, the company needs at least €80m of EBITDA. So it can only take a 20% fall.\n\nBreaching a covenant does not mean missing a payment. But the bank may demand early repayment. In practice, it often agrees to renegotiate, in return for a higher margin, collateral or fresh equity. Here, it would take €25m to get back to 5.\n\nMy conclusion: I would not lend more today. I would change my mind if the business were very stable, with long contracts, or if shareholders put money in. For a cyclical business, a 25% fall is nothing extreme.",
+      "etapes": [
+        "Before: leverage $\\frac{400}{100} = 4.0$; EBIT $100 - 40 = 60$, in €m; interest cover $\\frac{60}{24} = 2.5$.",
+        "After: EBITDA $100 \\times 0.75 = 75$, in €m; leverage $\\frac{400}{75} \\approx 5.3$.",
+        "EBIT after the shock: $75 - 40 = 35$, in €m; interest cover $\\frac{35}{24} \\approx 1.5$.",
+        "Minimum EBITDA: $\\frac{400}{5} = 80$, in €m, so a maximum fall of $20\\%$.",
+        "Cash needed to meet the covenant: debt of at most $5 \\times 75 = 375$, so $400 - 375 = 25$, in €m."
+      ],
+      "piege": "Thinking that leverage also rises by 25%, so from 4 to 5, and that the covenant is only just met. Dividing by 0.75 means an increase of one third: leverage goes to 5.3.",
+      "relances": [
+        {
+          "q": "The debt is floating-rate and rates go up by 2 percentage points. What happens to interest cover?",
+          "r": "Interest rises by €8m, to €32m, if all the net debt is floating. With no shock to the business, cover goes from 2.5 to 1.9. With both shocks together, it falls to 1.1: operating profit barely pays the interest. So I would ask how much of the debt is hedged."
+        },
+        {
+          "q": "Is leverage of 4 times too much?",
+          "r": "It depends on the business. For a water network with steady revenues, it is often manageable. For a machine maker whose sales follow the cycle, it is a lot. I mostly look at the cash left after capital expenditure, because that is what repays the debt, and at the maturity schedule."
+        },
+        {
+          "q": "What can the company do to avoid the breach?",
+          "r": "Act before the test date. It can suspend the dividend, postpone capital expenditure, cut inventory or sell an asset: all of that reduces net debt. It can also ask shareholders for fresh equity. Above all, it should warn the bank early: a negotiation goes better before a breach than after."
+        }
+      ]
+    }
+  }
+]

@@ -17,14 +17,15 @@ test("verdict : une réponse fausse est à reprendre, même bien présentée", (
   assert.equal(verdict({}), null);
 });
 const qs = [
-  { id: "a", metiers: ["x"], theme: "t", difficulte: 1, certifs: ["cfa"] },
+  { id: "a", metiers: ["x"], theme: "t", difficulte: 1, certifs: ["cfa"], tronc: true },
   { id: "b", metiers: ["x", "y"], theme: "t", difficulte: 2, certifs: [] },
-  { id: "c", metiers: ["y"], theme: "u", difficulte: 2, certifs: ["amf"] }
+  { id: "c", metiers: ["y"], theme: "u", difficulte: 2, certifs: ["amf"], genre: "cas" }
 ];
 test("filtrer : critères cumulés, un critère vide ne filtre pas", () => {
   assert.deepEqual(filtrer(qs, { metier: "x", niveau: "2" }).map(q => q.id), ["b"]);
   assert.equal(filtrer(qs, { metier: "", theme: "" }).length, 3);
   assert.deepEqual(filtrer(qs, { certif: "amf" }).map(q => q.id), ["c"]);
+  assert.deepEqual(["tronc", "metier", "cas", "motivation"].map(nature => filtrer(qs, { nature }).map(q => q.id).join()), ["a", "b", "c", ""]);
 });
 test("tirer : à reprendre, puis jamais vues, puis acquises", () => {
   const evals = { a: [{ n: n(3, 3, 3, 3) }], c: [{ n: n(3, 3, 3, 3) }, { n: n(1, 2, 2, 2) }] };

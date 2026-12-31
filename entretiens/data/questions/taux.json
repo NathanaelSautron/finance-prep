@@ -151,5 +151,2177 @@
         }
       ]
     }
+  },
+  {
+    "id": "tc-prix-rendement",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r56",
+        "libelle": "Valorisation : prix et rendement"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r60",
+        "libelle": "Risque de taux et rendement réalisé"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Prix à deux ans au taux de 4 %",
+        "expression": "3/1.04+103/1.04**2",
+        "decimales": 2,
+        "fr": "98,11",
+        "en": "98.11"
+      },
+      {
+        "libelle": "Baisse du prix (%)",
+        "expression": "100-(3/1.04+103/1.04**2)",
+        "decimales": 2,
+        "fr": "1,89",
+        "en": "1.89"
+      },
+      {
+        "libelle": "Coupon actualisé",
+        "expression": "3/1.04",
+        "decimales": 2,
+        "fr": "2,88",
+        "en": "2.88"
+      },
+      {
+        "libelle": "Dernier flux actualisé",
+        "expression": "103/1.04**2",
+        "decimales": 2,
+        "fr": "95,23",
+        "en": "95.23"
+      },
+      {
+        "libelle": "Prix à deux ans au taux de 2 %",
+        "expression": "3/1.02+103/1.02**2",
+        "decimales": 2,
+        "fr": "101,94",
+        "en": "101.94"
+      },
+      {
+        "libelle": "Hausse du prix à 2 % (%)",
+        "expression": "3/1.02+103/1.02**2-100",
+        "decimales": 2,
+        "fr": "1,94",
+        "en": "1.94"
+      },
+      {
+        "libelle": "Prix à dix ans au taux de 4 %",
+        "expression": "3*(1-1.04**-10)/0.04+100*1.04**-10",
+        "decimales": 2,
+        "fr": "91,89",
+        "en": "91.89"
+      },
+      {
+        "libelle": "Baisse du prix à dix ans (%)",
+        "expression": "100-(3*(1-1.04**-10)/0.04+100*1.04**-10)",
+        "decimales": 2,
+        "fr": "8,11",
+        "en": "8.11"
+      }
+    ],
+    "fr": {
+      "titre": "Prix et taux d'une obligation",
+      "enonce": "Pourquoi le prix d'une obligation baisse-t-il quand les taux montent ? Montre-le sur une obligation à deux ans qui paie 3 % de coupon, quand le taux de marché passe de 3 % à 4 %.",
+      "donnees": [
+        "Nominal de 100 €, coupon annuel de 3 €, remboursement à 100 € dans deux ans.",
+        "Le prochain coupon tombe dans un an ; émetteur sans risque de défaut.",
+        "Hausse immédiate du taux de marché, le même pour les deux échéances."
+      ],
+      "reponse30": "Les flux d'une obligation à taux fixe ne changent pas. Si le marché offre maintenant 4 %, personne ne paie encore 100 pour recevoir 3 % : le prix doit baisser jusqu'à ce que l'acheteur gagne lui aussi 4 %. Ici, 3 divisé par 1,04, plus 103 divisé par 1,04 au carré, donne 98,11. L'obligation perd donc 1,89 %, soit un peu moins de deux années de coupon manquant.",
+      "reponse90": "L'intuition d'abord. J'ai une obligation qui paie 3 € par an. Demain, une obligation neuve du même émetteur paie 4 €. La mienne est devenue moins attrayante, mais son coupon est fixe. Une seule chose peut s'ajuster : son prix.\n\nDe combien ? Il me manque 1 € par an pendant deux ans, donc le prix doit baisser d'un peu moins de 2 €, puisque ces euros sont futurs. Le calcul exact le confirme. J'actualise, c'est-à-dire que je ramène chaque flux à sa valeur d'aujourd'hui. Le premier coupon vaut 2,88. Le coupon final et le remboursement valent 95,23. Le total fait 98,11, contre 100 avant la hausse : une baisse de 1,89 %.\n\nDans l'autre sens, si le taux tombe à 2 %, le prix monte à 101,94. Le gain, 1,94, dépasse un peu la perte : c'est la convexité, la courbure de la relation entre prix et taux.\n\nLa limite de l'exemple : deux ans, c'est court. Plus l'échéance est lointaine, plus il manque de coupons, et plus le prix réagit.\n\nJe conclus : la baisse du prix n'est pas une punition du marché, c'est un alignement. Le nouvel acheteur gagne 4 %. Celui qui détenait déjà le titre subit la baisse aujourd'hui, mais il recevra bien 100 à l'échéance si l'émetteur paie.",
+      "etapes": [
+        "Au taux de 3 %, égal au coupon, le prix est de 100 : $$\\frac{3}{1{,}03} + \\frac{103}{1{,}03^2} = 100$$",
+        "Au taux de 4 % : $$\\begin{aligned}P &= \\frac{3}{1{,}04} + \\frac{103}{1{,}04^2} \\\\ &\\approx 2{,}88 + 95{,}23 \\\\ &= 98{,}11\\end{aligned}$$",
+        "Variation : $\\frac{98{,}11}{100} - 1 = -1{,}89\\,\\%$.",
+        "Au taux de 2 % : $$P = \\frac{3}{1{,}02} + \\frac{103}{1{,}02^2} \\approx 101{,}94$$"
+      ],
+      "piege": "Dire que le taux monte de 1 %, donc que le prix baisse de 1 %, soit 99. C'est oublier que le coupon manque chaque année jusqu'à l'échéance : sur deux ans, la baisse est proche de 2 %. Autre erreur : croire que le coupon s'ajuste.",
+      "relances": [
+        {
+          "q": "Même question avec une obligation à dix ans, coupon de 3 % ?",
+          "r": "La baisse est bien plus forte : le prix passe de 100 à 91,89, soit une perte de 8,11 %. Il manque 1 € par an pendant dix ans au lieu de deux. Ce n'est pas 10 %, parce que les euros les plus lointains valent moins aujourd'hui."
+        },
+        {
+          "q": "Si tu gardes le titre deux ans, as-tu perdu de l'argent ?",
+          "r": "Pas par rapport à ce qui était prévu : je reçois mes coupons et 100 à l'échéance, donc environ 3 % par an sur mon prix d'achat. Mais j'ai perdu une occasion : j'aurais pu placer à 4 %. Et si je dois vendre avant l'échéance, la baisse du prix devient une perte réelle."
+        },
+        {
+          "q": "Une obligation à taux variable réagit-elle autant ?",
+          "r": "Non, beaucoup moins. Son coupon se recale régulièrement sur le taux du marché, donc son prix reste en général proche de 100. Le risque de taux se limite surtout à la période jusqu'au prochain recalage. En revanche, le risque de crédit reste entier : si l'émetteur inquiète, le prix baisse quand même."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Bond prices and interest rates",
+      "enonce": "Why does a bond's price fall when interest rates rise? Show me with a two-year bond paying a 3% coupon, when the market rate goes from 3% to 4%.",
+      "donnees": [
+        "Face value of €100, annual coupon of €3, repaid at €100 in two years.",
+        "The next coupon is due in one year; the issuer has no default risk.",
+        "Immediate rise in the market rate, which is the same for both maturities."
+      ],
+      "reponse30": "The cash flows of a fixed-rate bond do not change. If the market now offers 4%, nobody will still pay 100 to receive 3%: the price has to fall until the buyer also earns 4%. Here, 3 divided by 1.04, plus 103 divided by 1.04 squared, gives 98.11. So the bond loses 1.89%, slightly less than the two years of missing coupon.",
+      "reponse90": "Intuition first. I hold a bond that pays €3 a year. Tomorrow, a new bond from the same issuer pays €4. Mine has become less attractive, but its coupon is fixed. Only one thing can adjust: its price.\n\nBy how much? I am short of €1 a year for two years, so the price should fall by a little less than €2, because those euros lie in the future. The exact calculation confirms it. I discount, meaning I bring each cash flow back to its value today. The first coupon is worth 2.88. The final coupon and the repayment are worth 95.23. The total is 98.11, against 100 before the rise: a fall of 1.89%.\n\nIn the other direction, if the rate drops to 2%, the price rises to 101.94. The gain, 1.94, is slightly larger than the loss: that is convexity, the curve in the relationship between price and yield.\n\nTwo years is short, though. The longer the maturity, the more coupons are missing, and the more the price reacts.\n\nTo conclude, the price fall is not a punishment from the market, it is an alignment. The new buyer earns 4%. The existing holder takes the fall today, but will still receive 100 at maturity if the issuer pays.",
+      "etapes": [
+        "At a rate of 3%, equal to the coupon, the price is 100: $$\\frac{3}{1.03} + \\frac{103}{1.03^2} = 100$$",
+        "At a rate of 4%: $$\\begin{aligned}P &= \\frac{3}{1.04} + \\frac{103}{1.04^2} \\\\ &\\approx 2.88 + 95.23 \\\\ &= 98.11\\end{aligned}$$",
+        "Change: $\\frac{98.11}{100} - 1 = -1.89\\%$.",
+        "At a rate of 2%: $$P = \\frac{3}{1.02} + \\frac{103}{1.02^2} \\approx 101.94$$"
+      ],
+      "piege": "Saying that the rate rises by 1%, so the price falls by 1%, to 99. This forgets that the coupon falls short every year until maturity: over two years, the drop is close to 2%. Another mistake: thinking that the coupon adjusts.",
+      "relances": [
+        {
+          "q": "Same question with a ten-year bond and a 3% coupon?",
+          "r": "The fall is much larger: the price goes from 100 to 91.89, a loss of 8.11%. I am now short of €1 a year for ten years instead of two. It is not a full 10%, because the most distant euros are worth less today."
+        },
+        {
+          "q": "If you hold the bond for two years, have you lost money?",
+          "r": "Not compared with what was planned: I receive my coupons and 100 at maturity, so about 3% a year on my purchase price. But I have missed an opportunity: I could have invested at 4%. And if I have to sell before maturity, the price fall becomes a real loss."
+        },
+        {
+          "q": "Does a floating-rate bond react as much?",
+          "r": "No, far less. Its coupon resets regularly to the market rate, so its price usually stays close to 100. Interest rate risk is mostly limited to the period until the next reset. Credit risk, however, is still there in full: if investors worry about the issuer, the price falls anyway."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-rendement-actuariel",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r57",
+        "libelle": "Rendements et spreads à taux fixe"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r60",
+        "libelle": "Risque de taux et rendement réalisé"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Rendement courant de A (%)",
+        "expression": "5/104.2*100",
+        "decimales": 2,
+        "fr": "4,80",
+        "en": "4.80"
+      },
+      {
+        "libelle": "Rendement courant de B (%)",
+        "expression": "2/94.99*100",
+        "decimales": 2,
+        "fr": "2,11",
+        "en": "2.11"
+      },
+      {
+        "libelle": "Rendement à l'échéance approché de A (%)",
+        "expression": "(5-4.2/3)/((100+104.2)/2)*100",
+        "decimales": 1,
+        "fr": "3,5",
+        "en": "3.5"
+      },
+      {
+        "libelle": "Rendement à l'échéance approché de B (%)",
+        "expression": "(2+5.01/3)/((100+94.99)/2)*100",
+        "decimales": 1,
+        "fr": "3,8",
+        "en": "3.8"
+      },
+      {
+        "libelle": "Vérification : prix de A à 3,50 %",
+        "expression": "5/1.035+5/1.035**2+105/1.035**3",
+        "decimales": 2,
+        "fr": "104,20",
+        "en": "104.20"
+      },
+      {
+        "libelle": "Vérification : prix de B à 3,80 %",
+        "expression": "2/1.038+2/1.038**2+102/1.038**3",
+        "decimales": 2,
+        "fr": "94,99",
+        "en": "94.99"
+      },
+      {
+        "libelle": "Rendement réalisé de A, coupons replacés à 2 % (%)",
+        "expression": "(((5*(1.02**2+1.02+1)+100)/104.2)**(1/3)-1)*100",
+        "decimales": 2,
+        "fr": "3,43",
+        "en": "3.43"
+      },
+      {
+        "libelle": "Perte annuelle en capital de A",
+        "expression": "4.2/3",
+        "decimales": 2,
+        "fr": "1,40",
+        "en": "1.40"
+      },
+      {
+        "libelle": "Gain annuel en capital de B",
+        "expression": "5.01/3",
+        "decimales": 2,
+        "fr": "1,67",
+        "en": "1.67"
+      },
+      {
+        "libelle": "Écart de rendement à l'échéance (point)",
+        "expression": "3.8-3.5",
+        "decimales": 2,
+        "fr": "0,30",
+        "en": "0.30"
+      },
+      {
+        "libelle": "Prix moyen de A",
+        "expression": "(100+104.2)/2",
+        "decimales": 2,
+        "fr": "102,10",
+        "en": "102.10"
+      },
+      {
+        "libelle": "Prix moyen de B",
+        "expression": "(100+94.99)/2",
+        "decimales": 2,
+        "fr": "97,50",
+        "en": "97.50"
+      }
+    ],
+    "fr": {
+      "titre": "Coupon, rendement courant ou YTM ?",
+      "enonce": "Deux obligations à trois ans du même émetteur. A paie 5 % de coupon et vaut 104,20. B paie 2 % de coupon et vaut 94,99. Un client préfère A, parce qu'elle rapporte plus. A-t-il raison ?",
+      "donnees": [
+        "Nominal de 100, coupons annuels, prochain coupon dans un an, remboursement à 100 dans trois ans.",
+        "Même émetteur, même rang, même liquidité ; avant impôts.",
+        "De tête, le rendement à l'échéance s'estime ainsi : coupon plus gain ou perte annuel en capital, divisé par la moyenne entre prix et nominal.",
+        "À la calculatrice, les rendements à l'échéance sont de 3,50 % pour A et de 3,80 % pour B."
+      ],
+      "reponse30": "Non, avant impôts, c'est B qui rapporte le plus. Le client regarde le coupon, mais il paie A 104,20 et ne sera remboursé que 100 : il perd 4,20 en trois ans. Le bon critère est le rendement à l'échéance (yield to maturity, YTM), qui compte les coupons et l'écart entre prix et remboursement. Il vaut 3,50 % par an pour A et 3,80 % pour B.",
+      "reponse90": "Non. Il compare le mauvais chiffre. Il existe trois mesures, et une seule permet de comparer.\n\nLe coupon dit ce que l'émetteur verse : 5 contre 2. Il ignore le prix payé. Le rendement courant (current yield) divise le coupon par le prix : 4,80 % pour A, 2,11 % pour B. C'est mieux, mais il oublie le remboursement.\n\nLe rendement à l'échéance (yield to maturity, YTM) compte tout. C'est le taux annuel unique qui rend la valeur actuelle des flux égale au prix. De tête : A verse 5 et perd 1,40 de capital par an, soit 3,60 sur un prix moyen de 102, environ 3,5 %. B verse 2 et gagne 1,67 par an, soit 3,67 sur 97,50, environ 3,8 %. L'ordre s'inverse : B offre 0,30 point de plus par an.\n\nCe chiffre repose sur trois hypothèses : je garde le titre jusqu'au bout, l'émetteur paie, et je replace les coupons au même taux.\n\nJe nuance selon le client. S'il a besoin de revenus réguliers, A lui verse davantage chaque année, mais une partie de ce revenu est son propre capital qui revient. La fiscalité peut aussi compter, car coupons et gains en capital ne sont pas toujours imposés de la même façon.\n\nMa conclusion : à échéance et risque égaux, je compare les rendements à l'échéance, et je choisis B.",
+      "etapes": [
+        "Rendements courants : $\\frac{5}{104{,}20} \\approx 4{,}80\\,\\%$ pour A, $\\frac{2}{94{,}99} \\approx 2{,}11\\,\\%$ pour B.",
+        "Rendement à l'échéance approché de A : $$\\frac{5 - \\frac{4{,}20}{3}}{\\frac{100 + 104{,}20}{2}} = \\frac{3{,}60}{102{,}10} \\approx 3{,}5\\,\\%$$",
+        "Rendement à l'échéance approché de B : $$\\frac{2 + \\frac{5{,}01}{3}}{\\frac{100 + 94{,}99}{2}} = \\frac{3{,}67}{97{,}50} \\approx 3{,}8\\,\\%$$",
+        "Vérification exacte pour A : $$\\frac{5}{1{,}035} + \\frac{5}{1{,}035^2} + \\frac{105}{1{,}035^3} \\approx 104{,}20$$",
+        "Vérification exacte pour B : $$\\frac{2}{1{,}038} + \\frac{2}{1{,}038^2} + \\frac{102}{1{,}038^3} \\approx 94{,}99$$"
+      ],
+      "piege": "S'arrêter au rendement courant et choisir A, à 4,80 % contre 2,11 %. Ce calcul oublie que A perd 4,20 d'ici à l'échéance et que B gagne 5,01.",
+      "relances": [
+        {
+          "q": "Es-tu sûr de gagner 3,50 % par an avec A ?",
+          "r": "Non, même sans défaut. Il faut replacer les coupons à 3,50 %. Si je ne peux les replacer qu'à 2 %, mon rendement réalisé tombe à 3,43 % par an. L'écart est faible sur trois ans, mais il grandit avec la durée et avec la taille du coupon."
+        },
+        {
+          "q": "Et si l'émetteur peut rembourser A à 100 dans un an ?",
+          "r": "Alors le rendement à l'échéance ne suffit plus. Je calcule aussi le rendement à chaque date de remboursement possible, et je retiens le plus faible (yield to worst). Ici, payer 104,20 pour recevoir 105 dans un an rapporterait moins de 1 %. Le titre remboursable devrait donc valoir moins cher."
+        },
+        {
+          "q": "Peut-on comparer ainsi une obligation à trois ans et une à dix ans ?",
+          "r": "Pas directement. Celle à dix ans expose davantage aux taux, et son rendement plus élevé peut simplement payer ce risque. Je compare chaque titre à une obligation d'État de même échéance : l'écart (spread) isole la rémunération du crédit et de la liquidité. Ensuite, je décide de la durée selon l'horizon du client."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Coupon, current yield or YTM?",
+      "enonce": "Two three-year bonds from the same issuer. A pays a 5% coupon and trades at 104.20. B pays a 2% coupon and trades at 94.99. A client prefers A because it pays more. Is he right?",
+      "donnees": [
+        "Face value of 100, annual coupons, next coupon in one year, repayment at 100 in three years.",
+        "Same issuer, same ranking, same liquidity; before tax.",
+        "Mental estimate of yield to maturity: coupon plus annual capital gain or loss, divided by the average of price and face value.",
+        "On a calculator, the yields to maturity are 3.50% for A and 3.80% for B."
+      ],
+      "reponse30": "No, before tax, B earns more. The client is looking at the coupon, but he pays 104.20 for A and will only get 100 back: he loses 4.20 over three years. The right measure is yield to maturity, or YTM, which counts both the coupons and the gap between price and repayment. It is 3.50% a year for A and 3.80% for B.",
+      "reponse90": "No. He is comparing the wrong number. There are three measures, and only one allows a fair comparison.\n\nThe coupon tells us what the issuer pays: 5 against 2. It ignores the price paid. The current yield divides the coupon by the price: 4.80% for A, 2.11% for B. That is better, but it forgets the repayment.\n\nYield to maturity, or YTM, counts everything. It is the single annual rate that makes the present value of the cash flows equal to the price. In my head: A pays 5 and loses 1.40 of capital a year, so 3.60 on an average price of 102, about 3.5%. B pays 2 and gains 1.67 a year, so 3.67 on 97.50, about 3.8%. The ranking flips: B offers 0.30 percentage points more a year.\n\nThat figure rests on three assumptions: I hold the bond to the end, the issuer pays, and I reinvest the coupons at the same rate.\n\nI would qualify this for the client. If he needs regular income, A pays him more each year, but part of that income is his own capital coming back. Tax can matter too: coupons and capital gains are not always taxed alike.\n\nMy conclusion: for equal maturity and risk, I compare yields to maturity, and I choose B.",
+      "etapes": [
+        "Current yields: $\\frac{5}{104.20} \\approx 4.80\\%$ for A, $\\frac{2}{94.99} \\approx 2.11\\%$ for B.",
+        "Approximate yield to maturity of A: $$\\frac{5 - \\frac{4.20}{3}}{\\frac{100 + 104.20}{2}} = \\frac{3.60}{102.10} \\approx 3.5\\%$$",
+        "Approximate yield to maturity of B: $$\\frac{2 + \\frac{5.01}{3}}{\\frac{100 + 94.99}{2}} = \\frac{3.67}{97.50} \\approx 3.8\\%$$",
+        "Exact check for A: $$\\frac{5}{1.035} + \\frac{5}{1.035^2} + \\frac{105}{1.035^3} \\approx 104.20$$",
+        "Exact check for B: $$\\frac{2}{1.038} + \\frac{2}{1.038^2} + \\frac{102}{1.038^3} \\approx 94.99$$"
+      ],
+      "piege": "Stopping at the current yield and choosing A, at 4.80% against 2.11%. This forgets that A loses 4.20 by maturity and that B gains 5.01.",
+      "relances": [
+        {
+          "q": "Are you certain to earn 3.50% a year with A?",
+          "r": "No, even without a default. I would need to reinvest the coupons at 3.50%. If I can only reinvest them at 2%, my realised return drops to 3.43% a year. The gap is small over three years, but it grows with time and with the size of the coupon."
+        },
+        {
+          "q": "What if the issuer can redeem A at 100 in one year?",
+          "r": "Then yield to maturity is no longer enough. I also work out the yield to each possible redemption date, and I keep the lowest, the yield to worst. Here, paying 104.20 to receive 105 in one year would earn less than 1%. So the callable bond should trade at a lower price."
+        },
+        {
+          "q": "Can you compare a three-year and a ten-year bond this way?",
+          "r": "Not directly. The ten-year bond is more exposed to interest rates, and its higher yield may simply pay for that risk. I compare each one with a government bond of the same maturity: the spread isolates the reward for credit and liquidity. Then I choose the maturity according to the client's horizon."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-duration-modifiee",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r61",
+        "libelle": "Duration fondée sur le rendement"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r62",
+        "libelle": "Convexité et duration d'un portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Perte due à la duration (%)",
+        "expression": "8*0.75",
+        "decimales": 2,
+        "fr": "6,00",
+        "en": "6.00"
+      },
+      {
+        "libelle": "Correction de convexité (%)",
+        "expression": "0.5*80*0.0075**2*100",
+        "decimales": 3,
+        "fr": "0,225",
+        "en": "0.225"
+      },
+      {
+        "libelle": "Perte totale (%)",
+        "expression": "8*0.75-0.5*80*0.0075**2*100",
+        "decimales": 3,
+        "fr": "5,775",
+        "en": "5.775"
+      },
+      {
+        "libelle": "Perte sans convexité (€)",
+        "expression": "1e6*8*0.0075",
+        "decimales": 0,
+        "fr": "60 000",
+        "en": "60,000"
+      },
+      {
+        "libelle": "Perte totale (€)",
+        "expression": "1e6*(8*0.0075-0.5*80*0.0075**2)",
+        "decimales": 0,
+        "fr": "57 750",
+        "en": "57,750"
+      },
+      {
+        "libelle": "Montant de la correction (€)",
+        "expression": "1e6*0.5*80*0.0075**2",
+        "decimales": 0,
+        "fr": "2 250",
+        "en": "2,250"
+      },
+      {
+        "libelle": "Gain si le rendement baisse de 0,75 point (%)",
+        "expression": "8*0.75+0.5*80*0.0075**2*100",
+        "decimales": 3,
+        "fr": "6,225",
+        "en": "6.225"
+      },
+      {
+        "libelle": "Duration de Macaulay (années)",
+        "expression": "8*1.03",
+        "decimales": 2,
+        "fr": "8,24",
+        "en": "8.24"
+      },
+      {
+        "libelle": "Correction pour 0,10 point (%)",
+        "expression": "0.5*80*0.001**2*100",
+        "decimales": 3,
+        "fr": "0,004",
+        "en": "0.004"
+      }
+    ],
+    "fr": {
+      "titre": "Duration modifiée et convexité",
+      "enonce": "Tu détiens 1 M€ d'une obligation dont la duration modifiée est de 8. Son rendement monte de 0,75 point. Combien perds-tu ? Commence par la duration, puis corrige avec la convexité.",
+      "donnees": [
+        "Valeur de marché : 1 000 000 €.",
+        "Convexité de 80, avec la formule qui contient le facteur un demi.",
+        "Rendement à l'échéance avant le choc : 3 %, coupons annuels.",
+        "Hausse immédiate, sans versement de coupon entre-temps ; pas d'option de remboursement anticipé."
+      ],
+      "reponse30": "La duration modifiée donne la baisse du prix, en pour cent, pour un point de rendement en plus. Ici, 8 fois 0,75 donne une perte de 6 %, soit 60 000 €. Cette règle exagère un peu la perte, car la relation entre prix et rendement est courbe. La convexité rend 0,225 %. La perte est donc d'environ 5,775 %, soit 57 750 €.",
+      "reponse90": "Je réponds en deux temps : une première estimation, puis une correction.\n\nLa duration modifiée (modified duration) mesure la sensibilité du prix au rendement. Avec 8, le prix perd environ 8 % si le rendement monte d'un point. Pour 0,75 point, je perds donc 6 %, soit 60 000 € sur 1 M€.\n\nMais cette règle trace une droite, alors que la vraie relation est une courbe. Quand le rendement monte, le prix baisse de moins en moins vite. La convexité mesure cette courbure. La correction vaut un demi fois 80 fois 0,0075 au carré, soit 0,225 %, ou 2 250 €. La perte finale est d'environ 5,775 %, soit 57 750 €.\n\nCe que j'en retiens : pour un petit mouvement, la duration suffit. Pour 0,75 point, la convexité change déjà le résultat de plus de deux mille euros par million. Et elle joue en ma faveur dans les deux sens : si le rendement baisse, je gagne un peu plus que 6 %.\n\nLes limites : c'est un choc immédiat, sur un seul rendement. Dans la réalité, je touche aussi des coupons, et le nouveau rendement est plus élevé, ce qui compense une partie de la perte avec le temps.\n\nMa conclusion : j'annonce environ 58 000 € de perte, puis je vérifie avec un recalcul complet du prix si le choc est grand.",
+      "etapes": [
+        "Effet de la duration : $-8 \\times 0{,}75\\,\\% = -6{,}00\\,\\%$, soit une perte de $60\\,000$ €.",
+        "Effet de la convexité : $$\\frac{1}{2} \\times 80 \\times 0{,}0075^2 = 0{,}225\\,\\%$$",
+        "Variation totale : $-6{,}00\\,\\% + 0{,}225\\,\\% = -5{,}775\\,\\%$.",
+        "Perte en euros : $1\\,000\\,000 \\times 5{,}775\\,\\% = 57\\,750$ €."
+      ],
+      "piege": "Ajouter la convexité à la perte et annoncer 6,225 % au lieu de 5,775 %. Pour une obligation classique, la convexité réduit toujours la perte. Autre erreur : oublier de mettre 0,0075 au carré.",
+      "relances": [
+        {
+          "q": "Et si le rendement baisse de 0,75 point ?",
+          "r": "Je gagne environ 6,225 % : 6 % par la duration, plus la même correction de 0,225 %. Le gain dépasse donc la perte pour un mouvement de même taille. Cet avantage n'est en général pas gratuit : une obligation plus convexe se paie souvent par un rendement un peu plus faible."
+        },
+        {
+          "q": "Quelle différence avec la duration de Macaulay ?",
+          "r": "La duration de Macaulay est une durée : le délai moyen, pondéré par la valeur des flux, avant de récupérer son argent. La duration modifiée est une sensibilité. Pour retrouver la duration de Macaulay, je multiplie la duration modifiée par un plus le rendement : ici, 8 fois 1,03, soit 8,24 années."
+        },
+        {
+          "q": "À partir de quand la convexité devient-elle importante ?",
+          "r": "Cela dépend de la taille du choc, car elle varie avec son carré. Pour 0,10 point, elle ne vaut que 0,004 % : je l'ignore. Pour 0,75 point, elle atteint 0,225 %. Je la calcule donc pour les grands chocs, pour les échéances longues, et dès que l'obligation contient une option."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Modified duration and convexity",
+      "enonce": "You hold €1m of a bond with a modified duration of 8. Its yield rises by 0.75 percentage points. How much do you lose? Start with duration, then correct with convexity.",
+      "donnees": [
+        "Market value: €1,000,000.",
+        "Convexity of 80, using the formula that includes the one-half factor.",
+        "Yield to maturity before the shock: 3%, annual coupons.",
+        "Immediate rise, with no coupon paid in the meantime; no early redemption option."
+      ],
+      "reponse30": "Modified duration tells me the percentage price fall for a yield rise of one percentage point. Here, 8 times 0.75 gives a loss of 6%, or €60,000. This rule slightly overstates the loss, because the relationship between price and yield is curved. Convexity gives back 0.225%. So the loss is about 5.775%, which is €57,750.",
+      "reponse90": "I answer in two steps: a first estimate, then a correction.\n\nModified duration measures how sensitive the price is to the yield. With a figure of 8, the price loses about 8% if the yield rises by one point. For 0.75 points, I therefore lose 6%, or €60,000 on €1m.\n\nBut this rule draws a straight line, while the true relationship is a curve. As the yield rises, the price falls more and more slowly. Convexity measures that curvature. The correction is one half times 80 times 0.0075 squared, which is 0.225%, or €2,250. The final loss is about 5.775%, or €57,750.\n\nWhat I take from this: for a small move, duration is enough. For 0.75 points, convexity already changes the result by more than two thousand euros per million. And it works in my favour both ways: if the yield falls, I gain slightly more than 6%.\n\nThe limits: this is an immediate shock, on a single yield. In reality, I also receive coupons, and the new yield is higher, which makes up for part of the loss over time.\n\nMy conclusion: I would quote a loss of about €58,000, then check it with a full repricing if the shock is large.",
+      "etapes": [
+        "Duration effect: $-8 \\times 0.75\\% = -6.00\\%$, a loss of $60{,}000$ euros.",
+        "Convexity effect: $$\\frac{1}{2} \\times 80 \\times 0.0075^2 = 0.225\\%$$",
+        "Total change: $-6.00\\% + 0.225\\% = -5.775\\%$.",
+        "Loss in euros: $1{,}000{,}000 \\times 5.775\\% = 57{,}750$ euros."
+      ],
+      "piege": "Adding convexity to the loss and quoting 6.225% instead of 5.775%. For a plain bond, convexity always reduces the loss. Another mistake: forgetting to square 0.0075.",
+      "relances": [
+        {
+          "q": "What if the yield falls by 0.75 points?",
+          "r": "I gain about 6.225%: 6% from duration, plus the same correction of 0.225%. So the gain is larger than the loss for a move of the same size. That advantage is not usually free: a more convex bond often comes with a slightly lower yield."
+        },
+        {
+          "q": "How does this differ from Macaulay duration?",
+          "r": "Macaulay duration is a length of time: the average wait to get your money back, weighted by the value of the cash flows. Modified duration is a sensitivity. To get Macaulay duration, I multiply modified duration by one plus the yield: here, 8 times 1.03, so 8.24 years."
+        },
+        {
+          "q": "When does convexity start to matter?",
+          "r": "It depends on the size of the shock, because convexity grows with its square. For 0.10 points, it is only 0.004%: I ignore it. For 0.75 points, it reaches 0.225%. So I work it out for large shocks, for long maturities, and whenever the bond contains an option."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-dv01",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r61",
+        "libelle": "Duration fondée sur le rendement"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r72",
+        "libelle": "Avantages, risques et usages des dérivés"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur de marché (€)",
+        "expression": "10e6*0.98",
+        "decimales": 0,
+        "fr": "9 800 000",
+        "en": "9,800,000"
+      },
+      {
+        "libelle": "DV01 de la ligne (€)",
+        "expression": "10e6*0.98*6.5*0.0001",
+        "decimales": 0,
+        "fr": "6 370",
+        "en": "6,370"
+      },
+      {
+        "libelle": "Contrats à vendre",
+        "expression": "10e6*0.98*6.5*0.0001/70",
+        "decimales": 0,
+        "fr": "91",
+        "en": "91"
+      },
+      {
+        "libelle": "DV01 de l'obligation B par million (€)",
+        "expression": "1e6*1.02*4*0.0001",
+        "decimales": 0,
+        "fr": "408",
+        "en": "408"
+      },
+      {
+        "libelle": "Nominal de B à vendre (M€)",
+        "expression": "9.8e6*6.5*0.0001/408",
+        "decimales": 1,
+        "fr": "15,6",
+        "en": "15.6"
+      },
+      {
+        "libelle": "Perte pour 20 points de base (€)",
+        "expression": "6370*20",
+        "decimales": 0,
+        "fr": "127 400",
+        "en": "127,400"
+      },
+      {
+        "libelle": "Perte sur la ligne pour 10 points de base (€)",
+        "expression": "6370*10",
+        "decimales": 0,
+        "fr": "63 700",
+        "en": "63,700"
+      },
+      {
+        "libelle": "Gain sur les contrats pour 4 points de base (€)",
+        "expression": "91*70*4",
+        "decimales": 0,
+        "fr": "25 480",
+        "en": "25,480"
+      },
+      {
+        "libelle": "Résultat net, pivotement (€)",
+        "expression": "91*70*4-6370*10",
+        "decimales": 0,
+        "fr": "−38 220",
+        "en": "−38,220"
+      },
+      {
+        "libelle": "DV01 de 10 M€ de B (€)",
+        "expression": "10*408",
+        "decimales": 0,
+        "fr": "4 080",
+        "en": "4,080"
+      }
+    ],
+    "fr": {
+      "titre": "DV01 : mesurer et couvrir",
+      "enonce": "Tu détiens 10 M€ de nominal d'une obligation qui cote 98, avec une duration modifiée de 6,5. Combien perds-tu par point de base ? Comment te couvres-tu, avec des futures ou avec une autre obligation ?",
+      "donnees": [
+        "Un point de base (pb) vaut 0,01 %.",
+        "Contrat à terme (futures) sur obligation d'État : 70 € de gain ou de perte par contrat et par point de base.",
+        "Obligation B disponible pour la couverture : prix 102, duration modifiée 4.",
+        "Prix coupon couru compris ; mouvement parallèle des rendements ; convexité négligée."
+      ],
+      "reponse30": "Ma ligne vaut 9,8 M€. Multipliée par 6,5 et par 0,0001, elle perd 6 370 € par point de base de hausse : c'est sa DV01, sa sensibilité en euros. Pour la couvrir, je vends la même sensibilité : 6 370 divisé par 70, soit 91 contrats futures. Avec l'obligation B, il faudrait en vendre 15,6 M€ de nominal. Je choisis les futures, plus simples à vendre.",
+      "reponse90": "Un point de base, c'est un centième de pour cent. La DV01 (dollar value of one basis point) dit combien d'euros je perds si le rendement monte d'un point de base. Je pars de la valeur de marché, pas du nominal : 10 M€ à 98 font 9 800 000 €. Fois 6,5, fois 0,0001, cela donne 6 370 €. Si les taux montent de 20 points de base, je perds environ 127 400 €.\n\nPour me couvrir, je cherche une position qui gagne 6 370 € par point de base quand les taux montent. Donc je vends. Avec les futures, 6 370 divisé par 70 donne 91 contrats. Avec l'obligation B, chaque million de nominal pèse 408 € par point de base : il en faut 15,6 M€. C'est plus que ma ligne, parce que B est moins sensible.\n\nJe préfère les futures : pas de titre à emprunter, peu de capital immobilisé, une sortie rapide. En contrepartie, il faut verser des appels de marge.\n\nMais je ne supprime pas tout le risque. La couverture suppose que les deux rendements bougent ensemble. Si mon obligation est une obligation d'entreprise, son écart de crédit reste à découvert.\n\nMa conclusion : 91 contrats annulent le premier risque, celui du niveau des taux. Je surveille ensuite les écarts entre les deux instruments, et je réajuste, car les sensibilités changent avec le temps et avec les taux.",
+      "etapes": [
+        "Valeur de marché : $10\\,000\\,000 \\times 0{,}98 = 9\\,800\\,000$ €.",
+        "DV01 de la ligne : $$\\begin{aligned}&9\\,800\\,000 \\times 6{,}5 \\times 0{,}0001 \\\\ &= 6\\,370\\end{aligned}$$ en euros par point de base.",
+        "Couverture par futures : $\\frac{6\\,370}{70} = 91$ contrats à vendre.",
+        "DV01 de B pour 1 M€ de nominal : $1\\,020\\,000 \\times 4 \\times 0{,}0001 = 408$ €.",
+        "Couverture par B : $\\frac{6\\,370}{408} \\approx 15{,}6$ M€ de nominal à vendre."
+      ],
+      "piege": "Vendre 10 M€ de l'obligation B pour couvrir 10 M€ de la première. On égalise les nominaux, pas les risques : 4 080 € de sensibilité contre 6 370 €. Il reste plus d'un tiers du risque.",
+      "relances": [
+        {
+          "q": "Tu es couvert, et tu perds quand même de l'argent. Pourquoi ?",
+          "r": "Parce que les deux rendements n'ont pas bougé pareil. Si celui de mon obligation monte de 10 points de base et celui du futures de 4, je perds 63 700 € et je ne regagne que 25 480 €. Le résultat net est de −38 220 €. C'est le risque de base, ou de courbe si les échéances diffèrent."
+        },
+        {
+          "q": "Faut-il toujours couvrir toute la DV01 ?",
+          "r": "Non. Si je gère un portefeuille pour un client, le risque de taux fait souvent partie du mandat : je ne couvre que ce qui dépasse ma cible. Si je suis teneur de marché, je couvre l'essentiel, car je gagne ma vie sur l'écart achat-vente, pas sur la direction des taux."
+        },
+        {
+          "q": "La DV01 reste-t-elle constante ?",
+          "r": "Non. Quand les taux montent, le prix baisse et la duration diminue un peu : la DV01 recule. Elle diminue aussi quand l'échéance approche. Une couverture parfaite aujourd'hui ne l'est donc plus dans un mois. Je la recalcule régulièrement, et tout de suite après un grand mouvement."
+        }
+      ]
+    },
+    "en": {
+      "titre": "DV01: measuring and hedging",
+      "enonce": "You hold €10m face value of a bond trading at 98, with a modified duration of 6.5. How much do you lose per basis point? How do you hedge, with futures or with another bond?",
+      "donnees": [
+        "One basis point (bp) is 0.01%.",
+        "Government bond futures: €70 of gain or loss per contract and per basis point.",
+        "Bond B, available for the hedge: price 102, modified duration 4.",
+        "Prices include accrued interest; parallel move in yields; convexity ignored."
+      ],
+      "reponse30": "My position is worth €9.8m. Multiplied by 6.5 and by 0.0001, it loses €6,370 per basis point rise: that is its DV01, its sensitivity in euros. To hedge it, I sell the same sensitivity: 6,370 divided by 70, so 91 futures contracts. With bond B, I would need to sell €15.6m of face value. I choose the futures, which are easier to sell.",
+      "reponse90": "A basis point is one hundredth of a per cent. DV01, the dollar value of one basis point, tells me how many euros I lose if the yield rises by one basis point. I start from market value, not face value: €10m at 98 is €9,800,000. Times 6.5, times 0.0001, that gives €6,370. If rates rise by 20 basis points, I lose about €127,400.\n\nTo hedge, I look for a position that gains €6,370 per basis point when rates rise. So I sell. With futures, 6,370 divided by 70 gives 91 contracts. With bond B, each million of face value carries €408 per basis point: I need €15.6m. That is more than my own position, because B is less sensitive.\n\nI prefer futures: no bond to borrow, little capital tied up, a quick exit. In return, I have to meet margin calls.\n\nBut I do not remove all the risk. The hedge assumes that both yields move together. If my bond is a corporate bond, its credit spread remains unhedged.\n\nMy conclusion: 91 contracts cancel the main risk, the level of rates. After that, I watch the gap between the two instruments, and I adjust, because sensitivities change with time and with rates.",
+      "etapes": [
+        "Market value: $10{,}000{,}000 \\times 0.98 = 9{,}800{,}000$ euros.",
+        "DV01 of the position: $$\\begin{aligned}&9{,}800{,}000 \\times 6.5 \\times 0.0001 \\\\ &= 6{,}370\\end{aligned}$$ in euros per basis point.",
+        "Futures hedge: $\\frac{6{,}370}{70} = 91$ contracts to sell.",
+        "DV01 of B for €1m of face value: $1{,}020{,}000 \\times 4 \\times 0.0001 = 408$ euros.",
+        "Hedge with B: $\\frac{6{,}370}{408} \\approx 15.6$, so €15.6m of face value to sell."
+      ],
+      "piege": "Selling €10m of bond B to hedge €10m of the first bond. That matches face values, not risks: €4,080 of sensitivity against €6,370. More than a third of the risk is still there.",
+      "relances": [
+        {
+          "q": "You are hedged, and you still lose money. Why?",
+          "r": "Because the two yields did not move by the same amount. If my bond's yield rises by 10 basis points and the futures' yield by 4, I lose €63,700 and only win back €25,480. The net result is −38,220 euros. That is basis risk, or curve risk if the maturities differ."
+        },
+        {
+          "q": "Should you always hedge the full DV01?",
+          "r": "No. If I run a portfolio for a client, interest rate risk is often part of the mandate: I only hedge what goes beyond my target. If I am a market maker, I hedge most of it, because I earn my living on the bid-ask spread, not on the direction of rates."
+        },
+        {
+          "q": "Does DV01 stay constant?",
+          "r": "No. When rates rise, the price falls and duration shortens a little: DV01 goes down. It also shrinks as maturity approaches. So a hedge that is perfect today will not be in a month. I recalculate it regularly, and straight away after a large move."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-courbe-inversee",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r59",
+        "libelle": "Courbes spot, par et forward"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r13",
+        "libelle": "Les cycles économiques"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Pente 2 ans / 10 ans (point)",
+        "expression": "3.4-4.1",
+        "decimales": 2,
+        "fr": "−0,70",
+        "en": "−0.70"
+      },
+      {
+        "libelle": "Taux implicite sur huit ans dans deux ans (%)",
+        "expression": "((1.034**10/1.041**2)**(1/8)-1)*100",
+        "decimales": 2,
+        "fr": "3,23",
+        "en": "3.23"
+      },
+      {
+        "libelle": "Même taux, de tête (%)",
+        "expression": "(10*3.4-2*4.1)/8",
+        "decimales": 1,
+        "fr": "3,2",
+        "en": "3.2"
+      },
+      {
+        "libelle": "Pente après la baisse des taux (point)",
+        "expression": "(3.4-0.2)-(4.1-1)",
+        "decimales": 2,
+        "fr": "0,10",
+        "en": "0.10"
+      }
+    ],
+    "fr": {
+      "titre": "Que dit une courbe inversée ?",
+      "enonce": "Le taux d'État à deux ans est de 4,1 %, celui à dix ans de 3,4 %. Qu'est-ce que cela te dit ? Peux-tu en conclure qu'une récession arrive ?",
+      "donnees": [
+        "Taux zéro-coupon annuels : 4,1 % à deux ans, 3,4 % à dix ans (chiffres fictifs).",
+        "Même État émetteur, même devise.",
+        "Taux implicites calculés sans prime de terme, c'est-à-dire sans supplément pour prêter longtemps."
+      ],
+      "reponse30": "La courbe est inversée : dix ans rapporte 0,70 point de moins que deux ans. Cela dit surtout que le marché attend des taux courts plus bas à l'avenir, souvent parce qu'il prévoit un ralentissement ou une inflation qui recule. Mais ce n'est pas une preuve de récession : le signal ne donne ni date ni ampleur, et une forte demande de titres longs peut aussi écraser le taux à dix ans.",
+      "reponse90": "Normalement, prêter longtemps rapporte davantage. Ici, c'est l'inverse : 3,4 % à dix ans contre 4,1 % à deux ans, soit une pente de −0,70 point.\n\nPourquoi un investisseur accepterait-il moins ? Parce qu'il pense que les taux courts vont baisser. Il préfère bloquer 3,4 % pendant dix ans plutôt que toucher 4,1 % pendant deux ans, puis replacer plus bas. Je peux chiffrer ce pari : la courbe suppose qu'après deux ans, on placera à environ 3,2 % par an pendant les huit années suivantes.\n\nPourquoi les taux baisseraient-ils ? Soit l'inflation revient vers la cible, soit l'activité ralentit et la banque centrale soutient l'économie. La courbe ne dit pas lequel des deux.\n\nCe qu'elle ne prouve pas : une récession. Des inversions ont souvent précédé des ralentissements, mais le délai varie beaucoup, et il y a eu de faux signaux. De plus, le taux long contient une prime de terme, le supplément exigé pour prêter longtemps. Si des fonds de pension ou une banque centrale achètent beaucoup de titres longs, cette prime baisse, et la courbe s'inverse sans mauvaise nouvelle économique.\n\nMa conclusion : je traite l'inversion comme une alerte, pas comme une date sur un calendrier. Je la confronte au crédit bancaire, à l'emploi et aux commandes des entreprises avant de changer un portefeuille.",
+      "etapes": [
+        "Pente : $3{,}4 - 4{,}1 = -0{,}70$ point, soit 70 points de base d'inversion.",
+        "Taux implicite sur huit ans dans deux ans, noté $f$ : $$1{,}041^2 \\times (1 + f)^8 = 1{,}034^{10}$$",
+        "Calcul exact : $$f = \\left(\\frac{1{,}034^{10}}{1{,}041^2}\\right)^{1/8} - 1 \\approx 3{,}23\\,\\%$$",
+        "De tête : $\\frac{10 \\times 3{,}4 - 2 \\times 4{,}1}{8} \\approx 3{,}2\\,\\%$."
+      ],
+      "piege": "Dire que la courbe inversée provoque ou annonce à coup sûr une récession. Elle reflète des attentes et une prime de terme. Autre erreur : croire que les taux longs sont montés, alors que ce sont les taux courts qui les dépassent.",
+      "relances": [
+        {
+          "q": "Tu achètes le deux ans ou le dix ans ?",
+          "r": "Cela dépend de l'horizon. Pour un besoin dans deux ans, je prends le deux ans : meilleur taux, peu de risque de prix. Pour un horizon long, le dix ans protège contre une baisse des taux au moment de replacer. Il est gagnant si, après deux ans, le taux à huit ans est sous 3,23 %."
+        },
+        {
+          "q": "Comment la courbe redevient-elle normale ?",
+          "r": "Souvent par la baisse des taux courts, quand la banque centrale assouplit. Si le deux ans perd 1 point et le dix ans 0,20 point, on passe à 3,1 % et 3,2 % : la pente redevient positive, à 0,10 point. Elle peut aussi se redresser par une hausse des taux longs, si l'inflation ou la dette publique inquiètent."
+        },
+        {
+          "q": "Quel effet sur les banques ?",
+          "r": "Plutôt négatif. Une banque emprunte souvent à court terme et prête à plus long terme : une courbe inversée réduit cette marge sur les nouveaux prêts. L'effet reste partiel. Beaucoup de dépôts sont peu rémunérés, et une partie des prêts est à taux variable. Je regarderais donc le bilan de chaque banque avant de conclure."
+        }
+      ]
+    },
+    "en": {
+      "titre": "What does an inverted curve tell you?",
+      "enonce": "The two-year government yield is 4.1% and the ten-year yield is 3.4%. What does that tell you? Can you conclude that a recession is coming?",
+      "donnees": [
+        "Annual zero-coupon rates: 4.1% for two years, 3.4% for ten years (fictional figures).",
+        "Same government issuer, same currency.",
+        "Implied rates calculated with no term premium, meaning no extra reward for lending for longer."
+      ],
+      "reponse30": "The curve is inverted: ten years pays 0.70 percentage points less than two years. It mainly tells me that the market expects lower short-term rates in future, often because it sees a slowdown or falling inflation. But it does not prove that a recession is coming: the signal gives neither a date nor a size, and strong demand for long bonds can also push the ten-year yield down.",
+      "reponse90": "Normally, lending for longer pays more. Here it is the opposite: 3.4% for ten years against 4.1% for two years, a slope of −0.70 percentage points.\n\nWhy would an investor accept less? Because they think short rates will fall. They would rather lock in 3.4% for ten years than earn 4.1% for two years and then reinvest at a lower rate. I can put a number on that bet: the curve assumes that after two years, money will be invested at about 3.2% a year for the following eight.\n\nWhy would rates fall? Either inflation returns to target, or activity slows and the central bank supports the economy. The curve does not say which.\n\nWhat it does not prove is a recession. Inversions have often come before slowdowns, but the delay varies a lot, and there have been false signals. The long yield also contains a term premium, the extra reward for lending for longer. If pension funds or a central bank buy many long bonds, that premium shrinks, and the curve inverts without any bad economic news.\n\nMy conclusion: I treat an inversion as a warning, not as a date in the diary. I check it against bank lending, employment and company orders before changing a portfolio.",
+      "etapes": [
+        "Slope: $3.4 - 4.1 = -0.70$ percentage points, an inversion of 70 basis points.",
+        "Implied eight-year rate in two years, written $f$: $$1.041^2 \\times (1 + f)^8 = 1.034^{10}$$",
+        "Exact calculation: $$f = \\left(\\frac{1.034^{10}}{1.041^2}\\right)^{1/8} - 1 \\approx 3.23\\%$$",
+        "In your head: $\\frac{10 \\times 3.4 - 2 \\times 4.1}{8} \\approx 3.2\\%$."
+      ],
+      "piege": "Saying that an inverted curve causes a recession, or announces one for certain. It reflects expectations and a term premium. Another mistake: thinking that long yields have risen, when it is short yields that now stand above them.",
+      "relances": [
+        {
+          "q": "Do you buy the two-year or the ten-year?",
+          "r": "It depends on the horizon. For money needed in two years, I take the two-year: a better rate and little price risk. For a long horizon, the ten-year protects me against lower rates when I reinvest. It wins if, after two years, the eight-year rate is below 3.23%."
+        },
+        {
+          "q": "How does the curve return to normal?",
+          "r": "Often through falling short rates, when the central bank eases. If the two-year drops by 1 point and the ten-year by 0.20 points, we get 3.1% and 3.2%: the slope turns positive again, at 0.10 points. It can also steepen through rising long yields, if inflation or public debt worries investors."
+        },
+        {
+          "q": "What does it mean for banks?",
+          "r": "Rather negative. A bank often borrows short and lends longer: an inverted curve squeezes that margin on new loans. The effect is only partial. Many deposits pay little interest, and some of the loans are at floating rates. So I would look at each bank's balance sheet before drawing a conclusion."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-taux-forward",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r59",
+        "libelle": "Courbes spot, par et forward"
+      },
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r73",
+        "libelle": "Arbitrage, réplication et coût de portage"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Taux forward 1 an dans 1 an (%)",
+        "expression": "(1.035**2/1.03-1)*100",
+        "decimales": 2,
+        "fr": "4,00",
+        "en": "4.00"
+      },
+      {
+        "libelle": "Valeur à deux ans du placement à 3,5 % (€)",
+        "expression": "1e6*1.035**2",
+        "decimales": 0,
+        "fr": "1 071 225",
+        "en": "1,071,225"
+      },
+      {
+        "libelle": "Valeur après un an à 3 % (€)",
+        "expression": "1e6*1.03",
+        "decimales": 0,
+        "fr": "1 030 000",
+        "en": "1,030,000"
+      },
+      {
+        "libelle": "Valeur à deux ans en replaçant à 4,5 % (€)",
+        "expression": "1e6*1.03*1.045",
+        "decimales": 0,
+        "fr": "1 076 350",
+        "en": "1,076,350"
+      },
+      {
+        "libelle": "Gain d'arbitrage (€)",
+        "expression": "1e6*(1.03*1.045-1.035**2)",
+        "decimales": 0,
+        "fr": "5 125",
+        "en": "5,125"
+      },
+      {
+        "libelle": "Valeur à deux ans en replaçant à 3,6 % (€)",
+        "expression": "1e6*1.03*1.036",
+        "decimales": 0,
+        "fr": "1 067 080",
+        "en": "1,067,080"
+      },
+      {
+        "libelle": "Avantage du deux ans si le taux est de 3,6 % (€)",
+        "expression": "1e6*(1.035**2-1.03*1.036)",
+        "decimales": 0,
+        "fr": "4 145",
+        "en": "4,145"
+      },
+      {
+        "libelle": "Taux forward 1 an dans 2 ans (%)",
+        "expression": "(1.038**3/1.035**2-1)*100",
+        "decimales": 2,
+        "fr": "4,40",
+        "en": "4.40"
+      },
+      {
+        "libelle": "Erreur : moyenne des deux taux (%)",
+        "expression": "(3+3.5)/2",
+        "decimales": 2,
+        "fr": "3,25",
+        "en": "3.25"
+      }
+    ],
+    "fr": {
+      "titre": "Taux forward 1 an dans 1 an",
+      "enonce": "Le taux à un an est de 3 %, le taux à deux ans de 3,5 %. Quel est le taux forward à un an dans un an, et que signifie-t-il ? Une banque te propose 4,5 % pour ce même placement futur : que fais-tu ?",
+      "donnees": [
+        "Taux zéro-coupon annuels composés, sans risque de défaut.",
+        "Tu peux prêter et emprunter à ces taux, sans frais.",
+        "La banque s'engage aujourd'hui à rémunérer 4,5 % un dépôt fait dans un an, pour un an.",
+        "Montant de départ pour l'exemple : 1 000 000 €."
+      ],
+      "reponse30": "Le taux forward est de 4 %. C'est le taux qui rend équivalents deux chemins : placer deux ans à 3,5 %, ou placer un an à 3 %, puis encore un an. Si une banque me garantit 4,5 % dans un an, c'est trop. J'emprunte à deux ans, je prête à un an, puis je replace chez elle. Je gagne 5 125 € par million emprunté, sans miser d'argent.",
+      "reponse90": "Un taux forward est un taux fixé aujourd'hui pour une période future. Je le trouve en comparant deux chemins sur deux ans.\n\nPremier chemin : je place 1 M€ à 3,5 % pendant deux ans, et j'obtiens 1 071 225 €. Second chemin : je place un an à 3 %, j'ai 1 030 000 €, puis je replace un an. Pour arriver au même montant, le second placement doit rapporter 4 %. De tête : deux fois 3,5 moins 3.\n\nComment le lire ? C'est un point mort. Si je pense que le taux à un an sera sous 4 % l'an prochain, je préfère bloquer deux ans maintenant. Ce n'est pas une prévision pure : le taux à deux ans peut contenir une prime de terme, un supplément pour prêter plus longtemps.\n\nL'offre à 4,5 % ouvre un arbitrage, un gain sans mise et sans pari sur les taux. J'emprunte 1 M€ à deux ans à 3,5 %, je le prête un an à 3 %, et je réserve dès aujourd'hui le dépôt à 4,5 %. À la fin, je reçois 1 076 350 €, je rembourse 1 071 225 €, il me reste 5 125 €.\n\nEn pratique, l'écart achat-vente et le risque que la banque fasse défaut réduisent ce gain. Et comme d'autres saisiraient vite la même occasion, un vrai forward s'éloigne rarement de 4 %. Je conclus : je prends l'offre, après avoir vérifié la contrepartie et les frais.",
+      "etapes": [
+        "Égalité des deux chemins : $$1{,}03 \\times (1 + f) = 1{,}035^2$$",
+        "Taux forward : $$f = \\frac{1{,}035^2}{1{,}03} - 1 \\approx 4{,}00\\,\\%$$",
+        "Dette à rembourser dans deux ans : $1\\,000\\,000 \\times 1{,}035^2 = 1\\,071\\,225$ €.",
+        "Placements : $1\\,030\\,000 \\times 1{,}045 = 1\\,076\\,350$ €.",
+        "Gain dans deux ans : $1\\,076\\,350 - 1\\,071\\,225 = 5\\,125$ €."
+      ],
+      "piege": "Répondre 3,5 %, ou la moyenne des deux taux, 3,25 %. Le taux à deux ans est déjà une moyenne : si la première année rapporte 3 %, la seconde doit rapporter plus de 3,5 % pour compenser.",
+      "relances": [
+        {
+          "q": "Tu penses que le taux à un an sera de 3,6 % l'an prochain. Que fais-tu ?",
+          "r": "Je place à deux ans. J'obtiens 1 071 225 €, contre 1 067 080 € en replaçant au bout d'un an à 3,6 %. L'avantage est de 4 145 € par million. Mais c'est un pari, pas un arbitrage : si le taux futur dépasse 4 %, j'aurai eu tort."
+        },
+        {
+          "q": "Le taux forward prévoit-il bien les taux futurs ?",
+          "r": "Pas vraiment. Il mélange une anticipation et une prime de terme, et des surprises arrivent entre-temps. Je l'utilise comme un prix : le taux que je peux bloquer aujourd'hui. Mon avis n'a de valeur que s'il diffère de ce prix et si je peux le justifier."
+        },
+        {
+          "q": "Le taux à trois ans est de 3,8 %. Quel est le forward 1 an dans 2 ans ?",
+          "r": "Je compare trois ans à 3,8 % et deux ans à 3,5 %. De tête : trois fois 3,8 moins deux fois 3,5 donne 4,4 %. Le calcul exact confirme 4,40 %. Quand la courbe monte, les taux forward sont au-dessus des taux au comptant de même date finale."
+        }
+      ]
+    },
+    "en": {
+      "titre": "One-year forward rate in one year",
+      "enonce": "The one-year rate is 3% and the two-year rate is 3.5%. What is the one-year forward rate in one year, and what does it mean? A bank offers you 4.5% for that same future deposit: what do you do?",
+      "donnees": [
+        "Annually compounded zero-coupon rates, with no default risk.",
+        "You can lend and borrow at these rates, at no cost.",
+        "The bank commits today to pay 4.5% on a deposit made in one year, for one year.",
+        "Starting amount for the example: €1,000,000."
+      ],
+      "reponse30": "The forward rate is 4%. It is the rate that makes two routes equal: investing for two years at 3.5%, or investing for one year at 3% and then for another year. If a bank guarantees me 4.5% in one year, that is too much. I borrow for two years, lend for one year, then deposit with that bank. I make €5,125 per million borrowed, with no money down.",
+      "reponse90": "A forward rate is a rate fixed today for a future period. I find it by comparing two routes over two years.\n\nFirst route: I invest €1m at 3.5% for two years, and I get €1,071,225. Second route: I invest for one year at 3%, I have €1,030,000, then I reinvest for a year. To reach the same amount, the second investment has to earn 4%. In my head: twice 3.5 minus 3.\n\nHow do I read it? It is a break-even. If I think the one-year rate will be below 4% next year, I prefer to lock in two years now. It is not a pure forecast: the two-year rate may contain a term premium, an extra reward for lending for longer.\n\nThe 4.5% offer opens an arbitrage, a gain with no money down and no bet on rates. I borrow €1m for two years at 3.5%, lend it for one year at 3%, and book the 4.5% deposit today. At the end, I receive €1,076,350, repay €1,071,225, and keep €5,125.\n\nIn practice, the bid-ask spread and the risk that the bank defaults reduce this gain. And because others would quickly seize the same opportunity, a real forward rarely strays far from 4%. To conclude, I take the offer, once I have checked the counterparty and the costs.",
+      "etapes": [
+        "The two routes must be equal: $$1.03 \\times (1 + f) = 1.035^2$$",
+        "Forward rate: $$f = \\frac{1.035^2}{1.03} - 1 \\approx 4.00\\%$$",
+        "Debt to repay in two years: $1{,}000{,}000 \\times 1.035^2 = 1{,}071{,}225$ euros.",
+        "Deposits: $1{,}030{,}000 \\times 1.045 = 1{,}076{,}350$ euros.",
+        "Gain in two years: $1{,}076{,}350 - 1{,}071{,}225 = 5{,}125$ euros."
+      ],
+      "piege": "Answering 3.5%, or the average of the two rates, 3.25%. The two-year rate is already an average: if the first year earns 3%, the second has to earn more than 3.5% to make up for it.",
+      "relances": [
+        {
+          "q": "You think the one-year rate will be 3.6% next year. What do you do?",
+          "r": "I invest for two years. I get €1,071,225, against €1,067,080 if I reinvest after one year at 3.6%. The advantage is €4,145 per million. But this is a bet, not an arbitrage: if the future rate ends up above 4%, I will have been wrong."
+        },
+        {
+          "q": "Is the forward rate a good forecast of future rates?",
+          "r": "Not really. It mixes an expectation with a term premium, and surprises happen in the meantime. I use it as a price: the rate I can lock in today. My own view only has value if it differs from that price and if I can justify it."
+        },
+        {
+          "q": "The three-year rate is 3.8%. What is the one-year forward in two years?",
+          "r": "I compare three years at 3.8% with two years at 3.5%. In my head: three times 3.8 minus twice 3.5 gives 4.4%. The exact calculation confirms 4.40%. When the curve slopes upwards, forward rates sit above the spot rates for the same end date."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-aplatissement",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r63",
+        "libelle": "Duration effective et par points de courbe"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r59",
+        "libelle": "Courbes spot, par et forward"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "DV01 de la jambe à dix ans (€)",
+        "expression": "10*855",
+        "decimales": 0,
+        "fr": "8 550",
+        "en": "8,550"
+      },
+      {
+        "libelle": "Nominal du deux ans à vendre (M€)",
+        "expression": "10*855/190",
+        "decimales": 0,
+        "fr": "45",
+        "en": "45"
+      },
+      {
+        "libelle": "Gain sur le deux ans (€)",
+        "expression": "45*190*20",
+        "decimales": 0,
+        "fr": "171 000",
+        "en": "171,000"
+      },
+      {
+        "libelle": "Perte sur le dix ans (€)",
+        "expression": "10*855*5",
+        "decimales": 0,
+        "fr": "42 750",
+        "en": "42,750"
+      },
+      {
+        "libelle": "Gain net (€)",
+        "expression": "45*190*20-10*855*5",
+        "decimales": 0,
+        "fr": "128 250",
+        "en": "128,250"
+      },
+      {
+        "libelle": "Pente de départ (pb)",
+        "expression": "(3.3-2.6)*100",
+        "decimales": 0,
+        "fr": "70",
+        "en": "70"
+      },
+      {
+        "libelle": "Pente finale (pb)",
+        "expression": "(3.35-2.8)*100",
+        "decimales": 0,
+        "fr": "55",
+        "en": "55"
+      },
+      {
+        "libelle": "Perte avec des nominaux égaux (€)",
+        "expression": "10*855*5-10*190*20",
+        "decimales": 0,
+        "fr": "4 750",
+        "en": "4,750"
+      },
+      {
+        "libelle": "Portage annuel (€)",
+        "expression": "10e6*0.033-45e6*0.026+35e6*0.022",
+        "decimales": 0,
+        "fr": "−70 000",
+        "en": "−70,000"
+      },
+      {
+        "libelle": "Aplatissement nécessaire pour couvrir le portage (pb)",
+        "expression": "70000/8550",
+        "decimales": 1,
+        "fr": "8,2",
+        "en": "8.2"
+      },
+      {
+        "libelle": "Gain du deux ans avec 10 M€ (€)",
+        "expression": "10*190*20",
+        "decimales": 0,
+        "fr": "38 000",
+        "en": "38,000"
+      },
+      {
+        "libelle": "Intérêts reçus sur le dix ans (€)",
+        "expression": "10e6*0.033",
+        "decimales": 0,
+        "fr": "330 000",
+        "en": "330,000"
+      },
+      {
+        "libelle": "Intérêts dus sur le deux ans vendu (€)",
+        "expression": "45e6*0.026",
+        "decimales": 0,
+        "fr": "1 170 000",
+        "en": "1,170,000"
+      },
+      {
+        "libelle": "Intérêts sur la trésorerie nette (€)",
+        "expression": "35e6*0.022",
+        "decimales": 0,
+        "fr": "770 000",
+        "en": "770,000"
+      }
+    ],
+    "fr": {
+      "titre": "Jouer l'aplatissement de la courbe",
+      "enonce": "Tu penses que la courbe va s'aplatir entre deux ans et dix ans. Construis une position neutre en DV01 avec 10 M€ d'obligations à dix ans. Combien gagnes-tu si le deux ans monte de 20 points de base et le dix ans de 5 ?",
+      "donnees": [
+        "Rendements de départ : 2,60 % à deux ans, 3,30 % à dix ans.",
+        "DV01, la variation de valeur pour un point de base (0,01 %) : 190 € par million de nominal à deux ans, 855 € à dix ans (chiffres fictifs arrondis).",
+        "Les deux obligations valent 100 ; vente à découvert possible.",
+        "Mouvement immédiat ; portage, frais et convexité négligés."
+      ],
+      "reponse30": "J'achète le dix ans et je vends le deux ans, avec la même sensibilité des deux côtés. Mes 10 M€ de dix ans pèsent 8 550 € par point de base. Il faut donc vendre 45 M€ de deux ans. Le deux ans me rapporte 171 000 €, le dix ans me coûte 42 750 €. Je gagne 128 250 €, soit 15 points de base d'aplatissement fois 8 550 €.",
+      "reponse90": "Un aplatissement (flattening), c'est un écart entre taux longs et taux courts qui se réduit. Pour en profiter, j'achète le dix ans, qui doit faire mieux, et je vends le deux ans.\n\nLa taille est la vraie question. Une obligation à dix ans réagit bien plus aux taux qu'une obligation à deux ans. Mes 10 M€ de dix ans perdent 8 550 € si le taux monte d'un point de base. Chaque million de deux ans ne pèse que 190 €. Je vends donc 45 M€ de deux ans. Ainsi, si toute la courbe monte ou baisse du même montant, je ne gagne ni ne perds presque rien.\n\nDans ton scénario, la pente passe de 70 à 55 points de base. La vente du deux ans rapporte 45 fois 190 fois 20, soit 171 000 €. L'achat du dix ans coûte 8 550 fois 5, soit 42 750 €. Le gain net est de 128 250 €. Je gagne alors que mes obligations à dix ans ont baissé : c'est l'écart qui compte.\n\nLes risques : une pentification, qui coûte aussi 8 550 € par point de base, le coût de portage, et l'emprunt des titres vendus.\n\nAvant d'entrer, je fixe donc trois choses : la raison de l'aplatissement, par exemple une banque centrale plus ferme que prévu, un niveau de sortie en perte, et une durée maximale.",
+      "etapes": [
+        "Sensibilité à dix ans : $10 \\times 855 = 8\\,550$ € par point de base.",
+        "Taille à deux ans : $\\frac{8\\,550}{190} = 45$ M€ à vendre.",
+        "Résultat : $$\\begin{aligned}&45 \\times 190 \\times 20 - 8\\,550 \\times 5 \\\\ &= 171\\,000 - 42\\,750 \\\\ &= 128\\,250\\end{aligned}$$ en euros.",
+        "Contrôle par la pente, de 70 à 55 points de base : $8\\,550 \\times 15 = 128\\,250$ €."
+      ],
+      "piege": "Prendre 10 M€ des deux côtés. Dans ce scénario, tu perds 4 750 € alors que la courbe s'aplatit comme prévu : le deux ans rapporte 38 000 €, le dix ans coûte 42 750 €. La position était surtout un pari sur la baisse des taux.",
+      "relances": [
+        {
+          "q": "Et si l'aplatissement vient d'une baisse des taux longs ?",
+          "r": "Le gain est le même pour la même variation de pente. Si le dix ans baisse de 20 points de base et le deux ans de 5, je gagne 171 000 € sur l'achat et je perds 42 750 € sur la vente : 128 250 € aussi. La position joue la pente, pas la direction."
+        },
+        {
+          "q": "Combien te coûte l'attente ? Le financement au jour le jour est à 2,2 %.",
+          "r": "Le dix ans rapporte 330 000 € par an, le deux ans vendu coûte 1 170 000 €, et les 35 M€ de trésorerie nette rapportent 770 000 €. Le portage est de −70 000 € par an, sans compter l'effet sur les prix du temps qui rapproche l'échéance (roll-down). Il me faut donc environ 8,2 points de base d'aplatissement par an pour couvrir ce coût."
+        },
+        {
+          "q": "Que se passe-t-il si toute la courbe monte de 50 points de base ?",
+          "r": "Presque rien au premier ordre : les deux sensibilités se compensent. Il reste un petit écart dû à la convexité, car les deux obligations ne réagissent pas avec la même courbure. Après un tel mouvement, les DV01 ont changé : je recalcule la taille du deux ans pour rester neutre."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Trading a curve flattening",
+      "enonce": "You think the curve will flatten between two and ten years. Build a DV01-neutral position with €10m of ten-year bonds. How much do you make if the two-year yield rises by 20 basis points and the ten-year by 5?",
+      "donnees": [
+        "Starting yields: 2.60% for two years, 3.30% for ten years.",
+        "DV01, the change in value for one basis point (0.01%): €190 per million of face value for the two-year, €855 for the ten-year (rounded, fictitious figures).",
+        "Both bonds trade at 100; short selling is possible.",
+        "Immediate move; carry, costs and convexity ignored."
+      ],
+      "reponse30": "I buy the ten-year and sell the two-year, with the same sensitivity on both sides. My €10m of ten-year bonds carries €8,550 per basis point. So I need to sell €45m of the two-year. The two-year leg makes €171,000, the ten-year leg costs €42,750. I make €128,250, which is 15 basis points of flattening times €8,550.",
+      "reponse90": "A flattening means that the gap between long and short yields narrows. To profit from it, I buy the ten-year, which should do better, and I sell the two-year.\n\nSize is the real question. A ten-year bond reacts far more to rates than a two-year bond. My €10m of ten-year bonds loses €8,550 if the yield rises by one basis point. Each million of the two-year only carries €190. So I sell €45m of the two-year. That way, if the whole curve moves up or down by the same amount, I make or lose almost nothing.\n\nIn your scenario, the slope goes from 70 to 55 basis points. The short two-year makes 45 times 190 times 20, which is €171,000. The long ten-year costs 8,550 times 5, or €42,750. The net gain is €128,250. I make money even though my ten-year bonds have fallen: the gap is what counts.\n\nThe risks are a steepening, which also costs €8,550 per basis point, the cost of carry, and borrowing the bonds I sold.\n\nSo before I enter, I set three things: the reason for the flattening, for example a central bank that is firmer than expected, a stop-loss level, and a maximum holding period.",
+      "etapes": [
+        "Ten-year sensitivity: $10 \\times 855 = 8{,}550$ euros per basis point.",
+        "Two-year size: $\\frac{8{,}550}{190} = 45$, so €45m to sell.",
+        "Result: $$\\begin{aligned}&45 \\times 190 \\times 20 - 8{,}550 \\times 5 \\\\ &= 171{,}000 - 42{,}750 \\\\ &= 128{,}250\\end{aligned}$$ in euros.",
+        "Check with the slope, from 70 to 55 basis points: $8{,}550 \\times 15 = 128{,}250$ euros."
+      ],
+      "piege": "Using €10m on both sides. In this scenario, you lose €4,750 even though the curve flattens as expected: the two-year makes €38,000, the ten-year costs €42,750. The position was mostly a bet on falling rates.",
+      "relances": [
+        {
+          "q": "What if the flattening comes from falling long yields?",
+          "r": "The gain is the same for the same change in slope. If the ten-year falls by 20 basis points and the two-year by 5, I make €171,000 on the long leg and lose €42,750 on the short leg: €128,250 again. The position trades the slope, not the direction."
+        },
+        {
+          "q": "What does waiting cost you? Overnight funding is at 2.2%.",
+          "r": "The ten-year earns €330,000 a year, the short two-year costs €1,170,000, and the €35m of net cash earns €770,000. Carry is −70,000 euros a year, before roll-down, the price effect of the bonds moving closer to maturity. So I need about 8.2 basis points of flattening a year to cover that cost."
+        },
+        {
+          "q": "What happens if the whole curve rises by 50 basis points?",
+          "r": "Almost nothing to a first approximation: the two sensitivities cancel out. A small gap remains because of convexity, since the two bonds do not have the same curvature. After such a move, the DV01s have changed: I recalculate the two-year size to stay neutral."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-swap-taux",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t08-deriv/r76",
+        "libelle": "Swaps de taux et autres swaps"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r58",
+        "libelle": "Taux variable et marché monétaire"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Coût total après swap (%)",
+        "expression": "2.8+1.2",
+        "decimales": 1,
+        "fr": "4,0",
+        "en": "4.0"
+      },
+      {
+        "libelle": "Coût annuel après swap (€)",
+        "expression": "20e6*(0.028+0.012)",
+        "decimales": 0,
+        "fr": "800 000",
+        "en": "800,000"
+      },
+      {
+        "libelle": "Coût sans swap, taux variable à 2,5 % (€)",
+        "expression": "20e6*(0.025+0.012)",
+        "decimales": 0,
+        "fr": "740 000",
+        "en": "740,000"
+      },
+      {
+        "libelle": "Flux net payé sur le swap la première année (€)",
+        "expression": "20e6*(0.028-0.025)",
+        "decimales": 0,
+        "fr": "60 000",
+        "en": "60,000"
+      },
+      {
+        "libelle": "Coût sans swap, taux variable à 4 % (€)",
+        "expression": "20e6*(0.04+0.012)",
+        "decimales": 0,
+        "fr": "1 040 000",
+        "en": "1,040,000"
+      },
+      {
+        "libelle": "Flux net reçu à 4 % (€)",
+        "expression": "20e6*(0.04-0.028)",
+        "decimales": 0,
+        "fr": "240 000",
+        "en": "240,000"
+      },
+      {
+        "libelle": "Surcoût annuel face au nouveau taux fixe (€)",
+        "expression": "20e6*(0.028-0.02)",
+        "decimales": 0,
+        "fr": "160 000",
+        "en": "160,000"
+      },
+      {
+        "libelle": "Valeur du swap quand le fixe tombe à 2 % (€)",
+        "expression": "-20e6*0.008*(1-1.02**-4)/0.02",
+        "decimales": 0,
+        "fr": "−609 237",
+        "en": "−609,237"
+      }
+    ],
+    "fr": {
+      "titre": "Swap : payer le taux fixe",
+      "enonce": "Une entreprise a emprunté 20 M€ à taux variable, Euribor plus 1,2 %. Elle craint une hausse et entre dans un swap où elle paie 2,8 % fixe. Décris les flux. Pourquoi ce swap peut-il ensuite perdre de la valeur ?",
+      "donnees": [
+        "L'Euribor est le taux de référence des prêts entre banques en euros ; il vaut 2,5 % pour la première année (chiffre fictif).",
+        "Swap de 20 M€ sur cinq ans : paie 2,8 % fixe, reçoit l'Euribor. Mêmes dates que l'emprunt, flux annuels.",
+        "Un an plus tard, il reste quatre ans et le taux fixe de marché est de 2,0 % à toutes les échéances.",
+        "Risque de contrepartie négligé."
+      ],
+      "reponse30": "Elle paie Euribor plus 1,2 % à sa banque. Dans le swap, elle reçoit l'Euribor et paie 2,8 %. L'Euribor s'annule : son coût devient fixe, à 4,0 %, soit 800 000 € par an. Si les taux baissent ensuite, elle reste engagée à payer 2,8 % alors que le marché demande 2,0 %. Le swap vaut alors environ −609 000 € pour elle. Ce n'est pas un échec : elle a acheté une certitude.",
+      "reponse90": "Un swap de taux est un échange d'intérêts : l'un paie un taux fixe, l'autre un taux variable, sur un montant qui n'est pas échangé.\n\nTrois flux. L'entreprise paie Euribor plus 1,2 % sur son emprunt. Elle reçoit l'Euribor du swap. Elle paie 2,8 %. L'Euribor entre et sort, il reste 2,8 plus 1,2, soit 4,0 % : 800 000 € par an, que l'Euribor monte ou baisse, tant que les deux contrats se correspondent.\n\nLa première année, l'Euribor est à 2,5 %. Sans swap, elle aurait payé 740 000 €. Le swap lui coûte donc 60 000 €. Si l'Euribor monte à 4 %, l'emprunt seul coûterait 1 040 000 €, et le swap lui verse 240 000 €.\n\nPourquoi une perte de valeur ? À l'origine, un swap au prix du marché vaut à peu près zéro. Un an après, le taux fixe tombe à 2,0 %. L'entreprise paie 0,8 % de trop par rapport au marché, soit 160 000 € par an pendant quatre ans. Actualisé à 2 %, cela fait environ 609 000 € de valeur négative. Elle ne sort cet argent d'un coup que si elle rompt le contrat.\n\nJe conclus ainsi au client : le swap remplit son rôle, il fixe le budget. Il ne faut pas le juger seul, mais avec l'emprunt. Et il doit suivre la dette : si elle rembourse tôt, elle garde un pari sur les taux.",
+      "etapes": [
+        "Coût net : $$\\begin{aligned}&(\\text{Euribor} + 1{,}2\\,\\%) \\\\ &- \\text{Euribor} + 2{,}8\\,\\% \\\\ &= 4{,}0\\,\\%\\end{aligned}$$",
+        "Première année : emprunt $20\\,000\\,000 \\times 3{,}7\\,\\% = 740\\,000$ €, swap $20\\,000\\,000 \\times 0{,}3\\,\\% = 60\\,000$ €, total $800\\,000$ €.",
+        "Surcoût face au marché : $20\\,000\\,000 \\times (2{,}8\\,\\% - 2{,}0\\,\\%) = 160\\,000$ € par an.",
+        "Valeur pour l'entreprise : $$-160\\,000 \\times \\frac{1 - 1{,}02^{-4}}{0{,}02} \\approx -609\\,237$$ en euros."
+      ],
+      "piege": "Dire que l'entreprise paie désormais 2,8 % et rien d'autre. La marge de 1,2 % sur l'emprunt reste due : le coût est de 4,0 %. Autre erreur : croire qu'elle gagne sur le swap quand les taux baissent, alors qu'elle paie le fixe.",
+      "relances": [
+        {
+          "q": "Elle rembourse l'emprunt dans un an. Que devient le swap ?",
+          "r": "Il continue. L'entreprise n'a plus de dette à couvrir, donc il devient un pari pur sur la hausse des taux. Elle peut le résilier à sa valeur de marché : dans notre cas, elle verserait environ 609 000 €. Elle doit donc prévoir ce point avant de signer."
+        },
+        {
+          "q": "Connais-tu une solution qui protège sans bloquer le taux ?",
+          "r": "Oui, un cap : une option qui verse de l'argent quand l'Euribor dépasse un plafond. L'entreprise profite encore d'une baisse des taux, mais elle paie une prime au départ. Le swap ne coûte rien au départ, mais il supprime aussi la bonne surprise. Le choix dépend de sa marge de manœuvre budgétaire."
+        },
+        {
+          "q": "Quels risques restent après le swap ?",
+          "r": "Trois surtout. La contrepartie du swap peut faire défaut : on limite ce risque par des garanties. La marge de crédit peut augmenter au moment de refinancer. Enfin, les deux contrats peuvent ne pas correspondre : dates différentes, ou plancher à zéro sur l'Euribor de l'emprunt mais pas sur celui du swap."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Swap: paying the fixed rate",
+      "enonce": "A company has borrowed €20m at a floating rate, Euribor plus 1.2%. It fears a rise and enters a swap where it pays 2.8% fixed. Describe the cash flows. Why can this swap lose value later on?",
+      "donnees": [
+        "Euribor is the reference rate for euro lending between banks; it is 2.5% for the first year (fictional figure).",
+        "€20m swap over five years: pays 2.8% fixed, receives Euribor. Same dates as the loan, annual payments.",
+        "One year later, four years remain and the market fixed rate is 2.0% for all maturities.",
+        "Counterparty risk ignored."
+      ],
+      "reponse30": "It pays Euribor plus 1.2% to its bank. In the swap, it receives Euribor and pays 2.8%. Euribor cancels out: its cost becomes fixed at 4.0%, or €800,000 a year. If rates then fall, it is still committed to paying 2.8% while the market asks for 2.0%. The swap is then worth about −609,000 euros to the company. That is not a failure: it bought certainty.",
+      "reponse90": "An interest rate swap is an exchange of interest: one side pays a fixed rate, the other a floating rate, on an amount that is never exchanged.\n\nThere are three flows. The company pays Euribor plus 1.2% on its loan. It receives Euribor from the swap. It pays 2.8%. Euribor comes in and goes out, which leaves 2.8 plus 1.2, so 4.0%: €800,000 a year, whether Euribor rises or falls, as long as the two contracts match.\n\nIn the first year, Euribor is 2.5%. Without the swap, it would have paid €740,000. So the swap costs €60,000. If Euribor rises to 4%, the loan alone would cost €1,040,000, and the swap pays the company €240,000.\n\nWhy a loss of value? At the start, a swap priced at market is worth roughly zero. One year later, the fixed rate drops to 2.0%. The company pays 0.8% more than the market, or €160,000 a year for four years. Discounted at 2%, that is a negative value of about €609,000. It only pays that out in one go if it breaks the contract.\n\nMy conclusion to the client: the swap does its job, it fixes the budget. Judge it together with the loan, not alone. And it must follow the debt: if the company repays early, it is left with a bet on rates.",
+      "etapes": [
+        "Net cost: $$\\begin{aligned}&(\\text{Euribor} + 1.2\\%) \\\\ &- \\text{Euribor} + 2.8\\% \\\\ &= 4.0\\%\\end{aligned}$$",
+        "First year: loan $20{,}000{,}000 \\times 3.7\\% = 740{,}000$ euros, swap $20{,}000{,}000 \\times 0.3\\% = 60{,}000$ euros, total $800{,}000$ euros.",
+        "Extra cost against the market: $20{,}000{,}000 \\times (2.8\\% - 2.0\\%) = 160{,}000$ euros a year.",
+        "Value to the company: $$-160{,}000 \\times \\frac{1 - 1.02^{-4}}{0.02} \\approx -609{,}237$$ in euros."
+      ],
+      "piege": "Saying that the company now pays 2.8% and nothing else. The 1.2% margin on the loan is still due: the cost is 4.0%. Another mistake: thinking it gains on the swap when rates fall, when it is the fixed-rate payer.",
+      "relances": [
+        {
+          "q": "It repays the loan in one year. What happens to the swap?",
+          "r": "It carries on. The company has no debt left to hedge, so the swap becomes a pure bet on rising rates. It can terminate it at market value: in our case, it would pay about €609,000. So it needs to plan for this before signing."
+        },
+        {
+          "q": "Is there a solution that protects without locking the rate?",
+          "r": "Yes, a cap: an option that pays out when Euribor goes above a ceiling. The company still benefits if rates fall, but it pays a premium upfront. The swap costs nothing upfront, but the company no longer benefits if rates fall. The choice depends on how much room there is in the budget."
+        },
+        {
+          "q": "Which risks remain after the swap?",
+          "r": "Three, mainly. The swap counterparty may default: collateral limits that risk. The credit margin may go up when the debt is refinanced. Finally, the two contracts may not match: different dates, or a zero floor on Euribor in the loan but not in the swap."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-spread-credit",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r64",
+        "libelle": "Risque de crédit"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r66",
+        "libelle": "Crédit des entreprises"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Spread (point)",
+        "expression": "4.6-2.8",
+        "decimales": 1,
+        "fr": "1,8",
+        "en": "1.8"
+      },
+      {
+        "libelle": "Perte en cas de défaut (%)",
+        "expression": "100-40",
+        "decimales": 0,
+        "fr": "60",
+        "en": "60"
+      },
+      {
+        "libelle": "Perte attendue par an (%)",
+        "expression": "1.5*0.6",
+        "decimales": 1,
+        "fr": "0,9",
+        "en": "0.9"
+      },
+      {
+        "libelle": "Supplément au-delà de la perte attendue (%)",
+        "expression": "4.6-2.8-1.5*0.6",
+        "decimales": 1,
+        "fr": "0,9",
+        "en": "0.9"
+      },
+      {
+        "libelle": "Probabilité implicite (%)",
+        "expression": "1.8/0.6",
+        "decimales": 1,
+        "fr": "3,0",
+        "en": "3.0"
+      },
+      {
+        "libelle": "Supplément avec 20 % de recouvrement (%)",
+        "expression": "1.8-1.5*0.8",
+        "decimales": 1,
+        "fr": "0,6",
+        "en": "0.6"
+      },
+      {
+        "libelle": "Probabilité de défaut sur cinq ans (%)",
+        "expression": "(1-0.985**5)*100",
+        "decimales": 1,
+        "fr": "7,3",
+        "en": "7.3"
+      },
+      {
+        "libelle": "Baisse de prix si le spread s'élargit de 0,5 point (%)",
+        "expression": "4.5*0.5",
+        "decimales": 2,
+        "fr": "2,25",
+        "en": "2.25"
+      },
+      {
+        "libelle": "Erreur : spread moins probabilité (%)",
+        "expression": "1.8-1.5",
+        "decimales": 1,
+        "fr": "0,3",
+        "en": "0.3"
+      },
+      {
+        "libelle": "Survie sur un an (%)",
+        "expression": "100-1.5",
+        "decimales": 1,
+        "fr": "98,5",
+        "en": "98.5"
+      },
+      {
+        "libelle": "Erreur : cinq fois la probabilité annuelle (%)",
+        "expression": "5*1.5",
+        "decimales": 1,
+        "fr": "7,5",
+        "en": "7.5"
+      }
+    ],
+    "fr": {
+      "titre": "Spread de crédit et perte attendue",
+      "enonce": "Une obligation d'entreprise à cinq ans rapporte 4,6 %, l'obligation d'État de même échéance 2,8 %. Tu estimes à 1,5 % par an la probabilité de défaut. Es-tu bien payé pour ce risque ? Pourquoi le spread dépasse-t-il la perte attendue ?",
+      "donnees": [
+        "Recouvrement en cas de défaut : 40 % du nominal.",
+        "Obligation proche de 100 ; on néglige le coupon perdu en cas de défaut.",
+        "Probabilité de défaut estimée dans le monde réel, constante chaque année.",
+        "Même devise ; obligation d'État supposée sans risque de défaut."
+      ],
+      "reponse30": "Le spread est de 1,8 point. En cas de défaut, je perds 60 % du nominal, donc ma perte attendue est de 1,5 fois 60 %, soit 0,9 % par an. Il me reste 0,9 % pour le risque lui-même. C'est normal : les défauts arrivent souvent ensemble, en période de crise, et le titre se revend mal. Je suis donc payé, à condition que mes hypothèses et ma diversification tiennent.",
+      "reponse90": "Le spread de crédit est le rendement en plus par rapport à un État de même échéance : 4,6 moins 2,8, soit 1,8 point.\n\nJe le compare à ma perte attendue. Chaque année, le défaut a 1,5 % de chances d'arriver. Si cela arrive, je récupère 40 % et je perds 60 %. La perte attendue est donc de 0,9 % par an. Le spread en paie le double.\n\nPourquoi ce supplément ? Première raison : une moyenne n'est pas une certitude. Je ne perds jamais 0,9 % ; je perds zéro ou 60 %. Deuxième raison, la plus importante : les défauts se regroupent quand l'économie va mal, au moment où mes autres placements baissent aussi. Un investisseur exige une prime pour cela. Troisième raison : la liquidité. Une obligation d'entreprise coûte plus cher à traiter et se revend parfois difficilement.\n\nAttention donc à l'erreur classique : diviser 1,8 par 60 % et dire que le marché prévoit 3 % de défauts. Ce chiffre contient les primes ; ce n'est pas une prévision.\n\nEst-ce que j'achète ? Oui, si trois points tiennent : ma probabilité de défaut repose sur une vraie analyse des dettes et des flux de trésorerie, la ligne reste petite dans un portefeuille diversifié, et je peux supporter une baisse de prix sans devoir vendre.",
+      "etapes": [
+        "Spread : $4{,}6\\,\\% - 2{,}8\\,\\% = 1{,}8\\,\\%$.",
+        "Perte attendue par an : $$1{,}5\\,\\% \\times (1 - 0{,}40) = 0{,}9\\,\\%$$",
+        "Supplément : $1{,}8\\,\\% - 0{,}9\\,\\% = 0{,}9\\,\\%$ par an, pour le risque et la liquidité.",
+        "Probabilité implicite, primes comprises : $$\\frac{1{,}8\\,\\%}{1 - 0{,}40} = 3{,}0\\,\\%$$"
+      ],
+      "piege": "Comparer le spread de 1,8 % à la probabilité de défaut de 1,5 % et conclure à 0,3 % de marge. On oublie le recouvrement : la perte attendue n'est que de 0,9 %.",
+      "relances": [
+        {
+          "q": "Et si le recouvrement n'est que de 20 % ?",
+          "r": "La perte attendue passe à 1,5 fois 80 %, soit 1,2 % par an. Le supplément tombe à 0,6 %. Le recouvrement compte donc autant que la probabilité. Il dépend du rang de la dette, des garanties, et du moment du défaut : en crise, on récupère souvent moins que la moyenne."
+        },
+        {
+          "q": "Quelle est la probabilité de défaut sur les cinq ans ?",
+          "r": "Environ 7,3 %. L'entreprise doit survivre chaque année, avec 98,5 % de chances : 0,985 puissance 5 donne la probabilité de survie, et je prends le complément. Ce n'est pas 7,5 %, car on ne peut faire défaut qu'une fois. En réalité, la probabilité annuelle change avec le temps."
+        },
+        {
+          "q": "Peux-tu perdre de l'argent sans aucun défaut ?",
+          "r": "Oui. Si le spread s'élargit de 0,5 point et que l'obligation a une sensibilité au spread de 4,5, son prix baisse d'environ 2,25 %. Cela dépasse une année entière de spread. Si je garde le titre jusqu'au bout sans défaut, je récupère cette baisse ; si je dois vendre, non."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Credit spread and expected loss",
+      "enonce": "A five-year corporate bond yields 4.6%, and the government bond with the same maturity yields 2.8%. You estimate the probability of default at 1.5% a year. Are you well paid for this risk? Why is the spread larger than the expected loss?",
+      "donnees": [
+        "Recovery in case of default: 40% of face value.",
+        "Bond trading close to 100; the coupon lost in a default is ignored.",
+        "Real-world estimate of the default probability, constant each year.",
+        "Same currency; the government bond is assumed to be free of default risk."
+      ],
+      "reponse30": "The spread is 1.8 percentage points. In a default, I lose 60% of face value, so my expected loss is 1.5 times 60%, or 0.9% a year. That leaves 0.9% for the risk itself. This is normal: defaults often come together, in a crisis, and the bond is hard to sell. So I am being paid, provided my assumptions and my diversification hold up.",
+      "reponse90": "The credit spread is the extra yield over a government bond of the same maturity: 4.6 minus 2.8, so 1.8 percentage points.\n\nI compare it with my expected loss. Each year, there is a 1.5% chance of default. If it happens, I recover 40% and lose 60%. So the expected loss is 0.9% a year. The spread pays twice that.\n\nWhy the extra? First reason: an average is not a certainty. I never lose 0.9%; I lose zero or 60%. Second reason, and the main one: defaults cluster when the economy is weak, just when my other investments are falling too. Investors demand a premium for that. Third reason: liquidity. A corporate bond costs more to trade and is sometimes hard to sell.\n\nSo beware of the classic mistake: dividing 1.8 by 60% and saying that the market forecasts a 3% default rate. That figure includes the premiums; it is not a forecast.\n\nDo I buy? Yes, if three things hold: my default probability rests on a proper analysis of debt and cash flow, the position stays small within a diversified portfolio, and I can live through a price fall without having to sell.",
+      "etapes": [
+        "Spread: $4.6\\% - 2.8\\% = 1.8\\%$.",
+        "Expected loss per year: $$1.5\\% \\times (1 - 0.40) = 0.9\\%$$",
+        "Extra reward: $1.8\\% - 0.9\\% = 0.9\\%$ a year, for risk and liquidity.",
+        "Implied probability, premiums included: $$\\frac{1.8\\%}{1 - 0.40} = 3.0\\%$$"
+      ],
+      "piege": "Comparing the 1.8% spread with the 1.5% default probability and concluding that the margin is 0.3%. This forgets recovery: the expected loss is only 0.9%.",
+      "relances": [
+        {
+          "q": "What if recovery is only 20%?",
+          "r": "The expected loss goes to 1.5 times 80%, which is 1.2% a year. The extra reward drops to 0.6%. So recovery matters as much as the probability. It depends on the ranking of the debt, on collateral, and on when the default happens: in a crisis, recovery is often below average."
+        },
+        {
+          "q": "What is the probability of default over the five years?",
+          "r": "About 7.3%. The company has to survive each year, with a 98.5% chance: 0.985 to the power of 5 gives the survival probability, and I take the complement. It is not 7.5%, because you can only default once. In reality, the annual probability changes over time."
+        },
+        {
+          "q": "Can you lose money without any default?",
+          "r": "Yes. If the spread widens by 0.5 points and the bond has a spread sensitivity of 4.5, its price falls by about 2.25%. That is more than a full year of spread. If I hold the bond to the end with no default, I recover that fall; if I have to sell, I do not."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-repo",
+    "module": "technique",
+    "theme": "taux",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r54",
+        "libelle": "Dette des entreprises et repo"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r58",
+        "libelle": "Taux variable et marché monétaire"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Montant prêté (€)",
+        "expression": "10e6*0.98",
+        "decimales": 0,
+        "fr": "9 800 000",
+        "en": "9,800,000"
+      },
+      {
+        "libelle": "Intérêt sur 30 jours (€)",
+        "expression": "10e6*0.98*0.024*30/360",
+        "decimales": 0,
+        "fr": "19 600",
+        "en": "19,600"
+      },
+      {
+        "libelle": "Montant remboursé (€)",
+        "expression": "10e6*0.98*(1+0.024*30/360)",
+        "decimales": 0,
+        "fr": "9 819 600",
+        "en": "9,819,600"
+      },
+      {
+        "libelle": "Intérêt en base 365 (€)",
+        "expression": "9.8e6*0.024*30/365",
+        "decimales": 0,
+        "fr": "19 332",
+        "en": "19,332"
+      },
+      {
+        "libelle": "Valeur des titres après une baisse de 5 % (€)",
+        "expression": "10e6*0.95",
+        "decimales": 0,
+        "fr": "9 500 000",
+        "en": "9,500,000"
+      },
+      {
+        "libelle": "Titres à ajouter (€)",
+        "expression": "9.8e6/0.98-9.5e6",
+        "decimales": 0,
+        "fr": "500 000",
+        "en": "500,000"
+      },
+      {
+        "libelle": "Levier maximal avec 2 % de décote",
+        "expression": "1/0.02",
+        "decimales": 0,
+        "fr": "50",
+        "en": "50"
+      },
+      {
+        "libelle": "Erreur : intérêt sur 10 M€ (€)",
+        "expression": "10e6*0.024*30/360",
+        "decimales": 0,
+        "fr": "20 000",
+        "en": "20,000"
+      }
+    ],
+    "fr": {
+      "titre": "Pension livrée et décote",
+      "enonce": "Un fonds a besoin d'argent pour 30 jours. Il apporte 10 M€ d'obligations d'État à une banque dans une pension livrée (repo). Combien reçoit-il, combien rembourse-t-il, et pourquoi la banque n'avance-t-elle pas les 10 M€ ?",
+      "donnees": [
+        "Valeur de marché des titres, coupon couru compris : 10 000 000 €.",
+        "Décote (haircut) de 2 % : montant prêté égal à la valeur des titres multipliée par 0,98.",
+        "Taux de la pension : 2,4 % par an, intérêt simple, base 30/360, c'est-à-dire 30 jours sur 360.",
+        "Aucun coupon versé pendant l'opération."
+      ],
+      "reponse30": "Une pension livrée est un prêt garanti par des titres. Le fonds livre 10 M€ d'obligations et reçoit 9,8 M€. Trente jours plus tard, il rend 9 819 600 €, dont 19 600 € d'intérêts, et récupère ses titres. La banque garde 2 % de marge de sécurité : si le fonds fait défaut et que les obligations ont un peu baissé, elle peut les vendre et rentrer dans ses frais.",
+      "reponse90": "L'idée est simple : c'est un prêt sur gage. Juridiquement, le fonds vend ses titres et s'engage à les racheter plus tard à un prix fixé. Économiquement, il emprunte de l'argent et donne ses obligations en garantie.\n\nLes chiffres. Les titres valent 10 M€. Avec une décote de 2 %, la banque prête 9 800 000 €. L'intérêt est de 2,4 % sur 30 jours, avec une année de 360 jours, l'usage que tu annonces : 19 600 €. Au bout du mois, le fonds rembourse 9 819 600 € et reprend ses titres.\n\nPourquoi une décote ? Si le fonds ne rembourse pas, la banque vend les obligations. Mais leur prix peut avoir baissé, et la vente prend du temps. Les 2 % absorbent une petite baisse, pas un krach. Plus le titre est risqué, long ou difficile à vendre, plus la décote est forte.\n\nChacun y gagne. Le fonds emprunte en général moins cher que sans garantie et reste exposé à ses titres : s'ils montent ou s'ils baissent, le gain ou la perte est pour lui. La banque place son argent à court terme avec un risque réduit.\n\nReste un risque, celui du renouvellement. Le fonds finance peut-être des titres longs avec un prêt d'un mois. Si la banque refuse de prolonger ou relève la décote, il doit vendre vite. C'est ce point que je surveillerais en premier.",
+      "etapes": [
+        "Montant prêté : $10\\,000\\,000 \\times (1 - 0{,}02) = 9\\,800\\,000$ €.",
+        "Intérêt : $$9\\,800\\,000 \\times 0{,}024 \\times \\frac{30}{360} = 19\\,600$$ en euros.",
+        "Remboursement : $9\\,800\\,000 + 19\\,600 = 9\\,819\\,600$ €."
+      ],
+      "piege": "Calculer l'intérêt sur 10 M€, soit 20 000 €, alors que la banque n'a prêté que 9,8 M€. Autre erreur : utiliser une année de 365 jours, ce qui donne 19 332 € au lieu de 19 600 €.",
+      "relances": [
+        {
+          "q": "Les obligations perdent 5 % après une semaine. Que se passe-t-il ?",
+          "r": "La banque lance un appel de marge. Les titres ne valent plus que 9 500 000 €, alors que le prêt en exige toujours 10 000 000 avec la décote, sans compter les intérêts courus. Le fonds doit donc apporter environ 500 000 € de titres en plus, ou rembourser une partie du prêt."
+        },
+        {
+          "q": "Quel est le lien entre pension livrée et effet de levier ?",
+          "r": "Le fonds peut acheter des titres, les mettre en pension, puis racheter des titres avec l'argent reçu. Avec 2 % de décote, chaque euro de capital peut en théorie porter 50 € de titres. Une baisse de 2 % effacerait alors tout le capital. C'est pourquoi je surveille la décote autant que le taux."
+        },
+        {
+          "q": "Pourquoi un investisseur prêterait-il à un taux très bas pour obtenir un titre précis ?",
+          "r": "Parce qu'il a besoin de ce titre, souvent pour livrer une obligation qu'il a vendue à découvert. Le titre est alors recherché (special). Celui qui le détient peut donc emprunter moins cher en l'apportant. Vue du côté de la banque qui prête l'argent, l'opération s'appelle une prise en pension (reverse repo)."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Repo and haircut",
+      "enonce": "A fund needs cash for 30 days. It brings €10m of government bonds to a bank in a repo, a sale and repurchase agreement. How much does it receive, how much does it repay, and why does the bank not lend the full €10m?",
+      "donnees": [
+        "Market value of the bonds, including accrued interest: €10,000,000.",
+        "Haircut of 2%: amount lent equals the value of the bonds times 0.98.",
+        "Repo rate: 2.4% a year, simple interest, 30/360 basis, meaning 30 days out of 360.",
+        "No coupon paid during the trade."
+      ],
+      "reponse30": "A repo is a loan secured by bonds. The fund delivers €10m of bonds and receives €9.8m. Thirty days later, it pays back €9,819,600, including €19,600 of interest, and gets its bonds back. The bank keeps a 2% safety margin: if the fund defaults and the bonds have fallen a little, it can sell them and still recover its money.",
+      "reponse90": "The idea is simple: it works like a pawnbroker's loan. Legally, the fund sells its bonds and commits to buying them back later at a fixed price. Economically, it borrows cash and gives its bonds as collateral.\n\nNow the numbers. The bonds are worth €10m. With a 2% haircut, the bank lends €9,800,000. Interest is 2.4% over 30 days, on a 360-day year, the convention you gave me: €19,600. At the end of the month, the fund repays €9,819,600 and takes its bonds back.\n\nWhy a haircut? If the fund does not repay, the bank sells the bonds. But their price may have fallen, and selling takes time. The 2% absorbs a small fall, not a crash. The riskier, longer or harder to sell the bond, the larger the haircut.\n\nBoth sides benefit. The fund usually borrows more cheaply than without collateral and keeps its exposure: if the bonds rise or fall, that is its gain or loss. The bank places cash for a short time at low risk.\n\nOne risk remains: rolling the trade. The fund may be financing long bonds with a one-month loan. If the bank refuses to renew or raises the haircut, it has to sell quickly. That is the first thing I would watch.",
+      "etapes": [
+        "Amount lent: $10{,}000{,}000 \\times (1 - 0.02) = 9{,}800{,}000$ euros.",
+        "Interest: $$9{,}800{,}000 \\times 0.024 \\times \\frac{30}{360} = 19{,}600$$ in euros.",
+        "Repayment: $9{,}800{,}000 + 19{,}600 = 9{,}819{,}600$ euros."
+      ],
+      "piege": "Calculating interest on €10m, which gives €20,000, when the bank only lent €9.8m. Another mistake: using a 365-day year, which gives €19,332 instead of €19,600.",
+      "relances": [
+        {
+          "q": "The bonds lose 5% after one week. What happens?",
+          "r": "The bank makes a margin call. The bonds are now worth only €9,500,000, while the loan still requires 10,000,000 with the haircut, before accrued interest. So the fund has to deliver about €500,000 of extra bonds, or repay part of the loan."
+        },
+        {
+          "q": "What is the link between repo and leverage?",
+          "r": "The fund can buy bonds, repo them out, then buy more bonds with the cash it receives. With a 2% haircut, each euro of capital can in theory carry €50 of bonds. A 2% fall would then wipe out all the capital. That is why I watch the haircut as closely as the rate."
+        },
+        {
+          "q": "Why would an investor lend cash at a very low rate to get one specific bond?",
+          "r": "Because they need that bond, often to deliver one they have sold short. The bond is then said to be special. Whoever owns it can borrow more cheaply by bringing it as collateral. Seen from the side of the bank that lends the cash, the trade is called a reverse repo."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-attribution-obligataire",
+    "module": "technique",
+    "theme": "taux",
+    "metiers": [
+      "asset-management",
+      "risques"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r61",
+        "libelle": "Duration fondée sur le rendement"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r57",
+        "libelle": "Rendements et spreads à taux fixe"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Écart total (point)",
+        "expression": "2.75-2.60",
+        "decimales": 2,
+        "fr": "0,15",
+        "en": "0.15"
+      },
+      {
+        "libelle": "Portage du fonds (%)",
+        "expression": "4.4/4",
+        "decimales": 2,
+        "fr": "1,10",
+        "en": "1.10"
+      },
+      {
+        "libelle": "Portage de l'indice (%)",
+        "expression": "4.0/4",
+        "decimales": 2,
+        "fr": "1,00",
+        "en": "1.00"
+      },
+      {
+        "libelle": "Effet de portage (point)",
+        "expression": "(4.4-4.0)/4",
+        "decimales": 2,
+        "fr": "0,10",
+        "en": "0.10"
+      },
+      {
+        "libelle": "Effet de duration (point)",
+        "expression": "-(6-5)*(-0.40)",
+        "decimales": 2,
+        "fr": "0,40",
+        "en": "0.40"
+      },
+      {
+        "libelle": "Effet de spread (point)",
+        "expression": "-(4-2)*0.20",
+        "decimales": 2,
+        "fr": "−0,40",
+        "en": "−0.40"
+      },
+      {
+        "libelle": "Total expliqué (point)",
+        "expression": "(4.4-4.0)/4+(6-5)*0.40-(4-2)*0.20",
+        "decimales": 2,
+        "fr": "0,10",
+        "en": "0.10"
+      },
+      {
+        "libelle": "Résidu (point)",
+        "expression": "0.15-0.10",
+        "decimales": 2,
+        "fr": "0,05",
+        "en": "0.05"
+      },
+      {
+        "libelle": "Écart si les taux montent de 0,40 point",
+        "expression": "0.10-(6-5)*0.40-(4-2)*0.20",
+        "decimales": 2,
+        "fr": "−0,70",
+        "en": "−0.70"
+      },
+      {
+        "libelle": "Écartement de spread qui efface le portage (points de base)",
+        "expression": "(4.4-4.0)/4/(4-2)*100",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Effet de convexité du fonds (point)",
+        "expression": "0.5*50*0.004**2*100",
+        "decimales": 2,
+        "fr": "0,04",
+        "en": "0.04"
+      },
+      {
+        "libelle": "Rendement expliqué du fonds (%)",
+        "expression": "4.4/4+6*0.40-4*0.20",
+        "decimales": 2,
+        "fr": "2,70",
+        "en": "2.70"
+      }
+    ],
+    "fr": {
+      "titre": "Attribution d'un fonds obligataire",
+      "enonce": "Ton fonds obligataire a gagné 2,75 % ce trimestre, contre 2,60 % pour son indice. Décompose cet écart : portage, duration, spread. Est-ce un bon trimestre ?",
+      "donnees": [
+        "Fonds : rendement à l'échéance 4,4 % par an, duration 6, duration de spread 4.",
+        "Indice : rendement à l'échéance 4,0 % par an, duration 5, duration de spread 2.",
+        "Sur le trimestre : taux d'État en baisse de 0,40 point sur toute la courbe, spreads de crédit en hausse de 0,20 point.",
+        "Portage : un quart du rendement annuel. Durations de début de période, convexité ignorée, le reste va dans un résidu."
+      ],
+      "reponse30": "Le petit écart de 0,15 point cache deux gros paris, dont les effets se sont annulés. Le portage, c'est-à-dire le rendement encaissé avec le temps, apporte 0,10 point. La duration plus longue rapporte 0,40 point, car les taux ont baissé. L'exposition au crédit coûte 0,40 point, car les spreads se sont écartés. Il reste 0,05 point de résidu. Le trimestre est positif, mais il doit beaucoup à un pari sur les taux.",
+      "reponse90": "Je compare le fonds et l'indice, moteur par moteur.\n\nLe portage d'abord : c'est ce que l'on gagne si rien ne bouge. Le fonds rapporte 1,10 % sur le trimestre, l'indice 1,00 %. Écart : 0,10 point.\n\nLa duration ensuite, c'est-à-dire la sensibilité aux taux d'État. Le fonds a une année de duration de plus que l'indice. Les taux ont baissé de 0,40 point : cela rapporte 0,40 point.\n\nLe spread enfin, l'écart de taux entre une entreprise et l'État. La duration de spread, c'est-à-dire la sensibilité à cet écart, dépasse de 2 celle de l'indice. Les spreads ont monté de 0,20 point : cela coûte 0,40 point.\n\nLa somme fait 0,10 point. L'écart réel est de 0,15. Le résidu de 0,05 point réunit le choix des titres, la forme de la courbe, la convexité et les frais.\n\nMon jugement : le résultat est positif, mais je n'en tirerais pas de fierté. Le fonds a pris deux paris de même taille, qui se sont annulés. Si les taux avaient monté avec le même écartement des spreads, les deux auraient perdu en même temps.\n\nAu comité, je dirais donc : la duration a payé, le crédit a coûté. La vraie question est de savoir si ces deux positions étaient voulues, et si nous voulons encore les porter au trimestre prochain.",
+      "etapes": [
+        "Portage : $\\frac{4{,}4}{4} - \\frac{4{,}0}{4} = 0{,}10$ point.",
+        "Effet de duration : $$-(6 - 5) \\times (-0{,}40) = +0{,}40$$",
+        "Effet de spread : $$-(4 - 2) \\times 0{,}20 = -0{,}40$$",
+        "Total expliqué : $0{,}10 + 0{,}40 - 0{,}40 = 0{,}10$ point. Résidu : $0{,}15 - 0{,}10 = 0{,}05$ point.",
+        "Vérification en niveau, fonds : $$1{,}10 + 6 \\times 0{,}40 - 4 \\times 0{,}20 = 2{,}70\\,\\%$$ Indice : $$1{,}00 + 5 \\times 0{,}40 - 2 \\times 0{,}20 = 2{,}60\\,\\%$$"
+      ],
+      "piege": "Compter une année entière de portage au lieu d'un trimestre : on trouve 0,40 point au lieu de 0,10. Autre erreur : conclure que le fonds a pris peu de risque parce que l'écart final est petit.",
+      "relances": [
+        {
+          "q": "Et si les taux avaient monté de 0,40 point au lieu de baisser ?",
+          "r": "La duration aurait coûté 0,40 point au lieu de les rapporter. Avec le même écartement des spreads, l'écart expliqué tombait à −0,70 point. C'est le scénario qui m'inquiète : les deux paris perdent ensemble. Je le présenterais au comité à côté du résultat réel, pour montrer le risque pris."
+        },
+        {
+          "q": "De combien les spreads peuvent-ils monter avant d'effacer l'avantage de portage ?",
+          "r": "De 5 points de base seulement sur le trimestre : 0,10 point de portage divisé par 2 de duration de spread en plus. C'est très peu. Le supplément de rendement d'un fonds de crédit est donc vite repris si les spreads s'écartent. Il ne se gagne que si l'on peut attendre."
+        },
+        {
+          "q": "Pourquoi as-tu le droit d'ignorer la convexité ?",
+          "r": "Parce que le mouvement est petit. Avec une convexité de 50, une baisse de 0,40 point ajoute environ 0,04 point au fonds. L'indice en profite aussi, donc la différence est encore plus faible. Pour un choc de 2 points, je la calculerais : elle croît avec le carré du mouvement."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Bond fund performance attribution",
+      "enonce": "Your bond fund gained 2.75% this quarter, against 2.60% for its benchmark. Break the gap down into carry, duration and spread. Was it a good quarter?",
+      "donnees": [
+        "Fund: yield to maturity 4.4% a year, duration 6, spread duration 4.",
+        "Benchmark: yield to maturity 4.0% a year, duration 5, spread duration 2.",
+        "Over the quarter: government yields down 0.40 percentage points across the curve, credit spreads up 0.20 points.",
+        "Carry: one quarter of the annual yield. Start-of-period durations, convexity ignored, anything left goes into a residual."
+      ],
+      "reponse30": "The small gap of 0.15 points hides two large bets whose effects cancelled out. Carry, meaning the yield you earn as time passes, brings 0.10 points. The longer duration earns 0.40 points, because yields fell. The credit exposure costs 0.40 points, because spreads widened. That leaves a residual of 0.05 points. The quarter is positive, but it owes a lot to a bet on interest rates.",
+      "reponse90": "I compare the fund and the benchmark, driver by driver.\n\nCarry first: it is what you earn if nothing moves. The fund earns 1.10% over the quarter, the benchmark 1.00%. The gap is 0.10 percentage points.\n\nThen duration, meaning sensitivity to government yields. The fund has one more year of duration than the benchmark. Yields fell by 0.40 points, so that earns 0.40 points.\n\nFinally spread, the extra yield a company pays over the government. The fund's spread duration, meaning its sensitivity to that extra yield, is 2 above the benchmark's. Spreads rose by 0.20 points, so that costs 0.40 points.\n\nThe sum is 0.10 points. The actual gap is 0.15. The 0.05-point residual covers bond selection, the shape of the curve, convexity and fees.\n\nMy verdict: the result is positive, but I would not be proud of it. The fund took two bets of the same size, and they cancelled out. If yields had risen with the same spread widening, both would have lost at the same time.\n\nSo I would tell the committee: duration paid, credit cost us. The real question is whether both positions were intended, and whether we still want to carry them next quarter.",
+      "etapes": [
+        "Carry: $\\frac{4.4}{4} - \\frac{4.0}{4} = 0.10$ points.",
+        "Duration effect: $$-(6 - 5) \\times (-0.40) = +0.40$$",
+        "Spread effect: $$-(4 - 2) \\times 0.20 = -0.40$$",
+        "Total explained: $0.10 + 0.40 - 0.40 = 0.10$ points. Residual: $0.15 - 0.10 = 0.05$ points.",
+        "Check in levels, fund: $$1.10 + 6 \\times 0.40 - 4 \\times 0.20 = 2.70\\%$$ Benchmark: $$1.00 + 5 \\times 0.40 - 2 \\times 0.20 = 2.60\\%$$"
+      ],
+      "piege": "Counting a full year of carry instead of one quarter: you get 0.40 points instead of 0.10. Another mistake: concluding that the fund took little risk because the final gap is small.",
+      "relances": [
+        {
+          "q": "What if yields had risen by 0.40 points instead of falling?",
+          "r": "Duration would have cost 0.40 points instead of earning them. With the same spread widening, the explained gap would have dropped to −0.70 points. That is the scenario that worries me: both bets lose together. I would show it to the committee next to the actual result, to make the risk visible."
+        },
+        {
+          "q": "How much can spreads widen before they wipe out the carry advantage?",
+          "r": "Only 5 basis points over the quarter: 0.10 points of carry divided by 2 of extra spread duration. That is very little. So the extra yield on a credit fund is quickly taken back if spreads widen. You only earn it if you can afford to wait."
+        },
+        {
+          "q": "Why are you allowed to ignore convexity?",
+          "r": "Because the move is small. With a convexity of 50, a fall of 0.40 points adds about 0.04 points to the fund. The benchmark benefits too, so the difference is even smaller. For a 2-point shock I would calculate it: it grows with the square of the move."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-immunisation",
+    "module": "technique",
+    "theme": "taux",
+    "metiers": [
+      "asset-management",
+      "risques",
+      "structuration"
+    ],
+    "certifs": [
+      "cfa",
+      "quant"
+    ],
+    "difficulte": 3,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r60",
+        "libelle": "Risque de taux et rendement réalisé"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r62",
+        "libelle": "Convexité et duration d'un portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur actuelle de l'engagement (M€)",
+        "expression": "10/1.03**7",
+        "decimales": 2,
+        "fr": "8,13",
+        "en": "8.13"
+      },
+      {
+        "libelle": "Part placée à quatre ans (%)",
+        "expression": "(12-7)/(12-4)*100",
+        "decimales": 1,
+        "fr": "62,5",
+        "en": "62.5"
+      },
+      {
+        "libelle": "Part placée à douze ans (%)",
+        "expression": "(7-4)/(12-4)*100",
+        "decimales": 1,
+        "fr": "37,5",
+        "en": "37.5"
+      },
+      {
+        "libelle": "Montant à quatre ans (M€)",
+        "expression": "0.625*10/1.03**7",
+        "decimales": 2,
+        "fr": "5,08",
+        "en": "5.08"
+      },
+      {
+        "libelle": "Montant à douze ans (M€)",
+        "expression": "0.375*10/1.03**7",
+        "decimales": 2,
+        "fr": "3,05",
+        "en": "3.05"
+      },
+      {
+        "libelle": "Actifs après hausse à 4 % (M€)",
+        "expression": "10/1.03**7*(0.625*(1.03/1.04)**4+0.375*(1.03/1.04)**12)",
+        "decimales": 3,
+        "fr": "7,604",
+        "en": "7.604"
+      },
+      {
+        "libelle": "Engagement après hausse à 4 % (M€)",
+        "expression": "10/1.04**7",
+        "decimales": 3,
+        "fr": "7,599",
+        "en": "7.599"
+      },
+      {
+        "libelle": "Excédent après hausse, sans arrondi intermédiaire (€)",
+        "expression": "10000000/1.03**7*(0.625*(1.03/1.04)**4+0.375*(1.03/1.04)**12)-10000000/1.04**7",
+        "decimales": 0,
+        "fr": "5 287",
+        "en": "5,287"
+      },
+      {
+        "libelle": "Écart de duration après hausse (an)",
+        "expression": "7-(4*0.625*(1.03/1.04)**4+12*0.375*(1.03/1.04)**12)/(0.625*(1.03/1.04)**4+0.375*(1.03/1.04)**12)",
+        "decimales": 2,
+        "fr": "0,14",
+        "en": "0.14"
+      },
+      {
+        "libelle": "Duration des actifs après hausse (ans)",
+        "expression": "(4*0.625*(1.03/1.04)**4+12*0.375*(1.03/1.04)**12)/(0.625*(1.03/1.04)**4+0.375*(1.03/1.04)**12)",
+        "decimales": 2,
+        "fr": "6,86",
+        "en": "6.86"
+      },
+      {
+        "libelle": "Montant à déplacer vers douze ans (M€)",
+        "expression": "10/1.03**7*(0.625*(1.03/1.04)**4-0.625*(0.625*(1.03/1.04)**4+0.375*(1.03/1.04)**12))",
+        "decimales": 2,
+        "fr": "0,14",
+        "en": "0.14"
+      },
+      {
+        "libelle": "Perte si seul le taux à douze ans monte (M€)",
+        "expression": "0.375*10/1.03**7*(1-(1.03/1.035)**12)",
+        "decimales": 2,
+        "fr": "0,17",
+        "en": "0.17"
+      },
+      {
+        "libelle": "Duration d'une obligation à sept ans au pair (ans)",
+        "expression": "1.03/0.03*(1-1.03**(-7))",
+        "decimales": 1,
+        "fr": "6,4",
+        "en": "6.4"
+      }
+    ],
+    "fr": {
+      "titre": "Couvrir un engagement à sept ans",
+      "enonce": "Un fonds doit verser 10 M€ dans sept ans. Comment le protèges-tu contre une variation des taux, et que surveilles-tu ensuite ?",
+      "donnees": [
+        "Courbe des taux plate à 3 %, composition annuelle. Emprunteurs supposés sans risque de défaut.",
+        "Obligations zéro coupon (un seul versement, à l'échéance) disponibles : quatre ans et douze ans. Aucune à sept ans.",
+        "Duration de Macaulay : durée moyenne d'attente des flux, pondérée par leur valeur actuelle. Pour un zéro coupon, c'est son échéance.",
+        "Choc étudié : tous les taux passent aussitôt de 3 à 4 %.",
+        "Coûts de transaction ignorés."
+      ],
+      "reponse30": "J'immunise l'engagement : même valeur actuelle et même duration des deux côtés. Aujourd'hui, 10 M€ dans sept ans valent 8,13 M€. Je place 62,5 % à quatre ans et 37,5 % à douze ans : la duration moyenne est de sept ans. Si tous les taux passent à 4 %, actifs et engagement baissent presque du même montant. Ensuite, je réajuste régulièrement. Le vrai danger est que les taux courts et longs ne bougent pas ensemble.",
+      "reponse90": "L'idée est de rendre les actifs et l'engagement sensibles aux taux de la même façon. La solution la plus simple serait un zéro coupon à sept ans, mais il n'y en a pas.\n\nPremière condition, la valeur. À 3 %, 10 M€ dans sept ans valent 8,13 M€ aujourd'hui. C'est ce qu'il faut investir.\n\nDeuxième condition, la duration, c'est-à-dire la durée moyenne d'attente des flux. L'engagement a une duration de sept ans. Je place 62,5 % à quatre ans et 37,5 % à douze ans : la moyenne fait sept.\n\nTroisième condition, la convexité, qui mesure la courbure du prix quand les taux bougent. Mes flux sont plus dispersés que l'engagement, donc ma convexité est plus forte. Si tous les taux passent à 4 %, mes actifs valent 7,604 M€ et l'engagement 7,599 M€. Je garde un petit excédent, environ 5 000 €.\n\nMais ce n'est pas une couverture à oublier dans un tiroir. Après ce choc, la duration des actifs tombe à 6,86 ans : je dois vendre un peu de court et acheter du long.\n\nEt la limite principale : tout suppose que les taux bougent ensemble. Si seul le taux à douze ans monte d'un demi-point, je perds environ 0,17 M€. Je préférerais donc deux échéances plus proches de sept ans, dès qu'elles existent.",
+      "etapes": [
+        "Valeur actuelle, en M€ : $$\\frac{10}{1{,}03^{7}} \\approx 8{,}13$$",
+        "Poids $w$ à quatre ans : $4w + 12(1 - w) = 7$, donc $w = \\frac{5}{8} = 62{,}5\\,\\%$. Montants : 5,08 M€ à quatre ans et 3,05 M€ à douze ans.",
+        "Après la hausse à 4 % : $$\\begin{aligned}&5{,}082 \\times \\left(\\tfrac{1{,}03}{1{,}04}\\right)^{4} \\\\ &+ 3{,}049 \\times \\left(\\tfrac{1{,}03}{1{,}04}\\right)^{12} \\\\ &\\approx 4{,}889 + 2{,}715 = 7{,}604\\end{aligned}$$ contre $\\frac{10}{1{,}04^{7}} \\approx 7{,}599$ pour l'engagement. Sans arrondi, l'excédent est de 5 287 €.",
+        "Nouvelle duration des actifs : $$\\frac{4 \\times 4{,}889 + 12 \\times 2{,}715}{7{,}604} \\approx 6{,}86$$ Pour revenir à sept ans, je déplace environ 0,14 M€ de quatre vers douze ans."
+      ],
+      "piege": "Acheter une obligation à coupons de maturité sept ans et se croire couvert. Avec un coupon de 3 %, sa duration n'est que de 6,4 ans : les coupons arrivent avant et doivent être replacés à un taux inconnu.",
+      "relances": [
+        {
+          "q": "Les taux ne bougent plus. Faut-il quand même réajuster ?",
+          "r": "En principe, non, avec ces zéro coupon. Au bout d'un an, les échéances sont de trois et onze ans, les poids sont inchangés, et la duration vaut six ans, comme l'engagement. Avec des obligations à coupons, la duration baisse moins vite que le temps ne passe, donc un réajustement serait nécessaire même à taux constants."
+        },
+        {
+          "q": "Plus de convexité, c'est toujours mieux ?",
+          "r": "Non. Ici, elle rapporte environ 5 000 € si tous les taux bougent d'un point, mais les flux dispersés m'exposent à une déformation de la courbe : 0,17 M€ de perte si seul le taux à douze ans monte d'un demi-point. Pour un engagement, je cherche d'abord à rapprocher les flux, donc une convexité juste supérieure à celle de l'engagement."
+        },
+        {
+          "q": "À quelle fréquence réajustes-tu ?",
+          "r": "Je fixe un seuil plutôt qu'un calendrier seul : par exemple, agir dès que l'écart de duration dépasse 0,1 an, avec un contrôle chaque trimestre. Ici, l'écart après le choc est de 0,14 an, donc j'agis. Trop souvent, les frais mangent la protection ; trop rarement, un second choc me trouve mal couvert."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Hedging a seven-year liability",
+      "enonce": "A fund has to pay €10m in seven years. How do you protect it against a move in interest rates, and what do you monitor afterwards?",
+      "donnees": [
+        "Flat yield curve at 3%, annual compounding. Issuers assumed free of default risk.",
+        "Zero-coupon bonds (a single payment, at maturity) available: four years and twelve years. None at seven years.",
+        "Macaulay duration: the average time to wait for the cash flows, weighted by their present value. For a zero-coupon bond, it is its maturity.",
+        "Shock studied: all rates go at once from 3% to 4%.",
+        "Trading costs ignored."
+      ],
+      "reponse30": "I immunise the liability: same present value and same duration on both sides. Today, €10m in seven years is worth €8.13m. I put 62.5% in the four-year bond and 37.5% in the twelve-year bond: the average duration is seven years. If all rates go to 4%, assets and liability fall by almost the same amount. After that, I rebalance regularly. The real danger is short and long rates not moving together.",
+      "reponse90": "The idea is to make the assets and the liability react to rates in the same way. The simplest answer would be a seven-year zero-coupon bond, but there is none.\n\nFirst condition: value. At 3%, €10m in seven years is worth €8.13m today. That is what we need to invest.\n\nSecond condition: duration, meaning the average time to wait for the cash flows. The liability has a duration of seven years. I put 62.5% at four years and 37.5% at twelve years: the average is seven.\n\nThird condition: convexity, which measures how the price curves when rates move. My cash flows are more spread out than the liability, so my convexity is higher. If all rates go to 4%, my assets are worth €7.604m and the liability €7.599m. I keep a small surplus, about €5,000.\n\nBut this is not a hedge you can put in a drawer and forget. After that shock, asset duration drops to 6.86 years: I have to sell some short bonds and buy long ones.\n\nAnd the main limit: all this assumes that rates move together. If only the twelve-year rate rises by half a point, I lose about €0.17m. So I would prefer two maturities closer to seven years as soon as they exist.",
+      "etapes": [
+        "Present value (€m): $$\\frac{10}{1.03^{7}} \\approx 8.13$$",
+        "Weight $w$ at four years: $4w + 12(1 - w) = 7$, so $w = \\frac{5}{8} = 62.5\\%$. Amounts: €5.08m at four years and €3.05m at twelve years.",
+        "After the rise to 4%: $$\\begin{aligned}&5.082 \\times \\left(\\tfrac{1.03}{1.04}\\right)^{4} \\\\ &+ 3.049 \\times \\left(\\tfrac{1.03}{1.04}\\right)^{12} \\\\ &\\approx 4.889 + 2.715 = 7.604\\end{aligned}$$ against $\\frac{10}{1.04^{7}} \\approx 7.599$ for the liability. Unrounded, the surplus is €5,287.",
+        "New asset duration: $$\\frac{4 \\times 4.889 + 12 \\times 2.715}{7.604} \\approx 6.86$$ To get back to seven years, I move about €0.14m from four to twelve years."
+      ],
+      "piege": "Buying a coupon bond with a seven-year maturity and thinking you are hedged. With a 3% coupon, its duration is only 6.4 years: the coupons arrive earlier and must be reinvested at an unknown rate.",
+      "relances": [
+        {
+          "q": "Rates stop moving. Do you still need to rebalance?",
+          "r": "In principle no, with these zero-coupon bonds. After a year, the maturities are three and eleven years, the weights are unchanged, and duration is six years, like the liability. With coupon bonds, duration falls more slowly than time passes, so you would need to rebalance even with constant rates."
+        },
+        {
+          "q": "Is more convexity always better?",
+          "r": "No. Here it earns about €5,000 if all rates move by one point, but spread-out cash flows expose me to a change in the shape of the curve: a loss of €0.17m if only the twelve-year rate rises by half a point. For a liability, I first try to bring the cash flows closer together, so convexity only just above that of the liability."
+        },
+        {
+          "q": "How often do you rebalance?",
+          "r": "I set a threshold rather than just a calendar: for example, act as soon as the duration gap is more than 0.1 years, with a check every quarter. Here the gap after the shock is 0.14 years, so I act. Too often, and costs eat the protection; too rarely, and a second shock finds me poorly hedged."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-spread-point-mort",
+    "module": "technique",
+    "theme": "taux",
+    "metiers": [
+      "asset-management",
+      "risques",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r64",
+        "libelle": "Risque de crédit"
+      },
+      {
+        "section": "cfa",
+        "cible": "t07-fi/r57",
+        "libelle": "Rendements et spreads à taux fixe"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Avantage de rendement (points)",
+        "expression": "7-3",
+        "decimales": 0,
+        "fr": "4",
+        "en": "4"
+      },
+      {
+        "libelle": "Perte attendue par défaut (%)",
+        "expression": "3*(1-0.4)",
+        "decimales": 1,
+        "fr": "1,8",
+        "en": "1.8"
+      },
+      {
+        "libelle": "Avantage net (points)",
+        "expression": "7-3-3*(1-0.4)",
+        "decimales": 1,
+        "fr": "2,2",
+        "en": "2.2"
+      },
+      {
+        "libelle": "Point mort avant défauts (points de base)",
+        "expression": "(7-3)/4*100",
+        "decimales": 0,
+        "fr": "100",
+        "en": "100"
+      },
+      {
+        "libelle": "Point mort après défauts (points de base)",
+        "expression": "(7-3-3*(1-0.4))/4*100",
+        "decimales": 0,
+        "fr": "55",
+        "en": "55"
+      },
+      {
+        "libelle": "Probabilité de défaut implicite (%)",
+        "expression": "4/(1-0.4)",
+        "decimales": 1,
+        "fr": "6,7",
+        "en": "6.7"
+      },
+      {
+        "libelle": "Perte de prix en récession (%)",
+        "expression": "4*3",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Perte attendue en récession (%)",
+        "expression": "8*(1-0.4)",
+        "decimales": 1,
+        "fr": "4,8",
+        "en": "4.8"
+      },
+      {
+        "libelle": "Résultat relatif en récession (points)",
+        "expression": "4-3*4-8*(1-0.4)",
+        "decimales": 1,
+        "fr": "−12,8",
+        "en": "−12.8"
+      }
+    ],
+    "fr": {
+      "titre": "Haut rendement : le point mort du spread",
+      "enonce": "Un panier d'obligations à haut rendement (high yield) rapporte 7 %, l'État 3 %. De combien le spread doit-il s'écarter en un an pour effacer cet avantage ? Tu achètes ?",
+      "donnees": [
+        "Horizon : un an. Duration des deux placements en fin d'année : 4 ans ; les taux d'État ne bougent pas.",
+        "Probabilité de défaut estimée : 3 % sur l'année. Taux de recouvrement : 40 % du nominal.",
+        "Calcul approché : perte de prix = duration × écartement ; portage, défauts et perte de prix s'additionnent.",
+        "L'an dernier, le spread de ce panier a varié de 90 points de base entre son plus bas et son plus haut.",
+        "Pour une relance, scénario de récession : écartement de 300 points de base et 8 % de défauts."
+      ],
+      "reponse30": "L'avantage est de 4 points par an. Mais il faut d'abord retirer les défauts : 3 % de probabilité fois 60 % de perte, soit 1,8 %. Il reste 2,2 points. Avec une duration de 4, un écartement du spread de 55 points de base suffit à tout effacer. L'an dernier, il a varié de 90 points de base. La marge est donc mince : j'achète une petite position diversifiée, pas une grosse ligne.",
+      "reponse90": "Le spread est l'écart de rendement avec l'État : ici 4 points, ou 400 points de base. Il paie deux choses, les défauts attendus et le risque.\n\nPremier calcul, sans les défauts. Quand le spread s'écarte, le prix baisse d'environ la duration fois l'écartement. Avec une duration de 4 ans, il faut 100 points de base pour perdre les 4 points d'avantage.\n\nMais ce calcul est trop optimiste, car des sociétés feront défaut. J'estime la probabilité à 3 %, et on récupère 40 %, donc on perd 60 %. La perte attendue est de 1,8 %. L'avantage net tombe à 2,2 points, et le point mort à 55 points de base.\n\nEst-ce confortable ? Non. L'an dernier, le spread a bougé de 90 points de base entre son plus bas et son plus haut. Une variation ordinaire peut donc effacer une année d'avance.\n\nEt les deux risques arrivent souvent ensemble : en récession, les défauts montent au moment où les spreads s'écartent. Ma moyenne de 3 % cache cela.\n\nMa décision : oui, mais une position modeste, répartie sur beaucoup d'émetteurs, que je peux garder plusieurs années. Je l'augmenterais après un écartement, quand le spread paie mieux le risque. Si je dois revendre dans l'année, je m'abstiens.",
+      "etapes": [
+        "Avantage de rendement : $7 - 3 = 4$ points. Point mort avant défauts : $\\frac{4}{4} = 1$ point, soit 100 points de base.",
+        "Perte attendue : $$3\\,\\% \\times (1 - 0{,}40) = 1{,}8\\,\\%$$",
+        "Avantage net : $4 - 1{,}8 = 2{,}2$ points. Point mort : $\\frac{2{,}2}{4} = 0{,}55$ point, soit 55 points de base.",
+        "Lecture inverse : le spread de 4 points couvre une probabilité de défaut de $\\frac{4}{0{,}60} \\approx 6{,}7\\,\\%$, contre 3 % estimés. La différence rémunère le risque et la faible liquidité."
+      ],
+      "piege": "Diviser le spread par la duration et s'arrêter à 100 points de base. On oublie les défauts, et on surestime la marge de sécurité de près du double.",
+      "relances": [
+        {
+          "q": "Que se passe-t-il en cas de récession ?",
+          "r": "Avec 300 points de base d'écartement et 8 % de défauts, je perds 12 % sur le prix et 4,8 % sur les défauts, contre 4 points de portage. Je finis à −12,8 points face à l'État, à taux inchangés. En réalité, les taux d'État baisseraient sans doute, ce qui aiderait les deux placements. L'écart, lui, resterait."
+        },
+        {
+          "q": "Le spread implique 6,7 % de défauts et tu en attends 3 %. Est-ce de l'argent facile ?",
+          "r": "Non. Ces 6,7 % ne sont pas une prévision du marché : c'est le taux de défaut qui annulerait tout l'avantage. La différence paie le risque de récession, la difficulté à revendre et l'incertitude sur mes 3 %. C'est une rémunération, gagnée certaines années et reprise d'un coup lors d'autres."
+        },
+        {
+          "q": "Ferais-tu le même calcul pour une seule obligation ?",
+          "r": "Le calcul reste juste en moyenne, mais il aide peu. Une seule obligation ne perd pas 1,8 % : elle paie tout, ou elle perd 60 %. La perte attendue n'a de sens que sur un panier large. Pour une ligne unique, j'analyse la trésorerie, les échéances de dette et le rang de l'obligation en cas de faillite."
+        }
+      ]
+    },
+    "en": {
+      "titre": "High yield: the breakeven spread",
+      "enonce": "A basket of high-yield bonds yields 7%, government bonds 3%. How much does the spread have to widen over a year to wipe out that advantage? Would you buy?",
+      "donnees": [
+        "Horizon: one year. Duration of both investments at year-end: 4 years; government yields do not move.",
+        "Estimated probability of default: 3% over the year. Recovery rate: 40% of face value.",
+        "Approximation: price loss = duration × widening; carry, defaults and price loss are simply added up.",
+        "Last year, the spread on this basket moved by 90 basis points between its low and its high.",
+        "For a follow-up, recession scenario: 300 basis points of widening and an 8% default rate."
+      ],
+      "reponse30": "The advantage is 4 percentage points a year. But I first have to take off defaults: a 3% probability times a 60% loss, so 1.8%. That leaves 2.2 points. With a duration of 4, spread widening of 55 basis points is enough to wipe it out. Last year, the spread moved by 90 basis points. So the margin is thin: I would buy a small, diversified position, not a big one.",
+      "reponse90": "The spread is the extra yield over government bonds: here 4 percentage points, or 400 basis points. It pays for two things, expected defaults and risk.\n\nFirst calculation, without defaults. When the spread widens, the price falls by roughly duration times the widening. With a duration of 4 years, it takes 100 basis points to lose the 4-point advantage.\n\nBut that is too optimistic, because some companies will default. I put the probability at 3%, and we recover 40%, so we lose 60%. The expected loss is 1.8%. The net advantage drops to 2.2 points, and the breakeven to 55 basis points.\n\nIs that comfortable? No. Last year, the spread moved by 90 basis points between its low and its high. So an ordinary move can wipe out a year's advantage.\n\nAnd the two risks often arrive together: in a recession, defaults rise just as spreads widen. My 3% average hides that.\n\nMy decision: yes, but a modest position, spread across many issuers, that I can hold for several years. I would add after spreads widen, when I am better paid for the risk. If I may have to sell within the year, I stay out.",
+      "etapes": [
+        "Yield advantage: $7 - 3 = 4$ points. Breakeven before defaults: $\\frac{4}{4} = 1$ point, or 100 basis points.",
+        "Expected loss: $$3\\% \\times (1 - 0.40) = 1.8\\%$$",
+        "Net advantage: $4 - 1.8 = 2.2$ points. Breakeven: $\\frac{2.2}{4} = 0.55$ points, or 55 basis points.",
+        "Read the other way round: the 4-point spread covers a default probability of $\\frac{4}{0.60} \\approx 6.7\\%$, against an estimated 3%. The difference pays for risk and poor liquidity."
+      ],
+      "piege": "Dividing the spread by the duration and stopping at 100 basis points. That leaves out defaults and overstates the safety margin by almost a factor of two.",
+      "relances": [
+        {
+          "q": "What happens in a recession?",
+          "r": "With 300 basis points of widening and an 8% default rate, I lose 12% on price and 4.8% on defaults, against 4 points of carry. I end up at −12.8 points relative to government bonds, with unchanged yields. In practice, government yields would probably fall, which would help both investments. The gap would remain."
+        },
+        {
+          "q": "The spread implies a 6.7% default rate and you expect 3%. Is that easy money?",
+          "r": "No. That 6.7% is not a market forecast: it is the default rate that would wipe out the whole advantage. The difference pays for recession risk, the difficulty of selling and the uncertainty around my 3%. It is a reward, earned in some years and taken back all at once in others."
+        },
+        {
+          "q": "Would you do the same calculation for a single bond?",
+          "r": "It still holds on average, but it is not much help. A single bond does not lose 1.8%: it pays in full, or it loses 60%. Expected loss only makes sense across a broad basket. For a single name, I look at cash flow, debt maturities and where the bond ranks in a bankruptcy."
+        }
+      ]
+    }
   }
 ]

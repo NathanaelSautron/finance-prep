@@ -311,5 +311,1871 @@
         }
       ]
     }
+  },
+  {
+    "id": "tc-dividende-detachement",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "tronc": true,
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r42",
+        "libelle": "Sources du rendement des actions"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Cours théorique après détachement (€)",
+        "expression": "50-2",
+        "decimales": 0,
+        "fr": "48",
+        "en": "48"
+      },
+      {
+        "libelle": "Valeur de la ligne avant (€)",
+        "expression": "100*50",
+        "decimales": 0,
+        "fr": "5 000",
+        "en": "5,000"
+      },
+      {
+        "libelle": "Valeur des actions après (€)",
+        "expression": "100*48",
+        "decimales": 0,
+        "fr": "4 800",
+        "en": "4,800"
+      },
+      {
+        "libelle": "Dividende reçu (€)",
+        "expression": "100*2",
+        "decimales": 0,
+        "fr": "200",
+        "en": "200"
+      },
+      {
+        "libelle": "Rendement total si le cours ouvre à 48,50 € (%)",
+        "expression": "(48.5+2-50)/50*100",
+        "decimales": 1,
+        "fr": "1,0",
+        "en": "1.0"
+      },
+      {
+        "libelle": "Variation apparente du cours (%)",
+        "expression": "(48.5/50-1)*100",
+        "decimales": 1,
+        "fr": "−3,0",
+        "en": "−3.0"
+      },
+      {
+        "libelle": "Actions achetées en réinvestissant",
+        "expression": "200/48",
+        "decimales": 2,
+        "fr": "4,17",
+        "en": "4.17"
+      },
+      {
+        "libelle": "Total avec ouverture à 48,50 € (€)",
+        "expression": "48.5+2",
+        "decimales": 2,
+        "fr": "50,50",
+        "en": "50.50"
+      },
+      {
+        "libelle": "Faux résultat : dividende ajouté (€)",
+        "expression": "5000+200",
+        "decimales": 0,
+        "fr": "5 200",
+        "en": "5,200"
+      }
+    ],
+    "fr": {
+      "titre": "Détachement du dividende",
+      "enonce": "Une action cote 50 € ce soir. Demain matin, elle détache un dividende de 2 €. À quel cours devrait-elle ouvrir ? Un actionnaire qui détient 100 actions est-il plus riche après ce dividende ?",
+      "donnees": [
+        "Cours de clôture la veille du détachement : 50 €.",
+        "Dividende : 2 € par action, versé en numéraire.",
+        "Aucune autre nouvelle, marché stable, sans impôt ni frais."
+      ],
+      "reponse30": "L'action devrait ouvrir autour de 48 €. L'argent du dividende quitte l'entreprise, donc chaque action vaut 2 € de moins. L'actionnaire n'est ni plus riche ni plus pauvre : il avait 5 000 € en actions, il a maintenant 4 800 € en actions et 200 € de dividende. Le dividende fait passer de l'argent de l'entreprise vers la poche de l'actionnaire. Il ne crée pas de valeur par lui-même.",
+      "reponse90": "Je pars de l'entreprise. Avant la date de détachement (ex-dividend date), celui qui achète l'action a droit au dividende, que l'entreprise va bientôt verser. Le lendemain, un nouvel acheteur n'y a plus droit. Il refuse donc de payer le même prix : il paie 50 moins 2, soit 48 €.\n\nPour l'actionnaire, je fais le total. Il avait 100 actions à 50 €, donc 5 000 €. Il a maintenant 4 800 € en actions et 200 € de dividende à recevoir. Le total n'a pas bougé. C'est comme retirer des billets au distributeur : ton compte baisse, ton portefeuille se remplit.\n\nDans la réalité, le cours n'ouvre pas exactement à 48 €. Le marché bouge pendant la nuit, et la fiscalité, que j'ignore ici, peut modifier un peu la baisse.\n\nIl y a une conséquence pratique : pour juger une action ou un indice, je regarde le rendement total, dividendes compris. Sinon, je pénalise les sociétés qui distribuent beaucoup.\n\nMa conclusion : le dividende ne crée pas de richesse le jour où il est versé. La richesse vient des bénéfices que l'entreprise a gagnés avant. En revanche, une annonce de dividende surprenante peut faire bouger le cours, car elle renseigne sur la confiance des dirigeants.",
+      "etapes": [
+        "Cours théorique après détachement : $50 - 2 = 48$ €.",
+        "Patrimoine avant : $100 \\times 50 = 5\\,000$ €.",
+        "Patrimoine après : $$\\begin{aligned}&100 \\times 48 + 100 \\times 2 \\\\ &= 4\\,800 + 200 = 5\\,000\\end{aligned}$$"
+      ],
+      "piege": "Croire que le dividende est un gain qui s'ajoute, et répondre que l'actionnaire a 5 200 €. C'est oublier que l'action vaut alors 4 800 €, et non plus 5 000 €.",
+      "relances": [
+        {
+          "q": "L'action ouvre finalement à 48,50 €. A-t-elle baissé ?",
+          "r": "Le cours affiche −3,0 %, mais l'actionnaire a gagné de l'argent. Il a 48,50 € d'action et 2 € de dividende, soit 50,50 € contre 50 € la veille. Son rendement total est de 1,0 %. Par rapport aux 48 € attendus, l'action a donc monté."
+        },
+        {
+          "q": "Peut-on gagner en achetant la veille du détachement pour toucher le dividende ?",
+          "r": "Non, pas en moyenne, si le cours baisse du montant du dividende. J'achète à 50 €, je touche 2 € et je revends autour de 48 € : le gain est nul. Il reste les frais de transaction, l'impôt éventuel et le risque que l'action bouge pendant la nuit."
+        },
+        {
+          "q": "L'actionnaire réinvestit tout son dividende. Combien d'actions a-t-il ensuite ?",
+          "r": "Avec 200 € à 48 €, il achète 4,17 actions, en supposant qu'on peut acheter des fractions. Il en détient donc un peu plus de 104, qui valent toujours 5 000 €. Le réinvestissement compte à long terme : les nouvelles actions donnent droit aux dividendes suivants."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Going ex-dividend",
+      "enonce": "A share closes at €50 tonight. Tomorrow morning it goes ex-dividend, with a dividend of €2. Where should it open? Is a shareholder with 100 shares any richer after this dividend?",
+      "donnees": [
+        "Closing price the day before the ex-dividend date: €50.",
+        "Dividend: €2 per share, paid in cash.",
+        "No other news, flat market, no tax or costs."
+      ],
+      "reponse30": "The share should open at around €48. The dividend money leaves the company, so each share is worth €2 less. The shareholder is neither richer nor poorer: they had €5,000 in shares, and they now have €4,800 in shares plus €200 of dividend. A dividend moves money from the company's account to the shareholder's pocket. It does not create value on its own.",
+      "reponse90": "I start with the company. Before the ex-dividend date, whoever buys the share is entitled to the dividend, which the company is about to pay out. The next day, a new buyer no longer gets it. So they refuse to pay the same price: they pay 50 minus 2, which is €48.\n\nFor the shareholder, I add everything up. They had 100 shares at €50, so €5,000. They now have €4,800 in shares and €200 of dividend to come. The total has not moved. It is like taking cash out of a machine: your account goes down, your wallet fills up.\n\nIn real life, the share does not open at exactly €48. The market moves overnight, and tax, which I ignore here, can change the size of the drop a little.\n\nThere is a practical consequence: to judge a stock or an index, I look at total return, dividends included. Otherwise I penalise companies that pay out a lot.\n\nMy conclusion: a dividend does not create wealth on the day it is paid. The wealth comes from the profits the company earned before that. A surprise dividend announcement can still move the price, because it tells us how confident management is.",
+      "etapes": [
+        "Theoretical ex-dividend price: $50 - 2 = 48$ euros.",
+        "Wealth before: $100 \\times 50 = 5{,}000$ euros.",
+        "Wealth after: $$\\begin{aligned}&100 \\times 48 + 100 \\times 2 \\\\ &= 4{,}800 + 200 = 5{,}000\\end{aligned}$$"
+      ],
+      "piege": "Treating the dividend as an extra gain and answering that the shareholder has €5,200. That forgets that the shares are now worth €4,800, no longer €5,000.",
+      "relances": [
+        {
+          "q": "The share actually opens at €48.50. Has it fallen?",
+          "r": "The price shows −3.0%, but the shareholder has made money. They hold €48.50 of stock and €2 of dividend, so €50.50 against €50 the day before. Their total return is 1.0%. Compared with the €48 we expected, the share has gone up."
+        },
+        {
+          "q": "Can you make money by buying the day before, just to collect the dividend?",
+          "r": "No, not on average, if the price falls by the amount of the dividend. I buy at €50, collect €2 and sell at around €48: the gain is zero. What remains is trading costs, possible tax, and the risk that the share moves overnight."
+        },
+        {
+          "q": "The shareholder reinvests the whole dividend. How many shares do they own then?",
+          "r": "With €200 at €48, they buy 4.17 shares, assuming fractions are allowed. So they hold just over 104 shares, still worth €5,000. Reinvesting matters over the long run, because the new shares are entitled to the next dividends."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-rachat-actions",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r42",
+        "libelle": "Sources du rendement des actions"
+      },
+      {
+        "section": "cfa",
+        "cible": "t05-corpfin/r25",
+        "libelle": "Structure du capital"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Capitalisation avant (M€)",
+        "expression": "100*40",
+        "decimales": 0,
+        "fr": "4 000",
+        "en": "4,000"
+      },
+      {
+        "libelle": "Bénéfice par action avant (€)",
+        "expression": "200/100",
+        "decimales": 2,
+        "fr": "2,00",
+        "en": "2.00"
+      },
+      {
+        "libelle": "Dividende par action (€)",
+        "expression": "400/100",
+        "decimales": 0,
+        "fr": "4",
+        "en": "4"
+      },
+      {
+        "libelle": "Cours après dividende (€)",
+        "expression": "40-4",
+        "decimales": 0,
+        "fr": "36",
+        "en": "36"
+      },
+      {
+        "libelle": "Actions rachetées (millions)",
+        "expression": "400/40",
+        "decimales": 0,
+        "fr": "10",
+        "en": "10"
+      },
+      {
+        "libelle": "Actions restantes (millions)",
+        "expression": "100-400/40",
+        "decimales": 0,
+        "fr": "90",
+        "en": "90"
+      },
+      {
+        "libelle": "Bénéfice par action après rachat (€)",
+        "expression": "200/90",
+        "decimales": 2,
+        "fr": "2,22",
+        "en": "2.22"
+      },
+      {
+        "libelle": "Hausse du bénéfice par action (%)",
+        "expression": "(100/90-1)*100",
+        "decimales": 0,
+        "fr": "11",
+        "en": "11"
+      },
+      {
+        "libelle": "Cours après rachat (€)",
+        "expression": "(4000-400)/90",
+        "decimales": 0,
+        "fr": "40",
+        "en": "40"
+      },
+      {
+        "libelle": "PER après l'opération",
+        "expression": "36/2",
+        "decimales": 0,
+        "fr": "18",
+        "en": "18"
+      },
+      {
+        "libelle": "PER avant",
+        "expression": "40/2",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Actions rachetées à 50 € (millions)",
+        "expression": "400/50",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Valeur par action si rachat à 50 € (€)",
+        "expression": "3600/92",
+        "decimales": 2,
+        "fr": "39,13",
+        "en": "39.13"
+      },
+      {
+        "libelle": "Coût de la dette après impôt (%)",
+        "expression": "4*(1-0.25)",
+        "decimales": 0,
+        "fr": "3",
+        "en": "3"
+      },
+      {
+        "libelle": "Bénéfice par action, rachat par dette (€)",
+        "expression": "(200-400*0.03)/90",
+        "decimales": 2,
+        "fr": "2,09",
+        "en": "2.09"
+      },
+      {
+        "libelle": "Valeur après sortie de trésorerie (M€)",
+        "expression": "4000-400",
+        "decimales": 0,
+        "fr": "3 600",
+        "en": "3,600"
+      },
+      {
+        "libelle": "Actions restantes, rachat à 50 € (millions)",
+        "expression": "100-400/50",
+        "decimales": 0,
+        "fr": "92",
+        "en": "92"
+      },
+      {
+        "libelle": "Intérêts après impôt (M€)",
+        "expression": "400*0.03",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Bénéfice après intérêts (M€)",
+        "expression": "200-400*0.03",
+        "decimales": 0,
+        "fr": "188",
+        "en": "188"
+      },
+      {
+        "libelle": "Faux cours à PER constant (€)",
+        "expression": "20*200/90",
+        "decimales": 1,
+        "fr": "44,4",
+        "en": "44.4"
+      }
+    ],
+    "fr": {
+      "titre": "Rachat d'actions ou dividende",
+      "enonce": "Une société a 400 M€ de trésorerie en trop. Elle hésite entre un dividende exceptionnel et un rachat de ses propres actions (share buyback). Compare l'effet sur le bénéfice par action et sur la richesse de l'actionnaire.",
+      "donnees": [
+        "100 millions d'actions à 40 €, qui valent exactement leur juste valeur.",
+        "Bénéfice net : 200 M€ par an.",
+        "Cette trésorerie ne rapporte rien : la distribuer ne change pas le bénéfice.",
+        "Rachat au cours de 40 €, actions annulées, sans impôt ni frais."
+      ],
+      "reponse30": "Au juste prix, les deux se valent pour l'actionnaire. Avec le dividende, il reçoit 4 € et garde une action à 36 €. Avec le rachat, il garde une action à 40 €. Dans les deux cas, il a 40 €. Seul le bénéfice par action change : il reste à 2,00 € avec le dividende et passe à 2,22 € avec le rachat, car il y a moins d'actions. Cette hausse n'est pas une création de valeur.",
+      "reponse90": "Dans les deux cas, 400 M€ sortent de l'entreprise. Elle valait 4 000 M€, elle en vaut 3 600.\n\nAvec le dividende, chaque action reçoit 4 € et son cours passe de 40 à 36 €. Le nombre d'actions ne change pas, donc le bénéfice par action reste à 2,00 €.\n\nAvec le rachat, la société achète 10 millions d'actions et les annule. Il en reste 90 millions. Le même bénéfice se partage entre moins de titres : 2,22 € par action, soit 11 % de plus. Le cours, lui, reste à 40 €, car 3 600 divisés par 90 font 40.\n\nPourquoi le cours ne monte-t-il pas avec le bénéfice par action ? Parce que le PER, le cours divisé par le bénéfice par action, baisse de 20 à 18. L'entreprise a perdu une trésorerie qui valait de l'argent sans produire de bénéfice.\n\nLe vrai critère est donc le prix payé. Racheter sous la juste valeur enrichit ceux qui restent ; racheter trop cher les appauvrit. Le rachat est aussi plus souple, alors qu'un dividende ordinaire est vécu comme une promesse.\n\nMa conclusion : au juste prix, je suis indifférent. Je me méfierais d'un dirigeant dont la prime dépend du bénéfice par action, car un rachat le fait monter sans rien améliorer.",
+      "etapes": [
+        "Dividende : $\\frac{400}{100} = 4$ € par action, cours $40 - 4 = 36$ €, bénéfice par action $\\frac{200}{100} = 2{,}00$ €.",
+        "Rachat : $\\frac{400}{40} = 10$ millions d'actions annulées, il en reste $90$ millions.",
+        "Bénéfice par action après rachat : $$\\frac{200}{90} \\approx 2{,}22$$",
+        "Cours après rachat : $$\\frac{4\\,000 - 400}{90} = 40$$",
+        "PER dans les deux cas : $\\frac{36}{2{,}00} = 18$ et $\\frac{40}{2{,}22} \\approx 18$, contre $20$ avant."
+      ],
+      "piege": "Garder le PER de 20 et l'appliquer au nouveau bénéfice par action : 20 fois 2,22 € donne un cours de 44,4 €, une hausse qui n'existe pas. Le PER baisse parce que la trésorerie est partie.",
+      "relances": [
+        {
+          "q": "Et si la société rachète à 50 € des actions qui en valent 40 ?",
+          "r": "Les actionnaires qui restent perdent. Avec 400 M€, elle n'achète que 8 millions d'actions. Il en reste 92 millions pour une valeur de 3 600 M€, soit 39,13 € par action au lieu de 40 €. La différence est allée à ceux qui ont vendu trop cher."
+        },
+        {
+          "q": "Et si le rachat est financé par une dette à 4 %, avec un impôt de 25 % ?",
+          "r": "La dette coûte 3 % après impôt, soit 12 M€ par an. Le bénéfice tombe à 188 M€, partagé entre 90 millions d'actions : 2,09 €. Le bénéfice par action monte encore, mais la société est plus endettée. L'actionnaire porte plus de risque, donc cette hausse n'est pas gratuite."
+        },
+        {
+          "q": "Quand préférerais-tu le dividende ?",
+          "r": "Quand l'action me paraît chère, car racheter détruirait de la valeur pour ceux qui restent. Aussi quand les actionnaires cherchent un revenu régulier, ou quand le titre s'échange peu et qu'un gros rachat ferait monter le cours. La fiscalité, ignorée ici, compte également dans la vraie vie."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Share buyback or dividend",
+      "enonce": "A company has €400m of surplus cash. It is choosing between a special dividend and a share buyback. Compare the effect on earnings per share and on the shareholder's wealth.",
+      "donnees": [
+        "100 million shares at €40, exactly their fair value.",
+        "Net income: €200m a year.",
+        "The cash earns nothing: paying it out does not change profit.",
+        "Buyback at the €40 market price, shares cancelled, no tax or costs."
+      ],
+      "reponse30": "At fair value, the two are equivalent for the shareholder. With the dividend, they receive €4 and keep a share worth €36. With the buyback, they keep a share worth €40. Either way they have €40. Only earnings per share differ: they stay at €2.00 with the dividend and rise to €2.22 with the buyback, because there are fewer shares. That rise is not value creation.",
+      "reponse90": "In both cases, €400m leaves the company. It was worth €4,000m, it is now worth €3,600m.\n\nWith the dividend, each share receives €4 and its price goes from 40 to €36. The share count does not change, so earnings per share stay at €2.00.\n\nWith the buyback, the company buys 10 million shares and cancels them. That leaves 90 million. The same profit is split between fewer shares: €2.22 each, or 11% more. The price stays at €40, because 3,600 divided by 90 is 40.\n\nWhy doesn't the price rise with earnings per share? Because the P/E, the price divided by earnings per share, falls from 20 to 18. The company has given up cash that was worth something but produced no profit.\n\nSo the real test is the price paid. Buying below fair value makes the remaining holders richer; overpaying makes them poorer. A buyback is also more flexible, whereas an ordinary dividend is seen as a promise.\n\nMy conclusion: at fair value, I am indifferent. I would be wary of a chief executive whose bonus depends on earnings per share, because a buyback lifts it without improving anything.",
+      "etapes": [
+        "Dividend: $\\frac{400}{100} = 4$ euros per share, price $40 - 4 = 36$ euros, earnings per share $\\frac{200}{100} = 2.00$ euros.",
+        "Buyback: $\\frac{400}{40} = 10$ million shares cancelled, $90$ million left.",
+        "Earnings per share after the buyback: $$\\frac{200}{90} \\approx 2.22$$",
+        "Price after the buyback: $$\\frac{4{,}000 - 400}{90} = 40$$",
+        "P/E in both cases: $\\frac{36}{2.00} = 18$ and $\\frac{40}{2.22} \\approx 18$, against $20$ before."
+      ],
+      "piege": "Keeping the P/E at 20 and applying it to the new earnings per share: 20 times €2.22 gives a price of €44.4, a rise that does not exist. The P/E falls because the cash has gone.",
+      "relances": [
+        {
+          "q": "What if the company pays €50 for shares that are worth €40?",
+          "r": "The remaining shareholders lose. With €400m, it buys only 8 million shares. That leaves 92 million shares for a value of €3,600m, so €39.13 each instead of €40. The difference went to those who sold at too high a price."
+        },
+        {
+          "q": "What if the buyback is funded with debt at 4%, with a 25% tax rate?",
+          "r": "The debt costs 3% after tax, so €12m a year. Profit drops to €188m, split between 90 million shares: €2.09. Earnings per share still rise, but the company carries more debt. The shareholder bears more risk, so that rise does not come for free."
+        },
+        {
+          "q": "When would you prefer the dividend?",
+          "r": "When the stock looks expensive to me, because buying back would destroy value for those who stay. Also when shareholders want a regular income, or when the stock trades thinly and a large buyback would push the price up. Tax, ignored here, also matters in real life."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-comparer-per",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r45",
+        "libelle": "Valorisation par les multiples"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "PER affiché d'Alba",
+        "expression": "24/2",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "PER affiché de Boréal",
+        "expression": "60/3",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Bénéfice récurrent d'Alba (€)",
+        "expression": "2-0.8",
+        "decimales": 2,
+        "fr": "1,20",
+        "en": "1.20"
+      },
+      {
+        "libelle": "PER récurrent d'Alba",
+        "expression": "24/(2-0.8)",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "Bénéfice d'Alba dans trois ans (€)",
+        "expression": "1.2*1.02**3",
+        "decimales": 2,
+        "fr": "1,27",
+        "en": "1.27"
+      },
+      {
+        "libelle": "Bénéfice de Boréal dans trois ans (€)",
+        "expression": "3*1.08**3",
+        "decimales": 2,
+        "fr": "3,78",
+        "en": "3.78"
+      },
+      {
+        "libelle": "Cours sur bénéfice à trois ans, Alba",
+        "expression": "24/(1.2*1.02**3)",
+        "decimales": 1,
+        "fr": "18,8",
+        "en": "18.8"
+      },
+      {
+        "libelle": "Cours sur bénéfice à trois ans, Boréal",
+        "expression": "60/(3*1.08**3)",
+        "decimales": 1,
+        "fr": "15,9",
+        "en": "15.9"
+      },
+      {
+        "libelle": "Cours d'Alba à 14 fois le récurrent (€)",
+        "expression": "14*1.2",
+        "decimales": 2,
+        "fr": "16,80",
+        "en": "16.80"
+      },
+      {
+        "libelle": "Baisse correspondante (%)",
+        "expression": "(1-16.8/24)*100",
+        "decimales": 0,
+        "fr": "30",
+        "en": "30"
+      },
+      {
+        "libelle": "Fausse décote d'Alba (%)",
+        "expression": "(1-12/20)*100",
+        "decimales": 0,
+        "fr": "40",
+        "en": "40"
+      }
+    ],
+    "fr": {
+      "titre": "PER de 12 contre PER de 20",
+      "enonce": "Deux sociétés du même secteur. Alba se paie 12 fois son bénéfice, Boréal 20 fois. Un client te dit : « Alba est moins chère, j'achète. » Que lui réponds-tu ?",
+      "donnees": [
+        "Alba : cours 24 €, bénéfice par action 2,00 €, dont 0,80 € de plus-value exceptionnelle, nette d'impôt, sur la vente d'un immeuble.",
+        "Boréal : cours 60 €, bénéfice par action 3,00 €, sans élément exceptionnel.",
+        "Croissance attendue du bénéfice récurrent sur trois ans : 2 % par an pour Alba, 8 % pour Boréal.",
+        "Alba est endettée ; Boréal n'a pas de dette."
+      ],
+      "reponse30": "Je lui réponds qu'Alba n'est pas moins chère. Son bénéfice contient 0,80 € de plus-value qui ne reviendra pas. Sans elle, le bénéfice est de 1,20 € et le PER monte à 20, comme Boréal. À PER égal, Boréal croît plus vite et n'a pas de dette. Entre les deux, je préfère donc Boréal, à condition que sa croissance de 8 % soit crédible. Un PER bas demande d'abord une explication.",
+      "reponse90": "Le PER (price-earnings ratio) dit combien d'années de bénéfice on paie. Il ne vaut que ce que vaut le bénéfice. Je vérifie donc trois choses.\n\nD'abord, le bénéfice est-il normal ? Alba a vendu un immeuble. Sur 2,00 € de bénéfice par action, 0,80 € ne se répétera pas. Il reste 1,20 €, et 24 divisés par 1,20 font 20. La décote a disparu.\n\nEnsuite, la croissance. Au bénéfice attendu dans trois ans, je paie aujourd'hui 18,8 fois pour Alba et 15,9 fois pour Boréal. Celle qui semblait chère devient la moins chère, si les prévisions se réalisent.\n\nEnfin, la dette. Alba est endettée, donc son bénéfice est plus fragile : si l'activité baisse, les intérêts restent. À qualité égale, elle devrait se payer moins cher, pas au même prix. Pour comparer proprement, je regarderais aussi la valeur d'entreprise, c'est-à-dire actions plus dette nette, rapportée au résultat d'exploitation.\n\nLa limite de mon raisonnement est la prévision : 8 % par an pendant trois ans, cela se vérifie. Je regarderais les marges, les parts de marché et l'historique.\n\nMa conclusion au client : à ces cours, je préfère Boréal. Alba ne m'intéresserait qu'à un prix nettement plus bas.",
+      "etapes": [
+        "PER affichés : $\\frac{24}{2{,}00} = 12$ pour Alba, $\\frac{60}{3{,}00} = 20$ pour Boréal.",
+        "Bénéfice récurrent d'Alba : $2{,}00 - 0{,}80 = 1{,}20$ €, donc un PER de $\\frac{24}{1{,}20} = 20$.",
+        "Bénéfices dans trois ans : $$\\begin{aligned}\\text{Alba} &: 1{,}20 \\times 1{,}02^3 \\approx 1{,}27 \\\\ \\text{Boréal} &: 3{,}00 \\times 1{,}08^3 \\approx 3{,}78\\end{aligned}$$",
+        "Cours actuel sur ce bénéfice : environ $18{,}8$ fois pour Alba et $15{,}9$ fois pour Boréal."
+      ],
+      "piege": "Comparer 12 et 20 et conclure qu'Alba est 40 % moins chère, sans regarder de quoi le bénéfice est fait. Une plus-value exceptionnelle gonfle le bénéfice et écrase le PER.",
+      "relances": [
+        {
+          "q": "À quel cours Alba deviendrait-elle intéressante ?",
+          "r": "Si j'estime qu'une société endettée et peu dynamique mérite 14 fois son bénéfice récurrent, cela donne 14 fois 1,20 €, soit 16,80 €. C'est 30 % sous le cours actuel. Le multiple de 14 est mon jugement : je le justifierais par des sociétés comparables."
+        },
+        {
+          "q": "Pourquoi la dette fausse-t-elle la comparaison des PER ?",
+          "r": "Le PER ne regarde que la part des actionnaires. Deux entreprises identiques, financées différemment, ont des PER différents. Je compare donc aussi la valeur d'entreprise au résultat d'exploitation, avant intérêts. Ce multiple dépend beaucoup moins du choix de financement, car il inclut la dette au numérateur."
+        },
+        {
+          "q": "Que fais-tu si une société perd de l'argent ?",
+          "r": "Le PER n'a alors pas de sens. J'utilise un multiple calculé plus haut dans le compte de résultat, comme la valeur d'entreprise sur le chiffre d'affaires, ou un bénéfice normalisé sur un cycle. Dans les deux cas, il me faut une hypothèse claire sur la marge future, sinon le multiple ne dit rien."
+        }
+      ]
+    },
+    "en": {
+      "titre": "P/E of 12 versus P/E of 20",
+      "enonce": "Two companies in the same sector. Alba trades on 12 times earnings, Boréal on 20 times. A client tells you: 'Alba is cheaper, I'm buying.' What do you say?",
+      "donnees": [
+        "Alba: share price €24, earnings per share €2.00, including a one-off after-tax gain of €0.80 on the sale of a building.",
+        "Boréal: share price €60, earnings per share €3.00, with no one-off items.",
+        "Expected growth in recurring earnings over three years: 2% a year for Alba, 8% for Boréal.",
+        "Alba carries debt; Boréal has none."
+      ],
+      "reponse30": "I would say Alba is not cheaper. Its earnings include a €0.80 gain that will not come back. Without it, earnings are €1.20 and the P/E rises to 20, the same as Boréal. On the same P/E, Boréal grows faster and has no debt. So between the two I prefer Boréal, as long as its 8% growth is credible. A low P/E needs an explanation first.",
+      "reponse90": "The P/E, or price-earnings ratio, tells you how many years of earnings you are paying for. It is only as good as the earnings themselves. So I check three things.\n\nFirst, are the earnings normal? Alba sold a building. Out of €2.00 of earnings per share, €0.80 will not be repeated. That leaves €1.20, and 24 divided by 1.20 is 20. The discount has gone.\n\nSecond, growth. On the earnings expected in three years, today's price is 18.8 times for Alba and 15.9 times for Boréal. The one that looked expensive becomes the cheaper one, if the forecasts come true.\n\nThird, debt. Alba is in debt, so its earnings are more fragile: if business slows, the interest bill stays. All else equal, it should trade on a lower multiple, not the same one. For a clean comparison, I would also look at enterprise value, meaning equity plus net debt, against operating profit.\n\nThe weak point is the forecast: 8% a year for three years needs checking. I would look at margins, market share and the track record.\n\nMy conclusion to the client: at these prices, I prefer Boréal. Alba would only interest me at a much lower price.",
+      "etapes": [
+        "Headline P/Es: $\\frac{24}{2.00} = 12$ for Alba, $\\frac{60}{3.00} = 20$ for Boréal.",
+        "Alba's recurring earnings: $2.00 - 0.80 = 1.20$ euros, so a P/E of $\\frac{24}{1.20} = 20$.",
+        "Earnings in three years: $$\\begin{aligned}\\text{Alba} &: 1.20 \\times 1.02^3 \\approx 1.27 \\\\ \\text{Boréal} &: 3.00 \\times 1.08^3 \\approx 3.78\\end{aligned}$$",
+        "Today's price over those earnings: about $18.8$ times for Alba and $15.9$ times for Boréal."
+      ],
+      "piege": "Comparing 12 with 20 and concluding that Alba is 40% cheaper, without looking at what the earnings are made of. A one-off gain inflates earnings and squashes the P/E.",
+      "relances": [
+        {
+          "q": "At what price would Alba become interesting?",
+          "r": "If I think a slow-growing company with debt deserves 14 times recurring earnings, that gives 14 times €1.20, or €16.80. That is 30% below the current price. The multiple of 14 is my own judgement: I would support it with comparable companies."
+        },
+        {
+          "q": "Why does debt distort a P/E comparison?",
+          "r": "The P/E only looks at the shareholders' slice. Two identical businesses, financed differently, will have different P/Es. So I also compare enterprise value with operating profit, before interest. That multiple depends far less on how the company is financed, because debt is included in the numerator."
+        },
+        {
+          "q": "What do you do if a company is loss-making?",
+          "r": "The P/E is then meaningless. I use a multiple from higher up the income statement, such as enterprise value to sales, or earnings normalised over a cycle. Either way, I need a clear assumption about the future margin, otherwise the multiple tells me nothing."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-gordon",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r44",
+        "libelle": "Flux actualisés et modèles de croissance"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Valeur de base (€)",
+        "expression": "3/(0.08-0.03)",
+        "decimales": 0,
+        "fr": "60",
+        "en": "60"
+      },
+      {
+        "libelle": "Valeur à 9 % (€)",
+        "expression": "3/(0.09-0.03)",
+        "decimales": 0,
+        "fr": "50",
+        "en": "50"
+      },
+      {
+        "libelle": "Valeur à 7 % (€)",
+        "expression": "3/(0.07-0.03)",
+        "decimales": 0,
+        "fr": "75",
+        "en": "75"
+      },
+      {
+        "libelle": "Baisse à 9 % (%)",
+        "expression": "(1-50/60)*100",
+        "decimales": 0,
+        "fr": "17",
+        "en": "17"
+      },
+      {
+        "libelle": "Hausse à 7 % (%)",
+        "expression": "(75/60-1)*100",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Croissance implicite à 75 € (%)",
+        "expression": "(0.08-3/75)*100",
+        "decimales": 0,
+        "fr": "4",
+        "en": "4"
+      },
+      {
+        "libelle": "Valeur si 3 € vient d'être versé (€)",
+        "expression": "3*1.03/(0.08-0.03)",
+        "decimales": 2,
+        "fr": "61,80",
+        "en": "61.80"
+      },
+      {
+        "libelle": "Prochain dividende si 3 € vient d'être versé (€)",
+        "expression": "3*1.03",
+        "decimales": 2,
+        "fr": "3,09",
+        "en": "3.09"
+      },
+      {
+        "libelle": "Faux résultat sans croissance (€)",
+        "expression": "3/0.08",
+        "decimales": 2,
+        "fr": "37,50",
+        "en": "37.50"
+      }
+    ],
+    "fr": {
+      "titre": "Valeur par dividendes croissants",
+      "enonce": "Une société versera 3 € de dividende par action dans un an, puis ce dividende augmentera de 3 % par an sans fin. Combien vaut l'action ? Que devient cette valeur si le rendement exigé monte d'un point ?",
+      "donnees": [
+        "Rendement exigé par les actionnaires : 8 % par an.",
+        "Modèle de Gordon et Shapiro, croissance constante et perpétuelle.",
+        "Le dividende de 3 € est le prochain, versé dans un an exactement.",
+        "Choc immédiat sur un seul paramètre, l'autre restant fixe."
+      ],
+      "reponse30": "L'action vaut 60 €. Je divise le prochain dividende, 3 €, par l'écart entre le rendement exigé et la croissance : 8 moins 3, soit 5 %. Si le rendement exigé passe à 9 %, l'écart devient 6 % et la valeur tombe à 50 €, soit une baisse d'environ 17 %. Le modèle est donc très sensible : un point change tout. Je l'utilise pour donner une fourchette, jamais un prix exact.",
+      "reponse90": "L'idée est simple : une action vaut la somme de ses dividendes futurs, ramenés à leur valeur d'aujourd'hui. Si le dividende croît toujours au même rythme, cette somme infinie se résume à une division : le prochain dividende, divisé par le rendement exigé moins la croissance. Ici, 3 divisés par 5 %, soit 60 €.\n\nMaintenant, la sensibilité. À 9 % de rendement exigé, l'écart passe de 5 à 6 % et la valeur tombe à 50 €, donc environ 17 % de moins. À 7 %, elle monte à 75 €, soit 25 % de plus. L'effet n'est pas symétrique : plus l'écart est petit, plus chaque point pèse lourd.\n\nLa croissance joue de la même façon, en sens inverse : à 4 % de croissance, on retrouve 75 € ; à 2 %, 50 €. Seul l'écart entre les deux taux compte.\n\nLe modèle a des limites claires. Il exige une croissance inférieure au rendement exigé, et une croissance que l'entreprise peut tenir à très long terme. Il convient à une société mûre au dividende régulier, mal à une jeune société qui ne verse rien.\n\nMa conclusion : l'action vaut environ 60 €, dans une fourchette de 50 à 75 € pour un point d'erreur. C'est cette fourchette que je présenterais.",
+      "etapes": [
+        "Formule, avec $D_1$ le prochain dividende, $r$ le rendement exigé et $g$ la croissance : $$V = \\frac{D_1}{r - g}$$",
+        "Valeur de base : $$\\frac{3}{0{,}08 - 0{,}03} = \\frac{3}{0{,}05} = 60$$",
+        "Avec $r = 9\\,\\%$ : $\\frac{3}{0{,}06} = 50$ €, soit environ $-17\\,\\%$. Avec $r = 7\\,\\%$ : $\\frac{3}{0{,}04} = 75$ €, soit $+25\\,\\%$.",
+        "Avec $g = 4\\,\\%$ : $75$ €. Avec $g = 2\\,\\%$ : $50$ €."
+      ],
+      "piege": "Diviser le dividende par 8 % en oubliant la croissance : on trouve 37,50 €. Autre erreur : penser qu'un point de taux change la valeur d'un pour cent.",
+      "relances": [
+        {
+          "q": "L'action cote 75 €. Que te dit le marché ?",
+          "r": "Si je garde un rendement exigé de 8 %, le rendement du dividende est de 3 divisés par 75, soit 4 %. La croissance implicite est donc de 4 % par an, sans fin. Je me demande alors si cette société peut vraiment tenir ce rythme. Si je n'y crois pas, l'action me paraît chère."
+        },
+        {
+          "q": "Et si les 3 € sont le dividende qui vient d'être versé ?",
+          "r": "Il faut d'abord le faire croître d'un an : 3 fois 1,03, soit 3,09 €. La valeur devient alors 61,80 € au lieu de 60 €. C'est une erreur fréquente : la formule prend toujours le prochain dividende, pas le dernier."
+        },
+        {
+          "q": "Que fais-tu si la société croît de 12 % par an aujourd'hui ?",
+          "r": "Je n'utilise pas cette formule directement : une croissance de 12 % dépasse le rendement exigé de 8 % et donnerait une valeur négative, donc absurde. Je prévois les dividendes année par année pendant la phase rapide, puis j'applique la formule à partir du moment où la croissance redevient normale."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Dividend growth model",
+      "enonce": "A company will pay a dividend of €3 per share in one year, and the dividend will then grow by 3% a year forever. What is the share worth? What happens to that value if the required return goes up by one point?",
+      "donnees": [
+        "Shareholders' required return: 8% a year.",
+        "Gordon growth model, constant and perpetual growth.",
+        "The €3 dividend is the next one, paid in exactly one year.",
+        "Immediate shock to one input at a time, the other unchanged."
+      ],
+      "reponse30": "The share is worth €60. I divide the next dividend, €3, by the gap between the required return and growth: 8 minus 3, so 5%. If the required return rises to 9%, the gap becomes 6% and the value falls to €50, a drop of about 17%. So the model is very sensitive: one percentage point changes everything. I use it to give a range, never an exact price.",
+      "reponse90": "The idea is simple: a share is worth the sum of its future dividends, brought back to today's value. If the dividend always grows at the same pace, that infinite sum boils down to one division: the next dividend, divided by the required return minus growth. Here, 3 divided by 5%, so €60.\n\nNow the sensitivity. With a 9% required return, the gap goes from 5 to 6% and the value falls to €50, about 17% less. At 7%, it rises to €75, or 25% more. The effect is not symmetrical: the smaller the gap, the more each percentage point matters.\n\nGrowth works the same way, in the opposite direction: with 4% growth, we are back at €75; with 2%, at €50. Only the gap between the two rates counts.\n\nThe model has clear limits. Growth must be below the required return, and it must be a pace the company can sustain over the very long run. It suits a mature company with a steady dividend, not a young one that pays nothing.\n\nMy conclusion: the share is worth about €60, within a range of €50 to €75 for a one-point error. That range is what I would present.",
+      "etapes": [
+        "Formula, with $D_1$ the next dividend, $r$ the required return and $g$ growth: $$V = \\frac{D_1}{r - g}$$",
+        "Base value: $$\\frac{3}{0.08 - 0.03} = \\frac{3}{0.05} = 60$$",
+        "With $r = 9\\%$: $\\frac{3}{0.06} = 50$ euros, about $-17\\%$. With $r = 7\\%$: $\\frac{3}{0.04} = 75$ euros, or $+25\\%$.",
+        "With $g = 4\\%$: $75$ euros. With $g = 2\\%$: $50$ euros."
+      ],
+      "piege": "Dividing the dividend by 8% and forgetting growth, which gives €37.50. Another mistake: thinking that one point on the rate moves the value by one per cent.",
+      "relances": [
+        {
+          "q": "The share trades at €75. What is the market telling you?",
+          "r": "If I keep an 8% required return, the dividend yield is 3 divided by 75, or 4%. So implied growth is 4% a year, forever. I then ask whether this company can really keep up that pace. If I don't believe it, the share looks expensive to me."
+        },
+        {
+          "q": "What if the €3 is the dividend that has just been paid?",
+          "r": "Then I first grow it by one year: 3 times 1.03, which is €3.09. The value becomes €61.80 instead of €60. It is a common mistake: the formula always takes the next dividend, not the last one."
+        },
+        {
+          "q": "What do you do if the company is growing at 12% a year today?",
+          "r": "I don't use this formula directly: 12% growth is above the 8% required return and would give a negative value, which is absurd. I forecast dividends year by year during the fast phase, then apply the formula from the point where growth returns to normal."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-indice-ponderation",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "tronc": true,
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t02-quant/r03",
+        "libelle": "Mesurer la performance : TWR, MWR et indices"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Indice pondéré par les prix (%)",
+        "expression": "(100*0.1-20*0.05+80*0.04)/(100+20+80)*100",
+        "decimales": 1,
+        "fr": "6,1",
+        "en": "6.1"
+      },
+      {
+        "libelle": "Indice pondéré par la capitalisation (%)",
+        "expression": "(1000*0.1-8000*0.05+1000*0.04)/10000*100",
+        "decimales": 1,
+        "fr": "−2,6",
+        "en": "−2.6"
+      },
+      {
+        "libelle": "Indice équipondéré (%)",
+        "expression": "(10-5+4)/3",
+        "decimales": 1,
+        "fr": "3,0",
+        "en": "3.0"
+      },
+      {
+        "libelle": "Poids d'Orme par la capitalisation (%)",
+        "expression": "8000/10000*100",
+        "decimales": 0,
+        "fr": "80",
+        "en": "80"
+      },
+      {
+        "libelle": "Poids d'Aubier par les prix (%)",
+        "expression": "100/200*100",
+        "decimales": 0,
+        "fr": "50",
+        "en": "50"
+      },
+      {
+        "libelle": "Poids d'Aubier après division du titre (%)",
+        "expression": "50/150*100",
+        "decimales": 0,
+        "fr": "33",
+        "en": "33"
+      },
+      {
+        "libelle": "Capitalisation flottante d'Orme (M€)",
+        "expression": "8000*0.5",
+        "decimales": 0,
+        "fr": "4 000",
+        "en": "4,000"
+      },
+      {
+        "libelle": "Poids d'Orme après flottant (%)",
+        "expression": "4000/6000*100",
+        "decimales": 0,
+        "fr": "67",
+        "en": "67"
+      }
+    ],
+    "fr": {
+      "titre": "Trois pondérations, trois indices",
+      "enonce": "Un marché compte trois actions : Aubier, Orme et Cèdre. Aujourd'hui, la première gagne 10 %, la deuxième perd 5 %, la troisième gagne 4 %. Le marché a-t-il monté ou baissé ?",
+      "donnees": [
+        "Aubier : cours 100 €, capitalisation 1 000 M€, +10 %.",
+        "Orme : cours 20 €, capitalisation 8 000 M€, −5 %.",
+        "Cèdre : cours 80 €, capitalisation 1 000 M€, +4 %.",
+        "Cours et capitalisations de début de journée ; aucun dividende."
+      ],
+      "reponse30": "Cela dépend de la pondération de l'indice. Pondéré par les prix, il gagne 6,1 %. Équipondéré, avec le même poids pour chaque action, il gagne 3,0 %. Pondéré par la capitalisation, donc par la valeur totale de chaque société, il perd 2,6 %, car Orme pèse 80 % et recule. Pour savoir si les investisseurs, pris ensemble, se sont enrichis, je retiens la capitalisation : le marché a baissé.",
+      "reponse90": "Les trois actions sont les mêmes, seule la question posée change.\n\nL'indice pondéré par les prix additionne les cours. Aubier, à 100 €, pèse la moitié du total, uniquement parce que son cours est élevé. Elle monte de 10 %, donc l'indice gagne 6,1 %. Ce poids n'a pas de sens économique : un cours dépend aussi du nombre d'actions, donc il ne dit rien, à lui seul, de la taille de la société.\n\nL'indice équipondéré donne un tiers à chacune. Il fait la moyenne simple des trois rendements : 3,0 %. Il décrit bien l'action typique, mais il donne beaucoup de place aux petites sociétés.\n\nL'indice pondéré par la capitalisation donne à chaque société un poids égal à sa valeur en bourse. Orme représente 80 % du total. Elle perd 5 %, donc l'indice perd 2,6 %, malgré deux hausses sur trois.\n\nJe retiens cette dernière mesure pour parler du marché, car elle reflète l'argent réellement investi. Elle est aussi facile à répliquer : quand les cours bougent, les poids s'ajustent seuls. Son défaut est la concentration : ici, une seule société décide presque de tout.\n\nMa conclusion : le marché a perdu 2,6 %, mais la plupart des actions ont monté. Avant de comparer un fonds à un indice, je vérifie donc toujours comment cet indice est construit.",
+      "etapes": [
+        "Pondération par les prix, somme de départ $100 + 20 + 80 = 200$ : $$\\begin{aligned}&\\frac{100 \\times 10\\,\\% - 20 \\times 5\\,\\% + 80 \\times 4\\,\\%}{200} \\\\ &= \\frac{10 - 1 + 3{,}2}{200} = 6{,}1\\,\\%\\end{aligned}$$",
+        "Pondération par la capitalisation, poids de 10 %, 80 % et 10 % : $$\\begin{aligned}&0{,}1 \\times 10 - 0{,}8 \\times 5 + 0{,}1 \\times 4 \\\\ &= 1 - 4 + 0{,}4 = -2{,}6\\end{aligned}$$",
+        "Équipondération : $$\\frac{10 - 5 + 4}{3} = 3{,}0$$"
+      ],
+      "piege": "Faire la moyenne des trois rendements et annoncer que « le marché » gagne 3,0 %. C'est le résultat de l'indice équipondéré, alors que la plupart des grands indices suivent la capitalisation.",
+      "relances": [
+        {
+          "q": "Aubier divise son titre par deux : deux actions à 50 € pour une à 100 €. Que se passe-t-il ?",
+          "r": "Rien pour la capitalisation ni pour l'équipondération. Dans l'indice par les prix, le poids d'Aubier passe de 50 % à environ 33 %, alors que la société n'a pas changé. Le niveau de l'indice ne saute pas, car on ajuste son diviseur, mais ses rendements futurs seront différents."
+        },
+        {
+          "q": "Quel indice est le plus coûteux à répliquer ?",
+          "r": "L'équipondéré, le plus souvent. Dès que les cours bougent, les poids s'écartent d'un tiers. Il faut vendre un peu de ce qui a monté et racheter ce qui a baissé, donc payer des frais à chaque rééquilibrage. Il demande aussi d'acheter beaucoup de petites valeurs, parfois peu liquides."
+        },
+        {
+          "q": "La moitié des actions d'Orme appartient à une famille qui ne vend pas. Que change le flottant ?",
+          "r": "Le flottant (free float) est la part des actions réellement échangeable. Pour Orme, on ne compte plus que 4 000 M€. En supposant que tout est échangeable chez les deux autres, son poids passe de 80 % à environ 67 %. L'indice reflète mieux ce qu'un investisseur peut acheter."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Three weightings, three indices",
+      "enonce": "A market has three stocks: Aubier, Orme and Cèdre. Today, the first gains 10%, the second loses 5% and the third gains 4%. Did the market go up or down?",
+      "donnees": [
+        "Aubier: share price €100, market cap €1,000m, +10%.",
+        "Orme: share price €20, market cap €8,000m, −5%.",
+        "Cèdre: share price €80, market cap €1,000m, +4%.",
+        "Prices and market caps at the start of the day; no dividends."
+      ],
+      "reponse30": "It depends on how the index is weighted. Weighted by price, it gains 6.1%. Equally weighted, with the same weight for each stock, it gains 3.0%. Weighted by market cap, meaning the total value of each company, it returns −2.6%, because Orme makes up 80% and is down. To know whether investors as a whole got richer, I go with market cap: the market fell.",
+      "reponse90": "The three stocks are the same; only the question changes.\n\nThe price-weighted index adds up share prices. Aubier, at €100, makes up half of the total, simply because its share price is high. It rises by 10%, so the index gains 6.1%. That weight has no economic meaning: a share price also depends on the number of shares, so on its own it says nothing about the size of the company.\n\nThe equally weighted index gives one third to each. It is the simple average of the three returns: 3.0%. It describes the typical stock well, but it gives a lot of room to small companies.\n\nThe cap-weighted index gives each company a weight equal to its stock market value. Orme is 80% of the total. It falls by 5%, so the index returns −2.6%, even though two stocks out of three went up.\n\nI use this last measure to talk about the market, because it reflects the money actually invested. It is also easy to track: when prices move, the weights adjust by themselves. Its weakness is concentration: here, one company decides almost everything.\n\nMy conclusion: the market lost 2.6%, but most stocks went up. So before comparing a fund with an index, I always check how that index is built.",
+      "etapes": [
+        "Price weighting, starting sum $100 + 20 + 80 = 200$: $$\\begin{aligned}&\\frac{100 \\times 10\\% - 20 \\times 5\\% + 80 \\times 4\\%}{200} \\\\ &= \\frac{10 - 1 + 3.2}{200} = 6.1\\%\\end{aligned}$$",
+        "Cap weighting, with weights of 10%, 80% and 10%: $$\\begin{aligned}&0.1 \\times 10 - 0.8 \\times 5 + 0.1 \\times 4 \\\\ &= 1 - 4 + 0.4 = -2.6\\end{aligned}$$",
+        "Equal weighting: $$\\frac{10 - 5 + 4}{3} = 3.0$$"
+      ],
+      "piege": "Averaging the three returns and announcing that 'the market' gained 3.0%. That is the equally weighted result, whereas most major indices follow market cap.",
+      "relances": [
+        {
+          "q": "Aubier splits its stock: two shares at €50 for one at €100. What happens?",
+          "r": "Nothing for the cap-weighted or equally weighted index. In the price-weighted index, Aubier's weight goes from 50% to about 33%, although the company has not changed. The index level does not jump, because its divisor is adjusted, but its future returns will be different."
+        },
+        {
+          "q": "Which index is the most expensive to track?",
+          "r": "Usually the equally weighted one. As soon as prices move, the weights drift away from one third. You have to sell some of what went up and buy what went down, so you pay costs at every rebalancing. It also means buying a lot of small caps, which can be illiquid."
+        },
+        {
+          "q": "Half of Orme's shares belong to a family that never sells. What does free float change?",
+          "r": "Free float is the share of the stock that can actually be traded. For Orme, we now count only €4,000m. Assuming the other two are fully tradable, its weight goes from 80% to about 67%. The index is then closer to what an investor can really buy."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-cout-fonds-propres",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "sales"
+    ],
+    "tronc": true,
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r50",
+        "libelle": "CAPM et modèles à facteurs"
+      },
+      {
+        "section": "cfa",
+        "cible": "t05-corpfin/r25",
+        "libelle": "Structure du capital"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Coût des fonds propres sans dette (%)",
+        "expression": "3+0.8*5",
+        "decimales": 1,
+        "fr": "7,0",
+        "en": "7.0"
+      },
+      {
+        "libelle": "Bêta avec dette",
+        "expression": "0.8*(1+0.75*0.5)",
+        "decimales": 2,
+        "fr": "1,10",
+        "en": "1.10"
+      },
+      {
+        "libelle": "Coût des fonds propres avec dette (%)",
+        "expression": "3+1.1*5",
+        "decimales": 1,
+        "fr": "8,5",
+        "en": "8.5"
+      },
+      {
+        "libelle": "Écart (points)",
+        "expression": "0.3*5",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "Bêta désendetté du comparable",
+        "expression": "1.28/(1+0.75*0.8)",
+        "decimales": 2,
+        "fr": "0,80",
+        "en": "0.80"
+      },
+      {
+        "libelle": "Bêta du titre très volatil",
+        "expression": "0.2*45/15",
+        "decimales": 2,
+        "fr": "0,60",
+        "en": "0.60"
+      },
+      {
+        "libelle": "Rendement exigé du titre très volatil (%)",
+        "expression": "3+0.6*5",
+        "decimales": 1,
+        "fr": "6,0",
+        "en": "6.0"
+      }
+    ],
+    "fr": {
+      "titre": "Bêta, dette et coût des fonds propres",
+      "enonce": "Une société sans dette a un bêta de 0,80. Quel rendement ses actionnaires exigent-ils ? Elle emprunte ensuite pour racheter ses actions, sans changer de métier. Pourquoi son bêta monte-t-il, et à combien ?",
+      "donnees": [
+        "Taux sans risque : 3 %. Prime de risque du marché actions : 5 %.",
+        "Après l'opération, la dette vaut 50 % de la valeur des fonds propres.",
+        "Impôt sur les bénéfices : 25 %.",
+        "Formule de Hamada : dette stable, sans risque de défaut (bêta de la dette nul)."
+      ],
+      "reponse30": "Sans dette, les actionnaires exigent 3 % plus 0,80 fois 5 %, soit 7,0 %. Avec une dette égale à la moitié des fonds propres, le bêta monte à 1,10 et le rendement exigé à 8,5 %. Le métier n'a pas changé, mais les intérêts passent avant les actionnaires. Ce qui reste pour eux varie donc davantage, à la hausse comme à la baisse. Plus de risque, donc plus de rendement exigé.",
+      "reponse90": "Le bêta mesure la sensibilité de l'action au marché : avec un bêta de 0,80, elle bouge en moyenne de 0,8 % quand le marché bouge de 1 %. Le MEDAF, le modèle d'évaluation des actifs financiers (CAPM), en tire un rendement exigé : le taux sans risque, plus le bêta fois la prime de risque du marché. Ici, 3 plus 4, soit 7,0 %.\n\nEnsuite, la société s'endette. Son activité est la même, mais elle doit payer des intérêts fixes avant de servir ses actionnaires. Les bonnes années, il leur reste beaucoup ; les mauvaises, très peu. C'est un effet de levier : la même variation d'activité donne une variation plus forte pour l'action.\n\nLa formule de Hamada chiffre cet effet. Je multiplie 0,80 par 1 plus 0,75 fois 0,5. J'obtiens 1,10, donc un coût des fonds propres de 8,5 %. C'est 1,5 point de plus.\n\nIl y a des limites. La formule suppose une dette sans risque ; très endettée, la société ferait aussi porter du risque à ses créanciers. Et le bêta est une estimation : il dépend de la période et de l'indice choisis.\n\nMa conclusion : la dette ne rend pas l'entreprise plus risquée dans son métier, elle concentre ce risque sur les actionnaires. Il est donc normal qu'ils demandent davantage.",
+      "etapes": [
+        "Sans dette : $3\\,\\% + 0{,}80 \\times 5\\,\\% = 7{,}0\\,\\%$.",
+        "Bêta avec dette, où $D/E$ est la dette rapportée aux fonds propres et $T$ le taux d'impôt : $$\\begin{aligned}\\beta_L &= \\beta_U \\left(1 + (1 - T)\\frac{D}{E}\\right) \\\\ &= 0{,}80 \\times (1 + 0{,}75 \\times 0{,}5) \\\\ &= 1{,}10\\end{aligned}$$",
+        "Avec dette : $3\\,\\% + 1{,}10 \\times 5\\,\\% = 8{,}5\\,\\%$, soit $1{,}5$ point de plus."
+      ],
+      "piege": "Garder le bêta de 0,80 après l'endettement et laisser le coût des fonds propres à 7,0 %. On oublie que la dette augmente le risque des actionnaires, même si l'activité est identique.",
+      "relances": [
+        {
+          "q": "La société n'est pas cotée. Où trouves-tu son bêta ?",
+          "r": "Je pars d'une société cotée du même métier. Si son bêta est de 1,28 avec une dette de 80 % des fonds propres, je retire l'effet de sa dette : 1,28 divisé par 1,60 donne 0,80. Puis je remets la dette de ma société. En pratique, je prends la moyenne de plusieurs comparables."
+        },
+        {
+          "q": "Une action a 45 % de volatilité et le marché 15 %. Son bêta est-il de 3 ?",
+          "r": "Non, il faut aussi la corrélation. Si elle est de 0,20, le bêta vaut 0,20 fois 45 divisé par 15, soit 0,60, et le MEDAF donne 6,0 %. L'action bouge beaucoup, mais surtout pour des raisons propres, que l'on peut diversifier. Le bêta ne compte que le risque lié au marché."
+        },
+        {
+          "q": "Fais-tu confiance au MEDAF ?",
+          "r": "Comme point de départ, oui. Il est simple, clair et beaucoup utilisé. Mais il réduit le risque à un seul facteur, et les rendements observés ne le suivent pas toujours bien. Je le complète donc par une fourchette de bêtas, par un modèle à plusieurs facteurs si les données le permettent, et par du bon sens."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Beta, debt and the cost of equity",
+      "enonce": "A debt-free company has a beta of 0.80. What return do its shareholders require? It then borrows to buy back shares, without changing its business. Why does its beta go up, and to what level?",
+      "donnees": [
+        "Risk-free rate: 3%. Equity risk premium: 5%.",
+        "After the deal, debt equals 50% of the value of equity.",
+        "Corporate tax rate: 25%.",
+        "Hamada formula: stable debt with no default risk (debt beta of zero)."
+      ],
+      "reponse30": "Without debt, shareholders require 3% plus 0.80 times 5%, so 7.0%. With debt equal to half of equity, beta rises to 1.10 and the required return to 8.5%. The business has not changed, but interest is paid before shareholders get anything. So what is left for them swings more, up as well as down. More risk means a higher required return.",
+      "reponse90": "Beta measures how sensitive the share is to the market: with a beta of 0.80, it moves by 0.8% on average when the market moves by 1%. The CAPM, the capital asset pricing model, turns that into a required return: the risk-free rate, plus beta times the equity risk premium. Here, 3 plus 4, so 7.0%.\n\nThen the company borrows. Its business is the same, but it has to pay fixed interest before serving its shareholders. In good years, a lot is left for them; in bad years, very little. That is leverage: the same swing in the business produces a bigger swing in the share.\n\nThe Hamada formula puts a number on it. I multiply 0.80 by 1 plus 0.75 times 0.5. I get 1.10, so a cost of equity of 8.5%. That is 1.5 percentage points more.\n\nThere are limits. The formula assumes risk-free debt; with heavy borrowing, lenders would carry some of the risk too. And beta is an estimate: it depends on the period and the index you choose.\n\nMy conclusion: debt does not make the underlying business riskier, it concentrates that risk on shareholders. So it is normal for them to ask for more.",
+      "etapes": [
+        "Without debt: $3\\% + 0.80 \\times 5\\% = 7.0\\%$.",
+        "Beta with debt, where $D/E$ is debt over equity and $T$ the tax rate: $$\\begin{aligned}\\beta_L &= \\beta_U \\left(1 + (1 - T)\\frac{D}{E}\\right) \\\\ &= 0.80 \\times (1 + 0.75 \\times 0.5) \\\\ &= 1.10\\end{aligned}$$",
+        "With debt: $3\\% + 1.10 \\times 5\\% = 8.5\\%$, so $1.5$ percentage points more."
+      ],
+      "piege": "Keeping the 0.80 beta after the borrowing and leaving the cost of equity at 7.0%. That forgets that debt raises the risk borne by shareholders, even if the business is identical.",
+      "relances": [
+        {
+          "q": "The company is unlisted. Where do you find its beta?",
+          "r": "I start from a listed company in the same business. If its beta is 1.28 with debt at 80% of equity, I strip out the effect of its debt: 1.28 divided by 1.60 gives 0.80. Then I add back my own company's debt. In practice, I average several comparable companies."
+        },
+        {
+          "q": "A stock has 45% volatility and the market 15%. Is its beta 3?",
+          "r": "No, you also need the correlation. If it is 0.20, beta is 0.20 times 45 divided by 15, so 0.60, and the CAPM gives 6.0%. The stock moves a lot, but mostly for its own reasons, which can be diversified away. Beta only counts market-related risk."
+        },
+        {
+          "q": "Do you trust the CAPM?",
+          "r": "As a starting point, yes. It is simple, clear and widely used. But it boils risk down to a single factor, and observed returns do not always fit it well. So I complement it with a range of betas, a multi-factor model if the data allow it, and common sense."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-ordre-carnet",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "sales",
+      "trading"
+    ],
+    "tronc": true,
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r41",
+        "libelle": "Émission et négociation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Écart affiché (€)",
+        "expression": "20.02-19.98",
+        "decimales": 2,
+        "fr": "0,04",
+        "en": "0.04"
+      },
+      {
+        "libelle": "Coût total de l'achat au marché (€)",
+        "expression": "300*20.02+500*20.05+200*20.10",
+        "decimales": 0,
+        "fr": "20 051",
+        "en": "20,051"
+      },
+      {
+        "libelle": "Prix moyen de l'achat au marché (€)",
+        "expression": "(300*20.02+500*20.05+200*20.10)/1000",
+        "decimales": 3,
+        "fr": "20,051",
+        "en": "20.051"
+      },
+      {
+        "libelle": "Coût par rapport au milieu (€)",
+        "expression": "300*20.02+500*20.05+200*20.10-1000*20",
+        "decimales": 0,
+        "fr": "51",
+        "en": "51"
+      },
+      {
+        "libelle": "Glissement par rapport au meilleur prix (€)",
+        "expression": "300*20.02+500*20.05+200*20.10-1000*20.02",
+        "decimales": 0,
+        "fr": "31",
+        "en": "31"
+      },
+      {
+        "libelle": "Actions servies à la limite de 20,05 €",
+        "expression": "300+500",
+        "decimales": 0,
+        "fr": "800",
+        "en": "800"
+      },
+      {
+        "libelle": "Actions en attente",
+        "expression": "1000-800",
+        "decimales": 0,
+        "fr": "200",
+        "en": "200"
+      },
+      {
+        "libelle": "Produit de la revente au marché (€)",
+        "expression": "400*19.98+600*19.95",
+        "decimales": 0,
+        "fr": "19 962",
+        "en": "19,962"
+      },
+      {
+        "libelle": "Perte de l'aller-retour (€)",
+        "expression": "20051-19962",
+        "decimales": 0,
+        "fr": "89",
+        "en": "89"
+      }
+    ],
+    "fr": {
+      "titre": "Ordre au marché ou à cours limité",
+      "enonce": "Tu dois acheter 1 000 actions. Voici le carnet d'ordres. Combien paies-tu avec un ordre au marché ? Et avec un ordre à cours limité à 20,05 € ? Lequel choisis-tu ?",
+      "donnees": [
+        "À la vente : 300 actions à 20,02 €, 500 à 20,05 €, 400 à 20,10 €.",
+        "À l'achat : 400 actions à 19,98 €, 600 à 19,95 €.",
+        "Milieu de la fourchette : 20,00 €.",
+        "Le carnet ne bouge pas pendant l'exécution ; aucuns frais de courtage."
+      ],
+      "reponse30": "Au marché, j'achète tout de suite les 1 000 actions, à 20,051 € en moyenne, car mon ordre épuise les deux premiers niveaux et entame le troisième. À cours limité à 20,05 €, j'obtiens 800 actions tout de suite, et 200 restent en attente. L'ordre au marché garantit l'exécution, pas le prix ; la limite fait l'inverse. Sans urgence, je choisis la limite. Si je dois absolument acheter maintenant, je passe un ordre au marché.",
+      "reponse90": "Le carnet d'ordres montre qui veut acheter, qui veut vendre, à quel prix et pour quelle quantité. L'écart entre le meilleur acheteur et le meilleur vendeur, la fourchette (bid-ask spread), est ici de 0,04 €.\n\nAvec un ordre au marché, je prends ce qui est disponible, du moins cher au plus cher : 300 à 20,02 €, 500 à 20,05 €, puis 200 à 20,10 €. Je paie 20 051 €, soit 20,051 € par action. Par rapport au milieu de la fourchette, cela me coûte 51 €. Sur ce total, 31 € viennent du glissement (slippage) : mon ordre est trop gros pour le meilleur prix, donc je descends dans le carnet.\n\nAvec une limite à 20,05 €, je refuse de payer plus. J'obtiens 800 actions, et les 200 autres attendent un vendeur à ce prix. Je maîtrise mon prix, mais si l'action monte, je reste avec un achat incomplet.\n\nLe choix dépend donc de l'urgence et de la liquidité. Sur un titre très échangé et un petit ordre, le marché convient. Sur un titre peu liquide, je mets toujours une limite.\n\nMa conclusion ici : limite à 20,05 €. Les 200 dernières actions coûtent plus cher, et rien dans l'énoncé ne m'oblige à les acheter dans la seconde.",
+      "etapes": [
+        "Ordre au marché : $$\\begin{aligned}&300 \\times 20{,}02 = 6\\,006 \\\\ &500 \\times 20{,}05 = 10\\,025 \\\\ &200 \\times 20{,}10 = 4\\,020 \\\\ &\\text{Total} = 20\\,051\\end{aligned}$$",
+        "Prix moyen : $\\frac{20\\,051}{1\\,000} = 20{,}051$ €. Coût par rapport au milieu : $20\\,051 - 20\\,000 = 51$ €.",
+        "Dont glissement par rapport au meilleur prix : $20\\,051 - 1\\,000 \\times 20{,}02 = 31$ €.",
+        "Ordre limité à $20{,}05$ € : $300 + 500 = 800$ actions servies, $200$ en attente."
+      ],
+      "piege": "Répondre que les 1 000 actions coûtent 20,02 € chacune, soit 20 020 €. Le meilleur prix ne vaut que pour les 300 premières. Un prix affiché s'entend toujours pour une quantité.",
+      "relances": [
+        {
+          "q": "Tu achètes au marché puis tu revends aussitôt au marché. Combien perds-tu ?",
+          "r": "Environ 89 €. Je revends 400 actions à 19,98 € et 600 à 19,95 €, soit 19 962 €, après avoir payé 20 051 €. Le cours n'a pas bougé : cette perte est le prix de la liquidité. Voilà pourquoi une stratégie qui négocie beaucoup doit gagner nettement plus que ses coûts."
+        },
+        {
+          "q": "Et si tu devais acheter 100 000 actions ?",
+          "r": "Je n'enverrais surtout pas un seul ordre au marché : il viderait le carnet et ferait bondir le prix. Je découperais l'achat en petits ordres étalés dans la journée, en suivant les volumes. Le risque change de nature : je pèse moins sur le prix, mais le marché peut bouger pendant que j'achète."
+        },
+        {
+          "q": "Un ordre à cours limité est-il gratuit ?",
+          "r": "Non, son coût est caché. Si l'action monte, je ne suis pas servi et je rate la hausse. Si une mauvaise nouvelle tombe, je suis servi juste avant la baisse, si je n'ai pas annulé à temps. Si je place ma limite sous le meilleur prix vendeur, je peux économiser la fourchette, mais j'accepte ces deux risques en échange."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Market order or limit order",
+      "enonce": "You need to buy 1,000 shares. Here is the order book. How much do you pay with a market order? And with a limit order at €20.05? Which one do you choose?",
+      "donnees": [
+        "Offers: 300 shares at €20.02, 500 at €20.05, 400 at €20.10.",
+        "Bids: 400 shares at €19.98, 600 at €19.95.",
+        "Mid price: €20.00.",
+        "The book does not move during execution; no brokerage fees."
+      ],
+      "reponse30": "With a market order, I buy all 1,000 shares straight away, at €20.051 on average, because my order clears the first two levels and eats into the third. With a limit at €20.05, I get 800 shares now, and 200 stay in the book. A market order guarantees execution, not the price; a limit order does the opposite. With no urgency, I choose the limit. If I must buy now, I use a market order.",
+      "reponse90": "The order book shows who wants to buy, who wants to sell, at what price and in what size. The gap between the best bid and the best offer, the bid-ask spread, is €0.04 here.\n\nWith a market order, I take what is available, cheapest first: 300 at €20.02, 500 at €20.05, then 200 at €20.10. I pay €20,051, so €20.051 per share. Compared with the mid price, that costs me €51. Of that, €31 is slippage: my order is too big for the best price, so I work my way through the book.\n\nWith a limit at €20.05, I refuse to pay more. I get 800 shares, and the other 200 wait for a seller at that price. I control my price, but if the share goes up, I am left with an incomplete purchase.\n\nSo the choice depends on urgency and liquidity. For a heavily traded stock and a small order, a market order is fine. For an illiquid stock, I always set a limit.\n\nMy conclusion here: a limit at €20.05. The last 200 shares cost more, and nothing in the question forces me to buy them this very second.",
+      "etapes": [
+        "Market order: $$\\begin{aligned}&300 \\times 20.02 = 6{,}006 \\\\ &500 \\times 20.05 = 10{,}025 \\\\ &200 \\times 20.10 = 4{,}020 \\\\ &\\text{Total} = 20{,}051\\end{aligned}$$",
+        "Average price: $\\frac{20{,}051}{1{,}000} = 20.051$ euros. Cost against the mid price: $20{,}051 - 20{,}000 = 51$ euros.",
+        "Of which slippage against the best price: $20{,}051 - 1{,}000 \\times 20.02 = 31$ euros.",
+        "Limit order at $20.05$ euros: $300 + 500 = 800$ shares filled, $200$ waiting."
+      ],
+      "piege": "Answering that all 1,000 shares cost €20.02 each, or €20,020. The best price is only good for the first 300. A quoted price always comes with a size.",
+      "relances": [
+        {
+          "q": "You buy at market, then sell straight back at market. How much do you lose?",
+          "r": "About €89. I sell 400 shares at €19.98 and 600 at €19.95, so €19,962, after paying €20,051. The price has not moved: that loss is the cost of liquidity. This is why a strategy that trades a lot has to earn well above its costs."
+        },
+        {
+          "q": "What if you had to buy 100,000 shares?",
+          "r": "I would certainly not send a single market order: it would empty the book and send the price soaring. I would split it into small orders spread over the day, in line with volumes. The risk changes: I have less impact on the price, but the market can move while I am buying."
+        },
+        {
+          "q": "Is a limit order free?",
+          "r": "No, its cost is hidden. If the share goes up, I don't get filled and I miss the rise. If bad news comes out, I get filled just before the fall, unless I cancel in time. If I set my limit below the best offer, I can save the spread, but I accept those two risks in return."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-vente-decouvert",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "trading",
+      "sales"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r41",
+        "libelle": "Émission et négociation"
+      },
+      {
+        "section": "cfa",
+        "cible": "t09-alts/r85",
+        "libelle": "Hedge funds"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Coût d'emprunt sur six mois (€)",
+        "expression": "50*0.06/2",
+        "decimales": 2,
+        "fr": "1,50",
+        "en": "1.50"
+      },
+      {
+        "libelle": "Coût total de portage (€)",
+        "expression": "50*0.06/2+1",
+        "decimales": 2,
+        "fr": "2,50",
+        "en": "2.50"
+      },
+      {
+        "libelle": "Gain net, scénario central (€)",
+        "expression": "50-35-2.5",
+        "decimales": 2,
+        "fr": "12,50",
+        "en": "12.50"
+      },
+      {
+        "libelle": "Gain net, scénario central (%)",
+        "expression": "(50-35-2.5)/50*100",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Perte, scénario défavorable (€)",
+        "expression": "60-50+2.5",
+        "decimales": 2,
+        "fr": "12,50",
+        "en": "12.50"
+      },
+      {
+        "libelle": "Rapport gain sur perte avant coûts",
+        "expression": "(50-35)/(60-50)",
+        "decimales": 1,
+        "fr": "1,5",
+        "en": "1.5"
+      },
+      {
+        "libelle": "Rapport gain sur perte après coûts",
+        "expression": "(50-35-2.5)/(60-50+2.5)",
+        "decimales": 1,
+        "fr": "1,0",
+        "en": "1.0"
+      },
+      {
+        "libelle": "Probabilité d'équilibre (%)",
+        "expression": "12.5/(12.5+12.5)*100",
+        "decimales": 0,
+        "fr": "50",
+        "en": "50"
+      },
+      {
+        "libelle": "Gain espéré (%)",
+        "expression": "0.65*25-0.35*25",
+        "decimales": 1,
+        "fr": "7,5",
+        "en": "7.5"
+      },
+      {
+        "libelle": "Erreur : gain sans les coûts (%)",
+        "expression": "15/50*100",
+        "decimales": 0,
+        "fr": "30",
+        "en": "30"
+      },
+      {
+        "libelle": "Poids de la position à 60 € (%)",
+        "expression": "2*60/50",
+        "decimales": 1,
+        "fr": "2,4",
+        "en": "2.4"
+      }
+    ],
+    "fr": {
+      "titre": "Présenter une vente à découvert",
+      "enonce": "Présente-moi une idée de vente à découvert (short) en deux minutes, avec le cas fictif ci-dessous. Combien peux-tu gagner, combien peux-tu perdre, et pourquoi maintenant ?",
+      "donnees": [
+        "Fabricant de vélos électriques, cours de 50 €. Horizon : six mois.",
+        "Ventes en hausse de 4 % sur un an, stocks en hausse de 30 %. Les prix de vente ne sont pas encore baissés.",
+        "Scénario central : cours à 35 €, probabilité estimée à 65 %. Scénario défavorable : cours à 60 €, probabilité de 35 %.",
+        "Coût d'emprunt du titre : 6 % par an, calculé sur le cours initial. Dividende de 1 € versé pendant la période, à rembourser au prêteur.",
+        "Intérêts sur le dépôt de garantie, impôts et frais de courtage ignorés.",
+        "Prochaine publication : les résultats annuels, dans quatre mois."
+      ],
+      "reponse30": "Je vends à découvert à 50 €, avec un objectif de 35 €. Les stocks montent de 30 % quand les ventes progressent de 4 % : j'attends des rabais, puis une baisse des marges. L'emprunt du titre et le dividende me coûtent 2,50 €. Je gagne donc 25 % si j'ai raison, et je perds 25 % si le cours monte à 60 €. Le déclencheur est la publication annuelle. La perte n'a pas de plafond, donc la position reste petite.",
+      "reponse90": "Je recommande une vente à découvert : j'emprunte le titre, je le vends 50 €, et j'espère le racheter 35 €.\n\nLa société fabrique des vélos électriques. Ses ventes progressent de 4 %, ses stocks de 30 %. Elle produit plus qu'elle ne vend. Pour écouler ces stocks, je pense qu'elle devra baisser ses prix ou les déprécier, et le bénéfice en souffrira.\n\nVoici le calcul. Le gain brut est de 15 €. Mais une vente à découvert coûte de l'argent chaque jour : 1,50 € d'emprunt sur six mois, plus 1 € de dividende que je dois au prêteur. Il reste 12,50 €, soit 25 %. Si le cours monte à 60 €, je perds aussi 12,50 €. Avant coûts, le rapport était de 1,5 pour 1. Après coûts, il tombe à 1 pour 1. Il me faut donc plus d'une chance sur deux ; j'en estime 65 %.\n\nD'où l'importance du déclencheur : la publication annuelle, dans quatre mois. Sans date, le coût d'emprunt mange l'idée.\n\nLe vrai danger est l'asymétrie. Mon gain est limité, car un cours ne descend pas sous zéro. Ma perte ne l'est pas. Je prends donc une petite position, avec un seuil de rachat à 60 €.\n\nJe sors avant si les stocks reculent sans baisse de prix : ma thèse serait fausse.",
+      "etapes": [
+        "Coûts sur six mois : $50 \\times 6\\,\\% \\times \\tfrac{1}{2} = 1{,}50$ € d'emprunt, plus 1 € de dividende, soit 2,50 €.",
+        "Scénario central : $50 - 35 - 2{,}50 = 12{,}50$ €, soit $\\frac{12{,}50}{50} = 25\\,\\%$.",
+        "Scénario défavorable : $50 - 60 - 2{,}50 = -12{,}50$ €, soit une perte de 25 %. Rapport gain sur perte : $\\frac{15}{10} = 1{,}5$ avant coûts, $\\frac{12{,}50}{12{,}50} = 1{,}0$ après.",
+        "Avec ces deux seuls scénarios, l'équilibre est à 50 % de réussite. Gain espéré : $$0{,}65 \\times 25 - 0{,}35 \\times 25 = 7{,}5\\,\\%$$"
+      ],
+      "piege": "Annoncer 30 % de gain, soit 15 € sur 50 €, en oubliant l'emprunt et le dividende. L'autre erreur est de dire « l'action est chère » : un titre cher peut le rester longtemps, et l'attente se paie.",
+      "relances": [
+        {
+          "q": "Le cours monte à 60 € sans nouvelle. Que fais-tu ?",
+          "r": "Je rachète, comme prévu. Une position vendeuse grossit quand elle perd : si elle pesait 2 % du fonds, elle en pèse maintenant environ 2,4 %. C'est l'inverse d'un achat, qui rétrécit en baissant. Garder un seuil fixé à froid m'évite de discuter avec moi-même au pire moment."
+        },
+        {
+          "q": "Qu'est-ce qu'un rachat forcé des vendeurs (short squeeze) ?",
+          "r": "C'est une hausse qui se nourrit d'elle-même : le cours monte, des vendeurs à découvert doivent racheter, et leurs achats le font monter encore. Avant d'entrer, je regarde donc la part du capital déjà vendue à découvert et le nombre de jours de volume qu'il faudrait pour la racheter. Si tout le monde est vendeur, je réduis la taille ou je renonce."
+        },
+        {
+          "q": "Pourquoi ne pas acheter simplement une option de vente (put) ?",
+          "r": "C'est une vraie alternative : la perte est limitée à la prime. Mais la prime monte avec la volatilité attendue, elle inclut en pratique le coût d'emprunt du titre, et l'option a une date de fin. Je la choisirais si le risque de hausse brutale domine, par exemple une offre d'achat, et si l'échéance couvre la publication."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Pitching a short",
+      "enonce": "Pitch me a short idea in two minutes, using the fictional case below. How much can you make, how much can you lose, and why now?",
+      "donnees": [
+        "Electric bike maker, share price €50. Horizon: six months.",
+        "Sales up 4% year on year, inventories up 30%. Selling prices have not been cut yet.",
+        "Base case: share price of €35, estimated probability 65%. Adverse case: share price of €60, probability 35%.",
+        "Stock borrowing cost: 6% a year, charged on the initial price. A €1 dividend is paid over the period and must be passed on to the lender.",
+        "Interest on the collateral, tax and brokerage fees ignored.",
+        "Next release: full-year results, in four months."
+      ],
+      "reponse30": "I would short the stock at €50, with a target of €35. Inventories are up 30% while sales are up 4%: I expect discounts, then lower margins. Borrowing the stock and paying the dividend cost me €2.50. So I make 25% if I am right, and I lose 25% if the price goes to €60. The catalyst is the full-year results. The loss has no cap, so I keep the position small.",
+      "reponse90": "I recommend a short: I borrow the stock, sell it at €50, and aim to buy it back at €35.\n\nThe company makes electric bikes. Sales are up 4%, inventories are up 30%. It is making more than it sells. To clear that stock, I think it will have to cut prices or write inventory down, and earnings will suffer.\n\nHere are the numbers. The gross gain is €15. But a short costs money every day: €1.50 of borrowing fees over six months, plus the €1 dividend I owe the lender. That leaves €12.50, or 25%. If the price goes to €60, I also lose €12.50. Before costs, the ratio was 1.5 to 1. After costs, it drops to 1 to 1. So I need better than even odds; I put them at 65%.\n\nThat is why the catalyst matters: full-year results, in four months. Without a date, the borrowing cost eats the idea.\n\nThe real danger is the asymmetry. My gain is limited, because a price cannot go below zero. My loss is not. So I take a small position, with a buy-back level at €60.\n\nI get out earlier if inventories fall without price cuts: my thesis would be wrong.",
+      "etapes": [
+        "Costs over six months: $50 \\times 6\\% \\times \\tfrac{1}{2} = 1.50$ euros of borrowing fees, plus the €1 dividend, so €2.50.",
+        "Base case: $50 - 35 - 2.50 = 12.50$ euros, or $\\frac{12.50}{50} = 25\\%$.",
+        "Adverse case: $50 - 60 - 2.50 = -12.50$ euros, a loss of 25%. Gain-to-loss ratio: $\\frac{15}{10} = 1.5$ before costs, $\\frac{12.50}{12.50} = 1.0$ after.",
+        "With these two scenarios only, the break-even success rate is 50%. Expected gain: $$0.65 \\times 25 - 0.35 \\times 25 = 7.5\\%$$"
+      ],
+      "piege": "Quoting a 30% gain, €15 on €50, and forgetting the borrowing fee and the dividend. The other mistake is to say “the stock is expensive”: an expensive stock can stay expensive for a long time, and waiting costs money.",
+      "relances": [
+        {
+          "q": "The price goes to €60 with no news. What do you do?",
+          "r": "I buy back, as planned. A short position grows when it loses: if it was 2% of the fund, it is now about 2.4%. That is the opposite of a long position, which shrinks as it falls. A level set with a cool head saves me from arguing with myself at the worst moment."
+        },
+        {
+          "q": "What is a short squeeze?",
+          "r": "It is a rise that feeds on itself: the price goes up, some short sellers have to buy back, and their buying pushes it up further. So before going in, I look at the share of the capital already sold short and how many days of volume it would take to cover. If everyone is short, I cut the size or I pass."
+        },
+        {
+          "q": "Why not simply buy a put option?",
+          "r": "It is a genuine alternative: the loss is limited to the premium. But the premium rises with expected volatility, in practice it includes the cost of borrowing the stock, and the option has an end date. I would choose it if the main risk were a sudden jump, such as a takeover bid, and if the expiry covered the results."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-rentabilite-capital",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management"
+    ],
+    "certifs": [
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t05-corpfin/r24",
+        "libelle": "Investissements et allocation du capital"
+      },
+      {
+        "section": "cfa",
+        "cible": "t05-corpfin/r25",
+        "libelle": "Structure du capital"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "ROIC de départ (%)",
+        "expression": "48/400*100",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Résultat après projet (M€)",
+        "expression": "48+100*0.06",
+        "decimales": 0,
+        "fr": "54",
+        "en": "54"
+      },
+      {
+        "libelle": "Hausse du résultat (%)",
+        "expression": "6/48*100",
+        "decimales": 1,
+        "fr": "12,5",
+        "en": "12.5"
+      },
+      {
+        "libelle": "ROIC après projet (%)",
+        "expression": "54/500*100",
+        "decimales": 1,
+        "fr": "10,8",
+        "en": "10.8"
+      },
+      {
+        "libelle": "Valeur créée par an avant (M€)",
+        "expression": "48-0.09*400",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Valeur créée par an après (M€)",
+        "expression": "54-0.09*500",
+        "decimales": 0,
+        "fr": "9",
+        "en": "9"
+      },
+      {
+        "libelle": "Valeur détruite par an (M€)",
+        "expression": "0.09*100-6",
+        "decimales": 0,
+        "fr": "3",
+        "en": "3"
+      },
+      {
+        "libelle": "Valeur du projet, perpétuité (M€)",
+        "expression": "6/0.09",
+        "decimales": 0,
+        "fr": "67",
+        "en": "67"
+      },
+      {
+        "libelle": "Valeur détruite (M€)",
+        "expression": "100-6/0.09",
+        "decimales": 0,
+        "fr": "33",
+        "en": "33"
+      },
+      {
+        "libelle": "Multiple sans croissance",
+        "expression": "1/0.09",
+        "decimales": 1,
+        "fr": "11,1",
+        "en": "11.1"
+      },
+      {
+        "libelle": "Multiple, croissance de 4 % et ROIC de 12 %",
+        "expression": "(1-0.04/0.12)/(0.09-0.04)",
+        "decimales": 1,
+        "fr": "13,3",
+        "en": "13.3"
+      },
+      {
+        "libelle": "Multiple, croissance de 4 % et ROIC de 8 %",
+        "expression": "(1-0.04/0.08)/(0.09-0.04)",
+        "decimales": 1,
+        "fr": "10,0",
+        "en": "10.0"
+      }
+    ],
+    "fr": {
+      "titre": "Quand la croissance détruit de la valeur",
+      "enonce": "Une société rentable annonce un grand projet : son résultat va monter de 12,5 %. Le marché applaudit. Et toi ? Sers-toi de la rentabilité du capital investi (ROIC).",
+      "donnees": [
+        "Capital investi (fonds propres plus dette nette) : 400 M€. Résultat opérationnel après impôt : 48 M€ par an.",
+        "Projet : 100 M€ investis tout de suite, qui rapportent 6 M€ par an après impôt, sans fin et sans croissance.",
+        "Coût moyen du capital (WACC) : 9 %, pour la société comme pour le projet.",
+        "Résultat de l'activité actuelle inchangé."
+      ],
+      "reponse30": "Je n'applaudis pas. Le résultat monte de 48 à 54 M€, mais le projet rapporte 6 % alors que le capital en coûte 9. Sur 100 M€ investis, cela détruit 3 M€ de valeur par an. La rentabilité du capital passe de 12 à 10,8 % : elle reste au-dessus du coût, ce qui masque le problème. C'est la rentabilité de l'euro supplémentaire qui compte, et ici elle est trop faible.",
+      "reponse90": "Non, je n'applaudis pas : ce projet fait grandir le résultat et réduit la valeur.\n\nLa rentabilité du capital investi, le ROIC, dit combien l'activité rapporte pour chaque euro immobilisé, par les actionnaires comme par les prêteurs. Je la compare au coût moyen du capital, c'est-à-dire ce que ces deux groupes exigent. Au-dessus, la société crée de la valeur ; au-dessous, elle en détruit.\n\nAujourd'hui, 48 M€ sur 400, cela fait 12 %, contre un coût de 9 %. La société crée 12 M€ de valeur par an.\n\nLe projet ajoute 6 M€ de résultat pour 100 M€ de capital. Il rapporte 6 % et en coûte 9. Après projet, le résultat est de 54 M€, mais la valeur créée tombe à 9 M€ par an. En valeur actuelle, 6 M€ par an à 9 % valent environ 67 M€ : on paie 100 pour recevoir 67.\n\nLe piège est que la moyenne reste belle : 10,8 %. Un bon métier historique cache un mauvais investissement.\n\nUne limite : tout dépend des 6 %. Si le projet démarre lentement, c'est pire. S'il protège l'activité actuelle, il vaut davantage. Je demanderais donc à la direction son hypothèse à cinq ans.\n\nMa conclusion : à ces chiffres, je préférerais que la société rende cet argent aux actionnaires.",
+      "etapes": [
+        "Rentabilité de départ : $\\frac{48}{400} = 12\\,\\%$. Après projet : $\\frac{54}{500} = 10{,}8\\,\\%$.",
+        "Valeur créée par an, avant : $48 - 9\\,\\% \\times 400 = 12$ M€. Après : $54 - 9\\,\\% \\times 500 = 9$ M€.",
+        "Valeur actuelle nette du projet : $$\\frac{6}{0{,}09} - 100 \\approx 67 - 100 = -33$$ soit 33 M€ de valeur détruite.",
+        "Contrôle : 3 M€ perdus par an, sans fin, à 9 % : $\\frac{3}{0{,}09} \\approx 33$ M€."
+      ],
+      "piege": "Comparer la rentabilité moyenne après projet, 10,8 %, au coût du capital de 9 %, et conclure que tout va bien. La décision porte sur le projet seul : 6 % contre 9 %.",
+      "relances": [
+        {
+          "q": "Deux sociétés croissent de 4 % par an. Méritent-elles le même multiple ?",
+          "r": "Non. Croître demande de réinvestir, et moins on est rentable, plus il faut réinvestir. Avec un coût du capital de 9 %, celle qui gagne 12 % sur son capital vaut environ 13,3 fois son résultat opérationnel après impôt ; celle qui gagne 8 %, 10,0 fois. Sans croissance, la seconde vaudrait 11,1 fois : grandir lui coûte."
+        },
+        {
+          "q": "Faut-il compter les écarts d'acquisition (goodwill) dans le capital investi ?",
+          "r": "Je calcule les deux. Sans les écarts d'acquisition, je mesure la qualité du métier. Avec eux, je mesure ce que la direction a fait de l'argent des actionnaires, prix des rachats compris. Un écart important montre une croissance par rachats. Si la rentabilité tombe sous le coût du capital une fois les écarts comptés, ces rachats ont sans doute été payés trop cher."
+        },
+        {
+          "q": "La direction répond que le projet est financé par de la dette à 4 %. Convaincu ?",
+          "r": "Non. Comparer 6 % au coût de la dette seule est trompeur. Cette dette utilise la solidité de toute la société, et les actionnaires supportent plus de risque, donc ils exigent davantage. Le bon repère reste le coût moyen adapté au risque du projet, ici 9 %."
+        }
+      ]
+    },
+    "en": {
+      "titre": "When growth destroys value",
+      "enonce": "A profitable company announces a large project: its profit will rise by 12.5%. The market cheers. Do you? Use return on invested capital (ROIC).",
+      "donnees": [
+        "Invested capital (equity plus net debt): €400m. Operating profit after tax: €48m a year.",
+        "Project: €100m invested straight away, earning €6m a year after tax, forever and with no growth.",
+        "Weighted average cost of capital (WACC): 9%, for the company and for the project.",
+        "Profit from the existing business unchanged."
+      ],
+      "reponse30": "I do not cheer. Profit goes from €48m to €54m, but the project earns 6% while capital costs 9%. On €100m invested, that destroys €3m of value a year. Return on capital goes from 12% to 10.8%: it stays above the cost, which hides the problem. What matters is the return on the extra euro, and here it is too low.",
+      "reponse90": "No, I do not cheer: this project grows profit and shrinks value.\n\nReturn on invested capital, or ROIC, tells us how much the business earns on each euro tied up, whether it came from shareholders or lenders. I compare it with the average cost of capital, meaning what those two groups require. Above it, the company creates value; below it, it destroys value.\n\nToday, €48m on €400m is 12%, against a cost of 9%. The company creates €12m of value a year.\n\nThe project adds €6m of profit for €100m of capital. It earns 6% and costs 9%. After the project, profit is €54m, but value created falls to €9m a year. In present value terms, €6m a year at 9% is worth about €67m: we pay 100 to receive 67.\n\nThe trap is that the average still looks good: 10.8%. A strong legacy business hides a poor investment.\n\nOne caveat: everything rests on that 6%. If the project ramps up slowly, it is worse. If it protects the existing business, it is worth more. So I would ask management for its five-year assumption.\n\nMy conclusion: on these numbers, I would rather the company returned that money to shareholders.",
+      "etapes": [
+        "Starting return: $\\frac{48}{400} = 12\\%$. After the project: $\\frac{54}{500} = 10.8\\%$.",
+        "Value created per year, before: $48 - 9\\% \\times 400 = 12$ (€m). After: $54 - 9\\% \\times 500 = 9$ (€m).",
+        "Net present value of the project: $$\\frac{6}{0.09} - 100 \\approx 67 - 100 = -33$$ so €33m of value destroyed.",
+        "Check: €3m lost every year, forever, at 9%: $\\frac{3}{0.09} \\approx 33$ (€m)."
+      ],
+      "piege": "Comparing the average return after the project, 10.8%, with the 9% cost of capital and concluding that all is well. The decision is about the project alone: 6% against 9%.",
+      "relances": [
+        {
+          "q": "Two companies both grow at 4% a year. Do they deserve the same multiple?",
+          "r": "No. Growth requires reinvestment, and the lower the return, the more you must reinvest. With a 9% cost of capital, the one earning 12% on its capital is worth about 13.3 times its operating profit after tax; the one earning 8% is worth 10.0 times. With no growth, the second would be worth 11.1 times: growing costs it money."
+        },
+        {
+          "q": "Should goodwill be included in invested capital?",
+          "r": "I calculate both. Without goodwill, I measure the quality of the business. With goodwill, I measure what management has done with shareholders' money, including the price of acquisitions. A large gap shows growth through acquisitions. If the return drops below the cost of capital once goodwill is included, those deals were probably too expensive."
+        },
+        {
+          "q": "Management replies that the project is funded with debt at 4%. Convinced?",
+          "r": "No. Comparing 6% with the cost of debt alone is misleading. That debt relies on the strength of the whole company, and shareholders bear more risk, so they require more. The right yardstick is still the average cost adjusted for the project's risk, here 9%."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-piege-valeur",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "sales",
+      "banque-privee"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r45",
+        "libelle": "Valorisation par les multiples"
+      },
+      {
+        "section": "cfa",
+        "cible": "t03-econ/r13",
+        "libelle": "Les cycles économiques"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "PER affiché",
+        "expression": "30/5",
+        "decimales": 0,
+        "fr": "6",
+        "en": "6"
+      },
+      {
+        "libelle": "PER sur bénéfice de milieu de cycle",
+        "expression": "30/2.5",
+        "decimales": 0,
+        "fr": "12",
+        "en": "12"
+      },
+      {
+        "libelle": "Valeur estimée (€)",
+        "expression": "2.5*11",
+        "decimales": 2,
+        "fr": "27,50",
+        "en": "27.50"
+      },
+      {
+        "libelle": "Écart avec le cours (%)",
+        "expression": "(1-2.5*11/30)*100",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      },
+      {
+        "libelle": "Dette sur EBE actuel",
+        "expression": "1200/600",
+        "decimales": 1,
+        "fr": "2,0",
+        "en": "2.0"
+      },
+      {
+        "libelle": "Dette sur EBE de milieu de cycle",
+        "expression": "1200/400",
+        "decimales": 1,
+        "fr": "3,0",
+        "en": "3.0"
+      },
+      {
+        "libelle": "Prix d'achat avec marge de 20 % (€)",
+        "expression": "2.5*11*0.8",
+        "decimales": 0,
+        "fr": "22",
+        "en": "22"
+      },
+      {
+        "libelle": "Erreur : multiple normal sur bénéfice record (€)",
+        "expression": "11*5",
+        "decimales": 0,
+        "fr": "55",
+        "en": "55"
+      },
+      {
+        "libelle": "Potentiel imaginaire (%)",
+        "expression": "(55/30-1)*100",
+        "decimales": 0,
+        "fr": "83",
+        "en": "83"
+      },
+      {
+        "libelle": "PER en bas de cycle",
+        "expression": "20/1",
+        "decimales": 0,
+        "fr": "20",
+        "en": "20"
+      },
+      {
+        "libelle": "PER normalisé en bas de cycle",
+        "expression": "20/2.5",
+        "decimales": 0,
+        "fr": "8",
+        "en": "8"
+      }
+    ],
+    "fr": {
+      "titre": "Une action à six fois les bénéfices",
+      "enonce": "Une action se paie 6 fois ses bénéfices, quand son marché se paie bien plus cher. Occasion ou piège ?",
+      "donnees": [
+        "Producteur de pâte à papier, cours de 30 €. Bénéfice par action (BPA) du dernier exercice : 5 €, un record, après une forte hausse du prix de la pâte.",
+        "BPA moyen sur un cycle complet : 2,50 €.",
+        "Multiple que tu juges normal pour ce métier, sur un bénéfice de milieu de cycle : 11 fois.",
+        "Dette nette : 1 200 M€. Excédent brut d'exploitation (EBITDA) : 600 M€ cette année, 400 M€ en milieu de cycle.",
+        "Tu exiges une marge de sécurité de 20 % sous ta valeur estimée."
+      ],
+      "reponse30": "Plutôt un piège, à ce prix. Le multiple de 6 repose sur un bénéfice record de 5 €. Sur un cycle complet, la société gagne 2,50 € : je paie donc en réalité 12 fois un bénéfice normal. À 11 fois, elle vaut 27,50 €, soit 8 % de moins que le cours. Et la dette, légère aujourd'hui, pèserait trois fois l'excédent brut en milieu de cycle. Je n'achète pas à 30 € ; j'y reviendrais vers 22 €.",
+      "reponse90": "Ma réponse : un piège, au moins à ce prix. Un multiple faible est une question, pas une réponse. Le marché me dit qu'il ne croit pas à ce bénéfice.\n\nLe ratio cours sur bénéfices, le PER, divise le prix par le bénéfice d'une seule année. Ici, c'est une année record : 5 € par action, grâce au prix de la pâte à papier. En moyenne sur un cycle, la société gagne 2,50 €. À 30 €, je paie donc 12 fois un bénéfice normal, et non 6.\n\nÀ 11 fois ce bénéfice normal, l'action vaut 27,50 €. Elle n'est pas bon marché : ma valeur est 8 % sous le cours.\n\nDeuxième contrôle, la dette, que le PER ne montre pas. Elle représente 2,0 fois l'excédent brut d'exploitation, c'est-à-dire le résultat avant amortissements, intérêts et impôts. En milieu de cycle, ce serait 3,0 fois. La société serait plus fragile au mauvais moment.\n\nQu'est-ce qui me ferait changer d'avis ? Une preuve que le bénéfice normal a durablement monté : des concurrents qui ferment, ou des coûts durablement réduits.\n\nJe n'achète donc pas aujourd'hui. Avec 20 % de marge de sécurité, mon prix d'entrée est de 22 €. Je garde le dossier ouvert, avec ce chiffre écrit dessus.",
+      "etapes": [
+        "PER affiché : $\\frac{30}{5} = 6$. PER sur bénéfice de milieu de cycle : $\\frac{30}{2{,}50} = 12$.",
+        "Valeur estimée : $11 \\times 2{,}50 = 27{,}50$ €, soit $1 - \\frac{27{,}50}{30} \\approx 8\\,\\%$ sous le cours.",
+        "Dette nette sur excédent brut : $\\frac{1\\,200}{600} = 2{,}0$ aujourd'hui, $\\frac{1\\,200}{400} = 3{,}0$ en milieu de cycle.",
+        "Prix d'entrée avec 20 % de marge : $27{,}50 \\times 0{,}80 = 22$ €."
+      ],
+      "piege": "Appliquer le multiple normal au bénéfice record : 11 fois 5 € donnent 55 €, soit 83 % de potentiel imaginaire. Un multiple de milieu de cycle va avec un bénéfice de milieu de cycle.",
+      "relances": [
+        {
+          "q": "Quand faut-il acheter une valeur cyclique, alors ?",
+          "r": "Souvent quand son PER paraît élevé. Imagine un bas de cycle : le bénéfice tombe à 1 € et le cours à 20 €. Le PER affiché est de 20, mais il est de 8 sur un bénéfice normal. C'est à ce moment que je regarde, à condition que la dette laisse le temps d'attendre la reprise."
+        },
+        {
+          "q": "Comment distinguer un creux de cycle d'un déclin ?",
+          "r": "Je regarde les volumes et la part de marché sur dix ans. Dans un cycle, les prix chutent mais la demande revient. Dans un déclin, chaque sommet est plus bas que le précédent. Si les volumes baissent même les bonnes années, la moyenne passée surestime l'avenir et mon bénéfice normal est trop optimiste."
+        },
+        {
+          "q": "La société rachète massivement ses actions. Bonne nouvelle ?",
+          "r": "Pas ici. Un rachat crée de la valeur pour ceux qui restent si le prix est inférieur à la valeur. À 30 € contre 27,50 €, la société paie trop cher, et elle le fait en haut de cycle. Je préférerais qu'elle réduise sa dette, pour pouvoir racheter ses titres dans le creux."
+        }
+      ]
+    },
+    "en": {
+      "titre": "A stock on six times earnings",
+      "enonce": "A stock trades on 6 times earnings, while its market trades on far more. Bargain or trap?",
+      "donnees": [
+        "Wood pulp producer, share price €30. Earnings per share (EPS) last year: €5, a record, after a sharp rise in pulp prices.",
+        "Average EPS over a full cycle: €2.50.",
+        "Multiple you consider normal for this business, on mid-cycle earnings: 11 times.",
+        "Net debt: €1,200m. EBITDA: €600m this year, €400m in mid-cycle.",
+        "You require a 20% margin of safety below your estimated value."
+      ],
+      "reponse30": "More of a trap, at this price. The multiple of 6 rests on record earnings of €5. Over a full cycle, the company earns €2.50, so I am really paying 12 times normal earnings. At 11 times, it is worth €27.50, which is 8% below the share price. And debt, which looks light today, would be three times EBITDA in mid-cycle. I do not buy at €30; I would come back at around €22.",
+      "reponse90": "My answer: a trap, at least at this price. A low multiple is a question, not an answer. The market is telling me it does not believe these earnings.\n\nThe price-to-earnings ratio, or P/E, divides the price by a single year of earnings. Here it is a record year: €5 a share, thanks to pulp prices. On average over a cycle, the company earns €2.50. So at €30, I am paying 12 times normal earnings, not 6.\n\nAt 11 times those normal earnings, the stock is worth €27.50. It is not cheap: my value is 8% below the price.\n\nSecond check: debt, which the P/E does not show. It is 2.0 times EBITDA, meaning earnings before interest, tax, depreciation and amortisation. In mid-cycle, it would be 3.0 times. The company would be more fragile at the wrong time.\n\nWhat would change my mind? Evidence that normal earnings have moved up for good: competitors closing down, or a lasting cut in costs.\n\nSo I do not buy today. With a 20% margin of safety, my entry price is €22. I keep the file open, with that number written on it.",
+      "etapes": [
+        "Headline P/E: $\\frac{30}{5} = 6$. P/E on mid-cycle earnings: $\\frac{30}{2.50} = 12$.",
+        "Estimated value: $11 \\times 2.50 = 27.50$ euros, which is $1 - \\frac{27.50}{30} \\approx 8\\%$ below the price.",
+        "Net debt to EBITDA: $\\frac{1{,}200}{600} = 2.0$ today, $\\frac{1{,}200}{400} = 3.0$ in mid-cycle.",
+        "Entry price with a 20% margin: $27.50 \\times 0.80 = 22$ euros."
+      ],
+      "piege": "Applying the normal multiple to record earnings: 11 times €5 gives €55, an imaginary upside of 83%. A mid-cycle multiple goes with mid-cycle earnings.",
+      "relances": [
+        {
+          "q": "So when should you buy a cyclical stock?",
+          "r": "Often when its P/E looks high. Picture the bottom of the cycle: earnings fall to €1 and the price to €20. The headline P/E is 20, but it is 8 on normal earnings. That is when I start looking, provided the debt gives the company time to wait for the recovery."
+        },
+        {
+          "q": "How do you tell a cyclical low from a decline?",
+          "r": "I look at volumes and market share over ten years. In a cycle, prices collapse but demand comes back. In a decline, each peak is lower than the last. If volumes fall even in good years, the past average overstates the future and my normal earnings are too optimistic."
+        },
+        {
+          "q": "The company is buying back a lot of its own shares. Good news?",
+          "r": "Not here. A buyback creates value for those who stay if the price is below value. At €30 against €27.50, the company is overpaying, and it is doing so at the top of the cycle. I would rather it cut its debt, so that it can buy back shares in the trough."
+        }
+      ]
+    }
+  },
+  {
+    "id": "am-resultats-decevants",
+    "module": "technique",
+    "theme": "actions",
+    "metiers": [
+      "asset-management",
+      "sales",
+      "trading"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r46",
+        "libelle": "Prévisions pour la valorisation"
+      },
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r96",
+        "libelle": "Standard II : protéger le marché"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Cours à l'ouverture (€)",
+        "expression": "60*0.88",
+        "decimales": 2,
+        "fr": "52,80",
+        "en": "52.80"
+      },
+      {
+        "libelle": "Effet sur le fonds (point)",
+        "expression": "2.5*0.12",
+        "decimales": 1,
+        "fr": "0,3",
+        "en": "0.3"
+      },
+      {
+        "libelle": "Révision du bénéfice annuel (%)",
+        "expression": "(1-3.7/4)*100",
+        "decimales": 1,
+        "fr": "7,5",
+        "en": "7.5"
+      },
+      {
+        "libelle": "PER de la veille",
+        "expression": "60/4",
+        "decimales": 0,
+        "fr": "15",
+        "en": "15"
+      },
+      {
+        "libelle": "PER à l'ouverture",
+        "expression": "52.8/3.7",
+        "decimales": 1,
+        "fr": "14,3",
+        "en": "14.3"
+      },
+      {
+        "libelle": "Baisse du multiple (%)",
+        "expression": "(1-0.88/0.925)*100",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Valeur à multiple inchangé (€)",
+        "expression": "3.7*15",
+        "decimales": 2,
+        "fr": "55,50",
+        "en": "55.50"
+      },
+      {
+        "libelle": "Potentiel restant (%)",
+        "expression": "(3.7*15/52.8-1)*100",
+        "decimales": 0,
+        "fr": "5",
+        "en": "5"
+      },
+      {
+        "libelle": "Demi-ligne en part du volume (%)",
+        "expression": "2*0.88/40*100",
+        "decimales": 1,
+        "fr": "4,4",
+        "en": "4.4"
+      },
+      {
+        "libelle": "Demi-ligne au cours d'ouverture (M€)",
+        "expression": "2*0.88",
+        "decimales": 1,
+        "fr": "1,8",
+        "en": "1.8"
+      },
+      {
+        "libelle": "Cours après un rebond de 6 % (€)",
+        "expression": "52.8*1.06",
+        "decimales": 0,
+        "fr": "56",
+        "en": "56"
+      }
+    ],
+    "fr": {
+      "titre": "Résultats décevants : la première heure",
+      "enonce": "Une société que tu as en portefeuille publie sous les attentes. Le titre ouvre à −12 %. Que fais-tu dans l'heure ?",
+      "donnees": [
+        "Cours de la veille : 60 €. La ligne pèse 2,5 % du fonds, soit 4 M€.",
+        "Bénéfice par action (BPA) attendu pour l'année : 4,00 €. La société vise maintenant 3,70 €.",
+        "Raisons données par la société : la moitié de la révision vient de livraisons décalées, l'autre moitié de baisses de prix accordées aux clients.",
+        "Ta thèse d'achat, écrite : « la société peut tenir ses prix ».",
+        "Volume quotidien habituel du titre : 40 M€. Conférence avec la direction dans deux heures.",
+        "Repère de valorisation : multiple de la veille inchangé."
+      ],
+      "reponse30": "Je ne vends pas dans la panique de l'ouverture, mais je ne reste pas sans rien faire. En vingt minutes, je lis le communiqué et je refais mon chiffre : la prévision de bénéfice baisse de 7,5 %. Ensuite, je relis ma thèse. J'avais acheté pour sa capacité à tenir ses prix ; or elle les baisse. Je vends donc la moitié de la ligne, une fois les échanges calmés, et je décide du reste après la conférence.",
+      "reponse90": "Je suis un ordre fixe, pour ne pas décider sous l'émotion.\n\nD'abord les faits. La ligne perd 12 %, ce qui coûte 0,3 point au fonds : c'est désagréable, pas dramatique. Je préviens mon responsable tout de suite.\n\nPuis je lis le communiqué lui-même, pas les commentaires. La société vise 3,70 € de bénéfice par action au lieu de 4 €, soit 7,5 % de moins. Le reste de la chute, environ 5 %, vient du multiple : le marché paie un peu moins cher chaque euro de bénéfice.\n\nEnsuite, la question centrale : ma thèse tient-elle ? Des livraisons décalées sont un problème de calendrier. Des baisses de prix sont un problème de fond, car j'avais acheté pour la capacité à tenir les prix. Ma thèse est abîmée.\n\nLe prix compense-t-il ce doute ? Au multiple de la veille, je trouve 55,50 €, contre 52,80 € à l'ouverture. Il reste 5 % de potentiel : c'est trop peu.\n\nMa décision dans l'heure : vendre la moitié, soit environ 1,8 M€ au cours d'ouverture. C'est 4,4 % du volume quotidien habituel, donc faisable sans peser sur le cours, mais j'évite les premières minutes, où les écarts de prix sont larges.\n\nPour l'autre moitié, une seule question à la conférence : ces baisses de prix sont-elles ponctuelles ? Sans réponse claire, je vends tout.",
+      "etapes": [
+        "Cours à l'ouverture : $60 \\times 0{,}88 = 52{,}80$ €. Effet sur le fonds : $2{,}5\\,\\% \\times 12\\,\\% = 0{,}3$ point.",
+        "Bénéfice : $\\frac{3{,}70}{4{,}00} - 1 = -7{,}5\\,\\%$. Multiple : de $\\frac{60}{4} = 15$ à $\\frac{52{,}80}{3{,}70} \\approx 14{,}3$, soit environ 5 % de baisse.",
+        "Contrôle : $$0{,}925 \\times 0{,}951 \\approx 0{,}88$$",
+        "Valeur au multiple de la veille : $15 \\times 3{,}70 = 55{,}50$ €, soit $\\frac{55{,}50}{52{,}80} - 1 \\approx 5\\,\\%$ de potentiel."
+      ],
+      "piege": "Répondre « je renforce, c'est moins cher ». Le cours baisse de 12 %, mais le bénéfice attendu baisse aussi, et la raison d'acheter est mise en doute. L'erreur inverse est de tout vendre à la première minute, sans avoir lu le communiqué.",
+      "relances": [
+        {
+          "q": "Et si toute la révision venait des livraisons décalées ?",
+          "r": "Je garderais la ligne. Le bénéfice serait repoussé, pas perdu, et ma thèse sur les prix resterait intacte. Je vérifierais tout de même deux points : les commandes sont-elles toujours au carnet, et est-ce le premier décalage ? Au deuxième retard de suite, je cesse de croire au calendrier."
+        },
+        {
+          "q": "Un analyste t'appelle : la direction lui aurait confié qu'un second avertissement arrive. Tu vends ?",
+          "r": "Non. Cette information précise, non publique et capable de faire bouger le cours a tout d'une information privilégiée. Je n'opère plus sur le titre, je ne la répète pas, et je préviens tout de suite la conformité. Même la vente que j'avais prévue attend son accord : je ne pourrais plus prouver ce qui l'a motivée."
+        },
+        {
+          "q": "Le titre remonte de 6 % après la conférence. As-tu eu tort de vendre ?",
+          "r": "Pas forcément. Je juge ma décision sur ce que je savais à ce moment, pas sur la suite. En revanche, je lis ce que la direction a dit. Si les baisses de prix sont vraiment ponctuelles, je garde l'autre moitié, sans racheter : à environ 56 €, le cours dépasse déjà ma valeur de 55,50 €. Sinon, je finis de vendre."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Disappointing results: the first hour",
+      "enonce": "A company you hold reports below expectations. The stock opens down 12%. What do you do within the hour?",
+      "donnees": [
+        "Previous close: €60. The position is 2.5% of the fund, or €4m.",
+        "Expected earnings per share (EPS) for the year: €4.00. The company now guides to €3.70.",
+        "Reasons given by the company: half of the cut comes from delayed deliveries, the other half from price reductions granted to customers.",
+        "Your written thesis when you bought: “the company can hold its prices”.",
+        "Usual daily volume in the stock: €40m. Management call in two hours.",
+        "Valuation yardstick: yesterday's multiple, unchanged."
+      ],
+      "reponse30": "I do not sell into the panic at the open, but I do not sit still either. Within twenty minutes, I read the release and redo my number: guided earnings are down 7.5%. Then I go back to my thesis. I bought because the company could hold its prices; now it is cutting them. So I sell half the position once trading settles, and I decide on the rest after the call.",
+      "reponse90": "I follow a set order, so that emotion does not decide for me.\n\nFacts first. The position is down 12%, which costs the fund 0.3 percentage points: unpleasant, not dramatic. I tell my manager straight away.\n\nThen I read the release itself, not the commentary. The company guides to €3.70 of earnings per share instead of €4, which is 7.5% less. The rest of the fall, about 5%, comes from the multiple: the market pays a little less for each euro of earnings.\n\nNext, the key question: does my thesis hold? Delayed deliveries are a timing issue. Price cuts are a deeper problem, because I bought the stock for its ability to hold prices. My thesis is damaged.\n\nDoes the price make up for that doubt? At yesterday's multiple, I get €55.50, against €52.80 at the open. That leaves 5% upside: not enough.\n\nMy decision within the hour: sell half, which is about €1.8m at the opening price. That is 4.4% of usual daily volume, so I can do it without moving the price, but I avoid the first few minutes, when spreads are wide.\n\nFor the other half, one question on the call: are these price cuts a one-off? Without a clear answer, I sell the lot.",
+      "etapes": [
+        "Opening price: $60 \\times 0.88 = 52.80$ euros. Effect on the fund: $2.5\\% \\times 12\\% = 0.3$ points.",
+        "Earnings: $\\frac{3.70}{4.00} - 1 = -7.5\\%$. Multiple: from $\\frac{60}{4} = 15$ to $\\frac{52.80}{3.70} \\approx 14.3$, a fall of about 5%.",
+        "Check: $$0.925 \\times 0.951 \\approx 0.88$$",
+        "Value at yesterday's multiple: $15 \\times 3.70 = 55.50$ euros, so $\\frac{55.50}{52.80} - 1 \\approx 5\\%$ upside."
+      ],
+      "piege": "Answering “I add, it is cheaper”. The price is down 12%, but expected earnings are down too, and the reason for buying is now in doubt. The opposite mistake is to sell everything in the first minute, without having read the release.",
+      "relances": [
+        {
+          "q": "What if the whole cut came from delayed deliveries?",
+          "r": "I would keep the position. Earnings would be postponed, not lost, and my thesis on prices would be intact. I would still check two things: are the orders still on the books, and is this the first delay? After a second delay in a row, I stop believing the timetable."
+        },
+        {
+          "q": "An analyst calls: management supposedly told him that a second warning is coming. Do you sell?",
+          "r": "No. This information is precise, not public and likely to move the price, so it has every mark of inside information. I stop trading the stock, I do not repeat it, and I tell compliance straight away. Even the sale I had planned waits for their approval: I could no longer prove what prompted it."
+        },
+        {
+          "q": "The stock bounces 6% after the call. Were you wrong to sell?",
+          "r": "Not necessarily. I judge my decision on what I knew at the time, not on what came next. But I do read what management said. If the price cuts really are a one-off, I keep the other half but do not buy back: at about €56, the price is already above my value of €55.50. If not, I finish selling."
+        }
+      ]
+    }
   }
 ]

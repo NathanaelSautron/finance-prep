@@ -588,3 +588,11 @@ Défauts déjà présents dans le français, signalés par le relecteur ; les de
 - **Clavier du téléphone** : le champ reste ouvert d'une question à l'autre et un bouton « ± » remplace le signe moins absent de certains claviers ; vérifié en émulation seulement, pas sur un vrai téléphone.
 - **Choix assumés** : le chronomètre s'arrête pendant un corrigé, sprint compris ; un thème est « faible » sous 80 % de réussite après cinq essais ; « Je ne sais pas » compte comme une erreur ; seuls les 60 derniers essais par thème sont gardés.
 - **Marge large** : à 5 %, une erreur type proche de la réponse peut être acceptée. L'écran le signale alors, sans la compter fausse.
+
+## Entretiens, lot 3 (tronc commun, asset management) : doutes (31/12/2026)
+
+- **Droit, cité de mémoire** (signalé dans la question) : `tc-abus-marche` (définition de l'information privilégiée, interdiction de la divulguer), `tc-blanchiment` (Tracfin : site illisible depuis l'outil). Relus sur le règlement en ligne de l'ESMA : articles 23, 25 et 27 de MiFID II, pour `tc-conflits-interets`, `tc-adequation` et `tc-meilleure-execution`.
+- **Daté** : `tc-banques-centrales` cite les décisions de décembre 2026, lues dans les communiqués de la Fed, de la BCE et de la BNS le 31/12/2026. Alerte affichée après 30 jours.
+- **Généralités de mémoire, sans chiffre** : inversions de courbe et ralentissements, portage des devises, volatilité implicite souvent supérieure à la réalisée, dollar valeur refuge, test de Christoffersen, plafonnement des rachats et ajustement de la valeur liquidative.
+- **Hypothèses choisies** : impact en racine carrée (`am-capacite`), DV01 arrondies (`tc-aplatissement`), put à barrière donné à 68 € sans modèle (`tc-reverse-convertible`), coûts du capital à 60 % de dette donnés par l'énoncé (`tc-cmpc`), allocation présentée comme un exemple (`am-cas-fondation`).
+- **Non testé** : durée réelle à voix haute, téléphone réel, relecture par une personne de langue maternelle anglaise.

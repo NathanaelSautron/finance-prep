@@ -30,6 +30,8 @@
       "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
       "module": { "enum": ["technique"] },
       "theme": { "$ref": "#/definitions/texte" },
+      "tronc": { "const": true, "description": "Question du tronc commun, utile à tous les métiers" },
+      "genre": { "enum": ["cas", "motivation"], "description": "Absent : question technique" },
       "metiers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
       "certifs": { "type": "array", "uniqueItems": true, "items": { "enum": ["amf", "cfa", "quant"] } },
       "difficulte": { "enum": [1, 2, 3] },

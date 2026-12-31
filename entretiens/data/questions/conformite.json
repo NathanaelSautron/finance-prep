@@ -1,0 +1,584 @@
+[
+  {
+    "id": "tc-meilleure-execution",
+    "module": "technique",
+    "theme": "conformite",
+    "tronc": true,
+    "metiers": [
+      "trading",
+      "sales",
+      "asset-management",
+      "banque-privee"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r97",
+        "libelle": "Standard III : ce que tu dois à tes clients"
+      },
+      {
+        "section": "cfa",
+        "cible": "t06-equities/r41",
+        "libelle": "Émission et négociation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Total chez le courtier A (€)",
+        "expression": "10000*20+240",
+        "decimales": 0,
+        "fr": "200 240",
+        "en": "200,240"
+      },
+      {
+        "libelle": "Total chez le courtier B (€)",
+        "expression": "10000*20.01+60",
+        "decimales": 0,
+        "fr": "200 160",
+        "en": "200,160"
+      },
+      {
+        "libelle": "Économie avec B (€)",
+        "expression": "(10000*20+240)-(10000*20.01+60)",
+        "decimales": 0,
+        "fr": "80",
+        "en": "80"
+      },
+      {
+        "libelle": "Taille d'ordre qui égalise les coûts",
+        "expression": "(240-60)/0.01",
+        "decimales": 0,
+        "fr": "18 000",
+        "en": "18,000"
+      },
+      {
+        "libelle": "Total chez A avec 2 000 titres à 20,05 (€)",
+        "expression": "8000*20+2000*20.05+240",
+        "decimales": 0,
+        "fr": "200 340",
+        "en": "200,340"
+      }
+    ],
+    "fr": {
+      "titre": "Meilleur prix, meilleure exécution ?",
+      "enonce": "Un client particulier te confie un ordre d'achat de 10 000 actions. Le courtier A propose le meilleur prix. Est-ce forcément la meilleure exécution ?",
+      "donnees": [
+        "Courtier A : 20,00 € par action, commission fixe de 240 €.",
+        "Courtier B : 20,01 € par action, commission fixe de 60 €.",
+        "Les deux exécutent tout l'ordre, avec la même rapidité et la même sécurité de règlement.",
+        "Aucun autre coût ni impôt."
+      ],
+      "reponse30": "Non. A affiche le meilleur prix, mais B coûte moins cher au total : 200 160 € contre 200 240 €, soit 80 € d'économie. Pour un particulier, je compare d'abord le coût complet, prix et frais ensemble. Ici, tout le reste est identique, donc je choisis B. Pour un autre ordre, la rapidité ou la certitude d'être exécuté pourrait changer la réponse.",
+      "reponse90": "La meilleure exécution est l'obligation de prendre des mesures suffisantes pour obtenir le meilleur résultat possible pour le client. Le résultat ne se résume pas au prix affiché.\n\nPour un client particulier, je regarde surtout le coût total : le prix des titres plus tous les frais. Chez A, 10 000 titres à 20,00 € et 240 € de commission font 200 240 €. Chez B, un centime de plus par titre coûte 100 €, mais la commission est plus basse de 180 €. Total : 200 160 €. B est moins cher de 80 €.\n\nLa réponse dépend de la taille. Le centime d'écart se paie sur chaque titre, la commission une seule fois. Au-delà de 18 000 titres, A devient le meilleur choix. Il faut donc comparer pour chaque type d'ordre, et ne pas retenir un courtier une fois pour toutes.\n\nD'autres critères comptent : la rapidité, la probabilité d'être exécuté et livré, l'effet de l'ordre sur le cours. Ils pèsent surtout pour un gros ordre ou un titre peu échangé.\n\nEnfin, l'obligation porte sur la méthode. J'ai une politique d'exécution écrite, je contrôle régulièrement les résultats, et je peux expliquer mon choix. Et je ne choisis jamais un courtier parce qu'il m'offre un avantage.",
+      "etapes": [
+        "Courtier A : $10\\,000 \\times 20{,}00 + 240 = 200\\,240$ €.",
+        "Courtier B : $10\\,000 \\times 20{,}01 + 60 = 200\\,160$ €.",
+        "Différence : $200\\,240 - 200\\,160 = 80$ € en faveur de B.",
+        "Taille qui égalise les deux coûts : $$\\frac{240 - 60}{20{,}01 - 20{,}00} = 18\\,000 \\text{ titres}$$"
+      ],
+      "piege": "Répondre A parce que son prix est plus bas. On oublie 180 € d'écart de commission, pour un gain de 100 € sur le prix.",
+      "relances": [
+        {
+          "q": "A n'exécute que 8 000 titres à 20,00 €, et le reste à 20,05 €. Que devient la comparaison ?",
+          "r": "B l'emporte plus nettement. Le total chez A monte à 200 340 €, soit 180 € de plus que chez B. Un beau prix affiché ne vaut que pour la quantité disponible. C'est pourquoi je regarde le prix moyen réellement obtenu sur l'ordre entier."
+        },
+        {
+          "q": "Le client te demande expressément de passer par A. Que fais-tu ?",
+          "r": "Je suis son instruction, car elle est précise, mais je l'avertis avant : ce choix lui coûte 80 € de plus ici, et je ne peux plus appliquer ma politique d'exécution sur ce point. Je garde une trace de l'échange. Je ne l'ai pas poussé vers cette instruction."
+        },
+        {
+          "q": "Une exécution s'est révélée moins bonne qu'ailleurs. As-tu manqué à ton obligation ?",
+          "r": "Pas forcément. L'obligation porte sur les moyens et sur le suivi, pas sur le meilleur résultat à chaque ordre. Si j'ai appliqué la politique avec sérieux, un cas isolé est acceptable. Si cela se répète, je dois changer de courtier ou corriger la politique."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Best price, best execution?",
+      "enonce": "A retail client gives you an order to buy 10,000 shares. Broker A offers the best price. Is that necessarily best execution?",
+      "donnees": [
+        "Broker A: €20.00 a share, flat commission of €240.",
+        "Broker B: €20.01 a share, flat commission of €60.",
+        "Both fill the whole order, with the same speed and the same certainty of settlement.",
+        "No other costs or taxes."
+      ],
+      "reponse30": "No. A shows the best price, but B is cheaper overall: €200,160 against €200,240, a saving of €80. For a retail client, I first compare the full cost, price and fees together. Everything else is identical here, so I choose B. For another order, speed or the certainty of being filled could change the answer.",
+      "reponse90": "Best execution is the duty to take sufficient steps to get the best possible result for the client. The result is more than the price on the screen.\n\nFor a retail client, I mainly look at total cost: the price of the shares plus all the fees. With A, 10,000 shares at €20.00 and a €240 commission come to €200,240. With B, one extra cent a share costs €100, but the commission is €180 lower. Total: €200,160. B is cheaper by €80.\n\nThe answer depends on size. The one-cent gap is paid on every share, the commission only once. Above 18,000 shares, A becomes the better choice. So you have to compare for each type of order, and not pick one broker once and for all.\n\nOther criteria matter: speed, the likelihood of execution and settlement, the effect of the order on the price. They carry more weight for a large order or a thinly traded stock.\n\nFinally, the duty is about the method. I have a written execution policy, I check the results regularly, and I can explain my choice. And I never choose a broker because it offers me a benefit.",
+      "etapes": [
+        "Broker A: $10{,}000 \\times 20.00 + 240 = 200{,}240$ euros.",
+        "Broker B: $10{,}000 \\times 20.01 + 60 = 200{,}160$ euros.",
+        "Difference: $200{,}240 - 200{,}160 = 80$ euros in favour of B.",
+        "Order size at which costs are equal: $$\\frac{240 - 60}{20.01 - 20.00} = 18{,}000 \\text{ shares}$$"
+      ],
+      "piege": "Answering A because its price is lower. You forget a €180 gap in commission, for a €100 gain on the price.",
+      "relances": [
+        {
+          "q": "A only fills 8,000 shares at €20.00, and the rest at €20.05. How does the comparison change?",
+          "r": "B wins more clearly. The total with A rises to €200,340, which is €180 more than with B. An attractive quoted price is only good for the quantity available. That is why I look at the average price actually obtained on the whole order."
+        },
+        {
+          "q": "The client specifically asks you to use A. What do you do?",
+          "r": "I follow the instruction, because it is specific, but I warn the client first: this choice costs €80 more here, and I can no longer apply my execution policy on that point. I keep a record of the exchange. I have not steered the client towards that instruction."
+        },
+        {
+          "q": "One trade turned out worse than it would have been elsewhere. Have you breached your duty?",
+          "r": "Not necessarily. The duty is about the means and the monitoring, not about the best result on every order. If I applied the policy properly, an isolated case is acceptable. If it keeps happening, I have to change brokers or correct the policy."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-abus-marche",
+    "module": "technique",
+    "theme": "conformite",
+    "tronc": true,
+    "metiers": [
+      "asset-management",
+      "banque-privee",
+      "risques",
+      "esg",
+      "sales",
+      "trading",
+      "structuration"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r96",
+        "libelle": "Standard II : protéger le marché"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "aVerifier": "Règlement européen sur les abus de marché (MAR) : la définition de l'information privilégiée et l'interdiction de la divulguer sont citées de mémoire.",
+    "calculs": [],
+    "fr": {
+      "titre": "Une information sur une fusion",
+      "enonce": "Au dîner, un ami avocat te confie que la société Ardelis sera rachetée la semaine prochaine, avec une forte prime. Ton fonds en détient déjà. Que fais-tu ?",
+      "donnees": [
+        "Ardelis est une société fictive, cotée dans l'Union européenne.",
+        "L'ami travaille sur l'opération ; rien n'a été annoncé au public.",
+        "Ton fonds a un ordre d'achat sur Ardelis en attente depuis hier."
+      ],
+      "reponse30": "Je n'en fais rien sur le marché, et j'en parle tout de suite à la conformité, et à elle seule. L'information est précise, non publique, et elle ferait bouger le cours : c'est une information privilégiée. Je n'achète pas, je ne vends pas, je ne conseille personne et je ne la répète pas à mes collègues. Même mon ordre en attente, je n'y touche pas sans la conformité.",
+      "reponse90": "Je me pose d'abord trois questions. L'information est-elle précise ? Oui : une société, une opération, une date. Est-elle publique ? Non. Aurait-elle un effet sensible sur le cours ? Oui, une forte prime ferait monter l'action. C'est donc une information privilégiée au sens du règlement européen sur les abus de marché, appelé MAR.\n\nÀ partir de là, trois interdits. Je n'utilise pas l'information, ni pour le fonds, ni pour moi, ni pour un proche. Je ne recommande rien à personne sur ce titre. Et je ne la transmets pas, même à un collègue « pour information ».\n\nEnsuite, j'agis vite. Je coupe court à la conversation avec mon ami. J'appelle la conformité et je lui dis ce que j'ai appris, quand et par qui. Elle peut placer Ardelis sur une liste de titres interdits. Je lui signale aussi l'ordre en attente : l'annuler ou le modifier à cause de l'information peut être une infraction. C'est elle qui décide.\n\nPourquoi être si strict ? Parce que celui qui me vendrait ses titres ignore ce que je sais. Si les initiés gagnent à chaque fois, les autres quittent le marché.\n\nJe perds peut-être un gain pour le fonds. Mais ce gain n'était pas à prendre, et ma réputation comme celle de la maison valent bien plus.",
+      "etapes": [
+        "Qualifier : l'information est précise, non publique et capable d'influencer le cours de façon sensible.",
+        "S'abstenir : ni opération, ni recommandation, ni transmission.",
+        "Alerter : la conformité, sans délai, avec les faits, l'heure et la source.",
+        "Attendre : la conformité décide pour l'ordre en attente et pour la liste de titres interdits."
+      ],
+      "piege": "Prévenir d'abord son gérant ou son équipe. On transmet l'information à des personnes qui peuvent opérer, et on les bloque à leur tour. Autre erreur : croire que ne rien acheter pour soi suffit, alors que le fonds est concerné aussi.",
+      "relances": [
+        {
+          "q": "Tu voulais acheter Ardelis avant ce dîner, et ton analyse le prouve. Peux-tu le faire ?",
+          "r": "Non, pas de ma propre initiative. Je détiens maintenant l'information, et il serait très difficile de montrer qu'elle n'a pas joué. Je transmets mon analyse datée à la conformité, et j'attends sa décision. Le plus souvent, on attend que l'opération soit annoncée."
+        },
+        {
+          "q": "Et si tu l'avais lu dans un grand journal ?",
+          "r": "L'information serait alors publique, et je pourrais m'en servir, comme tout le monde. Je garderais l'article et sa date dans mon dossier. Mais je reste prudent : si mon ami me confirme la rumeur en privé, sa confirmation peut être elle-même une information privilégiée."
+        },
+        {
+          "q": "Peux-tu construire une conviction à partir d'informations non publiques ?",
+          "r": "Oui, mais avec prudence. Un analyste peut combiner des données publiques et de petits indices sans effet notable sur le cours, comme une visite de magasins : c'est la méthode de la mosaïque. En Europe, si l'ensemble devient précis et sensible pour le cours, je consulte la conformité. Une annonce de rachat n'est pas un petit indice. En cas de doute, je demande avant d'agir."
+        }
+      ]
+    },
+    "en": {
+      "titre": "A tip about a merger",
+      "enonce": "Over dinner, a lawyer friend tells you that a company called Ardelis will be taken over next week, at a large premium. Your fund already holds the stock. What do you do?",
+      "donnees": [
+        "Ardelis is a fictional company, listed in the European Union.",
+        "The friend is working on the deal; nothing has been announced to the public.",
+        "Your fund has had a buy order on Ardelis pending since yesterday."
+      ],
+      "reponse30": "I do nothing with it in the market, and I speak to compliance straight away, and to nobody else. The information is precise, it is not public, and it would move the price: that makes it inside information. I do not buy, I do not sell, I do not advise anyone and I do not repeat it to colleagues. I do not even touch my pending order without compliance.",
+      "reponse90": "I start with three questions. Is the information precise? Yes: a company, a deal, a date. Is it public? No. Would it have a significant effect on the price? Yes, a large premium would push the share up. So it is inside information under the European Market Abuse Regulation, known as MAR.\n\nFrom then on, three things are forbidden. I do not use the information, whether for the fund, for myself or for someone close to me. I do not recommend anything on this stock to anyone. And I do not pass it on, even to a colleague just so they know.\n\nThen I act fast. I end the conversation with my friend. I call compliance and say what I learned, when and from whom. They can put Ardelis on a restricted list. I also tell them about the pending order: cancelling or changing it because of the information can be an offence. The decision is theirs.\n\nWhy be so strict? Because the person selling me their shares does not know what I know. If insiders win every time, everyone else leaves the market.\n\nThe fund may miss a gain. But that gain was not mine to take, and my reputation and the firm's are worth far more.",
+      "etapes": [
+        "Classify: the information is precise, not public and likely to have a significant effect on the price.",
+        "Abstain: no trade, no recommendation, no passing on.",
+        "Alert: compliance, without delay, with the facts, the time and the source.",
+        "Wait: compliance decides on the pending order and on the restricted list."
+      ],
+      "piege": "Telling your portfolio manager or your team first. You pass the information to people who can trade, and then they can no longer trade the stock either. Another mistake: thinking it is enough not to buy for yourself, when the fund is concerned too.",
+      "relances": [
+        {
+          "q": "You wanted to buy Ardelis before that dinner, and your research proves it. Can you go ahead?",
+          "r": "No, not on my own initiative. I now hold the information, and it would be very hard to show that it played no part. I send my dated research to compliance and wait for their decision. In most cases, you wait until the deal has been announced."
+        },
+        {
+          "q": "What if you had read it in a major newspaper?",
+          "r": "Then the information would be public, and I could use it like anyone else. I would keep the article and its date on file. But I stay careful: if my friend privately confirms the rumour, that confirmation may itself be inside information."
+        },
+        {
+          "q": "Can you build a view from non-public information?",
+          "r": "Yes, but with care. An analyst can combine public data with small clues that have no significant effect on the price, such as visits to shops: that is the mosaic approach. In Europe, if the whole picture becomes precise and price-sensitive, I check with compliance. A takeover is not a small clue. If in doubt, I ask before I act."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-blanchiment",
+    "module": "technique",
+    "theme": "conformite",
+    "tronc": true,
+    "metiers": [
+      "banque-privee",
+      "sales",
+      "risques",
+      "asset-management",
+      "trading"
+    ],
+    "certifs": [
+      "amf"
+    ],
+    "difficulte": 1,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r95",
+        "libelle": "Standard I : être un professionnel fiable"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "aVerifier": "Lutte contre le blanchiment en France, cité de mémoire : déclaration de soupçon à Tracfin par le déclarant désigné, déclaration en principe avant l'exécution de l'opération, interdiction d'avertir le client.",
+    "calculs": [
+      {
+        "libelle": "Total des virements (€)",
+        "expression": "3*95000",
+        "decimales": 0,
+        "fr": "285 000",
+        "en": "285,000"
+      },
+      {
+        "libelle": "Virements rapportés au revenu annuel",
+        "expression": "3*95000/40000",
+        "decimales": 1,
+        "fr": "7,1",
+        "en": "7.1"
+      }
+    ],
+    "fr": {
+      "titre": "Des virements qui ne collent pas",
+      "enonce": "Un client de ta banque déclare 40 000 € de revenus par an. En un mois, il reçoit trois virements de 95 000 € d'une société étrangère, et te demande de tout transférer vers un autre pays. Que fais-tu ?",
+      "donnees": [
+        "Le client est salarié ; son dossier ne mentionne ni société, ni héritage, ni vente de bien.",
+        "Trois virements de 95 000 €, reçus de la même société étrangère.",
+        "Il demande que le transfert soit fait le jour même et répond de façon vague à tes questions.",
+        "La banque est établie en France."
+      ],
+      "reponse30": "Je n'exécute pas le transfert à la hâte. Le client a reçu 285 000 €, environ 7,1 fois son revenu annuel, sans explication claire. Je lui demande l'origine des fonds et des justificatifs, comme pour toute opération inhabituelle. Si le doute reste, j'alerte la conformité, qui décide d'une déclaration de soupçon. Et je ne dis jamais au client qu'une déclaration est envisagée.",
+      "reponse90": "Blanchir, c'est donner une apparence légale à de l'argent d'origine criminelle. La banque est une porte d'entrée, donc elle doit connaître son client (KYC, know your customer) : qui il est, d'où vient son argent, ce qu'il compte en faire.\n\nIci, quatre signaux. Le montant : 285 000 € en un mois, pour 40 000 € de revenus annuels. La source : une société étrangère sans lien avec son dossier. Le mouvement : l'argent arrive et repart aussitôt. Et l'attitude : urgence et réponses vagues. Aucun signal ne prouve une faute. Ensemble, ils demandent une explication.\n\nJe pose donc des questions normales : quel est le lien avec cette société, avez-vous un contrat ou un acte de vente ? S'il a vendu une maison à cette société et que l'acte correspond aux montants reçus, je mets le dossier à jour, et la conformité peut lever le doute.\n\nSi l'explication ne tient pas, je transmets les faits à la conformité, par écrit, avant d'exécuter. C'est elle qui décide de déclarer le soupçon à Tracfin, le service français chargé de ces déclarations.\n\nDernière règle : ne pas avertir le client. Le prévenir lui laisserait le temps de faire disparaître les fonds. Je reste poli, je dis que l'opération est en cours de vérification, et je m'arrête là.",
+      "etapes": [
+        "Repérer : $3 \\times 95\\,000 = 285\\,000$ €, soit $\\frac{285\\,000}{40\\,000} \\approx 7{,}1$ fois le revenu annuel déclaré.",
+        "Comprendre : origine des fonds, lien avec la société, motif du transfert, justificatifs.",
+        "Transmettre : les faits, par écrit, à la conformité, avant d'exécuter l'opération.",
+        "Se taire : ne rien dire au client d'une éventuelle déclaration."
+      ],
+      "piege": "Dire au client « je dois signaler votre opération », par honnêteté. C'est interdit : cela peut faire échouer l'enquête. Autre erreur : attendre une preuve ; un doute que le client n'a pas levé suffit pour alerter la conformité.",
+      "relances": [
+        {
+          "q": "Le client est un ami de longue date de ton directeur, qui te demande d'exécuter. Que fais-tu ?",
+          "r": "Je n'exécute pas sans l'avis de la conformité. La relation ne change pas les faits. J'explique calmement au directeur que la règle nous protège tous les deux, puis j'écris à la conformité ce que j'ai constaté. Si la pression continue, j'utilise le dispositif d'alerte interne."
+        },
+        {
+          "q": "Et si les virements avaient été de petits montants répétés ?",
+          "r": "Le signal existerait aussi. Découper une somme en petits versements pour rester discret est une technique connue, le fractionnement. Je regarde donc le total et la répétition, pas le montant de chaque opération. Là encore, je compare avec le profil du client avant de conclure."
+        },
+        {
+          "q": "Le contrôle du client s'arrête-t-il à l'ouverture du compte ?",
+          "r": "Non, il continue pendant toute la relation. La situation change : métier, patrimoine, pays de résidence. Je mets le dossier à jour régulièrement, et plus souvent pour un client à risque plus élevé, par exemple une personne exposée politiquement. C'est l'approche fondée sur le risque."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Transfers that do not add up",
+      "enonce": "A client of your bank declares an income of €40,000 a year. Within a month, he receives three transfers of €95,000 from a foreign company, and asks you to send everything to another country. What do you do?",
+      "donnees": [
+        "The client is an employee; his file mentions no company, no inheritance and no property sale.",
+        "Three transfers of €95,000, received from the same foreign company.",
+        "He wants the transfer made the same day and gives vague answers to your questions.",
+        "The bank is based in France."
+      ],
+      "reponse30": "I do not rush the transfer through. The client has received €285,000, about 7.1 times his annual income, with no clear explanation. I ask him where the money comes from and for supporting documents, as I would for any unusual transaction. If the doubt remains, I alert compliance, who decide whether to file a suspicious activity report. And I never tell the client that a report is being considered.",
+      "reponse90": "Money laundering means making criminal money look legal. A bank is a way in, so it has to know its customer (KYC): who they are, where their money comes from, and what they plan to do with it.\n\nHere I see four warning signs. The amount: €285,000 in a month, for an annual income of €40,000. The source: a foreign company with no link to his file. The movement: the money comes in and leaves at once. And the attitude: urgency and vague answers. None of these proves wrongdoing. Together, they call for an explanation.\n\nSo I ask normal questions: what is your link with this company, do you have a contract or a deed of sale? If he has sold a house to this company and the deed matches the amounts received, I update the file, and compliance can clear the doubt.\n\nIf the explanation does not hold up, I send the facts to compliance, in writing, before executing. They decide whether to report the suspicion to Tracfin, the French unit that receives these reports.\n\nOne last rule: no tipping off. Warning the client would give him time to make the money disappear. I stay polite, I say that the transaction is being checked, and I stop there.",
+      "etapes": [
+        "Spot: $3 \\times 95{,}000 = 285{,}000$ euros, or $\\frac{285{,}000}{40{,}000} \\approx 7.1$ times the declared annual income.",
+        "Understand: source of funds, link with the company, reason for the transfer, supporting documents.",
+        "Escalate: send the facts to compliance, in writing, before executing the transaction.",
+        "Stay silent: say nothing to the client about a possible report."
+      ],
+      "piege": "Telling the client that you have to report his transaction, out of honesty. It is forbidden: it can ruin the investigation. Another mistake: waiting for proof; a doubt the client has not cleared up is enough to alert compliance.",
+      "relances": [
+        {
+          "q": "The client is an old friend of your director, who asks you to go ahead. What do you do?",
+          "r": "I do not execute without the view of compliance. The relationship does not change the facts. I calmly explain to the director that the rule protects us both, then I write to compliance with what I have seen. If the pressure continues, I use the internal whistleblowing channel."
+        },
+        {
+          "q": "What if the transfers had been small and repeated?",
+          "r": "It would still be a warning sign. Splitting a sum into small payments to stay under the radar is a known technique, called structuring or smurfing. So I look at the total and the pattern, not the size of each payment. Again, I compare with the client's profile before drawing a conclusion."
+        },
+        {
+          "q": "Do the checks on a client stop once the account is open?",
+          "r": "No, they continue throughout the relationship. Circumstances change: job, wealth, country of residence. I update the file regularly, and more often for a higher-risk client, such as a politically exposed person. That is the risk-based approach."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-adequation",
+    "module": "technique",
+    "theme": "conformite",
+    "tronc": true,
+    "metiers": [
+      "banque-privee",
+      "sales",
+      "structuration",
+      "asset-management"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r97",
+        "libelle": "Standard III : ce que tu dois à tes clients"
+      },
+      {
+        "section": "cfa",
+        "cible": "t10-portfolio/r90",
+        "libelle": "Planifier et construire un portefeuille"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Perte sur le produit (€)",
+        "expression": "100000*0.5",
+        "decimales": 0,
+        "fr": "50 000",
+        "en": "50,000"
+      },
+      {
+        "libelle": "Perte rapportée à l'épargne (%)",
+        "expression": "50000/200000*100",
+        "decimales": 0,
+        "fr": "25",
+        "en": "25"
+      },
+      {
+        "libelle": "Perte acceptée (€)",
+        "expression": "200000*0.1",
+        "decimales": 0,
+        "fr": "20 000",
+        "en": "20,000"
+      },
+      {
+        "libelle": "Montant qui respecte la perte acceptée (€)",
+        "expression": "20000/0.5",
+        "decimales": 0,
+        "fr": "40 000",
+        "en": "40,000"
+      }
+    ],
+    "fr": {
+      "titre": "Client prudent, produit risqué",
+      "enonce": "Une cliente prudente veut placer 100 000 € dans un produit structuré à fort rendement, dont un ami lui a parlé. Elle te demande ton conseil. Que fais-tu ?",
+      "donnees": [
+        "Épargne financière totale : 200 000 €. Elle dit ne pas accepter plus de 10 % de perte sur l'ensemble.",
+        "Elle aura besoin d'une partie de l'argent dans deux ans ; le produit dure six ans.",
+        "Si l'indice de référence perd 50 % à l'échéance, le produit perd 50 % aussi.",
+        "Le reste de l'épargne est supposé stable. Elle n'a jamais détenu de produit structuré."
+      ],
+      "reponse30": "Je ne le lui conseille pas. Si l'indice perd 50 %, elle perd 50 000 €, soit 25 % de son épargne, alors qu'elle n'accepte que 10 %. L'horizon ne colle pas non plus : six ans contre un besoin dans deux ans. Comme je donne un conseil, je dois vérifier que le produit est adéquat. Je lui explique pourquoi il ne l'est pas, et je propose autre chose.",
+      "reponse90": "La première question est : quel service est-ce que je rends ? Les règles européennes, MiFID II, distinguent deux tests.\n\nSi je conseille, ou si je gère sous mandat, je vérifie l'adéquation (suitability) : connaissances, situation financière, capacité à perdre, objectifs et horizon. Si la cliente passe seule un ordre sur un produit complexe, sans conseil, je vérifie seulement le caractère approprié (appropriateness) : comprend-elle le produit et ses risques ?\n\nIci, elle demande un conseil : c'est donc le test complet. Trois points bloquent. La perte : 50 % sur 100 000 €, cela fait 50 000 €, soit 25 % de son épargne. Elle accepte 10 %, donc 20 000 €. L'horizon : six ans, avec un besoin dans deux ans. Et l'expérience : elle n'a jamais détenu ce type de produit.\n\nRéduire la mise à 40 000 € réglerait la perte dans ce scénario, mais pas l'horizon ni la compréhension. Je ne recommande donc pas le produit, même en plus petit.\n\nJe lui demande ce qui l'attire. Si c'est le revenu, je propose des obligations de bonne qualité à deux ans pour l'argent dont elle aura besoin, et, pour le reste, un placement prudent avec une petite part d'actions diversifiées.\n\nEnfin, je remets un rapport écrit, qui explique mon conseil. Un client bien informé peut être déçu aujourd'hui ; il ne sera pas surpris demain.",
+      "etapes": [
+        "Perte sur le produit : $100\\,000 \\times 50\\,\\% = 50\\,000$ €.",
+        "Part de l'épargne : $\\frac{50\\,000}{200\\,000} = 25\\,\\%$, pour une limite de 10 %, soit 20 000 €.",
+        "Montant qui respecte la limite dans ce scénario : $\\frac{20\\,000}{0{,}50} = 40\\,000$ €.",
+        "Horizon et expérience : six ans contre deux, et aucun produit structuré détenu. Le produit reste inadéquat, même en plus petit."
+      ],
+      "piege": "Penser qu'il suffit de faire signer une décharge. Quand on conseille, la signature du client ne rend pas adéquat un produit qui ne l'est pas. Autre erreur : confondre les deux tests, adéquation et caractère approprié.",
+      "relances": [
+        {
+          "q": "Elle insiste et veut l'acheter de sa propre initiative. Peux-tu exécuter l'ordre ?",
+          "r": "Peut-être, si la banque offre ce service. Je lui dis clairement que ce n'est pas mon conseil. J'évalue ses connaissances et, si le produit n'est pas approprié, je l'avertis. Je garde une trace de tout. Mais je ne déguise pas un conseil en ordre spontané pour contourner la règle."
+        },
+        {
+          "q": "Elle refuse de te donner des informations sur sa situation. Que fais-tu ?",
+          "r": "Je ne donne pas de conseil personnalisé. Sans connaître sa situation, je ne peux pas dire si un placement lui convient. Je lui explique que ces questions servent à la protéger. Si elle maintient son refus, je me limite à des informations générales, ou à un service sans conseil si la banque le permet."
+        },
+        {
+          "q": "Un client peut-il se dire dynamique et être en réalité prudent ?",
+          "r": "Oui, souvent après une longue hausse des marchés. Je distingue ce qu'il veut, sa tolérance au risque, et ce qu'il peut perdre sans changer de vie, sa capacité. Je parle en euros plutôt qu'en pourcentages. Et je retiens le plus prudent des deux."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Cautious client, risky product",
+      "enonce": "A cautious client wants to put €100,000 into a high-yield structured product that a friend told her about. She asks for your advice. What do you do?",
+      "donnees": [
+        "Total financial savings: €200,000. She says she will not accept a loss of more than 10% overall.",
+        "She will need some of the money in two years; the product lasts six years.",
+        "If the underlying index is down 50% at maturity, the product loses 50% as well.",
+        "The rest of her savings is assumed stable. She has never held a structured product."
+      ],
+      "reponse30": "I do not recommend it. If the index loses 50%, she loses €50,000, which is 25% of her savings, when she only accepts 10%. The time horizon does not fit either: six years, when she needs money in two. Since I am giving advice, I have to check that the product is suitable. I explain why it is not, and I suggest something else.",
+      "reponse90": "The first question is: what service am I providing? The European rules, MiFID II, make a distinction between two tests.\n\nIf I advise, or manage under a mandate, I check suitability: knowledge, financial situation, ability to bear losses, objectives and time horizon. If the client places an order in a complex product on her own, without advice, I only check appropriateness: does she understand the product and its risks?\n\nHere she is asking for advice, so it is the full test. Three things stand in the way. The loss: 50% of €100,000 is €50,000, or 25% of her savings. She accepts 10%, which is €20,000. The horizon: six years, with a need in two. And experience: she has never held this type of product.\n\nCutting the amount to €40,000 would solve the loss in this scenario, but not the horizon or the understanding. So I do not recommend the product, even in a smaller size.\n\nI ask her what attracts her. If it is the income, I suggest good-quality two-year bonds for the money she will need, and, for the rest, a cautious investment with a small share of diversified equities.\n\nFinally, I give her a written report that explains my advice. A well-informed client may be disappointed today; she will not be surprised tomorrow.",
+      "etapes": [
+        "Loss on the product: $100{,}000 \\times 50\\% = 50{,}000$ euros.",
+        "Share of savings: $\\frac{50{,}000}{200{,}000} = 25\\%$, against a limit of 10%, or €20,000.",
+        "Amount that respects the limit in this scenario: $\\frac{20{,}000}{0.50} = 40{,}000$ euros.",
+        "Horizon and experience: six years against two, and no structured product held before. The product is still unsuitable, even in a smaller size."
+      ],
+      "piege": "Thinking that a signed waiver is enough. When you give advice, the client's signature does not make an unsuitable product suitable. Another mistake: confusing the two tests, suitability and appropriateness.",
+      "relances": [
+        {
+          "q": "She insists and wants to buy it on her own initiative. Can you execute the order?",
+          "r": "Possibly, if the bank offers that service. I tell her clearly that it is not my advice. I assess her knowledge and, if the product is not appropriate, I warn her. I keep a record of everything. But I do not dress up advice as an unprompted order to get round the rule."
+        },
+        {
+          "q": "She refuses to tell you about her situation. What do you do?",
+          "r": "I do not give personal advice. Without knowing her situation, I cannot say whether an investment suits her. I explain that these questions are there to protect her. If she still refuses, I stick to general information, or to a service without advice if the bank allows it."
+        },
+        {
+          "q": "Can a client claim to be adventurous and really be cautious?",
+          "r": "Yes, often after a long rise in the markets. I separate what they want, their risk tolerance, from what they can lose without changing their life, their risk capacity. I talk in euros rather than percentages. And I go with the more cautious of the two."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tc-conflits-interets",
+    "module": "technique",
+    "theme": "conformite",
+    "tronc": true,
+    "metiers": [
+      "banque-privee",
+      "sales",
+      "structuration",
+      "asset-management",
+      "esg",
+      "risques"
+    ],
+    "certifs": [
+      "amf",
+      "cfa"
+    ],
+    "difficulte": 2,
+    "revoir": [
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r100",
+        "libelle": "Standard VI : les conflits d'intérêts"
+      },
+      {
+        "section": "cfa",
+        "cible": "t01-ethics/r99",
+        "libelle": "Standard V : la vie d'une recommandation"
+      }
+    ],
+    "source": "Rédaction originale, données fictives.",
+    "calculs": [
+      {
+        "libelle": "Commission de placement (€)",
+        "expression": "100000*0.015",
+        "decimales": 0,
+        "fr": "1 500",
+        "en": "1,500"
+      },
+      {
+        "libelle": "Manque à gagner par an (€)",
+        "expression": "100000*(0.046-0.041)",
+        "decimales": 0,
+        "fr": "500",
+        "en": "500"
+      },
+      {
+        "libelle": "Manque à gagner sur cinq ans (€)",
+        "expression": "5*100000*(0.046-0.041)",
+        "decimales": 0,
+        "fr": "2 500",
+        "en": "2,500"
+      }
+    ],
+    "fr": {
+      "titre": "Recommander ce que ta banque place",
+      "enonce": "Ta banque place l'emprunt obligataire de la société Norvane. On te demande de le recommander à tes clients. Où est le problème, et que fais-tu ?",
+      "donnees": [
+        "Norvane est une société fictive. Obligation à 5 ans, vendue au pair (100 %), coupon annuel de 4,1 %.",
+        "Une obligation comparable (même durée, même note, même liquidité) offre 4,6 %, au pair aussi.",
+        "La banque reçoit de Norvane une commission de 1,5 % des montants placés.",
+        "Calcul pour un client qui investit 100 000 €, sans réinvestir les coupons."
+      ],
+      "reponse30": "Ma banque gagne si je vends ; mon client, lui, peut y perdre. C'est un conflit d'intérêts. Pour 100 000 €, la banque touche 1 500 €, alors que le client gagnerait 500 € de plus par an avec un titre comparable. Je ne recommande donc pas Norvane à ces conditions. Je signale la situation à la conformité, et si je parle du titre, j'explique clairement le rôle de la banque.",
+      "reponse90": "Il y a conflit d'intérêts quand quelqu'un qui doit servir un client a une raison d'agir autrement. Ici, la banque a deux clients. Norvane veut emprunter peu cher ; l'épargnant veut être bien payé. Et la banque touche une commission si le placement réussit.\n\nJe procède en trois temps.\n\nIdentifier. Qui gagne quoi ? Sur 100 000 €, la banque reçoit 1 500 €. Le client, lui, touche 4,1 % au lieu de 4,6 % : 500 € de moins par an, 2 500 € sur cinq ans, pour le même risque.\n\nPrévenir. La banque sépare les équipes qui conseillent l'émetteur et celles qui conseillent les épargnants. Ma prime ne doit pas dépendre du volume de Norvane vendu. Et je compare l'offre à d'autres titres, comme si ma banque n'y était pour rien.\n\nInformer. Si un conflit demeure malgré ces mesures, je le dis au client avant sa décision, en mots simples : ma banque est payée pour placer ce titre. Mais l'information ne répare pas tout. Un mauvais conseil annoncé reste un mauvais conseil.\n\nMa conclusion : à 4,1 %, je ne recommande pas Norvane. Si le titre offrait le même rendement que ses comparables et convenait au client, je pourrais le proposer, en annonçant le lien. Le test est simple : donnerais-je ce conseil sans la commission ?",
+      "etapes": [
+        "Commission de la banque : $100\\,000 \\times 1{,}5\\,\\% = 1\\,500$ €.",
+        "Manque à gagner du client par an : $100\\,000 \\times (4{,}6\\,\\% - 4{,}1\\,\\%) = 500$ €.",
+        "Sur cinq ans, sans réinvestir : $5 \\times 500 = 2\\,500$ €.",
+        "Ordre des mesures : identifier le conflit, le prévenir ou le gérer, puis informer le client s'il demeure."
+      ],
+      "piege": "Répondre qu'il suffit de prévenir le client. L'information vient en dernier, après les mesures qui évitent le conflit, et elle ne rend pas bon un titre moins bien payé que ses comparables.",
+      "relances": [
+        {
+          "q": "Ton responsable te fixe un objectif de vente sur Norvane. Que lui réponds-tu ?",
+          "r": "Je lui montre la comparaison : 4,1 % contre 4,6 % pour un risque égal. Je propose d'atteindre l'objectif commercial avec des titres que je peux défendre. S'il insiste, je demande une consigne écrite et je préviens la conformité. Un objectif ne me dispense pas de servir l'intérêt du client."
+        },
+        {
+          "q": "Tu détiens toi-même des actions Norvane. Est-ce un problème ?",
+          "r": "Oui, c'est un conflit personnel. Je le déclare à la conformité, selon les règles sur les opérations des salariés. Tant que la situation n'est pas réglée, je ne recommande pas le titre, et je n'achète ni ne vends autour d'une recommandation. Les ordres des clients passent avant les miens."
+        },
+        {
+          "q": "Un analyste de la banque peut-il publier une étude positive sur Norvane ?",
+          "r": "Oui, si son travail est indépendant et si les liens sont écrits dans l'étude. Son avis ne doit pas être relu par l'équipe qui place le titre, ni influencer sa prime. Beaucoup de maisons imposent aussi une période de silence autour d'un placement. Je lirais l'étude avec prudence."
+        }
+      ]
+    },
+    "en": {
+      "titre": "Recommending what your bank is selling",
+      "enonce": "Your bank is placing a bond issue for a company called Norvane. You are asked to recommend it to your clients. What is the problem, and what do you do?",
+      "donnees": [
+        "Norvane is a fictional company. Five-year bond, sold at par (100%), annual coupon of 4.1%.",
+        "A comparable bond (same maturity, same rating, same liquidity) pays 4.6%, also at par.",
+        "The bank receives from Norvane a fee of 1.5% of the amounts placed.",
+        "Calculation for a client investing €100,000, with coupons not reinvested."
+      ],
+      "reponse30": "My bank gains if I sell; my client may lose out. That is a conflict of interest. On €100,000, the bank receives €1,500, while the client would earn €500 more a year with a comparable bond. So I do not recommend Norvane on these terms. I report the situation to compliance, and if I discuss the bond, I explain the bank's role clearly.",
+      "reponse90": "There is a conflict of interest when someone who must serve a client has a reason to act differently. Here, the bank has two clients. Norvane wants to borrow cheaply; the investor wants to be well paid. And the bank earns a fee if the issue sells.\n\nI work in three steps.\n\nIdentify. Who gains what? On €100,000, the bank receives €1,500. The client gets 4.1% instead of 4.6%: €500 less a year, €2,500 over five years, for the same risk.\n\nPrevent. The bank separates the teams that advise the issuer from those that advise investors. My bonus must not depend on how much Norvane I sell. And I compare the offer with other bonds, as if my bank had nothing to do with it.\n\nDisclose. If a conflict remains despite these measures, I tell the client before the decision, in plain words: my bank is paid to place this bond. But disclosure does not fix everything. Bad advice that comes with a warning is still bad advice.\n\nMy conclusion: at 4.1%, I do not recommend Norvane. If the bond paid as much as its peers and suited the client, I could offer it and disclose the link. The test is simple: would I give this advice without the fee?",
+      "etapes": [
+        "Fee for the bank: $100{,}000 \\times 1.5\\% = 1{,}500$ euros.",
+        "Income the client gives up each year: $100{,}000 \\times (4.6\\% - 4.1\\%) = 500$ euros.",
+        "Over five years, without reinvesting: $5 \\times 500 = 2{,}500$ euros.",
+        "Order of measures: identify the conflict, prevent or manage it, then disclose it to the client if it remains."
+      ],
+      "piege": "Answering that telling the client is enough. Disclosure comes last, after the measures that avoid the conflict, and it does not turn a bond that pays less than its peers into a good one.",
+      "relances": [
+        {
+          "q": "Your manager gives you a sales target on Norvane. What do you say?",
+          "r": "I show the comparison: 4.1% against 4.6% for equal risk. I offer to meet the commercial target with bonds I can defend. If my manager insists, I ask for the instruction in writing and inform compliance. A target does not release me from serving the client's interest."
+        },
+        {
+          "q": "You own Norvane shares yourself. Is that a problem?",
+          "r": "Yes, it is a personal conflict. I declare it to compliance, under the rules on staff dealing. Until it is settled, I do not recommend the bond, and I neither buy nor sell around a recommendation. Client orders come before mine."
+        },
+        {
+          "q": "Can an analyst at the bank publish a positive note on Norvane?",
+          "r": "Yes, if the work is independent and the links are stated in the note. The opinion must not be reviewed by the team placing the bond, nor affect the analyst's bonus. Many firms also impose a quiet period around an issue. I would read the note with caution."
+        }
+      ]
+    }
+  }
+]
