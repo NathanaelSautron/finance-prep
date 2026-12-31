@@ -323,12 +323,32 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Dernières retouches** de texte (R12 à R19) : non relues par un second vérificateur.
 - **KaTeX par CDN** : testé avec une copie locale seulement ; à regarder en ligne.
 
+## 5 bis. CFA T3, entraînement : doutes (30/12/2026)
+
+- **Programme** : seule la liste officielle des objectifs 2027 a été lue (version résumée par l'outil), pas le texte du cours. À confirmer : duopole de Cournot chiffré (calc7) et arbitrage triangulaire (calc42), signalés « pour aller plus loin » ; avantage comparatif chiffré (calc30) ; excédent hors intérêts (calc17).
+- **Phases du cycle** : creux, expansion, sommet, contraction, comme dans la synthèse R13. Le découpage reprise, expansion, ralentissement, contraction est cité de mémoire (calc12, r13-fc1).
+- **Mélange de politiques** (calc25) : production en hausse avec un budget expansionniste et une monnaie restrictive, selon le tableau de la synthèse R15 ; la théorie est moins nette.
+- **Real money accounts** (r18-fc6) : « en général » sans dérivés, plus prudent que la synthèse R18.
+- **Dernières retouches non relues par un second vérificateur** : fc1 (question), r12-fc2 (réponse), r16-fc5 (indice).
+- **Sources** : écrit à partir des synthèses et des formules du site, et du plan des notes de l'utilisateur. Comparaison par script avec ses notes : quelques suites de huit mots communes dans sept éléments, toutes des expressions ou définitions courantes.
+- **Téléphone** : affichage testé dans Chromium à 390 px, pas sur un appareil réel.
+
 ## 6. CFA T5 Corporate Finance, synthèses : doutes (25/12/2026)
 
 - **Programme** : liste officielle non consultée. À confirmer : nombre de types d'options réelles (quatre ou cinq), capital investi du ROIC (dette courte ou non), découpage des activités de Porter attendu à l'examen.
 - **Faits cités de mémoire, non relus à la source** : position critique de CFA Institute sur les actions à votes multiples, plafonds de déduction des intérêts, règles américaines des LLP, cotations directes avec émission d'actions nouvelles.
 - **Livre non accessible** : originalité comparée aux notes de l'utilisateur seulement.
 - **Dernières retouches** de texte (R20 à R26) : non relues par un second vérificateur.
+
+## 6 bis. CFA T5, entraînement : doutes (30/12/2026)
+
+- **Programme** : seule la liste officielle des objectifs 2027 a été lue (version résumée par l'outil), pas le texte du cours. Signalés « pour aller plus loin » : pilule empoisonnée chiffrée (calc15), option d'abandon (calc33), coût d'acquisition d'un client (calc45), vente ou location (calc46). À confirmer : amortissement et fonds de roulement dans les flux d'un projet (calc30), flux réels et nominaux (calc32).
+- **SPAC** (calc7) : « apporte de l'argent neuf, en partie » ; l'énoncé d'examen peut simplifier.
+- **Frein ou ponction** (calc25, r23-fc10) : une ligne de crédit réduite est une ponction, comme dans la synthèse R23 ; un resserrement général du crédit est parfois rangé parmi les freins.
+- **LLP** (r20-fc5) : l'étendue de la protection varie selon les pays, citée de mémoire.
+- **Dernières retouches non relues par un second vérificateur** : calc33 (étape 4 et réponse), calc43 et calc46 (énoncés).
+- **Sources** : écrit à partir des synthèses et des formules du site. Comparaison par script avec les notes de l'utilisateur : quelques suites de sept mots communes dans trois éléments (calc3, calc42, r20-fc6), toutes des expressions courantes ou des termes imposés.
+- **Calculatrice et téléphone** : touches BA II Plus jamais essayées sur l'appareil ; affichage testé dans Chromium à 390 px, pas sur un téléphone réel.
 
 ## 7. CFA T4 Financial Statement Analysis, synthèses : doutes (25/12/2026)
 
@@ -410,6 +430,17 @@ Restent citées **de mémoire**, à confronter à l'original :
 - **Affirmations du programme jugées datées** (R86) : proof of work le plus répandu, stablecoins non remboursables. La synthèse le signale.
 - **Cité de mémoire** : règles sur les stablecoins (UE, États-Unis), régime fiscal des REIT, premier hedge fund dans les années 1940. Passage d'Ethereum au proof of stake (septembre 2022) et produits Bitcoin au comptant (janvier 2024) : confirmés seulement par des titres de résultats de recherche.
 - **Livre non ouvert** : originalité comparée aux notes de l'utilisateur seulement.
+
+## 11 bis. CFA T9, entraînement : doutes (30/12/2026)
+
+- **Programme** : seule la liste officielle des objectifs 2027 a été lue (version résumée par l'outil), pas le texte du cours. Seul R81 demande explicitement de calculer. Signalés « pour aller plus loin » : probabilité de succès d'une fusion (calc35), arbitrage de convertible (calc36), rendement exigé d'une cryptomonnaie (calc42). Peut-être aussi au-dessus du niveau 1, sans mention : bons de souscription (calc18), coupe de bois (calc31), couverture en bêta (calc34).
+- **Infrastructures** (calc27) : classement par stade. Un projet à construire payé à la disponibilité (C) peut être jugé plus sûr qu'un actif existant à agrandir (E).
+- **Immobilier** (calc26) : la limite entre value-add et opportunistic dépend de l'ampleur des travaux.
+- **Biais des indices** (calc39) : la part de chaque biais dépend de l'ordre des corrections, donné dans l'énoncé.
+- **Proof of stake** (calc44) : « une part dominante des garanties » ; le seuil exact varie selon les protocoles.
+- **Dernières retouches non relues par un second vérificateur** : calc24, 26, 27, 28, 29 et 42, r82-fc14, r85-fc3, carte 83.
+- **Sources** : écrit à partir des synthèses et des formules du site. Comparaison par script avec les notes de l'utilisateur : trois suites de sept mots communes (calc7, calc43, carte 85), toutes des expressions courantes ou des listes de termes imposés.
+- **Calculatrice et téléphone** : touches BA II Plus jamais essayées sur l'appareil ; affichage testé dans Chromium à 390 px, pas sur un téléphone réel.
 
 ## 12. CFA T10 Portfolio, synthèses : doutes (26/12/2026)
 
